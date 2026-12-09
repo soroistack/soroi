@@ -13,6 +13,7 @@
     "./notes-plan": "./src/notes-plan.ts",
     "./runtime": "./src/runtime.ts",
     "./telemetry": "./src/telemetry.ts",
+    "./telemetry-client": "./src/telemetry-client.ts",
     "./telemetry-server": "./src/telemetry-server.ts",
     "./project-keys": "./src/project-keys.ts"
   },

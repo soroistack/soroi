@@ -35,9 +35,22 @@ const errorsDsns: Partial<Record<TelemetryAppId, string>> = {
   posts: "https://830e41fe24f9de83523b3e0a48213fe5@errors.soroi.dev/soroi-posts",
 };
 
-// Soroi project keys (public) of apps that report through the @soroi/sdk package instead of the script tags.
-// Their browser code calls createSoroi from @soroi/sdk/client; their server reports with the same key.
-const projectKeys: Partial<Record<TelemetryAppId, string>> = {};
+// Soroi project keys (public, Errors + Analytics) of the Kaarel workspace. Apps with a key report
+// through @soroi/sdk (telemetry-client in the browser, telemetry-server on the server) instead of the
+// script tags. They keep their DSN project and site id, so the history stays in one place.
+const projectKeys: Partial<Record<TelemetryAppId, string>> = {
+  site: "pk_8b2b61495e0b166bc9eada2a4c9888a0",
+  account: "pk_96314fb2c3a14034da5296e3900a7570",
+  notes: "pk_95c65e6964caefe0f3716b15c548a8dd",
+  issues: "pk_954a2a89369970f8412eecc5a754eb04",
+  translate: "pk_bdbfce3c588d7fdda12e653096ad5787",
+  secrets: "pk_db01ea612c32cbe34beca4cf8e67bc58",
+  analytics: "pk_8dda87c3030f72ef8eb94f0a452549b6",
+  errors: "pk_71dcd43f7dfe8f1885709191a98ee6d4",
+  design: "pk_085c599fe8de0b0601de69b3f6aa8a5a",
+  git: "pk_5cceaad72db508dff571e207c670a637",
+  posts: "pk_fa7cc3ab8ff41a3e3ed11bba74238a5b",
+};
 
 export type TelemetryConfig = {
   analyticsSite?: string;

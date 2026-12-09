@@ -1,10 +1,11 @@
 import { StrictMode, startTransition } from "react";
+import { startTelemetry } from "@soroi/suite/telemetry-client";
 import { StartClient } from "@tanstack/react-start/client";
 import { hydrateRoot } from "react-dom/client";
-import { startTelemetry } from "~/platform/telemetry";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 // TanStack Start's default client entry, with Soroi Errors and Analytics started before React.
-startTelemetry();
+startTelemetry("notes", SOROI_DOMAIN);
 
 startTransition(() => {
   hydrateRoot(
