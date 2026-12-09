@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
-import { formatCountdown, formatUtc } from "~/features/approvals/approvals";
+import { formatCountdown } from "~/features/approvals/approvals";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 
 let now = Date.now();
 
@@ -15,6 +16,7 @@ function subscribe(onTick: () => void) {
 
 // Ticks every second on the client. The server render shows the fixed time, so hydration matches.
 export function ExpiryCountdown({ expiresAt }: { expiresAt: Date }) {
+  const format = useFormat();
   const t = useT();
   const current = useSyncExternalStore(
     subscribe,
@@ -25,7 +27,7 @@ export function ExpiryCountdown({ expiresAt }: { expiresAt: Date }) {
   if (current === null) {
     return (
       <span>
-        {t("approvals.expiryCountdown.expires", { utc: formatUtc(expiresAt) })}
+        {t("approvals.expiryCountdown.expires", { utc: format.utc(expiresAt) })}
       </span>
     );
   }

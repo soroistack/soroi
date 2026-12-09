@@ -1,3 +1,4 @@
+import type { MessageKey } from "~/features/i18n/messages";
 import type { LevelFilter, LogFilters } from "~/features/app-logs/app-logs";
 import type { APP_LOG_STREAMS } from "~/features/apps/host-protocol";
 import { useState } from "react";
@@ -13,17 +14,17 @@ import { Select } from "~/ui/Select";
 
 type StreamChoice = "all" | (typeof APP_LOG_STREAMS)[number];
 
-const LEVELS: { value: LevelFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "warn", label: "Warnings and errors" },
-  { value: "error", label: "Errors" },
+const LEVELS: { value: LevelFilter; labelKey: MessageKey }[] = [
+  { value: "all", labelKey: "appLogs.logsTab.all" },
+  { value: "warn", labelKey: "appLogs.logsTab.warningsAndErrors" },
+  { value: "error", labelKey: "appLogs.logsTab.errors" },
 ];
 
-const STREAMS: { value: StreamChoice; label: string }[] = [
-  { value: "all", label: "All output" },
-  { value: "stdout", label: "Standard output" },
-  { value: "stderr", label: "Error output" },
-  { value: "dokkr", label: "Soroi Deploy events" },
+const STREAMS: { value: StreamChoice; labelKey: MessageKey }[] = [
+  { value: "all", labelKey: "appLogs.logsTab.allOutput" },
+  { value: "stdout", labelKey: "appLogs.logsTab.standardOutput" },
+  { value: "stderr", labelKey: "appLogs.logsTab.errorOutput" },
+  { value: "dokkr", labelKey: "appLogs.logsTab.soroiDeployEvents" },
 ];
 
 interface LogsTabProps {
@@ -104,12 +105,12 @@ export function LogsTab({ app, filters, onFiltersChange }: LogsTabProps) {
                   : "border-line text-fg-subtle hover:text-fg-muted",
               )}
             >
-              {choice.label}
+              {t(choice.labelKey)}
             </button>
           ))}
         </div>
         <Select<StreamChoice>
-          items={STREAMS}
+          items={STREAMS.map((stream) => ({ value: stream.value, label: t(stream.labelKey) }))}
           value={filters.stream ?? "all"}
           onValueChange={(stream) =>
             change({ stream: stream === "all" ? undefined : stream })

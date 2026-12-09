@@ -3,8 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import {
   formatCents,
-  formatPlanCost,
-  formatUtc,
+  planCostText,
+
 } from "~/features/approvals/approvals";
 import { ApprovalActions } from "~/features/approvals/components/ApprovalActions";
 import { ExpiryCountdown } from "~/features/approvals/components/ExpiryCountdown";
@@ -65,7 +65,7 @@ export function ApprovalDetail({ planId }: { planId: string }) {
           {open ? (
             <ExpiryCountdown expiresAt={plan.expiresAt} />
           ) : (
-            `Planned ${formatUtc(plan.createdAt)}`
+            t("approvals.approvalDetail.planned", { date: format.utc(plan.createdAt) })
           )}
         </span>
       </div>
@@ -98,7 +98,7 @@ export function ApprovalDetail({ planId }: { planId: string }) {
           <ActionProgress planId={plan.id} />
         </Card>
       ) : null}
-      <Card title={plan.cost.oneOffCents ? "Cost" : "Monthly cost"}>
+      <Card title={plan.cost.oneOffCents ? "Cost" : t("approvals.detail.monthlyCost")}>
         {plan.cost.lines.length > 0 ? (
           <dl className="flex flex-col gap-2 text-sm">
             {plan.cost.lines.map((line) => (
@@ -106,7 +106,7 @@ export function ApprovalDetail({ planId }: { planId: string }) {
                 <dt className="text-fg-muted">{line.label}</dt>
                 <dd className="text-fg font-mono tabular-nums">
                   {line.oneOffCents
-                    ? formatPlanCost(line)
+                    ? planCostText(t, format, line)
                     : format.money(line.monthlyCents)}
                 </dd>
               </div>
@@ -116,7 +116,7 @@ export function ApprovalDetail({ planId }: { planId: string }) {
                 {t("approvals.approvalDetail.total")}
               </dt>
               <dd className="text-fg font-mono font-medium tabular-nums">
-                {formatPlanCost(plan.cost)}
+                {planCostText(t, format, plan.cost)}
               </dd>
             </div>
           </dl>

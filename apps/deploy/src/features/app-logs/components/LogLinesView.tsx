@@ -124,8 +124,7 @@ export function LogLinesView({ appId, filters }: LogLinesViewProps) {
         </div>
         <div className="text-fg-subtle flex items-center gap-2 font-mono text-xs tabular-nums">
           <span>
-            {total} {total === 1 ? "line" : "lines"}{" "}
-            {t("appLogs.logLinesView.shown")}
+            {t("appLogs.lines.shownCount", { count: total })}
           </span>
           <CopyButton
             value={linesText(lines)}
@@ -167,16 +166,16 @@ export function LogLinesView({ appId, filters }: LogLinesViewProps) {
             ) : total > 0 ? (
               <p className="text-fg-subtle px-3 pb-1 font-sans text-xs">
                 {filtered
-                  ? "No older lines match."
-                  : `Start of the stored log. Soroi Deploy keeps ${RETENTION_DAYS} days.`}
+                  ? t("appLogs.lines.noOlderLinesMatch")
+                  : t("appLogs.lines.start", { days: RETENTION_DAYS })}
               </p>
             ) : null}
 
             {total === 0 ? (
               <p className="text-fg-muted px-3 py-1 font-sans text-sm">
                 {filtered
-                  ? "No lines match. New lines that match show up here."
-                  : "No logs yet. What the app prints shows up here a second later."}
+                  ? t("appLogs.lines.noLinesMatchNew")
+                  : t("appLogs.lines.noLogsYetWhat")}
               </p>
             ) : (
               <ol>

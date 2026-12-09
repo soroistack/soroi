@@ -2,17 +2,19 @@ import type { Plan } from "~/features/operations/operations";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { formatPlanCost } from "~/features/approvals/approvals";
+import { planCostText } from "~/features/approvals/approvals";
 import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
+import { useFormat } from "~/features/i18n/use-t";
 
 function message(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
 }
 
 export function ApprovalActions({ plan }: { plan: Plan }) {
+  const format = useFormat();
   const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -35,9 +37,9 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
   async function run() {
     try {
       await execute.mutateAsync({ planId: plan.id });
-      toast.success("Plan approved and done.");
+      toast.success(t("approvals.actions.planApprovedAndDone"));
     } catch (error) {
-      toast.error(message(error, "The plan did not run."));
+      toast.error(message(error, t("approvals.actions.thePlanDidNot")));
     }
   }
 
@@ -45,7 +47,7 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
     try {
       await approve.mutateAsync({ planId: plan.id });
     } catch (error) {
-      toast.error(message(error, "Approval failed. Try again."));
+      toast.error(message(error, t("approvals.actions.approvalFailedTryAgain")));
       await refresh();
       return;
     }
@@ -57,9 +59,9 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
   async function rejectPlan() {
     try {
       await reject.mutateAsync({ planId: plan.id });
-      toast.success("Plan rejected. Nothing changed.");
+      toast.success(t("approvals.actions.planRejectedNothingChanged"));
     } catch (error) {
-      toast.error(message(error, "Reject failed. Try again."));
+      toast.error(message(error, t("approvals.actions.rejectFailedTryAgain")));
     }
     await refresh();
   }
@@ -98,8 +100,8 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
         }
         title={
           plan.destructive
-            ? "Approve a destructive change?"
-            : "Approve this change?"
+            ? t("approvals.actions.approveADestructiveChange")
+            : t("approvals.actions.approveThisChange")
         }
         description={t("approvals.approvalActions.soroiDeployRunsThe")}
         tone={plan.destructive ? "danger" : "primary"}
@@ -115,7 +117,7 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
           <p className="text-fg-muted">
             {t("approvals.approvalActions.cost")}
             <span className="text-fg font-mono tabular-nums">
-              {formatPlanCost(plan.cost)}
+              {planCostText(t, format, plan.cost)}
             </span>
           </p>
         </div>

@@ -15,12 +15,12 @@ interface DatabaseAppSettingsProps {
 export function DatabaseAppSettings({ settings }: DatabaseAppSettingsProps) {
   const t = useT();
   const rows = [
-    { label: "SSH host", value: settings.sshHost },
-    { label: "SSH user", value: settings.sshUser },
-    { label: "Host", value: settings.host },
-    { label: "Port", value: String(settings.port) },
-    { label: "Database", value: settings.database },
-    { label: "User", value: settings.user },
+    { label: t("appDatabases.settings.sshHost"), value: settings.sshHost },
+    { label: t("appDatabases.settings.sshUser"), value: settings.sshUser },
+    { label: t("appDatabases.settings.host"), value: settings.host },
+    { label: t("appDatabases.settings.port"), value: String(settings.port) },
+    { label: t("appDatabases.settings.database"), value: settings.database },
+    { label: t("appDatabases.settings.user"), value: settings.user },
   ];
 
   return (

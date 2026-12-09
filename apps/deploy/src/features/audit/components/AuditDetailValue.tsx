@@ -1,6 +1,8 @@
 import type { JsonValue } from "~/features/audit/audit";
-import { formatMonthlyCents } from "~/features/approvals/approvals";
+import { planCostText } from "~/features/approvals/approvals";
 import { formatAuditValue } from "~/features/audit/components/audit-display";
+import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 
 export function AuditDetailValue({
   name,
@@ -9,11 +11,13 @@ export function AuditDetailValue({
   name: string;
   value: JsonValue;
 }) {
+  const format = useFormat();
+  const t = useT();
   if (name === "planId" && typeof value === "string") {
     return <span className="text-fg font-mono break-all">{value}</span>;
   }
   if (name === "monthlyCents" && typeof value === "number") {
-    return <span className="font-mono">{formatMonthlyCents(value)}</span>;
+    return <span className="font-mono">{planCostText(t, format, { monthlyCents: value })}</span>;
   }
   if (Array.isArray(value)) {
     return (

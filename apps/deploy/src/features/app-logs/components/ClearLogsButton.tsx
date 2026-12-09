@@ -31,7 +31,7 @@ export function ClearLogsButton({
           {t("appLogs.clearLogsButton.deleteLogs")}
         </Button>
       }
-      title={`Delete the logs of ${appName}?`}
+      title={t("appLogs.clear.title", { app: appName })}
       description={t("appLogs.clearLogsButton.soroiDeployDeletesEvery")}
       confirmLabel={t("appLogs.clearLogsButton.deleteLogs")}
       tone="danger"
@@ -40,7 +40,7 @@ export function ClearLogsButton({
         await queryClient.resetQueries({ queryKey: trpc.appLogs.pathKey() });
         onCleared();
         toast(
-          `Deleted ${result.deleted} ${result.deleted === 1 ? "line" : "lines"}.`,
+          t("appLogs.clear.deleted", { count: result.deleted }),
         );
       }}
     />

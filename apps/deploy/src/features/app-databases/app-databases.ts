@@ -93,8 +93,11 @@ export function postgresHeadroom(input: HeadroomInput) {
 
 export type Headroom = ReturnType<typeof postgresHeadroom>;
 
-export function formatMb(mb: number) {
-  return mb >= 1024 ? `${Math.round((mb / 1024) * 10) / 10} GB` : `${mb} MB`;
+export function formatMb(mb: number, locale = "en") {
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  return mb >= 1024
+    ? `${number.format(mb / 1024)} GB`
+    : `${number.format(mb)} MB`;
 }
 
 const RESTORE_MOVES: Record<PostgresRestoreStatus, PostgresRestoreStatus[]> = {

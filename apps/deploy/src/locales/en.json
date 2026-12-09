@@ -59,7 +59,13 @@
       "usesThisDatabase": "uses this database"
     },
     "postgresChoice": {
-      "wherePostgresRuns": "Where Postgres runs"
+      "wherePostgresRuns": "Where Postgres runs",
+      "onThisServer": "On this server",
+      "freeShared": "Free, shared",
+      "dedicatedDatabase": "Dedicated database",
+      "notAvailableHere": "Not available here",
+      "itsOwnDatabaseAnd": "Its own database and user on a Postgres next to your apps. Backed up, restore to any minute. Best for small apps.",
+      "aSeparateDatabaseServer": "A separate database server with its own memory and disk, in a private network with the server. For big or busy databases."
     },
     "removeSharedPostgresCard": {
       "removeThisPostgres": "Remove this Postgres",
@@ -95,6 +101,41 @@
       "n1OpenTheTunnel": "1. Open the tunnel (keep it running)",
       "n2ConnectWithPsql": "2. Connect with psql in another terminal",
       "orConnectDbeeIn": "Or connect dbee in Neovim to this URL"
+    },
+    "tab": {
+      "itsServer": "its server",
+      "give": "Give {app} its own Postgres database on {server}. Free, backed up, and reachable only from apps on this server. Soroi Deploy sets DATABASE_URL for you.",
+      "postgresIsOnIts": "Postgres is on its way. The password shows here once.",
+      "onShared": "On the shared Postgres of {server}. Only apps on this server can connect.",
+      "backupsOffHere": "Backups off here",
+      "noneYet": "None yet",
+      "newPasswordSetThe": "New password set. The app restarts with it. Reveal it once above.",
+      "theDatabaseIsBeing": "The database is being deleted. Backups keep it until they expire.",
+      "theCopyIsBeing": "The copy is being deleted."
+    },
+    "settings": {
+      "sshHost": "SSH host",
+      "sshUser": "SSH user",
+      "host": "Host",
+      "port": "Port",
+      "database": "Database",
+      "user": "User"
+    },
+    "sharing": {
+      "accessIsEndingThe": "Access is ending. The role goes and no data is deleted."
+    },
+    "removeShared": {
+      "theSharedPostgresIs": "The shared Postgres is being removed.",
+      "description": "No database is left on it. Removing it frees {memory} of memory on the server. A database you add later starts a new one."
+    },
+    "sharedDatabases": {
+      "noApp": "No app"
+    },
+    "sharedDetail": {
+      "upTo": "up to {memory}",
+      "free": "{free} of {total} stays free on the server",
+      "noneYet": "None yet",
+      "archivingFailedSoroiDeploy": "Archiving failed. Soroi Deploy retries."
     }
   },
   "appLogs": {
@@ -110,7 +151,6 @@
       "live": "Live",
       "connecting": "Connecting",
       "timesInUtcKept": "Times in UTC. Kept for {RETENTION_DAYS} days.",
-      "shown": "shown",
       "shownLines": "shown lines",
       "newLinesStoppedComing": "New lines stopped coming: {message} Reload the page to try again.",
       "appLogs": "App logs",
@@ -122,7 +162,29 @@
       "searchLogsThenPress": "Search logs, then press Enter",
       "searchLogs": "Search logs",
       "clearSearch": "Clear search",
-      "level": "Level"
+      "level": "Level",
+      "all": "All",
+      "warningsAndErrors": "Warnings and errors",
+      "errors": "Errors",
+      "allOutput": "All output",
+      "standardOutput": "Standard output",
+      "errorOutput": "Error output",
+      "soroiDeployEvents": "Soroi Deploy events"
+    },
+    "clear": {
+      "title": "Delete the logs of {app}?",
+      "deleted": "Deleted {count, plural, one {# line} other {# lines}}."
+    },
+    "download": {
+      "cut": "Saved the newest {count} lines.",
+      "couldNotSaveThe": "Could not save the logs."
+    },
+    "lines": {
+      "shownCount": "{count, plural, one {# line shown} other {# lines shown}}",
+      "noOlderLinesMatch": "No older lines match.",
+      "start": "Start of the stored log. Soroi Deploy keeps {days} days.",
+      "noLinesMatchNew": "No lines match. New lines that match show up here.",
+      "noLogsYetWhat": "No logs yet. What the app prints shows up here a second later."
     }
   },
   "approvals": {
@@ -135,14 +197,14 @@
       "cost": "Cost:"
     },
     "approvalBatchBar": {
-      "selected": "{plural} selected",
+      "selected": "{count, plural, one {# plan} other {# plans}} selected",
       "destructivePlansAreApproved": "· destructive plans are approved one at a time",
       "reject": "Reject {count}",
       "nothingInThemRuns": "Nothing in them runs. Agents must plan the changes again.",
       "approve": "Approve {count}",
       "soroiDeployApprovesAll": "Soroi Deploy approves all of them, then runs them one after another.",
       "total": "Total:",
-      "leftOutOpenEach": "{plural} left out: {join}. Open each one to approve it on its own."
+      "leftOutOpenEach": "{count, plural, one {# destructive plan} other {# destructive plans}} left out: {join}. Open each one to approve it on its own."
     },
     "approvalDetail": {
       "approvals": "Approvals",
@@ -153,18 +215,21 @@
       "steps": "Steps",
       "eachStepSStatus": "Each step's status while it runs.",
       "total": "Total",
-      "thisChangeIsFree": "This change is free."
+      "thisChangeIsFree": "This change is free.",
+      "planned": "Planned {date}"
     },
     "approvalList": {
       "approvals": "Approvals",
       "changesThatWaitFor": "Changes that wait for a person. AI agents can plan paid or destructive changes, but only you can approve them.",
       "nothingWaitsForYou": "Nothing waits for you",
       "whenAnAgentPlans": "When an agent plans a paid or destructive change, it shows up here.",
-      "plansFrom": "{count} plans from {describePlanActor} ·"
+      "plansFrom": "{count} plans from {describePlanActor} ·",
+      "waiting": "{count, plural, one {# plan waiting} other {# plans waiting}}"
     },
     "approvalRow": {
       "destructive": "Destructive",
-      "paid": "Paid"
+      "paid": "Paid",
+      "select": "Select \"{summary}\""
     },
     "expiryCountdown": {
       "expires": "Expires {utc}",
@@ -173,6 +238,50 @@
     },
     "pendingApprovalsCount": {
       "plansWaitForApproval": "plans wait for approval"
+    },
+    "cost": {
+      "free": "Free",
+      "monthly": "{price}/month",
+      "nowPlusMonthly": "{once} now + {monthly}",
+      "onceNow": "{once} now, once"
+    },
+    "actor": {
+      "mcp": "{agent} via MCP",
+      "anAgent": "An agent",
+      "assistant": "Assistant",
+      "user": "A person in Soroi Deploy",
+      "system": "Soroi Deploy"
+    },
+    "actions": {
+      "planApprovedAndDone": "Plan approved and done.",
+      "thePlanDidNot": "The plan did not run.",
+      "approvalFailedTryAgain": "Approval failed. Try again.",
+      "planRejectedNothingChanged": "Plan rejected. Nothing changed.",
+      "rejectFailedTryAgain": "Reject failed. Try again.",
+      "approveADestructiveChange": "Approve a destructive change?",
+      "approveThisChange": "Approve this change?"
+    },
+    "batch": {
+      "approvalFailedTryAgain": "Approval failed. Try again.",
+      "didNotRun": "did not run.",
+      "approvedDone": "{count, plural, one {# plan} other {# plans}} approved and done.",
+      "partlyDone": "{count, plural, one {# plan} other {# plans}} done, {failed} not: {reasons}",
+      "rejected": "{count, plural, one {# plan} other {# plans}} rejected.",
+      "rejectFailedTryAgain": "Reject failed. Try again.",
+      "rejectTitle": "Reject {count, plural, one {# plan} other {# plans}}?",
+      "approveTitle": "Approve {count, plural, one {# change} other {# changes}}?",
+      "approveAndRun": "Approve and run {count}"
+    },
+    "detail": {
+      "monthlyCost": "Monthly cost"
+    },
+    "planStatus": {
+      "approved": "Approved",
+      "running": "Running",
+      "done": "Done",
+      "rejected": "Rejected",
+      "failed": "Failed",
+      "expired": "Expired"
     }
   },
   "apps": {

@@ -64,6 +64,9 @@ function create(locale: Locale) {
       dateFormat({ dateStyle: "medium", timeStyle: "short" }).format(
         new Date(value),
       ),
+    // "9 Dec 2026, 14:05 UTC". UTC is written the same in every language here.
+    utc: (value: Date | string | number) =>
+      `${dateFormat({ dateStyle: "medium", timeStyle: "short" }).format(new Date(value))} UTC`,
     time: (value: Date | string | number) =>
       dateFormat({ hour: "2-digit", minute: "2-digit" }).format(
         new Date(value),

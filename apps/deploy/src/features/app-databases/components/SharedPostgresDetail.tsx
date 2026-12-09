@@ -109,11 +109,14 @@ export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
           value={
             live && live.memoryLimitBytes > 0
               ? `${formatBytes(live.memoryBytes)} / ${formatMb(detail.memoryMb)}`
-              : `up to ${formatMb(detail.memoryMb)}`
+              : t("appDatabases.sharedDetail.upTo", { memory: formatMb(detail.memoryMb, t.locale) })
           }
           hint={
             headroom
-              ? `${formatMb(Math.max(0, headroom.freeMb))} of ${formatMb(headroom.totalMb)} stays free on the server`
+              ? t("appDatabases.sharedDetail.free", {
+                  free: formatMb(Math.max(0, headroom.freeMb), t.locale),
+                  total: formatMb(headroom.totalMb, t.locale),
+                })
               : undefined
           }
         />
@@ -123,14 +126,14 @@ export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
             live?.lastArchivedAt
               ? timeAgo(live.lastArchivedAt, now)
               : detail.backupsOn
-                ? "None yet"
+                ? t("appDatabases.sharedDetail.noneYet")
                 : "Off"
           }
           hint={
             live?.lastFailedArchiveAt &&
             (!live.lastArchivedAt ||
               live.lastFailedArchiveAt > live.lastArchivedAt)
-              ? "Archiving failed. Soroi Deploy retries."
+              ? t("appDatabases.sharedDetail.archivingFailedSoroiDeploy")
               : undefined
           }
         />

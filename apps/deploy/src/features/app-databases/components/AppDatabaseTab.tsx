@@ -30,7 +30,7 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
   const state = useAppDatabase(appId);
   const { data } = state;
   const database = data.database;
-  const server = data.serverName ?? "its server";
+  const server = data.serverName ?? t("appDatabases.tab.itsServer");
 
   if (!database) {
     return (
@@ -40,7 +40,7 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
           <EmptyState
             icon={Database}
             title={t("appDatabases.appDatabaseTab.noDatabaseYet")}
-            description={`Give ${data.appName} its own Postgres database on ${server}. Free, backed up, and reachable only from apps on this server. Soroi Deploy sets DATABASE_URL for you.`}
+            description={t("appDatabases.tab.give", { app: data.appName, server })}
             action={
               <DatabasePlanButton
                 request={{ operation: "app.add_database", input: { appId } }}
@@ -52,7 +52,7 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
                 }
                 variant="primary"
                 confirmLabel={t("appDatabases.appDatabaseTab.addDatabase")}
-                done="Postgres is on its way. The password shows here once."
+                done={t("appDatabases.tab.postgresIsOnIts")}
               />
             }
           />
@@ -67,7 +67,7 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
       <AppDatabaseCredentials state={state} />
       <Card
         title={t("appDatabases.appDatabaseTab.postgresDatabase")}
-        description={`On the shared Postgres of ${server}. Only apps on this server can connect.`}
+        description={t("appDatabases.tab.onShared", { server })}
         actions={
           data.instance ? (
             <Link
@@ -128,8 +128,8 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
                     .slice(0, 16)
                     .replace("T", " ")
                 : data.instance?.backupsOn === false
-                  ? "Backups off here"
-                  : "None yet"
+                  ? t("appDatabases.tab.backupsOffHere")
+                  : t("appDatabases.tab.noneYet")
             }
           />
         </dl>
@@ -157,7 +157,7 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
             }
             disabled={database.status !== "ready"}
             confirmLabel={t("appDatabases.appDatabaseTab.rotatePassword")}
-            done="New password set. The app restarts with it. Reveal it once above."
+            done={t("appDatabases.tab.newPasswordSetThe")}
           />
           <DatabasePlanButton
             request={{ operation: "app.remove_database", input: { appId } }}
@@ -170,7 +170,7 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
             variant="danger"
             disabled={data.sharing.usedBy.length > 0}
             confirmLabel={t("appDatabases.appDatabaseTab.deleteDatabase")}
-            done="The database is being deleted. Backups keep it until they expire."
+            done={t("appDatabases.tab.theDatabaseIsBeing")}
           />
         </div>
       </Card>
@@ -225,7 +225,7 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
                   variant="ghost"
                   disabled={copy.status !== "ready" && copy.status !== "failed"}
                   confirmLabel={t("appDatabases.appDatabaseTab.deleteCopy")}
-                  done="The copy is being deleted."
+                  done={t("appDatabases.tab.theCopyIsBeing")}
                 />
               </li>
             ))}

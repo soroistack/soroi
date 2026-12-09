@@ -1,13 +1,14 @@
 import type { Plan } from "~/features/operations/operations";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
-import { formatPlanCost } from "~/features/approvals/approvals";
+import { planCostText } from "~/features/approvals/approvals";
 import { ExpiryCountdown } from "~/features/approvals/components/ExpiryCountdown";
 import { PlanActorBadge } from "~/features/approvals/components/PlanActorBadge";
 import { useT } from "~/features/i18n/use-t";
 import { Badge } from "~/ui/Badge";
 import { Checkbox } from "~/ui/Checkbox";
 import { StatusDot } from "~/ui/StatusDot";
+import { useFormat } from "~/features/i18n/use-t";
 
 export function ApprovalRow({
   plan,
@@ -20,11 +21,12 @@ export function ApprovalRow({
   selected: boolean;
   onSelectedChange: (selected: boolean) => void;
 }) {
+  const format = useFormat();
   const t = useT();
   return (
     <div className="hover:bg-raised/50 flex items-center gap-3 pl-4 transition-colors sm:pl-5">
       <Checkbox
-        aria-label={`Select "${plan.summary}"`}
+        aria-label={t("approvals.approvalRow.select", { summary: plan.summary })}
         checked={selected}
         onCheckedChange={(checked) => onSelectedChange(checked)}
       />
@@ -58,7 +60,7 @@ export function ApprovalRow({
           </div>
         </div>
         <span className="text-fg shrink-0 text-right font-mono text-sm tabular-nums">
-          {formatPlanCost(plan.cost)}
+          {planCostText(t, format, plan.cost)}
         </span>
         <ChevronRight
           aria-hidden

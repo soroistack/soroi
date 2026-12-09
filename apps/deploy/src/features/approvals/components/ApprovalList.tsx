@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  describePlanActor,
+  planActorText,
   groupPendingPlans,
   PENDING_REFETCH_MS,
 } from "~/features/approvals/approvals";
@@ -50,9 +50,7 @@ export function ApprovalList() {
         title={t("approvals.approvalList.approvals")}
         description={t("approvals.approvalList.changesThatWaitFor")}
         meta={
-          plans.length === 1
-            ? "1 plan waiting"
-            : `${plans.length} plans waiting`
+          t("approvals.approvalList.waiting", { count: plans.length })
         }
       />
       <GlassPanel brackets={plans.length > 0} className="overflow-hidden">
@@ -98,7 +96,7 @@ export function ApprovalList() {
                               <span className="text-fg-muted text-sm">
                                 {t("approvals.approvalList.plansFrom", {
                                   count: group.plans.length,
-                                  describePlanActor: describePlanActor(
+                                  describePlanActor: planActorText(t, 
                                     first.actor,
                                     agentNames,
                                   ),

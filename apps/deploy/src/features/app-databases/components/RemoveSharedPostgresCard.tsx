@@ -25,7 +25,7 @@ export function RemoveSharedPostgresCard({
       await queryClient.invalidateQueries({
         queryKey: trpc.appDatabases.pathKey(),
       });
-      toast.success("The shared Postgres is being removed.");
+      toast.success(t("appDatabases.removeShared.theSharedPostgresIs"));
       await navigate({ to: "/databases" });
     },
   });
@@ -39,7 +39,7 @@ export function RemoveSharedPostgresCard({
   return (
     <Card
       title={t("appDatabases.removeSharedPostgresCard.removeThisPostgres")}
-      description={`No database is left on it. Removing it frees ${formatMb(detail.memoryMb)} of memory on the server. A database you add later starts a new one.`}
+      description={t("appDatabases.removeShared.description", { memory: formatMb(detail.memoryMb, t.locale) })}
       actions={
         <Button
           size="sm"

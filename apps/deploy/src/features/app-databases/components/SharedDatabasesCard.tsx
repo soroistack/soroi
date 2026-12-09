@@ -58,7 +58,7 @@ export function SharedDatabasesCard({
                       {row.app.name}
                     </Link>
                   ) : (
-                    "No app"
+                    t("appDatabases.sharedDatabases.noApp")
                   )}
                 </span>
                 <span className="text-fg-muted font-mono text-sm tabular-nums">

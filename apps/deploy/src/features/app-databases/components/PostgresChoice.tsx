@@ -41,16 +41,16 @@ export function PostgresChoice({
         choices={[
           {
             value: "shared",
-            label: "On this server",
-            detail: "Free, shared",
+            label: t("appDatabases.postgresChoice.onThisServer"),
+            detail: t("appDatabases.postgresChoice.freeShared"),
             disabled: sharedOff !== undefined,
           },
           {
             value: "dedicated",
-            label: "Dedicated database",
+            label: t("appDatabases.postgresChoice.dedicatedDatabase"),
             detail:
               dedicatedCents === null
-                ? "Not available here"
+                ? t("appDatabases.postgresChoice.notAvailableHere")
                 : `${format.money(dedicatedCents)}/mo`,
             disabled: dedicatedOff,
           },
@@ -59,8 +59,8 @@ export function PostgresChoice({
       <p className="text-fg-muted text-[0.8125rem]">
         {value === "shared"
           ? (sharedNote ??
-            "Its own database and user on a Postgres next to your apps. Backed up, restore to any minute. Best for small apps.")
-          : "A separate database server with its own memory and disk, in a private network with the server. For big or busy databases."}
+            t("appDatabases.postgresChoice.itsOwnDatabaseAnd"))
+          : t("appDatabases.postgresChoice.aSeparateDatabaseServer")}
       </p>
       {dedicatedNote && value === "shared" ? (
         <p className="text-fg-subtle text-xs">{dedicatedNote}</p>

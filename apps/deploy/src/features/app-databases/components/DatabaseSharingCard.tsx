@@ -59,7 +59,7 @@ export function DatabaseSharingCard({ data }: { data: AppDatabaseView }) {
               variant="ghost"
               disabled={!endable(access.status)}
               confirmLabel={t("appDatabases.databaseSharingCard.endAccess")}
-              done="Access is ending. The role goes and no data is deleted."
+              done={t("appDatabases.sharing.accessIsEndingThe")}
             />
           </li>
         ))}
@@ -96,7 +96,7 @@ export function DatabaseSharingCard({ data }: { data: AppDatabaseView }) {
               variant="ghost"
               disabled={!endable(access.status)}
               confirmLabel={t("appDatabases.databaseSharingCard.endAccess")}
-              done="Access is ending. The role goes and no data is deleted."
+              done={t("appDatabases.sharing.accessIsEndingThe")}
             />
           </li>
         ))}

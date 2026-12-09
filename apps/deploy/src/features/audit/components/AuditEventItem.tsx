@@ -3,7 +3,7 @@ import type { AppRouter } from "~/platform/root-router";
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { motion } from "motion/react";
-import { formatUtc } from "~/features/approvals/approvals";
+
 import { parseMcpAuditLabel } from "~/features/audit/audit";
 import {
   eventLabel,
@@ -14,6 +14,7 @@ import { AuditDetailValue } from "~/features/audit/components/AuditDetailValue";
 import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { duration, ease } from "~/ui/motion-presets";
+import { useFormat } from "~/features/i18n/use-t";
 
 type AuditEventRow =
   inferRouterOutputs<AppRouter>["audit"]["list"]["items"][number];
@@ -40,6 +41,7 @@ interface AuditEventItemProps {
 }
 
 export function AuditEventItem({ event, agentNames }: AuditEventItemProps) {
+  const format = useFormat();
   const t = useT();
   const [open, setOpen] = useState(false);
   const detailsId = useId();
@@ -71,7 +73,7 @@ export function AuditEventItem({ event, agentNames }: AuditEventItemProps) {
             dateTime={event.createdAt.toISOString()}
             className="text-fg-subtle font-mono text-xs tabular-nums"
           >
-            {formatUtc(event.createdAt)}
+            {format.utc(event.createdAt)}
           </time>
         </div>
         <p className="text-fg-muted text-sm">

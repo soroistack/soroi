@@ -2,7 +2,7 @@ import type { Plan } from "~/features/operations/operations";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  formatPlanCost,
+  planCostText,
   splitForBatchApprove,
 } from "~/features/approvals/approvals";
 import { useT } from "~/features/i18n/use-t";
@@ -10,13 +10,10 @@ import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
+import { useFormat } from "~/features/i18n/use-t";
 
 function message(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
-}
-
-function plural(count: number, word: string) {
-  return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
 // Approve or reject the selected plans with one confirmation. Approve leaves destructive plans
@@ -28,6 +25,7 @@ export function ApprovalBatchBar({
   plans: Plan[];
   onDone: () => void;
 }) {
+  const format = useFormat();
   const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -55,7 +53,7 @@ export function ApprovalBatchBar({
         planIds: approvable.map((plan) => plan.id),
       });
     } catch (error) {
-      toast.error(message(error, "Approval failed. Try again."));
+      toast.error(message(error, t("approvals.batch.approvalFailedTryAgain")));
       await refresh();
       throw error;
     }
@@ -69,16 +67,22 @@ export function ApprovalBatchBar({
         await execute.mutateAsync({ planId: result.planId });
       } catch (error) {
         failed.push(
-          `${result.plan.summary}: ${message(error, "did not run.")}`,
+          `${result.plan.summary}: ${message(error, t("approvals.batch.didNotRun"))}`,
         );
       }
     }
     const done = approvable.length - failed.length;
     if (failed.length === 0) {
-      toast.success(`${plural(done, "plan")} approved and done.`);
+      toast.success(
+        t("approvals.batch.approvedDone", { count: done }),
+      );
     } else {
       toast.error(
-        `${plural(done, "plan")} done, ${failed.length} not: ${failed.join(" ")}`,
+        t("approvals.batch.partlyDone", {
+          count: done,
+          failed: failed.length,
+          reasons: failed.join(" "),
+        }),
       );
     }
     onDone();
@@ -92,13 +96,15 @@ export function ApprovalBatchBar({
       });
       const failed = results.filter((result) => !result.ok);
       if (failed.length === 0) {
-        toast.success(`${plural(results.length, "plan")} rejected.`);
+        toast.success(
+          t("approvals.batch.rejected", { count: results.length }),
+        );
       } else {
         toast.error(failed.map((result) => result.message).join(" "));
       }
       onDone();
     } catch (error) {
-      toast.error(message(error, "Reject failed. Try again."));
+      toast.error(message(error, t("approvals.batch.rejectFailedTryAgain")));
     }
     await refresh();
   }
@@ -106,9 +112,7 @@ export function ApprovalBatchBar({
   return (
     <div className="border-line bg-raised/60 flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
       <span className="text-fg text-sm">
-        {t("approvals.approvalBatchBar.selected", {
-          plural: plural(plans.length, "plan"),
-        })}
+        {t("approvals.approvalBatchBar.selected", { count: plans.length })}
         {destructive.length > 0 ? (
           <span className="text-fg-muted">
             {t("approvals.approvalBatchBar.destructivePlansAreApproved")}
@@ -122,9 +126,9 @@ export function ApprovalBatchBar({
               {t("approvals.approvalBatchBar.reject", { count: plans.length })}
             </Button>
           }
-          title={`Reject ${plural(plans.length, "plan")}?`}
+          title={t("approvals.batch.rejectTitle", { count: plans.length })}
           description={t("approvals.approvalBatchBar.nothingInThemRuns")}
-          confirmLabel={`Reject ${plans.length}`}
+          confirmLabel={t("approvals.approvalBatchBar.reject", { count: plans.length })}
           tone="danger"
           size="md"
           onConfirm={rejectAll}
@@ -143,9 +147,9 @@ export function ApprovalBatchBar({
               })}
             </Button>
           }
-          title={`Approve ${plural(approvable.length, "change")}?`}
+          title={t("approvals.batch.approveTitle", { count: approvable.length })}
           description={t("approvals.approvalBatchBar.soroiDeployApprovesAll")}
-          confirmLabel={`Approve and run ${approvable.length}`}
+          confirmLabel={t("approvals.batch.approveAndRun", { count: approvable.length })}
           size="lg"
           onConfirm={approveAndRun}
         >
@@ -158,7 +162,7 @@ export function ApprovalBatchBar({
                 <div className="flex justify-between gap-3">
                   <span className="text-fg font-medium">{plan.summary}</span>
                   <span className="text-fg-muted shrink-0 font-mono tabular-nums">
-                    {formatPlanCost(plan.cost)}
+                    {planCostText(t, format, plan.cost)}
                   </span>
                 </div>
                 <ul className="text-fg-muted flex list-disc flex-col gap-1 pl-4">
@@ -172,13 +176,13 @@ export function ApprovalBatchBar({
           <p className="text-fg-muted text-sm">
             {t("approvals.approvalBatchBar.total")}
             <span className="text-fg font-mono tabular-nums">
-              {formatPlanCost(total)}
+              {planCostText(t, format, total)}
             </span>
           </p>
           {destructive.length > 0 ? (
             <Alert tone="info">
               {t("approvals.approvalBatchBar.leftOutOpenEach", {
-                plural: plural(destructive.length, "destructive plan"),
+                count: destructive.length,
                 join: destructive.map((plan) => plan.summary).join("; "),
               })}
             </Alert>
