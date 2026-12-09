@@ -19,8 +19,10 @@ import { Badge } from "~/ui/Badge";
 import { Card } from "~/ui/Card";
 import { PageHeader } from "~/ui/PageHeader";
 import { useFormat } from "~/features/i18n/use-t";
+import { useMessage } from "~/features/i18n/message-catalog";
 
 export function ApprovalDetail({ planId }: { planId: string }) {
+  const message = useMessage();
   const format = useFormat();
   const t = useT();
   const trpc = useTRPC();
@@ -69,7 +71,7 @@ export function ApprovalDetail({ planId }: { planId: string }) {
           )}
         </span>
       </div>
-      {plan.error ? <Alert>{plan.error}</Alert> : null}
+      {plan.error ? <Alert>{message(plan.error)}</Alert> : null}
       <Card
         brackets
         title={t("approvals.approvalDetail.whatHappens")}

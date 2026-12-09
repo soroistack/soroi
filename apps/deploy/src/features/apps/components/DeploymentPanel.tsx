@@ -12,6 +12,7 @@ import { Alert } from "~/ui/Alert";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { IconButton } from "~/ui/IconButton";
 import { useFormat } from "~/features/i18n/use-t";
+import { useMessage } from "~/features/i18n/message-catalog";
 
 interface DeploymentPanelProps {
   deploymentId: string;
@@ -27,6 +28,7 @@ export function DeploymentPanel({
   repo,
   onClose,
 }: DeploymentPanelProps) {
+  const message = useMessage();
   const format = useFormat();
   const t = useT();
   const trpc = useTRPC();
@@ -64,7 +66,7 @@ export function DeploymentPanel({
         />
       </header>
       {deployment.isError ? <Alert>{deployment.error.message}</Alert> : null}
-      {data?.error ? <Alert>{data.error}</Alert> : null}
+      {data?.error ? <Alert>{message(data.error)}</Alert> : null}
       {data?.logTruncated ? (
         <p className="text-fg-subtle text-xs">
           {t("apps.deploymentPanel.thisLogWasToo")}

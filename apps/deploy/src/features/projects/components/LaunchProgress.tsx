@@ -8,6 +8,7 @@ import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
 import { ProgressBar } from "~/ui/ProgressBar";
+import { useMessage } from "~/features/i18n/message-catalog";
 
 interface LaunchProgressProps {
   planId: string;
@@ -24,6 +25,7 @@ export function LaunchProgress({
   onStartOver,
   onFinished,
 }: LaunchProgressProps) {
+  const message = useMessage();
   const t = useT();
   const trpc = useTRPC();
   const subscription = useSubscription(
@@ -84,7 +86,7 @@ export function LaunchProgress({
         </p>
       </div>
       <PlanStepList progress={progress} />
-      {failed && progress.error ? <Alert>{progress.error}</Alert> : null}
+      {failed && progress.error ? <Alert>{message(progress.error)}</Alert> : null}
       {done || (failed && finished.length > 0) ? (
         <LaunchResult outcome={outcome} />
       ) : null}

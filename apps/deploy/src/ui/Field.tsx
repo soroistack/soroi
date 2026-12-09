@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Field as BaseField } from "@base-ui/react/field";
 import { cn } from "~/ui/class-names";
+import { useMessage } from "~/features/i18n/message-catalog";
 
 interface FieldProps {
   label: ReactNode;
@@ -22,7 +23,9 @@ export function Field({
   className,
   children,
 }: FieldProps) {
-  const message = typeof error === "string" ? error : error?.find(Boolean);
+  const translate = useMessage();
+  const raw = typeof error === "string" ? error : error?.find(Boolean);
+  const message = raw ? translate(raw) : raw;
 
   return (
     <BaseField.Root
