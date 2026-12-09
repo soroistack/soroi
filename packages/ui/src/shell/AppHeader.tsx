@@ -16,6 +16,7 @@ import { ReportBugDialog } from "./ReportBugDialog";
 import { SuiteButton } from "./SuiteButton";
 import { UserMenu } from "./UserMenu";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
+import { useUiText } from "../text/ui-text";
 
 export type HeaderWorkspaces = {
   workspaces: SuiteWorkspace[];
@@ -60,20 +61,21 @@ export function AppHeader({
   sticky?: boolean;
   className?: string;
 }) {
+  const text = useUiText();
   const [reporting, setReporting] = useState(false);
   const menuItems: UserMenuItem[] = [
     ...(userMenuItems ?? []),
     ...(canAskQuestions(domain)
       ? [
           {
-            label: "Ask a question",
+            label: text.askQuestion,
             icon: LifeBuoy,
             onSelect: () => openSupportChat(domain, user ?? undefined),
           },
         ]
       : []),
     ...(canReportBugs(app, domain)
-      ? [{ label: "Report a bug", icon: Bug, onSelect: () => setReporting(true) }]
+      ? [{ label: text.reportBug, icon: Bug, onSelect: () => setReporting(true) }]
       : []),
   ];
   return (

@@ -86,3 +86,7 @@ The header:
 The header always shows the apps menu, a grid of the Soroi apps, next to the avatar. Account is settings, not an app, so it is not in the grid. The avatar opens this app's menu: the app's own entries from `userMenuItems`, then Account settings (in Soroi Account) and Sign out.
 
 Mount `<SuiteSwitcher current="notes" domain={SOROI_DOMAIN} />` once, unless the app has its own ⌘K palette. Then that palette opens on `onOpenSuiteSwitcher` and lists the apps itself.
+
+## Translated apps
+
+The shell and status pages show English words from `UI_TEXT` (`src/text/ui-text.ts`). An app with translations wraps its tree in `UiTextProvider` and passes its own words for the same keys. Soroi Deploy does this from its locale files (`suite.*` keys).

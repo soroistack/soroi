@@ -892,6 +892,17 @@
     "rebootServer": "Reboot {name}",
     "detailReboot": "reboot"
   },
+  "common": {
+    "exclVat": "{price}, excl. VAT",
+    "perMonth": "{price}/mo",
+    "now": "{price} now",
+    "confirm": "Confirm",
+    "duration": {
+      "minutes": "{n} min",
+      "hours": "{n} h",
+      "days": "{n} d"
+    }
+  },
   "costs": {
     "costsPage": {
       "costs": "Costs",
@@ -921,6 +932,130 @@
       "floatingIp": "Floating IP",
       "loadBalancer": "Load balancer",
       "snapshot": "Snapshot"
+    }
+  },
+  "counts": {
+    "domains": "{count, plural, one {# domain} other {# domains}}",
+    "buckets": "{count, plural, one {# bucket} other {# buckets}}",
+    "servers": "{count, plural, one {# server} other {# servers}}",
+    "rules": "{count, plural, one {# rule} other {# rules}}",
+    "firewalls": "{count, plural, one {# firewall} other {# firewalls}}",
+    "apps": "{count, plural, one {# app} other {# apps}}",
+    "volumes": "{count, plural, one {# volume} other {# volumes}}",
+    "keys": "{count, plural, one {# key} other {# keys}}",
+    "databases": "{count, plural, one {# database} other {# databases}}"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Managed Postgres hosting · Soroi Deploy",
+      "description": "A Postgres database on its own server, run for you: backups every few minutes, restore to any minute of the last 14 days, private or public access. Monthly prices from Soroi Deploy."
+    },
+    "hero": {
+      "title": "Postgres, run for you",
+      "lead": "Pick a size and a location. Soroi Deploy starts a server for your database, backs it up all day and gives you a connection string. You never log in to the server.",
+      "create": "Create a database",
+      "agent": "Set it up with an AI agent",
+      "invited": "Soroi Deploy is open to invited workspaces for now.",
+      "anatomyLabel": "The connection string you get, part by part"
+    },
+    "anatomy": {
+      "user": "Your user",
+      "password": "Shown once",
+      "host": "Private address",
+      "database": "Your first database",
+      "tls": "Always TLS"
+    },
+    "engines": {
+      "title": "Which databases",
+      "text": "PostgreSQL 17, or 16 if your app needs it. Each server runs one Postgres, and you can add more databases and users to it. MySQL, MariaDB and Redis are not offered."
+    },
+    "plans": {
+      "title": "Sizes and prices",
+      "text": "Every database gets its own server. Nobody else's queries run on it.",
+      "columns": {
+        "size": "Size",
+        "cpu": "CPU",
+        "memory": "Memory",
+        "disk": "Disk",
+        "price": "Per month"
+      },
+      "sizes": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "xlarge": "Extra large"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} GB",
+      "specs": "{cores} vCPU, {memoryGb} GB memory, {diskGb} GB disk",
+      "noPrice": "In the form",
+      "priced": "Prices without VAT, for a database in {city}. Backups are included. You pay by the hour, never more than the monthly price.",
+      "unpriced": "Prices are not available right now. The form shows the monthly price before anything starts.",
+      "grow": "Grow the disk any time without downtime. A bigger size needs a restart of a few minutes."
+    },
+    "included": {
+      "title": "What you get",
+      "backups": {
+        "name": "Backups",
+        "text": "Every change goes to encrypted backup storage within 5 minutes. A full backup each week, a smaller one each day, all kept for 14 days."
+      },
+      "restore": {
+        "name": "Restore",
+        "text": "Pick any minute of the last 14 days. The copy starts as a new database next to the old one, so nothing is overwritten."
+      },
+      "tested": {
+        "name": "Tested backups",
+        "text": "Once a week Soroi Deploy restores a backup on its own and checks that the data is there."
+      },
+      "private": {
+        "name": "Private access",
+        "text": "By default only your servers in the same region reach the database, over the private network."
+      },
+      "public": {
+        "name": "Public access",
+        "text": "Turn it on to connect from your laptop or another cloud. Only the IP ranges you list get in, always over TLS."
+      },
+      "connection": {
+        "name": "Connection info",
+        "text": "Host, port, user and a ready connection string, with examples for psql, Node, Prisma, PHP and Python. The password shows once. Make a new one any time."
+      },
+      "live": {
+        "name": "Live numbers",
+        "text": "CPU, connections and disk use while it runs."
+      }
+    },
+    "start": {
+      "title": "From sign-up to a connection string",
+      "account": {
+        "title": "Make a Soroi account",
+        "text": "One account for every Soroi app. The database form opens right after."
+      },
+      "size": {
+        "title": "Pick a size and a location",
+        "text": "You see the monthly price before anything starts."
+      },
+      "connect": {
+        "title": "Connect your app",
+        "text": "The server is ready in a few minutes. Copy the connection string into your app."
+      }
+    },
+    "agent": {
+      "title": "Or ask your AI agent",
+      "text": "Soroi Deploy's tools are part of the Soroi MCP server. Your agent plans the database, you approve the price in Soroi Deploy, and the agent gets the connection details for your app.",
+      "password": "The password never passes through the agent. You see it once in Soroi Deploy.",
+      "addLabel": "Add Soroi to Claude Code",
+      "promptLabel": "Then ask",
+      "prompt": "Create a small Postgres 17 database called shop in Helsinki. Then show me how to connect my app to it.",
+      "toolsLabel": "Tools your agent can use"
+    },
+    "closing": {
+      "title": "Start with a small database",
+      "priced": "{price} a month, without VAT. Grow it when your app does.",
+      "unpriced": "Grow it when your app does."
+    },
+    "copy": {
+      "command": "command",
+      "prompt": "prompt"
     }
   },
   "databases": {
@@ -955,6 +1090,7 @@
     },
     "createDatabaseForm": {
       "createDatabase": "Create database",
+      "postgresOnItsOwn": "Postgres on its own server, with backups and restore to any minute. Soroi Deploy shows the password once.",
       "loadingSizesAndPrices": "Loading sizes and prices",
       "databasesAreNotAvailable": "Databases are not available on this Soroi Deploy yet. The operator has not set up backup storage.",
       "name": "Name",
@@ -973,8 +1109,7 @@
       "enterAName": "Enter a name.",
       "addAtLeastOne": "Add at least one IP range, or turn off internet access.",
       "whereYourServersRun": "Where your servers run, so they connect over the private network.",
-      "yourServersReachIt": "Your servers reach it over the private network in the same region.",
-      "managedPostgres": "A managed Postgres database, with backups and restore to any minute. Soroi Deploy shows the password once."
+      "yourServersReachIt": "Your servers reach it over the private network in the same region."
     },
     "databaseDetail": {
       "databases": "Databases",
@@ -1213,1025 +1348,32 @@
       "backingUp": "Backing up Soroi Deploy's database now."
     }
   },
-  "firewalls": {
-    "applyFirewallDialog": {
-      "applyToServers": "Apply to servers",
-      "cancel": "Cancel",
-      "applyFirewall": "Apply firewall",
-      "limit": "A server can have {max} firewalls, including the Soroi Deploy egress guard. Free."
-    },
-    "createFirewallDialog": {
-      "createFirewall": "Create firewall",
-      "inboundTrafficIsAllowed": "Inbound traffic is allowed only where a rule allows it. Outbound mail ports 25 and 465 stay blocked. Free.",
-      "name": "Name",
-      "cancel": "Cancel"
-    },
-    "firewallDetail": {
-      "deleteFirewall": "Delete firewall",
-      "rules": "Rules",
-      "discardChanges": "Discard changes",
-      "saveRules": "Save rules",
-      "appliedTo": "Applied to",
-      "notAppliedToAny": "Not applied to any server yet.",
-      "savedRulesApplyAt": "Saved rules apply at once to every server listed here.",
-      "removeFirewall": "Remove firewall",
-      "protects": "Protects {count, plural, one {# server} other {# servers}}",
-      "renameFirewall": "Rename firewall",
-      "removeFrom": "Remove firewall from {server}"
-    },
-    "firewallList": {
-      "firewalls": "Firewalls",
-      "rulesForTheTraffic": "Rules for the traffic that reaches your servers.",
-      "noFirewallsYet": "No firewalls yet",
-      "createAFirewallThen": "Create a firewall, then apply it to your servers"
-    },
-    "ruleEditor": {
-      "presets": "Presets",
-      "descriptionOptional": "Description (optional)",
-      "noRulesAServer": "No rules. A server with this firewall accepts no inbound traffic.",
-      "addRule": "Add rule",
-      "inbound": "Inbound",
-      "outbound": "Outbound",
-      "from000": "From 0.0.0.0/0, ::/0",
-      "to000": "To 0.0.0.0/0, ::/0",
-      "postgresPreset": "Postgres from private network",
-      "pingPreset": "Ping",
-      "rulePort": "Rule {n} port",
-      "ruleSources": "Rule {n} sources",
-      "ruleDestinations": "Rule {n} destinations",
-      "removeRule": "Remove rule {n}",
-      "ruleDescription": "Rule {n} description"
-    },
-    "created": "Firewall \"{name}\" created."
-  },
-  "home": {
-    "homeHero": {
-      "inSoroiDeploy": "{noun} in Soroi Deploy",
-      "newApp": "New app",
-      "newServer": "New server",
-      "jumpAnywhere": "Jump anywhere",
-      "startWithOneApp": "Start with one app server. Then add your apps from GitHub. Many small apps share one server.",
-      "putYourAppsOn": "Put your apps on it: many small apps share one server."
-    },
-    "launchPad": {
-      "anEmptyLaunchPad": "An empty launch pad",
-      "yourServersShowUp": "Your servers show up here as planets and your apps as their moons.",
-      "newServer": "New server"
-    },
-    "loadGauge": {
-      "cpu": "CPU"
-    },
-    "recentDeploys": {
-      "recentDeploys": "Recent deploys",
-      "allApps": "All apps"
-    },
-    "stackDatabaseCard": {
-      "postgres": "Postgres {version} · {location}"
-    },
-    "stackServerCard": {
-      "memory": "Memory",
-      "disk": "Disk",
-      "soroiDeploy": "Soroi Deploy",
-      "postgres": "Postgres",
-      "noAppsYet": "No apps yet",
-      "memoryLabel": "{server} memory",
-      "diskLabel": "{server} disk",
-      "cpuLabel": "{server} CPU"
-    },
-    "launchCard": {
-      "free": "Free",
-      "mo": "/mo",
-      "priceUnavailable": "Price unavailable"
-    },
-    "stackAppChip": {
-      "live": "Live",
-      "deploying": "Deploying",
-      "down": "Down",
-      "stopped": "Stopped",
-      "aria": "App {name}, {state}"
-    },
-    "load": {
-      "calm": "Calm",
-      "busy": "Busy",
-      "hot": "Hot",
-      "maxed": "Maxed out"
-    },
-    "pressure": {
-      "cpu": "CPU",
-      "memory": "Memory",
-      "disk": "Disk"
-    },
-    "health": {
-      "liveApps": "{count, plural, one {# app} other {# apps}} live.",
-      "deployingNote": "Deploying {names}.",
-      "down": "{count, plural, one {{names} is down} other {{names} are down}}",
-      "otherLive": "{count, plural, one {# other app} other {# other apps}} live.",
-      "serverState": "{name} is {state}",
-      "pressure": "{part} at {percent}.",
-      "deploying": "Deploying {names}",
-      "serversCalm": "Servers are calm.",
-      "ready": "Servers are ready",
-      "allLive": "{count, plural, one {All # app live} other {All # apps live}}",
-      "calm": "{count, plural, one {The server is calm.} other {# servers, all calm.}}"
-    },
-    "setupStatus": {
-      "pendingDelegation": "Waiting for nameservers",
-      "provisioning": "Setting up",
-      "available": "Running",
-      "active": "Active"
-    }
-  },
-  "mcp": {
-    "aiAgentsCard": {
-      "aiAgents": "AI agents",
-      "agentsSuchAsClaude": "Agents such as Claude Code connect to all Soroi apps at once. Paid and destructive changes wait for your approval here. Connect an agent and choose what it may do in Soroi Account."
-    }
-  },
-  "networks": {
-    "renameDialog": {
-      "rename": "Rename",
-      "name": "Name",
-      "cancel": "Cancel"
-    },
-    "addSubnetDialog": {
-      "addSubnet": "Add subnet",
-      "networkZone": "Network zone",
-      "ipRange": "IP range",
-      "itMustNotOverlap": "It must not overlap another subnet.",
-      "cancel": "Cancel",
-      "description": "A range inside {range} for servers in one network zone."
-    },
-    "attachServerDialog": {
-      "attachServer": "Attach server",
-      "server": "Server",
-      "pickAServer": "Pick a server",
-      "privateIp": "Private IP",
-      "optionalLeaveEmptyAnd": "Optional. Leave empty and Soroi Deploy picks a free IP.",
-      "cancel": "Cancel",
-      "description": "Servers in {zones} can join. Free.",
-      "descriptionNoZone": "Servers in a zone with a subnet can join. Free."
-    },
-    "networkTopology": {
-      "noServersAttached": "No servers attached",
-      "aria": "Network {name} with {subnets, plural, one {# subnet} other {# subnets}} and {servers, plural, one {# server} other {# servers}}"
-    }
-  },
-  "offsiteBackups": {
-    "dataCopiesCard": {
-      "lockedCopiesOfThe": "Locked copies of the persistent folder",
-      "theLockedBackupBucket": "The locked backup bucket is not set up, so no copies are made. Set the OFFSITE_* values in Soroi Deploy's .env.",
-      "noCopyYetThe": "No copy yet. The first one starts the night after the app's first deploy.",
-      "lastTry": "Last try",
-      "utc": "{value} UTC",
-      "toRestoreRun": "To restore, run",
-      "onTheSoroiDeploy": "on the Soroi Deploy server. It never touches the live folder.",
-      "pnpmDataCopyFetch": "pnpm data-copy:fetch &lt;key&gt; &lt;new folder&gt;",
-      "description": "Every night after {hour}:00 UTC, Soroi Deploy packs this folder, encrypts it and copies it to the locked backup bucket. SQLite files are copied during a pause of a few seconds. Each copy is kept {days} days, and nobody can delete it sooner. Folders over {size} are skipped."
-    },
-    "lockedCopiesCard": {
-      "lockedCopies": "Locked copies",
-      "theLockedBackupBucket": "The locked backup bucket is not set up, so no copies are made. Set the OFFSITE_* values in Soroi Deploy's .env.",
-      "noCopyYetThe": "No copy yet. The first one starts within 15 minutes of a database being ready.",
-      "lastCopyFailed": "Last copy failed: {lastError}",
-      "lastCopy": "Last copy",
-      "noCopyMadeYet": "No copy made yet",
-      "description": "Every night after {hour}:00 UTC, Soroi Deploy copies each database, encrypted, to the locked backup bucket. Each copy is kept {days} days, and nobody can delete it sooner, not even you."
-    }
-  },
-  "operations": {
-    "actionProgress": {
-      "progressIsNotAvailable": "Progress is not available: {message}",
-      "connectingToMissionControl": "Connecting to mission control"
-    },
-    "planConfirmDialog": {
-      "thisHappens": "This happens:"
-    },
-    "planCostTable": {
-      "chargedNowOnceExcl": "Charged now, once, excl. VAT",
-      "perMonthExclVat": "Per month, excl. VAT",
-      "vatIsAddedAt": "VAT is added at checkout based on your billing address."
-    },
-    "planEffects": {
-      "stepsRunInThis": "Steps run in this order. If one fails, Soroi Deploy stops there and keeps what the earlier steps made. Nothing is undone automatically.",
-      "free": "Free"
-    },
-    "planStepList": {
-      "waiting": "Waiting",
-      "working": "Working",
-      "done": "Done",
-      "failed": "Failed",
-      "skipped": "Skipped"
-    }
-  },
-  "patching": {
-    "cardFixSection": {
-      "onYourServers": "On your servers"
-    },
-    "patchActivityNote": {
-      "appliedAutomaticallyThisWeek": "applied automatically this week",
-      "noPatchesNeededThis": "No patches needed this week",
-      "ready": "{count, plural, one {# patch} other {# patches}} ready to confirm"
-    },
-    "patchApplyButton": {
-      "apply": "Apply",
-      "postgresRestartsOnThe": "Postgres restarts on the patched image.",
-      "theServerRestartsNow": "The server restarts now.",
-      "restartPostgres": "Restart Postgres",
-      "restartServer": "Restart server"
-    },
-    "readyPatches": {
-      "readyToApply": "Ready to apply"
-    },
-    "cardFixLine": {
-      "fixInYourApp": "Fix in your app's code",
-      "notOnYourServers": "Not on your servers",
-      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} other { and # more}}",
-      "lineServer": "{state} on {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} other { and # more}}"
-    },
-    "fixState": {
-      "patched": "Patched",
-      "patchesItself": "Patches itself",
-      "patchReady": "Patch ready",
-      "notAffected": "Not affected",
-      "fixInYourApp": "Fix in your app",
-      "waitingForAFix": "Waiting for a fix",
-      "notKnownYet": "Not known yet"
-    }
-  },
-  "projects": {
-    "launchProgress": {
-      "progressIsNotAvailable": "Progress is not available: {message}",
-      "connectingToMissionControl": "Connecting to mission control",
-      "everythingBelowRunsNow": "Everything below runs now. The server finishes booting in a minute.",
-      "stopped": "Soroi Deploy stopped at the failed step and kept what the earlier steps made. Nothing was undone.",
-      "step": "Step {step} of {total}. You can leave this page: setup goes on.",
-      "setUpAnotherProject": "Set up another project",
-      "startOver": "Start over",
-      "ready": "{name} is ready",
-      "setupStopped": "Setting up {name} stopped",
-      "settingUp": "Setting up {name}"
-    },
-    "launchResult": {
-      "server": "Server {name}",
-      "open": "Open",
-      "sshCommand": "SSH command",
-      "theIpAddressShows": "The IP address shows on the server page in a moment.",
-      "databaseOnTheServer": "Database {name} on the server",
-      "theAppAlreadyHas": "The app already has DATABASE_URL. The password shows once, on the app's Database tab.",
-      "database": "Database {name}",
-      "connectionLink": "connection link",
-      "itStartsInA": "It starts in a few minutes. The password shows once, on the database page. Connect from your server over the private network.",
-      "domain": "Domain {name}",
-      "soroiDeployRegisteredIn": "Soroi Deploy registered {name} in your name and pointed it at these nameservers. It can take a few hours to resolve everywhere.",
-      "setTheseNameserversWhere": "Set these nameservers where you bought {name}. The switch can take a few hours.",
-      "extraDiskMountedUnder": "Extra disk {name}, mounted under /mnt",
-      "app": "App {name}",
-      "theFirstDeployStarts": "The first deploy starts when the server is ready. Every push deploys again.",
-      "nextDeployYourApp": "Next: deploy your app",
-      "pushFromGithubOr": "Push from GitHub or GitLab and Soroi Deploy builds and runs it on this server.",
-      "newApp": "New app",
-      "watchTheFirstDeploy": "Watch the first deploy",
-      "openApp": "Open app"
-    },
-    "launchReview": {
-      "thisHappensInThis": "This happens, in this order, when you launch:",
-      "back": "Back",
-      "launchFor": "Launch for",
-      "nowPlusMonthly": "{once} now + {monthly}/mo"
-    }
-  },
-  "servers": {
-    "backupsToggle": {
-      "dailyBackups": "Daily backups",
-      "turnOffAndDelete": "Turn off and delete backups",
-      "turnOnBackups": "Turn on backups"
-    },
-    "dangerZone": {
-      "dangerZone": "Danger zone",
-      "eachChangeShowsIts": "Each change shows its exact plan before it runs.",
-      "resize": "Resize",
-      "changeVcpuMemoryAnd": "Change vCPU, memory and disk. The server must be shut down.",
-      "rebuild": "Rebuild",
-      "eraseTheDiskAnd": "Erase the disk and install a fresh operating system. IPs stay.",
-      "delete": "Delete",
-      "deleteTheServerIts": "Delete the server, its disk and its auto-delete IPs. Volumes stay."
-    },
-    "deleteServerButton": {
-      "deleteServer": "Delete server",
-      "deleting": "Server “{name}” is being deleted."
-    },
-    "diskChoice": {
-      "disk": "Disk",
-      "cpuMemoryAndDisk": "CPU, memory and disk",
-      "growTheDiskTo": "Grow the disk to {targetDiskGb} GB at no extra cost. You cannot go back to {type} or any type with a smaller disk.",
-      "cpuAndMemoryOnly": "CPU and memory only",
-      "keepTheGbDisk": "Keep the {currentDiskGb} GB disk. You can size back down to {type} later."
-    },
-    "diskUsageBar": {
-      "diskUsed": "Disk used",
-      "gbFree": "{label} · {memoryGb} GB free",
-      "buildsFailWhenNo": "Builds fail when no space is left. Remove apps you do not use, or resize the server with a bigger disk.",
-      "theDiskIsAlmost": "The disk is almost full.",
-      "theDiskIsFilling": "The disk is filling up."
-    },
-    "launchServerWizard": {
-      "launchServer": "Launch server",
-      "pickWhereItRuns": "Pick where it runs and how big it is. Soroi Deploy installs Ubuntu and sets it up for apps with Docker, HTTPS and its agent. You see the plan and the monthly price before anything starts.",
-      "location": "Location",
-      "serverType": "Server type",
-      "sshKeys": "SSH keys",
-      "theseKeysCanLog": "These keys can log in as root.",
-      "networkingFirewallsAndBackups": "Networking, firewalls and backups",
-      "firewallsAreOnBy": "Firewalls are on by default.",
-      "name": "Name",
-      "alsoTheHostnameLowercase": "Also the hostname. Lowercase letters, digits and hyphens.",
-      "serverName": "Server name",
-      "advancedPrivateNetworkVolumes": "Advanced: private network, volumes and placement",
-      "privateNetwork": "Private network",
-      "volumesAndPlacement": "Volumes and placement",
-      "attachFreeVolumesFrom": "Attach free volumes from this location. A spread placement group keeps servers on different hosts.",
-      "queueLaunch": "Queue launch",
-      "youCanCancelIt": "You can cancel it on the Servers page until it starts."
-    },
-    "launchSummary": {
-      "perMonthExclVat": "Per month, excl. VAT",
-      "about": "about",
-      "hBilledHourlyCapped": "/h, billed hourly, capped monthly",
-      "launchServer": "Launch server",
-      "queueLaunch": "Queue launch",
-      "youReviewTheExact": "You review the exact plan before anything runs."
-    },
-    "liveMetricsPanel": {
-      "liveTelemetry": "Live telemetry",
-      "theServerIsOff": "The server is off. Telemetry starts again when it runs.",
-      "cpuAllCores": "CPU, all cores",
-      "networkIn": "Network in",
-      "networkOut": "Network out",
-      "memoryUsedLast24": "Memory used, last 24 hours",
-      "diskUsedLast24": "Disk used, last 24 hours",
-      "unavailable": "telemetry unavailable",
-      "every": "every {seconds}s · last 5 min"
-    },
-    "locationPicker": {
-      "location": "Location",
-      "noServerTypesAre": "No server types are available here right now.",
-      "soldOut": "sold out",
-      "types": "{count, plural, one {# type} other {# types}} · {zone}"
-    },
-    "metricsHistory": {
-      "history": "History"
-    },
-    "metricsHistoryCharts": {
-      "metricsAreUnavailableRight": "Metrics are unavailable right now. Try again in a minute.",
-      "cpuAllCores": "CPU, all cores",
-      "networkIn": "Network in",
-      "networkOut": "Network out",
-      "memoryUsed": "Memory used",
-      "diskUsed": "Disk used"
-    },
-    "placementGroupPicker": {
-      "placementGroup": "Placement group",
-      "none": "None"
-    },
-    "powerMenu": {
-      "power": "Power",
-      "cutsThePowerAt": "Cuts the power at once",
-      "resetServer": "Reset server",
-      "powerOffServer": "Power off server"
-    },
-    "privateNetworkPicker": {
-      "privateNetwork": "Private network",
-      "noPrivateNetwork": "No private network",
-      "publicIpsAreEnough": "Public IPs are enough for apps.",
-      "noNetworkHasA": "No network has a subnet in"
-    },
-    "rebuildServerDialog": {
-      "rebuild": "Rebuild",
-      "pickTheOperatingSystem": "Pick the operating system. The next step shows exactly what is erased.",
-      "pickAnImage": "Pick an image",
-      "cancel": "Cancel",
-      "reviewRebuild": "Review rebuild",
-      "rebuildServer": "Rebuild server",
-      "title": "Rebuild “{name}”"
-    },
-    "renameServerDialog": {
-      "rename": "Rename",
-      "renameServer": "Rename server",
-      "theOsHostnameOn": "The OS hostname on the server stays as it is.",
-      "name": "Name",
-      "cancel": "Cancel",
-      "renamed": "Renamed to “{name}”."
-    },
-    "resizeServerDialog": {
-      "resize": "Resize",
-      "theTypeChangesOnly": "The type changes only while the server is off. Your data stays.",
-      "pickAServerType": "Pick a server type",
-      "isOutOfStock": "{upperCase} is out of stock here. Soroi Deploy checks every {STOCK_CHECK_MINUTES} minutes. When stock appears, Soroi Deploy shuts the server down, resizes it and starts it again, so expect about 1–2 minutes of downtime at that moment. If the server is off then, it stays off. You can cancel on the Servers page until it starts.",
-      "shutTheServerDown": "Shut the server down first. Soroi Deploy asks the operating system to stop, so nothing is lost.",
-      "cancel": "Cancel",
-      "queueResize": "Queue resize",
-      "shutDownServer": "Shut down server",
-      "reviewResize": "Review resize",
-      "resizeServer": "Resize server",
-      "queued": "Resize of “{name}” queued. Soroi Deploy runs it when there is stock.",
-      "title": "Resize “{name}”",
-      "outOfStockLast": "out of stock ({last})",
-      "outOfStock": "out of stock",
-      "typeSpecs": "{type} · {cores} vCPU · {memory} GB · {disk} GB"
-    },
-    "serverAppsCard": {
-      "newApp": "New app",
-      "sharedPostgresUpTo": "Shared Postgres, up to {mb}",
-      "noSharedPostgresYet": "No shared Postgres yet",
-      "appsUseTheSystem": "· apps use {mb}, the system keeps {mb2},",
-      "freeOf": "free of {mb}",
-      "noAppsHereYet": "No apps here yet.",
-      "n24HCpu": "24 h: {cpuAvgPercent}% CPU · {bytes}",
-      "title": "Apps on this server ({count})",
-      "average": "Last 24 h: CPU {cpu}% and memory {memory}% on average.",
-      "dockerHttpsAndThe": "Docker, HTTPS and the Soroi Deploy agent run here. Many small apps can share it."
-    },
-    "serverBillingCard": {
-      "billing": "Billing",
-      "excludesVatBilledHourly": "Excludes VAT. Billed hourly, capped at the monthly price.",
-      "thisMonthSoFar": "This month so far",
-      "perMonth": "Per month"
-    },
-    "serverDetail": {
-      "servers": "Servers"
-    },
-    "serverList": {
-      "vcpuGb": "{cores} vCPU · {memoryGb} GB",
-      "launchServer": "Launch server",
-      "servers": "Servers",
-      "cloudServersInYour": "Cloud servers in your workspace, billed by the hour.",
-      "noServersYet": "No servers yet",
-      "launchAServerIn": "Launch a server in any of six locations. It is ready in about a minute."
-    },
-    "serverNetworkCard": {
-      "network": "Network",
-      "noPublicIp": "No public IP.",
-      "rdns": "rDNS",
-      "privateNetworks": "Private networks",
-      "firewalls": "Firewalls",
-      "volumes": "Volumes",
-      "gb": "{sizeGb} GB",
-      "address": "{family} address"
-    },
-    "serverSpecsCard": {
-      "specs": "Specs",
-      "dailyBackups": "Daily backups",
-      "type": "Type",
-      "memory": "Memory",
-      "disk": "Disk",
-      "architecture": "Architecture",
-      "image": "Image",
-      "customImage": "Custom image",
-      "created": "Created",
-      "window": "Window {window} UTC",
-      "off": "Off"
-    },
-    "serverSshCard": {
-      "ssh": "SSH",
-      "logInAsRoot": "Log in as root with one of your",
-      "sshKeys": "SSH keys",
-      "logInToThe": "Log in to the server",
-      "noPublicIp": "No public IP."
-    },
-    "serverTypePicker": {
-      "serverType": "Server type",
-      "locked": "Locked"
-    },
-    "serverTypeTile": {
-      "mo": "/mo",
-      "outOfStockQueue": "Out of stock · queue",
-      "notAvailableIn": "Not available in {city} right now.",
-      "disk": "Disk",
-      "traffic": "Traffic",
-      "locked": "Locked",
-      "notIn": "Not in {city}"
-    },
-    "serverUsageBars": {
-      "cpu": "CPU {label}",
-      "memory": "Memory {label} · {round}%",
-      "diskGbFree": "Disk {label} · {round}% · {memoryGb} GB free",
-      "cpu2": "CPU",
-      "mem": "Mem",
-      "disk": "Disk",
-      "used": "{name} {percent}% used"
-    },
-    "sshKeyPicker": {
-      "soroiDeployNeverSets": "Soroi Deploy never sets a root password, so you need a key to log in."
-    },
-    "stockHistory": {
-      "loadingStockHistory": "Loading stock history…",
-      "stockHistoryIsUnavailable": "Stock history is unavailable right now.",
-      "latestInStockUtc": "Latest in stock, UTC",
-      "label": "When it was in stock in the last {days} days"
-    },
-    "stockWaitList": {
-      "waitingForStock": "Waiting for stock",
-      "in": "in {city}",
-      "queued": "Queued",
-      "failed": "Failed: {error}",
-      "open": "Open",
-      "history": "History",
-      "cancel": "Cancel",
-      "description": "Soroi Deploy checks every {minutes} minutes and runs each one as soon as its location has stock."
-    },
-    "volumePicker": {
-      "noFreeVolumeIn": "No free volume in {city}. Volumes attach only to servers in their own location.",
-      "gb": "{sizeGb} GB"
-    },
-    "firewallPicker": {
-      "noRules": "no rules: blocks all inbound traffic",
-      "newAllowsSsh22": "New. Allows SSH (22) and ping from anywhere."
-    },
-    "launch": {
-      "typeServer": "{type} server",
-      "backups": "Backups",
-      "primaryIpv4": "Primary IPv4",
-      "primaryIpv6": "Primary IPv6",
-      "pickALocation": "Pick a location.",
-      "pickTypeIn": "Pick a server type that is available in {city}.",
-      "noUbuntu": "No Ubuntu image is available for {type}.",
-      "addOrPickAn": "Add or pick an SSH key.",
-      "turnOnIpv4Or": "Turn on IPv4 or IPv6, or pick a private network, so you can reach the server.",
-      "checkTheName": "Check the name.",
-      "launching": "Launching “{name}”.",
-      "queued": "Queued “{name}”. Soroi Deploy launches it when {city} has stock.",
-      "firewallsX86": "“{name}” allows SSH (22) and ping, “web” allows HTTP (80) and HTTPS (443). All other inbound traffic is blocked, and outbound mail ports are closed.",
-      "firewallsArm": "“{name}” allows SSH (22) and ping. All other inbound traffic is blocked.",
-      "changeLater": "Change them later under <link>Firewalls</link>.",
-      "privateNetworkZone": "Servers in {zone} talk over it without public traffic.",
-      "privateNetworkSameZone": "Servers in the same zone talk over it without public traffic.",
-      "location": "Location",
-      "type": "Type",
-      "typeSpecs": "{type} · {cores} vCPU · {memory} GB",
-      "boot": "Boot",
-      "network": "Network",
-      "firewalls": "Firewalls",
-      "volumes": "Volumes",
-      "placement": "Placement",
-      "name": "Name",
-      "queueHint": "Out of stock in {city}. Soroi Deploy launches it as soon as there is stock, checking every {minutes} minutes. Billing starts only then.",
-      "queueTitle": "Queue “{name}”?",
-      "queueDescription": "{type} is out of stock in {city}. Soroi Deploy checks every {minutes} minutes and launches the server as soon as there is stock. Billing starts only then.",
-      "thisType": "This type",
-      "perMonth": "Per month"
-    },
-    "networkOptions": {
-      "publicIpv4": "Public IPv4",
-      "reachableFromEverywhereApps": "Reachable from everywhere. Apps and domains need it.",
-      "publicIpv6": "Public IPv6",
-      "dailyBackups": "Daily backups",
-      "backupsHint": "Keeps the last 7. Adds {percent}% to the server price.",
-      "free": "free"
-    },
-    "power": {
-      "poweron": "Power on",
-      "shutdown": "Shut down",
-      "reboot": "Reboot",
-      "reset": "Reset",
-      "poweroff": "Power off"
-    },
-    "serverPlanProgress": {
-      "inProgress": "In progress"
-    },
-    "serverSummaryStrip": {
-      "servers": "Servers",
-      "running": "Running",
-      "monthlyRunRate": "Monthly run-rate"
-    },
-    "stockStatus": {
-      "waiting": "Waiting for stock",
-      "launching": "Launching",
-      "stopping": "Shutting down",
-      "resizing": "Resizing",
-      "starting": "Starting",
-      "done": "Done",
-      "failed": "Failed",
-      "cancelled": "Cancelled"
-    },
-    "stock": {
-      "briefly": "briefly",
-      "forMinutes": "for {minutes} min",
-      "forHours": "for {hours} h",
-      "lastInStock": "Last in stock {ago}",
-      "lastInStockFor": "Last in stock {ago}, {spell}",
-      "notSeenSince": "Not seen in stock since {day}",
-      "noHistory": "No stock history yet.",
-      "openSpell": "since {since} · in stock now",
-      "tracking": "Tracking since {day}.",
-      "summary": "In stock {count, plural, =1 {once} =2 {twice} other {# times}} in the last {days} days, {total} in total. Last: {last}.",
-      "notInStock": "Not in stock in the last {days} days. Last seen {day}.",
-      "notSeen": "Not seen in stock since {day}."
-    },
-    "bootSourcePicker": {
-      "noSnapshotsYetTake": "No snapshots yet. Take one from a server page.",
-      "snapshot": "Snapshot",
-      "gbDisk": "{diskSizeGb} GB disk · {architecture}",
-      "operatingSystem": "Operating system",
-      "snapshotCount": "Snapshot ({count})"
-    },
-    "imagePicker": {
-      "operatingSystem": "Operating system",
-      "version": "Version"
-    }
-  },
-  "shell": {
-    "advancedNavGroup": {
-      "advanced": "Advanced"
-    },
-    "appShell": {
-      "skipToContent": "Skip to content"
-    },
-    "commandButton": {
-      "openCommandPalette": "Open command palette",
-      "searchOrJumpTo": "Search or jump to…",
-      "metaKControlK": "Meta+K Control+K"
-    },
-    "mobileNav": {
-      "primary": "Primary",
-      "more": "More",
-      "navigation": "Navigation"
-    },
-    "notFound": {
-      "nothingAnswersAtThis": "Nothing answers at this address. It may have moved, or it never launched.",
-      "backToMissionControl": "Back to mission control"
-    },
-    "sidebar": {
-      "yourAppsYourServer": "Your apps, your server"
-    },
-    "sidebarNav": {
-      "main": "Main",
-      "account": "Account"
-    },
-    "utcClock": {
-      "utc": "UTC"
-    },
-    "wordmark": {
-      "soroiDeployOverview": "Soroi Deploy overview"
-    },
-    "errorPage": {
-      "backToMissionControl": "Back to mission control"
-    }
-  },
-  "sshKeys": {
-    "addSshKeyDialog": {
-      "addSshKey": "Add SSH key",
-      "pasteThePublicKey": "Paste the public key from your .pub file. Soroi Deploy puts it on servers you launch.",
-      "name": "Name",
-      "forExampleTheComputer": "For example, the computer the key is on.",
-      "publicKey": "Public key",
-      "startsWithSshEd25519": "Starts with ssh-ed25519, ssh-rsa or ecdsa-sha2-.",
-      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… you@laptop",
-      "cancel": "Cancel"
-    },
-    "deleteSshKeyButton": {
-      "deleteSshKey": "Delete SSH key"
-    },
-    "sshKeyList": {
-      "actions": "Actions",
-      "sshKeys": "SSH keys",
-      "publicKeysThatSoroi": "Public keys that Soroi Deploy puts on the servers you launch.",
-      "noSshKeysYet": "No SSH keys yet",
-      "addAKeyTo": "Add a key to launch servers you can reach"
-    },
-    "added": "SSH key \"{name}\" added.",
-    "deleted": "SSH key \"{name}\" deleted.",
-    "deleteLabel": "Delete SSH key {name}"
-  },
-  "vulnerabilities": {
-    "aiPromptButton": {
-      "pasteItIntoClaude": "Paste it into Claude Code or another agent connected to Soroi Deploy's MCP server. It finds the affected servers and apps through Soroi Deploy, patches the app code, and gives you the server commands.",
-      "copyPromptForAi": "Copy prompt for AI"
-    },
-    "deckCard": {
-      "new": "New",
-      "showTheFix": "Show the fix",
-      "notStated": "Not stated",
-      "madePublic": "Made public",
-      "fixReleased": "Fix released",
-      "notTaggedYet": "Not tagged yet",
-      "noFixYet": "No fix yet",
-      "noFixedVersionYet": "No fixed version yet",
-      "replaces": ". Replaces {count, plural, one {# older patch} other {# older patches}}."
-    },
-    "patchDeck": {
-      "criticalPatches": "Critical patches"
-    },
-    "patchPanel": {
-      "close": "Close"
-    },
-    "recentVulnerabilities": {
-      "criticalVulnerabilitiesThisWeek": "Critical vulnerabilities this week",
-      "allVulnerabilities": "All vulnerabilities",
-      "noFixedVersionYet": "No fixed version yet"
-    },
-    "vulnerabilitiesPage": {
-      "vulnerabilities": "Vulnerabilities",
-      "noCriticalPatches": "No critical patches",
-      "theLast30Days": "The last 30 days.",
-      "noneExploitedInThe": "None exploited in the wild yet.",
-      "feedsNotReadYet": "Feeds not read yet",
-      "nothingCriticalCameOut": "Nothing critical came out for PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu or Arch in the last 30 days.",
-      "theFirstReadOf": "The first read of the feeds runs in the background and takes a few minutes.",
-      "newSince": "{count} new since your last visit, {ago}.",
-      "nothingNew": "Nothing new since your last visit, {ago}.",
-      "critical": "{count, plural, one {# critical patch} other {# critical patches}} for the common web stack.",
-      "exploited": "{count} already exploited in the wild.",
-      "feedsRead": "Feeds read {ago}"
-    },
-    "copy": {
-      "command": "command"
-    },
-    "patchFacts": {
-      "fixedIn": "Fixed in",
-      "noFixedVersionYet": "No fixed version yet",
-      "madePublic": "Made public",
-      "fixReleased": "Fix released",
-      "notTaggedYet": "Not tagged yet",
-      "noFixYet": "No fix yet"
-    },
-    "fixedIn": "Fixed in {version}",
-    "patchCves": {
-      "fixes": "This patch fixes {count} vulnerabilities",
-      "source": "Source"
-    },
-    "patchDetails": {
-      "andMore": " and {count} more",
-      "replaces": ". Replaces {count, plural, one {# older patch} other {# older patches}}: upgrading to this one fixes theirs too."
-    }
-  },
-  "workspaces": {
-    "notEnabledPage": {
-      "deployIsNotEnabled": "Deploy is not enabled for this workspace",
-      "hasNoDeploySetup": "{workspaceName} has no Deploy setup yet. Switch to a workspace that uses Deploy, or ask its owner to enable Deploy for it.",
-      "signedInAs": "Signed in as {email}."
-    },
-    "workspaceSettings": {
-      "yourServersDatabasesAnd": "Your servers, databases and invoices live in this workspace. Its name, members and invites are managed in Soroi Account.",
-      "suspended": "Suspended",
-      "thisWorkspaceIsSuspended": "This workspace is suspended. You can view it but not change it. Contact support to restore it.",
-      "manageInSoroiAccount": "Manage in Soroi Account"
-    }
-  },
-  "routes": {
-    "appsIndex": {
-      "dismiss": "Dismiss",
-      "gitConnected": "{provider} is connected. Pick a repo in New app."
-    },
-    "settings": {
-      "settings": "Settings",
-      "yourAccountWorkspaceAnd": "Your account, workspace and agents."
-    },
-    "appsNew": {
-      "moveTitle": "Move {name}",
-      "title": "New app",
-      "moveDescription": "Deploy the same repo on a new server. Delete the old app once the new one is live.",
-      "description": "Pick a repo and a server. Soroi Deploy builds it, gives it HTTPS and deploys every push."
-    }
-  },
-  "ui": {
-    "combobox": {
-      "showAll": "Show all",
-      "noMatches": "No matches.",
-      "search": "Search…"
-    },
-    "confirmDialog": {
-      "type": "Type",
-      "toConfirm": "to confirm"
-    },
-    "dialog": {
-      "close": "Close"
-    },
-    "copyButton": {
-      "copiedLabel": "Copied {label}",
-      "copyLabel": "Copy {label}",
-      "copied": "Copied",
-      "copy": "Copy"
-    },
-    "dataTable": {
-      "nothingHereYet": "Nothing here yet."
-    },
-    "select": {
-      "select": "Select…"
-    },
-    "commandSnippet": {
-      "label": "{label} command"
-    },
-    "liveChart": {
-      "label": "{label} chart"
-    },
-    "status": {
-      "running": "Running",
-      "starting": "Starting",
-      "stopping": "Stopping",
-      "off": "Off",
-      "error": "Error",
-      "awaitingApproval": "Awaiting approval"
-    }
-  },
-  "pageTitles": {
-    "approval": "Approval",
-    "approvals": "Approvals",
-    "app": "App",
-    "apps": "Apps",
-    "newApp": "New app",
-    "audit": "Audit log",
-    "buckets": "Buckets",
-    "costs": "Costs",
-    "databases": "Databases",
-    "sharedPostgres": "Postgres on app server",
-    "domains": "Domains",
-    "firewall": "Firewall",
-    "firewalls": "Firewalls",
-    "server": "Server",
-    "servers": "Servers",
-    "launchServer": "Launch server",
-    "settings": "Settings",
-    "sshKeys": "SSH keys",
-    "vulnerabilities": "Vulnerabilities",
-    "notEnabled": "Deploy is not enabled",
-    "description": "Your apps on your own server.",
-    "database": "Database",
-    "createDatabase": "Create database"
-  },
-  "nav": {
-    "home": "Home",
-    "apps": "Apps",
-    "servers": "Servers",
-    "databases": "Databases",
-    "domains": "Domains",
-    "approvals": "Approvals",
-    "sshKeys": "SSH keys",
-    "firewalls": "Firewalls",
-    "vulnerabilities": "Vulnerabilities",
-    "buckets": "Buckets",
-    "costs": "Costs",
-    "audit": "Audit log",
-    "settings": "Settings"
-  },
-  "counts": {
-    "domains": "{count, plural, one {# domain} other {# domains}}",
-    "buckets": "{count, plural, one {# bucket} other {# buckets}}",
-    "servers": "{count, plural, one {# server} other {# servers}}",
-    "rules": "{count, plural, one {# rule} other {# rules}}",
-    "firewalls": "{count, plural, one {# firewall} other {# firewalls}}",
-    "apps": "{count, plural, one {# app} other {# apps}}",
-    "volumes": "{count, plural, one {# volume} other {# volumes}}",
-    "keys": "{count, plural, one {# key} other {# keys}}",
-    "databases": "{count, plural, one {# database} other {# databases}}"
-  },
-  "language": {
-    "label": "Language"
-  },
-  "table": {
-    "name": "Name",
-    "status": "Status",
-    "type": "Type",
-    "location": "Location",
-    "used": "Used",
-    "lastBackup": "Last backup",
-    "perMonth": "Per month",
-    "apps": "Apps",
-    "created": "Created",
-    "inboundRules": "Inbound rules",
-    "outboundRules": "Outbound rules",
-    "servers": "Servers",
-    "usage": "Usage",
-    "ipv4": "IPv4",
-    "ipv6": "IPv6",
-    "fingerprint": "Fingerprint"
-  },
-  "common": {
-    "exclVat": "{price}, excl. VAT",
-    "perMonth": "{price}/mo",
-    "now": "{price} now",
-    "confirm": "Confirm",
-    "duration": {
-      "minutes": "{n} min",
-      "hours": "{n} h",
-      "days": "{n} d"
-    }
-  },
-  "databaseHosting": {
-    "meta": {
-      "title": "Managed Postgres in Soroi · Soroi Deploy",
-      "description": "A managed Postgres database service: backups every few minutes, restore to any minute of the last 14 days, private or public access. Monthly prices from Soroi Deploy."
-    },
-    "hero": {
-      "title": "Start a managed Postgres database in Soroi",
-      "lead": "Pick a size and a location, and copy the connection string into your app. Soroi Deploy keeps the database running and backs it up all day.",
-      "create": "Create a database",
-      "agent": "Set it up with an AI agent",
-      "invited": "Soroi Deploy is open to invited workspaces for now.",
-      "anatomyLabel": "The connection string you get, part by part"
-    },
-    "anatomy": {
-      "user": "Your user",
-      "password": "Shown once",
-      "host": "Private address",
-      "database": "Your first database",
-      "tls": "Always TLS"
-    },
-    "engines": {
-      "title": "Which databases",
-      "text": "PostgreSQL 17, or 16 if your app needs it. Add more databases and users to it whenever you need them. MySQL, MariaDB and Redis are not offered."
-    },
-    "plans": {
-      "title": "Sizes and prices",
-      "text": "Every database has its own CPU, memory and disk. Nobody else's queries run on it.",
-      "columns": {
-        "size": "Size",
-        "cpu": "CPU",
-        "memory": "Memory",
-        "disk": "Disk",
-        "price": "Per month"
-      },
-      "sizes": {
-        "small": "Small",
-        "medium": "Medium",
-        "large": "Large",
-        "xlarge": "Extra large"
-      },
-      "cpu": "{cores} vCPU",
-      "gigabytes": "{gb} GB",
-      "specs": "{cores} vCPU, {memoryGb} GB memory, {diskGb} GB disk",
-      "noPrice": "In the form",
-      "priced": "Prices without VAT, for a database in {city}. Backups are included. You pay by the hour, never more than the monthly price.",
-      "unpriced": "Prices are not available right now. The form shows the monthly price before anything starts.",
-      "grow": "Grow the disk any time without downtime. A bigger size needs a restart of a few minutes."
-    },
-    "included": {
-      "title": "What you get",
-      "backups": {
-        "name": "Backups",
-        "text": "Every change goes to encrypted backup storage within 5 minutes. A full backup each week, a smaller one each day, all kept for 14 days."
-      },
-      "restore": {
-        "name": "Restore",
-        "text": "Pick any minute of the last 14 days. The copy starts as a new database next to the old one, so nothing is overwritten."
-      },
-      "tested": {
-        "name": "Tested backups",
-        "text": "Once a week Soroi Deploy restores a backup on its own and checks that the data is there."
-      },
-      "private": {
-        "name": "Private access",
-        "text": "By default only your apps in the same region reach the database, over a private network."
-      },
-      "public": {
-        "name": "Public access",
-        "text": "Turn it on to connect from your laptop or another cloud. Only the IP ranges you list get in, always over TLS."
-      },
-      "connection": {
-        "name": "Connection info",
-        "text": "Host, port, user and a ready connection string, with examples for psql, Node, Prisma, PHP and Python. The password shows once. Make a new one any time."
-      },
-      "live": {
-        "name": "Live numbers",
-        "text": "CPU, connections and disk use while it runs."
-      }
-    },
-    "start": {
-      "title": "From sign-up to a connection string",
-      "account": {
-        "title": "Make a Soroi account",
-        "text": "One account for every Soroi app. The database form opens right after."
-      },
-      "size": {
-        "title": "Pick a size and a location",
-        "text": "You see the monthly price before anything starts."
-      },
-      "connect": {
-        "title": "Connect your app",
-        "text": "The database is ready in a few minutes. Copy the connection string into your app."
-      }
-    },
-    "agent": {
-      "title": "Or ask your AI agent",
-      "text": "Soroi Deploy's tools are part of Soroi MCP. Your agent plans the database, you approve the price in Soroi Deploy, and the agent gets the connection details for your app.",
-      "password": "The password never passes through the agent. You see it once in Soroi Deploy.",
-      "addLabel": "Add Soroi to Claude Code",
-      "promptLabel": "Then ask",
-      "prompt": "Create a small Postgres 17 database called shop in Helsinki. Then show me how to connect my app to it.",
-      "toolsLabel": "Tools your agent can use"
-    },
-    "closing": {
-      "title": "Start with a small database",
-      "priced": "{price} a month, without VAT. Grow it when your app does.",
-      "unpriced": "Grow it when your app does."
-    },
-    "copy": {
-      "command": "command",
-      "prompt": "prompt"
-    }
-  },
-  "landing": {
-    "landing": {
-      "databaseHosting": "Database hosting"
+  "emails": {
+    "renewalFailed": {
+      "subject": "Action needed: {domain} was not renewed",
+      "text": "Soroi Deploy could not renew {domain}: {reason}\n\nIt expires on {date}. Soroi Deploy tries again tomorrow.\nUpdate your card in Billing: {billingUrl}\nOr renew it yourself: {domainUrl}"
+    },
+    "renewsSoon": {
+      "subject": "{domain} renews in {days, plural, one {# day} other {# days}}",
+      "text": "{domain} renews automatically before {date} (in {days, plural, one {# day} other {# days}}).\nSoroi Deploy charges about {price} to your card for one more year.\nTo let it expire instead, turn off auto-renew: {url}"
+    },
+    "expiresSoon": {
+      "subject": "{domain} expires in {days, plural, one {# day} other {# days}}",
+      "text": "{domain} expires on {date} (in {days, plural, one {# day} other {# days}}). Auto-renew is off.\nRenew it for {price}: {url}\nAfter it expires, the domain stops working and someone else may register it."
+    },
+    "transferDone": {
+      "subject": "{domain} is now in Soroi Deploy",
+      "complete": "The transfer of {domain} is complete.",
+      "nameservers": "Soroi Deploy pointed it at Soroi Deploy's nameservers. Your DNS records in Soroi Deploy now answer for it.",
+      "nameserversLater": "Soroi Deploy could not point it at Soroi Deploy's nameservers yet and tries again within the hour.",
+      "renews": "It renews every year while auto-renew is on: {url}"
+    },
+    "transferFailed": {
+      "subject": "The transfer of {domain} did not go through",
+      "failed": "The transfer of {domain} to Soroi Deploy failed: {reason}",
+      "refundByHand": "Soroi Deploy refunds your payment by hand. You get an email when it is done.",
+      "refunded": "Soroi Deploy refunded your payment.",
+      "retry": "The domain stays at your current registrar. Check that it is unlocked and that the auth code is right, then start the transfer again."
     }
   },
   "errors": {
@@ -2858,32 +2000,921 @@
       "workspacesAreCalledUseAn": "{length} workspaces are called \"{value}\". Use an id."
     }
   },
-  "emails": {
-    "renewalFailed": {
-      "subject": "Action needed: {domain} was not renewed",
-      "text": "Soroi Deploy could not renew {domain}: {reason}\n\nIt expires on {date}. Soroi Deploy tries again tomorrow.\nUpdate your card in Billing: {billingUrl}\nOr renew it yourself: {domainUrl}"
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Apply to servers",
+      "cancel": "Cancel",
+      "applyFirewall": "Apply firewall",
+      "limit": "A server can have {max} firewalls, including the Soroi Deploy egress guard. Free."
     },
-    "renewsSoon": {
-      "subject": "{domain} renews in {days, plural, one {# day} other {# days}}",
-      "text": "{domain} renews automatically before {date} (in {days, plural, one {# day} other {# days}}).\nSoroi Deploy charges about {price} to your card for one more year.\nTo let it expire instead, turn off auto-renew: {url}"
+    "createFirewallDialog": {
+      "createFirewall": "Create firewall",
+      "inboundTrafficIsAllowed": "Inbound traffic is allowed only where a rule allows it. Outbound mail ports 25 and 465 stay blocked. Free.",
+      "name": "Name",
+      "cancel": "Cancel"
     },
-    "expiresSoon": {
-      "subject": "{domain} expires in {days, plural, one {# day} other {# days}}",
-      "text": "{domain} expires on {date} (in {days, plural, one {# day} other {# days}}). Auto-renew is off.\nRenew it for {price}: {url}\nAfter it expires, the domain stops working and someone else may register it."
+    "firewallDetail": {
+      "deleteFirewall": "Delete firewall",
+      "rules": "Rules",
+      "discardChanges": "Discard changes",
+      "saveRules": "Save rules",
+      "appliedTo": "Applied to",
+      "notAppliedToAny": "Not applied to any server yet.",
+      "savedRulesApplyAt": "Saved rules apply at once to every server listed here.",
+      "removeFirewall": "Remove firewall",
+      "protects": "Protects {count, plural, one {# server} other {# servers}}",
+      "renameFirewall": "Rename firewall",
+      "removeFrom": "Remove firewall from {server}"
     },
-    "transferDone": {
-      "subject": "{domain} is now in Soroi Deploy",
-      "complete": "The transfer of {domain} is complete.",
-      "nameservers": "Soroi Deploy pointed it at Soroi Deploy's nameservers. Your DNS records in Soroi Deploy now answer for it.",
-      "nameserversLater": "Soroi Deploy could not point it at Soroi Deploy's nameservers yet and tries again within the hour.",
-      "renews": "It renews every year while auto-renew is on: {url}"
+    "firewallList": {
+      "firewalls": "Firewalls",
+      "rulesForTheTraffic": "Rules for the traffic that reaches your servers.",
+      "noFirewallsYet": "No firewalls yet",
+      "createAFirewallThen": "Create a firewall, then apply it to your servers"
     },
-    "transferFailed": {
-      "subject": "The transfer of {domain} did not go through",
-      "failed": "The transfer of {domain} to Soroi Deploy failed: {reason}",
-      "refundByHand": "Soroi Deploy refunds your payment by hand. You get an email when it is done.",
-      "refunded": "Soroi Deploy refunded your payment.",
-      "retry": "The domain stays at your current registrar. Check that it is unlocked and that the auth code is right, then start the transfer again."
+    "ruleEditor": {
+      "presets": "Presets",
+      "descriptionOptional": "Description (optional)",
+      "noRulesAServer": "No rules. A server with this firewall accepts no inbound traffic.",
+      "addRule": "Add rule",
+      "inbound": "Inbound",
+      "outbound": "Outbound",
+      "from000": "From 0.0.0.0/0, ::/0",
+      "to000": "To 0.0.0.0/0, ::/0",
+      "postgresPreset": "Postgres from private network",
+      "pingPreset": "Ping",
+      "rulePort": "Rule {n} port",
+      "ruleSources": "Rule {n} sources",
+      "ruleDestinations": "Rule {n} destinations",
+      "removeRule": "Remove rule {n}",
+      "ruleDescription": "Rule {n} description"
+    },
+    "created": "Firewall \"{name}\" created."
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} in Soroi Deploy",
+      "newApp": "New app",
+      "newServer": "New server",
+      "jumpAnywhere": "Jump anywhere",
+      "startWithOneApp": "Start with one app server. Then add your apps from GitHub. Many small apps share one server.",
+      "putYourAppsOn": "Put your apps on it: many small apps share one server."
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "An empty launch pad",
+      "yourServersShowUp": "Your servers show up here as planets and your apps as their moons.",
+      "newServer": "New server"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Recent deploys",
+      "allApps": "All apps"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Memory",
+      "disk": "Disk",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres",
+      "noAppsYet": "No apps yet",
+      "memoryLabel": "{server} memory",
+      "diskLabel": "{server} disk",
+      "cpuLabel": "{server} CPU"
+    },
+    "launchCard": {
+      "free": "Free",
+      "mo": "/mo",
+      "priceUnavailable": "Price unavailable"
+    },
+    "stackAppChip": {
+      "live": "Live",
+      "deploying": "Deploying",
+      "down": "Down",
+      "stopped": "Stopped",
+      "aria": "App {name}, {state}"
+    },
+    "load": {
+      "calm": "Calm",
+      "busy": "Busy",
+      "hot": "Hot",
+      "maxed": "Maxed out"
+    },
+    "pressure": {
+      "cpu": "CPU",
+      "memory": "Memory",
+      "disk": "Disk"
+    },
+    "health": {
+      "liveApps": "{count, plural, one {# app} other {# apps}} live.",
+      "deployingNote": "Deploying {names}.",
+      "down": "{count, plural, one {{names} is down} other {{names} are down}}",
+      "otherLive": "{count, plural, one {# other app} other {# other apps}} live.",
+      "serverState": "{name} is {state}",
+      "pressure": "{part} at {percent}.",
+      "deploying": "Deploying {names}",
+      "serversCalm": "Servers are calm.",
+      "ready": "Servers are ready",
+      "allLive": "{count, plural, one {All # app live} other {All # apps live}}",
+      "calm": "{count, plural, one {The server is calm.} other {# servers, all calm.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "Waiting for nameservers",
+      "provisioning": "Setting up",
+      "available": "Running",
+      "active": "Active"
+    }
+  },
+  "landing": {
+    "landing": {
+      "databaseHosting": "Database hosting"
+    }
+  },
+  "language": {
+    "label": "Language"
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "AI agents",
+      "agentsSuchAsClaude": "Agents such as Claude Code connect to all Soroi apps at once. Paid and destructive changes wait for your approval here. Connect an agent and choose what it may do in Soroi Account."
+    }
+  },
+  "nav": {
+    "home": "Home",
+    "apps": "Apps",
+    "servers": "Servers",
+    "databases": "Databases",
+    "domains": "Domains",
+    "approvals": "Approvals",
+    "sshKeys": "SSH keys",
+    "firewalls": "Firewalls",
+    "vulnerabilities": "Vulnerabilities",
+    "buckets": "Buckets",
+    "costs": "Costs",
+    "audit": "Audit log",
+    "settings": "Settings"
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Rename",
+      "name": "Name",
+      "cancel": "Cancel"
+    },
+    "addSubnetDialog": {
+      "addSubnet": "Add subnet",
+      "networkZone": "Network zone",
+      "ipRange": "IP range",
+      "itMustNotOverlap": "It must not overlap another subnet.",
+      "cancel": "Cancel",
+      "description": "A range inside {range} for servers in one network zone."
+    },
+    "attachServerDialog": {
+      "attachServer": "Attach server",
+      "server": "Server",
+      "pickAServer": "Pick a server",
+      "privateIp": "Private IP",
+      "optionalLeaveEmptyAnd": "Optional. Leave empty and Soroi Deploy picks a free IP.",
+      "cancel": "Cancel",
+      "description": "Servers in {zones} can join. Free.",
+      "descriptionNoZone": "Servers in a zone with a subnet can join. Free."
+    },
+    "networkTopology": {
+      "noServersAttached": "No servers attached",
+      "aria": "Network {name} with {subnets, plural, one {# subnet} other {# subnets}} and {servers, plural, one {# server} other {# servers}}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "Locked copies of the persistent folder",
+      "theLockedBackupBucket": "The locked backup bucket is not set up, so no copies are made. Set the OFFSITE_* values in Soroi Deploy's .env.",
+      "noCopyYetThe": "No copy yet. The first one starts the night after the app's first deploy.",
+      "lastTry": "Last try",
+      "utc": "{value} UTC",
+      "toRestoreRun": "To restore, run",
+      "onTheSoroiDeploy": "on the Soroi Deploy server. It never touches the live folder.",
+      "pnpmDataCopyFetch": "pnpm data-copy:fetch &lt;key&gt; &lt;new folder&gt;",
+      "description": "Every night after {hour}:00 UTC, Soroi Deploy packs this folder, encrypts it and copies it to the locked backup bucket. SQLite files are copied during a pause of a few seconds. Each copy is kept {days} days, and nobody can delete it sooner. Folders over {size} are skipped."
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Locked copies",
+      "theLockedBackupBucket": "The locked backup bucket is not set up, so no copies are made. Set the OFFSITE_* values in Soroi Deploy's .env.",
+      "noCopyYetThe": "No copy yet. The first one starts within 15 minutes of a database being ready.",
+      "lastCopyFailed": "Last copy failed: {lastError}",
+      "lastCopy": "Last copy",
+      "noCopyMadeYet": "No copy made yet",
+      "description": "Every night after {hour}:00 UTC, Soroi Deploy copies each database, encrypted, to the locked backup bucket. Each copy is kept {days} days, and nobody can delete it sooner, not even you."
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Progress is not available: {message}",
+      "connectingToMissionControl": "Connecting to mission control"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "This happens:"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Charged now, once, excl. VAT",
+      "perMonthExclVat": "Per month, excl. VAT",
+      "vatIsAddedAt": "VAT is added at checkout based on your billing address."
+    },
+    "planEffects": {
+      "stepsRunInThis": "Steps run in this order. If one fails, Soroi Deploy stops there and keeps what the earlier steps made. Nothing is undone automatically.",
+      "free": "Free"
+    },
+    "planStepList": {
+      "waiting": "Waiting",
+      "working": "Working",
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped"
+    }
+  },
+  "pageTitles": {
+    "approval": "Approval",
+    "approvals": "Approvals",
+    "app": "App",
+    "apps": "Apps",
+    "newApp": "New app",
+    "audit": "Audit log",
+    "buckets": "Buckets",
+    "costs": "Costs",
+    "databases": "Databases",
+    "sharedPostgres": "Postgres on app server",
+    "domains": "Domains",
+    "firewall": "Firewall",
+    "firewalls": "Firewalls",
+    "server": "Server",
+    "servers": "Servers",
+    "launchServer": "Launch server",
+    "settings": "Settings",
+    "sshKeys": "SSH keys",
+    "vulnerabilities": "Vulnerabilities",
+    "notEnabled": "Deploy is not enabled",
+    "description": "Your apps on your own server.",
+    "database": "Database",
+    "createDatabase": "Create database"
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "On your servers"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "applied automatically this week",
+      "noPatchesNeededThis": "No patches needed this week",
+      "ready": "{count, plural, one {# patch} other {# patches}} ready to confirm"
+    },
+    "patchApplyButton": {
+      "apply": "Apply",
+      "postgresRestartsOnThe": "Postgres restarts on the patched image.",
+      "theServerRestartsNow": "The server restarts now.",
+      "restartPostgres": "Restart Postgres",
+      "restartServer": "Restart server"
+    },
+    "readyPatches": {
+      "readyToApply": "Ready to apply"
+    },
+    "cardFixLine": {
+      "fixInYourApp": "Fix in your app's code",
+      "notOnYourServers": "Not on your servers",
+      "lineApp": "{state}: {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} other { and # more}}",
+      "lineServer": "{state} on {subject}{at, select, none {} other {, {at}}}{others, plural, =0 {} other { and # more}}"
+    },
+    "fixState": {
+      "patched": "Patched",
+      "patchesItself": "Patches itself",
+      "patchReady": "Patch ready",
+      "notAffected": "Not affected",
+      "fixInYourApp": "Fix in your app",
+      "waitingForAFix": "Waiting for a fix",
+      "notKnownYet": "Not known yet"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Progress is not available: {message}",
+      "connectingToMissionControl": "Connecting to mission control",
+      "everythingBelowRunsNow": "Everything below runs now. The server finishes booting in a minute.",
+      "stopped": "Soroi Deploy stopped at the failed step and kept what the earlier steps made. Nothing was undone.",
+      "step": "Step {step} of {total}. You can leave this page: setup goes on.",
+      "setUpAnotherProject": "Set up another project",
+      "startOver": "Start over",
+      "ready": "{name} is ready",
+      "setupStopped": "Setting up {name} stopped",
+      "settingUp": "Setting up {name}"
+    },
+    "launchResult": {
+      "server": "Server {name}",
+      "open": "Open",
+      "sshCommand": "SSH command",
+      "theIpAddressShows": "The IP address shows on the server page in a moment.",
+      "databaseOnTheServer": "Database {name} on the server",
+      "theAppAlreadyHas": "The app already has DATABASE_URL. The password shows once, on the app's Database tab.",
+      "database": "Database {name}",
+      "connectionLink": "connection link",
+      "itStartsInA": "It starts in a few minutes. The password shows once, on the database page. Connect from your server over the private network.",
+      "domain": "Domain {name}",
+      "soroiDeployRegisteredIn": "Soroi Deploy registered {name} in your name and pointed it at these nameservers. It can take a few hours to resolve everywhere.",
+      "setTheseNameserversWhere": "Set these nameservers where you bought {name}. The switch can take a few hours.",
+      "extraDiskMountedUnder": "Extra disk {name}, mounted under /mnt",
+      "app": "App {name}",
+      "theFirstDeployStarts": "The first deploy starts when the server is ready. Every push deploys again.",
+      "nextDeployYourApp": "Next: deploy your app",
+      "pushFromGithubOr": "Push from GitHub or GitLab and Soroi Deploy builds and runs it on this server.",
+      "newApp": "New app",
+      "watchTheFirstDeploy": "Watch the first deploy",
+      "openApp": "Open app"
+    },
+    "launchReview": {
+      "thisHappensInThis": "This happens, in this order, when you launch:",
+      "back": "Back",
+      "launchFor": "Launch for",
+      "nowPlusMonthly": "{once} now + {monthly}/mo"
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Dismiss",
+      "gitConnected": "{provider} is connected. Pick a repo in New app."
+    },
+    "settings": {
+      "settings": "Settings",
+      "yourAccountWorkspaceAnd": "Your account, workspace and agents."
+    },
+    "appsNew": {
+      "moveTitle": "Move {name}",
+      "title": "New app",
+      "moveDescription": "Deploy the same repo on a new server. Delete the old app once the new one is live.",
+      "description": "Pick a repo and a server. Soroi Deploy builds it, gives it HTTPS and deploys every push."
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Daily backups",
+      "turnOffAndDelete": "Turn off and delete backups",
+      "turnOnBackups": "Turn on backups"
+    },
+    "dangerZone": {
+      "dangerZone": "Danger zone",
+      "eachChangeShowsIts": "Each change shows its exact plan before it runs.",
+      "resize": "Resize",
+      "changeVcpuMemoryAnd": "Change vCPU, memory and disk. The server must be shut down.",
+      "rebuild": "Rebuild",
+      "eraseTheDiskAnd": "Erase the disk and install a fresh operating system. IPs stay.",
+      "delete": "Delete",
+      "deleteTheServerIts": "Delete the server, its disk and its auto-delete IPs. Volumes stay."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Delete server",
+      "deleting": "Server “{name}” is being deleted."
+    },
+    "diskChoice": {
+      "disk": "Disk",
+      "cpuMemoryAndDisk": "CPU, memory and disk",
+      "growTheDiskTo": "Grow the disk to {targetDiskGb} GB at no extra cost. You cannot go back to {type} or any type with a smaller disk.",
+      "cpuAndMemoryOnly": "CPU and memory only",
+      "keepTheGbDisk": "Keep the {currentDiskGb} GB disk. You can size back down to {type} later."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Disk used",
+      "gbFree": "{label} · {memoryGb} GB free",
+      "buildsFailWhenNo": "Builds fail when no space is left. Remove apps you do not use, or resize the server with a bigger disk.",
+      "theDiskIsAlmost": "The disk is almost full.",
+      "theDiskIsFilling": "The disk is filling up."
+    },
+    "launchServerWizard": {
+      "launchServer": "Launch server",
+      "pickWhereItRuns": "Pick where it runs and how big it is. Soroi Deploy installs Ubuntu and sets it up for apps with Docker, HTTPS and its agent. You see the plan and the monthly price before anything starts.",
+      "location": "Location",
+      "serverType": "Server type",
+      "sshKeys": "SSH keys",
+      "theseKeysCanLog": "These keys can log in as root.",
+      "networkingFirewallsAndBackups": "Networking, firewalls and backups",
+      "firewallsAreOnBy": "Firewalls are on by default.",
+      "name": "Name",
+      "alsoTheHostnameLowercase": "Also the hostname. Lowercase letters, digits and hyphens.",
+      "serverName": "Server name",
+      "advancedPrivateNetworkVolumes": "Advanced: private network, volumes and placement",
+      "privateNetwork": "Private network",
+      "volumesAndPlacement": "Volumes and placement",
+      "attachFreeVolumesFrom": "Attach free volumes from this location. A spread placement group keeps servers on different hosts.",
+      "queueLaunch": "Queue launch",
+      "youCanCancelIt": "You can cancel it on the Servers page until it starts."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "Per month, excl. VAT",
+      "about": "about",
+      "hBilledHourlyCapped": "/h, billed hourly, capped monthly",
+      "launchServer": "Launch server",
+      "queueLaunch": "Queue launch",
+      "youReviewTheExact": "You review the exact plan before anything runs."
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Live telemetry",
+      "theServerIsOff": "The server is off. Telemetry starts again when it runs.",
+      "cpuAllCores": "CPU, all cores",
+      "networkIn": "Network in",
+      "networkOut": "Network out",
+      "memoryUsedLast24": "Memory used, last 24 hours",
+      "diskUsedLast24": "Disk used, last 24 hours",
+      "unavailable": "telemetry unavailable",
+      "every": "every {seconds}s · last 5 min"
+    },
+    "locationPicker": {
+      "location": "Location",
+      "noServerTypesAre": "No server types are available here right now.",
+      "soldOut": "sold out",
+      "types": "{count, plural, one {# type} other {# types}} · {zone}"
+    },
+    "metricsHistory": {
+      "history": "History"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "Metrics are unavailable right now. Try again in a minute.",
+      "cpuAllCores": "CPU, all cores",
+      "networkIn": "Network in",
+      "networkOut": "Network out",
+      "memoryUsed": "Memory used",
+      "diskUsed": "Disk used"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Placement group",
+      "none": "None"
+    },
+    "powerMenu": {
+      "power": "Power",
+      "cutsThePowerAt": "Cuts the power at once",
+      "resetServer": "Reset server",
+      "powerOffServer": "Power off server"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Private network",
+      "noPrivateNetwork": "No private network",
+      "publicIpsAreEnough": "Public IPs are enough for apps.",
+      "noNetworkHasA": "No network has a subnet in"
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Rebuild",
+      "pickTheOperatingSystem": "Pick the operating system. The next step shows exactly what is erased.",
+      "pickAnImage": "Pick an image",
+      "cancel": "Cancel",
+      "reviewRebuild": "Review rebuild",
+      "rebuildServer": "Rebuild server",
+      "title": "Rebuild “{name}”"
+    },
+    "renameServerDialog": {
+      "rename": "Rename",
+      "renameServer": "Rename server",
+      "theOsHostnameOn": "The OS hostname on the server stays as it is.",
+      "name": "Name",
+      "cancel": "Cancel",
+      "renamed": "Renamed to “{name}”."
+    },
+    "resizeServerDialog": {
+      "resize": "Resize",
+      "theTypeChangesOnly": "The type changes only while the server is off. Your data stays.",
+      "pickAServerType": "Pick a server type",
+      "isOutOfStock": "{upperCase} is out of stock here. Soroi Deploy checks every {STOCK_CHECK_MINUTES} minutes. When stock appears, Soroi Deploy shuts the server down, resizes it and starts it again, so expect about 1–2 minutes of downtime at that moment. If the server is off then, it stays off. You can cancel on the Servers page until it starts.",
+      "shutTheServerDown": "Shut the server down first. Soroi Deploy asks the operating system to stop, so nothing is lost.",
+      "cancel": "Cancel",
+      "queueResize": "Queue resize",
+      "shutDownServer": "Shut down server",
+      "reviewResize": "Review resize",
+      "resizeServer": "Resize server",
+      "queued": "Resize of “{name}” queued. Soroi Deploy runs it when there is stock.",
+      "title": "Resize “{name}”",
+      "outOfStockLast": "out of stock ({last})",
+      "outOfStock": "out of stock",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB · {disk} GB"
+    },
+    "serverAppsCard": {
+      "newApp": "New app",
+      "sharedPostgresUpTo": "Shared Postgres, up to {mb}",
+      "noSharedPostgresYet": "No shared Postgres yet",
+      "appsUseTheSystem": "· apps use {mb}, the system keeps {mb2},",
+      "freeOf": "free of {mb}",
+      "noAppsHereYet": "No apps here yet.",
+      "n24HCpu": "24 h: {cpuAvgPercent}% CPU · {bytes}",
+      "title": "Apps on this server ({count})",
+      "average": "Last 24 h: CPU {cpu}% and memory {memory}% on average.",
+      "dockerHttpsAndThe": "Docker, HTTPS and the Soroi Deploy agent run here. Many small apps can share it."
+    },
+    "serverBillingCard": {
+      "billing": "Billing",
+      "excludesVatBilledHourly": "Excludes VAT. Billed hourly, capped at the monthly price.",
+      "thisMonthSoFar": "This month so far",
+      "perMonth": "Per month"
+    },
+    "serverDetail": {
+      "servers": "Servers"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} GB",
+      "launchServer": "Launch server",
+      "servers": "Servers",
+      "cloudServersInYour": "Cloud servers in your workspace, billed by the hour.",
+      "noServersYet": "No servers yet",
+      "launchAServerIn": "Launch a server in any of six locations. It is ready in about a minute."
+    },
+    "serverNetworkCard": {
+      "network": "Network",
+      "noPublicIp": "No public IP.",
+      "rdns": "rDNS",
+      "privateNetworks": "Private networks",
+      "firewalls": "Firewalls",
+      "volumes": "Volumes",
+      "gb": "{sizeGb} GB",
+      "address": "{family} address"
+    },
+    "serverSpecsCard": {
+      "specs": "Specs",
+      "dailyBackups": "Daily backups",
+      "type": "Type",
+      "memory": "Memory",
+      "disk": "Disk",
+      "architecture": "Architecture",
+      "image": "Image",
+      "customImage": "Custom image",
+      "created": "Created",
+      "window": "Window {window} UTC",
+      "off": "Off"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Log in as root with one of your",
+      "sshKeys": "SSH keys",
+      "logInToThe": "Log in to the server",
+      "noPublicIp": "No public IP."
+    },
+    "serverTypePicker": {
+      "serverType": "Server type",
+      "locked": "Locked"
+    },
+    "serverTypeTile": {
+      "mo": "/mo",
+      "outOfStockQueue": "Out of stock · queue",
+      "notAvailableIn": "Not available in {city} right now.",
+      "disk": "Disk",
+      "traffic": "Traffic",
+      "locked": "Locked",
+      "notIn": "Not in {city}"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Memory {label} · {round}%",
+      "diskGbFree": "Disk {label} · {round}% · {memoryGb} GB free",
+      "cpu2": "CPU",
+      "mem": "Mem",
+      "disk": "Disk",
+      "used": "{name} {percent}% used"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "Soroi Deploy never sets a root password, so you need a key to log in."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Loading stock history…",
+      "stockHistoryIsUnavailable": "Stock history is unavailable right now.",
+      "latestInStockUtc": "Latest in stock, UTC",
+      "label": "When it was in stock in the last {days} days"
+    },
+    "stockWaitList": {
+      "waitingForStock": "Waiting for stock",
+      "in": "in {city}",
+      "queued": "Queued",
+      "failed": "Failed: {error}",
+      "open": "Open",
+      "history": "History",
+      "cancel": "Cancel",
+      "description": "Soroi Deploy checks every {minutes} minutes and runs each one as soon as its location has stock."
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "No free volume in {city}. Volumes attach only to servers in their own location.",
+      "gb": "{sizeGb} GB"
+    },
+    "firewallPicker": {
+      "noRules": "no rules: blocks all inbound traffic",
+      "newAllowsSsh22": "New. Allows SSH (22) and ping from anywhere."
+    },
+    "launch": {
+      "typeServer": "{type} server",
+      "backups": "Backups",
+      "primaryIpv4": "Primary IPv4",
+      "primaryIpv6": "Primary IPv6",
+      "pickALocation": "Pick a location.",
+      "pickTypeIn": "Pick a server type that is available in {city}.",
+      "noUbuntu": "No Ubuntu image is available for {type}.",
+      "addOrPickAn": "Add or pick an SSH key.",
+      "turnOnIpv4Or": "Turn on IPv4 or IPv6, or pick a private network, so you can reach the server.",
+      "checkTheName": "Check the name.",
+      "launching": "Launching “{name}”.",
+      "queued": "Queued “{name}”. Soroi Deploy launches it when {city} has stock.",
+      "firewallsX86": "“{name}” allows SSH (22) and ping, “web” allows HTTP (80) and HTTPS (443). All other inbound traffic is blocked, and outbound mail ports are closed.",
+      "firewallsArm": "“{name}” allows SSH (22) and ping. All other inbound traffic is blocked.",
+      "changeLater": "Change them later under <link>Firewalls</link>.",
+      "privateNetworkZone": "Servers in {zone} talk over it without public traffic.",
+      "privateNetworkSameZone": "Servers in the same zone talk over it without public traffic.",
+      "location": "Location",
+      "type": "Type",
+      "typeSpecs": "{type} · {cores} vCPU · {memory} GB",
+      "boot": "Boot",
+      "network": "Network",
+      "firewalls": "Firewalls",
+      "volumes": "Volumes",
+      "placement": "Placement",
+      "name": "Name",
+      "queueHint": "Out of stock in {city}. Soroi Deploy launches it as soon as there is stock, checking every {minutes} minutes. Billing starts only then.",
+      "queueTitle": "Queue “{name}”?",
+      "queueDescription": "{type} is out of stock in {city}. Soroi Deploy checks every {minutes} minutes and launches the server as soon as there is stock. Billing starts only then.",
+      "thisType": "This type",
+      "perMonth": "Per month"
+    },
+    "networkOptions": {
+      "publicIpv4": "Public IPv4",
+      "reachableFromEverywhereApps": "Reachable from everywhere. Apps and domains need it.",
+      "publicIpv6": "Public IPv6",
+      "dailyBackups": "Daily backups",
+      "backupsHint": "Keeps the last 7. Adds {percent}% to the server price.",
+      "free": "free"
+    },
+    "power": {
+      "poweron": "Power on",
+      "shutdown": "Shut down",
+      "reboot": "Reboot",
+      "reset": "Reset",
+      "poweroff": "Power off"
+    },
+    "serverPlanProgress": {
+      "inProgress": "In progress"
+    },
+    "serverSummaryStrip": {
+      "servers": "Servers",
+      "running": "Running",
+      "monthlyRunRate": "Monthly run-rate"
+    },
+    "stockStatus": {
+      "waiting": "Waiting for stock",
+      "launching": "Launching",
+      "stopping": "Shutting down",
+      "resizing": "Resizing",
+      "starting": "Starting",
+      "done": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "stock": {
+      "briefly": "briefly",
+      "forMinutes": "for {minutes} min",
+      "forHours": "for {hours} h",
+      "lastInStock": "Last in stock {ago}",
+      "lastInStockFor": "Last in stock {ago}, {spell}",
+      "notSeenSince": "Not seen in stock since {day}",
+      "noHistory": "No stock history yet.",
+      "openSpell": "since {since} · in stock now",
+      "tracking": "Tracking since {day}.",
+      "summary": "In stock {count, plural, =1 {once} =2 {twice} other {# times}} in the last {days} days, {total} in total. Last: {last}.",
+      "notInStock": "Not in stock in the last {days} days. Last seen {day}.",
+      "notSeen": "Not seen in stock since {day}."
+    },
+    "bootSourcePicker": {
+      "noSnapshotsYetTake": "No snapshots yet. Take one from a server page.",
+      "snapshot": "Snapshot",
+      "gbDisk": "{diskSizeGb} GB disk · {architecture}",
+      "operatingSystem": "Operating system",
+      "snapshotCount": "Snapshot ({count})"
+    },
+    "imagePicker": {
+      "operatingSystem": "Operating system",
+      "version": "Version"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Advanced"
+    },
+    "appShell": {
+      "skipToContent": "Skip to content"
+    },
+    "commandButton": {
+      "openCommandPalette": "Open command palette",
+      "searchOrJumpTo": "Search or jump to…",
+      "metaKControlK": "Meta+K Control+K"
+    },
+    "mobileNav": {
+      "primary": "Primary",
+      "more": "More",
+      "navigation": "Navigation"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "Nothing answers at this address. It may have moved, or it never launched.",
+      "backToMissionControl": "Back to mission control"
+    },
+    "sidebar": {
+      "yourAppsYourServer": "Your apps, your server"
+    },
+    "sidebarNav": {
+      "main": "Main",
+      "account": "Account"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    },
+    "wordmark": {
+      "soroiDeployOverview": "Soroi Deploy overview"
+    },
+    "errorPage": {
+      "backToMissionControl": "Back to mission control"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "Add SSH key",
+      "pasteThePublicKey": "Paste the public key from your .pub file. Soroi Deploy puts it on servers you launch.",
+      "name": "Name",
+      "forExampleTheComputer": "For example, the computer the key is on.",
+      "publicKey": "Public key",
+      "startsWithSshEd25519": "Starts with ssh-ed25519, ssh-rsa or ecdsa-sha2-.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… you@laptop",
+      "cancel": "Cancel"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "Delete SSH key"
+    },
+    "sshKeyList": {
+      "actions": "Actions",
+      "sshKeys": "SSH keys",
+      "publicKeysThatSoroi": "Public keys that Soroi Deploy puts on the servers you launch.",
+      "noSshKeysYet": "No SSH keys yet",
+      "addAKeyTo": "Add a key to launch servers you can reach"
+    },
+    "added": "SSH key \"{name}\" added.",
+    "deleted": "SSH key \"{name}\" deleted.",
+    "deleteLabel": "Delete SSH key {name}"
+  },
+  "suite": {
+    "switchApp": "Switch app",
+    "switchAppShortcut": "Switch app (⌘K)",
+    "switchTo": "Switch to…",
+    "noAppMatches": "No app matches.",
+    "youAreHere": "You are here",
+    "soroiApps": "Soroi apps",
+    "accountSettings": "Account settings",
+    "signOut": "Sign out",
+    "yourMenu": "Your menu",
+    "reportBug": "Report a bug",
+    "reportThanks": "Thank you",
+    "reportReceived": "We got your report and will look at it.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "reportWhatWentWrong": "What went wrong?",
+    "reportPlaceholder": "What did you do, what did you expect, and what happened?",
+    "reportEmail": "Email for a reply (optional)",
+    "reportFailed": "The report did not go through. Try again in a minute.",
+    "reportSend": "Send report",
+    "couldNotSwitch": "Could not switch",
+    "workspace": "Workspace",
+    "managePeople": "Manage people",
+    "newWorkspace": "New workspace",
+    "notFoundTitle": "No such page",
+    "notFoundDescription": "The link may be old, or the page has moved.",
+    "notFoundMissing": "It may have been deleted, or it belongs to another workspace.",
+    "errorTitle": "This page did not load",
+    "tryAgain": "Try again",
+    "errorText": "{app} could not load this page. Your data is safe. Try again in a moment."
+  },
+  "table": {
+    "name": "Name",
+    "status": "Status",
+    "type": "Type",
+    "location": "Location",
+    "used": "Used",
+    "lastBackup": "Last backup",
+    "perMonth": "Per month",
+    "apps": "Apps",
+    "created": "Created",
+    "inboundRules": "Inbound rules",
+    "outboundRules": "Outbound rules",
+    "servers": "Servers",
+    "usage": "Usage",
+    "ipv4": "IPv4",
+    "ipv6": "IPv6",
+    "fingerprint": "Fingerprint"
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Show all",
+      "noMatches": "No matches.",
+      "search": "Search…"
+    },
+    "confirmDialog": {
+      "type": "Type",
+      "toConfirm": "to confirm"
+    },
+    "dialog": {
+      "close": "Close"
+    },
+    "copyButton": {
+      "copiedLabel": "Copied {label}",
+      "copyLabel": "Copy {label}",
+      "copied": "Copied",
+      "copy": "Copy"
+    },
+    "dataTable": {
+      "nothingHereYet": "Nothing here yet."
+    },
+    "select": {
+      "select": "Select…"
+    },
+    "commandSnippet": {
+      "label": "{label} command"
+    },
+    "liveChart": {
+      "label": "{label} chart"
+    },
+    "status": {
+      "running": "Running",
+      "starting": "Starting",
+      "stopping": "Stopping",
+      "off": "Off",
+      "error": "Error",
+      "awaitingApproval": "Awaiting approval"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Paste it into Claude Code or another agent connected to Soroi Deploy's MCP server. It finds the affected servers and apps through Soroi Deploy, patches the app code, and gives you the server commands.",
+      "copyPromptForAi": "Copy prompt for AI"
+    },
+    "deckCard": {
+      "new": "New",
+      "showTheFix": "Show the fix",
+      "notStated": "Not stated",
+      "madePublic": "Made public",
+      "fixReleased": "Fix released",
+      "notTaggedYet": "Not tagged yet",
+      "noFixYet": "No fix yet",
+      "noFixedVersionYet": "No fixed version yet",
+      "replaces": ". Replaces {count, plural, one {# older patch} other {# older patches}}."
+    },
+    "patchDeck": {
+      "criticalPatches": "Critical patches"
+    },
+    "patchPanel": {
+      "close": "Close"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "Critical vulnerabilities this week",
+      "allVulnerabilities": "All vulnerabilities",
+      "noFixedVersionYet": "No fixed version yet"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Vulnerabilities",
+      "noCriticalPatches": "No critical patches",
+      "theLast30Days": "The last 30 days.",
+      "noneExploitedInThe": "None exploited in the wild yet.",
+      "feedsNotReadYet": "Feeds not read yet",
+      "nothingCriticalCameOut": "Nothing critical came out for PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu or Arch in the last 30 days.",
+      "theFirstReadOf": "The first read of the feeds runs in the background and takes a few minutes.",
+      "newSince": "{count} new since your last visit, {ago}.",
+      "nothingNew": "Nothing new since your last visit, {ago}.",
+      "critical": "{count, plural, one {# critical patch} other {# critical patches}} for the common web stack.",
+      "exploited": "{count} already exploited in the wild.",
+      "feedsRead": "Feeds read {ago}"
+    },
+    "copy": {
+      "command": "command"
+    },
+    "patchFacts": {
+      "fixedIn": "Fixed in",
+      "noFixedVersionYet": "No fixed version yet",
+      "madePublic": "Made public",
+      "fixReleased": "Fix released",
+      "notTaggedYet": "Not tagged yet",
+      "noFixYet": "No fix yet"
+    },
+    "fixedIn": "Fixed in {version}",
+    "patchCves": {
+      "fixes": "This patch fixes {count} vulnerabilities",
+      "source": "Source"
+    },
+    "patchDetails": {
+      "andMore": " and {count} more",
+      "replaces": ". Replaces {count, plural, one {# older patch} other {# older patches}}: upgrading to this one fixes theirs too."
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "Deploy is not enabled for this workspace",
+      "hasNoDeploySetup": "{workspaceName} has no Deploy setup yet. Switch to a workspace that uses Deploy, or ask its owner to enable Deploy for it.",
+      "signedInAs": "Signed in as {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "Your servers, databases and invoices live in this workspace. Its name, members and invites are managed in Soroi Account.",
+      "suspended": "Suspended",
+      "thisWorkspaceIsSuspended": "This workspace is suspended. You can view it but not change it. Contact support to restore it.",
+      "manageInSoroiAccount": "Manage in Soroi Account"
     }
   }
 }

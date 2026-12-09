@@ -8,6 +8,7 @@ import { buttonVariants } from "../buttons/button-variants";
 import { isNotFoundError } from "./not-found-message";
 import { NotFoundPage } from "./NotFoundPage";
 import { StatusPage } from "./StatusPage";
+import { fillUiText, useUiText } from "../text/ui-text";
 
 // The router's error page. Try again reloads the route data. A tRPC NOT_FOUND shows the 404.
 export function ErrorPage({
@@ -21,6 +22,7 @@ export function ErrorPage({
   homeLabel: string;
   className?: string;
 }) {
+  const text = useUiText();
   const router = useRouter();
   const [retrying, setRetrying] = useState(false);
   const message =
@@ -49,7 +51,7 @@ export function ErrorPage({
   return (
     <StatusPage
       code="Error"
-      title="This page did not load"
+      title={text.errorTitle}
       tone="danger"
       detail={message}
       className={className}
@@ -61,7 +63,7 @@ export function ErrorPage({
             onClick={() => void retry()}
           >
             <RotateCw aria-hidden />
-            Try again
+            {text.tryAgain}
           </Button>
           <Link to="/" className={buttonVariants({ variant: "ghost" })}>
             {homeLabel}
@@ -70,8 +72,7 @@ export function ErrorPage({
       }
     >
       <p>
-        {appName} could not load this page. Your data is safe. Try again in a
-        moment.
+        {fillUiText(text.errorText, { app: appName })}
       </p>
     </StatusPage>
   );

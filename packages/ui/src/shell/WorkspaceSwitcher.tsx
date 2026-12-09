@@ -7,6 +7,7 @@ import { useDismiss } from "./use-dismiss";
 import { workspaceWithItems } from "./workspace-items";
 import { WorkspaceElsewhere } from "./WorkspaceElsewhere";
 import { WorkspaceOption } from "./WorkspaceOption";
+import { useUiText } from "../text/ui-text";
 
 // The same workspace menu in every Soroi app. Switching changes the active workspace of the
 // shared session, so every app follows; the page reloads because all page data depends on it.
@@ -26,6 +27,7 @@ export function WorkspaceSwitcher({
   reloadTo?: string;
   itemNoun?: WorkspaceItemNoun;
 }) {
+  const text = useUiText();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -69,7 +71,7 @@ export function WorkspaceSwitcher({
           className="text-fg hover:bg-raised/70 rounded-control aria-expanded:bg-raised flex max-w-52 cursor-pointer items-center gap-1.5 px-2 py-1 text-sm font-medium disabled:opacity-60"
         >
           <span className="truncate">
-            {failed ? "Could not switch" : (current?.name ?? "Workspace")}
+            {failed ? text.couldNotSwitch : (current?.name ?? text.workspace)}
           </span>
           <svg
             viewBox="0 0 16 16"
@@ -111,14 +113,14 @@ export function WorkspaceSwitcher({
               href={appUrl("account", domain, "/people")}
               className="text-fg-muted hover:bg-raised hover:text-fg block rounded-lg px-2.5 py-2 text-sm"
             >
-              Manage people
+              {text.managePeople}
             </a>
             <a
               role="menuitem"
               href={appUrl("account", domain, "/welcome")}
               className="text-fg-muted hover:bg-raised hover:text-fg block rounded-lg px-2.5 py-2 text-sm"
             >
-              New workspace
+              {text.newWorkspace}
             </a>
           </div>
         ) : null}

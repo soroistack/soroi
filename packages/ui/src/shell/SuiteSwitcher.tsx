@@ -5,6 +5,7 @@ import { suiteLinks } from "@soroi/suite";
 
 import { onOpenSuiteSwitcher } from "./open-switcher";
 import { SwitcherOption } from "./SwitcherOption";
+import { useUiText } from "../text/ui-text";
 
 // ⌘K / Ctrl+K app switcher for apps that have no command palette of their own.
 export function SuiteSwitcher({
@@ -14,6 +15,7 @@ export function SuiteSwitcher({
   current: SuiteAppId;
   domain: string;
 }) {
+  const text = useUiText();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -68,7 +70,7 @@ export function SuiteSwitcher({
     >
       <div
         role="dialog"
-        aria-label="Switch app"
+        aria-label={text.switchApp}
         onMouseDown={(event) => event.stopPropagation()}
         className="border-line-strong bg-surface shadow-menu animate-pop-in rounded-panel w-full max-w-lg overflow-hidden border"
       >
@@ -87,7 +89,7 @@ export function SuiteSwitcher({
           aria-activedescendant={
             links[index] ? `soroi-switch-${links[index].id}` : undefined
           }
-          placeholder="Switch to…"
+          placeholder={text.switchTo}
           className="border-line text-fg placeholder:text-fg-subtle w-full border-b bg-transparent px-4 py-3.5 outline-none"
         />
         <ul
@@ -105,7 +107,7 @@ export function SuiteSwitcher({
           ))}
           {links.length === 0 && (
             <li className="text-fg-subtle px-3 py-6 text-center text-sm">
-              No app matches.
+              {text.noAppMatches}
             </li>
           )}
         </ul>

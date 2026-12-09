@@ -5,6 +5,7 @@ import { suiteLinks } from "@soroi/suite";
 import { cn } from "../class-names";
 import { AppTile } from "./AppTile";
 import { useDismiss } from "./use-dismiss";
+import { useUiText } from "../text/ui-text";
 
 const DOTS = [4, 10, 16];
 
@@ -16,6 +17,7 @@ export function AppsMenu({
   current: SuiteAppId;
   domain: string;
 }) {
+  const text = useUiText();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -29,8 +31,8 @@ export function AppsMenu({
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Soroi apps"
-        title="Soroi apps"
+        aria-label={text.soroiApps}
+        title={text.soroiApps}
         onClick={() => setOpen((value) => !value)}
         className={cn(
           "rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-8 cursor-pointer place-items-center",
@@ -55,7 +57,7 @@ export function AppsMenu({
         <div
           className="border-line-strong bg-surface shadow-menu animate-pop-in rounded-panel absolute top-full right-0 z-50 mt-1.5 w-80 origin-top-right border p-2"
           role="menu"
-          aria-label="Soroi apps"
+          aria-label={text.soroiApps}
         >
           <ul role="none" className="grid grid-cols-3 gap-1">
             {links.map((link) => (

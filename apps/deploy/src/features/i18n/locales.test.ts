@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { UI_TEXT } from "@soroi/ui";
 import { describe, expect, it } from "vitest";
 import { LOCALES, SOURCE_LOCALE } from "~/features/i18n/locales";
 import { messageShape } from "~/features/i18n/message-format";
@@ -100,6 +101,15 @@ describe("source", () => {
     };
     walk(path.join(LOCALES_DIR, ".."));
     expect(leftovers).toEqual([]);
+  });
+
+  it("has the shared shell words from @soroi/ui", () => {
+    const suite = Object.fromEntries(
+      [...english]
+        .filter(([key]) => key.startsWith("suite."))
+        .map(([key, value]) => [key.slice("suite.".length), value]),
+    );
+    expect(suite).toEqual(UI_TEXT);
   });
 
   it("parses every English message", () => {

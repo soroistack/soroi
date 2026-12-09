@@ -1,4 +1,5 @@
 import type { SuiteLink } from "@soroi/suite";
+import { useUiText } from "../text/ui-text";
 
 export function SwitcherOption({
   link,
@@ -9,6 +10,7 @@ export function SwitcherOption({
   active: boolean;
   onHover: () => void;
 }) {
+  const text = useUiText();
   return (
     <li role="option" aria-selected={active} id={`soroi-switch-${link.id}`}>
       <a
@@ -22,7 +24,7 @@ export function SwitcherOption({
           <span className="text-fg-subtle ml-2 text-sm">{link.job}</span>
         </span>
         {link.current ? (
-          <span className="text-fg-subtle text-xs">You are here</span>
+          <span className="text-fg-subtle text-xs">{text.youAreHere}</span>
         ) : (
           active && <span className="text-fg-subtle font-mono text-xs">↵</span>
         )}
