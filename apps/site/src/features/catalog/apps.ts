@@ -220,6 +220,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.72 0.12 260)",
   },
   {
+    id: "support",
+    status: statusOf("support"),
+    name: "Soroi Support",
+    job: "Customer questions",
+    summary:
+      "A chat widget for your site and an e-mail address, answered from one team inbox. Your own agent can answer over MCP.",
+    logo: appLogos.support,
+    accent: "oklch(0.72 0.14 20)",
+  },
+  {
     id: "status",
     status: statusOf("status"),
     name: "Soroi Status",

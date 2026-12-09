@@ -406,4 +406,24 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The channel list of Soroi Chat with unread channels and a mention",
     },
   },
+  support: {
+    title: "Answer your customers from one inbox",
+    lead: "A chat widget for your site and an e-mail address, both in one team inbox. Your agent can read and answer the questions too.",
+    description:
+      "Soroi Support is a simple customer inbox: a chat widget with one script tag, e-mail in and out, open and closed conversations, assignees and MCP tools for your own agent.",
+    mainAlt: "The Soroi Support inbox with open conversations and one customer question",
+    features: [
+      ["Chat widget", "One script tag on your site or app. Visitors write without an account."],
+      ["Replies by e-mail", "A visitor who leaves an address gets your answer by e-mail when the chat is closed."],
+      ["E-mail in", "Every inbox has its own address. Forward your support address to it."],
+      ["One team inbox", "Open and closed conversations, and who takes each one."],
+      ["Live", "New questions and answers show at once, in the inbox and in the widget."],
+      ["Your agent", "Your own agent reads the questions and answers them over MCP. The app has no AI of its own."],
+    ],
+    detail: {
+      title: "The whole conversation, wherever it started",
+      text: "Chat messages and e-mails land in the same thread. Answer once; Support picks the widget or e-mail.",
+      alt: "A conversation in Soroi Support with the customer's messages, a team answer and the assignee",
+    },
+  },
 };
