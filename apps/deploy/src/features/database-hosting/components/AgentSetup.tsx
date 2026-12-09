@@ -1,9 +1,8 @@
 import { CopyBlock } from "~/features/database-hosting/components/CopyBlock";
-import { useDatabaseHostingText } from "~/features/database-hosting/database-hosting-text";
+import { databaseHostingText } from "~/features/database-hosting/database-hosting-text";
 
 export function AgentSetup({ mcpCommand }: { mcpCommand: string }) {
-  const all = useDatabaseHostingText();
-  const text = all.agent;
+  const text = databaseHostingText.agent;
   return (
     <section
       id="agent"
@@ -20,12 +19,12 @@ export function AgentSetup({ mcpCommand }: { mcpCommand: string }) {
         <CopyBlock
           label={text.addLabel}
           value={mcpCommand}
-          copyLabel={all.copy.command}
+          copyLabel={databaseHostingText.copy.command}
         />
         <CopyBlock
           label={text.promptLabel}
           value={text.prompt}
-          copyLabel={all.copy.prompt}
+          copyLabel={databaseHostingText.copy.prompt}
         />
         <div className="flex flex-col gap-2">
           <span className="text-fg-muted text-sm">{text.toolsLabel}</span>

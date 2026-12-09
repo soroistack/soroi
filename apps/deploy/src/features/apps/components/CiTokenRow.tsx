@@ -4,7 +4,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CiTokenAppPicker } from "~/features/apps/components/CiTokenAppPicker";
 import { TimeAgo } from "~/features/databases/components/TimeAgo";
-import { useFormat, useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
@@ -17,8 +16,6 @@ export function CiTokenRow({
   token: CiTokensData["tokens"][number];
   apps: CiTokensData["apps"];
 }) {
-  const t = useT();
-  const format = useFormat();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
@@ -30,7 +27,7 @@ export function CiTokenRow({
   const setApps = useMutation(
     trpc.apps.setCiTokenApps.mutationOptions({
       onSuccess: async () => {
-        toast.success(t("apps.ciTokenRow.tokenAppsSaved"));
+        toast.success("Token apps saved.");
         setEditing(false);
         await refresh();
       },
@@ -47,16 +44,14 @@ export function CiTokenRow({
       <div className="flex min-w-0 flex-col gap-1">
         <span className="text-fg font-medium">{token.name}</span>
         <span className="text-fg-muted text-sm">
-          {names.length > 0 ? format.list(names) : t("apps.ciTokenRow.noApps")}
+          {names.length > 0 ? names.join(", ") : "No apps"}
         </span>
         <span className="text-fg-subtle text-xs">
-          {t("apps.ciTokenRow.created")}
-          <TimeAgo at={token.createdAt} />
+          Created <TimeAgo at={token.createdAt} />
           {" · "}
           {token.lastUsedAt ? (
             <>
-              {t("apps.ciTokenRow.lastUsed")}
-              <TimeAgo at={token.lastUsedAt} />
+              last used <TimeAgo at={token.lastUsedAt} />
             </>
           ) : (
             "never used"
@@ -72,11 +67,11 @@ export function CiTokenRow({
           }}
           trigger={
             <Button variant="secondary" size="sm">
-              {t("apps.ciTokenRow.apps")}
+              Apps
             </Button>
           }
-          title={t("apps.ciTokenRow.appsFor", { name: token.name })}
-          description={t("apps.ciTokenRow.theTokenDeploysOnly")}
+          title={`Apps for "${token.name}"`}
+          description="The token deploys only these apps. Changes apply to the next CI call."
           footer={
             <Button
               variant="primary"
@@ -84,7 +79,7 @@ export function CiTokenRow({
               disabled={appIds.length === 0}
               onClick={() => setApps.mutate({ tokenId: token.id, appIds })}
             >
-              {t("apps.ciTokenRow.saveApps")}
+              Save apps
             </Button>
           }
         >
@@ -93,22 +88,20 @@ export function CiTokenRow({
         <ConfirmDialog
           trigger={
             <Button variant="ghost" size="sm">
-              {t("apps.ciTokenRow.revoke")}
+              Revoke
             </Button>
           }
-          title={t("apps.ciTokenRow.revokeTitle", { name: token.name })}
-          description={t("apps.ciTokenRow.ciCallsWithThis")}
-          confirmLabel={t("apps.ciTokenRow.revokeToken")}
+          title={`Revoke "${token.name}"?`}
+          description="CI calls with this token stop working at once. Apps keep running."
+          confirmLabel="Revoke token"
           tone="danger"
           onConfirm={async () => {
             try {
               await revoke.mutateAsync({ tokenId: token.id });
-              toast.success(t("apps.ciTokenRow.tokenRevoked"));
+              toast.success("Token revoked.");
             } catch (error) {
               toast.error(
-                error instanceof Error
-                  ? error.message
-                  : t("apps.ciTokenRow.revokeFailed"),
+                error instanceof Error ? error.message : "Revoke failed.",
               );
             }
             await refresh();

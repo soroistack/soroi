@@ -7,7 +7,6 @@ import { cn } from "../class-names";
 import { inputClasses } from "../forms/input-classes";
 import { TextField } from "../forms/TextField";
 import { Modal } from "../overlays/Modal";
-import { useUiText } from "../text/ui-text";
 
 export function ReportBugDialog({
   app,
@@ -20,7 +19,6 @@ export function ReportBugDialog({
   email?: string;
   onClose: () => void;
 }) {
-  const text = useUiText();
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState(defaultEmail ?? "");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">(
@@ -29,13 +27,13 @@ export function ReportBugDialog({
 
   if (status === "sent") {
     return (
-      <Modal title={text.reportThanks} onClose={onClose}>
+      <Modal title="Thank you" onClose={onClose}>
         <p className="text-fg-muted text-sm">
-          {text.reportReceived}
+          We got your report and will look at it.
         </p>
         <div className="flex justify-end">
           <Button variant="primary" onClick={onClose}>
-            {text.close}
+            Close
           </Button>
         </div>
       </Modal>
@@ -43,7 +41,7 @@ export function ReportBugDialog({
   }
 
   return (
-    <Modal title={text.reportBug} onClose={onClose}>
+    <Modal title="Report a bug" onClose={onClose}>
       <form
         className="flex flex-col gap-4"
         onSubmit={async (event) => {
@@ -58,31 +56,31 @@ export function ReportBugDialog({
         }}
       >
         <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">{text.reportWhatWentWrong}</span>
+          <span className="text-sm font-medium">What went wrong?</span>
           <textarea
             required
             autoFocus
             rows={6}
             value={message}
             onChange={(event) => setMessage(event.target.value)}
-            placeholder={text.reportPlaceholder}
+            placeholder="What did you do, what did you expect, and what happened?"
             className={cn(inputClasses, "resize-y py-2 leading-6")}
           />
         </label>
         <TextField
-          label={text.reportEmail}
+          label="Email for a reply (optional)"
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
         {status === "failed" ? (
           <p className="text-danger text-sm">
-            {text.reportFailed}
+            The report did not go through. Try again in a minute.
           </p>
         ) : null}
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
-            {text.cancel}
+            Cancel
           </Button>
           <Button
             type="submit"
@@ -90,7 +88,7 @@ export function ReportBugDialog({
             loading={status === "sending"}
             disabled={!message.trim()}
           >
-            {text.reportSend}
+            Send report
           </Button>
         </div>
       </form>

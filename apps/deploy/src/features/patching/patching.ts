@@ -123,7 +123,7 @@ export function planRuntimePatch(
     return { kind: "automatic", target };
   }
   if (buildKind === "railpack") {
-    const where = runtime.source ? ` (${runtime.source})` : "";
+    const where = runtime.source ? ` in ${runtime.source}` : "";
     return {
       kind: "app",
       target,

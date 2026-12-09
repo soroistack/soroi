@@ -1,7 +1,4 @@
 import type { AppStateInput } from "~/features/apps/components/app-status";
-import type { Format } from "~/features/i18n/format";
-import type { MessageKey } from "~/features/i18n/messages";
-import type { Translate } from "~/features/i18n/translator";
 import {
   isAppOffline,
   isDeploymentActive,
@@ -9,7 +6,11 @@ import {
 import { DISK_WARNING_PERCENT } from "~/features/servers/disk-usage";
 
 export type AppCardState =
-  "live" | "deploying" | "deployFailed" | "failed" | "idle";
+  | "live"
+  | "deploying"
+  | "deployFailed"
+  | "failed"
+  | "idle";
 
 // Deploys show first. A failed deploy keeps the app live when an older version still runs,
 // so it is down only when nothing runs or visitors cannot reach it.
@@ -51,25 +52,12 @@ export function loadColor(percent: number | null): string {
   return "var(--color-danger)";
 }
 
-const LOAD_WORDS = {
-  calm: "home.load.calm",
-  busy: "home.load.busy",
-  hot: "home.load.hot",
-  maxed: "home.load.maxed",
-} as const satisfies Record<string, MessageKey>;
-
-export function loadWord(t: Translate, percent: number): string {
-  if (percent < BUSY_PERCENT) return t(LOAD_WORDS.calm);
-  if (percent < HOT_PERCENT) return t(LOAD_WORDS.busy);
-  if (percent < MAXED_PERCENT) return t(LOAD_WORDS.hot);
-  return t(LOAD_WORDS.maxed);
+export function loadWord(percent: number): string {
+  if (percent < BUSY_PERCENT) return "Calm";
+  if (percent < HOT_PERCENT) return "Busy";
+  if (percent < MAXED_PERCENT) return "Hot";
+  return "Maxed out";
 }
-
-const PRESSURE_WORDS = {
-  CPU: "home.pressure.cpu",
-  Memory: "home.pressure.memory",
-  Disk: "home.pressure.disk",
-} as const satisfies Record<string, MessageKey>;
 
 export interface LoadReading {
   cpu: number;
@@ -112,13 +100,17 @@ interface HealthInput {
   apps: readonly { name: string; state: AppCardState }[];
 }
 
+function names(list: readonly { name: string }[]) {
+  return list.map((entry) => entry.name).join(", ");
+}
+
+function plural(count: number, noun: string) {
+  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}
+
 // One sentence for "is everything fine?". Down apps come first, then failed deploys,
 // then servers that do not run, then the busiest server, then deploys.
-export function stackHealth(
-  t: Translate,
-  format: Format,
-  { servers, apps }: HealthInput,
-): {
+export function stackHealth({ servers, apps }: HealthInput): {
   tone: StackHealthTone;
   headline: string;
   detail: string;
@@ -129,44 +121,31 @@ export function stackHealth(
   const failed = apps.filter((app) => app.state === "failed");
   const deployFailed = apps.filter((app) => app.state === "deployFailed");
   const deploying = apps.filter((app) => app.state === "deploying");
-  const names = (list: readonly { name: string }[]) =>
-    format.list(list.map((entry) => entry.name));
-  const liveApps = t("home.health.liveApps", { count: live });
-  const deployNote = deploying.length
-    ? ` ${t("home.health.deployingNote", { names: names(deploying) })}`
-    : "";
+  const deployNote = deploying.length ? ` Deploying ${names(deploying)}.` : "";
   const deployFailedNote = deployFailed.length
-    ? ` ${t("home.health.deployFailedNote", { names: names(deployFailed) })}`
+    ? ` Last deploy failed for ${names(deployFailed)}.`
     : "";
 
   if (failed.length > 0) {
     return {
       tone: "down",
-      headline: t("home.health.down", {
-        count: failed.length,
-        names: names(failed),
-      }),
-      detail: `${t("home.health.otherLive", { count: live })}${deployFailedNote}${deployNote}`,
+      headline: `${names(failed)} ${failed.length === 1 ? "is" : "are"} down`,
+      detail: `${plural(live, "other app")} live.${deployFailedNote}${deployNote}`,
     };
   }
   if (deployFailed.length > 0) {
     return {
       tone: "down",
-      headline: t("home.health.deployFailed", {
-        names: names(deployFailed),
-      }),
-      detail: `${t("home.health.stillRuns", { count: deployFailed.length })}${deployNote}`,
+      headline: `Last deploy failed for ${names(deployFailed)}`,
+      detail: `Visitors still get the previous version.${deployNote}`,
     };
   }
   const stopped = servers.find((server) => server.notRunning !== null);
   if (stopped?.notRunning) {
     return {
       tone: "changing",
-      headline: t("home.health.serverState", {
-        name: stopped.name,
-        state: stopped.notRunning.toLocaleLowerCase(t.locale),
-      }),
-      detail: `${liveApps}${deployNote}`,
+      headline: `${stopped.name} is ${stopped.notRunning.toLowerCase()}`,
+      detail: `${plural(live, "app")} live.${deployNote}`,
     };
   }
   const busiest = servers
@@ -179,31 +158,26 @@ export function stackHealth(
   if (busiest && busiest.pressure.value >= BUSY_PERCENT) {
     return {
       tone: busiest.pressure.value >= MAXED_PERCENT ? "down" : "busy",
-      headline: t("home.health.serverState", {
-        name: busiest.name,
-        state: loadWord(t, busiest.pressure.value).toLocaleLowerCase(t.locale),
-      }),
-      detail: `${t("home.health.pressure", {
-        part: t(PRESSURE_WORDS[busiest.pressure.key]),
-        percent: format.percent(busiest.pressure.value / 100),
-      })}${deployNote} ${liveApps}`,
+      headline: `${busiest.name} is ${loadWord(busiest.pressure.value).toLowerCase()}`,
+      detail: `${busiest.pressure.key} at ${Math.round(busiest.pressure.value)}%.${deployNote} ${plural(live, "app")} live.`,
     };
   }
   if (deploying.length > 0) {
     return {
       tone: "changing",
-      headline: t("home.health.deploying", { names: names(deploying) }),
-      detail: `${liveApps} ${t("home.health.serversCalm")}`,
+      headline: `Deploying ${names(deploying)}`,
+      detail: `${plural(live, "app")} live. Servers are calm.`,
     };
   }
   return {
     tone: "ok",
     headline:
       apps.length === 0
-        ? t("home.health.ready")
-        : t("home.health.allLive", { count: live }),
-    detail: t("home.health.calm", {
-      count: servers.length,
-    }),
+        ? "Servers are ready"
+        : `All ${plural(live, "app")} live`,
+    detail:
+      servers.length === 1
+        ? "The server is calm."
+        : `${servers.length} servers, all calm.`,
   };
 }

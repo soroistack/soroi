@@ -4,7 +4,6 @@ import { Database, Plus } from "lucide-react";
 import { SharedPostgresList } from "~/features/app-databases/components/SharedPostgresList";
 import { AddToAppMenu } from "~/features/apps/components/AddToAppMenu";
 import { ManagedDatabaseTable } from "~/features/databases/components/ManagedDatabaseTable";
-import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonVariants } from "~/ui/button-variants";
 import { EmptyState } from "~/ui/EmptyState";
@@ -12,7 +11,6 @@ import { GlassPanel } from "~/ui/GlassPanel";
 import { PageHeader } from "~/ui/PageHeader";
 
 export function DatabaseList() {
-  const t = useT();
   const trpc = useTRPC();
   const { data: managed } = useSuspenseQuery(
     trpc.databases.list.queryOptions(),
@@ -25,13 +23,13 @@ export function DatabaseList() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title={t("databases.databaseList.databases")}
-        description={t("databases.databaseList.aManagedDatabaseRuns")}
-        meta={t("counts.databases", { count: total })}
+        title="Databases"
+        description="A managed database runs on its own server, with backups and restore to any minute. A free Postgres runs on an app's server, one database per app."
+        meta={`${total} ${total === 1 ? "database" : "databases"}`}
         actions={
           <>
             <AddToAppMenu
-              label={t("databases.databaseList.addToAnApp")}
+              label="Add to an app"
               icon={Database}
               tab="database"
             />
@@ -40,7 +38,7 @@ export function DatabaseList() {
               className={buttonVariants({ variant: "primary" })}
             >
               <Plus />
-              {t("databases.databaseList.createDatabase")}
+              Create database
             </Link>
           </>
         }
@@ -49,14 +47,14 @@ export function DatabaseList() {
         <GlassPanel brackets>
           <EmptyState
             icon={Database}
-            title={t("databases.databaseList.noDatabasesYet")}
-            description={t("databases.databaseList.createAManagedPostgres")}
+            title="No databases yet"
+            description="Create a managed Postgres on its own server, or open an app's Database tab for a free one on the app's server."
             action={
               <Link
                 to="/databases/new"
                 className={buttonVariants({ variant: "primary" })}
               >
-                {t("databases.databaseList.createDatabase")}
+                Create database
               </Link>
             }
           />

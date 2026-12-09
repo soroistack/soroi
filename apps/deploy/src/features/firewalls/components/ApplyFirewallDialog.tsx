@@ -2,7 +2,6 @@ import type { FirewallDetailData } from "~/features/firewalls/firewall-types";
 import { useState } from "react";
 import { ShieldPlus } from "lucide-react";
 import { MAX_FIREWALLS_PER_SERVER } from "~/features/firewalls/firewalls";
-import { useT } from "~/features/i18n/use-t";
 import { Button } from "~/ui/Button";
 import { Checkbox } from "~/ui/Checkbox";
 import { Dialog } from "~/ui/Dialog";
@@ -17,7 +16,6 @@ export function ApplyFirewallDialog({
   candidates,
   onApply,
 }: ApplyFirewallDialogProps) {
-  const t = useT();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [pending, setPending] = useState(false);
@@ -41,13 +39,11 @@ export function ApplyFirewallDialog({
       trigger={
         <Button size="sm" disabled={candidates.length === 0}>
           <ShieldPlus />
-          {t("firewalls.applyFirewallDialog.applyToServers")}
+          Apply to servers
         </Button>
       }
-      title={t("firewalls.applyFirewallDialog.applyToServers")}
-      description={t("firewalls.applyFirewallDialog.limit", {
-        max: MAX_FIREWALLS_PER_SERVER,
-      })}
+      title="Apply to servers"
+      description={`A server can have ${MAX_FIREWALLS_PER_SERVER} firewalls, including the Soroi Deploy egress guard. Free.`}
     >
       <div className="flex flex-col gap-4">
         <ul className="flex flex-col gap-2">
@@ -71,9 +67,7 @@ export function ApplyFirewallDialog({
                   }
                 />
                 <span className="text-fg-subtle font-mono text-xs">
-                  {full
-                    ? t("firewalls.applyFirewallDialog.limitReached")
-                    : server.location}
+                  {full ? "firewall limit reached" : server.location}
                 </span>
               </li>
             );
@@ -81,7 +75,7 @@ export function ApplyFirewallDialog({
         </ul>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={() => setOpen(false)}>
-            {t("firewalls.applyFirewallDialog.cancel")}
+            Cancel
           </Button>
           <Button
             variant="primary"
@@ -89,7 +83,7 @@ export function ApplyFirewallDialog({
             disabled={selected.length === 0}
             onClick={() => void submit()}
           >
-            {t("firewalls.applyFirewallDialog.applyFirewall")}
+            Apply firewall
           </Button>
         </div>
       </div>

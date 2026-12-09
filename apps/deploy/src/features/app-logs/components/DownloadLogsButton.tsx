@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { toast } from "sonner";
-import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 
@@ -17,7 +16,6 @@ export function DownloadLogsButton({
   appId,
   filters,
 }: DownloadLogsButtonProps) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -37,12 +35,10 @@ export function DownloadLogsButton({
       link.download = file.fileName;
       link.click();
       URL.revokeObjectURL(url);
-      if (file.cut) toast(t("appLogs.download.cut", { count: file.lines }));
+      if (file.cut) toast(`Saved the newest ${file.lines} lines.`);
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : t("appLogs.download.couldNotSaveThe"),
+        error instanceof Error ? error.message : "Could not save the logs.",
       );
     } finally {
       setBusy(false);
@@ -52,7 +48,7 @@ export function DownloadLogsButton({
   return (
     <Button size="sm" loading={busy} onClick={() => void download()}>
       <Download aria-hidden />
-      {t("appLogs.downloadLogsButton.download")}
+      Download
     </Button>
   );
 }

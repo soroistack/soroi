@@ -1,7 +1,5 @@
 import type { LaunchOutcome } from "~/features/projects/launch-outcome";
 import { useSubscription } from "@trpc/tanstack-react-query";
-import { useMessage } from "~/features/i18n/message-catalog";
-import { useT } from "~/features/i18n/use-t";
 import { PlanStepList } from "~/features/operations/components/PlanStepList";
 import { LaunchResult } from "~/features/projects/components/LaunchResult";
 import { launchOutcome } from "~/features/projects/launch-outcome";
@@ -25,8 +23,6 @@ export function LaunchProgress({
   onStartOver,
   onFinished,
 }: LaunchProgressProps) {
-  const message = useMessage();
-  const t = useT();
   const trpc = useTRPC();
   const subscription = useSubscription(
     trpc.operations.watchPlan.subscriptionOptions(
@@ -44,15 +40,9 @@ export function LaunchProgress({
 
   if (!progress) {
     return subscription.status === "error" ? (
-      <Alert>
-        {t("projects.launchProgress.progressIsNotAvailable", {
-          message: subscription.error.message,
-        })}
-      </Alert>
+      <Alert>Progress is not available: {subscription.error.message}</Alert>
     ) : (
-      <ProgressBar
-        label={t("projects.launchProgress.connectingToMissionControl")}
-      />
+      <ProgressBar label="Connecting to mission control" />
     );
   }
 
@@ -69,26 +59,21 @@ export function LaunchProgress({
       <div className="flex flex-col gap-1" aria-live="polite">
         <h2 className="font-display text-fg text-lg font-medium tracking-tight">
           {done
-            ? t("projects.launchProgress.ready", { name })
+            ? `${name} is ready`
             : failed
-              ? t("projects.launchProgress.setupStopped", { name })
-              : t("projects.launchProgress.settingUp", { name })}
+              ? `Setting up ${name} stopped`
+              : `Setting up ${name}`}
         </h2>
         <p className="text-fg-muted text-sm">
           {done
-            ? t("projects.launchProgress.everythingBelowRunsNow")
+            ? "Everything below runs now. The server finishes booting in a minute."
             : failed
-              ? t("projects.launchProgress.stopped")
-              : t("projects.launchProgress.step", {
-                  step: Math.min(finished.length + 1, progress.steps.length),
-                  total: progress.steps.length,
-                })}
+              ? "Soroi Deploy stopped at the failed step and kept what the earlier steps made. Nothing was undone."
+              : `Step ${Math.min(finished.length + 1, progress.steps.length)} of ${progress.steps.length}. You can leave this page: setup goes on.`}
         </p>
       </div>
       <PlanStepList progress={progress} />
-      {failed && progress.error ? (
-        <Alert>{message(progress.error)}</Alert>
-      ) : null}
+      {failed && progress.error ? <Alert>{progress.error}</Alert> : null}
       {done || (failed && finished.length > 0) ? (
         <LaunchResult outcome={outcome} />
       ) : null}
@@ -98,9 +83,7 @@ export function LaunchProgress({
             variant={done ? "secondary" : "primary"}
             onClick={onStartOver}
           >
-            {done
-              ? t("projects.launchProgress.setUpAnotherProject")
-              : t("projects.launchProgress.startOver")}
+            {done ? "Set up another project" : "Start over"}
           </Button>
         </div>
       ) : null}

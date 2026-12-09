@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
@@ -18,7 +17,6 @@ export function ClearLogsButton({
   appName,
   onCleared,
 }: ClearLogsButtonProps) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const clear = useMutation(trpc.appLogs.clear.mutationOptions());
@@ -28,18 +26,20 @@ export function ClearLogsButton({
       trigger={
         <Button size="sm" variant="ghost">
           <Trash2 aria-hidden />
-          {t("appLogs.clearLogsButton.deleteLogs")}
+          Delete logs
         </Button>
       }
-      title={t("appLogs.clear.title", { app: appName })}
-      description={t("appLogs.clearLogsButton.soroiDeployDeletesEvery")}
-      confirmLabel={t("appLogs.clearLogsButton.deleteLogs")}
+      title={`Delete the logs of ${appName}?`}
+      description="Soroi Deploy deletes every stored line of this app. The app keeps running, and new lines show up as before."
+      confirmLabel="Delete logs"
       tone="danger"
       onConfirm={async () => {
         const result = await clear.mutateAsync({ appId });
         await queryClient.resetQueries({ queryKey: trpc.appLogs.pathKey() });
         onCleared();
-        toast(t("appLogs.clear.deleted", { count: result.deleted }));
+        toast(
+          `Deleted ${result.deleted} ${result.deleted === 1 ? "line" : "lines"}.`,
+        );
       }}
     />
   );

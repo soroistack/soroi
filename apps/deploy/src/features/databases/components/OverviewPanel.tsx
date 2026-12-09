@@ -3,8 +3,7 @@ import type { DatabaseDetailData } from "~/features/databases/database-types";
 import type { AppRouter } from "~/platform/root-router";
 import { AddToDatabaseDialog } from "~/features/databases/components/AddToDatabaseDialog";
 import { useNow } from "~/features/databases/components/use-now";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
+import { timeAgo } from "~/features/databases/database-status";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { Card } from "~/ui/Card";
 import { GlassPanel } from "~/ui/GlassPanel";
@@ -38,15 +37,13 @@ export function OverviewPanel({
   liveFailed,
   connectionHistory: history,
 }: OverviewPanelProps) {
-  const format = useFormat();
-  const t = useT();
   const now = useNow();
   const metrics = live?.metrics ?? null;
 
   if (!live) {
     return liveFailed ? (
       <p className="text-danger text-sm" role="alert">
-        {t("databases.overviewPanel.liveMetricsAreUnavailable")}
+        Live metrics are unavailable right now. Reload the page to try again.
       </p>
     ) : (
       <Skeleton className="h-64" />
@@ -57,7 +54,8 @@ export function OverviewPanel({
     return (
       <GlassPanel className="p-4 sm:p-5">
         <p className="text-fg-muted text-sm">
-          {t("databases.overviewPanel.metricsAppearWhenThe")}
+          Metrics appear when the Soroi Deploy agent on the server checks in, a
+          few minutes after setup.
         </p>
       </GlassPanel>
     );
@@ -77,18 +75,14 @@ export function OverviewPanel({
         className="flex flex-col gap-5 p-4 sm:p-5 lg:col-span-2"
       >
         <header className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-fg text-base font-semibold">
-            {t("databases.overviewPanel.live")}
-          </h2>
+          <h2 className="text-fg text-base font-semibold">Live</h2>
           <span className="text-fg-subtle font-mono text-xs">
-            {t("databases.overviewPanel.agentReport", {
-              ago: format.ago(metrics.collectedAt, now),
-            })}
+            agent report {timeAgo(metrics.collectedAt, now)}
           </span>
         </header>
         {live.cpu.length >= 2 ? (
           <LiveChart
-            label={t("databases.overviewPanel.cpu")}
+            label="CPU"
             unit="%"
             points={live.cpu}
             min={0}
@@ -97,12 +91,12 @@ export function OverviewPanel({
           />
         ) : (
           <p className="text-fg-muted text-sm">
-            {t("databases.overviewPanel.cpuShowsHereOnce")}
+            CPU shows here once the server reports it.
           </p>
         )}
         {history.length >= 2 ? (
           <LiveChart
-            label={t("databases.overviewPanel.connections")}
+            label="Connections"
             tone="flare"
             points={history}
             min={0}
@@ -112,21 +106,18 @@ export function OverviewPanel({
         ) : null}
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="bg-raised/40 rounded-control flex flex-col gap-1 px-3 py-2.5">
-            <span className="text-fg-muted text-sm">
-              {t("databases.overviewPanel.connections")}
-            </span>
+            <span className="text-fg-muted text-sm">Connections</span>
             <span className="text-fg font-mono text-2xl tabular-nums">
               <NumberTicker value={postgres.connections} />
               <span className="text-fg-subtle text-sm">
-                {t("databases.overviewPanel.of", {
-                  maxConnections: postgres.maxConnections,
-                })}
+                {" "}
+                of {postgres.maxConnections}
               </span>
             </span>
           </div>
           <div className="bg-raised/40 rounded-control flex flex-col gap-2 px-3 py-2.5">
             <span className="text-fg-muted flex justify-between text-sm">
-              <span>{t("databases.overviewPanel.disk")}</span>
+              <span>Disk</span>
               <span className="text-fg font-mono tabular-nums">
                 {disk
                   ? `${formatBytes(disk.usedBytes)} of ${formatBytes(disk.totalBytes)}`
@@ -134,7 +125,7 @@ export function OverviewPanel({
               </span>
             </span>
             <ProgressBar
-              label={t("databases.overviewPanel.diskUsed")}
+              label="Disk used"
               value={diskPercent}
               tone={
                 diskPercent > 85 ? "danger" : diskPercent > 70 ? "flare" : "ion"
@@ -142,19 +133,20 @@ export function OverviewPanel({
             />
             {diskPercent > 85 ? (
               <span className="text-danger text-[0.8125rem]">
-                {t("databases.overviewPanel.almostFullGrowThe")}
+                Almost full. Grow the disk in Settings.
               </span>
             ) : null}
           </div>
         </div>
         {!postgres.up ? (
           <p className="text-danger text-sm" role="alert">
-            {t("databases.overviewPanel.postgresIsNotAnswering")}
+            Postgres is not answering on the server. Try a restart from the
+            Power menu.
           </p>
         ) : null}
       </GlassPanel>
       <Card
-        title={t("databases.overviewPanel.databases")}
+        title="Databases"
         description={
           postgres.version ? `Postgres ${postgres.version}` : undefined
         }

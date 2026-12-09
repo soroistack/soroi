@@ -8,7 +8,6 @@ import { motion } from "motion/react";
 import { AUDIT_PAGE_SIZE } from "~/features/audit/components/audit-display";
 import { AuditEventItem } from "~/features/audit/components/AuditEventItem";
 import { AuditFilters } from "~/features/audit/components/AuditFilters";
-import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { EmptyState } from "~/ui/EmptyState";
@@ -22,7 +21,6 @@ interface AuditTimelineProps {
 }
 
 export function AuditTimeline({ filter, onFilterChange }: AuditTimelineProps) {
-  const t = useT();
   const trpc = useTRPC();
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useSuspenseInfiniteQuery(
@@ -42,23 +40,19 @@ export function AuditTimeline({ filter, onFilterChange }: AuditTimelineProps) {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        title={t("audit.auditTimeline.auditLog")}
-        description={t("audit.auditTimeline.everyChangeInThis")}
+        title="Audit log"
+        description="Every change in this workspace: who planned it, who approved it and what ran. Agent actions show in plasma."
       />
       <AuditFilters filter={filter} onFilterChange={onFilterChange} />
       <GlassPanel className="p-4 sm:p-6">
         {empty ? (
           <EmptyState
             icon={ScrollText}
-            title={
-              filtered
-                ? t("audit.auditTimeline.noEventsMatch")
-                : t("audit.auditTimeline.noEventsYet")
-            }
+            title={filtered ? "No events match" : "No events yet"}
             description={
               filtered
-                ? t("audit.auditTimeline.clearAFilterTo")
-                : t("audit.auditTimeline.changesToThisWorkspace")
+                ? "Clear a filter to see more."
+                : "Changes to this workspace show up here."
             }
           />
         ) : (
@@ -88,7 +82,7 @@ export function AuditTimeline({ filter, onFilterChange }: AuditTimelineProps) {
             loading={isFetchingNextPage}
             onClick={() => void fetchNextPage()}
           >
-            {t("audit.auditTimeline.loadOlderEvents")}
+            Load older events
           </Button>
         ) : null}
       </GlassPanel>

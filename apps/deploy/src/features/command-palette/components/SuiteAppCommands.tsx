@@ -1,6 +1,5 @@
 import { suiteLinks } from "@soroi/suite";
 import { Command } from "cmdk";
-import { useT } from "~/features/i18n/use-t";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 // The other Soroi apps. Selecting one leaves this app, so it is a full page load.
@@ -9,12 +8,8 @@ export function SuiteAppCommands({
 }: {
   groupClassName: string;
 }) {
-  const t = useT();
   return (
-    <Command.Group
-      heading={t("commandPalette.suiteAppCommands.soroiApps")}
-      className={groupClassName}
-    >
+    <Command.Group heading="Soroi apps" className={groupClassName}>
       {suiteLinks("deploy", SOROI_DOMAIN)
         .filter((link) => !link.current)
         .map((link) => (

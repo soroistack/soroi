@@ -1,6 +1,5 @@
 import type { MetricWindow } from "~/features/servers/servers";
 import { useState, useTransition } from "react";
-import { useT } from "~/features/i18n/use-t";
 import { MetricsHistoryCharts } from "~/features/servers/components/MetricsHistoryCharts";
 import {
   DEFAULT_METRIC_WINDOW,
@@ -12,13 +11,12 @@ import { cn } from "~/ui/class-names";
 import { Tabs } from "~/ui/Tabs";
 
 export function MetricsHistory({ serverId }: { serverId: string }) {
-  const t = useT();
   const [range, setRange] = useState<MetricWindow>(DEFAULT_METRIC_WINDOW);
   // A window that is not loaded yet suspends. The transition keeps the old charts until it is.
   const [loading, startTransition] = useTransition();
 
   return (
-    <Card title={t("servers.metricsHistory.history")}>
+    <Card title="History">
       <Tabs
         value={range}
         onValueChange={(next) => startTransition(() => setRange(next))}

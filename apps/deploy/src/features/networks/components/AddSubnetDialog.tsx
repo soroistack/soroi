@@ -2,7 +2,6 @@ import { useState } from "react";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { Plus } from "lucide-react";
 import { z } from "zod/v4";
-import { useT } from "~/features/i18n/use-t";
 import { nextFreeSubnet } from "~/features/networks/ip-ranges";
 import {
   NETWORK_ZONES,
@@ -29,7 +28,6 @@ export function AddSubnetDialog({
   subnetRanges,
   onAdd,
 }: AddSubnetDialogProps) {
-  const t = useT();
   const [open, setOpen] = useState(false);
   const schema = z.object({
     networkZone: z.enum(NETWORK_ZONES),
@@ -66,13 +64,11 @@ export function AddSubnetDialog({
       trigger={
         <Button size="sm">
           <Plus />
-          {t("networks.addSubnetDialog.addSubnet")}
+          Add subnet
         </Button>
       }
-      title={t("networks.addSubnetDialog.addSubnet")}
-      description={t("networks.addSubnetDialog.description", {
-        range: networkRange,
-      })}
+      title="Add subnet"
+      description={`A range inside ${networkRange} for servers in one network zone.`}
     >
       <form
         noValidate
@@ -84,7 +80,7 @@ export function AddSubnetDialog({
       >
         <form.Field name="networkZone">
           {(field) => (
-            <Field label={t("networks.addSubnetDialog.networkZone")}>
+            <Field label="Network zone">
               <Select
                 name={field.name}
                 items={NETWORK_ZONES.map((zone) => ({
@@ -100,8 +96,8 @@ export function AddSubnetDialog({
         <form.Field name="ipRange">
           {(field) => (
             <Field
-              label={t("networks.addSubnetDialog.ipRange")}
-              hint={t("networks.addSubnetDialog.itMustNotOverlap")}
+              label="IP range"
+              hint="It must not overlap another subnet."
               error={field.state.meta.errors.map((issue) => issue?.message)}
             >
               <Input
@@ -118,12 +114,12 @@ export function AddSubnetDialog({
         </form.Field>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={() => setOpen(false)}>
-            {t("networks.addSubnetDialog.cancel")}
+            Cancel
           </Button>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(submitting) => (
               <Button type="submit" variant="primary" loading={submitting}>
-                {t("networks.addSubnetDialog.addSubnet")}
+                Add subnet
               </Button>
             )}
           </form.Subscribe>

@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 import { useId, useState } from "react";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
-import { Rich } from "~/features/i18n/components/Rich";
 import { Button } from "~/ui/Button";
 import { cn } from "~/ui/class-names";
 import {
@@ -92,17 +91,11 @@ export function ConfirmDialog({
           {confirmText !== undefined ? (
             <div className="flex flex-col gap-1.5">
               <label htmlFor={inputId} className="text-fg-muted text-sm">
-                <Rich
-                  id="ui.confirmDialog.typeToConfirm"
-                  values={{ text: confirmText }}
-                  tags={{
-                    code: (children) => (
-                      <span className="text-fg font-mono select-all">
-                        {children}
-                      </span>
-                    ),
-                  }}
-                />
+                Type{" "}
+                <span className="text-fg font-mono select-all">
+                  {confirmText}
+                </span>{" "}
+                to confirm
               </label>
               <Input
                 id={inputId}

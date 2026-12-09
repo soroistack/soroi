@@ -1,5 +1,4 @@
 import type { FixTab } from "~/features/vulnerabilities/vulnerabilities";
-import { useT } from "~/features/i18n/use-t";
 import { CopyButton } from "~/ui/CopyButton";
 import { Tabs } from "~/ui/Tabs";
 
@@ -20,15 +19,14 @@ function prose(text: string) {
 }
 
 export function FixSteps({ tabs }: { tabs: FixTab[] }) {
-  const t = useT();
   return (
     <Tabs
-      tabs={tabs.map((fix) => ({
-        value: fix.tab,
-        label: fix.tab,
+      tabs={tabs.map((t) => ({
+        value: t.tab,
+        label: t.tab,
         content: (
           <ol className="text-fg-muted flex list-decimal flex-col gap-2.5 pl-5 text-sm leading-relaxed">
-            {fix.steps.map((step, index) =>
+            {t.steps.map((step, index) =>
               typeof step === "string" ? (
                 <li key={index}>{prose(step)}</li>
               ) : (
@@ -37,10 +35,7 @@ export function FixSteps({ tabs }: { tabs: FixTab[] }) {
                     <code className="text-fg min-w-0 flex-1 overflow-x-auto font-mono text-[0.8125rem] whitespace-pre">
                       {step.cmd}
                     </code>
-                    <CopyButton
-                      value={step.cmd}
-                      label={t("vulnerabilities.copy.command")}
-                    />
+                    <CopyButton value={step.cmd} label="command" />
                   </div>
                 </li>
               ),

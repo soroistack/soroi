@@ -1,8 +1,5 @@
-import type { Format } from "~/features/i18n/format";
-import type { Translate } from "~/features/i18n/translator";
 import type { PlanCost } from "~/features/operations/operations";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
+import { formatCents } from "~/features/billing/format-money";
 import { cn } from "~/ui/class-names";
 
 interface PlanCostTableProps {
@@ -10,23 +7,16 @@ interface PlanCostTableProps {
   className?: string;
 }
 
-export function costAmount(
-  t: Translate,
-  format: Format,
-  cost: { oneOffCents?: number | null; monthlyCents: number },
-) {
-  const monthly = t("common.perMonth", {
-    price: format.money(cost.monthlyCents),
-  });
-  if (!cost.oneOffCents) return monthly;
-  const once = t("common.now", { price: format.money(cost.oneOffCents) });
-  return cost.monthlyCents > 0 ? `${once} + ${monthly}` : once;
+function lineAmount(line: PlanCost["lines"][number]) {
+  if (!line.oneOffCents) return formatCents(line.monthlyCents);
+  const once = `${formatCents(line.oneOffCents)} now`;
+  return line.monthlyCents > 0
+    ? `${once} + ${formatCents(line.monthlyCents)}/mo`
+    : once;
 }
 
 // The cost lines of a plan and their totals. Never animated: the person reads it before approving.
 export function PlanCostTable({ cost, className }: PlanCostTableProps) {
-  const format = useFormat();
-  const t = useT();
   if (cost.lines.length === 0) return null;
   const oneOff = cost.oneOffCents ?? 0;
   return (
@@ -39,19 +29,17 @@ export function PlanCostTable({ cost, className }: PlanCostTableProps) {
           >
             <dt className="text-fg-muted">{line.label}</dt>
             <dd className="text-fg font-mono tabular-nums">
-              {line.oneOffCents
-                ? costAmount(t, format, line)
-                : format.money(line.monthlyCents)}
+              {lineAmount(line)}
             </dd>
           </div>
         ))}
         {oneOff > 0 ? (
           <div className="border-line flex justify-between gap-4 border-t pt-1.5">
             <dt className="text-fg font-medium">
-              {t("operations.planCostTable.chargedNowOnceExcl")}
+              Charged now, once, excl. VAT
             </dt>
             <dd className="text-fg font-mono font-medium tabular-nums">
-              {format.money(oneOff)}
+              {formatCents(oneOff)}
             </dd>
           </div>
         ) : null}
@@ -62,18 +50,16 @@ export function PlanCostTable({ cost, className }: PlanCostTableProps) {
               oneOff === 0 && "border-line border-t pt-1.5",
             )}
           >
-            <dt className="text-fg font-medium">
-              {t("operations.planCostTable.perMonthExclVat")}
-            </dt>
+            <dt className="text-fg font-medium">Per month, excl. VAT</dt>
             <dd className="text-fg font-mono font-medium tabular-nums">
-              {format.money(cost.monthlyCents)}
+              {formatCents(cost.monthlyCents)}
             </dd>
           </div>
         ) : null}
       </dl>
       {oneOff > 0 ? (
         <p className="text-fg-subtle text-xs">
-          {t("operations.planCostTable.vatIsAddedAt")}
+          VAT is added at checkout based on your billing address.
         </p>
       ) : null}
     </div>

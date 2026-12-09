@@ -20,8 +20,7 @@ import {
 } from "~/features/apps/components/new-app-form";
 import { RepoPicker } from "~/features/apps/components/RepoPicker";
 import { ServerChoice } from "~/features/apps/components/ServerChoice";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
+import { formatCents } from "~/features/billing/format-money";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { ChoiceGroup } from "~/features/projects/components/ChoiceGroup";
@@ -53,8 +52,6 @@ function createdApp(result: unknown) {
 
 // Defaults first: a repo, a server with room, port 3000. Review, then watch the first deploy.
 export function NewApp({ initial }: { initial: NewAppState }) {
-  const format = useFormat();
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -185,36 +182,27 @@ export function NewApp({ initial }: { initial: NewAppState }) {
   const steps = [
     state.source === "git"
       ? state.git.repo
-        ? t("apps.newApp.buildRepo", {
-            repo: state.git.repo,
-            branch: state.git.branch || t("apps.newApp.branch"),
-          })
-        : t("apps.newApp.buildYourRepoFrom")
-      : t("apps.newApp.runTheImagesYour"),
+        ? `Build ${state.git.repo} (${state.git.branch || "branch"}) from its Dockerfile, or detect the language`
+        : "Build your repo from its Dockerfile, or detect the language"
+      : "Run the images your CI pushes to Soroi Deploy's deploy hook",
     newServer
-      ? t("apps.newApp.launchASmallApp")
-      : chosenServer
-        ? t("apps.newApp.runOn", { server: chosenServer.name })
-        : t("apps.newApp.runOnYours"),
+      ? "Launch a small app server with Docker, HTTPS and daily backups"
+      : `Run it on ${chosenServer?.name ?? "your server"}, next to its other apps`,
     ...(postgresPlan.step ? [postgresPlan.step] : []),
     ...(state.domain.trim()
-      ? [
-          t("apps.newApp.serveOn", {
-            url: `https://${state.domain.trim()}`,
-          }),
-        ]
+      ? [`Serve it on https://${state.domain.trim()} with automatic HTTPS`]
       : []),
     state.source === "git"
-      ? t("apps.newApp.deployNowAndAgain")
-      : t("apps.newApp.waitForTheFirst"),
+      ? "Deploy now, and again on every push"
+      : "Wait for the first image from your CI",
   ];
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <GlassPanel brackets className="flex flex-col gap-7 p-5 sm:p-6">
         <Field
-          label={t("apps.newApp.appName")}
-          hint={t("apps.newApp.lowercaseLettersDigitsAnd")}
+          label="App name"
+          hint="Lowercase letters, digits and hyphens."
           error={shown.name}
         >
           <Input
@@ -227,17 +215,15 @@ export function NewApp({ initial }: { initial: NewAppState }) {
         </Field>
 
         <div className="flex flex-col gap-3">
-          <span className="text-fg text-sm font-medium">
-            {t("apps.newApp.source")}
-          </span>
+          <span className="text-fg text-sm font-medium">Source</span>
           <ChoiceGroup
             id="new-app-source"
-            label={t("apps.newApp.source")}
+            label="Source"
             value={state.source}
             onChange={(source) => set({ source })}
             choices={[
-              { value: "git", label: t("apps.newApp.githubOrGitlabRepo") },
-              { value: "image", label: t("apps.newApp.imageFromMyCi") },
+              { value: "git", label: "GitHub or GitLab repo" },
+              { value: "image", label: "Image from my CI" },
             ]}
           />
           {state.source === "git" ? (
@@ -248,13 +234,13 @@ export function NewApp({ initial }: { initial: NewAppState }) {
             />
           ) : (
             <Field
-              label={t("apps.newApp.firstImageOptional")}
-              hint={t("apps.newApp.yourCiSendsLater")}
+              label="First image (optional)"
+              hint="Your CI sends later images to Soroi Deploy's deploy hook. The app's CI tab has the snippet."
               error={shown.image}
             >
               <Input
                 mono
-                placeholder={t("apps.newApp.ghcrIoAcmeWeb")}
+                placeholder="ghcr.io/acme/web:latest"
                 value={state.image}
                 onChange={(event) => set({ image: event.target.value })}
               />
@@ -263,9 +249,7 @@ export function NewApp({ initial }: { initial: NewAppState }) {
         </div>
 
         <div className="flex flex-col gap-3">
-          <span className="text-fg text-sm font-medium">
-            {t("apps.newApp.server")}
-          </span>
+          <span className="text-fg text-sm font-medium">Server</span>
           <ServerChoice
             stack={stack}
             value={state.server}
@@ -283,8 +267,8 @@ export function NewApp({ initial }: { initial: NewAppState }) {
         </div>
 
         <Field
-          label={t("apps.newApp.port")}
-          hint={t("apps.newApp.thePortYourApp")}
+          label="Port"
+          hint="The port your app listens on inside its own container. Apps never share a container, so they cannot clash: 3000 is fine for all of them. Soroi Deploy sets PORT to it."
           error={shown.port}
         >
           <Autocomplete
@@ -298,7 +282,7 @@ export function NewApp({ initial }: { initial: NewAppState }) {
         </Field>
 
         <Field
-          label={t("apps.newApp.domainOptional")}
+          label="Domain (optional)"
           hint={
             newServer
               ? "A domain you own, e.g. example.com. Soroi Deploy hosts its DNS and serves the app on it and www."
@@ -319,16 +303,16 @@ export function NewApp({ initial }: { initial: NewAppState }) {
             <Switch
               checked={state.postgres}
               onCheckedChange={(postgres) => set({ postgres })}
-              aria-label={t("apps.newApp.needsPostgres")}
+              aria-label="Needs Postgres"
               className="mt-0.5"
             />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="text-fg flex items-center gap-2 text-sm font-medium">
                 <Database aria-hidden className="text-fg-subtle size-4" />
-                {t("apps.newApp.needsPostgres")}
+                Needs Postgres
               </span>
               <span className="text-fg-muted text-[0.8125rem]">
-                {t("apps.newApp.soroiDeploySetsDatabase")}
+                Soroi Deploy sets DATABASE_URL before the first deploy.
               </span>
             </div>
           </div>
@@ -358,16 +342,14 @@ export function NewApp({ initial }: { initial: NewAppState }) {
       <div className="flex flex-col gap-4 lg:sticky lg:top-20">
         <GlassPanel className="flex flex-col gap-5 p-5 sm:p-6">
           <div className="flex flex-col gap-1">
-            <span className="text-fg-muted text-sm">
-              {t("apps.newApp.perMonth")}
-            </span>
+            <span className="text-fg-muted text-sm">Per month</span>
             <span className="font-display text-fg text-[2.25rem] leading-none tracking-tight">
-              {monthlyCents === 0 ? "Free" : format.money(monthlyCents)}
+              {monthlyCents === 0 ? "Free" : formatCents(monthlyCents)}
             </span>
             <span className="text-fg-subtle text-xs">
               {monthlyCents > 0
-                ? t("apps.newApp.exclVatBilledBy")
-                : t("apps.newApp.appsShareTheServer")}
+                ? "Excl. VAT. Billed by the hour, capped at this price."
+                : "Apps share the server you already pay for."}
             </span>
           </div>
           <ol className="flex flex-col gap-2.5">
@@ -387,26 +369,18 @@ export function NewApp({ initial }: { initial: NewAppState }) {
             onClick={() => void review()}
           >
             <Rocket />
-            {newServer
-              ? t("apps.newApp.reviewPlan")
-              : t("apps.newApp.createApp")}
+            {newServer ? "Review plan" : "Create app"}
           </Button>
           <p className="text-fg-subtle text-[0.8125rem]">
             {newServer
-              ? t("apps.newApp.nothingHappensUntilYou")
-              : t("apps.newApp.theFirstDeployStarts")}
+              ? "Nothing happens until you approve the plan on the next screen."
+              : "The first deploy starts right away. Its live log opens next."}
           </p>
         </GlassPanel>
         <AppRequirements />
       </div>
-      <PlanConfirmDialog
-        change={create}
-        confirmLabel={t("apps.newApp.createApp")}
-      />
-      <PlanConfirmDialog
-        change={domainChange}
-        confirmLabel={t("apps.newApp.addDomain")}
-      />
+      <PlanConfirmDialog change={create} confirmLabel="Create app" />
+      <PlanConfirmDialog change={domainChange} confirmLabel="Add domain" />
     </div>
   );
 }

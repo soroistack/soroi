@@ -1,7 +1,6 @@
 import type { SharedPostgresDetail } from "~/features/app-databases/server/service";
 import { Link } from "@tanstack/react-router";
 import { DATABASE_STATUS_VIEW } from "~/features/app-databases/app-database-status";
-import { useT } from "~/features/i18n/use-t";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { Badge } from "~/ui/Badge";
 import { Card } from "~/ui/Card";
@@ -12,16 +11,13 @@ export function SharedDatabasesCard({
 }: {
   detail: SharedPostgresDetail;
 }) {
-  const t = useT();
   return (
     <Card
-      title={t("appDatabases.sharedDatabasesCard.databases")}
-      description={t("appDatabases.sharedDatabasesCard.eachAppHasIts")}
+      title="Databases"
+      description="Each app has its own database and a user that can open only it. Apps reach Postgres as dokkr-postgres:5432."
     >
       {detail.databases.length === 0 ? (
-        <p className="text-fg-muted text-sm">
-          {t("appDatabases.sharedDatabasesCard.noDatabasesYet")}
-        </p>
+        <p className="text-fg-muted text-sm">No databases yet.</p>
       ) : (
         <ul className="divide-line flex flex-col divide-y">
           {detail.databases.map((row) => {
@@ -35,9 +31,7 @@ export function SharedDatabasesCard({
                   <span className="text-fg flex items-center gap-2 font-mono text-sm">
                     {row.name}
                     {row.kind === "copy" ? (
-                      <Badge tone="plasma">
-                        {t("appDatabases.sharedDatabasesCard.restoredCopy")}
-                      </Badge>
+                      <Badge tone="plasma">Restored copy</Badge>
                     ) : null}
                   </span>
                   <StatusDot
@@ -58,7 +52,7 @@ export function SharedDatabasesCard({
                       {row.app.name}
                     </Link>
                   ) : (
-                    t("appDatabases.sharedDatabases.noApp")
+                    "No app"
                   )}
                 </span>
                 <span className="text-fg-muted font-mono text-sm tabular-nums">

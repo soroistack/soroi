@@ -8,7 +8,6 @@ import {
   RULE_PRESETS,
 } from "~/features/firewalls/firewalls";
 import { checkDrafts, ruleToDraft } from "~/features/firewalls/rule-drafts";
-import { useT } from "~/features/i18n/use-t";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
 import { IconButton } from "~/ui/IconButton";
@@ -23,14 +22,10 @@ interface RuleEditorProps {
   showErrors: boolean;
 }
 
-const DIRECTION_LABELS = {
-  in: "firewalls.ruleEditor.inbound",
-  out: "firewalls.ruleEditor.outbound",
-} as const;
+const DIRECTION_LABELS = { in: "Inbound", out: "Outbound" } as const;
 
 // Rows of firewall rules with presets. Rows add and leave with a layout animation.
 export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
-  const t = useT();
   const { rows, listError } = checkDrafts(rules);
 
   function update(key: string, patch: Partial<RuleDraft>) {
@@ -42,9 +37,7 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-fg-muted text-sm">
-          {t("firewalls.ruleEditor.presets")}
-        </span>
+        <span className="text-fg-muted text-sm">Presets</span>
         {RULE_PRESETS.map((preset) => (
           <Button
             key={preset.key}
@@ -55,11 +48,7 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
             }
           >
             <Plus />
-            {preset.key === "postgres"
-              ? t("firewalls.ruleEditor.postgresPreset")
-              : preset.key === "ping"
-                ? t("firewalls.ruleEditor.pingPreset")
-                : preset.label}
+            {preset.label}
           </Button>
         ))}
       </div>
@@ -84,7 +73,7 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
                   <Select
                     items={FIREWALL_DIRECTIONS.map((value) => ({
                       value,
-                      label: t(DIRECTION_LABELS[value]),
+                      label: DIRECTION_LABELS[value],
                     }))}
                     value={rule.direction}
                     onValueChange={(direction) =>
@@ -105,17 +94,11 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
                     }
                   />
                   <Input
-                    aria-label={t("firewalls.ruleEditor.rulePort", {
-                      n: index + 1,
-                    })}
+                    aria-label={`Rule ${index + 1} port`}
                     mono
                     autoComplete="off"
                     spellCheck={false}
-                    placeholder={
-                      ports
-                        ? t("firewalls.ruleEditor.portsPlaceholder")
-                        : t("firewalls.ruleEditor.noPorts")
-                    }
+                    placeholder={ports ? "22 or 1024-5000" : "no ports"}
                     disabled={!ports}
                     value={rule.port}
                     onChange={(event) =>
@@ -123,23 +106,15 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
                     }
                   />
                   <Input
-                    aria-label={
-                      rule.direction === "in"
-                        ? t("firewalls.ruleEditor.ruleSources", {
-                            n: index + 1,
-                          })
-                        : t("firewalls.ruleEditor.ruleDestinations", {
-                            n: index + 1,
-                          })
-                    }
+                    aria-label={`Rule ${index + 1} ${rule.direction === "in" ? "sources" : "destinations"}`}
                     mono
                     autoComplete="off"
                     spellCheck={false}
                     className="col-span-2 sm:col-span-1"
                     placeholder={
                       rule.direction === "in"
-                        ? t("firewalls.ruleEditor.from000")
-                        : t("firewalls.ruleEditor.to000")
+                        ? "From 0.0.0.0/0, ::/0"
+                        : "To 0.0.0.0/0, ::/0"
                     }
                     value={rule.ips}
                     onChange={(event) =>
@@ -149,9 +124,7 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
                   <IconButton
                     size="sm"
                     className="self-center justify-self-end"
-                    label={t("firewalls.ruleEditor.removeRule", {
-                      n: index + 1,
-                    })}
+                    label={`Remove rule ${index + 1}`}
                     icon={<X />}
                     onClick={() =>
                       onChange(rules.filter((entry) => entry.key !== rule.key))
@@ -159,11 +132,9 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
                   />
                 </div>
                 <Input
-                  aria-label={t("firewalls.ruleEditor.ruleDescription", {
-                    n: index + 1,
-                  })}
+                  aria-label={`Rule ${index + 1} description`}
                   autoComplete="off"
-                  placeholder={t("firewalls.ruleEditor.descriptionOptional")}
+                  placeholder="Description (optional)"
                   value={rule.description}
                   onChange={(event) =>
                     update(rule.key, { description: event.target.value })
@@ -182,7 +153,7 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
 
       {rules.length === 0 ? (
         <p className="text-fg-muted text-sm">
-          {t("firewalls.ruleEditor.noRulesAServer")}
+          No rules. A server with this firewall accepts no inbound traffic.
         </p>
       ) : null}
 
@@ -202,7 +173,7 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
           }
         >
           <Plus />
-          {t("firewalls.ruleEditor.addRule")}
+          Add rule
         </Button>
       </div>
 

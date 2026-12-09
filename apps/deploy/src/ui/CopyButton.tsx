@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { duration } from "~/ui/motion-presets";
 
@@ -12,8 +11,11 @@ interface CopyButtonProps {
   className?: string;
 }
 
-export function CopyButton({ value, label, className }: CopyButtonProps) {
-  const t = useT();
+export function CopyButton({
+  value,
+  label = "value",
+  className,
+}: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -31,15 +33,7 @@ export function CopyButton({ value, label, className }: CopyButtonProps) {
     <button
       type="button"
       onClick={() => void copy()}
-      aria-label={
-        label
-          ? copied
-            ? t("ui.copyButton.copiedLabel", { label })
-            : t("ui.copyButton.copyLabel", { label })
-          : copied
-            ? t("ui.copyButton.copied")
-            : t("ui.copyButton.copy")
-      }
+      aria-label={copied ? `Copied ${label}` : `Copy ${label}`}
       className={cn(
         "rounded-chip text-fg-subtle hover:bg-raised hover:text-fg inline-grid size-7 shrink-0 cursor-pointer place-items-center transition-colors",
         copied && "text-ion hover:text-ion",

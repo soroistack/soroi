@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import { Clock, Rocket } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
+import { formatCents } from "~/features/billing/format-money";
 import { Button } from "~/ui/Button";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { duration, ease } from "~/ui/motion-presets";
@@ -29,27 +28,22 @@ export function LaunchSummary({
   queueHint = null,
   onLaunch,
 }: LaunchSummaryProps) {
-  const format = useFormat();
-  const t = useT();
   const total = lines.reduce((sum, line) => sum + line.monthlyCents, 0);
 
   return (
     <GlassPanel brackets className="flex flex-col gap-5 p-5">
       <div className="flex flex-col gap-1">
-        <span className="text-fg-subtle text-xs">
-          {t("servers.launchSummary.perMonthExclVat")}
-        </span>
+        <span className="text-fg-subtle text-xs">Per month, excl. VAT</span>
         <span className="font-display text-fg text-[2.25rem] leading-none font-medium tracking-tight">
           <NumberTicker
             value={total / 100}
-            format={(value) => format.money(Math.round(value * 100))}
+            format={(value) => formatCents(Math.round(value * 100))}
             className="font-display"
           />
         </span>
         <span className="text-fg-subtle font-mono text-xs tabular-nums">
-          {t("servers.launchSummary.about", {
-            price: format.money(Math.ceil(hourlyMillicents / 1000)),
-          })}
+          about {formatCents(Math.ceil(hourlyMillicents / 1000))}/h, billed
+          hourly, capped monthly
         </span>
       </div>
       <dl className="flex flex-col gap-2 text-sm">
@@ -74,7 +68,7 @@ export function LaunchSummary({
             >
               <dt className="text-fg-muted">{line.label}</dt>
               <dd className="text-fg font-mono tabular-nums">
-                {format.money(line.monthlyCents)}
+                {formatCents(line.monthlyCents)}
               </dd>
             </motion.div>
           ))}
@@ -91,12 +85,12 @@ export function LaunchSummary({
           {queueHint === null ? (
             <>
               <Rocket />
-              {t("servers.launchSummary.launchServer")}
+              Launch server
             </>
           ) : (
             <>
               <Clock />
-              {t("servers.launchSummary.queueLaunch")}
+              Queue launch
             </>
           )}
         </Button>
@@ -104,7 +98,9 @@ export function LaunchSummary({
           className="text-fg-subtle min-h-5 text-center text-xs"
           aria-live="polite"
         >
-          {blocker ?? queueHint ?? t("servers.launchSummary.youReviewTheExact")}
+          {blocker ??
+            queueHint ??
+            "You review the exact plan before anything runs."}
         </p>
       </div>
     </GlassPanel>

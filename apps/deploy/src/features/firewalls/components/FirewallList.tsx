@@ -3,8 +3,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldHalf } from "lucide-react";
 import { CreateFirewallDialog } from "~/features/firewalls/components/CreateFirewallDialog";
 import { EgressGuardNote } from "~/features/firewalls/components/EgressGuardNote";
-import { Msg } from "~/features/i18n/components/Msg";
-import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { createDataTableColumns } from "~/ui/data-table-features";
 import { DataTable } from "~/ui/DataTable";
@@ -15,13 +13,13 @@ import { PageHeader } from "~/ui/PageHeader";
 const column = createDataTableColumns<FirewallRow>();
 
 const columns = column.columns([
-  column.accessor("name", { header: () => <Msg id="table.name" /> }),
+  column.accessor("name", { header: "Name" }),
   column.accessor(
     (firewall) =>
       firewall.rules.filter((rule) => rule.direction === "in").length,
     {
       id: "inbound",
-      header: () => <Msg id="table.inboundRules" />,
+      header: "Inbound rules",
       meta: { mono: true, align: "end" },
     },
   ),
@@ -30,19 +28,18 @@ const columns = column.columns([
       firewall.rules.filter((rule) => rule.direction === "out").length,
     {
       id: "outbound",
-      header: () => <Msg id="table.outboundRules" />,
+      header: "Outbound rules",
       meta: { mono: true, align: "end", hideOnMobile: true },
     },
   ),
   column.accessor((firewall) => firewall.servers.length, {
     id: "servers",
-    header: () => <Msg id="table.servers" />,
+    header: "Servers",
     meta: { mono: true, align: "end" },
   }),
 ]);
 
 export function FirewallList() {
-  const t = useT();
   const trpc = useTRPC();
   const { data: firewalls } = useSuspenseQuery(
     trpc.firewalls.list.queryOptions(),
@@ -51,9 +48,9 @@ export function FirewallList() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title={t("firewalls.firewallList.firewalls")}
-        description={t("firewalls.firewallList.rulesForTheTraffic")}
-        meta={t("counts.firewalls", { count: firewalls.length })}
+        title="Firewalls"
+        description="Rules for the traffic that reaches your servers."
+        meta={`${firewalls.length} ${firewalls.length === 1 ? "firewall" : "firewalls"}`}
         actions={firewalls.length > 0 ? <CreateFirewallDialog /> : undefined}
       />
       <EgressGuardNote />
@@ -61,14 +58,14 @@ export function FirewallList() {
         <GlassPanel>
           <EmptyState
             icon={ShieldHalf}
-            title={t("firewalls.firewallList.noFirewallsYet")}
-            description={t("firewalls.firewallList.createAFirewallThen")}
+            title="No firewalls yet"
+            description="Create a firewall, then apply it to your servers"
             action={<CreateFirewallDialog />}
           />
         </GlassPanel>
       ) : (
         <DataTable
-          caption={t("firewalls.firewallList.firewalls")}
+          caption="Firewalls"
           columns={columns}
           data={firewalls}
           getRowId={(firewall) => firewall.id}

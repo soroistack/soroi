@@ -1,12 +1,10 @@
 import type { LevelFilter, LogFilters } from "~/features/app-logs/app-logs";
 import type { APP_LOG_STREAMS } from "~/features/apps/host-protocol";
-import type { MessageKey } from "~/features/i18n/messages";
 import { useState } from "react";
 import { Search, X } from "lucide-react";
 import { ClearLogsButton } from "~/features/app-logs/components/ClearLogsButton";
 import { DownloadLogsButton } from "~/features/app-logs/components/DownloadLogsButton";
 import { LogLinesView } from "~/features/app-logs/components/LogLinesView";
-import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { IconButton } from "~/ui/IconButton";
 import { Input } from "~/ui/Input";
@@ -14,17 +12,17 @@ import { Select } from "~/ui/Select";
 
 type StreamChoice = "all" | (typeof APP_LOG_STREAMS)[number];
 
-const LEVELS: { value: LevelFilter; labelKey: MessageKey }[] = [
-  { value: "all", labelKey: "appLogs.logsTab.all" },
-  { value: "warn", labelKey: "appLogs.logsTab.warningsAndErrors" },
-  { value: "error", labelKey: "appLogs.logsTab.errors" },
+const LEVELS: { value: LevelFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "warn", label: "Warnings and errors" },
+  { value: "error", label: "Errors" },
 ];
 
-const STREAMS: { value: StreamChoice; labelKey: MessageKey }[] = [
-  { value: "all", labelKey: "appLogs.logsTab.allOutput" },
-  { value: "stdout", labelKey: "appLogs.logsTab.standardOutput" },
-  { value: "stderr", labelKey: "appLogs.logsTab.errorOutput" },
-  { value: "dokkr", labelKey: "appLogs.logsTab.soroiDeployEvents" },
+const STREAMS: { value: StreamChoice; label: string }[] = [
+  { value: "all", label: "All output" },
+  { value: "stdout", label: "Standard output" },
+  { value: "stderr", label: "Error output" },
+  { value: "dokkr", label: "Soroi Deploy events" },
 ];
 
 interface LogsTabProps {
@@ -36,7 +34,6 @@ interface LogsTabProps {
 
 // What the app prints, searchable and live. Filters live in the URL, so the first page renders on the server.
 export function LogsTab({ app, filters, onFiltersChange }: LogsTabProps) {
-  const t = useT();
   // A new number after a delete starts the view again without the lines it streamed.
   const [generation, setGeneration] = useState(0);
   const level = filters.level ?? "all";
@@ -68,14 +65,14 @@ export function LogsTab({ app, filters, onFiltersChange }: LogsTabProps) {
             name="q"
             type="search"
             defaultValue={filters.q ?? ""}
-            placeholder={t("appLogs.logsTab.searchLogsThenPress")}
-            aria-label={t("appLogs.logsTab.searchLogs")}
+            placeholder="Search logs, then press Enter"
+            aria-label="Search logs"
             className="pr-10 pl-9"
             mono
           />
           {filters.q ? (
             <IconButton
-              label={t("appLogs.logsTab.clearSearch")}
+              label="Clear search"
               icon={<X />}
               size="sm"
               className="absolute top-1/2 right-1 -translate-y-1/2"
@@ -85,7 +82,7 @@ export function LogsTab({ app, filters, onFiltersChange }: LogsTabProps) {
         </form>
         <div
           role="group"
-          aria-label={t("appLogs.logsTab.level")}
+          aria-label="Level"
           className="flex flex-wrap items-center gap-1.5"
         >
           {LEVELS.map((choice) => (
@@ -105,15 +102,12 @@ export function LogsTab({ app, filters, onFiltersChange }: LogsTabProps) {
                   : "border-line text-fg-subtle hover:text-fg-muted",
               )}
             >
-              {t(choice.labelKey)}
+              {choice.label}
             </button>
           ))}
         </div>
         <Select<StreamChoice>
-          items={STREAMS.map((stream) => ({
-            value: stream.value,
-            label: t(stream.labelKey),
-          }))}
+          items={STREAMS}
           value={filters.stream ?? "all"}
           onValueChange={(stream) =>
             change({ stream: stream === "all" ? undefined : stream })

@@ -1,162 +1,139 @@
 import type { DatabaseSize } from "~/features/databases/databases";
-import type { Format } from "~/features/i18n/format";
-import type { Translate } from "~/features/i18n/translator";
-import { useFormat, useT } from "~/features/i18n/use-t";
 
-// MCP tool names stay as they are in every language. A test checks that they exist.
-export const AGENT_TOOLS = [
-  "create_database",
-  "get_connection_info",
-  "list_backups",
-  "restore_database",
-  "database_resize",
-  "database_set_public_access",
-];
-
-// Every text on the public database hosting page, in one place.
+// Every text on the public database hosting page, in one place for translation (KAA-8).
 // Components take their words from here and hold none of their own.
-export function databaseHostingText(t: Translate, format: Format) {
-  return {
-    meta: {
-      title: t("databaseHosting.meta.title"),
-      description: t("databaseHosting.meta.description"),
+export const databaseHostingText = {
+  meta: {
+    title: "Managed Postgres in Soroi · Soroi Deploy",
+    description:
+      "A managed Postgres database service: backups every few minutes, restore to any minute of the last 14 days, private or public access. Monthly prices from Soroi Deploy.",
+  },
+  hero: {
+    title: "Start a managed Postgres database in Soroi",
+    lead: "Pick a size and a location, and copy the connection string into your app. Soroi Deploy keeps the database running and backs it up all day.",
+    create: "Create a database",
+    agent: "Set it up with an AI agent",
+    invited: "Soroi Deploy is open to invited workspaces for now.",
+    anatomyLabel: "The connection string you get, part by part",
+  },
+  // The parts of an example connection string and what each one means.
+  anatomy: [
+    { part: "postgresql://", note: null },
+    { part: "app_admin", note: "Your user" },
+    { part: ":", note: null },
+    { part: "••••••••", note: "Shown once" },
+    { part: "@", note: null },
+    { part: "10.0.0.4", note: "Private address" },
+    { part: ":5432", note: null },
+    { part: "/app", note: "Your first database" },
+    { part: "?sslmode=require", note: "Always TLS" },
+  ],
+  engines: {
+    title: "Which databases",
+    text: "PostgreSQL 17, or 16 if your app needs it. Add more databases and users to it whenever you need them. MySQL, MariaDB and Redis are not offered.",
+  },
+  plans: {
+    title: "Sizes and prices",
+    text: "Every database has its own CPU, memory and disk. Nobody else's queries run on it.",
+    columns: {
+      size: "Size",
+      cpu: "CPU",
+      memory: "Memory",
+      disk: "Disk",
+      price: "Per month",
     },
-    hero: {
-      title: t("databaseHosting.hero.title"),
-      lead: t("databaseHosting.hero.lead"),
-      create: t("databaseHosting.hero.create"),
-      agent: t("databaseHosting.hero.agent"),
-      invited: t("databaseHosting.hero.invited"),
-      anatomyLabel: t("databaseHosting.hero.anatomyLabel"),
-    },
-    // The parts of an example connection string and what each one means.
-    anatomy: [
-      { part: "postgresql://", note: null },
-      { part: "app_admin", note: t("databaseHosting.anatomy.user") },
-      { part: ":", note: null },
-      {
-        part: "••••••••",
-        note: t("databaseHosting.anatomy.password"),
-      },
-      { part: "@", note: null },
-      {
-        part: "10.0.0.4",
-        note: t("databaseHosting.anatomy.host"),
-      },
-      { part: ":5432", note: null },
-      {
-        part: "/app",
-        note: t("databaseHosting.anatomy.database"),
-      },
-      {
-        part: "?sslmode=require",
-        note: t("databaseHosting.anatomy.tls"),
-      },
+    sizes: {
+      small: "Small",
+      medium: "Medium",
+      large: "Large",
+      xlarge: "Extra large",
+    } satisfies Record<DatabaseSize, string>,
+    cpu: (cores: number) => `${cores} vCPU`,
+    gigabytes: (gb: number) => `${gb} GB`,
+    // The size's specs in one line, for narrow screens without the CPU, memory and disk columns.
+    specs: (cores: number, memoryGb: number, diskGb: number) =>
+      `${cores} vCPU, ${memoryGb} GB memory, ${diskGb} GB disk`,
+    noPrice: "In the form",
+    priced: (city: string) =>
+      `Prices without VAT, for a database in ${city}. Backups are included. You pay by the hour, never more than the monthly price.`,
+    unpriced:
+      "Prices are not available right now. The form shows the monthly price before anything starts.",
+    grow: "Grow the disk any time without downtime. A bigger size needs a restart of a few minutes.",
+  },
+  included: {
+    title: "What you get",
+    items: [
+      [
+        "Backups",
+        "Every change goes to encrypted backup storage within 5 minutes. A full backup each week, a smaller one each day, all kept for 14 days.",
+      ],
+      [
+        "Restore",
+        "Pick any minute of the last 14 days. The copy starts as a new database next to the old one, so nothing is overwritten.",
+      ],
+      [
+        "Tested backups",
+        "Once a week Soroi Deploy restores a backup on its own and checks that the data is there.",
+      ],
+      [
+        "Private access",
+        "By default only your apps in the same region reach the database, over a private network.",
+      ],
+      [
+        "Public access",
+        "Turn it on to connect from your laptop or another cloud. Only the IP ranges you list get in, always over TLS.",
+      ],
+      [
+        "Connection info",
+        "Host, port, user and a ready connection string, with examples for psql, Node, Prisma, PHP and Python. The password shows once. Make a new one any time.",
+      ],
+      ["Live numbers", "CPU, connections and disk use while it runs."],
+    ] as [name: string, text: string][],
+  },
+  start: {
+    title: "From sign-up to a connection string",
+    steps: [
+      [
+        "Make a Soroi account",
+        "One account for every Soroi app. The database form opens right after.",
+      ],
+      [
+        "Pick a size and a location",
+        "You see the monthly price before anything starts.",
+      ],
+      [
+        "Connect your app",
+        "The database is ready in a few minutes. Copy the connection string into your app.",
+      ],
+    ] as [title: string, text: string][],
+  },
+  agent: {
+    title: "Or ask your AI agent",
+    text: "Soroi Deploy's tools are part of Soroi MCP. Your agent plans the database, you approve the price in Soroi Deploy, and the agent gets the connection details for your app.",
+    password:
+      "The password never passes through the agent. You see it once in Soroi Deploy.",
+    addLabel: "Add Soroi to Claude Code",
+    promptLabel: "Then ask",
+    prompt:
+      "Create a small Postgres 17 database called shop in Helsinki. Then show me how to connect my app to it.",
+    toolsLabel: "Tools your agent can use",
+    tools: [
+      "create_database",
+      "get_connection_info",
+      "list_backups",
+      "restore_database",
+      "database_resize",
+      "database_set_public_access",
     ],
-    engines: {
-      title: t("databaseHosting.engines.title"),
-      text: t("databaseHosting.engines.text"),
-    },
-    plans: {
-      title: t("databaseHosting.plans.title"),
-      text: t("databaseHosting.plans.text"),
-      columns: {
-        size: t("databaseHosting.plans.columns.size"),
-        cpu: t("databaseHosting.plans.columns.cpu"),
-        memory: t("databaseHosting.plans.columns.memory"),
-        disk: t("databaseHosting.plans.columns.disk"),
-        price: t("databaseHosting.plans.columns.price"),
-      },
-      sizes: {
-        small: t("databaseHosting.plans.sizes.small"),
-        medium: t("databaseHosting.plans.sizes.medium"),
-        large: t("databaseHosting.plans.sizes.large"),
-        xlarge: t("databaseHosting.plans.sizes.xlarge"),
-      } satisfies Record<DatabaseSize, string>,
-      cpu: (cores: number) => t("databaseHosting.plans.cpu", { cores }),
-      gigabytes: (gb: number) => t("databaseHosting.plans.gigabytes", { gb }),
-      // The size's specs in one line, for narrow screens without the CPU, memory and disk columns.
-      specs: (cores: number, memoryGb: number, diskGb: number) =>
-        t("databaseHosting.plans.specs", { cores, memoryGb, diskGb }),
-      noPrice: t("databaseHosting.plans.noPrice"),
-      priced: (city: string) => t("databaseHosting.plans.priced", { city }),
-      unpriced: t("databaseHosting.plans.unpriced"),
-      grow: t("databaseHosting.plans.grow"),
-      money: (cents: number) => format.money(cents),
-    },
-    included: {
-      title: t("databaseHosting.included.title"),
-      items: [
-        [
-          t("databaseHosting.included.backups.name"),
-          t("databaseHosting.included.backups.text"),
-        ],
-        [
-          t("databaseHosting.included.restore.name"),
-          t("databaseHosting.included.restore.text"),
-        ],
-        [
-          t("databaseHosting.included.tested.name"),
-          t("databaseHosting.included.tested.text"),
-        ],
-        [
-          t("databaseHosting.included.private.name"),
-          t("databaseHosting.included.private.text"),
-        ],
-        [
-          t("databaseHosting.included.public.name"),
-          t("databaseHosting.included.public.text"),
-        ],
-        [
-          t("databaseHosting.included.connection.name"),
-          t("databaseHosting.included.connection.text"),
-        ],
-        [
-          t("databaseHosting.included.live.name"),
-          t("databaseHosting.included.live.text"),
-        ],
-      ] as [name: string, text: string][],
-    },
-    start: {
-      title: t("databaseHosting.start.title"),
-      steps: [
-        [
-          t("databaseHosting.start.account.title"),
-          t("databaseHosting.start.account.text"),
-        ],
-        [
-          t("databaseHosting.start.size.title"),
-          t("databaseHosting.start.size.text"),
-        ],
-        [
-          t("databaseHosting.start.connect.title"),
-          t("databaseHosting.start.connect.text"),
-        ],
-      ] as [title: string, text: string][],
-    },
-    agent: {
-      title: t("databaseHosting.agent.title"),
-      text: t("databaseHosting.agent.text"),
-      password: t("databaseHosting.agent.password"),
-      addLabel: t("databaseHosting.agent.addLabel"),
-      promptLabel: t("databaseHosting.agent.promptLabel"),
-      prompt: t("databaseHosting.agent.prompt"),
-      toolsLabel: t("databaseHosting.agent.toolsLabel"),
-      tools: AGENT_TOOLS,
-    },
-    closing: {
-      title: t("databaseHosting.closing.title"),
-      priced: (cents: number) =>
-        t("databaseHosting.closing.priced", { price: format.money(cents) }),
-      unpriced: t("databaseHosting.closing.unpriced"),
-    },
-    copy: {
-      command: t("databaseHosting.copy.command"),
-      prompt: t("databaseHosting.copy.prompt"),
-    },
-  };
-}
-
-export function useDatabaseHostingText() {
-  return databaseHostingText(useT(), useFormat());
-}
+  },
+  closing: {
+    title: "Start with a small database",
+    priced: (price: string) =>
+      `${price} a month, without VAT. Grow it when your app does.`,
+    unpriced: "Grow it when your app does.",
+  },
+  copy: {
+    command: "command",
+    prompt: "prompt",
+  },
+};

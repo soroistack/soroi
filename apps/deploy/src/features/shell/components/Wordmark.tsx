@@ -1,13 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { useT } from "~/features/i18n/use-t";
 
 export function Wordmark() {
-  const t = useT();
   return (
     <Link
       to="/"
       className="group rounded-control flex items-center gap-2.5"
-      aria-label={t("shell.wordmark.soroiDeployOverview")}
+      aria-label="Soroi Deploy overview"
     >
       <span aria-hidden className="relative grid size-7 place-items-center">
         <span className="border-ion/50 absolute inset-0 rounded-full border" />

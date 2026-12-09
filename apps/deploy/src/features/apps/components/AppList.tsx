@@ -9,14 +9,12 @@ import { useLiveApps } from "~/features/apps/components/use-live-apps";
 import { useNow } from "~/features/databases/components/use-now";
 import { DokkrAppCard } from "~/features/dokkr-host/components/DokkrAppCard";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
-import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonVariants } from "~/ui/button-variants";
 import { listContainer } from "~/ui/motion-presets";
 import { PageHeader } from "~/ui/PageHeader";
 
 export function AppList() {
-  const t = useT();
   const trpc = useTRPC();
   const { data: apps } = useSuspenseQuery(trpc.apps.list.queryOptions());
   const { data: suggestions } = useSuspenseQuery(
@@ -38,8 +36,8 @@ export function AppList() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title={t("apps.appList.apps")}
-        description={t("apps.appList.yourAppsTheServers")}
+        title="Apps"
+        description="Your apps, the servers they share and every deploy. Push to your branch and Soroi Deploy ships it."
         meta={
           count > 0
             ? `${count} ${count === 1 ? "app" : "apps"} on ${servers.size} ${servers.size === 1 ? "server" : "servers"}`
@@ -51,7 +49,7 @@ export function AppList() {
             className={buttonVariants({ variant: "primary" })}
           >
             <Plus />
-            {t("apps.appList.newApp")}
+            New app
           </Link>
         }
       />

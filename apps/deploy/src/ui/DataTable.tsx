@@ -7,7 +7,6 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useTable } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { dataTableFeatures } from "~/ui/data-table-features";
 import { duration, ease, staggerDelay } from "~/ui/motion-presets";
@@ -35,7 +34,6 @@ export function DataTable<TData extends RowData>({
   caption,
   className,
 }: DataTableProps<TData>) {
-  const t = useT();
   const navigate = useNavigate();
   const [sorting, setSorting] = useState<SortingState>(initialSorting);
   const table = useTable({
@@ -192,7 +190,7 @@ export function DataTable<TData extends RowData>({
                 colSpan={table.getAllLeafColumns().length}
                 className="text-fg-muted px-5 py-10 text-center"
               >
-                {empty ?? t("ui.dataTable.nothingHereYet")}
+                {empty ?? "Nothing here yet."}
               </td>
             </tr>
           ) : null}

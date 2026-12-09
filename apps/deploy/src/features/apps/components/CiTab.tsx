@@ -9,7 +9,6 @@ import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { DEFAULT_REGISTRY_HOST } from "~/features/apps/apps";
 import { DeployTokenReveal } from "~/features/apps/components/DeployTokenReveal";
-import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
 import { Button } from "~/ui/Button";
@@ -22,7 +21,6 @@ import { Tabs } from "~/ui/Tabs";
 
 // "Your own CI": a deploy token shown once, pull credentials, and copyable workflow files.
 export function CiTab({ app }: { app: AppDetailData }) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [token, setToken] = useState<string | null>(null);
@@ -48,8 +46,8 @@ export function CiTab({ app }: { app: AppDetailData }) {
       onSuccess: async (_, input) => {
         toast.success(
           input.action === "set"
-            ? t("apps.ciTab.registryLoginSaved")
-            : t("apps.ciTab.registryLoginRemoved"),
+            ? "Registry login saved."
+            : "Registry login removed.",
         );
         setPassword("");
         await refresh();
@@ -62,12 +60,10 @@ export function CiTab({ app }: { app: AppDetailData }) {
     <div className="flex flex-col gap-4">
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card
-          title={t("apps.ciTab.deployToken")}
-          description={t("apps.ciTab.yourCiSendsIt")}
+          title="Deploy token"
+          description="Your CI sends it to Soroi Deploy's deploy hook. Store it as a CI secret named SOROI_DEPLOY_TOKEN."
           actions={
-            app.deployTokenSet ? (
-              <Badge tone="ion">{t("apps.ciTab.set")}</Badge>
-            ) : undefined
+            app.deployTokenSet ? <Badge tone="ion">set</Badge> : undefined
           }
         >
           {token ? <DeployTokenReveal token={token} /> : null}
@@ -76,12 +72,12 @@ export function CiTab({ app }: { app: AppDetailData }) {
               trigger={
                 <Button variant="secondary" className="self-start">
                   <KeyRound />
-                  {t("apps.ciTab.replaceToken")}
+                  Replace token
                 </Button>
               }
-              title={t("apps.ciTab.replaceTheDeployToken")}
-              description={t("apps.ciTab.theOldTokenStops")}
-              confirmLabel={t("apps.ciTab.replaceToken")}
+              title="Replace the deploy token?"
+              description="The old token stops working at once. Update the secret in your CI."
+              confirmLabel="Replace token"
               tone="danger"
               onConfirm={() =>
                 createToken.mutateAsync({ appId: app.id }).then(() => undefined)
@@ -95,18 +91,16 @@ export function CiTab({ app }: { app: AppDetailData }) {
               onClick={() => createToken.mutate({ appId: app.id })}
             >
               <KeyRound />
-              {t("apps.ciTab.createDeployToken")}
+              Create deploy token
             </Button>
           )}
         </Card>
 
         <Card
-          title={t("apps.ciTab.registryLogin")}
-          description={t("apps.ciTab.theServerPullsYour")}
+          title="Registry login"
+          description="The server pulls your image from its registry. A private repository's image is private too, so the server needs a login to pull it. For GitHub (ghcr.io): your GitHub username and a classic token with only the read:packages permission. Public images need no login. Soroi Deploy stores the password encrypted and never shows it."
           actions={
-            app.registry.passwordSet ? (
-              <Badge tone="ion">{t("apps.ciTab.set")}</Badge>
-            ) : undefined
+            app.registry.passwordSet ? <Badge tone="ion">set</Badge> : undefined
           }
         >
           <form
@@ -125,8 +119,8 @@ export function CiTab({ app }: { app: AppDetailData }) {
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
-                label={t("apps.ciTab.registry")}
-                hint={t("apps.ciTab.soroiDeploySendsThis")}
+                label="Registry"
+                hint="Soroi Deploy sends this login to no other registry."
               >
                 <Input
                   mono
@@ -135,7 +129,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
                   onChange={(event) => setHost(event.target.value)}
                 />
               </Field>
-              <Field label={t("apps.ciTab.username")}>
+              <Field label="Username">
                 <Input
                   mono
                   autoComplete="off"
@@ -143,7 +137,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
                   onChange={(event) => setUsername(event.target.value)}
                 />
               </Field>
-              <Field label={t("apps.ciTab.passwordOrToken")}>
+              <Field label="Password or token">
                 <Input
                   mono
                   type="password"
@@ -160,7 +154,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
                 loading={registry.isPending}
                 disabled={!host.trim() || !username.trim() || !password}
               >
-                {t("apps.ciTab.saveLogin")}
+                Save login
               </Button>
               {app.registry.passwordSet ? (
                 <Button
@@ -170,7 +164,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
                     registry.mutate({ action: "clear", appId: app.id })
                   }
                 >
-                  {t("apps.ciTab.removeLogin")}
+                  Remove login
                 </Button>
               ) : null}
             </div>
@@ -179,8 +173,8 @@ export function CiTab({ app }: { app: AppDetailData }) {
       </div>
 
       <Card
-        title={t("apps.ciTab.workflowFiles")}
-        description={t("apps.ciTab.buildAndPushThe")}
+        title="Workflow files"
+        description="Build and push the image in your CI, then call Soroi Deploy. Commit one of these to your repo. The workspace token versions use one CI token from Settings for several apps and name this app in the call."
       >
         <Tabs
           tabs={[
@@ -192,9 +186,7 @@ export function CiTab({ app }: { app: AppDetailData }) {
             ...snippets.workspaceSnippets.map((snippet) => ({
               snippet,
               value: `${snippet.provider}-workspace`,
-              label: t("apps.ciTab.workspaceTokenTab", {
-                title: snippet.title,
-              }),
+              label: `${snippet.title}, workspace token`,
             })),
           ].map(({ snippet, value, label }) => ({
             value,
@@ -213,10 +205,8 @@ export function CiTab({ app }: { app: AppDetailData }) {
                 <ul className="text-fg-muted flex flex-col gap-1 text-[0.8125rem]">
                   {snippet.secrets.map((secret) => (
                     <li key={secret.name}>
-                      {t("apps.ciTab.addTheCiSecret")}
-                      <code className="text-fg font-mono">
-                        {secret.name}
-                      </code>:{" "}
+                      Add the CI secret{" "}
+                      <code className="text-fg font-mono">{secret.name}</code>:{" "}
                       {secret.description}
                     </li>
                   ))}

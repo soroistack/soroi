@@ -2,7 +2,6 @@ import type { DatabaseDetailData } from "~/features/databases/database-types";
 import { useQueryClient } from "@tanstack/react-query";
 import { RotateCw } from "lucide-react";
 import { toast } from "sonner";
-import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -21,7 +20,6 @@ export function RotatePasswordButton({
   asLink = false,
   className,
 }: RotatePasswordButtonProps) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const flow = usePlannedChange(trpc.databases, {
@@ -29,7 +27,7 @@ export function RotatePasswordButton({
       await queryClient.invalidateQueries({
         queryKey: trpc.databases.pendingReveals.queryKey({ id: database.id }),
       });
-      toast.success(t("databases.rotatePasswordButton.newPasswordSetReveal"));
+      toast.success("New password set. Reveal it once to copy it.");
     },
   });
   const start = () =>
@@ -50,7 +48,7 @@ export function RotatePasswordButton({
             className,
           )}
         >
-          {t("databases.rotatePasswordButton.rotatePassword")}
+          Rotate password
         </button>
       ) : (
         <Button
@@ -60,13 +58,10 @@ export function RotatePasswordButton({
           className={className}
         >
           <RotateCw />
-          {t("databases.rotatePasswordButton.rotatePassword")}
+          Rotate password
         </Button>
       )}
-      <PlanConfirmDialog
-        change={flow}
-        confirmLabel={t("databases.rotatePasswordButton.rotatePassword")}
-      />
+      <PlanConfirmDialog change={flow} confirmLabel="Rotate password" />
     </>
   );
 }

@@ -11,7 +11,6 @@ import {
   firstDraftError,
   ruleToDraft,
 } from "~/features/firewalls/rule-drafts";
-import { useT } from "~/features/i18n/use-t";
 import { resourceNameSchema } from "~/features/networks/networks";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
@@ -32,7 +31,6 @@ export function CreateFirewallDialog({
 }: {
   variant?: "primary" | "secondary";
 }) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -43,7 +41,7 @@ export function CreateFirewallDialog({
         queryKey: trpc.firewalls.list.queryKey(),
       });
       const created = result as { id: string; name: string } | null;
-      toast.success(t("firewalls.created", { name: created?.name ?? "" }));
+      toast.success(`Firewall "${created?.name ?? ""}" created.`);
       setOpen(false);
       if (created) {
         await navigate({
@@ -76,13 +74,11 @@ export function CreateFirewallDialog({
         trigger={
           <Button variant={variant}>
             <Plus />
-            {t("firewalls.createFirewallDialog.createFirewall")}
+            Create firewall
           </Button>
         }
-        title={t("firewalls.createFirewallDialog.createFirewall")}
-        description={t(
-          "firewalls.createFirewallDialog.inboundTrafficIsAllowed",
-        )}
+        title="Create firewall"
+        description="Inbound traffic is allowed only where a rule allows it. Outbound mail ports 25 and 465 stay blocked. Free."
       >
         <form
           noValidate
@@ -104,10 +100,7 @@ export function CreateFirewallDialog({
             }}
           >
             {(field) => (
-              <Field
-                label={t("firewalls.createFirewallDialog.name")}
-                error={field.state.meta.errors}
-              >
+              <Field label="Name" error={field.state.meta.errors}>
                 <Input
                   name={field.name}
                   autoComplete="off"
@@ -136,22 +129,19 @@ export function CreateFirewallDialog({
           </form.Field>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => setOpen(false)}>
-              {t("firewalls.createFirewallDialog.cancel")}
+              Cancel
             </Button>
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(submitting) => (
                 <Button type="submit" variant="primary" loading={submitting}>
-                  {t("firewalls.createFirewallDialog.createFirewall")}
+                  Create firewall
                 </Button>
               )}
             </form.Subscribe>
           </div>
         </form>
       </Dialog>
-      <PlanConfirmDialog
-        change={change}
-        confirmLabel={t("firewalls.createFirewallDialog.createFirewall")}
-      />
+      <PlanConfirmDialog change={change} confirmLabel="Create firewall" />
     </>
   );
 }

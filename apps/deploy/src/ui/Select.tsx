@@ -1,6 +1,5 @@
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { Check, ChevronsUpDown } from "lucide-react";
-import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { inputClasses } from "~/ui/input-classes";
 import { popupClasses, popupItemClasses } from "~/ui/popup-classes";
@@ -30,13 +29,12 @@ export function Select<TValue extends string>({
   value,
   defaultValue,
   onValueChange,
-  placeholder,
+  placeholder = "Select…",
   name,
   id,
   disabled,
   className,
 }: SelectProps<TValue>) {
-  const t = useT();
   return (
     <BaseSelect.Root
       items={items}
@@ -57,7 +55,7 @@ export function Select<TValue extends string>({
         )}
       >
         <BaseSelect.Value
-          placeholder={placeholder ?? t("ui.select.select")}
+          placeholder={placeholder}
           className="data-placeholder:text-fg-subtle truncate"
         />
         <BaseSelect.Icon className="text-fg-subtle">

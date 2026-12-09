@@ -12,7 +12,6 @@ import { toast } from "sonner";
 import { startCommandFitsImages } from "~/features/apps/apps";
 import { DeployTokenReveal } from "~/features/apps/components/DeployTokenReveal";
 import { RepoPicker } from "~/features/apps/components/RepoPicker";
-import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -34,7 +33,6 @@ function tokenMissing(result: unknown) {
 
 // Switches between building the repo on the server and running images from CI.
 export function SourceCard({ app }: { app: AppDetailData }) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [token, setToken] = useState<string | null>(null);
@@ -78,27 +76,25 @@ export function SourceCard({ app }: { app: AppDetailData }) {
 
   return (
     <Card
-      title={t("apps.sourceCard.source")}
+      title="Source"
       description={
         imageApp
-          ? t("apps.sourceCard.yourCiBuildsThe")
-          : app.git?.repo
-            ? t("apps.sourceCard.buildsRepo", { repo: app.git.repo })
-            : t("apps.sourceCard.buildsTheRepo")
+          ? "Your CI builds the image and sends it to Soroi Deploy's deploy hook. Nothing builds on the server."
+          : `Soroi Deploy builds ${app.git?.repo ?? "the repository"} on the server for every deploy.`
       }
     >
       {token ? (
         <div className="flex flex-col gap-2">
           <DeployTokenReveal token={token} />
           <p className="text-fg-muted text-[0.8125rem]">
-            {t("apps.sourceCard.thenCommitAWorkflow")}
+            Then commit a workflow from the{" "}
             <Link
               to="/apps/$appId"
               params={{ appId: app.id }}
               search={{ tab: "ci" }}
               className="text-fg underline underline-offset-2"
             >
-              {t("apps.sourceCard.ciTab")}
+              CI tab
             </Link>
             .
           </p>
@@ -120,13 +116,13 @@ export function SourceCard({ app }: { app: AppDetailData }) {
               >
                 <GitBranch />
                 {usableRepo
-                  ? t("apps.sourceCard.buildRepo", { repo: usableRepo.repo })
-                  : t("apps.sourceCard.buildThisRepositoryOn")}
+                  ? `Build ${usableRepo.repo} on the server`
+                  : "Build this repository on the server"}
               </Button>
             }
-            title={t("apps.sourceCard.buildOnTheServer")}
-            description={t("apps.sourceCard.everyDeployBuildsThe")}
-            confirmLabel={t("apps.sourceCard.buildFromGit")}
+            title="Build on the server from git?"
+            description="Every deploy builds the branch on the app's server again. Nothing restarts now: the running version keeps serving until the next deploy."
+            confirmLabel="Build from git"
             onConfirm={() =>
               change
                 .start({
@@ -154,12 +150,12 @@ export function SourceCard({ app }: { app: AppDetailData }) {
               <Switch
                 checked={keepStartCommand}
                 onCheckedChange={setKeepStartCommand}
-                label={t("apps.sourceCard.keepTheStartCommand")}
+                label="Keep the start command for CI images"
               />
               <p className="text-fg-subtle text-caption">
                 {keepStartCommand
-                  ? t("apps.sourceCard.replacesCmd", { command: startCommand })
-                  : t("apps.sourceCard.restoresCmd", { command: startCommand })}
+                  ? `${startCommand} replaces the CMD of every image.`
+                  : `Each image runs its own CMD. Switching back to git restores ${startCommand}.`}
               </p>
             </div>
           ) : null}
@@ -171,12 +167,12 @@ export function SourceCard({ app }: { app: AppDetailData }) {
                 loading={change.planning || createToken.isPending}
               >
                 <Container />
-                {t("apps.sourceCard.runImagesFromCi")}
+                Run images from CI instead
               </Button>
             }
-            title={t("apps.sourceCard.runImagesFromCi2")}
-            description={t("apps.sourceCard.forAppsTooHeavy")}
-            confirmLabel={t("apps.sourceCard.runImagesFromCi3")}
+            title="Run images from CI?"
+            description="For apps too heavy to build on this server. Pushes stop deploying; your CI builds the image and sends it to Soroi Deploy. Nothing restarts now. Soroi Deploy keeps the repository link, so switching back is one step."
+            confirmLabel="Run images from CI"
             onConfirm={() =>
               change
                 .start({
@@ -196,10 +192,7 @@ export function SourceCard({ app }: { app: AppDetailData }) {
           />
         </div>
       )}
-      <PlanConfirmDialog
-        change={change}
-        confirmLabel={t("apps.sourceCard.changeSource")}
-      />
+      <PlanConfirmDialog change={change} confirmLabel="Change source" />
     </Card>
   );
 }

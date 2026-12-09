@@ -3,7 +3,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { formatMb } from "~/features/app-databases/app-databases";
-import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -16,7 +15,6 @@ export function RemoveSharedPostgresCard({
 }: {
   detail: SharedPostgresDetail;
 }) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -25,7 +23,7 @@ export function RemoveSharedPostgresCard({
       await queryClient.invalidateQueries({
         queryKey: trpc.appDatabases.pathKey(),
       });
-      toast.success(t("appDatabases.removeShared.theSharedPostgresIs"));
+      toast.success("The shared Postgres is being removed.");
       await navigate({ to: "/databases" });
     },
   });
@@ -38,10 +36,8 @@ export function RemoveSharedPostgresCard({
   }
   return (
     <Card
-      title={t("appDatabases.removeSharedPostgresCard.removeThisPostgres")}
-      description={t("appDatabases.removeShared.description", {
-        memory: formatMb(detail.memoryMb, t.locale),
-      })}
+      title="Remove this Postgres"
+      description={`No database is left on it. Removing it frees ${formatMb(detail.memoryMb)} of memory on the server. A database you add later starts a new one.`}
       actions={
         <Button
           size="sm"
@@ -54,14 +50,11 @@ export function RemoveSharedPostgresCard({
             })
           }
         >
-          {t("appDatabases.removeSharedPostgresCard.removePostgres")}
+          Remove Postgres
         </Button>
       }
     >
-      <PlanConfirmDialog
-        change={flow}
-        confirmLabel={t("appDatabases.removeSharedPostgresCard.removePostgres")}
-      />
+      <PlanConfirmDialog change={flow} confirmLabel="Remove Postgres" />
     </Card>
   );
 }

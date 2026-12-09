@@ -3,7 +3,6 @@ import { useCallback, useRef, useState } from "react";
 import { appUrl } from "@soroi/suite";
 
 import type { WorkspaceItemNoun } from "./workspace-items";
-import { useUiText } from "../text/ui-text";
 import { useDismiss } from "./use-dismiss";
 import { workspaceWithItems } from "./workspace-items";
 import { WorkspaceElsewhere } from "./WorkspaceElsewhere";
@@ -27,7 +26,6 @@ export function WorkspaceSwitcher({
   reloadTo?: string;
   itemNoun?: WorkspaceItemNoun;
 }) {
-  const text = useUiText();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -71,7 +69,7 @@ export function WorkspaceSwitcher({
           className="text-fg hover:bg-raised/70 rounded-control aria-expanded:bg-raised flex max-w-52 cursor-pointer items-center gap-1.5 px-2 py-1 text-sm font-medium disabled:opacity-60"
         >
           <span className="truncate">
-            {failed ? text.couldNotSwitch : (current?.name ?? text.workspace)}
+            {failed ? "Could not switch" : (current?.name ?? "Workspace")}
           </span>
           <svg
             viewBox="0 0 16 16"
@@ -94,7 +92,7 @@ export function WorkspaceSwitcher({
             className="border-line-strong bg-surface shadow-menu animate-pop-in rounded-panel absolute top-full left-0 z-50 mt-1.5 w-64 origin-top-left border p-1.5"
           >
             <p className="text-fg-subtle px-2.5 pt-1 pb-1.5 text-xs">
-              {text.workspaces}
+              Workspaces
             </p>
             <ul className="flex max-h-72 flex-col gap-0.5 overflow-y-auto">
               {workspaces.map((workspace) => (
@@ -113,14 +111,14 @@ export function WorkspaceSwitcher({
               href={appUrl("account", domain, "/people")}
               className="text-fg-muted hover:bg-raised hover:text-fg block rounded-lg px-2.5 py-2 text-sm"
             >
-              {text.managePeople}
+              Manage people
             </a>
             <a
               role="menuitem"
               href={appUrl("account", domain, "/welcome")}
               className="text-fg-muted hover:bg-raised hover:text-fg block rounded-lg px-2.5 py-2 text-sm"
             >
-              {text.newWorkspace}
+              New workspace
             </a>
           </div>
         ) : null}

@@ -8,7 +8,6 @@ import {
   RotateCcw,
   Trash2,
 } from "lucide-react";
-import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -28,7 +27,6 @@ function deploymentIdOf(result: unknown) {
 
 // Deploy the branch head, plus restart, stop and delete behind a menu.
 export function AppActions({ app, onDeployStarted }: AppActionsProps) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -65,16 +63,12 @@ export function AppActions({ app, onDeployStarted }: AppActionsProps) {
         disabled={!canDeploy}
         title={
           gitApp
-            ? app.git?.branch
-              ? t("apps.appActions.deployNewestOn", { branch: app.git.branch })
-              : t("apps.appActions.deployNewest")
+            ? `Deploy the newest commit on ${app.git?.branch ?? "the branch"}`
             : app.pendingImage
-              ? t("apps.appActions.deployPending", {
-                  image: app.pendingImage.image,
-                })
+              ? `Deploy ${app.pendingImage.image}, which waits for a deploy`
               : canDeploy
-                ? t("apps.appActions.deployTheCurrentImage")
-                : t("apps.appActions.imageAppsDeployFrom")
+                ? "Deploy the current image again"
+                : "Image apps deploy from CI. See the CI tab."
         }
         onClick={() =>
           void deploy.start({
@@ -84,21 +78,18 @@ export function AppActions({ app, onDeployStarted }: AppActionsProps) {
         }
       >
         <Rocket />
-        {t("apps.appActions.deploy")}
+        Deploy
       </Button>
       <DropdownMenu
         trigger={
           <Button variant="secondary" loading={manage.planning}>
-            {t("apps.appActions.manage")}
+            Manage
             <ChevronDown />
           </Button>
         }
         items={[
           {
-            label:
-              app.status === "stopped"
-                ? t("apps.appActions.start")
-                : t("apps.appActions.restart"),
+            label: app.status === "stopped" ? "Start" : "Restart",
             icon: RotateCcw,
             disabled: app.status === "new" || app.currentDeployment === null,
             onSelect: () =>
@@ -108,7 +99,7 @@ export function AppActions({ app, onDeployStarted }: AppActionsProps) {
               }),
           },
           {
-            label: t("apps.appActions.stop"),
+            label: "Stop",
             icon: CircleStop,
             disabled: app.status !== "live",
             onSelect: () =>
@@ -119,7 +110,7 @@ export function AppActions({ app, onDeployStarted }: AppActionsProps) {
           },
           { kind: "separator" },
           {
-            label: t("apps.appActions.deleteApp"),
+            label: "Delete app",
             icon: Trash2,
             tone: "danger",
             onSelect: () =>
@@ -130,18 +121,15 @@ export function AppActions({ app, onDeployStarted }: AppActionsProps) {
           },
         ]}
       />
-      <PlanConfirmDialog
-        change={deploy}
-        confirmLabel={t("apps.appActions.deploy")}
-      />
+      <PlanConfirmDialog change={deploy} confirmLabel="Deploy" />
       <PlanConfirmDialog
         change={manage}
         confirmLabel={(plan) =>
           plan.summary.startsWith("Delete")
-            ? t("apps.appActions.deleteApp")
-            : plan.summary.startsWith(t("apps.appActions.stop"))
-              ? t("apps.appActions.stopApp")
-              : t("apps.appActions.restartApp")
+            ? "Delete app"
+            : plan.summary.startsWith("Stop")
+              ? "Stop app"
+              : "Restart app"
         }
       />
     </>

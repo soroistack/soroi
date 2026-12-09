@@ -1,5 +1,4 @@
 import type { ServerDetailData } from "~/features/servers/server-outputs";
-import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -11,7 +10,6 @@ interface BackupsToggleProps {
 }
 
 export function BackupsToggle({ server, onPlanStarted }: BackupsToggleProps) {
-  const t = useT();
   const trpc = useTRPC();
   const flow = usePlannedChange(trpc.servers, {
     onExecuted: ({ plan }) => onPlanStarted(plan.id),
@@ -22,7 +20,7 @@ export function BackupsToggle({ server, onPlanStarted }: BackupsToggleProps) {
       <Switch
         checked={server.backups}
         disabled={flow.planning || server.locked}
-        aria-label={t("servers.backupsToggle.dailyBackups")}
+        aria-label="Daily backups"
         onCheckedChange={(checked) =>
           void flow.start({
             operation: checked
@@ -35,9 +33,7 @@ export function BackupsToggle({ server, onPlanStarted }: BackupsToggleProps) {
       <PlanConfirmDialog
         change={flow}
         confirmLabel={
-          server.backups
-            ? t("servers.backupsToggle.turnOffAndDelete")
-            : t("servers.backupsToggle.turnOnBackups")
+          server.backups ? "Turn off and delete backups" : "Turn on backups"
         }
       />
     </>

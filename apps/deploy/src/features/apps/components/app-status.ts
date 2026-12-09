@@ -5,52 +5,50 @@ import type {
   DeploymentTrigger,
   GitProvider,
 } from "~/features/apps/apps";
-import type { MessageKey } from "~/features/i18n/messages";
-import type { Translate } from "~/features/i18n/translator";
 import type { ResourceStatus, StatusTone } from "~/ui/resource-status";
 import { formatBytes } from "~/features/servers/format-metrics";
 
 export const APP_STATUS_VIEW: Record<
   AppStatus,
-  { dot: ResourceStatus; labelKey: MessageKey }
+  { dot: ResourceStatus; label: string }
 > = {
-  new: { dot: "off", labelKey: "apps.status.notDeployedYet" },
-  deploying: { dot: "starting", labelKey: "apps.status.deploying" },
-  live: { dot: "running", labelKey: "apps.status.live" },
-  failed: { dot: "error", labelKey: "apps.status.deployFailed" },
-  stopped: { dot: "off", labelKey: "apps.status.stopped" },
+  new: { dot: "off", label: "Not deployed yet" },
+  deploying: { dot: "starting", label: "Deploying" },
+  live: { dot: "running", label: "Live" },
+  failed: { dot: "error", label: "Deploy failed" },
+  stopped: { dot: "off", label: "Stopped" },
 };
 
 export const DEPLOYMENT_STATUS_VIEW: Record<
   DeploymentStatus,
-  { tone: StatusTone; labelKey: MessageKey }
+  { tone: StatusTone; label: string }
 > = {
-  queued: { tone: "neutral", labelKey: "apps.status.queued" },
-  building: { tone: "flare", labelKey: "apps.status.building" },
-  releasing: { tone: "flare", labelKey: "apps.status.releasing" },
-  live: { tone: "ion", labelKey: "apps.status.live" },
-  failed: { tone: "danger", labelKey: "apps.status.failed" },
-  cancelled: { tone: "neutral", labelKey: "apps.status.cancelled" },
-  superseded: { tone: "neutral", labelKey: "apps.status.replaced" },
+  queued: { tone: "neutral", label: "Queued" },
+  building: { tone: "flare", label: "Building" },
+  releasing: { tone: "flare", label: "Releasing" },
+  live: { tone: "ion", label: "Live" },
+  failed: { tone: "danger", label: "Failed" },
+  cancelled: { tone: "neutral", label: "Cancelled" },
+  superseded: { tone: "neutral", label: "Replaced" },
 };
 
-export const TRIGGER_LABEL_KEYS: Record<DeploymentTrigger, MessageKey> = {
-  push: "apps.trigger.push",
-  manual: "apps.trigger.manualDeploy",
-  ci: "apps.trigger.fromCi",
-  rollback: "apps.trigger.rollback",
-  restart: "apps.trigger.restartWithNewSettings",
-  move: "apps.trigger.movedToAnotherServer",
-  patch: "apps.trigger.securityPatch",
+export const TRIGGER_LABELS: Record<DeploymentTrigger, string> = {
+  push: "Push",
+  manual: "Manual deploy",
+  ci: "From CI",
+  rollback: "Rollback",
+  restart: "Restart with new settings",
+  move: "Moved to another server",
+  patch: "Security patch",
 };
 
 export const DOMAIN_STATUS_VIEW: Record<
   AppDomainStatus,
-  { dot: ResourceStatus; labelKey: MessageKey }
+  { dot: ResourceStatus; label: string }
 > = {
-  pending_dns: { dot: "starting", labelKey: "apps.status.waitingForDns" },
-  active: { dot: "running", labelKey: "apps.status.active" },
-  error: { dot: "error", labelKey: "apps.status.notReachable" },
+  pending_dns: { dot: "starting", label: "Waiting for DNS" },
+  active: { dot: "running", label: "Active" },
+  error: { dot: "error", label: "Not reachable" },
 };
 
 export interface AppStateInput {
@@ -79,14 +77,13 @@ export function isAppOffline(app: AppStateInput) {
 // The app's state in one word for lists and the Home cards, deploys first.
 export function appStateView(app: AppStateInput): {
   dot: ResourceStatus;
-  labelKey: MessageKey;
+  label: string;
 } {
   const last = app.lastDeployment?.status;
   if (last && isDeploymentActive(last)) {
-    return { dot: "starting", labelKey: DEPLOYMENT_STATUS_VIEW[last].labelKey };
+    return { dot: "starting", label: DEPLOYMENT_STATUS_VIEW[last].label };
   }
-  if (isAppOffline(app))
-    return { dot: "error", labelKey: "apps.status.offline" };
+  if (isAppOffline(app)) return { dot: "error", label: "Offline" };
   return APP_STATUS_VIEW[app.status];
 }
 
@@ -185,24 +182,16 @@ export function usageBars(
 
 // The app's share of the server disk. Null until the agent has measured it.
 export function appDiskLine(
-  t: Translate,
   live: { imageBytes?: number | null; dataBytes?: number | null } | null,
 ) {
   const image = live?.imageBytes ?? null;
   const data = live?.dataBytes ?? null;
   if (image === null && data === null) return null;
   const parts = [
-    image === null
-      ? null
-      : t("apps.status.diskImage", { size: formatBytes(image) }),
-    data === null
-      ? null
-      : t("apps.status.diskData", { size: formatBytes(data) }),
+    image === null ? null : `image ${formatBytes(image)}`,
+    data === null ? null : `data ${formatBytes(data)}`,
   ].filter((part) => part !== null);
-  return t("apps.status.diskLine", {
-    size: formatBytes((image ?? 0) + (data ?? 0)),
-    parts: parts.join(", "),
-  });
+  return `Disk ${formatBytes((image ?? 0) + (data ?? 0))} · ${parts.join(", ")}`;
 }
 
 export function clampPercent(value: number) {
@@ -211,15 +200,15 @@ export function clampPercent(value: number) {
 }
 
 // "3 apps, 45% RAM free" for the server picker.
-export function serverFitHint(
-  t: Translate,
-  input: { appCount: number; memoryPercent: number | null },
-) {
+export function serverFitHint(input: {
+  appCount: number;
+  memoryPercent: number | null;
+}) {
   const apps =
     input.appCount === 0
-      ? t("apps.status.noAppsYet")
-      : t("counts.apps", { count: input.appCount });
-  if (input.memoryPercent === null) return t("apps.status.fitNoData", { apps });
+      ? "No apps yet"
+      : `${input.appCount} ${input.appCount === 1 ? "app" : "apps"}`;
+  if (input.memoryPercent === null) return `${apps}, no live data yet`;
   const free = Math.round(100 - clampPercent(input.memoryPercent));
-  return t("apps.status.fitFree", { apps, free });
+  return `${apps}, ${free}% RAM free`;
 }

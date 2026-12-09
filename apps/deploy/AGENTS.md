@@ -21,12 +21,7 @@ Never run `pnpm build` during normal work. Commits are allowed in this project: 
 - The tenant is a **workspace**: a Soroi Account workspace with the same uuid as Deploy's `workspace` row. See "Identity (Soroi Account)".
 - The superadmin runs the platform: the project pool, workspaces, quotas and abuse. It is one person, `SUPERADMIN_EMAIL` (`kaareloun@gmail.com`) in `features/accounts/server/superadmin.ts`, a constant on purpose: no env variable or UI adds another. `OPERATOR_EMAILS` only lists who gets operator alert emails; it gives no access.
 - Never mention Hetzner in user-facing text: UI, plans, errors, emails, landing page. People pick locations and server sizes; the provider behind them stays unnamed. Code names, the owner setup CLI and ops docs may say Hetzner.
-- The UI is English only for now (`features/i18n`, `LOCALES` in `locales.ts`). The 24 EU translations were removed on purpose; they are in git at `86aedbd4`. Do not add languages or a language switcher unless the owner asks. Every text a person reads still goes through `t("key")`, `<Msg>`, `<Rich>` or `useFormat()`; never write words in JSX. Keys live in `src/locales/en.json`. Write a new text as `t("feature.key|English text")` and run `node scripts/i18n/harvest.mjs src` to move it into `en.json`.
-- Dates format in UTC; money is always EUR; English uses British formats. The `soroi-locale` cookie, `Accept-Language` and `user_locale` are still read, but resolve to English while `LOCALES` lists only English.
-- Server messages (TRPCError, refusals, zod checks) stay English in code: agents and logs read them. `en.json` `errors.*` maps each English text to a key, and the tRPC error formatter, `Field` and `useMessage()` swap in the person's language. A new error text goes into `errors.*` too, with `{name}` for each `${…}`.
-- Plan summaries and effects, audit text, MCP tool descriptions and the operator console stay English: they are stored records or agent text.
-- The shared shell (`@soroi/ui`) takes its words from the `suite.*` keys through `UiTextProvider`; a test keeps them equal to `UI_TEXT`.
-- Soroi Translate project `deploy` holds the texts (`translate.config.json`).
+- English only. Write strings in the JSX. There is no `t()`.
 
 ## Identity (Soroi Account)
 
@@ -351,8 +346,6 @@ src/
 - `pnpm hetzner:fake` serves the fake Hetzner API on port 4010. Set `HETZNER_API_BASE=http://localhost:4010/v1` to use it in dev.
 
 ## Keep in sync
-
-- `src/locales/*.json` all have the keys of `en.json`. `suite.*` in `en.json` equals `UI_TEXT` in `packages/ui/src/text/ui-text.ts`.
 
 - `src/features/locations/locations.ts` lists the Hetzner locations. Update it when Hetzner adds or removes one.
 - The `@soroi/auth` options in `features/accounts/server/auth.ts` (cookie name and domain, roles, pages) match the other suite apps (`apps/analytics`, `apps/translate`).

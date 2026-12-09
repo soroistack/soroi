@@ -1,11 +1,9 @@
 import type { DatabaseDetailData } from "~/features/databases/database-types";
-import type { MessageKey } from "~/features/i18n/messages";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { pgIdentifierSchema } from "~/features/databases/databases";
-import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { OptionTile } from "~/features/servers/components/OptionTile";
@@ -20,26 +18,21 @@ type Kind = "database" | "user";
 const KINDS = [
   {
     value: "database",
-    label: "databases.addToDatabaseDialog.kind.database",
-    text: "databases.addToDatabaseDialog.anEmptyPostgresDatabase",
+    label: "A database",
+    text: "An empty Postgres database on the same server.",
   },
   {
     value: "user",
-    label: "databases.addToDatabaseDialog.kind.user",
-    text: "databases.addToDatabaseDialog.kind.userText",
+    label: "A user",
+    text: "A login with its own password. Not a superuser.",
   },
-] as const satisfies readonly {
-  value: Kind;
-  label: MessageKey;
-  text: MessageKey;
-}[];
+] as const;
 
 export function AddToDatabaseDialog({
   database,
 }: {
   database: DatabaseDetailData;
 }) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -56,8 +49,8 @@ export function AddToDatabaseDialog({
       });
       toast.success(
         kind === "user"
-          ? t("databases.addToDatabaseDialog.userCreatedRevealIts")
-          : t("databases.addToDatabaseDialog.databaseCreated"),
+          ? "User created. Reveal its password at the top of the page."
+          : "Database created.",
       );
     },
   });
@@ -109,13 +102,11 @@ export function AddToDatabaseDialog({
         trigger={
           <Button size="sm" disabled={!reachable}>
             <Plus />
-            {t("databases.addToDatabaseDialog.addADatabaseOr")}
+            Add a database or user
           </Button>
         }
-        title={t("databases.addToDatabaseDialog.addADatabaseOr")}
-        description={t("databases.addToDatabaseDialog.inside", {
-          name: database.name,
-        })}
+        title="Add a database or user"
+        description={`Inside "${database.name}". Free.`}
       >
         <form
           noValidate
@@ -127,7 +118,7 @@ export function AddToDatabaseDialog({
         >
           <div
             role="radiogroup"
-            aria-label={t("databases.addToDatabaseDialog.whatToAdd")}
+            aria-label="What to add"
             className="grid gap-2 sm:grid-cols-2"
           >
             {KINDS.map((entry) => (
@@ -137,17 +128,17 @@ export function AddToDatabaseDialog({
                 onSelect={() => setKind(entry.value)}
               >
                 <span className="text-fg text-sm font-medium">
-                  {t(entry.label)}
+                  {entry.label}
                 </span>
                 <span className="text-fg-muted text-[0.8125rem]">
-                  {t(entry.text)}
+                  {entry.text}
                 </span>
               </OptionTile>
             ))}
           </div>
           <Field
-            label={t("databases.addToDatabaseDialog.name")}
-            hint={t("databases.addToDatabaseDialog.lowercaseLettersDigitsAnd")}
+            label="Name"
+            hint="Lowercase letters, digits and underscores."
             error={error}
           >
             <Input
@@ -160,8 +151,8 @@ export function AddToDatabaseDialog({
           </Field>
           {kind === "user" ? (
             <Field
-              label={t("databases.addToDatabaseDialog.fullAccessToDatabase")}
-              hint={t("databases.addToDatabaseDialog.leaveEmptyForA")}
+              label="Full access to database"
+              hint="Leave empty for a login without access yet."
               error={accessError}
             >
               <Input
@@ -174,23 +165,17 @@ export function AddToDatabaseDialog({
           ) : null}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => setOpen(false)}>
-              {t("databases.addToDatabaseDialog.cancel")}
+              Cancel
             </Button>
             <Button type="submit" variant="primary" loading={flow.planning}>
-              {kind === "user"
-                ? t("databases.addToDatabaseDialog.addUser")
-                : t("databases.addToDatabaseDialog.addDatabase")}
+              {kind === "user" ? "Add user" : "Add database"}
             </Button>
           </div>
         </form>
       </Dialog>
       <PlanConfirmDialog
         change={flow}
-        confirmLabel={
-          kind === "user"
-            ? t("databases.addToDatabaseDialog.createUser")
-            : t("databases.addToDatabaseDialog.createDatabase")
-        }
+        confirmLabel={kind === "user" ? "Create user" : "Create database"}
       />
     </>
   );

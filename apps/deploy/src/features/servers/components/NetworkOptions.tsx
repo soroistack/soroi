@@ -1,7 +1,4 @@
-import type { Format } from "~/features/i18n/format";
-import type { Translate } from "~/features/i18n/translator";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
+import { formatCents } from "~/features/billing/format-money";
 import { Switch } from "~/ui/Switch";
 
 interface NetworkOptionsProps {
@@ -17,11 +14,9 @@ interface NetworkOptionsProps {
   ) => void;
 }
 
-function price(t: Translate, format: Format, cents: number | null) {
+function price(cents: number | null) {
   if (cents === null) return "—";
-  return cents === 0
-    ? t("servers.networkOptions.free")
-    : `+${t("common.perMonth", { price: format.money(cents) })}`;
+  return cents === 0 ? "free" : `+${formatCents(cents)}/mo`;
 }
 
 export function NetworkOptions({
@@ -30,25 +25,23 @@ export function NetworkOptions({
   backupPercent,
   onChange,
 }: NetworkOptionsProps) {
-  const format = useFormat();
-  const t = useT();
   const rows = [
     {
       key: "publicIpv4" as const,
-      label: t("servers.networkOptions.publicIpv4"),
-      hint: t("servers.networkOptions.reachableFromEverywhereApps"),
+      label: "Public IPv4",
+      hint: "Reachable from everywhere. Apps and domains need it.",
       cents: prices.ipv4,
     },
     {
       key: "publicIpv6" as const,
-      label: t("servers.networkOptions.publicIpv6"),
+      label: "Public IPv6",
       hint: "A /64 network for the server.",
       cents: prices.ipv6,
     },
     {
       key: "backups" as const,
-      label: t("servers.networkOptions.dailyBackups"),
-      hint: t("servers.networkOptions.backupsHint", { percent: backupPercent }),
+      label: "Daily backups",
+      hint: `Keeps the last 7. Adds ${backupPercent}% to the server price.`,
       cents: prices.backups,
     },
   ];
@@ -71,7 +64,7 @@ export function NetworkOptions({
             }
           />
           <span className="text-fg-muted shrink-0 font-mono text-xs tabular-nums">
-            {price(t, format, row.cents)}
+            {price(row.cents)}
           </span>
         </li>
       ))}

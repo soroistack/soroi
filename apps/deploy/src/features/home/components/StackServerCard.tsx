@@ -2,6 +2,7 @@ import type { StackOverview } from "~/features/apps/server/stack-overview";
 import type { DokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { Link } from "@tanstack/react-router";
 import { Database } from "lucide-react";
+import { formatCents } from "~/features/billing/format-money";
 import { LoadGauge } from "~/features/home/components/LoadGauge";
 import {
   appCardState,
@@ -11,8 +12,6 @@ import {
 } from "~/features/home/components/stack-health";
 import { StackAppChip } from "~/features/home/components/StackAppChip";
 import { setupDotStatus } from "~/features/home/home";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
 import { serverLoad } from "~/features/servers/server-load";
 import { SERVER_STATUS_LABELS } from "~/features/servers/servers";
 import { Meter } from "~/ui/Meter";
@@ -33,8 +32,6 @@ interface StackServerCardProps {
 // The card's glow and edge take the color of the server's worst load, so a busy server
 // stands out before anyone reads a number.
 export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
-  const format = useFormat();
-  const t = useT();
   const load = serverLoad(server.appServer, server.status);
   const pressure = load
     ? serverPressure({
@@ -48,10 +45,10 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
   const meta = [
     server.serverType.name.toUpperCase(),
     `${server.serverType.cores} vCPU`,
-    `${format.number(server.serverType.memoryGb)} GB`,
+    `${server.serverType.memoryGb} GB`,
     server.monthlyCents === null
       ? null
-      : t("common.perMonth", { price: format.money(server.monthlyCents) }),
+      : `${formatCents(server.monthlyCents)}/mo`,
   ].filter(Boolean);
 
   return (
@@ -93,7 +90,7 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
             className="shrink-0 text-sm font-medium transition-colors duration-300"
             style={{ color }}
           >
-            {loadWord(t, pressure.value)}
+            {loadWord(pressure.value)}
           </span>
         ) : (
           <StatusDot
@@ -107,31 +104,25 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
       <div className="relative grid grid-cols-[auto_1fr] items-center gap-5">
         <LoadGauge
           value={load?.cpu.percent ?? null}
-          label={t("home.stackServerCard.cpuLabel", { server: server.name })}
+          label={`${server.name} CPU`}
           className="w-28"
         />
         <dl className="flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between gap-2 text-sm">
-              <dt className="text-fg-muted">
-                {t("home.stackServerCard.memory")}
-              </dt>
+              <dt className="text-fg-muted">Memory</dt>
               <dd className="text-fg font-mono tabular-nums">
                 {load?.memory ? `${Math.round(load.memory.percent)}%` : "–"}
               </dd>
             </div>
             <Meter
               value={load?.memory?.percent ?? 0}
-              label={t("home.stackServerCard.memoryLabel", {
-                server: server.name,
-              })}
+              label={`${server.name} memory`}
             />
           </div>
           <div className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between gap-2 text-sm">
-              <dt className="text-fg-muted">
-                {t("home.stackServerCard.disk")}
-              </dt>
+              <dt className="text-fg-muted">Disk</dt>
               <dd className="text-fg font-mono tabular-nums">
                 {load?.disk ? `${Math.round(load.disk.percent)}%` : "–"}
               </dd>
@@ -139,9 +130,7 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
             <Meter
               value={load?.disk?.percent ?? 0}
               tone={load?.disk ? DISK_TONES[load.disk.tone] : undefined}
-              label={t("home.stackServerCard.diskLabel", {
-                server: server.name,
-              })}
+              label={`${server.name} disk`}
             />
           </div>
         </dl>
@@ -150,14 +139,14 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
       <div className="relative flex flex-col gap-2">
         <p className="text-fg-subtle text-xs">
           {appCount === 0
-            ? t("home.stackServerCard.noAppsYet")
-            : t("counts.apps", { count: appCount })}
+            ? "No apps yet"
+            : `${appCount} ${appCount === 1 ? "app" : "apps"}`}
         </p>
         {appCount > 0 || server.sharedPostgres ? (
           <div className="flex flex-wrap gap-1.5">
             {dokkr ? (
               <StackAppChip
-                name={t("home.stackServerCard.soroiDeploy")}
+                name="Soroi Deploy"
                 state="live"
                 memoryBytes={dokkr.memoryBytes}
                 link={{
@@ -182,7 +171,7 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
                 className="rounded-control border-line hover:border-line-strong hover:bg-raised text-fg-muted relative inline-flex h-8 items-center gap-2 border border-dashed px-2.5 text-sm transition-colors"
               >
                 <Database aria-hidden className="text-flare size-3.5" />
-                {t("home.stackServerCard.postgres")}
+                Postgres
               </Link>
             ) : null}
           </div>

@@ -4,7 +4,6 @@ import type {
   BuildMode,
   SettingsFormState,
 } from "~/features/apps/components/settings-form";
-import type { MessageKey } from "~/features/i18n/messages";
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { APP_PORT_SUGGESTIONS } from "~/features/apps/apps";
@@ -21,8 +20,6 @@ import {
 } from "~/features/apps/components/settings-form";
 import { SourceCard } from "~/features/apps/components/SourceCard";
 import { AppBucketCard } from "~/features/buckets/components/AppBucketCard";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
 import { DataCopiesCard } from "~/features/offsite-backups/components/DataCopiesCard";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
@@ -35,20 +32,20 @@ import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 import { Switch } from "~/ui/Switch";
 
-const MODE_HINTS: Record<BuildMode, MessageKey> = {
-  auto: "apps.settingsTab.usesYourDockerfileWhen",
-  dockerfile: "apps.settingsTab.alwaysBuildsTheDockerfile",
-  railpack: "apps.settingsTab.detectsNodePhpPython",
+const MODE_HINTS: Record<BuildMode, string> = {
+  auto: "Uses your Dockerfile when the repo has one, else detects the language.",
+  dockerfile: "Always builds the Dockerfile below.",
+  railpack:
+    "Detects Node, PHP, Python, Go or static files and builds without a Dockerfile.",
 };
 
-const RESOURCE_MODE_HINTS: Record<AppResourceMode, MessageKey> = {
-  auto: "apps.settingsTab.usesFreeMemoryAnd",
-  reserved: "apps.settingsTab.keepsThisMemoryAnd",
+const RESOURCE_MODE_HINTS: Record<AppResourceMode, string> = {
+  auto: "Uses free memory and CPU when it needs them, e.g. for builds or spikes, and gives way to reserved apps. Best for apps that mostly idle.",
+  reserved:
+    "Keeps this memory and CPU free for the app. The app cannot use more. Best for apps that must always answer fast.",
 };
 
 export function SettingsTab({ app }: { app: AppDetailData }) {
-  const format = useFormat();
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [state, setState] = useState(() => settingsFormOf(app));
@@ -93,22 +90,22 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
       >
         {imageApp ? (
           <Card
-            title={t("apps.settingsTab.imagesFromCi")}
-            description={t("apps.settingsTab.yourCiSendsEach")}
+            title="Images from CI"
+            description="Your CI sends each new image to Soroi Deploy's deploy hook."
           >
             <Switch
               checked={state.deployOnPush}
               onCheckedChange={(deployOnPush) => set({ deployOnPush })}
-              label={t("apps.settingsTab.deployEachImageCi")}
+              label="Deploy each image CI sends at once"
             />
             <p className="text-fg-subtle text-[0.8125rem]">
               {state.deployOnPush
-                ? t("apps.settingsTab.eachImageGoesLive")
-                : t("apps.settingsTab.theNewestImageWaits")}
+                ? "Each image goes live as soon as CI sends it."
+                : "The newest image waits until you press Deploy."}
             </p>
             <Field
-              label={t("apps.settingsTab.startCommand")}
-              hint={t("apps.settingsTab.replacesTheCmdOf")}
+              label="Start command"
+              hint="Replaces the CMD of every image. Empty: each image runs its own CMD. CI builds the images, so the build mode, root directory and Dockerfile path do not apply."
             >
               <Input
                 mono
@@ -119,16 +116,16 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
           </Card>
         ) : (
           <Card
-            title={t("apps.settingsTab.build")}
-            description={t("apps.settingsTab.buildTimeVariablesReach")}
+            title="Build"
+            description="Build-time variables reach a Dockerfile only as BuildKit secrets, never as build args."
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
-                label={t("apps.settingsTab.branch")}
+                label="Branch"
                 hint={
                   state.deployOnPush
-                    ? t("apps.settingsTab.pushesToItDeploy")
-                    : t("apps.settingsTab.deploysOnlyWhenYou")
+                    ? "Pushes to it deploy."
+                    : "Deploys only when you press Deploy."
                 }
                 error={shown.branch}
               >
@@ -139,8 +136,8 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
                 />
               </Field>
               <Field
-                label={t("apps.settingsTab.rootDirectory")}
-                hint={t("apps.settingsTab.forAMonorepoE")}
+                label="Root directory"
+                hint="For a monorepo, e.g. apps/web."
               >
                 <Input
                   mono
@@ -154,46 +151,35 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
             <Switch
               checked={state.deployOnPush}
               onCheckedChange={(deployOnPush) => set({ deployOnPush })}
-              label={
-                state.branch.trim()
-                  ? t("apps.settingsTab.deployOnPushTo", {
-                      branch: state.branch.trim(),
-                    })
-                  : t("apps.settingsTab.deployOnPush")
-              }
+              label={`Deploy on every push to ${state.branch.trim() || "the branch"}`}
             />
             <div className="flex flex-col gap-1.5">
-              <span className="text-fg text-sm font-medium">
-                {t("apps.settingsTab.buildMode")}
-              </span>
+              <span className="text-fg text-sm font-medium">Build mode</span>
               <ChoiceGroup
                 id="app-build-mode"
-                label={t("apps.settingsTab.buildMode")}
+                label="Build mode"
                 value={state.mode}
                 onChange={(mode) => set({ mode })}
                 choices={[
-                  { value: "auto", label: t("apps.settingsTab.auto") },
+                  { value: "auto", label: "Auto" },
                   { value: "dockerfile", label: "Dockerfile" },
-                  {
-                    value: "railpack",
-                    label: t("apps.settingsTab.detectLanguage"),
-                  },
+                  { value: "railpack", label: "Detect language" },
                 ]}
                 className="max-w-md"
               />
               <p className="text-fg-subtle text-[0.8125rem]">
-                {t(MODE_HINTS[state.mode])}
+                {MODE_HINTS[state.mode]}
               </p>
             </div>
             {state.mode === "railpack" ? (
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field
-                  label={t("apps.settingsTab.buildCommand")}
-                  hint={t("apps.settingsTab.emptyTheDetectedDefault")}
+                  label="Build command"
+                  hint="Empty: the detected default."
                 >
                   <Input
                     mono
-                    placeholder={t("apps.settingsTab.npmRunBuild")}
+                    placeholder="npm run build"
                     value={state.buildCommand}
                     onChange={(event) =>
                       set({ buildCommand: event.target.value })
@@ -201,12 +187,12 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
                   />
                 </Field>
                 <Field
-                  label={t("apps.settingsTab.startCommand")}
-                  hint={t("apps.settingsTab.emptyTheDetectedDefault")}
+                  label="Start command"
+                  hint="Empty: the detected default."
                 >
                   <Input
                     mono
-                    placeholder={t("apps.settingsTab.nodeServerJs")}
+                    placeholder="node server.js"
                     value={state.startCommand}
                     onChange={(event) =>
                       set({ startCommand: event.target.value })
@@ -216,7 +202,7 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
               </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label={t("apps.settingsTab.dockerfilePath")}>
+                <Field label="Dockerfile path">
                   <Input
                     mono
                     value={state.dockerfilePath}
@@ -226,8 +212,8 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
                   />
                 </Field>
                 <Field
-                  label={t("apps.settingsTab.startCommand")}
-                  hint={t("apps.settingsTab.emptyTheImageS")}
+                  label="Start command"
+                  hint="Empty: the image's own command."
                 >
                   <Input
                     mono
@@ -242,11 +228,11 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
           </Card>
         )}
 
-        <Card title={t("apps.settingsTab.run")}>
+        <Card title="Run">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              label={t("apps.settingsTab.port")}
-              hint={t("apps.settingsTab.insideTheAppS")}
+              label="Port"
+              hint="Inside the app's own container, so it cannot clash with other apps. Soroi Deploy sets PORT to it and sends traffic there."
               error={shown.port}
             >
               <Autocomplete
@@ -258,8 +244,8 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
               />
             </Field>
             <Field
-              label={t("apps.settingsTab.healthCheckPath")}
-              hint={t("apps.settingsTab.mustAnswer2xxOr")}
+              label="Health check path"
+              hint="Must answer 2xx or 3xx before traffic moves."
               error={shown.healthCheckPath}
             >
               <Input
@@ -272,24 +258,24 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
             </Field>
           </div>
           <Field
-            label={t("apps.settingsTab.releaseCommand")}
-            hint={t("apps.settingsTab.runsOnceInThe")}
+            label="Release command"
+            hint="Runs once in the new version before traffic moves, e.g. migrations. The image needs sh."
           >
             <Input
               mono
-              placeholder={t("apps.settingsTab.npxPrismaMigrateDeploy")}
+              placeholder="npx prisma migrate deploy"
               value={state.releaseCommand}
               onChange={(event) => set({ releaseCommand: event.target.value })}
             />
           </Field>
           <Field
-            label={t("apps.settingsTab.persistentFolder")}
-            hint={t("apps.settingsTab.filesHereSurviveDeploys")}
+            label="Persistent folder"
+            hint="Files here survive deploys and restarts, e.g. /app/data for an app that writes data/board.json. Empty for none."
             error={shown.dataPath}
           >
             <Input
               mono
-              placeholder={t("apps.settingsTab.appData")}
+              placeholder="/app/data"
               value={state.dataPath}
               onChange={(event) => set({ dataPath: event.target.value })}
             />
@@ -297,41 +283,27 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
         </Card>
 
         <Card
-          title={t("apps.settingsTab.resources")}
+          title="Resources"
           description={
             server
-              ? memoryUsedGb !== null
-                ? t("apps.settingsTab.serverResourcesUsed", {
-                    name: server.name,
-                    cores: server.serverType.cores,
-                    memory: server.serverType.memoryGb,
-                    used: format.number(memoryUsedGb, {
-                      minimumFractionDigits: 1,
-                      maximumFractionDigits: 1,
-                    }),
-                  })
-                : t("apps.settingsTab.serverResources", {
-                    name: server.name,
-                    cores: server.serverType.cores,
-                    memory: server.serverType.memoryGb,
-                  })
+              ? `${server.name} has ${server.serverType.cores} vCPU and ${server.serverType.memoryGb} GB memory${memoryUsedGb !== null ? `, ${memoryUsedGb.toFixed(1)} GB in use now` : ""}.`
               : undefined
           }
         >
           <div className="flex flex-col gap-2">
             <ChoiceGroup
               id="app-resource-mode"
-              label={t("apps.settingsTab.resources")}
+              label="Resources"
               value={state.resourceMode}
               onChange={(resourceMode) => set({ resourceMode })}
               choices={[
-                { value: "auto", label: t("apps.settingsTab.auto") },
-                { value: "reserved", label: t("apps.settingsTab.reserved") },
+                { value: "auto", label: "Auto" },
+                { value: "reserved", label: "Reserved" },
               ]}
               className="max-w-md"
             />
             <p className="text-fg-subtle text-[0.8125rem]">
-              {t(RESOURCE_MODE_HINTS[state.resourceMode])}
+              {RESOURCE_MODE_HINTS[state.resourceMode]}
             </p>
           </div>
           <div
@@ -341,25 +313,25 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
             <LimitPicker
               key={`memory-${resets}`}
               id="app-memory-limit"
-              label={t("apps.settingsTab.reservedMemory")}
+              label="Reserved memory"
               value={state.memoryMb}
               onChange={(memoryMb) => set({ memoryMb })}
               presets={MEMORY_PRESETS_MB}
               presetLabel={memoryPresetLabel}
               inputMode="numeric"
-              hint={t("apps.settingsTab.inMbFrom64")}
+              hint="In MB, from 64 to 65536."
               error={shown.memoryMb}
             />
             <LimitPicker
               key={`cpu-${resets}`}
               id="app-cpu-limit"
-              label={t("apps.settingsTab.reservedCpu")}
+              label="Reserved CPU"
               value={state.cpus}
               onChange={(cpus) => set({ cpus })}
               presets={CPU_PRESETS}
               presetLabel={cpuPresetLabel}
               inputMode="decimal"
-              hint={t("apps.settingsTab.coresEG0")}
+              hint="Cores, e.g. 0.5."
               error={shown.cpus}
             />
           </div>
@@ -368,8 +340,8 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
         <div className="flex flex-wrap items-center justify-end gap-3">
           <span className="text-fg-subtle text-[0.8125rem]">
             {patch
-              ? t("apps.settingsTab.changesTakeEffectWith")
-              : t("apps.settingsTab.noChangesYet")}
+              ? "Changes take effect with the next deploy."
+              : "No changes yet."}
           </span>
           <Button
             type="button"
@@ -380,7 +352,7 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
               setResets((count) => count + 1);
             }}
           >
-            {t("apps.settingsTab.reset")}
+            Reset
           </Button>
           <Button
             type="submit"
@@ -388,13 +360,10 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
             disabled={!patch}
             loading={change.planning}
           >
-            {t("apps.settingsTab.saveSettings")}
+            Save settings
           </Button>
         </div>
-        <PlanConfirmDialog
-          change={change}
-          confirmLabel={t("apps.settingsTab.saveSettings")}
-        />
+        <PlanConfirmDialog change={change} confirmLabel="Save settings" />
       </form>
       <SourceCard app={app} />
       {app.settings.dataPath ? <DataCopiesCard appId={app.id} /> : null}

@@ -10,7 +10,6 @@ import {
   DEPLOYS_PAGE_SIZE,
 } from "~/features/apps/components/app-tabs";
 import { AppDetail } from "~/features/apps/components/AppDetail";
-import { pageTitle } from "~/features/i18n/page-title";
 import { notFoundOnMissing } from "~/platform/route-errors";
 
 export const Route = createFileRoute("/_app/apps/$appId")({
@@ -23,9 +22,7 @@ export const Route = createFileRoute("/_app/apps/$appId")({
     level: z.enum(LEVEL_FILTERS).exclude(["all"]).optional().catch(undefined),
     stream: logFiltersSchema.shape.stream.catch(undefined),
   }),
-  head: () => ({
-    meta: [{ title: pageTitle("pageTitles.app") }],
-  }),
+  head: () => ({ meta: [{ title: "App · Soroi Deploy" }] }),
   // The open tab and deploy decide what else the page shows first.
   loaderDeps: ({ search }) => ({
     tab: search.tab,

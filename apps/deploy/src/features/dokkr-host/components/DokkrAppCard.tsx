@@ -3,8 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ExternalLink, Server } from "lucide-react";
 import { motion } from "motion/react";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
+import { timeAgo } from "~/features/databases/database-status";
 import { formatBytes } from "~/features/servers/format-metrics";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { listItem } from "~/ui/motion-presets";
@@ -13,8 +12,6 @@ import { StatusDot } from "~/ui/StatusDot";
 // Dokkr itself in the app list, laid out like an app card. It deploys from GitHub Actions,
 // so it has no app page.
 export function DokkrAppCard({ dokkr, now }: { dokkr: DokkrApp; now: Date }) {
-  const format = useFormat();
-  const t = useT();
   const last = dokkr.deploys.at(-1);
   return (
     <motion.li variants={listItem} className="list-none">
@@ -22,12 +19,9 @@ export function DokkrAppCard({ dokkr, now }: { dokkr: DokkrApp; now: Date }) {
         <header className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1.5">
             <span className="text-fg truncate text-base font-semibold">
-              {t("dokkrHost.dokkrAppCard.soroiDeploy")}
+              Soroi Deploy
             </span>
-            <StatusDot
-              status="running"
-              label={t("dokkrHost.dokkrAppCard.running")}
-            />
+            <StatusDot status="running" label="Running" />
           </div>
           {dokkr.serverId ? (
             <Link
@@ -55,23 +49,17 @@ export function DokkrAppCard({ dokkr, now }: { dokkr: DokkrApp; now: Date }) {
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-fg font-mono text-sm">{last.commit}</span>
                 <span className="text-fg-subtle text-xs">
-                  {t("dokkrHost.dokkrAppCard.fromGithubActions", {
-                    timeAgo: format.ago(last.at, now),
-                  })}
+                  {timeAgo(last.at, now)} · from GitHub Actions
                 </span>
               </div>
               <DeploymentBadge status="live" />
             </>
           ) : (
-            <span className="text-fg-subtle text-sm">
-              {t("dokkrHost.dokkrAppCard.developmentBuild")}
-            </span>
+            <span className="text-fg-subtle text-sm">Development build</span>
           )}
         </div>
         <p className="text-fg-subtle mt-auto font-mono text-xs">
-          {t("dokkrHost.dokkrAppCard.memory", {
-            bytes: formatBytes(dokkr.memoryBytes),
-          })}
+          Memory {formatBytes(dokkr.memoryBytes)}
         </p>
       </GlassPanel>
     </motion.li>

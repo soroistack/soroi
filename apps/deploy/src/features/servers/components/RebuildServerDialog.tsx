@@ -2,7 +2,6 @@ import type { ServerDetailData } from "~/features/servers/server-outputs";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RotateCcw } from "lucide-react";
-import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
@@ -21,7 +20,6 @@ export function RebuildServerDialog({
   server,
   onPlanStarted,
 }: RebuildServerDialogProps) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -62,11 +60,11 @@ export function RebuildServerDialog({
             )}
           >
             <RotateCcw />
-            {t("servers.rebuildServerDialog.rebuild")}
+            Rebuild
           </Button>
         }
-        title={t("servers.rebuildServerDialog.title", { name: server.name })}
-        description={t("servers.rebuildServerDialog.pickTheOperatingSystem")}
+        title={`Rebuild "${server.name}"`}
+        description="Pick the operating system. The next step shows exactly what is erased."
       >
         <div className="flex flex-col gap-4">
           {options.isPending ? (
@@ -76,12 +74,12 @@ export function RebuildServerDialog({
               items={items}
               value={image}
               onValueChange={setImage}
-              placeholder={t("servers.rebuildServerDialog.pickAnImage")}
+              placeholder="Pick an image"
             />
           )}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => setOpen(false)}>
-              {t("servers.rebuildServerDialog.cancel")}
+              Cancel
             </Button>
             <Button
               variant="danger"
@@ -96,15 +94,12 @@ export function RebuildServerDialog({
                 });
               }}
             >
-              {t("servers.rebuildServerDialog.reviewRebuild")}
+              Review rebuild
             </Button>
           </div>
         </div>
       </Dialog>
-      <PlanConfirmDialog
-        change={flow}
-        confirmLabel={t("servers.rebuildServerDialog.rebuildServer")}
-      />
+      <PlanConfirmDialog change={flow} confirmLabel="Rebuild server" />
     </>
   );
 }

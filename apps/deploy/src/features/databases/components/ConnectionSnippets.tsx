@@ -1,11 +1,9 @@
 import type { ConnectionParts } from "~/features/databases/connection-snippets";
 import { connectionSnippets } from "~/features/databases/connection-snippets";
-import { useT } from "~/features/i18n/use-t";
 import { CopyButton } from "~/ui/CopyButton";
 import { Tabs } from "~/ui/Tabs";
 
 export function ConnectionSnippets({ parts }: { parts: ConnectionParts }) {
-  const t = useT();
   const snippets = connectionSnippets(parts);
 
   return (
@@ -21,9 +19,7 @@ export function ConnectionSnippets({ parts }: { parts: ConnectionParts }) {
             </pre>
             <CopyButton
               value={snippet.code}
-              label={t("databases.connectionSnippets.label", {
-                name: snippet.label,
-              })}
+              label={`${snippet.label} snippet`}
               className="absolute top-2 right-2"
             />
           </div>

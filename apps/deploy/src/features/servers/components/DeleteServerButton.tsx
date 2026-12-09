@@ -3,22 +3,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 
 export function DeleteServerButton({ server }: { server: ServerDetailData }) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const flow = usePlannedChange(trpc.servers, {
     onExecuted: () => {
-      toast.success(
-        t("servers.deleteServerButton.deleting", { name: server.name }),
-      );
+      toast.success(`Server "${server.name}" is being deleted.`);
       void queryClient.invalidateQueries({
         queryKey: trpc.servers.list.queryKey(),
       });
@@ -39,12 +35,9 @@ export function DeleteServerButton({ server }: { server: ServerDetailData }) {
         }
       >
         <Trash2 />
-        {t("servers.deleteServerButton.deleteServer")}
+        Delete server
       </Button>
-      <PlanConfirmDialog
-        change={flow}
-        confirmLabel={t("servers.deleteServerButton.deleteServer")}
-      />
+      <PlanConfirmDialog change={flow} confirmLabel="Delete server" />
     </>
   );
 }

@@ -6,13 +6,8 @@ import {
   serverPressure,
   stackHealth,
 } from "~/features/home/components/stack-health";
-import { createFormat } from "~/features/i18n/format";
-import { createTranslator } from "~/features/i18n/translator";
 
 const calm = { cpu: 8, memory: 40, disk: 46 };
-
-const en = createTranslator("en");
-const enFormat = createFormat("en");
 
 describe("appCardState", () => {
   it("shows deploys first", () => {
@@ -61,7 +56,7 @@ describe("loadColor and loadWord", () => {
     expect(loadColor(30)).toBe("var(--color-ion)");
     expect(loadColor(62)).toContain("var(--color-flare)");
     expect(loadColor(95)).toBe("var(--color-danger)");
-    expect([30, 60, 80, 95].map((percent) => loadWord(en, percent))).toEqual([
+    expect([30, 60, 80, 95].map(loadWord)).toEqual([
       "Calm",
       "Busy",
       "Hot",
@@ -97,7 +92,7 @@ describe("stackHealth", () => {
 
   it("says all is well when every app is live and servers are calm", () => {
     expect(
-      stackHealth(en, enFormat, {
+      stackHealth({
         servers: [server("a"), server("b")],
         apps: [app("x"), app("y")],
       }),
@@ -109,7 +104,7 @@ describe("stackHealth", () => {
   });
 
   it("puts a down app before a busy server", () => {
-    const health = stackHealth(en, enFormat, {
+    const health = stackHealth({
       servers: [server("a", { cpu: 95, memory: 40, disk: 40 })],
       apps: [app("x"), { name: "y", state: "failed" }],
     });
@@ -120,7 +115,7 @@ describe("stackHealth", () => {
 
   it("tells a failed deploy apart from a down app", () => {
     expect(
-      stackHealth(en, enFormat, {
+      stackHealth({
         servers: [server("a")],
         apps: [app("x"), { name: "y", state: "deployFailed" }],
       }),
@@ -130,7 +125,7 @@ describe("stackHealth", () => {
       detail: "Visitors still get the previous version.",
     });
     expect(
-      stackHealth(en, enFormat, {
+      stackHealth({
         servers: [server("a")],
         apps: [
           { name: "x", state: "failed" },
@@ -142,7 +137,7 @@ describe("stackHealth", () => {
 
   it("names a server that does not run", () => {
     expect(
-      stackHealth(en, enFormat, {
+      stackHealth({
         servers: [
           server("a"),
           { name: "b", notRunning: "Starting", load: null },
@@ -153,7 +148,7 @@ describe("stackHealth", () => {
   });
 
   it("names the busiest server and what is high", () => {
-    const health = stackHealth(en, enFormat, {
+    const health = stackHealth({
       servers: [
         server("a", { cpu: 55, memory: 40, disk: 40 }),
         server("b", { cpu: 20, memory: 92, disk: 40 }),
@@ -169,7 +164,7 @@ describe("stackHealth", () => {
 
   it("shows deploys when servers are calm", () => {
     expect(
-      stackHealth(en, enFormat, {
+      stackHealth({
         servers: [server("a")],
         apps: [app("x"), { name: "y", state: "deploying" }],
       }),

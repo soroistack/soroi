@@ -1,5 +1,4 @@
 import type { serverLoad } from "~/features/servers/server-load";
-import { useT } from "~/features/i18n/use-t";
 import {
   DISK_TONE_BAR,
   DISK_TONE_TEXT,
@@ -17,16 +16,12 @@ interface UsageRowProps {
 }
 
 function UsageRow({ name, percent, tone }: UsageRowProps) {
-  const t = useT();
   return (
     <div className="flex items-center gap-2">
       <span className="text-fg-subtle w-7 text-xs leading-none">{name}</span>
       <Meter
         value={percent}
-        label={t("servers.serverUsageBars.used", {
-          name,
-          percent: Math.round(percent),
-        })}
+        label={`${name} ${Math.round(percent)}% used`}
         tone={tone}
         className="h-1 flex-1"
       />
@@ -35,47 +30,32 @@ function UsageRow({ name, percent, tone }: UsageRowProps) {
 }
 
 export function ServerUsageBars({ load }: { load: ServerLoad }) {
-  const t = useT();
   const { cpu, memory, disk } = load;
   return (
     <Tooltip
       content={
         <span className="flex flex-col gap-0.5 font-mono tabular-nums">
-          <span>{t("servers.serverUsageBars.cpu", { label: cpu.label })}</span>
+          <span>CPU {cpu.label}</span>
           {memory ? (
             <span>
-              {t("servers.serverUsageBars.memory", {
-                label: memory.label,
-                round: Math.round(memory.percent),
-              })}
+              Memory {memory.label} · {Math.round(memory.percent)}%
             </span>
           ) : null}
           {disk ? (
             <span className={DISK_TONE_TEXT[disk.tone]}>
-              {t("servers.serverUsageBars.diskGbFree", {
-                label: disk.label,
-                round: Math.round(disk.percent),
-                memoryGb: formatMemoryGb(disk.freeBytes),
-              })}
+              Disk {disk.label} · {Math.round(disk.percent)}% ·{" "}
+              {formatMemoryGb(disk.freeBytes)} GB free
             </span>
           ) : null}
         </span>
       }
     >
       <div className="flex w-28 flex-col gap-1.5 py-1">
-        <UsageRow
-          name={t("servers.serverUsageBars.cpu2")}
-          percent={cpu.percent}
-        />
-        {memory ? (
-          <UsageRow
-            name={t("servers.serverUsageBars.mem")}
-            percent={memory.percent}
-          />
-        ) : null}
+        <UsageRow name="CPU" percent={cpu.percent} />
+        {memory ? <UsageRow name="Mem" percent={memory.percent} /> : null}
         {disk ? (
           <UsageRow
-            name={t("servers.serverUsageBars.disk")}
+            name="Disk"
             percent={disk.percent}
             tone={DISK_TONE_BAR[disk.tone]}
           />

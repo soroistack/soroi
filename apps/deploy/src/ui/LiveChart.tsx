@@ -1,6 +1,5 @@
 import type { ChartMarker } from "~/ui/chart-marker-layout";
 import { useId } from "react";
-import { useT } from "~/features/i18n/use-t";
 import { layoutChartMarkers, visibleFrame } from "~/ui/chart-marker-layout";
 import { MARKER_TONES } from "~/ui/chart-marker-tones";
 import { chartRange } from "~/ui/chart-range";
@@ -51,7 +50,6 @@ export function LiveChart({
   markers = [],
   className,
 }: LiveChartProps) {
-  const t = useT();
   const gradientId = useId();
   const color = TONE_COLORS[tone];
   const visible = points.slice(-(window + 2));
@@ -146,7 +144,7 @@ export function LiveChart({
           >
             <svg
               role="img"
-              aria-label={t("ui.liveChart.label", { label })}
+              aria-label={`${label} chart`}
               className="size-full overflow-visible"
               viewBox={`0 0 ${span} ${HEIGHT}`}
               preserveAspectRatio="none"

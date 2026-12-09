@@ -8,7 +8,6 @@ import {
   bucketLocationLabel,
   createBucketInput,
 } from "~/features/buckets/buckets";
-import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -28,14 +27,13 @@ export function CreateBucketDialog({
 }: {
   variant?: "primary" | "secondary";
 }) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const change = usePlannedChange(trpc.buckets, {
     onExecuted: async ({ plan }) => {
       await queryClient.invalidateQueries({ queryKey: trpc.buckets.pathKey() });
-      toast.success(t("buckets.created", { name: plan.subject.label }));
+      toast.success(`Bucket "${plan.subject.label}" created.`);
       form.reset();
       setOpen(false);
     },
@@ -60,11 +58,11 @@ export function CreateBucketDialog({
         trigger={
           <Button variant={variant}>
             <Plus />
-            {t("buckets.createBucketDialog.createBucket")}
+            Create bucket
           </Button>
         }
-        title={t("buckets.createBucketDialog.createBucket")}
-        description={t("buckets.createBucketDialog.aPrivateS3Bucket")}
+        title="Create bucket"
+        description="A private S3 bucket. Attach it to apps in their settings."
       >
         <form
           noValidate
@@ -77,8 +75,8 @@ export function CreateBucketDialog({
           <form.Field name="name">
             {(field) => (
               <Field
-                label={t("buckets.createBucketDialog.name")}
-                hint={t("buckets.createBucketDialog.n3To63Lowercase")}
+                label="Name"
+                hint="3 to 63 lowercase letters, numbers and hyphens. Unique across all of Object Storage."
                 error={field.state.meta.errors.map((issue) => issue?.message)}
               >
                 <Input
@@ -97,8 +95,8 @@ export function CreateBucketDialog({
           <form.Field name="location">
             {(field) => (
               <Field
-                label={t("buckets.createBucketDialog.location")}
-                hint={t("buckets.createBucketDialog.pickTheOneNext")}
+                label="Location"
+                hint="Pick the one next to your app servers."
               >
                 <Select
                   items={LOCATION_ITEMS}
@@ -110,22 +108,19 @@ export function CreateBucketDialog({
           </form.Field>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => setOpen(false)}>
-              {t("buckets.createBucketDialog.cancel")}
+              Cancel
             </Button>
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(submitting) => (
                 <Button type="submit" variant="primary" loading={submitting}>
-                  {t("buckets.createBucketDialog.createBucket")}
+                  Create bucket
                 </Button>
               )}
             </form.Subscribe>
           </div>
         </form>
       </Dialog>
-      <PlanConfirmDialog
-        change={change}
-        confirmLabel={t("buckets.createBucketDialog.createBucket")}
-      />
+      <PlanConfirmDialog change={change} confirmLabel="Create bucket" />
     </>
   );
 }

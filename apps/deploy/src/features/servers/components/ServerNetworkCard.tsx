@@ -1,19 +1,15 @@
 import type { ServerDetailData } from "~/features/servers/server-outputs";
 import { ShieldHalf } from "lucide-react";
-import { useT } from "~/features/i18n/use-t";
 import { Badge } from "~/ui/Badge";
 import { Card } from "~/ui/Card";
 import { CopyButton } from "~/ui/CopyButton";
 
 export function ServerNetworkCard({ server }: { server: ServerDetailData }) {
-  const t = useT();
   return (
-    <Card title={t("servers.serverNetworkCard.network")}>
+    <Card title="Network">
       <div className="flex flex-col gap-4 text-sm">
         {server.addresses.length === 0 ? (
-          <p className="text-fg-muted">
-            {t("servers.serverNetworkCard.noPublicIp")}
-          </p>
+          <p className="text-fg-muted">No public IP.</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {server.addresses.map((entry) => (
@@ -25,14 +21,11 @@ export function ServerNetworkCard({ server }: { server: ServerDetailData }) {
                   </span>
                   <CopyButton
                     value={entry.address}
-                    label={t("servers.serverNetworkCard.address", {
-                      family: entry.family,
-                    })}
+                    label={`${entry.family} address`}
                   />
                 </span>
                 <span className="text-fg-subtle truncate font-mono text-xs">
-                  {t("servers.serverNetworkCard.rdns")}
-                  {entry.reverseDns ?? t("servers.serverNetworkCard.notSet")}
+                  rDNS {entry.reverseDns ?? "not set"}
                 </span>
               </li>
             ))}
@@ -40,9 +33,7 @@ export function ServerNetworkCard({ server }: { server: ServerDetailData }) {
         )}
         {server.privateNetworks.length > 0 ? (
           <div className="border-line flex flex-col gap-2 border-t pt-3">
-            <span className="text-fg-subtle text-xs">
-              {t("servers.serverNetworkCard.privateNetworks")}
-            </span>
+            <span className="text-fg-subtle text-xs">Private networks</span>
             {server.privateNetworks.map((network) => (
               <div key={network.ip} className="flex justify-between gap-3">
                 <span className="text-fg">{network.name}</span>
@@ -54,9 +45,7 @@ export function ServerNetworkCard({ server }: { server: ServerDetailData }) {
           </div>
         ) : null}
         <div className="border-line flex flex-col gap-2 border-t pt-3">
-          <span className="text-fg-subtle text-xs">
-            {t("servers.serverNetworkCard.firewalls")}
-          </span>
+          <span className="text-fg-subtle text-xs">Firewalls</span>
           <ul className="flex flex-wrap gap-1.5">
             {server.firewalls.map((firewall, index) => (
               <li key={firewall.id ?? `system-${index}`}>
@@ -70,14 +59,12 @@ export function ServerNetworkCard({ server }: { server: ServerDetailData }) {
         </div>
         {server.volumes.length > 0 ? (
           <div className="border-line flex flex-col gap-2 border-t pt-3">
-            <span className="text-fg-subtle text-xs">
-              {t("servers.serverNetworkCard.volumes")}
-            </span>
+            <span className="text-fg-subtle text-xs">Volumes</span>
             {server.volumes.map((volume) => (
               <div key={volume.id} className="flex justify-between gap-3">
                 <span className="text-fg">{volume.name}</span>
                 <span className="text-fg-muted font-mono text-[0.8125rem]">
-                  {t("servers.serverNetworkCard.gb", { sizeGb: volume.sizeGb })}
+                  {volume.sizeGb} GB
                 </span>
               </div>
             ))}

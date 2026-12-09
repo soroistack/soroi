@@ -1,14 +1,12 @@
 import type { AppDetailData } from "~/features/apps/components/app-detail-types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSubscription } from "@trpc/tanstack-react-query";
-import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { ProgressBar } from "~/ui/ProgressBar";
 
 // The app's move above the tabs: live while it runs, then how it ended.
 export function MoveProgress({ app }: { app: AppDetailData }) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const move = app.move;
@@ -35,21 +33,16 @@ export function MoveProgress({ app }: { app: AppDetailData }) {
     ),
   );
   if (!move) return null;
-  const route = { source: move.sourceServer, target: move.targetServer };
+  const route = `from ${move.sourceServer} to ${move.targetServer}`;
   switch (move.status) {
     case "running":
       return (
         <div className="border-line-strong bg-raised/60 rounded-control flex flex-col gap-2 border px-4 py-3">
           <p className="text-fg text-sm">
-            {t("apps.moveProgress.movingStepOf", {
-              ...route,
-              step: move.step,
-              steps: move.steps,
-              phaseLabel: move.phaseLabel,
-            })}
+            Moving {route}. Step {move.step} of {move.steps}: {move.phaseLabel}
           </p>
           <ProgressBar
-            label={t("apps.moveProgress.moveProgress")}
+            label="Move progress"
             value={((move.step - 1) / move.steps) * 100}
           />
         </div>
@@ -57,36 +50,27 @@ export function MoveProgress({ app }: { app: AppDetailData }) {
     case "rolling_back":
       return (
         <Alert>
-          {t("apps.moveProgress.theMoveFailed", {
-            ...route,
-            error: move.error,
-            phaseLabel: move.phaseLabel,
-          })}
+          The move {route} failed: {move.error}. {move.phaseLabel}.
         </Alert>
       );
     case "failed":
       return (
         <Alert>
-          {t("apps.moveProgress.theMoveStoppedRetry", {
-            ...route,
-            error: move.error,
-          })}
+          The move {route} stopped: {move.error}. Retry it in Settings.
         </Alert>
       );
     case "rolled_back":
       return (
         <Alert>
-          {t("apps.moveProgress.theMoveFailedAnd", {
-            ...route,
-            error: move.error,
-            sourceServer: move.sourceServer,
-          })}
+          The move {route} failed and was undone: {move.error}. The app runs on{" "}
+          {move.sourceServer} again.
         </Alert>
       );
     case "done":
       return (
         <Alert tone="info">
-          {t("apps.moveProgress.theAppMovedDomains", route)}
+          The app moved {route}. Domains with your own DNS need their A record
+          pointed at the new server; the Domains tab shows when they reach it.
         </Alert>
       );
   }

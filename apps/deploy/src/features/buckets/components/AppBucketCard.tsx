@@ -3,7 +3,6 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { bucketEnvKeys, bucketLocationLabel } from "~/features/buckets/buckets";
-import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -50,7 +49,6 @@ function EnvNames({
 }
 
 function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: view } = useSuspenseQuery(
@@ -66,22 +64,21 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
       ]);
       toast.success(
         plan.operation === "app.bucket_attach"
-          ? t("buckets.appBucketCard.attached", { app: appName })
-          : t("buckets.appBucketCard.detached", { app: appName }),
+          ? `Bucket attached to ${appName}.`
+          : `Bucket detached from ${appName}.`,
       );
       setBucketId(null);
     },
   });
-  const hint = t("buckets.appBucketCard.soroiDeploySetsThese");
+  const hint =
+    "Soroi Deploy sets these at each deploy. Your own variables with the same names win.";
 
   if (view.attachment) {
     const { attachment } = view;
     return (
       <Card
-        title={t("buckets.appBucketCard.bucket")}
-        description={t("buckets.appBucketCard.filesSurvive", {
-          bucket: attachment.name,
-        })}
+        title="Bucket"
+        description={`Files in ${attachment.name} survive deploys and losing the server.`}
         actions={
           <Button
             variant="ghost"
@@ -93,31 +90,25 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
               })
             }
           >
-            {t("buckets.appBucketCard.detach")}
+            Detach
           </Button>
         }
       >
         <dl className="grid gap-3 text-sm sm:grid-cols-3">
           <div className="flex flex-col gap-0.5">
-            <dt className="text-fg-subtle">
-              {t("buckets.appBucketCard.bucket")}
-            </dt>
+            <dt className="text-fg-subtle">Bucket</dt>
             <dd className="text-fg font-mono">{attachment.name}</dd>
           </div>
           <div className="flex flex-col gap-0.5">
-            <dt className="text-fg-subtle">
-              {t("buckets.appBucketCard.location")}
-            </dt>
+            <dt className="text-fg-subtle">Location</dt>
             <dd className="text-fg">
               {bucketLocationLabel(attachment.location)}
             </dd>
           </div>
           <div className="flex flex-col gap-0.5">
-            <dt className="text-fg-subtle">
-              {t("buckets.appBucketCard.folder")}
-            </dt>
+            <dt className="text-fg-subtle">Folder</dt>
             <dd className="text-fg font-mono">
-              {attachment.prefix ?? t("buckets.appBucketCard.wholeBucket")}
+              {attachment.prefix ?? "Whole bucket"}
             </dd>
           </div>
         </dl>
@@ -125,10 +116,7 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
           <EnvNames keys={attachment.envKeys} ownEnvKeys={ownEnvKeys} />
           <p className="text-fg-subtle text-[0.8125rem]">{hint}</p>
         </div>
-        <PlanConfirmDialog
-          change={change}
-          confirmLabel={t("buckets.appBucketCard.detachBucket")}
-        />
+        <PlanConfirmDialog change={change} confirmLabel="Detach bucket" />
       </Card>
     );
   }
@@ -136,8 +124,8 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
   if (!view.enabled) {
     return (
       <Card
-        title={t("buckets.appBucketCard.bucket")}
-        description={t("buckets.appBucketCard.appStorageIsNot")}
+        title="Bucket"
+        description="App storage is not set up on this Soroi Deploy yet. The operator sets APP_BUCKETS_S3_ACCESS_KEY and APP_BUCKETS_S3_SECRET_KEY."
       />
     );
   }
@@ -145,15 +133,15 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
   if (view.buckets.length === 0) {
     return (
       <Card
-        title={t("buckets.appBucketCard.bucket")}
-        description={t("buckets.appBucketCard.keepUploadsInA")}
+        title="Bucket"
+        description="Keep uploads in a bucket, so they survive losing the server."
       >
         <p className="text-fg-muted text-sm">
-          {t("buckets.appBucketCard.noBucketsYet")}
+          No buckets yet.{" "}
           <Link to="/buckets" className="text-ion hover:underline">
-            {t("buckets.appBucketCard.createOneInBuckets")}
+            Create one in Buckets
           </Link>
-          {t("buckets.appBucketCard.thenAttachItHere")}
+          , then attach it here.
         </p>
       </Card>
     );
@@ -162,11 +150,11 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
   const prefix = ownFolder ? view.ownFolderPrefix : null;
   return (
     <Card
-      title={t("buckets.appBucketCard.bucket")}
-      description={t("buckets.appBucketCard.keepUploadsInA2")}
+      title="Bucket"
+      description="Keep uploads in a bucket, so they survive losing the server. Many apps can share one bucket."
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t("buckets.appBucketCard.bucket")}>
+        <Field label="Bucket">
           <Combobox
             items={view.buckets.map((bucket) => ({
               value: bucket.id,
@@ -175,21 +163,19 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
             }))}
             value={bucketId}
             onValueChange={setBucketId}
-            placeholder={t("buckets.appBucketCard.searchBuckets")}
+            placeholder="Search buckets…"
           />
         </Field>
         <div className="flex flex-col justify-end gap-1.5 pb-1">
           <Switch
             checked={ownFolder}
             onCheckedChange={setOwnFolder}
-            label={t("buckets.appBucketCard.ownFolderInThe")}
+            label="Own folder in the bucket"
           />
           <p className="text-fg-subtle text-[0.8125rem]">
             {ownFolder
-              ? t("buckets.appBucketCard.ownFolder", {
-                  prefix: view.ownFolderPrefix,
-                })
-              : t("buckets.appBucketCard.theAppGetsThe")}
+              ? `The app gets ${view.ownFolderPrefix} as S3_PREFIX, so it does not overwrite other apps.`
+              : "The app gets the whole bucket."}
           </p>
         </div>
       </div>
@@ -210,13 +196,10 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
             });
           }}
         >
-          {t("buckets.appBucketCard.attachBucket")}
+          Attach bucket
         </Button>
       </div>
-      <PlanConfirmDialog
-        change={change}
-        confirmLabel={t("buckets.appBucketCard.attachBucket")}
-      />
+      <PlanConfirmDialog change={change} confirmLabel="Attach bucket" />
     </Card>
   );
 }

@@ -1,4 +1,3 @@
-import { useT } from "~/features/i18n/use-t";
 import { CopyButton } from "~/ui/CopyButton";
 
 interface DatabaseAppSettingsProps {
@@ -13,20 +12,20 @@ interface DatabaseAppSettingsProps {
 }
 
 export function DatabaseAppSettings({ settings }: DatabaseAppSettingsProps) {
-  const t = useT();
   const rows = [
-    { label: t("appDatabases.settings.sshHost"), value: settings.sshHost },
-    { label: t("appDatabases.settings.sshUser"), value: settings.sshUser },
-    { label: t("appDatabases.settings.host"), value: settings.host },
-    { label: t("appDatabases.settings.port"), value: String(settings.port) },
-    { label: t("appDatabases.settings.database"), value: settings.database },
-    { label: t("appDatabases.settings.user"), value: settings.user },
+    { label: "SSH host", value: settings.sshHost },
+    { label: "SSH user", value: settings.sshUser },
+    { label: "Host", value: settings.host },
+    { label: "Port", value: String(settings.port) },
+    { label: "Database", value: settings.database },
+    { label: "User", value: settings.user },
   ];
 
   return (
     <div className="flex flex-col gap-2">
       <span className="text-fg-muted text-sm">
-        {t("appDatabases.databaseAppSettings.tableplusDbeaverOrDatagrip")}
+        TablePlus, DBeaver or DataGrip: turn on &ldquo;Over SSH&rdquo; and use
+        your SSH key.
       </span>
       <dl className="border-line rounded-control divide-line flex flex-col divide-y border text-sm">
         {rows.map((row) => (
@@ -42,12 +41,8 @@ export function DatabaseAppSettings({ settings }: DatabaseAppSettingsProps) {
           </div>
         ))}
         <div className="flex items-center justify-between gap-3 px-3 py-2">
-          <dt className="text-fg-muted">
-            {t("appDatabases.databaseAppSettings.password")}
-          </dt>
-          <dd className="text-fg-subtle">
-            {t("appDatabases.databaseAppSettings.revealItOnceAbove")}
-          </dd>
+          <dt className="text-fg-muted">Password</dt>
+          <dd className="text-fg-subtle">Reveal it once above</dd>
         </div>
       </dl>
     </div>

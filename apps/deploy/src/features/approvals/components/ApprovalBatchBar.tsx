@@ -2,11 +2,9 @@ import type { Plan } from "~/features/operations/operations";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  planCostText,
+  formatPlanCost,
   splitForBatchApprove,
 } from "~/features/approvals/approvals";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
@@ -14,6 +12,10 @@ import { ConfirmDialog } from "~/ui/ConfirmDialog";
 
 function message(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
+}
+
+function plural(count: number, word: string) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
 // Approve or reject the selected plans with one confirmation. Approve leaves destructive plans
@@ -25,8 +27,6 @@ export function ApprovalBatchBar({
   plans: Plan[];
   onDone: () => void;
 }) {
-  const format = useFormat();
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const approveMany = useMutation(
@@ -53,7 +53,7 @@ export function ApprovalBatchBar({
         planIds: approvable.map((plan) => plan.id),
       });
     } catch (error) {
-      toast.error(message(error, t("approvals.batch.approvalFailedTryAgain")));
+      toast.error(message(error, "Approval failed. Try again."));
       await refresh();
       throw error;
     }
@@ -67,20 +67,16 @@ export function ApprovalBatchBar({
         await execute.mutateAsync({ planId: result.planId });
       } catch (error) {
         failed.push(
-          `${result.plan.summary}: ${message(error, t("approvals.batch.didNotRun"))}`,
+          `${result.plan.summary}: ${message(error, "did not run.")}`,
         );
       }
     }
     const done = approvable.length - failed.length;
     if (failed.length === 0) {
-      toast.success(t("approvals.batch.approvedDone", { count: done }));
+      toast.success(`${plural(done, "plan")} approved and done.`);
     } else {
       toast.error(
-        t("approvals.batch.partlyDone", {
-          count: done,
-          failed: failed.length,
-          reasons: failed.join(" "),
-        }),
+        `${plural(done, "plan")} done, ${failed.length} not: ${failed.join(" ")}`,
       );
     }
     onDone();
@@ -94,13 +90,13 @@ export function ApprovalBatchBar({
       });
       const failed = results.filter((result) => !result.ok);
       if (failed.length === 0) {
-        toast.success(t("approvals.batch.rejected", { count: results.length }));
+        toast.success(`${plural(results.length, "plan")} rejected.`);
       } else {
         toast.error(failed.map((result) => result.message).join(" "));
       }
       onDone();
     } catch (error) {
-      toast.error(message(error, t("approvals.batch.rejectFailedTryAgain")));
+      toast.error(message(error, "Reject failed. Try again."));
     }
     await refresh();
   }
@@ -108,25 +104,20 @@ export function ApprovalBatchBar({
   return (
     <div className="border-line bg-raised/60 flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
       <span className="text-fg text-sm">
-        {t("approvals.approvalBatchBar.selected", { count: plans.length })}
+        {plural(plans.length, "plan")} selected
         {destructive.length > 0 ? (
           <span className="text-fg-muted">
-            {t("approvals.approvalBatchBar.destructivePlansAreApproved")}
+            {" "}
+            · destructive plans are approved one at a time
           </span>
         ) : null}
       </span>
       <div className="flex gap-2">
         <ConfirmDialog
-          trigger={
-            <Button variant="ghost">
-              {t("approvals.approvalBatchBar.reject", { count: plans.length })}
-            </Button>
-          }
-          title={t("approvals.batch.rejectTitle", { count: plans.length })}
-          description={t("approvals.approvalBatchBar.nothingInThemRuns")}
-          confirmLabel={t("approvals.approvalBatchBar.reject", {
-            count: plans.length,
-          })}
+          trigger={<Button variant="ghost">Reject {plans.length}</Button>}
+          title={`Reject ${plural(plans.length, "plan")}?`}
+          description="Nothing in them runs. Agents must plan the changes again."
+          confirmLabel={`Reject ${plans.length}`}
           tone="danger"
           size="md"
           onConfirm={rejectAll}
@@ -140,18 +131,12 @@ export function ApprovalBatchBar({
         <ConfirmDialog
           trigger={
             <Button variant="primary" disabled={approvable.length === 0}>
-              {t("approvals.approvalBatchBar.approve", {
-                count: approvable.length,
-              })}
+              Approve {approvable.length}
             </Button>
           }
-          title={t("approvals.batch.approveTitle", {
-            count: approvable.length,
-          })}
-          description={t("approvals.approvalBatchBar.soroiDeployApprovesAll")}
-          confirmLabel={t("approvals.batch.approveAndRun", {
-            count: approvable.length,
-          })}
+          title={`Approve ${plural(approvable.length, "change")}?`}
+          description="Soroi Deploy approves all of them, then runs them one after another."
+          confirmLabel={`Approve and run ${approvable.length}`}
           size="lg"
           onConfirm={approveAndRun}
         >
@@ -164,7 +149,7 @@ export function ApprovalBatchBar({
                 <div className="flex justify-between gap-3">
                   <span className="text-fg font-medium">{plan.summary}</span>
                   <span className="text-fg-muted shrink-0 font-mono tabular-nums">
-                    {planCostText(t, format, plan.cost)}
+                    {formatPlanCost(plan.cost)}
                   </span>
                 </div>
                 <ul className="text-fg-muted flex list-disc flex-col gap-1 pl-4">
@@ -176,17 +161,16 @@ export function ApprovalBatchBar({
             ))}
           </ol>
           <p className="text-fg-muted text-sm">
-            {t("approvals.approvalBatchBar.total")}
+            Total:{" "}
             <span className="text-fg font-mono tabular-nums">
-              {planCostText(t, format, total)}
+              {formatPlanCost(total)}
             </span>
           </p>
           {destructive.length > 0 ? (
             <Alert tone="info">
-              {t("approvals.approvalBatchBar.leftOutOpenEach", {
-                count: destructive.length,
-                join: destructive.map((plan) => plan.summary).join("; "),
-              })}
+              {plural(destructive.length, "destructive plan")} left out:{" "}
+              {destructive.map((plan) => plan.summary).join("; ")}. Open each
+              one to approve it on its own.
             </Alert>
           ) : null}
         </ConfirmDialog>

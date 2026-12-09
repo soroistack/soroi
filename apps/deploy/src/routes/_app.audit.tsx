@@ -3,12 +3,9 @@ import { z } from "zod/v4";
 import { AUDIT_EVENT_TYPES, AUDIT_SUBJECT_TYPES } from "~/features/audit/audit";
 import { AUDIT_PAGE_SIZE } from "~/features/audit/components/audit-display";
 import { AuditTimeline } from "~/features/audit/components/AuditTimeline";
-import { pageTitle } from "~/features/i18n/page-title";
 
 export const Route = createFileRoute("/_app/audit")({
-  head: () => ({
-    meta: [{ title: pageTitle("pageTitles.audit") }],
-  }),
+  head: () => ({ meta: [{ title: "Audit log · Soroi Deploy" }] }),
   validateSearch: z.object({
     type: z.enum(AUDIT_EVENT_TYPES).optional().catch(undefined),
     subjectType: z.enum(AUDIT_SUBJECT_TYPES).optional().catch(undefined),

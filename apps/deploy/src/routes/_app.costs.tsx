@@ -1,11 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CostsPage } from "~/features/costs/components/CostsPage";
-import { pageTitle } from "~/features/i18n/page-title";
 
 export const Route = createFileRoute("/_app/costs")({
-  head: () => ({
-    meta: [{ title: pageTitle("pageTitles.costs") }],
-  }),
+  head: () => ({ meta: [{ title: "Costs · Soroi Deploy" }] }),
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(
       context.trpc.costs.overview.queryOptions(),

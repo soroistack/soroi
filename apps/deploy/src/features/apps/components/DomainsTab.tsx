@@ -5,7 +5,6 @@ import { ExternalLink, Trash2 } from "lucide-react";
 import { domainNameSchema } from "~/features/apps/apps";
 import { DOMAIN_STATUS_VIEW } from "~/features/apps/components/app-status";
 import { DnsInstructions } from "~/features/apps/components/DnsInstructions";
-import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -17,7 +16,6 @@ import { Input } from "~/ui/Input";
 import { StatusDot } from "~/ui/StatusDot";
 
 export function DomainsTab({ app }: { app: AppDetailData }) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [domain, setDomain] = useState("");
@@ -39,13 +37,15 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <Card
-        title={t("apps.domainsTab.domains")}
-        description={t("apps.domainsTab.eachDomainGetsHttps")}
+        title="Domains"
+        description="Each domain gets HTTPS on its own once DNS points at the server."
       >
         {app.domains.length === 0 ? (
           <p className="text-fg-muted text-sm">
-            {t("apps.domainsTab.noDomainsYet")}
-            {ipv4 ? ` ${t("apps.domainsTab.answersOnIp", { ip: ipv4 })}` : null}
+            No domains yet.{" "}
+            {ipv4
+              ? `The app answers on its server's address ${ipv4} until you add one.`
+              : null}
           </p>
         ) : (
           <ul className="flex flex-col gap-3">
@@ -72,11 +72,11 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
                         <ExternalLink aria-hidden className="size-3.5" />
                       </a>
                       <span className="flex flex-wrap items-center gap-3 text-xs">
-                        <StatusDot status={view.dot} label={t(view.labelKey)} />
+                        <StatusDot status={view.dot} label={view.label} />
                         <span className="text-fg-subtle">
                           {entry.dnsMode === "dokkr"
-                            ? t("apps.domainsTab.dnsHostedBySoroi")
-                            : t("apps.domainsTab.dnsAtYourProvider")}
+                            ? "DNS hosted by Soroi Deploy"
+                            : "DNS at your provider"}
                         </span>
                       </span>
                     </div>
@@ -84,18 +84,16 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
                       trigger={
                         <Button size="sm" variant="ghost">
                           <Trash2 />
-                          {t("apps.domainsTab.remove")}
+                          Remove
                         </Button>
                       }
-                      title={t("apps.domainsTab.removeTitle", {
-                        domain: entry.domain,
-                      })}
+                      title={`Remove ${entry.domain}?`}
                       description={
                         entry.dnsMode === "dokkr"
-                          ? t("apps.domainsTab.theAppStopsAnswering")
-                          : t("apps.domainsTab.theAppStopsAnswering2")
+                          ? "The app stops answering on it. Soroi Deploy deletes the records it made for it."
+                          : "The app stops answering on it. Remove the record at your DNS host too."
                       }
-                      confirmLabel={t("apps.domainsTab.removeDomain")}
+                      confirmLabel="Remove domain"
                       tone="danger"
                       onConfirm={async () => {
                         await remove.start({
@@ -120,7 +118,7 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
         )}
       </Card>
 
-      <Card title={t("apps.domainsTab.addADomain")}>
+      <Card title="Add a domain">
         <form
           className="flex flex-col gap-4"
           onSubmit={(event) => {
@@ -133,10 +131,7 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
             });
           }}
         >
-          <Field
-            label={t("apps.domainsTab.domain")}
-            error={showErrors ? error : undefined}
-          >
+          <Field label="Domain" error={showErrors ? error : undefined}>
             <Input
               mono
               placeholder="shop.example.com"
@@ -145,21 +140,16 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
             />
           </Field>
           <p className="text-fg-subtle text-[0.8125rem]">
-            {t("apps.domainsTab.yourDnsStaysWhere")}
+            Your DNS stays where it is. After you add the domain, Soroi Deploy
+            shows the A record to set at your DNS host and checks it.
           </p>
           <Button type="submit" variant="primary" loading={add.planning}>
-            {t("apps.domainsTab.addDomain")}
+            Add domain
           </Button>
         </form>
       </Card>
-      <PlanConfirmDialog
-        change={add}
-        confirmLabel={t("apps.domainsTab.addDomain")}
-      />
-      <PlanConfirmDialog
-        change={remove}
-        confirmLabel={t("apps.domainsTab.removeDomain")}
-      />
+      <PlanConfirmDialog change={add} confirmLabel="Add domain" />
+      <PlanConfirmDialog change={remove} confirmLabel="Remove domain" />
     </div>
   );
 }

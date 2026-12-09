@@ -1,11 +1,8 @@
 import type { ServerCostView } from "~/features/costs/cost-types";
 import { Link } from "@tanstack/react-router";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
+import { formatCents } from "~/features/billing/format-money";
 
 export function ServerCostRow({ server }: { server: ServerCostView }) {
-  const format = useFormat();
-  const t = useT();
   return (
     <li className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
       <div className="flex items-start justify-between gap-4">
@@ -23,7 +20,7 @@ export function ServerCostRow({ server }: { server: ServerCostView }) {
           </span>
         </div>
         <span className="text-fg shrink-0 font-mono tabular-nums">
-          {format.money(server.monthlyCents)}
+          {formatCents(server.monthlyCents)}
         </span>
       </div>
       <dl className="flex flex-col gap-1 text-sm">
@@ -34,15 +31,13 @@ export function ServerCostRow({ server }: { server: ServerCostView }) {
           >
             <dt className="text-fg-muted min-w-0 truncate">{part.label}</dt>
             <dd className="text-fg-muted shrink-0 font-mono tabular-nums">
-              {format.money(part.monthlyCents)}
+              {formatCents(part.monthlyCents)}
             </dd>
           </div>
         ))}
         {server.unpricedParts > 0 ? (
           <div className="flex justify-between gap-4">
-            <dt className="text-fg-subtle">
-              {t("costs.serverCostRow.notInThePrice")}
-            </dt>
+            <dt className="text-fg-subtle">Not in the price list</dt>
             <dd className="text-fg-subtle shrink-0 font-mono">—</dd>
           </div>
         ) : null}

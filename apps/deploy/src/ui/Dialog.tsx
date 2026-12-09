@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
-import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import {
   backdropClasses,
@@ -31,7 +30,6 @@ export function Dialog({
   size = "md",
   children,
 }: DialogProps) {
-  const t = useT();
   return (
     <BaseDialog.Root
       open={open}
@@ -53,7 +51,7 @@ export function Dialog({
               ) : null}
             </div>
             <BaseDialog.Close
-              aria-label={t("ui.dialog.close")}
+              aria-label="Close"
               className="rounded-control text-fg-subtle hover:bg-raised hover:text-fg -mt-1 -mr-1 inline-flex size-8 shrink-0 cursor-pointer items-center justify-center transition-colors"
             >
               <X className="size-4" />

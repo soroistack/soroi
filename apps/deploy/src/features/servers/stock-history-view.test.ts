@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { createFormat } from "~/features/i18n/format";
-import { createTranslator } from "~/features/i18n/translator";
 import {
   dayLabels,
   formatMinutes,
@@ -18,9 +16,6 @@ const DAY = 86_400_000;
 const ago = (ms: number) => new Date(now.getTime() - ms);
 const at = (day: number, hour: number, minute: number) =>
   new Date(Date.UTC(2026, 10, day, hour, minute));
-
-const en = createTranslator("en");
-const enFormat = createFormat("en");
 
 describe("timelineSegments", () => {
   it("places spells as fractions of the 7-day window", () => {
@@ -140,49 +135,34 @@ describe("day ticks", () => {
 
 describe("formatMinutes", () => {
   it("reads as minutes, hours or days", () => {
-    expect(formatMinutes(en, 10)).toBe("10 min");
-    expect(formatMinutes(en, 60)).toBe("1 h");
-    expect(formatMinutes(en, 95)).toBe("1 h 35 min");
-    expect(formatMinutes(en, 1500)).toBe("1 d 1 h");
-    expect(formatMinutes(en, 2880)).toBe("2 d");
+    expect(formatMinutes(10)).toBe("10 min");
+    expect(formatMinutes(60)).toBe("1 h");
+    expect(formatMinutes(95)).toBe("1 h 35 min");
+    expect(formatMinutes(1500)).toBe("1 d 1 h");
+    expect(formatMinutes(2880)).toBe("2 d");
   });
 });
 
 describe("spellLabel", () => {
   it("shows a closed spell with its day, times and length in UTC", () => {
     expect(
-      spellLabel(
-        en,
-        enFormat,
-        { startedAt: at(20, 13, 1), endedAt: at(20, 13, 11) },
-        now,
-      ),
+      spellLabel({ startedAt: at(20, 13, 1), endedAt: at(20, 13, 11) }, now),
     ).toBe("20 Nov 13:01–13:11 · 10 min");
   });
 
   it("names the end day when a spell crosses midnight", () => {
     expect(
-      spellLabel(
-        en,
-        enFormat,
-        { startedAt: at(19, 23, 50), endedAt: at(20, 0, 20) },
-        now,
-      ),
+      spellLabel({ startedAt: at(19, 23, 50), endedAt: at(20, 0, 20) }, now),
     ).toBe("19 Nov 23:50–20 Nov 00:20 · 30 min");
   });
 
   it("shows an open spell as in stock now", () => {
-    expect(
-      spellLabel(
-        en,
-        enFormat,
-        { startedAt: at(21, 11, 1), endedAt: null },
-        now,
-      ),
-    ).toBe("since 11:01 · in stock now");
-    expect(
-      spellLabel(en, enFormat, { startedAt: at(20, 9, 0), endedAt: null }, now),
-    ).toBe("since 20 Nov 09:00 · in stock now");
+    expect(spellLabel({ startedAt: at(21, 11, 1), endedAt: null }, now)).toBe(
+      "since 11:01 · in stock now",
+    );
+    expect(spellLabel({ startedAt: at(20, 9, 0), endedAt: null }, now)).toBe(
+      "since 20 Nov 09:00 · in stock now",
+    );
   });
 });
 
@@ -197,8 +177,6 @@ describe("stockHistoryLine", () => {
   it("sums up the spells", () => {
     expect(
       stockHistoryLine(
-        en,
-        enFormat,
         {
           ...base,
           spells: [
@@ -216,8 +194,6 @@ describe("stockHistoryLine", () => {
   it("says when tracking started inside the window", () => {
     expect(
       stockHistoryLine(
-        en,
-        enFormat,
         {
           ...base,
           trackedSince: at(20, 10, 0),
@@ -231,14 +207,12 @@ describe("stockHistoryLine", () => {
   });
 
   it("falls back to the last sighting or the tracking start", () => {
-    expect(
-      stockHistoryLine(en, enFormat, { ...base, lastSeenAt: at(1, 9, 0) }, now),
-    ).toBe("Not in stock in the last 7 days. Last seen 1 Nov.");
-    expect(stockHistoryLine(en, enFormat, base, now)).toBe(
-      "Not seen in stock since 22 Oct.",
+    expect(stockHistoryLine({ ...base, lastSeenAt: at(1, 9, 0) }, now)).toBe(
+      "Not in stock in the last 7 days. Last seen 1 Nov.",
     );
-    expect(
-      stockHistoryLine(en, enFormat, { ...base, trackedSince: null }, now),
-    ).toBe("No stock history yet.");
+    expect(stockHistoryLine(base, now)).toBe("Not seen in stock since 22 Oct.");
+    expect(stockHistoryLine({ ...base, trackedSince: null }, now)).toBe(
+      "No stock history yet.",
+    );
   });
 });

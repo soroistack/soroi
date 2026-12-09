@@ -1,8 +1,9 @@
 import type { ServerTypeOption } from "~/features/servers/server-outputs";
-import {} from "~/features/billing/format-money";
+import {
+  formatCents,
+  formatHourlyMillicents,
+} from "~/features/billing/format-money";
 import { useNow } from "~/features/databases/components/use-now";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
 import { OptionTile } from "~/features/servers/components/OptionTile";
 import { formatTraffic } from "~/features/servers/format-metrics";
 import { lastInStockLabel } from "~/features/servers/stock-wait";
@@ -22,8 +23,6 @@ export function ServerTypeTile({
   selected,
   onSelect,
 }: ServerTypeTileProps) {
-  const format = useFormat();
-  const t = useT();
   const price = type.prices.find((entry) => entry.location === location);
   const orderable = type.availableIn.includes(location) && price !== undefined;
   const now = useNow();
@@ -32,14 +31,13 @@ export function ServerTypeTile({
   );
   const queueable =
     !orderable && type.queueableIn.includes(location) && price !== undefined;
-  const disabledReason =
-    type.locked ?? t("servers.serverTypeTile.notAvailableIn", { city });
+  const disabledReason = type.locked ?? `Not available in ${city} right now.`;
   const specs = [
     { label: "vCPU", value: type.cores },
     { label: "RAM", value: `${type.memoryGb} GB` },
-    { label: t("servers.serverTypeTile.disk"), value: `${type.diskGb} GB` },
+    { label: "Disk", value: `${type.diskGb} GB` },
     {
-      label: t("servers.serverTypeTile.traffic"),
+      label: "Traffic",
       value: formatTraffic(price?.includedTrafficBytes ?? null),
     },
   ];
@@ -67,33 +65,29 @@ export function ServerTypeTile({
         {price && (orderable || queueable) ? (
           <>
             <span className="text-fg font-mono text-sm tabular-nums">
-              {format.money(price.monthlyCents)}
-              <span className="text-fg-subtle text-xs">
-                {t("servers.serverTypeTile.mo")}
-              </span>
+              {formatCents(price.monthlyCents)}
+              <span className="text-fg-subtle text-xs">/mo</span>
             </span>
             {queueable && type.locked === null ? (
               <>
                 <span className="text-flare text-[0.6875rem]">
-                  {t("servers.serverTypeTile.outOfStockQueue")}
+                  Out of stock · queue
                 </span>
                 {lastStock ? (
                   <span className="text-fg-subtle text-right text-xs">
-                    {lastInStockLabel(t, format, lastStock, now)}
+                    {lastInStockLabel(lastStock, now)}
                   </span>
                 ) : null}
               </>
             ) : (
               <span className="text-fg-subtle font-mono text-[0.6875rem] tabular-nums">
-                {format.perHour(price.hourlyMillicents)}
+                {formatHourlyMillicents(price.hourlyMillicents)}
               </span>
             )}
           </>
         ) : (
           <span className="text-fg-subtle text-xs">
-            {type.locked
-              ? t("servers.serverTypeTile.locked")
-              : t("servers.serverTypeTile.notIn", { city })}
+            {type.locked ? "Locked" : `Not in ${city}`}
           </span>
         )}
       </span>

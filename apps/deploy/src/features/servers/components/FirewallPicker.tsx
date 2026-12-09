@@ -1,7 +1,5 @@
-import type { Translate } from "~/features/i18n/translator";
 import type { LinkableFirewall } from "~/features/servers/server-outputs";
 import { DEFAULT_FIREWALL_NAME } from "~/features/firewalls/firewalls";
-import { useT } from "~/features/i18n/use-t";
 import { Checkbox } from "~/ui/Checkbox";
 
 interface FirewallPickerProps {
@@ -12,10 +10,10 @@ interface FirewallPickerProps {
   onChange: (ids: string[]) => void;
 }
 
-function rulesLabel(t: Translate, count: number) {
+function rulesLabel(count: number) {
   return count === 0
-    ? t("servers.firewallPicker.noRules")
-    : t("counts.rules", { count: count });
+    ? "no rules: blocks all inbound traffic"
+    : `${count} ${count === 1 ? "rule" : "rules"}`;
 }
 
 export function FirewallPicker({
@@ -24,7 +22,6 @@ export function FirewallPicker({
   max,
   onChange,
 }: FirewallPickerProps) {
-  const t = useT();
   const existingDefault = firewalls.find(
     (firewall) => firewall.name === DEFAULT_FIREWALL_NAME,
   );
@@ -50,7 +47,7 @@ export function FirewallPicker({
               <span className="flex min-w-0 flex-col">
                 <span className="text-fg">{DEFAULT_FIREWALL_NAME}</span>
                 <span className="text-fg-subtle text-xs">
-                  {t("servers.firewallPicker.newAllowsSsh22")}
+                  New. Allows SSH (22) and ping from anywhere.
                 </span>
               </span>
             }
@@ -75,7 +72,7 @@ export function FirewallPicker({
                 <span className="flex min-w-0 flex-col">
                   <span className="text-fg">{firewall.name}</span>
                   <span className="text-fg-subtle text-xs">
-                    {rulesLabel(t, firewall.ruleCount)}
+                    {rulesLabel(firewall.ruleCount)}
                   </span>
                 </span>
               }

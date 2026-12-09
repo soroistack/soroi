@@ -1,6 +1,4 @@
 import type { LucideIcon } from "lucide-react";
-import type { MessageKey } from "~/features/i18n/messages";
-import type { Translate } from "~/features/i18n/translator";
 import { Plus, Rocket } from "lucide-react";
 import { NAV_ITEMS } from "~/features/shell/nav-items";
 
@@ -16,13 +14,11 @@ export interface PaletteCommand {
   shortcut?: string;
 }
 
-type StaticCommand = Omit<PaletteCommand, "label"> & { label: MessageKey };
-
 // Actions navigate to their pages for now. Their routes come with the server and database features.
-const ACTIONS: StaticCommand[] = [
+const ACTIONS: PaletteCommand[] = [
   {
     id: "action:new-app",
-    label: "commandPalette.newApp",
+    label: "New app",
     group: "Actions",
     icon: Plus,
     to: "/apps/new",
@@ -30,7 +26,7 @@ const ACTIONS: StaticCommand[] = [
   },
   {
     id: "action:launch-server",
-    label: "commandPalette.launchServer",
+    label: "Launch server",
     group: "Actions",
     icon: Rocket,
     to: "/servers/new",
@@ -38,7 +34,7 @@ const ACTIONS: StaticCommand[] = [
   },
 ];
 
-const STATIC_COMMANDS: StaticCommand[] = [
+export const PALETTE_COMMANDS: PaletteCommand[] = [
   ...ACTIONS,
   ...NAV_ITEMS.map((item) => ({
     id: `nav:${item.to}`,
@@ -49,10 +45,3 @@ const STATIC_COMMANDS: StaticCommand[] = [
     keywords: item.keywords ?? [],
   })),
 ];
-
-export function paletteCommands(t: Translate): PaletteCommand[] {
-  return STATIC_COMMANDS.map((command) => ({
-    ...command,
-    label: t(command.label),
-  }));
-}

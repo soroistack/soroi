@@ -3,10 +3,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Rocket, Server } from "lucide-react";
 import { useLiveApps } from "~/features/apps/components/use-live-apps";
+import { formatCents } from "~/features/billing/format-money";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
-import { Money } from "~/features/i18n/components/Money";
-import { Msg } from "~/features/i18n/components/Msg";
-import { useT } from "~/features/i18n/use-t";
 import { ServerSummaryStrip } from "~/features/servers/components/ServerSummaryStrip";
 import { ServerUsageBars } from "~/features/servers/components/ServerUsageBars";
 import { StockWaitList } from "~/features/servers/components/StockWaitList";
@@ -42,7 +40,7 @@ function address(value: string | null, label: string) {
 
 const columns = column.columns([
   column.accessor("name", {
-    header: () => <Msg id="table.name" />,
+    header: "Name",
     cell: (info) => {
       const count = info.row.original.appCount;
       return (
@@ -58,12 +56,12 @@ const columns = column.columns([
     },
   }),
   column.accessor("status", {
-    header: () => <Msg id="table.status" />,
+    header: "Status",
     cell: (info) => <StatusDot status={serverDotStatus(info.getValue())} />,
   }),
   column.accessor((row) => row.serverType.name, {
     id: "type",
-    header: () => <Msg id="table.type" />,
+    header: "Type",
     cell: (info) => {
       const type = info.row.original.serverType;
       return (
@@ -72,10 +70,7 @@ const columns = column.columns([
             {type.name}
           </span>
           <span className="text-fg-subtle text-xs">
-            <Msg
-              id="servers.serverList.vcpuGb"
-              values={{ cores: type.cores, memoryGb: type.memoryGb }}
-            />
+            {type.cores} vCPU · {type.memoryGb} GB
           </span>
         </span>
       );
@@ -83,7 +78,7 @@ const columns = column.columns([
   }),
   column.accessor((row) => row.load?.cpu.percent ?? null, {
     id: "usage",
-    header: () => <Msg id="table.usage" />,
+    header: "Usage",
     enableSorting: false,
     cell: (info) => {
       const load = info.row.original.load;
@@ -92,7 +87,7 @@ const columns = column.columns([
     },
   }),
   column.accessor("city", {
-    header: () => <Msg id="table.location" />,
+    header: "Location",
     meta: { hideOnMobile: true },
     cell: (info) => (
       <span className="flex items-baseline gap-2">
@@ -104,29 +99,28 @@ const columns = column.columns([
     ),
   }),
   column.accessor("ipv4", {
-    header: () => <Msg id="table.ipv4" />,
+    header: "IPv4",
     enableSorting: false,
     meta: { mono: true, hideOnMobile: true },
     cell: (info) => address(info.getValue(), "IPv4 address"),
   }),
   column.accessor("ipv6", {
-    header: () => <Msg id="table.ipv6" />,
+    header: "IPv6",
     enableSorting: false,
     meta: { mono: true, hideOnMobile: true },
     cell: (info) => address(info.getValue(), "IPv6 address"),
   }),
   column.accessor("monthlyCents", {
-    header: () => <Msg id="table.perMonth" />,
+    header: "Per month",
     meta: { mono: true, align: "end" },
     cell: (info) => {
       const cents = info.getValue();
-      return cents === null ? "—" : <Money cents={cents} />;
+      return cents === null ? "—" : formatCents(cents);
     },
   }),
 ]);
 
 export function ServerList() {
-  const t = useT();
   const trpc = useTRPC();
   const { data: list } = useSuspenseQuery(trpc.servers.list.queryOptions());
   const { data: apps } = useSuspenseQuery(trpc.apps.list.queryOptions());
@@ -147,15 +141,15 @@ export function ServerList() {
   const launch = (
     <Link to="/servers/new" className={buttonVariants({ variant: "primary" })}>
       <Rocket />
-      {t("servers.serverList.launchServer")}
+      Launch server
     </Link>
   );
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title={t("servers.serverList.servers")}
-        description={t("servers.serverList.cloudServersInYour")}
+        title="Servers"
+        description="Cloud servers in your workspace, billed by the hour."
         actions={servers.length > 0 ? launch : undefined}
       />
       <StockWaitList />
@@ -163,8 +157,8 @@ export function ServerList() {
         <GlassPanel>
           <EmptyState
             icon={Server}
-            title={t("servers.serverList.noServersYet")}
-            description={t("servers.serverList.launchAServerIn")}
+            title="No servers yet"
+            description="Launch a server in any of six locations. It is ready in about a minute."
             action={launch}
           />
         </GlassPanel>
@@ -172,7 +166,7 @@ export function ServerList() {
         <>
           <ServerSummaryStrip servers={servers} />
           <DataTable
-            caption={t("servers.serverList.servers")}
+            caption="Servers"
             columns={columns}
             data={servers}
             getRowId={(server) => server.id}

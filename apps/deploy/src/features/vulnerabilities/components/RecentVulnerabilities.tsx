@@ -1,17 +1,16 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
-import { toneLabel } from "~/features/vulnerabilities/vulnerabilities";
+import {
+  formatDay,
+  toneLabel,
+} from "~/features/vulnerabilities/vulnerabilities";
 import { useTRPC } from "~/platform/trpc-client";
 import { cn } from "~/ui/class-names";
 import { GlassPanel } from "~/ui/GlassPanel";
 
 // The critical patches of the last week. Each row opens its card on the vulnerabilities page.
 export function RecentVulnerabilities() {
-  const format = useFormat();
-  const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.vulnerabilities.recent.queryOptions());
   if (data.patches.length === 0) return null;
@@ -26,17 +25,13 @@ export function RecentVulnerabilities() {
           id="recent-vulnerabilities-heading"
           className="font-display text-fg text-lg font-medium tracking-tight"
         >
-          {t(
-            "vulnerabilities.recentVulnerabilities.criticalVulnerabilitiesThisWeek",
-          )}
+          Critical vulnerabilities this week
         </h2>
         <Link
           to="/vulnerabilities"
           className="text-fg-muted hover:text-fg inline-flex items-center gap-1.5 text-sm"
         >
-          {data.more > 0
-            ? `${data.more} more`
-            : t("vulnerabilities.recentVulnerabilities.allVulnerabilities")}
+          {data.more > 0 ? `${data.more} more` : "All vulnerabilities"}
           <ArrowRight aria-hidden className="size-4" />
         </Link>
       </div>
@@ -67,16 +62,12 @@ export function RecentVulnerabilities() {
               >
                 {patch.title}
                 <span className="text-fg-muted mt-0.5 block text-xs">
-                  {patch.fix
-                    ? t("vulnerabilities.fixedIn", { version: patch.fix })
-                    : t(
-                        "vulnerabilities.recentVulnerabilities.noFixedVersionYet",
-                      )}
+                  {patch.fix ? `Fixed in ${patch.fix}` : "No fixed version yet"}
                 </span>
               </Link>
               {patch.publishedAt ? (
                 <span className="text-fg-subtle font-mono text-xs tabular-nums">
-                  {format.date(patch.publishedAt)}
+                  {formatDay(patch.publishedAt)}
                 </span>
               ) : null}
             </li>

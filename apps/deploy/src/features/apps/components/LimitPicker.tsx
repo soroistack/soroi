@@ -3,7 +3,6 @@ import {
   CUSTOM_LIMIT,
   limitChoiceOf,
 } from "~/features/apps/components/settings-form";
-import { useT } from "~/features/i18n/use-t";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 import { Select } from "~/ui/Select";
@@ -32,7 +31,6 @@ export function LimitPicker({
   hint,
   error,
 }: LimitPickerProps) {
-  const t = useT();
   // Picking Custom keeps the input open even while the typed value equals a preset.
   const [custom, setCustom] = useState(
     () => limitChoiceOf(value, presets) === CUSTOM_LIMIT,
@@ -69,7 +67,7 @@ export function LimitPicker({
         {choice === CUSTOM_LIMIT ? (
           <Input
             mono
-            aria-label={t("apps.limitPicker.customValue", { label })}
+            aria-label={`${label}, custom value`}
             inputMode={inputMode}
             value={value}
             onChange={(event) => onChange(event.target.value)}

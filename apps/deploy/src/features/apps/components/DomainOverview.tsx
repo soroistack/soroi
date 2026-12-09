@@ -4,7 +4,6 @@ import { ExternalLink, Globe } from "lucide-react";
 import { AddToAppMenu } from "~/features/apps/components/AddToAppMenu";
 import { DOMAIN_STATUS_VIEW } from "~/features/apps/components/app-status";
 import { DnsInstructions } from "~/features/apps/components/DnsInstructions";
-import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Card } from "~/ui/Card";
 import { EmptyState } from "~/ui/EmptyState";
@@ -13,7 +12,6 @@ import { PageHeader } from "~/ui/PageHeader";
 import { StatusDot } from "~/ui/StatusDot";
 
 export function DomainOverview() {
-  const t = useT();
   const trpc = useTRPC();
   const { data: apps } = useSuspenseQuery(trpc.apps.list.queryOptions());
   const rows = apps.flatMap((app) =>
@@ -23,23 +21,17 @@ export function DomainOverview() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title={t("apps.domainOverview.domains")}
-        description={t("apps.domainOverview.yourDomainsStayAt")}
-        meta={t("counts.domains", { count: rows.length })}
-        actions={
-          <AddToAppMenu
-            label={t("apps.domainOverview.addDomain")}
-            icon={Globe}
-            tab="domains"
-          />
-        }
+        title="Domains"
+        description="Your domains stay at your registrar or DNS host. Point each one at its app's server with an A record. Soroi Deploy then serves it with HTTPS."
+        meta={`${rows.length} ${rows.length === 1 ? "domain" : "domains"}`}
+        actions={<AddToAppMenu label="Add domain" icon={Globe} tab="domains" />}
       />
       {rows.length === 0 ? (
         <GlassPanel brackets>
           <EmptyState
             icon={Globe}
-            title={t("apps.domainOverview.noDomainsYet")}
-            description={t("apps.domainOverview.openAnAppAnd")}
+            title="No domains yet"
+            description="Open an app and add a domain in its Domains tab. Soroi Deploy then shows the record to set at your DNS host."
           />
         </GlassPanel>
       ) : (
@@ -63,14 +55,14 @@ export function DomainOverview() {
                   }
                   description={
                     <span className="flex flex-wrap items-center gap-3">
-                      <StatusDot status={view.dot} label={t(view.labelKey)} />
+                      <StatusDot status={view.dot} label={view.label} />
                       <Link
                         to="/apps/$appId"
                         params={{ appId: row.app.id }}
                         search={{ tab: "domains" }}
                         className="text-fg-muted hover:text-ion"
                       >
-                        {t("apps.domainOverview.app", { name: row.app.name })}
+                        App {row.app.name}
                       </Link>
                     </span>
                   }
@@ -85,9 +77,7 @@ export function DomainOverview() {
                   ) : null}
                   {row.status === "active" ? (
                     <p className="text-fg-muted text-[0.8125rem]">
-                      {t("apps.domainOverview.pointsAt")}
-                      {ipv4 ?? "the app's server"}
-                      {t("apps.domainOverview.httpsIsOn")}
+                      Points at {ipv4 ?? "the app's server"}. HTTPS is on.
                     </p>
                   ) : null}
                 </Card>

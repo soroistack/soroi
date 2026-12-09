@@ -1,5 +1,4 @@
 import type { CreateOptionsData } from "~/features/servers/server-outputs";
-import { useT } from "~/features/i18n/use-t";
 import { OptionTile } from "~/features/servers/components/OptionTile";
 import { Select } from "~/ui/Select";
 
@@ -16,7 +15,6 @@ export function ImagePicker({
   value,
   onChange,
 }: ImagePickerProps) {
-  const t = useT();
   const systems = images
     .map((group) => ({
       ...group,
@@ -33,7 +31,7 @@ export function ImagePicker({
     <div className="flex flex-col gap-4">
       <div
         role="radiogroup"
-        aria-label={t("servers.imagePicker.operatingSystem")}
+        aria-label="Operating system"
         className="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
       >
         {systems.map((group) => (
@@ -55,9 +53,7 @@ export function ImagePicker({
       </div>
       {selected ? (
         <label className="flex flex-col gap-1.5 sm:max-w-xs">
-          <span className="text-fg-muted text-sm">
-            {t("servers.imagePicker.version")}
-          </span>
+          <span className="text-fg-muted text-sm">Version</span>
           <Select
             items={selected.versions.map((version) => ({
               value: version.name,

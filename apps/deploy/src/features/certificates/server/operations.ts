@@ -57,7 +57,7 @@ async function assertDomainsInZones(
   const outside = domains.filter((domain) => !zoneForDomain(domain, zones));
   if (outside.length > 0) {
     throw refuse(
-      `These domains are not in a DNS zone of this workspace: ${outside.join(", ")}. Create the zone first.`,
+      `${outside.join(", ")} ${outside.length === 1 ? "is" : "are"} not in a DNS zone of this workspace. Create the zone first.`,
     );
   }
 }

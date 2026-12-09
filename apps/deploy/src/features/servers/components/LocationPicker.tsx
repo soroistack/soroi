@@ -1,5 +1,4 @@
 import type { CreateOptionsData } from "~/features/servers/server-outputs";
-import { useT } from "~/features/i18n/use-t";
 import { OptionTile } from "~/features/servers/components/OptionTile";
 
 interface LocationPickerProps {
@@ -13,11 +12,10 @@ export function LocationPicker({
   value,
   onChange,
 }: LocationPickerProps) {
-  const t = useT();
   return (
     <div
       role="radiogroup"
-      aria-label={t("servers.locationPicker.location")}
+      aria-label="Location"
       className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3"
     >
       {locations.map((location) => {
@@ -27,7 +25,7 @@ export function LocationPicker({
             key={location.code}
             selected={location.code === value}
             disabled={empty}
-            disabledReason={t("servers.locationPicker.noServerTypesAre")}
+            disabledReason="No server types are available here right now."
             onSelect={() => onChange(location.code)}
             className="flex-row items-center gap-3"
           >
@@ -41,11 +39,8 @@ export function LocationPicker({
               </span>
               <span className="text-fg-subtle truncate font-mono text-xs">
                 {empty
-                  ? t("servers.locationPicker.soldOut")
-                  : t("servers.locationPicker.types", {
-                      count: location.availableTypes,
-                      zone: location.networkZone,
-                    })}
+                  ? "sold out"
+                  : `${location.availableTypes} types · ${location.networkZone}`}
               </span>
             </span>
           </OptionTile>

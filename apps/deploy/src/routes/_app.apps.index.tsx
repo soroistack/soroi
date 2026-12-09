@@ -2,8 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { z } from "zod/v4";
 import { AppList } from "~/features/apps/components/AppList";
-import { pageTitle } from "~/features/i18n/page-title";
-import { useT } from "~/features/i18n/use-t";
 import { Alert } from "~/ui/Alert";
 import { IconButton } from "~/ui/IconButton";
 
@@ -13,9 +11,7 @@ export const Route = createFileRoute("/_app/apps/")({
     connected: z.enum(["github", "gitlab"]).optional().catch(undefined),
     gitError: z.string().max(500).optional().catch(undefined),
   }),
-  head: () => ({
-    meta: [{ title: pageTitle("pageTitles.apps") }],
-  }),
+  head: () => ({ meta: [{ title: "Apps · Soroi Deploy" }] }),
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(
@@ -42,7 +38,6 @@ const NAMES = { github: "GitHub", gitlab: "GitLab" } as const;
 
 // The note after connecting renders on the server from the URL. Closing it clears the URL.
 function RouteComponent() {
-  const t = useT();
   const { connected, gitError } = Route.useSearch();
   const navigate = Route.useNavigate();
   const dismiss = () => void navigate({ search: {}, replace: true });
@@ -54,16 +49,10 @@ function RouteComponent() {
           <div className="flex-1">
             <Alert tone={gitError ? "danger" : "info"}>
               {gitError ??
-                t("routes.appsIndex.gitConnected", {
-                  provider: connected ? NAMES[connected] : "",
-                })}
+                `${connected ? NAMES[connected] : ""} is connected. Pick a repo in New app.`}
             </Alert>
           </div>
-          <IconButton
-            label={t("routes.appsIndex.dismiss")}
-            icon={<X />}
-            onClick={dismiss}
-          />
+          <IconButton label="Dismiss" icon={<X />} onClick={dismiss} />
         </div>
       ) : null}
       <AppList />

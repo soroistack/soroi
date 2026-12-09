@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
-import { pageTitle } from "~/features/i18n/page-title";
 import { VulnerabilitiesPage } from "~/features/vulnerabilities/components/VulnerabilitiesPage";
 
 export const Route = createFileRoute("/_app/vulnerabilities")({
@@ -8,9 +7,7 @@ export const Route = createFileRoute("/_app/vulnerabilities")({
   validateSearch: z.object({
     patch: z.string().max(100).optional().catch(undefined),
   }),
-  head: () => ({
-    meta: [{ title: pageTitle("pageTitles.vulnerabilities") }],
-  }),
+  head: () => ({ meta: [{ title: "Vulnerabilities · Soroi Deploy" }] }),
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(

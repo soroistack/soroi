@@ -5,7 +5,7 @@
 ## Rules
 
 - One React component per `.tsx` file. Other files are kebab-case `.ts`. Plain functions, no classes.
-- Group by area: `buttons/`, `display/`, `feedback/`, `forms/`, `overlays/`, `page/`, `shell/`, `text/`. No `utils`, `helpers` or `lib`.
+- Group by area: `buttons/`, `display/`, `feedback/`, `forms/`, `overlays/`, `page/`, `shell/`. No `utils`, `helpers` or `lib`.
 - Colors, radius, fonts and shadows come only from the tokens in `src/theme.css`. No hex values, no arbitrary Tailwind sizes.
 - App data (app list, URLs, logos, workspace type) comes from `@soroi/suite`. Do not copy it here.
 - Only shared things live here. A component used by one app stays in that app.

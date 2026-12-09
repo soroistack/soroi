@@ -1,4 +1,3 @@
-import { useT } from "~/features/i18n/use-t";
 import { CopyButton } from "~/ui/CopyButton";
 
 export function CommandSnippet({
@@ -8,7 +7,6 @@ export function CommandSnippet({
   label: string;
   code: string;
 }) {
-  const t = useT();
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-fg-muted text-[0.8125rem]">{label}</span>
@@ -18,7 +16,7 @@ export function CommandSnippet({
         </pre>
         <CopyButton
           value={code}
-          label={t("ui.commandSnippet.label", { label })}
+          label={`${label} command`}
           className="absolute top-2 right-2"
         />
       </div>

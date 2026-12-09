@@ -3,9 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DatabaseHostingPage } from "~/features/database-hosting/components/DatabaseHostingPage";
 import { databaseHostingText } from "~/features/database-hosting/database-hosting-text";
 import { getPlanPrices } from "~/features/database-hosting/plan-prices";
-import { createFormat } from "~/features/i18n/format";
-import { requestLocale } from "~/features/i18n/request-locale";
-import { createTranslator } from "~/features/i18n/translator";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 // Public: it sells managed databases to people without an account.
@@ -13,11 +10,7 @@ export const Route = createFileRoute("/database-hosting")({
   staticData: { shell: false },
   loader: () => getPlanPrices(),
   head: () => {
-    const locale = requestLocale();
-    const { title, description } = databaseHostingText(
-      createTranslator(locale),
-      createFormat(locale),
-    ).meta;
+    const { title, description } = databaseHostingText.meta;
     const url = appUrl("deploy", SOROI_DOMAIN, "/database-hosting");
     return {
       meta: [

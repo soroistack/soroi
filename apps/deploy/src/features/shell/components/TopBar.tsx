@@ -3,7 +3,6 @@ import { AppHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMatch, useNavigate } from "@tanstack/react-router";
 import { openWorkspace, signOut } from "~/features/accounts/session-guards";
-import { useT } from "~/features/i18n/use-t";
 import { CommandButton } from "~/features/shell/components/CommandButton";
 import { UtcClock } from "~/features/shell/components/UtcClock";
 import { navItemsIn } from "~/features/shell/nav-items";
@@ -14,7 +13,6 @@ import { useTRPC } from "~/platform/trpc-client";
 const ACCOUNT_ITEMS = navItemsIn("account");
 
 export function TopBar() {
-  const t = useT();
   const trpc = useTRPC();
   const navigate = useNavigate();
   const { data } = useSuspenseQuery(trpc.workspaces.me.queryOptions());
@@ -24,7 +22,7 @@ export function TopBar() {
     select: (match) => match.context.user,
   });
   const items: UserMenuItem[] = ACCOUNT_ITEMS.map((item) => ({
-    label: t(item.label),
+    label: item.label,
     icon: item.icon,
     onSelect: () => void navigate({ to: item.to }),
   }));
@@ -40,11 +38,7 @@ export function TopBar() {
         currentId: data.current.id,
         onSwitch: openWorkspace,
         reloadTo: "/",
-        itemNoun: {
-          one: "app",
-          other: "apps",
-          label: (count) => t("shell.workspaceItems.appCount", { count }),
-        },
+        itemNoun: { one: "app", other: "apps" },
       }}
       actions={
         <>

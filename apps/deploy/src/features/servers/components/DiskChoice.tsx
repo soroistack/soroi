@@ -1,4 +1,3 @@
-import { useT } from "~/features/i18n/use-t";
 import { OptionTile } from "~/features/servers/components/OptionTile";
 
 interface DiskChoiceProps {
@@ -18,28 +17,23 @@ export function DiskChoice({
   upgradeDisk,
   onChange,
 }: DiskChoiceProps) {
-  const t = useT();
   const type = currentType.toUpperCase();
   return (
-    <div
-      role="radiogroup"
-      aria-label={t("servers.diskChoice.disk")}
-      className="flex flex-col gap-2"
-    >
+    <div role="radiogroup" aria-label="Disk" className="flex flex-col gap-2">
       <OptionTile selected={upgradeDisk} onSelect={() => onChange(true)}>
         <span className="text-fg text-sm font-medium">
-          {t("servers.diskChoice.cpuMemoryAndDisk")}
+          CPU, memory and disk
         </span>
         <span className="text-fg-muted text-xs">
-          {t("servers.diskChoice.growTheDiskTo", { targetDiskGb, type })}
+          Grow the disk to {targetDiskGb} GB at no extra cost. You cannot go
+          back to {type} or any type with a smaller disk.
         </span>
       </OptionTile>
       <OptionTile selected={!upgradeDisk} onSelect={() => onChange(false)}>
-        <span className="text-fg text-sm font-medium">
-          {t("servers.diskChoice.cpuAndMemoryOnly")}
-        </span>
+        <span className="text-fg text-sm font-medium">CPU and memory only</span>
         <span className="text-fg-muted text-xs">
-          {t("servers.diskChoice.keepTheGbDisk", { currentDiskGb, type })}
+          Keep the {currentDiskGb} GB disk. You can size back down to {type}{" "}
+          later.
         </span>
       </OptionTile>
     </div>

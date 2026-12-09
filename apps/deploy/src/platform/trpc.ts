@@ -9,8 +9,6 @@ import {
   needsStepUp,
 } from "~/features/accounts/server/step-up";
 import { operatorAccessOf } from "~/features/admin/server/operator-role";
-import { localeFromHeaders } from "~/features/i18n/locales";
-import { translateServerMessage } from "~/features/i18n/server/server-messages";
 import { workspaceAccess } from "~/features/workspaces/server/service";
 import { db } from "~/platform/db";
 import {
@@ -39,15 +37,12 @@ export type TRPCContext = Awaited<ReturnType<typeof createTRPCContext>>;
 
 const t = initTRPC.context<TRPCContext>().create({
   transformer: superjson,
-  errorFormatter: ({ shape, error, ctx }) => ({
+  errorFormatter: ({ shape, error }) => ({
     ...shape,
-    message: translateServerMessage(
-      // The person's language: the picked one (cookie), else the browser's.
-      ctx ? localeFromHeaders(ctx.headers) : "en",
+    message:
       shape.data.code === "INTERNAL_SERVER_ERROR"
         ? "Something went wrong. Try again."
         : shape.message,
-    ),
     data: {
       ...shape.data,
       // The client sends the person to Soroi Account and back.

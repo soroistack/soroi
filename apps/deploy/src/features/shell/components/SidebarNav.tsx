@@ -1,6 +1,5 @@
 import { useRouterState } from "@tanstack/react-router";
 import { LayoutGroup } from "motion/react";
-import { useT } from "~/features/i18n/use-t";
 import { AdvancedNavGroup } from "~/features/shell/components/AdvancedNavGroup";
 import { NavLink } from "~/features/shell/components/NavLink";
 import { isNavItemActive, navItemsIn } from "~/features/shell/nav-items";
@@ -18,15 +17,11 @@ export function SidebarNav({
   layoutId,
   withAccount = false,
 }: SidebarNavProps) {
-  const t = useT();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   return (
     <LayoutGroup id={layoutId}>
-      <nav
-        aria-label={t("shell.sidebarNav.main")}
-        className="flex flex-col gap-5"
-      >
+      <nav aria-label="Main" className="flex flex-col gap-5">
         <div className="flex flex-col gap-0.5">
           {navItemsIn("main").map((item) => (
             <NavLink
@@ -40,9 +35,7 @@ export function SidebarNav({
         <AdvancedNavGroup pathname={pathname} onNavigate={onNavigate} />
         {withAccount ? (
           <div className="flex flex-col gap-0.5">
-            <div className="text-fg-subtle px-3 pb-1 text-xs">
-              {t("shell.sidebarNav.account")}
-            </div>
+            <div className="text-fg-subtle px-3 pb-1 text-xs">Account</div>
             {navItemsIn("account").map((item) => (
               <NavLink
                 key={item.to}

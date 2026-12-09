@@ -1,6 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { TimeAgo } from "~/features/databases/components/TimeAgo";
-import { useT } from "~/features/i18n/use-t";
 import {
   NIGHTLY_HOUR_UTC,
   OFFSITE_RETENTION_DAYS,
@@ -22,7 +21,6 @@ const DATE = new Intl.DateTimeFormat("en-GB", {
 });
 
 export function DataCopiesCard({ appId }: { appId: string }) {
-  const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(
     trpc.offsiteBackups.forApp.queryOptions({ appId }),
@@ -31,27 +29,24 @@ export function DataCopiesCard({ appId }: { appId: string }) {
 
   return (
     <Card
-      title={t("offsiteBackups.dataCopiesCard.lockedCopiesOfThe")}
-      description={t("offsiteBackups.dataCopiesCard.description", {
-        hour: String(NIGHTLY_HOUR_UTC).padStart(2, "0"),
-        days: OFFSITE_RETENTION_DAYS,
-        size: formatBytes(data.maxBytes),
-      })}
+      title="Locked copies of the persistent folder"
+      description={`Every night after ${String(NIGHTLY_HOUR_UTC).padStart(2, "0")}:00 UTC, Soroi Deploy packs this folder, encrypts it and copies it to the locked backup bucket. SQLite files are copied during a pause of a few seconds. Each copy is kept ${OFFSITE_RETENTION_DAYS} days, and nobody can delete it sooner. Folders over ${formatBytes(data.maxBytes)} are skipped.`}
     >
       {!data.configured ? (
         <Alert>
-          {t("offsiteBackups.dataCopiesCard.theLockedBackupBucket")}
+          The locked backup bucket is not set up, so no copies are made. Set the
+          OFFSITE_* values in Soroi Deploy's .env.
         </Alert>
       ) : !latest ? (
         <p className="text-fg-muted text-sm">
-          {t("offsiteBackups.dataCopiesCard.noCopyYetThe")}
+          No copy yet. The first one starts the night after the app's first
+          deploy.
         </p>
       ) : (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-fg-muted text-sm">
-              {t("offsiteBackups.dataCopiesCard.lastTry")}
-              <TimeAgo at={latest.at} />
+              Last try <TimeAgo at={latest.at} />
               {latest.status === "uploaded" && latest.sizeBytes !== null
                 ? `, ${formatBytes(latest.sizeBytes)}`
                 : ""}
@@ -96,11 +91,7 @@ export function DataCopiesCard({ appId }: { appId: string }) {
                   key={copy.objectKey}
                   className="border-line flex flex-wrap items-center justify-between gap-3 border-b py-2 text-sm last:border-b-0"
                 >
-                  <span className="text-fg">
-                    {t("offsiteBackups.dataCopiesCard.utc", {
-                      value: DATE.format(copy.at),
-                    })}
-                  </span>
+                  <span className="text-fg">{DATE.format(copy.at)} UTC</span>
                   <span className="text-fg-muted font-mono text-xs break-all">
                     {copy.objectKey}
                   </span>
@@ -112,11 +103,11 @@ export function DataCopiesCard({ appId }: { appId: string }) {
             </ul>
           ) : null}
           <p className="text-fg-muted text-sm">
-            {t("offsiteBackups.dataCopiesCard.toRestoreRun")}
+            To restore, run{" "}
             <code className="font-mono text-xs">
-              {"pnpm data-copy:fetch <key> <new folder>"}
+              pnpm data-copy:fetch &lt;key&gt; &lt;new folder&gt;
             </code>{" "}
-            {t("offsiteBackups.dataCopiesCard.onTheSoroiDeploy")}
+            on the Soroi Deploy server. It never touches the live folder.
           </p>
         </div>
       )}

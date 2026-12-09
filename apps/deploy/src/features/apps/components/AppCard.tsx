@@ -7,8 +7,7 @@ import { appStateView, liveUrls } from "~/features/apps/components/app-status";
 import { DeployCommit } from "~/features/apps/components/DeployCommit";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
 import { UsageBars } from "~/features/apps/components/UsageBars";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
+import { timeAgo } from "~/features/databases/database-status";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { listItem } from "~/ui/motion-presets";
 import { StatusDot } from "~/ui/StatusDot";
@@ -23,8 +22,6 @@ export function AppCard({
   now: Date;
   suggestion?: AppLimitAdvice;
 }) {
-  const format = useFormat();
-  const t = useT();
   const deployment = app.lastDeployment;
   const urls = liveUrls(app.domains);
 
@@ -42,7 +39,7 @@ export function AppCard({
             </Link>
             <StatusDot
               status={appStateView(app).dot}
-              label={t(appStateView(app).labelKey)}
+              label={appStateView(app).label}
             />
           </div>
           {app.server ? (
@@ -55,9 +52,7 @@ export function AppCard({
               {app.server.name}
             </Link>
           ) : (
-            <span className="text-fg-subtle text-xs">
-              {t("apps.appCard.noServer")}
-            </span>
+            <span className="text-fg-subtle text-xs">No server</span>
           )}
         </header>
 
@@ -75,7 +70,7 @@ export function AppCard({
                   <ExternalLink aria-hidden className="size-3.5 shrink-0" />
                   {entry.active ? null : (
                     <span className="text-fg-subtle font-sans text-xs">
-                      {t("apps.appCard.waitingForDns")}
+                      waiting for DNS
                     </span>
                   )}
                 </a>
@@ -83,15 +78,15 @@ export function AppCard({
             ))}
             {urls.length > 2 ? (
               <li className="text-fg-subtle text-xs">
-                {t("apps.appCard.andMore", { count: urls.length - 2 })}
+                and {urls.length - 2} more
               </li>
             ) : null}
           </ul>
         ) : (
           <p className="text-fg-subtle text-[0.8125rem]">
             {app.server?.ipv4
-              ? t("apps.appCard.noDomainAddOne")
-              : t("apps.appCard.noDomain")}
+              ? `No domain yet. Add one in the app's Domains tab.`
+              : "No domain yet."}
           </p>
         )}
 
@@ -102,14 +97,12 @@ export function AppCard({
                 deployment={deployment}
                 provider={app.gitProvider}
                 repo={app.repo}
-                meta={`#${deployment.number} · ${format.ago(deployment.createdAt, now)}`}
+                meta={`#${deployment.number} · ${timeAgo(deployment.createdAt, now)}`}
               />
               <DeploymentBadge status={deployment.status} />
             </>
           ) : (
-            <span className="text-fg-subtle text-sm">
-              {t("apps.appCard.noDeploysYet")}
-            </span>
+            <span className="text-fg-subtle text-sm">No deploys yet</span>
           )}
         </div>
         <UsageBars live={app.live} className="mt-auto" />

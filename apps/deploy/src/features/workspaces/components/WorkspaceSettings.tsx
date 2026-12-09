@@ -1,6 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { accountUrl } from "~/features/accounts/accounts";
-import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Badge } from "~/ui/Badge";
@@ -8,7 +7,6 @@ import { buttonVariants } from "~/ui/button-variants";
 import { Card } from "~/ui/Card";
 
 export function WorkspaceSettings() {
-  const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.workspaces.me.queryOptions());
   const { current } = data;
@@ -16,12 +14,10 @@ export function WorkspaceSettings() {
   return (
     <Card
       title={current.name}
-      description={t("workspaces.workspaceSettings.yourServersDatabasesAnd")}
+      description="Your servers, databases and invoices live in this workspace. Its name, members and invites are managed in Soroi Account."
       actions={
         current.status === "suspended" ? (
-          <Badge tone="danger">
-            {t("workspaces.workspaceSettings.suspended")}
-          </Badge>
+          <Badge tone="danger">Suspended</Badge>
         ) : (
           <Badge>{current.role}</Badge>
         )
@@ -29,14 +25,15 @@ export function WorkspaceSettings() {
     >
       {current.status === "suspended" ? (
         <Alert>
-          {t("workspaces.workspaceSettings.thisWorkspaceIsSuspended")}
+          This workspace is suspended. You can view it but not change it.
+          Contact support to restore it.
         </Alert>
       ) : null}
       <a
         href={accountUrl("/people")}
         className={buttonVariants({ className: "self-start" })}
       >
-        {t("workspaces.workspaceSettings.manageInSoroiAccount")}
+        Manage in Soroi Account
       </a>
     </Card>
   );

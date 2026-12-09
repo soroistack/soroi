@@ -1,7 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ShieldCheck } from "lucide-react";
-import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 
 // One quiet line: what Dokkr patched by itself this week, and what waits for a confirm.
@@ -11,12 +10,11 @@ export function PatchActivityNote({
   // Off on the vulnerabilities page, which lists the ready patches right below.
   readyHref?: boolean;
 }) {
-  const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.patching.overview.queryOptions());
   const ready = data.ready.length;
   if (data.appliedThisWeek === 0 && ready === 0) return null;
-  const readyText = t("patching.patchActivityNote.ready", { count: ready });
+  const readyText = `${ready} ${ready === 1 ? "patch" : "patches"} ready to confirm`;
 
   return (
     <p className="text-fg-muted flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
@@ -27,12 +25,12 @@ export function PatchActivityNote({
           search={{ type: "patch.applied" }}
           className="hover:text-fg underline-offset-4 hover:underline"
         >
-          {t("patching.patchActivityNote.appliedAutomaticallyThisWeek", {
-            count: data.appliedThisWeek,
-          })}
+          {data.appliedThisWeek}{" "}
+          {data.appliedThisWeek === 1 ? "patch" : "patches"} applied
+          automatically this week
         </Link>
       ) : (
-        <span>{t("patching.patchActivityNote.noPatchesNeededThis")}</span>
+        <span>No patches needed this week</span>
       )}
       {ready > 0 ? (
         <>

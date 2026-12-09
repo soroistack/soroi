@@ -3,6 +3,7 @@ import type { AppRouter } from "~/platform/root-router";
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { motion } from "motion/react";
+import { formatUtc } from "~/features/approvals/approvals";
 import { parseMcpAuditLabel } from "~/features/audit/audit";
 import {
   eventLabel,
@@ -10,8 +11,6 @@ import {
 } from "~/features/audit/components/audit-display";
 import { AuditActorBadge } from "~/features/audit/components/AuditActorBadge";
 import { AuditDetailValue } from "~/features/audit/components/AuditDetailValue";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { duration, ease } from "~/ui/motion-presets";
 
@@ -40,8 +39,6 @@ interface AuditEventItemProps {
 }
 
 export function AuditEventItem({ event, agentNames }: AuditEventItemProps) {
-  const format = useFormat();
-  const t = useT();
   const [open, setOpen] = useState(false);
   const detailsId = useId();
   const details = Object.entries(event.details ?? {});
@@ -72,7 +69,7 @@ export function AuditEventItem({ event, agentNames }: AuditEventItemProps) {
             dateTime={event.createdAt.toISOString()}
             className="text-fg-subtle font-mono text-xs tabular-nums"
           >
-            {format.utc(event.createdAt)}
+            {formatUtc(event.createdAt)}
           </time>
         </div>
         <p className="text-fg-muted text-sm">
@@ -93,7 +90,7 @@ export function AuditEventItem({ event, agentNames }: AuditEventItemProps) {
                 open && "rotate-180",
               )}
             />
-            {open ? t("audit.auditEventItem.hideDetails") : "Details"}
+            {open ? "Hide details" : "Details"}
           </button>
         ) : null}
         {open ? (
@@ -104,9 +101,7 @@ export function AuditEventItem({ event, agentNames }: AuditEventItemProps) {
             transition={{ duration: duration.base, ease: ease.out }}
             className="border-line bg-raised/40 rounded-control grid gap-x-4 gap-y-2 border p-3 text-[0.8125rem] sm:grid-cols-[10rem_1fr]"
           >
-            <dt className="text-fg-subtle">
-              {t("audit.auditEventItem.subject")}
-            </dt>
+            <dt className="text-fg-subtle">Subject</dt>
             <dd className="text-fg">
               {event.subjectLabel}
               {event.subjectId ? (

@@ -1,11 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DomainOverview } from "~/features/apps/components/DomainOverview";
-import { pageTitle } from "~/features/i18n/page-title";
 
 export const Route = createFileRoute("/_app/domains/")({
-  head: () => ({
-    meta: [{ title: pageTitle("pageTitles.domains") }],
-  }),
+  head: () => ({ meta: [{ title: "Domains · Soroi Deploy" }] }),
   loader: ({ context }) =>
     context.queryClient.ensureQueryData(context.trpc.apps.list.queryOptions()),
   component: RouteComponent,

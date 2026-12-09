@@ -1,5 +1,4 @@
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
+import { formatCents } from "~/features/billing/format-money";
 import { ChoiceGroup } from "~/features/projects/components/ChoiceGroup";
 
 export type PostgresKind = "shared" | "dedicated";
@@ -27,38 +26,37 @@ export function PostgresChoice({
   sharedNote,
   sharedOff,
 }: PostgresChoiceProps) {
-  const format = useFormat();
-  const t = useT();
   const dedicatedOff = dedicatedCents === null || dedicatedNote !== undefined;
   return (
     <div className="flex flex-col gap-2">
       <ChoiceGroup
         id={id}
-        label={t("appDatabases.postgresChoice.wherePostgresRuns")}
+        label="Where Postgres runs"
         value={value}
         onChange={onChange}
         choices={[
           {
             value: "shared",
-            label: t("appDatabases.postgresChoice.onThisServer"),
-            detail: t("appDatabases.postgresChoice.freeShared"),
+            label: "On this server",
+            detail: "Free, shared",
             disabled: sharedOff !== undefined,
           },
           {
             value: "dedicated",
-            label: t("appDatabases.postgresChoice.dedicatedDatabase"),
+            label: "Dedicated database",
             detail:
               dedicatedCents === null
-                ? t("appDatabases.postgresChoice.notAvailableHere")
-                : `${format.money(dedicatedCents)}/mo`,
+                ? "Not available here"
+                : `${formatCents(dedicatedCents)}/mo`,
             disabled: dedicatedOff,
           },
         ]}
       />
       <p className="text-fg-muted text-[0.8125rem]">
         {value === "shared"
-          ? (sharedNote ?? t("appDatabases.postgresChoice.itsOwnDatabaseAnd"))
-          : t("appDatabases.postgresChoice.aSeparateDatabaseServer")}
+          ? (sharedNote ??
+            "Its own database and user on a Postgres next to your apps. Backed up, restore to any minute. Best for small apps.")
+          : "A separate database server with its own memory and disk, in a private network with the server. For big or busy databases."}
       </p>
       {dedicatedNote && value === "shared" ? (
         <p className="text-fg-subtle text-xs">{dedicatedNote}</p>

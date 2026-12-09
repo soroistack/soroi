@@ -8,7 +8,6 @@ import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { LaunchPad } from "~/features/home/components/LaunchPad";
 import { StackCards } from "~/features/home/components/StackCards";
 import { StackHealthLine } from "~/features/home/components/StackHealthLine";
-import { useT } from "~/features/i18n/use-t";
 import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonVariants } from "~/ui/button-variants";
@@ -17,7 +16,6 @@ import { NumberTicker } from "~/ui/NumberTicker";
 
 // A short welcome with a one-line health check above the server cards.
 export function HomeHero() {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
@@ -45,15 +43,15 @@ export function HomeHero() {
             className="font-display text-fg text-[1.625rem] leading-[1.1] font-medium tracking-tight sm:text-[2.25rem]"
           >
             <NumberTicker value={count} className="font-display text-ion" />{" "}
-            {t("home.homeHero.inSoroiDeploy", { noun })}
+            {noun} in Soroi Deploy
           </h1>
           {showApps ? (
             <StackHealthLine stack={stack} />
           ) : (
             <p className="text-fg-muted text-base">
               {servers === 0
-                ? t("home.homeHero.startWithOneApp")
-                : t("home.homeHero.putYourAppsOn")}
+                ? "Start with one app server. Then add your apps from GitHub. Many small apps share one server."
+                : "Put your apps on it: many small apps share one server."}
             </p>
           )}
         </div>
@@ -64,7 +62,7 @@ export function HomeHero() {
               className={buttonVariants({ variant: "primary", size: "lg" })}
             >
               <Plus />
-              {t("home.homeHero.newApp")}
+              New app
             </Link>
           ) : (
             <Link
@@ -72,7 +70,7 @@ export function HomeHero() {
               className={buttonVariants({ variant: "primary", size: "lg" })}
             >
               <Plus />
-              {t("home.homeHero.newServer")}
+              New server
             </Link>
           )}
           <button
@@ -81,7 +79,7 @@ export function HomeHero() {
             {...prefetchOnIntent(() => prefetchPaletteLists(queryClient, trpc))}
             className={buttonVariants({ variant: "ghost", size: "lg" })}
           >
-            {t("home.homeHero.jumpAnywhere")}
+            Jump anywhere
             <span className="flex gap-1 max-sm:hidden">
               <Kbd>⌘</Kbd>
               <Kbd>K</Kbd>

@@ -3,8 +3,6 @@ import { useState } from "react";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { Link2 } from "lucide-react";
 import { z } from "zod/v4";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
 import { parseIpv4 } from "~/features/networks/ip-ranges";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -35,8 +33,6 @@ export function AttachServerDialog({
   zones,
   onAttach,
 }: AttachServerDialogProps) {
-  const format = useFormat();
-  const t = useT();
   const [open, setOpen] = useState(false);
   const firstAttachable =
     candidates.find((server) => server.canAttach)?.id ?? "";
@@ -67,17 +63,11 @@ export function AttachServerDialog({
       trigger={
         <Button size="sm" disabled={candidates.length === 0}>
           <Link2 />
-          {t("networks.attachServerDialog.attachServer")}
+          Attach server
         </Button>
       }
-      title={t("networks.attachServerDialog.attachServer")}
-      description={
-        zones.length
-          ? t("networks.attachServerDialog.description", {
-              zones: format.list(zones),
-            })
-          : t("networks.attachServerDialog.descriptionNoZone")
-      }
+      title="Attach server"
+      description={`Servers in ${zones.join(", ") || "a zone with a subnet"} can join. Free.`}
     >
       <form
         noValidate
@@ -90,12 +80,12 @@ export function AttachServerDialog({
         <form.Field name="serverId">
           {(field) => (
             <Field
-              label={t("networks.attachServerDialog.server")}
+              label="Server"
               error={field.state.meta.errors.map((issue) => issue?.message)}
             >
               <Select
                 name={field.name}
-                placeholder={t("networks.attachServerDialog.pickAServer")}
+                placeholder="Pick a server"
                 items={candidates.map((server) => ({
                   value: server.id,
                   label: server.name,
@@ -113,8 +103,8 @@ export function AttachServerDialog({
         <form.Field name="ip">
           {(field) => (
             <Field
-              label={t("networks.attachServerDialog.privateIp")}
-              hint={t("networks.attachServerDialog.optionalLeaveEmptyAnd")}
+              label="Private IP"
+              hint="Optional. Leave empty and Soroi Deploy picks a free IP."
               error={field.state.meta.errors.map((issue) => issue?.message)}
             >
               <Input
@@ -132,12 +122,12 @@ export function AttachServerDialog({
         </form.Field>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={() => setOpen(false)}>
-            {t("networks.attachServerDialog.cancel")}
+            Cancel
           </Button>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(submitting) => (
               <Button type="submit" variant="primary" loading={submitting}>
-                {t("networks.attachServerDialog.attachServer")}
+                Attach server
               </Button>
             )}
           </form.Subscribe>

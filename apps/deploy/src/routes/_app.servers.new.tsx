@@ -1,11 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { pageTitle } from "~/features/i18n/page-title";
 import { LaunchServerWizard } from "~/features/servers/components/LaunchServerWizard";
 
 export const Route = createFileRoute("/_app/servers/new")({
-  head: () => ({
-    meta: [{ title: pageTitle("pageTitles.launchServer") }],
-  }),
+  head: () => ({ meta: [{ title: "Launch server · Soroi Deploy" }] }),
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(

@@ -1,6 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { GitBranch } from "lucide-react";
-import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonVariants } from "~/ui/button-variants";
 import { cn } from "~/ui/class-names";
@@ -21,7 +20,6 @@ export function GitConnectButtons({
   size = "md",
   variant = "secondary",
 }: GitConnectButtonsProps) {
-  const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.apps.git.providers.queryOptions());
 
@@ -39,14 +37,14 @@ export function GitConnectButtons({
             <span
               key={provider}
               aria-disabled="true"
-              title={t("apps.gitConnectButtons.notSetUp", { name })}
+              title={`${name} is not set up on this Soroi Deploy yet.`}
               className={cn(
                 buttonVariants({ variant: "secondary", size }),
                 "cursor-not-allowed opacity-55",
               )}
             >
               <GitBranch />
-              {t("apps.gitConnectButtons.notConfigured", { name })}
+              {name}: not configured
             </span>
           );
         }
@@ -61,7 +59,7 @@ export function GitConnectButtons({
             )}
           >
             <GitBranch />
-            {t("apps.gitConnectButtons.connect", { name })}
+            Connect {name}
           </a>
         );
       })}

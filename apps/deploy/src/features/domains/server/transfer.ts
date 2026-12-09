@@ -49,7 +49,6 @@ import {
   requireContactFor,
   toRegistrantContact,
 } from "~/features/domains/server/service";
-import { translateMessage } from "~/features/i18n/message-catalog";
 import { tldOf } from "~/providers/registrar/capabilities";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -367,22 +366,16 @@ async function completeTransfer(
   await emailManagers(
     db,
     order.workspaceId,
-    (t) => ({
-      subject: t("emails.transferDone.subject", {
-        domain: order.domain,
-      }),
+    {
+      subject: `${order.domain} is now in Soroi Deploy`,
       text: [
-        t("emails.transferDone.complete", {
-          domain: order.domain,
-        }),
+        `The transfer of ${order.domain} is complete.`,
         nameserversSet
-          ? t("emails.transferDone.nameservers")
-          : t("emails.transferDone.nameserversLater"),
-        t("emails.transferDone.renews", {
-          url: zone ? `${baseUrl}/domains/${zone.id}` : `${baseUrl}/domains`,
-        }),
+          ? "Soroi Deploy pointed it at Soroi Deploy's nameservers. Your DNS records in Soroi Deploy now answer for it."
+          : "Soroi Deploy could not point it at Soroi Deploy's nameservers yet and tries again within the hour.",
+        `It renews every year while auto-renew is on: ${zone ? `${baseUrl}/domains/${zone.id}` : `${baseUrl}/domains`}`,
       ].join("\n"),
-    }),
+    },
     deps,
   );
   return done;
@@ -413,21 +406,16 @@ async function failTransfer(
   await emailManagers(
     db,
     order.workspaceId,
-    (t) => ({
-      subject: t("emails.transferFailed.subject", {
-        domain: order.domain,
-      }),
+    {
+      subject: `The transfer of ${order.domain} did not go through`,
       text: [
-        t("emails.transferFailed.failed", {
-          domain: order.domain,
-          reason: translateMessage(t.locale, message),
-        }),
+        `The transfer of ${order.domain} to Soroi Deploy failed: ${message}`,
         refunded.status === "refund_failed"
-          ? t("emails.transferFailed.refundByHand")
-          : t("emails.transferFailed.refunded"),
-        t("emails.transferFailed.retry"),
+          ? "Soroi Deploy refunds your payment by hand. You get an email when it is done."
+          : "Soroi Deploy refunded your payment.",
+        "The domain stays at your current registrar. Check that it is unlocked and that the auth code is right, then start the transfer again.",
       ].join("\n"),
-    }),
+    },
     deps,
   );
   return refunded;

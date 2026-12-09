@@ -8,8 +8,6 @@ import { appStateView } from "~/features/apps/components/app-status";
 import { UsageBars } from "~/features/apps/components/UsageBars";
 import { DokkrAppRow } from "~/features/dokkr-host/components/DokkrAppRow";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
 import { ResizeServerDialog } from "~/features/servers/components/ResizeServerDialog";
 import { formatBytes } from "~/features/servers/format-metrics";
 import { useTRPC } from "~/platform/trpc-client";
@@ -32,8 +30,6 @@ interface ServerAppsCardProps {
 
 // The apps that share this server, their load, and plain advice on when to grow.
 export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
-  const format = useFormat();
-  const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(
     trpc.apps.serverSummary.queryOptions({ serverId: server.id }),
@@ -44,7 +40,7 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
   if (!data.appServer && appCount === 0) return null;
 
   const advice = data.appServer
-    ? data.advice.map((entry) => adviceView(t, format, entry, data.apps))
+    ? data.advice.map((entry) => adviceView(entry, data.apps))
     : [];
   const newApp = (
     <Link
@@ -53,21 +49,18 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
       className={buttonVariants({ size: "sm", variant: "secondary" })}
     >
       <Plus />
-      {t("servers.serverAppsCard.newApp")}
+      New app
     </Link>
   );
 
   return (
     <Card
-      title={t("servers.serverAppsCard.title", { count: appCount })}
+      title={`Apps on this server (${appCount})`}
       description={
         data.appServer && data.totals.samples > 0
-          ? t("servers.serverAppsCard.average", {
-              cpu: Math.round(data.totals.cpuAvgPercent),
-              memory: Math.round(data.totals.memoryAvgPercent),
-            })
+          ? `Last 24 h: CPU ${Math.round(data.totals.cpuAvgPercent)}% and memory ${Math.round(data.totals.memoryAvgPercent)}% on average.`
           : data.appServer
-            ? t("servers.serverAppsCard.dockerHttpsAndThe")
+            ? "Docker, HTTPS and the Soroi Deploy agent run here. Many small apps can share it."
             : undefined
       }
       actions={data.appServer ? newApp : undefined}
@@ -120,28 +113,22 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
               params={{ instanceId: data.postgres.id }}
               className="text-fg hover:text-ion"
             >
-              {t("servers.serverAppsCard.sharedPostgresUpTo", {
-                mb: formatMb(data.postgres.memoryMb),
-              })}
+              Shared Postgres, up to {formatMb(data.postgres.memoryMb)}
             </Link>
           ) : (
-            <span>{t("servers.serverAppsCard.noSharedPostgresYet")}</span>
+            <span>No shared Postgres yet</span>
           )}
           <span className="text-fg-subtle">
-            {t("servers.serverAppsCard.appsUseTheSystem", {
-              apps: formatMb(data.headroom.appsMb),
-              system: formatMb(data.headroom.systemMb),
-              free: formatMb(Math.max(0, data.headroom.freeMb)),
-              total: formatMb(data.headroom.totalMb),
-            })}
+            · apps use {formatMb(data.headroom.appsMb)}, the system keeps{" "}
+            {formatMb(data.headroom.systemMb)},{" "}
+            {formatMb(Math.max(0, data.headroom.freeMb))} free of{" "}
+            {formatMb(data.headroom.totalMb)}
           </span>
         </p>
       ) : null}
 
       {appCount === 0 ? (
-        <p className="text-fg-muted text-sm">
-          {t("servers.serverAppsCard.noAppsHereYet")}
-        </p>
+        <p className="text-fg-muted text-sm">No apps here yet.</p>
       ) : (
         <ul className="divide-line flex flex-col divide-y">
           {dokkrHere ? (
@@ -169,14 +156,12 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
                   <span className="flex flex-wrap items-center gap-x-3 text-xs">
                     <StatusDot
                       status={appStateView(app).dot}
-                      label={t(appStateView(app).labelKey)}
+                      label={appStateView(app).label}
                     />
                     {average ? (
                       <span className="text-fg-subtle font-mono tabular-nums">
-                        {t("servers.serverAppsCard.n24HCpu", {
-                          cpuAvgPercent: average.cpuAvgPercent,
-                          bytes: formatBytes(average.memoryAvgBytes),
-                        })}
+                        24 h: {average.cpuAvgPercent}% CPU ·{" "}
+                        {formatBytes(average.memoryAvgBytes)}
                       </span>
                     ) : null}
                   </span>

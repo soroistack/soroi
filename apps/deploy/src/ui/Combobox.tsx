@@ -1,6 +1,5 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Check, ChevronsUpDown } from "lucide-react";
-import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { inputClasses } from "~/ui/input-classes";
 import { popupClasses, popupItemClasses } from "~/ui/popup-classes";
@@ -28,13 +27,12 @@ export function Combobox<TValue extends string>({
   items,
   value,
   onValueChange,
-  placeholder,
-  emptyText,
+  placeholder = "Search…",
+  emptyText = "No matches.",
   id,
   disabled,
   className,
 }: ComboboxProps<TValue>) {
-  const t = useT();
   const selected = items.find((item) => item.value === value) ?? null;
   return (
     <BaseCombobox.Root
@@ -50,11 +48,11 @@ export function Combobox<TValue extends string>({
       <div className={cn("relative", className)}>
         <BaseCombobox.Input
           id={id}
-          placeholder={placeholder ?? t("ui.combobox.search")}
+          placeholder={placeholder}
           className={cn(inputClasses, "h-10 pr-9")}
         />
         <BaseCombobox.Trigger
-          aria-label={t("ui.combobox.showAll")}
+          aria-label="Show all"
           className="text-fg-subtle hover:text-fg absolute inset-y-0 right-0 grid w-9 cursor-pointer place-items-center"
         >
           <ChevronsUpDown className="size-4" />
@@ -66,7 +64,7 @@ export function Combobox<TValue extends string>({
             className={cn(popupClasses, "min-w-(--anchor-width)")}
           >
             <BaseCombobox.Empty className="text-fg-subtle px-2 py-1.5 text-sm empty:hidden">
-              {emptyText ?? t("ui.combobox.noMatches")}
+              {emptyText}
             </BaseCombobox.Empty>
             <BaseCombobox.List className="max-h-(--available-height) overflow-y-auto">
               {(item: ComboboxItem<TValue>) => (

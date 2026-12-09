@@ -2,7 +2,6 @@ import { useState } from "react";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { Pencil } from "lucide-react";
 import { z } from "zod/v4";
-import { useT } from "~/features/i18n/use-t";
 import { resourceNameSchema } from "~/features/networks/networks";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -10,8 +9,8 @@ import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 
 interface RenameDialogProps {
-  // The dialog title and the button text, e.g. "Rename network".
-  title: string;
+  // What is renamed, e.g. "network". Used in the title and button.
+  noun: string;
   currentName: string;
   // Resolves true when the rename ran.
   onRename: (name: string) => Promise<boolean>;
@@ -20,11 +19,10 @@ interface RenameDialogProps {
 const schema = z.object({ name: resourceNameSchema });
 
 export function RenameDialog({
-  title,
+  noun,
   currentName,
   onRename,
 }: RenameDialogProps) {
-  const t = useT();
   const [open, setOpen] = useState(false);
   const form = useForm({
     defaultValues: { name: currentName },
@@ -45,10 +43,10 @@ export function RenameDialog({
       trigger={
         <Button variant="ghost">
           <Pencil />
-          {t("networks.renameDialog.rename")}
+          Rename
         </Button>
       }
-      title={title}
+      title={`Rename ${noun}`}
     >
       <form
         noValidate
@@ -61,7 +59,7 @@ export function RenameDialog({
         <form.Field name="name">
           {(field) => (
             <Field
-              label={t("networks.renameDialog.name")}
+              label="Name"
               error={field.state.meta.errors.map((issue) => issue?.message)}
             >
               <Input
@@ -76,12 +74,12 @@ export function RenameDialog({
         </form.Field>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={() => setOpen(false)}>
-            {t("networks.renameDialog.cancel")}
+            Cancel
           </Button>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(submitting) => (
               <Button type="submit" variant="primary" loading={submitting}>
-                {title}
+                Rename {noun}
               </Button>
             )}
           </form.Subscribe>

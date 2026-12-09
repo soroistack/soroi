@@ -4,6 +4,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useSubscription } from "@trpc/tanstack-react-query";
 import { ArrowLeft } from "lucide-react";
+import { formatCents } from "~/features/billing/format-money";
 import { BackupsPanel } from "~/features/databases/components/BackupsPanel";
 import { ConnectPanel } from "~/features/databases/components/ConnectPanel";
 import { DatabasePowerMenu } from "~/features/databases/components/DatabasePowerMenu";
@@ -17,9 +18,8 @@ import { useNow } from "~/features/databases/components/use-now";
 import {
   databaseKindLabel,
   databaseStatusView,
+  timeAgo,
 } from "~/features/databases/database-status";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
 import { findLocation } from "~/features/locations/locations";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
@@ -42,8 +42,6 @@ export function DatabaseDetail({
   onPlanChange,
   onTabChange,
 }: DatabaseDetailProps) {
-  const format = useFormat();
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: database } = useSuspenseQuery(
@@ -95,32 +93,28 @@ export function DatabaseDetail({
         className="text-fg-muted hover:text-fg inline-flex items-center gap-1.5 self-start text-sm"
       >
         <ArrowLeft aria-hidden className="size-4" />
-        {t("databases.databaseDetail.databases")}
+        Databases
       </Link>
       <PageHeader
         title={database.name}
         description={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <StatusDot status={view.dot} label={t(view.labelKey)} />
+            <StatusDot status={view.dot} label={view.label} />
             <span>
-              {databaseKindLabel(t, database.version, database.serverType)}
+              {databaseKindLabel(database.version, database.serverType)}
             </span>
             <span>{city}</span>
             <span className="text-fg-subtle">
               {database.lastBackupAt
-                ? t("databases.databaseDetail.lastBackup", {
-                    ago: format.ago(database.lastBackupAt, now),
-                  })
-                : t("databases.databaseDetail.noBackupYet")}
+                ? `Last backup ${timeAgo(database.lastBackupAt, now)}`
+                : "No backup yet"}
             </span>
           </span>
         }
         meta={
           database.monthlyCents === null
             ? undefined
-            : t("databases.databaseDetail.perMonth", {
-                price: format.money(database.monthlyCents),
-              })
+            : `${formatCents(database.monthlyCents)} per month`
         }
         actions={
           <DatabasePowerMenu database={database} onPlanStarted={onPlanChange} />
@@ -142,14 +136,14 @@ export function DatabaseDetail({
         tabs={[
           {
             value: "connect",
-            label: t("databases.databaseDetail.connect"),
+            label: "Connect",
             content: (
               <ConnectPanel database={database} credentials={credentials} />
             ),
           },
           {
             value: "overview",
-            label: t("databases.databaseDetail.overview"),
+            label: "Overview",
             content: (
               <OverviewPanel
                 database={database}
@@ -161,12 +155,12 @@ export function DatabaseDetail({
           },
           {
             value: "backups",
-            label: t("databases.databaseDetail.backups"),
+            label: "Backups",
             content: <BackupsPanel database={database} />,
           },
           {
             value: "settings",
-            label: t("databases.databaseDetail.settings"),
+            label: "Settings",
             content: <SettingsPanel database={database} />,
           },
         ]}

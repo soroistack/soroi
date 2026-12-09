@@ -6,16 +6,13 @@ import { formatDuration } from "~/features/apps/components/app-status";
 import { DeployCommit } from "~/features/apps/components/DeployCommit";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
 import { useNow } from "~/features/databases/components/use-now";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
+import { timeAgo } from "~/features/databases/database-status";
 import { useTRPC } from "~/platform/trpc-client";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { listItem } from "~/ui/motion-presets";
 
 // The last deploys across all apps. The Home stack stream keeps their status live.
 export function RecentDeploys() {
-  const format = useFormat();
-  const t = useT();
   const trpc = useTRPC();
   const now = useNow();
   const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
@@ -33,13 +30,13 @@ export function RecentDeploys() {
           id="recent-deploys-heading"
           className="font-display text-fg text-lg font-medium tracking-tight"
         >
-          {t("home.recentDeploys.recentDeploys")}
+          Recent deploys
         </h2>
         <Link
           to="/apps"
           className="text-fg-muted hover:text-fg inline-flex items-center gap-1.5 text-sm"
         >
-          {t("home.recentDeploys.allApps")}
+          All apps
           <ArrowRight aria-hidden className="size-4" />
         </Link>
       </div>
@@ -73,7 +70,7 @@ export function RecentDeploys() {
                     deployment={deploy}
                     provider={app?.gitProvider ?? null}
                     repo={app?.repo ?? null}
-                    meta={format.ago(deploy.createdAt, now)}
+                    meta={timeAgo(deploy.createdAt, now)}
                     className="max-sm:col-span-2 max-sm:row-start-2"
                   />
                   <span className="text-fg-subtle hidden text-right font-mono text-xs tabular-nums sm:inline">

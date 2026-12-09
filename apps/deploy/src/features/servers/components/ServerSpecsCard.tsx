@@ -1,6 +1,5 @@
 import type { ServerDetailData } from "~/features/servers/server-outputs";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useT } from "~/features/i18n/use-t";
 import { BackupsToggle } from "~/features/servers/components/BackupsToggle";
 import { DiskUsageBar } from "~/features/servers/components/DiskUsageBar";
 import { diskUsage } from "~/features/servers/disk-usage";
@@ -22,7 +21,6 @@ export function ServerSpecsCard({
   server,
   onPlanStarted,
 }: ServerSpecsCardProps) {
-  const t = useT();
   const trpc = useTRPC();
   const { data: summary } = useSuspenseQuery(
     trpc.apps.serverSummary.queryOptions({ serverId: server.id }),
@@ -31,41 +29,29 @@ export function ServerSpecsCard({
   const disk = summary.appServer ? diskUsage(summary.live) : null;
   const type = server.serverType;
   const rows = [
-    {
-      label: t("servers.serverSpecsCard.type"),
-      value: type.name.toUpperCase(),
-      mono: true,
-    },
+    { label: "Type", value: type.name.toUpperCase(), mono: true },
     { label: "vCPU", value: String(type.cores), mono: true },
+    { label: "Memory", value: `${type.memoryGb} GB`, mono: true },
+    { label: "Disk", value: `${server.primaryDiskGb} GB`, mono: true },
     {
-      label: t("servers.serverSpecsCard.memory"),
-      value: `${type.memoryGb} GB`,
-      mono: true,
-    },
-    {
-      label: t("servers.serverSpecsCard.disk"),
-      value: `${server.primaryDiskGb} GB`,
-      mono: true,
-    },
-    {
-      label: t("servers.serverSpecsCard.architecture"),
+      label: "Architecture",
       value: type.architecture === "arm" ? "Arm64" : "x86",
       mono: false,
     },
     {
-      label: t("servers.serverSpecsCard.image"),
-      value: server.image?.name ?? t("servers.serverSpecsCard.customImage"),
+      label: "Image",
+      value: server.image?.name ?? "Custom image",
       mono: true,
     },
     {
-      label: t("servers.serverSpecsCard.created"),
+      label: "Created",
       value: `${dateFormat.format(server.createdAt)} UTC`,
       mono: true,
     },
   ];
 
   return (
-    <Card title={t("servers.serverSpecsCard.specs")}>
+    <Card title="Specs">
       <dl className="flex flex-col gap-2 text-sm">
         {rows.map((row) => (
           <div key={row.label} className="flex justify-between gap-4">
@@ -82,15 +68,11 @@ export function ServerSpecsCard({
         {disk ? <DiskUsageBar usage={disk} className="mt-1" /> : null}
         <div className="border-line mt-1 flex items-center justify-between gap-4 border-t pt-3">
           <dt className="flex flex-col">
-            <span className="text-fg">
-              {t("servers.serverSpecsCard.dailyBackups")}
-            </span>
+            <span className="text-fg">Daily backups</span>
             <span className="text-fg-subtle text-xs">
               {server.backupWindow
-                ? t("servers.serverSpecsCard.window", {
-                    window: server.backupWindow,
-                  })
-                : t("servers.serverSpecsCard.off")}
+                ? `Window ${server.backupWindow} UTC`
+                : "Off"}
             </span>
           </dt>
           <dd>

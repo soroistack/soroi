@@ -6,9 +6,7 @@ import { DeployCommit } from "~/features/apps/components/DeployCommit";
 import { DeployLogViewer } from "~/features/apps/components/DeployLogViewer";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
 import { useNow } from "~/features/databases/components/use-now";
-import { useMessage } from "~/features/i18n/message-catalog";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
+import { timeAgo } from "~/features/databases/database-status";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { GlassPanel } from "~/ui/GlassPanel";
@@ -28,9 +26,6 @@ export function DeploymentPanel({
   repo,
   onClose,
 }: DeploymentPanelProps) {
-  const message = useMessage();
-  const format = useFormat();
-  const t = useT();
   const trpc = useTRPC();
   const now = useNow();
   // client-query: the loader prefetched the open deploy. One that no longer exists shows an
@@ -45,11 +40,7 @@ export function DeploymentPanel({
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-2">
           <h2 className="text-fg flex flex-wrap items-center gap-3 text-base font-semibold">
-            {data
-              ? t("apps.deploymentPanel.deployNumber", {
-                  number: String(data.number),
-                })
-              : t("apps.deploymentPanel.deploy")}
+            Deploy {data ? `#${data.number}` : ""}
             {data ? <DeploymentBadge status={data.status} /> : null}
           </h2>
           {data ? (
@@ -57,21 +48,17 @@ export function DeploymentPanel({
               deployment={data}
               provider={provider}
               repo={repo}
-              meta={`${format.ago(data.createdAt, now)}${data.durationMs !== null ? ` · ${t("apps.deploymentPanel.took", { duration: formatDuration(data.durationMs) })}` : ""}`}
+              meta={`${timeAgo(data.createdAt, now)}${data.durationMs !== null ? ` · took ${formatDuration(data.durationMs)}` : ""}`}
             />
           ) : null}
         </div>
-        <IconButton
-          label={t("apps.deploymentPanel.closeLog")}
-          icon={<X />}
-          onClick={onClose}
-        />
+        <IconButton label="Close log" icon={<X />} onClick={onClose} />
       </header>
       {deployment.isError ? <Alert>{deployment.error.message}</Alert> : null}
-      {data?.error ? <Alert>{message(data.error)}</Alert> : null}
+      {data?.error ? <Alert>{data.error}</Alert> : null}
       {data?.logTruncated ? (
         <p className="text-fg-subtle text-xs">
-          {t("apps.deploymentPanel.thisLogWasToo")}
+          This log was too long. Soroi Deploy kept the start of it.
         </p>
       ) : null}
       <DeployLogViewer key={deploymentId} deploymentId={deploymentId} />

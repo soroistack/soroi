@@ -1,7 +1,5 @@
 import type { AuditActor } from "~/features/audit/server/service";
 import type { DomainDeps } from "~/features/domains/server/domain-deps";
-import type { Format } from "~/features/i18n/format";
-import type { Translate } from "~/features/i18n/translator";
 import type { DbOrTx } from "~/platform/db";
 import { and, eq, inArray, isNotNull, isNull, lt, lte, or } from "drizzle-orm";
 import { getUserEmails } from "~/features/accounts/server/service";
@@ -38,9 +36,6 @@ import {
   checkDomainSpendCap,
   loadPricing,
 } from "~/features/domains/server/service";
-import { SOURCE_LOCALE } from "~/features/i18n/locales";
-import { translateMessage } from "~/features/i18n/message-catalog";
-import { emailLanguage, userLocales } from "~/features/i18n/server/service";
 import { getWorkspace } from "~/features/workspaces/server/service";
 import { tldOf } from "~/providers/registrar/capabilities";
 
@@ -263,45 +258,36 @@ export async function renewRegistration(
 }
 
 // Owners and admins of the workspace get domain emails.
-// Owners and admins with the language each of them picked, for e-mails.
 export async function workspaceManagerEmails(db: DbOrTx, workspaceId: string) {
   const workspace = await getWorkspace(db, workspaceId);
   if (!workspace) return [];
   const managers = workspace.members
     .filter((member) => member.role === "owner" || member.role === "admin")
     .map((member) => member.userId);
-  const [emails, locales] = await Promise.all([
-    getUserEmails(managers),
-    userLocales(db, managers),
-  ]);
-  return [...emails].map(([userId, email]) => ({
-    email,
-    locale: locales.get(userId) ?? SOURCE_LOCALE,
-  }));
+  return [...(await getUserEmails(managers)).values()];
 }
-
-export type ManagerEmail = (
-  t: Translate,
-  format: Format,
-) => { subject: string; text: string };
 
 export async function emailManagers(
   db: DbOrTx,
   workspaceId: string,
-  email: ManagerEmail,
+  email: { subject: string; text: string },
   deps: DomainDeps,
 ) {
-  for (const { email: to, locale } of await workspaceManagerEmails(
-    db,
-    workspaceId,
-  )) {
-    const { t, format } = emailLanguage(locale);
+  for (const to of await workspaceManagerEmails(db, workspaceId)) {
     try {
-      await deps.sendEmail({ to, ...email(t, format) });
+      await deps.sendEmail({ to, ...email });
     } catch (error) {
       console.error(`Domain email to workspace ${workspaceId} failed`, error);
     }
   }
+}
+
+function day(date: Date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function euros(cents: number) {
+  return `€${(cents / 100).toFixed(2)}`;
 }
 
 function domainPageUrl(baseUrl: string, registration: RegistrationRow) {
@@ -370,18 +356,16 @@ export async function runDueRenewals(db: DbOrTx, deps: DomainDeps) {
       await emailManagers(
         db,
         registration.workspaceId,
-        (t, format) => ({
-          subject: t("emails.renewalFailed.subject", {
-            domain: registration.name,
-          }),
-          text: t("emails.renewalFailed.text", {
-            domain: registration.name,
-            reason: translateMessage(t.locale, outcome.message),
-            date: format.date(registration.expiresAt),
-            billingUrl: `${baseUrl}/billing`,
-            domainUrl: domainPageUrl(baseUrl, registration),
-          }),
-        }),
+        {
+          subject: `Action needed: ${registration.name} was not renewed`,
+          text: [
+            `Soroi Deploy could not renew ${registration.name}: ${outcome.message}`,
+            "",
+            `It expires on ${day(registration.expiresAt)}. Soroi Deploy tries again tomorrow.`,
+            `Update your card in Billing: ${baseUrl}/billing`,
+            `Or renew it yourself: ${domainPageUrl(baseUrl, registration)}`,
+          ].join("\n"),
+        },
         deps,
       );
     }
@@ -420,26 +404,26 @@ export async function sendExpiryReminders(db: DbOrTx, deps: DomainDeps) {
       continue;
     }
     const url = domainPageUrl(baseUrl, registration);
+    const when = `${day(registration.expiresAt)} (in ${daysLeft} ${daysLeft === 1 ? "day" : "days"})`;
+    const text = registration.autoRenew
+      ? [
+          `${registration.name} renews automatically before ${when}.`,
+          `Soroi Deploy charges about ${euros(registration.renewalCents)} to your card for one more year.`,
+          `To let it expire instead, turn off auto-renew: ${url}`,
+        ]
+      : [
+          `${registration.name} expires on ${when}. Auto-renew is off.`,
+          `Renew it for ${euros(registration.renewalCents)}: ${url}`,
+          "After it expires, the domain stops working and someone else may register it.",
+        ];
     await emailManagers(
       db,
       registration.workspaceId,
-      (t, format) => {
-        const values = {
-          domain: registration.name,
-          date: format.date(registration.expiresAt),
-          days: daysLeft,
-          price: format.money(registration.renewalCents),
-          url,
-        };
-        return registration.autoRenew
-          ? {
-              subject: t("emails.renewsSoon.subject", values),
-              text: t("emails.renewsSoon.text", values),
-            }
-          : {
-              subject: t("emails.expiresSoon.subject", values),
-              text: t("emails.expiresSoon.text", values),
-            };
+      {
+        subject: registration.autoRenew
+          ? `${registration.name} renews in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}`
+          : `${registration.name} expires in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}`,
+        text: text.join("\n"),
       },
       deps,
     );

@@ -3,12 +3,11 @@ import { Link } from "@tanstack/react-router";
 import { buttonVariants } from "../buttons/button-variants";
 import { notFoundMessage } from "./not-found-message";
 import { StatusPage } from "./StatusPage";
-import { useUiText } from "../text/ui-text";
 
 // The router's 404. A loader can name what is missing with `notFound({ data: { message } })`.
 export function NotFoundPage({
   data,
-  description,
+  description = "The link may be old, or the page has moved.",
   homeLabel,
   className,
 }: {
@@ -17,12 +16,11 @@ export function NotFoundPage({
   homeLabel: string;
   className?: string;
 }) {
-  const text = useUiText();
   const message = notFoundMessage(data);
   return (
     <StatusPage
       code="404"
-      title={message ?? text.notFoundTitle}
+      title={message ?? "No such page"}
       tone="accent"
       className={className}
       actions={
@@ -33,8 +31,8 @@ export function NotFoundPage({
     >
       <p>
         {message
-          ? text.notFoundMissing
-          : (description ?? text.notFoundDescription)}
+          ? "It may have been deleted, or it belongs to another workspace."
+          : description}
       </p>
     </StatusPage>
   );

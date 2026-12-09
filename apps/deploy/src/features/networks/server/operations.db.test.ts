@@ -87,7 +87,7 @@ describe.skipIf(!databaseUrl)("network operations (database)", () => {
 
     await expect(
       t.run(member, "network.delete", { networkId: network.id }),
-    ).rejects.toThrow(/still has servers attached: "web-1". Detach them first/);
+    ).rejects.toThrow(/still has 1 server: "web-1". Detach them first/);
     await expect(
       t.run(member, "network.deleteSubnet", {
         networkId: network.id,

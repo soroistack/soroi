@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Menu } from "lucide-react";
-import { useT } from "~/features/i18n/use-t";
 import { SidebarNav } from "~/features/shell/components/SidebarNav";
 import { isNavItemActive, NAV_ITEMS } from "~/features/shell/nav-items";
 import { cn } from "~/ui/class-names";
@@ -14,7 +13,6 @@ const tabClasses =
   "flex min-h-14 flex-1 cursor-pointer flex-col items-center justify-center gap-1 text-[0.6875rem] transition-colors";
 
 export function MobileNav() {
-  const t = useT();
   const [open, setOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const primaryActive = PRIMARY_ITEMS.some((item) =>
@@ -24,7 +22,7 @@ export function MobileNav() {
   return (
     <>
       <nav
-        aria-label={t("shell.mobileNav.primary")}
+        aria-label="Primary"
         className="glass fixed inset-x-0 bottom-0 z-40 flex border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         {PRIMARY_ITEMS.map((item) => {
@@ -38,7 +36,7 @@ export function MobileNav() {
               className={cn(tabClasses, active ? "text-ion" : "text-fg-subtle")}
             >
               <Icon className="size-5" />
-              {t(item.label)}
+              {item.label}
             </Link>
           );
         })}
@@ -51,7 +49,7 @@ export function MobileNav() {
           )}
         >
           <Menu className="size-5" />
-          {t("shell.mobileNav.more")}
+          More
         </button>
       </nav>
       <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -62,9 +60,7 @@ export function MobileNav() {
               aria-hidden
               className="bg-line-strong mx-auto mb-3 h-1 w-10 rounded-full"
             />
-            <Dialog.Title className="sr-only">
-              {t("shell.mobileNav.navigation")}
-            </Dialog.Title>
+            <Dialog.Title className="sr-only">Navigation</Dialog.Title>
             <SidebarNav
               layoutId="sheet"
               withAccount

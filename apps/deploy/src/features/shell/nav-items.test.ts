@@ -1,7 +1,5 @@
-import type { MessageKey } from "~/features/i18n/messages";
 import { describe, expect, it } from "vitest";
-import { paletteCommands } from "~/features/command-palette/commands";
-import { createTranslator } from "~/features/i18n/translator";
+import { PALETTE_COMMANDS } from "~/features/command-palette/commands";
 import {
   readAdvancedOpen,
   writeAdvancedOpen,
@@ -12,9 +10,7 @@ import {
   navItemsIn,
 } from "~/features/shell/nav-items";
 
-const en = createTranslator("en");
-const labels = (items: { label: MessageKey }[]) =>
-  items.map((item) => en(item.label));
+const labels = (items: { label: string }[]) => items.map((item) => item.label);
 
 describe("nav items", () => {
   const servers = NAV_ITEMS.find((item) => item.to === "/servers");
@@ -61,9 +57,7 @@ describe("nav items", () => {
   it("has unique targets and command IDs, and the palette reaches every page", () => {
     const targets = NAV_ITEMS.map((item) => item.to);
     expect(new Set(targets).size).toBe(targets.length);
-    const ids = paletteCommands(createTranslator("en")).map(
-      (command) => command.id,
-    );
+    const ids = PALETTE_COMMANDS.map((command) => command.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const target of targets) {
       expect(ids).toContain(`nav:${target}`);

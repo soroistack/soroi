@@ -1,6 +1,5 @@
 import type { DatabaseDetailData } from "~/features/databases/database-types";
 import { ChevronDown, Power, RefreshCw } from "lucide-react";
-import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -16,7 +15,6 @@ export function DatabasePowerMenu({
   database,
   onPlanStarted,
 }: DatabasePowerMenuProps) {
-  const t = useT();
   const trpc = useTRPC();
   const flow = usePlannedChange(trpc.databases, {
     onExecuted: ({ plan }) => onPlanStarted(plan.id),
@@ -29,17 +27,14 @@ export function DatabasePowerMenu({
         trigger={
           <Button variant="secondary" loading={flow.planning}>
             <Power />
-            {t("databases.databasePowerMenu.power")}
+            Power
             <ChevronDown />
           </Button>
         }
         items={[
+          { kind: "label", label: "Connections drop for a few seconds" },
           {
-            kind: "label",
-            label: t("databases.databasePowerMenu.connectionsDropForA"),
-          },
-          {
-            label: t("databases.databasePowerMenu.restartPostgres"),
+            label: "Restart Postgres",
             icon: RefreshCw,
             disabled: !reachable || flow.planning,
             onSelect: () =>
@@ -50,10 +45,7 @@ export function DatabasePowerMenu({
           },
         ]}
       />
-      <PlanConfirmDialog
-        change={flow}
-        confirmLabel={t("databases.databasePowerMenu.restartDatabase")}
-      />
+      <PlanConfirmDialog change={flow} confirmLabel="Restart database" />
     </>
   );
 }

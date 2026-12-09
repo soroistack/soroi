@@ -7,12 +7,11 @@ import { History } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod/v4";
 import {
+  formatMoment,
   restoreNameFor,
   restoreTargetOf,
 } from "~/features/databases/backup-timeline";
 import { databaseNameSchema } from "~/features/databases/databases";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -33,8 +32,6 @@ export function RestoreDialog({
   point,
   pointLabel,
 }: RestoreDialogProps) {
-  const format = useFormat();
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -56,10 +53,7 @@ export function RestoreDialog({
         queryKey: trpc.databases.pathKey(),
       });
       toast.success(
-        t("databases.restoreDialog.restoring", {
-          copy: name,
-          name: database.name,
-        }),
+        `Restoring into "${name}". "${database.name}" keeps running.`,
       );
       const created = z.object({ id: z.string() }).safeParse(result);
       if (created.success) {
@@ -75,10 +69,7 @@ export function RestoreDialog({
   async function submit() {
     const parsed = databaseNameSchema.safeParse(name);
     if (!parsed.success) {
-      setError(
-        parsed.error.issues[0]?.message ??
-          t("databases.restoreDialog.enterAName"),
-      );
+      setError(parsed.error.issues[0]?.message ?? "Enter a name.");
       return;
     }
     setError(null);
@@ -102,13 +93,11 @@ export function RestoreDialog({
         trigger={
           <Button variant="primary">
             <History />
-            {t("databases.restoreDialog.restoreToThisTime")}
+            Restore to this time
           </Button>
         }
-        title={t("databases.restoreDialog.title", { point: pointLabel })}
-        description={t("databases.restoreDialog.description", {
-          name: database.name,
-        })}
+        title={`Restore to ${pointLabel}`}
+        description={`Soroi Deploy restores into a NEW database server. "${database.name}" keeps running. Switch over when you have checked the copy.`}
       >
         <form
           noValidate
@@ -119,13 +108,11 @@ export function RestoreDialog({
           }}
         >
           <Field
-            label={t("databases.restoreDialog.nameOfTheNew")}
+            label="Name of the new database"
             hint={
               point.kind === "time"
-                ? t("databases.restoreDialog.holdsAt", {
-                    moment: format.moment(point.time),
-                  })
-                : t("databases.restoreDialog.holdsTheDataAs")
+                ? `Holds the data as it was at ${formatMoment(point.time)}.`
+                : "Holds the data as it was when this backup ended."
             }
             error={error}
           >
@@ -137,17 +124,17 @@ export function RestoreDialog({
           </Field>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => setOpen(false)}>
-              {t("databases.restoreDialog.cancel")}
+              Cancel
             </Button>
             <Button type="submit" variant="primary" loading={flow.planning}>
-              {t("databases.restoreDialog.reviewRestore")}
+              Review restore
             </Button>
           </div>
         </form>
       </Dialog>
       <PlanConfirmDialog
         change={flow}
-        confirmLabel={t("databases.restoreDialog.restoreIntoNewDatabase")}
+        confirmLabel="Restore into new database"
       />
     </>
   );

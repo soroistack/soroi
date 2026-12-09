@@ -7,8 +7,7 @@ import { formatMb } from "~/features/app-databases/app-databases";
 import { RemoveSharedPostgresCard } from "~/features/app-databases/components/RemoveSharedPostgresCard";
 import { SharedDatabasesCard } from "~/features/app-databases/components/SharedDatabasesCard";
 import { useNow } from "~/features/databases/components/use-now";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
+import { timeAgo } from "~/features/databases/database-status";
 import { LockedCopiesCard } from "~/features/offsite-backups/components/LockedCopiesCard";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { useTRPC } from "~/platform/trpc-client";
@@ -36,8 +35,6 @@ function Stat({
 
 // One server's shared Postgres: its databases, memory, backups and the restore-a-copy flow.
 export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
-  const format = useFormat();
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const options = trpc.appDatabases.get.queryOptions({ id: instanceId });
@@ -66,7 +63,7 @@ export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
         className="text-fg-muted hover:text-fg inline-flex items-center gap-1.5 self-start text-sm"
       >
         <ArrowLeft aria-hidden className="size-4" />
-        {t("appDatabases.sharedPostgresDetail.databases")}
+        Databases
       </Link>
       <PageHeader
         title={detail.label}
@@ -74,13 +71,8 @@ export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <StatusDot status={view.dot} label={view.label} showLabel />
             <span>
-              {t("appDatabases.sharedPostgresDetail.postgresUsedBy", {
-                version: detail.version,
-              })}
-              {apps.length > 0
-                ? format.list(apps)
-                : t("appDatabases.sharedPostgresDetail.noAppsYet")}{" "}
-              {t("appDatabases.sharedPostgresDetail.free")}
+              Postgres {detail.version} · used by{" "}
+              {apps.length > 0 ? apps.join(", ") : "no apps yet"} · Free
             </span>
             {detail.server ? (
               <Link
@@ -88,9 +80,7 @@ export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
                 params={{ serverId: detail.server.id }}
                 className="hover:text-fg text-sm underline underline-offset-4"
               >
-                {t("appDatabases.sharedPostgresDetail.server", {
-                  name: detail.server.name,
-                })}
+                Server {detail.server.name}
               </Link>
             ) : null}
           </span>
@@ -104,46 +94,41 @@ export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
 
       <GlassPanel className="grid gap-5 p-4 sm:grid-cols-4 sm:p-5">
         <Stat
-          label={t("appDatabases.sharedPostgresDetail.connections")}
+          label="Connections"
           value={live ? `${live.connections} / ${live.maxConnections}` : "—"}
         />
         <Stat
-          label={t("appDatabases.sharedPostgresDetail.memory")}
+          label="Memory"
           value={
             live && live.memoryLimitBytes > 0
               ? `${formatBytes(live.memoryBytes)} / ${formatMb(detail.memoryMb)}`
-              : t("appDatabases.sharedDetail.upTo", {
-                  memory: formatMb(detail.memoryMb, t.locale),
-                })
+              : `up to ${formatMb(detail.memoryMb)}`
           }
           hint={
             headroom
-              ? t("appDatabases.sharedDetail.free", {
-                  free: formatMb(Math.max(0, headroom.freeMb), t.locale),
-                  total: formatMb(headroom.totalMb, t.locale),
-                })
+              ? `${formatMb(Math.max(0, headroom.freeMb))} of ${formatMb(headroom.totalMb)} stays free on the server`
               : undefined
           }
         />
         <Stat
-          label={t("appDatabases.sharedPostgresDetail.lastWalArchived")}
+          label="Last WAL archived"
           value={
             live?.lastArchivedAt
-              ? format.ago(live.lastArchivedAt, now)
+              ? timeAgo(live.lastArchivedAt, now)
               : detail.backupsOn
-                ? t("appDatabases.sharedDetail.noneYet")
+                ? "None yet"
                 : "Off"
           }
           hint={
             live?.lastFailedArchiveAt &&
             (!live.lastArchivedAt ||
               live.lastFailedArchiveAt > live.lastArchivedAt)
-              ? t("appDatabases.sharedDetail.archivingFailedSoroiDeploy")
+              ? "Archiving failed. Soroi Deploy retries."
               : undefined
           }
         />
         <Stat
-          label={t("appDatabases.sharedPostgresDetail.databases")}
+          label="Databases"
           value={String(detail.databases.length)}
           hint={formatBytes(
             detail.databases.reduce(
@@ -156,12 +141,10 @@ export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
 
       {headroom && !headroom.fits ? (
         <p className="border-flare/30 bg-flare/8 text-fg rounded-control border px-4 py-3 text-sm">
-          {t("appDatabases.sharedPostgresDetail.theAppsPostgresAnd", {
-            mb: formatMb(headroom.appsMb),
-            mb2: formatMb(headroom.postgresMb),
-            mb3: formatMb(headroom.systemMb),
-            mb4: formatMb(headroom.totalMb),
-          })}
+          The apps ({formatMb(headroom.appsMb)}), Postgres (
+          {formatMb(headroom.postgresMb)}) and the system (
+          {formatMb(headroom.systemMb)}) need more than the server's{" "}
+          {formatMb(headroom.totalMb)}. Resize the server or move an app.
         </p>
       ) : null}
 

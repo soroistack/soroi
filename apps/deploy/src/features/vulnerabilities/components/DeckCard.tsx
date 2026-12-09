@@ -2,10 +2,11 @@ import type { MotionValue } from "motion/react";
 import type { CardFix } from "~/features/patching/patching";
 import type { PatchView } from "~/features/vulnerabilities/vulnerabilities";
 import { motion, useMotionValue, useTransform } from "motion/react";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
 import { CardFixLine } from "~/features/patching/components/CardFixLine";
-import { toneLabel } from "~/features/vulnerabilities/vulnerabilities";
+import {
+  formatDay,
+  toneLabel,
+} from "~/features/vulnerabilities/vulnerabilities";
 import { Badge } from "~/ui/Badge";
 import { cn } from "~/ui/class-names";
 
@@ -120,15 +121,13 @@ export function DeckCard({
   fix,
   onOpen,
 }: DeckCardProps) {
-  const format = useFormat();
-  const t = useT();
   const m = useDeckMotion(position, index);
   const tone = TONE[patch.tone];
   const date = (label: string, value: string | undefined, fallback: string) => (
     <span className="flex flex-col gap-0.5">
       <span className="text-fg-subtle font-mono text-xs">{label}</span>
       <span className="text-fg font-mono text-sm tabular-nums sm:text-base">
-        {value ? format.date(value) : fallback}
+        {value ? formatDay(value) : fallback}
       </span>
     </span>
   );
@@ -163,9 +162,7 @@ export function DeckCard({
       ) : null}
       <span className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-2">
-          {patch.isNew ? (
-            <Badge tone="ion">{t("vulnerabilities.deckCard.new")}</Badge>
-          ) : null}
+          {patch.isNew ? <Badge tone="ion">New</Badge> : null}
           <span className={cn("text-sm font-medium", tone.text)}>
             {toneLabel(patch.tone)}
           </span>
@@ -183,37 +180,23 @@ export function DeckCard({
       </span>
       {fix ? <CardFixLine fix={fix} /> : null}
       <span className="border-line mt-auto grid grid-cols-2 gap-x-8 gap-y-3 border-t pt-4 sm:grid-cols-3 sm:justify-start">
+        {date("Reported", patch.reportedAt, "Not stated")}
+        {date("Made public", patch.publishedAt, "Not stated")}
         {date(
-          "Reported",
-          patch.reportedAt,
-          t("vulnerabilities.deckCard.notStated"),
-        )}
-        {date(
-          t("vulnerabilities.deckCard.madePublic"),
-          patch.publishedAt,
-          t("vulnerabilities.deckCard.notStated"),
-        )}
-        {date(
-          t("vulnerabilities.deckCard.fixReleased"),
+          "Fix released",
           patch.fixReleasedAt,
-          patch.fix
-            ? t("vulnerabilities.deckCard.notTaggedYet")
-            : t("vulnerabilities.deckCard.noFixYet"),
+          patch.fix ? "Not tagged yet" : "No fix yet",
         )}
       </span>
       <span className="flex flex-wrap items-end justify-between gap-3">
         <span className="text-fg text-sm font-medium sm:text-base">
-          {patch.fix
-            ? t("vulnerabilities.fixedIn", { version: patch.fix })
-            : t("vulnerabilities.deckCard.noFixedVersionYet")}
+          {patch.fix ? `Fixed in ${patch.fix}` : "No fixed version yet"}
           {patch.replacesOlder
-            ? t("vulnerabilities.deckCard.replaces", {
-                count: patch.replacesOlder,
-              })
+            ? `. Replaces ${patch.replacesOlder} older ${patch.replacesOlder === 1 ? "patch" : "patches"}.`
             : ""}
         </span>
         <span className="border-line-strong bg-raised text-fg rounded-control group-hover:border-ion/50 inline-flex h-10 items-center border px-4 text-sm font-medium transition-colors">
-          {t("vulnerabilities.deckCard.showTheFix")}
+          Show the fix
         </span>
       </span>
       <motion.span

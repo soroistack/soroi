@@ -1,28 +1,21 @@
 import type { LinkProps } from "@tanstack/react-router";
 import type { AppCardState } from "~/features/home/components/stack-health";
 import { Link } from "@tanstack/react-router";
-import { useT } from "~/features/i18n/use-t";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { cn } from "~/ui/class-names";
 
 const STATES = {
-  live: {
-    dot: "bg-ion shadow-[0_0_6px_var(--color-ion)]",
-    label: "home.stackAppChip.live",
-  },
-  deploying: {
-    dot: "bg-flare status-pulse-fast",
-    label: "home.stackAppChip.deploying",
-  },
+  live: { dot: "bg-ion shadow-[0_0_6px_var(--color-ion)]", label: "Live" },
+  deploying: { dot: "bg-flare status-pulse-fast", label: "Deploying" },
   deployFailed: {
     dot: "bg-danger shadow-[0_0_6px_var(--color-danger)]",
-    label: "home.stackAppChip.deployFailed",
+    label: "Deploy failed",
   },
   failed: {
     dot: "bg-danger shadow-[0_0_6px_var(--color-danger)]",
-    label: "home.stackAppChip.down",
+    label: "Down",
   },
-  idle: { dot: "border-fg-subtle border", label: "home.stackAppChip.stopped" },
+  idle: { dot: "border-fg-subtle border", label: "Stopped" },
 } as const;
 
 const STATE_TEXT = {
@@ -46,12 +39,11 @@ export function StackAppChip({
   memoryBytes,
   link,
 }: StackAppChipProps) {
-  const t = useT();
   const view = STATES[state];
   return (
     <Link
       {...link}
-      aria-label={t("home.stackAppChip.aria", { name, state: t(view.label) })}
+      aria-label={`App ${name}, ${view.label}`}
       className={cn(
         "rounded-control border-line bg-raised/60 hover:border-line-strong hover:bg-raised relative inline-flex h-8 items-center gap-2 overflow-hidden border px-2.5 text-sm transition-colors",
         (state === "failed" || state === "deployFailed") &&
@@ -78,7 +70,7 @@ export function StackAppChip({
         )
       ) : (
         <span className={cn("relative text-xs", STATE_TEXT[state])}>
-          {t(view.label)}
+          {view.label}
         </span>
       )}
     </Link>

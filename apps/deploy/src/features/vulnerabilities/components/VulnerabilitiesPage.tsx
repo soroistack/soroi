@@ -1,8 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { useNow } from "~/features/databases/components/use-now";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
+import { timeAgo } from "~/features/databases/database-status";
 import { PatchActivityNote } from "~/features/patching/components/PatchActivityNote";
 import { ReadyPatches } from "~/features/patching/components/ReadyPatches";
 import { PatchDeck } from "~/features/vulnerabilities/components/PatchDeck";
@@ -20,8 +19,6 @@ export function VulnerabilitiesPage({
   openId,
   onOpen,
 }: VulnerabilitiesPageProps) {
-  const format = useFormat();
-  const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.vulnerabilities.page.queryOptions());
   const { data: fixes } = useSuspenseQuery(
@@ -33,30 +30,23 @@ export function VulnerabilitiesPage({
 
   const since = data.previousVisitAt
     ? data.newCount
-      ? t("vulnerabilities.vulnerabilitiesPage.newSince", {
-          count: data.newCount,
-          ago: format.ago(data.previousVisitAt, now),
-        })
-      : t("vulnerabilities.vulnerabilitiesPage.nothingNew", {
-          ago: format.ago(data.previousVisitAt, now),
-        })
-    : t("vulnerabilities.vulnerabilitiesPage.theLast30Days");
+      ? `${data.newCount} new since your last visit, ${timeAgo(data.previousVisitAt, now)}.`
+      : `Nothing new since your last visit, ${timeAgo(data.previousVisitAt, now)}.`
+    : "The last 30 days.";
 
   return (
     <>
       <PageHeader
-        title={t("vulnerabilities.vulnerabilitiesPage.vulnerabilities")}
+        title="Vulnerabilities"
         description={
           data.patches.length
-            ? `${t("vulnerabilities.vulnerabilitiesPage.critical", { count: data.patches.length })} ${exploited ? t("vulnerabilities.vulnerabilitiesPage.exploited", { count: exploited }) : t("vulnerabilities.vulnerabilitiesPage.noneExploitedInThe")} ${since}`
+            ? `${data.patches.length} critical ${data.patches.length === 1 ? "patch" : "patches"} for the common web stack. ${exploited ? `${exploited} already exploited in the wild.` : "None exploited in the wild yet."} ${since}`
             : since
         }
         meta={
           data.checkedAt
-            ? t("vulnerabilities.vulnerabilitiesPage.feedsRead", {
-                ago: format.ago(data.checkedAt, now),
-              })
-            : t("vulnerabilities.vulnerabilitiesPage.feedsNotReadYet")
+            ? `Feeds read ${timeAgo(data.checkedAt, now)}`
+            : "Feeds not read yet"
         }
       />
       <PatchActivityNote readyHref={false} />
@@ -70,11 +60,11 @@ export function VulnerabilitiesPage({
       ) : (
         <EmptyState
           icon={ShieldCheck}
-          title={t("vulnerabilities.vulnerabilitiesPage.noCriticalPatches")}
+          title="No critical patches"
           description={
             data.checkedAt
-              ? t("vulnerabilities.vulnerabilitiesPage.nothingCriticalCameOut")
-              : t("vulnerabilities.vulnerabilitiesPage.theFirstReadOf")
+              ? "Nothing critical came out for PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu or Arch in the last 30 days."
+              : "The first read of the feeds runs in the background and takes a few minutes."
           }
         />
       )}

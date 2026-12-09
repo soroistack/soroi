@@ -7,8 +7,7 @@ import {
 } from "~/features/apps/components/app-status";
 import { DeployCommit } from "~/features/apps/components/DeployCommit";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
+import { timeAgo } from "~/features/databases/database-status";
 import { Button } from "~/ui/Button";
 import { cn } from "~/ui/class-names";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
@@ -34,8 +33,6 @@ export function DeploymentRow({
   onOpen,
   onRollback,
 }: DeploymentRowProps) {
-  const format = useFormat();
-  const t = useT();
   const current = deployment.id === currentDeploymentId;
   return (
     <li
@@ -51,7 +48,7 @@ export function DeploymentRow({
         deployment={deployment}
         provider={provider}
         repo={repo}
-        meta={format.ago(deployment.createdAt, now)}
+        meta={timeAgo(deployment.createdAt, now)}
       />
       <span className="text-fg-subtle col-start-2 font-mono text-xs tabular-nums sm:col-start-auto sm:text-right">
         {formatDuration(deployment.durationMs)}
@@ -59,27 +56,23 @@ export function DeploymentRow({
       <div className="col-start-2 flex flex-wrap items-center gap-2 sm:col-start-auto sm:justify-end">
         <DeploymentBadge status={deployment.status} />
         {current ? (
-          <span className="text-fg-subtle text-xs">
-            {t("apps.deploymentRow.runningNow")}
-          </span>
+          <span className="text-fg-subtle text-xs">Running now</span>
         ) : null}
         <Button size="sm" variant="ghost" onClick={onOpen}>
           <ScrollText />
-          {t("apps.deploymentRow.log")}
+          Log
         </Button>
         {canRollBackTo(deployment, currentDeploymentId) ? (
           <ConfirmDialog
             trigger={
               <Button size="sm" variant="ghost">
                 <Undo2 />
-                {t("apps.deploymentRow.rollBackToThis")}
+                Roll back to this
               </Button>
             }
-            title={t("apps.deploymentRow.rollBackTitle", {
-              number: String(deployment.number),
-            })}
-            description={t("apps.deploymentRow.soroiDeployRunsThis")}
-            confirmLabel={t("apps.deploymentRow.rollBack")}
+            title={`Roll back to deploy #${deployment.number}?`}
+            description="Soroi Deploy runs this deploy's image again with today's environment variables. The release command does not run. Your next push deploys as usual."
+            confirmLabel="Roll back"
             onConfirm={onRollback}
           />
         ) : null}

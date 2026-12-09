@@ -1,7 +1,5 @@
 import type { Plan } from "~/features/operations/operations";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
-import { costAmount } from "~/features/operations/components/PlanCostTable";
+import { formatCents } from "~/features/billing/format-money";
 
 // What a plan does. A bundle shows its effects grouped by step, in run order.
 export function PlanEffects({
@@ -9,8 +7,6 @@ export function PlanEffects({
 }: {
   plan: Pick<Plan, "effects" | "steps">;
 }) {
-  const format = useFormat();
-  const t = useT();
   if (!plan.steps) {
     return (
       <ul className="text-fg flex list-disc flex-col gap-1.5 pl-5 text-sm">
@@ -35,8 +31,10 @@ export function PlanEffects({
                 </span>
                 <span className="text-fg-muted font-mono text-xs tabular-nums">
                   {!step.paid
-                    ? t("operations.planEffects.free")
-                    : costAmount(t, format, step.cost)}
+                    ? "Free"
+                    : step.cost.oneOffCents
+                      ? `${formatCents(step.cost.oneOffCents)} now${step.cost.monthlyCents > 0 ? ` + ${formatCents(step.cost.monthlyCents)}/mo` : ""}`
+                      : `${formatCents(step.cost.monthlyCents)}/mo`}
                 </span>
               </div>
               <ul className="text-fg-muted flex list-disc flex-col gap-1 pl-4 text-[0.8125rem]">
@@ -49,7 +47,8 @@ export function PlanEffects({
         ))}
       </ol>
       <p className="text-fg-subtle text-[0.8125rem]">
-        {t("operations.planEffects.stepsRunInThis")}
+        Steps run in this order. If one fails, Soroi Deploy stops there and
+        keeps what the earlier steps made. Nothing is undone automatically.
       </p>
     </div>
   );

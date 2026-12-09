@@ -1,5 +1,3 @@
-import type { Format } from "~/features/i18n/format";
-import type { Translate } from "~/features/i18n/translator";
 import type { StoredActor } from "~/features/operations/operations";
 
 // How often the approvals list and the nav count check for new plans.
@@ -30,26 +28,6 @@ export function formatPlanCost(cost: {
     : `${once}, once`;
 }
 
-// The same price as formatPlanCost, in the reader's language. MCP results keep the English one.
-export function planCostText(
-  t: Translate,
-  format: Format,
-  cost: { monthlyCents: number; oneOffCents?: number },
-) {
-  const monthly = (cents: number) =>
-    cents === 0
-      ? t("approvals.cost.free")
-      : t("approvals.cost.monthly", { price: format.money(cents) });
-  if (!cost.oneOffCents) return monthly(cost.monthlyCents);
-  const once = format.money(cost.oneOffCents);
-  return cost.monthlyCents > 0
-    ? t("approvals.cost.nowPlusMonthly", {
-        once,
-        monthly: monthly(cost.monthlyCents),
-      })
-    : t("approvals.cost.onceNow", { once });
-}
-
 export function approvalPath(planId: string) {
   return `/approvals/${planId}`;
 }
@@ -69,28 +47,6 @@ export function describePlanActor(
       return "A person in Soroi Deploy";
     case "system":
       return "Soroi Deploy";
-  }
-}
-
-export function planActorText(
-  t: Translate,
-  actor: StoredActor,
-  agentNames: Record<string, string>,
-) {
-  switch (actor.type) {
-    case "mcp":
-      return t("approvals.actor.mcp", {
-        agent:
-          actor.label ??
-          agentNames[actor.tokenId] ??
-          t("approvals.actor.anAgent"),
-      });
-    case "assistant":
-      return t("approvals.actor.assistant");
-    case "user":
-      return t("approvals.actor.user");
-    case "system":
-      return t("approvals.actor.system");
   }
 }
 

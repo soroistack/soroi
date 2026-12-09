@@ -8,7 +8,6 @@ import { cn } from "../class-names";
 import { Avatar } from "../display/Avatar";
 import { MenuItem } from "./MenuItem";
 import { useDismiss } from "./use-dismiss";
-import { useUiText } from "../text/ui-text";
 
 // The avatar opens this app's menu: the app's own entries, then account settings in
 // Soroi Account and sign-out. Signing out ends the shared session for every app.
@@ -23,7 +22,6 @@ export function UserMenu({
   onSignOut: () => Promise<unknown>;
   items?: UserMenuItem[];
 }) {
-  const text = useUiText();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -31,12 +29,12 @@ export function UserMenu({
 
   const fixed: UserMenuItem[] = [
     {
-      label: text.accountSettings,
+      label: "Account settings",
       icon: UserRound,
       href: appUrl("account", domain, "/profile"),
     },
     {
-      label: text.signOut,
+      label: "Sign out",
       icon: LogOut,
       onSelect: async () => {
         await onSignOut();
@@ -51,7 +49,7 @@ export function UserMenu({
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={text.yourMenu}
+        aria-label="Your menu"
         title={user.email}
         onClick={() => setOpen((value) => !value)}
         className={cn(
@@ -69,7 +67,7 @@ export function UserMenu({
       {open ? (
         <div
           role="menu"
-          aria-label={text.yourMenu}
+          aria-label="Your menu"
           className="border-line-strong bg-surface shadow-menu animate-pop-in rounded-panel absolute top-full right-0 z-50 mt-1.5 w-64 origin-top-right border p-1.5"
         >
           <div className="flex items-center gap-3 px-2.5 pt-1.5 pb-2.5">

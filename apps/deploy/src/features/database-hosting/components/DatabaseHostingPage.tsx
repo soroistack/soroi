@@ -5,13 +5,14 @@ import {
   accountSignupUrl,
   accountUrl,
 } from "~/features/accounts/accounts";
+import { formatCents } from "~/features/billing/format-money";
 import { AgentSetup } from "~/features/database-hosting/components/AgentSetup";
 import { ConnectionAnatomy } from "~/features/database-hosting/components/ConnectionAnatomy";
 import { IncludedList } from "~/features/database-hosting/components/IncludedList";
 import { PageSection } from "~/features/database-hosting/components/PageSection";
 import { PlanTable } from "~/features/database-hosting/components/PlanTable";
 import { StartSteps } from "~/features/database-hosting/components/StartSteps";
-import { useDatabaseHostingText } from "~/features/database-hosting/database-hosting-text";
+import { databaseHostingText } from "~/features/database-hosting/database-hosting-text";
 import { databasePlans } from "~/features/database-hosting/database-plans";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
@@ -19,7 +20,7 @@ import { SOROI_DOMAIN } from "~/platform/suite-domain";
 const CREATE_PATH = "/databases/new";
 
 export function DatabaseHostingPage({ prices }: { prices: PlanPrices }) {
-  const text = useDatabaseHostingText();
+  const text = databaseHostingText;
   const plans = databasePlans(prices);
   const createHref = accountSignupUrl(CREATE_PATH);
   const signInHref = accountLoginUrl("/databases");
@@ -95,7 +96,7 @@ export function DatabaseHostingPage({ prices }: { prices: PlanPrices }) {
             <p className="text-fg-muted">
               {smallest === null
                 ? text.closing.unpriced
-                : text.closing.priced(smallest)}
+                : text.closing.priced(formatCents(smallest))}
             </p>
           </div>
           <a href={createHref} className={createButton}>

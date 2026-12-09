@@ -1,5 +1,4 @@
 import type { DatabaseDetailData } from "~/features/databases/database-types";
-import { useT } from "~/features/i18n/use-t";
 import { ActionProgress } from "~/features/operations/components/ActionProgress";
 import { Card } from "~/ui/Card";
 import { ProgressBar } from "~/ui/ProgressBar";
@@ -17,7 +16,6 @@ export function SetupProgress({
   planId,
   onDone,
 }: SetupProgressProps) {
-  const t = useT();
   const restoring = database.status === "restoring";
   const busy = database.status === "provisioning" || restoring;
   if (!busy && !planId) return null;
@@ -26,13 +24,15 @@ export function SetupProgress({
     <Card
       title={
         restoring
-          ? t("databases.setupProgress.restoringYourData")
+          ? "Restoring your data"
           : busy
-            ? t("databases.setupProgress.settingUpYourDatabase")
-            : t("databases.setupProgress.changeInProgress")
+            ? "Setting up your database"
+            : "Change in progress"
       }
       description={
-        busy ? t("databases.setupProgress.thisTakesAbout5") : undefined
+        busy
+          ? "This takes about 5 minutes. You can leave this page. The status turns to Running when it is ready."
+          : undefined
       }
     >
       <div className="flex flex-col gap-4">
@@ -50,8 +50,8 @@ export function SetupProgress({
             showValue
             label={
               restoring
-                ? t("databases.setupProgress.copyingDataFromThe")
-                : t("databases.setupProgress.installingPostgresAndThe")
+                ? "Copying data from the backups"
+                : "Installing Postgres and the Soroi Deploy agent"
             }
           />
         ) : null}

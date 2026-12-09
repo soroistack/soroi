@@ -1,4 +1,3 @@
-import { useT } from "~/features/i18n/use-t";
 import { CommandSnippet } from "~/ui/CommandSnippet";
 
 interface TunnelSnippetsProps {
@@ -7,19 +6,18 @@ interface TunnelSnippetsProps {
 
 // Postgres listens only inside the server. An SSH tunnel brings it to localhost:15432.
 export function TunnelSnippets({ snippets }: TunnelSnippetsProps) {
-  const t = useT();
   return (
     <div className="flex flex-col gap-3">
       <CommandSnippet
-        label={t("appDatabases.tunnelSnippets.n1OpenTheTunnel")}
+        label="1. Open the tunnel (keep it running)"
         code={snippets.ssh}
       />
       <CommandSnippet
-        label={t("appDatabases.tunnelSnippets.n2ConnectWithPsql")}
+        label="2. Connect with psql in another terminal"
         code={snippets.psql}
       />
       <CommandSnippet
-        label={t("appDatabases.tunnelSnippets.orConnectDbeeIn")}
+        label="Or connect dbee in Neovim to this URL"
         code={snippets.url}
       />
     </div>

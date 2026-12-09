@@ -19,7 +19,6 @@ import {
   databaseNameSchema,
   POSTGRES_VERSIONS,
 } from "~/features/databases/databases";
-import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -44,7 +43,6 @@ function firstFreeName(taken: readonly string[]) {
 
 // The create page. Sign-up from the database hosting page lands here.
 export function CreateDatabaseForm() {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -67,7 +65,7 @@ export function CreateDatabaseForm() {
       await queryClient.invalidateQueries({
         queryKey: trpc.databases.list.queryKey(),
       });
-      toast.success(t("databases.createDatabaseForm.databaseCreatedSaveIts"));
+      toast.success("Database created. Save its password on the next page.");
       if (created.success) {
         await navigate({
           to: "/databases/$databaseId",
@@ -88,14 +86,11 @@ export function CreateDatabaseForm() {
   async function submit() {
     const parsed = databaseNameSchema.safeParse(name);
     if (!parsed.success) {
-      setNameError(
-        parsed.error.issues[0]?.message ??
-          t("databases.createDatabaseForm.enterAName"),
-      );
+      setNameError(parsed.error.issues[0]?.message ?? "Enter a name.");
       return;
     }
     if (publicAccess && allowedCidrs.length === 0) {
-      toast.error(t("databases.createDatabaseForm.addAtLeastOne"));
+      toast.error("Add at least one IP range, or turn off internet access.");
       return;
     }
     if (!chosenLocation) return;
@@ -117,20 +112,20 @@ export function CreateDatabaseForm() {
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       <PageHeader
-        title={t("databases.createDatabaseForm.createDatabase")}
-        description={t("databases.createDatabaseForm.managedPostgres")}
+        title="Create database"
+        description="A managed Postgres database, with backups and restore to any minute. Soroi Deploy shows the password once."
       />
       <GlassPanel className="p-5 sm:p-6">
         {options.isError ? (
           <Alert tone="danger">{options.error.message}</Alert>
         ) : !data ? (
           <p className="text-fg-muted flex items-center gap-2 text-sm">
-            <Spinner />{" "}
-            {t("databases.createDatabaseForm.loadingSizesAndPrices")}
+            <Spinner /> Loading sizes and prices
           </p>
         ) : data.locations.length === 0 ? (
           <Alert tone="info">
-            {t("databases.createDatabaseForm.databasesAreNotAvailable")}
+            Databases are not available on this Soroi Deploy yet. The operator
+            has not set up backup storage.
           </Alert>
         ) : (
           <form
@@ -142,8 +137,8 @@ export function CreateDatabaseForm() {
             }}
           >
             <Field
-              label={t("databases.createDatabaseForm.name")}
-              hint={t("databases.createDatabaseForm.lowercaseLettersDigitsAnd")}
+              label="Name"
+              hint="Lowercase letters, digits and hyphens."
               error={nameError}
             >
               <Input
@@ -153,9 +148,7 @@ export function CreateDatabaseForm() {
               />
             </Field>
             <fieldset className="flex flex-col gap-2">
-              <legend className="text-fg mb-2 text-sm font-medium">
-                {t("databases.createDatabaseForm.size")}
-              </legend>
+              <legend className="text-fg mb-2 text-sm font-medium">Size</legend>
               <SizePicker
                 sizes={data.sizes}
                 location={chosenLocation ?? ""}
@@ -163,15 +156,15 @@ export function CreateDatabaseForm() {
                 onChange={setSize}
               />
               <p className="text-fg-subtle text-caption">
-                {t("databases.createDatabaseForm.youCanGrowIt")}
+                You can grow it later in Settings.
               </p>
             </fieldset>
             <Field
-              label={t("databases.createDatabaseForm.location")}
+              label="Location"
               hint={
                 chosenLocation && chosenLocation === data.defaultLocation
-                  ? t("databases.createDatabaseForm.whereYourServersRun")
-                  : t("databases.createDatabaseForm.yourServersReachIt")
+                  ? "Where your servers run, so they connect over the private network."
+                  : "Your servers reach it over the private network in the same region."
               }
             >
               <Select
@@ -186,14 +179,14 @@ export function CreateDatabaseForm() {
             </Field>
             <div className="flex flex-col gap-2">
               <Switch
-                label={t(
-                  "databases.createDatabaseForm.allowConnectionsFromThe",
-                )}
+                label="Allow connections from the internet"
                 checked={publicAccess}
                 onCheckedChange={setPublicAccess}
               />
               <p className="text-fg-muted text-caption">
-                {t("databases.createDatabaseForm.offIsSafestOnly")}
+                Off is safest: only your servers can connect. Turn it on to
+                connect from your laptop or another cloud. Only the IP ranges
+                you list get in, and always over TLS.
               </p>
               {publicAccess ? (
                 <CidrListEditor
@@ -204,12 +197,10 @@ export function CreateDatabaseForm() {
             </div>
             <details className="group">
               <summary className="text-fg-muted hover:text-fg cursor-pointer text-sm">
-                {t("databases.createDatabaseForm.moreOptions")}
+                More options
               </summary>
               <div className="mt-3">
-                <Field
-                  label={t("databases.createDatabaseForm.postgresVersion")}
-                >
+                <Field label="Postgres version">
                   <Select
                     items={POSTGRES_VERSIONS.map((entry) => ({
                       value: entry,
@@ -226,14 +217,14 @@ export function CreateDatabaseForm() {
                 <span className="text-fg font-mono text-base tabular-nums">
                   {chosenPrice ? formatCents(chosenPrice.monthlyCents) : ""}
                 </span>{" "}
-                {t("databases.createDatabaseForm.perMonthExclVat")}
+                per month, excl. VAT. Backups included.
               </p>
               <div className="flex flex-col-reverse gap-2 sm:flex-row">
                 <Link
                   to="/databases"
                   className={buttonVariants({ variant: "ghost" })}
                 >
-                  {t("databases.createDatabaseForm.cancel")}
+                  Cancel
                 </Link>
                 <Button
                   type="submit"
@@ -241,17 +232,14 @@ export function CreateDatabaseForm() {
                   loading={change.planning}
                   disabled={!chosenPrice}
                 >
-                  {t("databases.createDatabaseForm.reviewAndCreate")}
+                  Review and create
                 </Button>
               </div>
             </div>
           </form>
         )}
       </GlassPanel>
-      <PlanConfirmDialog
-        change={change}
-        confirmLabel={t("databases.createDatabaseForm.createDatabase")}
-      />
+      <PlanConfirmDialog change={change} confirmLabel="Create database" />
     </div>
   );
 }

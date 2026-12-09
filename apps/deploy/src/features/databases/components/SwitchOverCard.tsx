@@ -4,7 +4,6 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRightLeft } from "lucide-react";
 import { toast } from "sonner";
 import { SWITCH_OVER_KEEP_DAYS } from "~/features/databases/databases";
-import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -44,7 +43,6 @@ function candidateOf(database: DatabaseDetailData) {
 }
 
 export function SwitchOverCard({ database }: { database: DatabaseDetailData }) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -54,7 +52,7 @@ export function SwitchOverCard({ database }: { database: DatabaseDetailData }) {
       await queryClient.invalidateQueries({
         queryKey: trpc.databases.pathKey(),
       });
-      toast.success(t("databases.switchOverCard.switchedOverYourApps"));
+      toast.success("Switched over. Your apps now reach the restored copy.");
       if (candidate) {
         await navigate({
           to: "/databases/$databaseId",
@@ -73,15 +71,10 @@ export function SwitchOverCard({ database }: { database: DatabaseDetailData }) {
         className="border-ion/35"
         title={
           candidate.onCopyPage
-            ? t("databases.switchOverCard.isCopy", {
-                name: candidate.originalName,
-              })
-            : t("databases.switchOverCard.ready", { name: candidate.copyName })
+            ? `This is a restored copy of "${candidate.originalName}"`
+            : `Restored copy "${candidate.copyName}" is ready`
         }
-        description={t("databases.switchOverCard.description", {
-          name: candidate.originalName,
-          days: SWITCH_OVER_KEEP_DAYS,
-        })}
+        description={`Check the data in it first. Switching over gives the copy the name and private address of "${candidate.originalName}", so your apps reach it without changes. "${candidate.originalName}" stops and stays for ${SWITCH_OVER_KEEP_DAYS} days.`}
         actions={
           <>
             {candidate.onCopyPage ? null : (
@@ -90,7 +83,7 @@ export function SwitchOverCard({ database }: { database: DatabaseDetailData }) {
                 params={{ databaseId: candidate.copyId }}
                 className={buttonVariants({ variant: "ghost", size: "sm" })}
               >
-                {t("databases.switchOverCard.openCopy")}
+                Open copy
               </Link>
             )}
             <Button
@@ -105,15 +98,12 @@ export function SwitchOverCard({ database }: { database: DatabaseDetailData }) {
               }
             >
               <ArrowRightLeft />
-              {t("databases.switchOverCard.switchOver")}
+              Switch over
             </Button>
           </>
         }
       />
-      <PlanConfirmDialog
-        change={flow}
-        confirmLabel={t("databases.switchOverCard.switchOver")}
-      />
+      <PlanConfirmDialog change={flow} confirmLabel="Switch over" />
     </>
   );
 }

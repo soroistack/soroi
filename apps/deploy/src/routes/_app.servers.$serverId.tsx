@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
-import { pageTitle } from "~/features/i18n/page-title";
 import { ServerDetail } from "~/features/servers/components/ServerDetail";
 import {
   DEFAULT_METRIC_WINDOW,
@@ -9,9 +8,7 @@ import {
 import { notFoundOnMissing } from "~/platform/route-errors";
 
 export const Route = createFileRoute("/_app/servers/$serverId")({
-  head: () => ({
-    meta: [{ title: pageTitle("pageTitles.server") }],
-  }),
+  head: () => ({ meta: [{ title: "Server · Soroi Deploy" }] }),
   // The plan whose progress the page shows, e.g. right after a launch.
   validateSearch: z.object({
     plan: z.uuid().optional().catch(undefined),

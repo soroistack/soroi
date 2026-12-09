@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
-import { useT } from "~/features/i18n/use-t";
 import { ActionProgress } from "~/features/operations/components/ActionProgress";
 import { useTRPC } from "~/platform/trpc-client";
 import { GlassPanel } from "~/ui/GlassPanel";
@@ -21,7 +20,6 @@ export function ServerPlanProgress({
   planId,
   onDone,
 }: ServerPlanProgressProps) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const refresh = useMutation(trpc.servers.refresh.mutationOptions());
@@ -55,7 +53,7 @@ export function ServerPlanProgress({
     >
       <GlassPanel className="flex flex-col gap-3 p-4 sm:p-5">
         <h2 className="text-fg text-sm font-semibold">
-          {settled ? "Done" : t("servers.serverPlanProgress.inProgress")}
+          {settled ? "Done" : "In progress"}
         </h2>
         <ActionProgress
           planId={planId}

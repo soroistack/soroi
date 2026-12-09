@@ -1,11 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { pageTitle } from "~/features/i18n/page-title";
 import { SshKeyList } from "~/features/ssh-keys/components/SshKeyList";
 
 export const Route = createFileRoute("/_app/ssh-keys")({
-  head: () => ({
-    meta: [{ title: pageTitle("pageTitles.sshKeys") }],
-  }),
+  head: () => ({ meta: [{ title: "SSH keys · Soroi Deploy" }] }),
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(
       context.trpc.sshKeys.list.queryOptions(),

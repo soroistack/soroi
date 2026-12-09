@@ -1,8 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { motion } from "motion/react";
-import { useFormat } from "~/features/i18n/use-t";
-import { useT } from "~/features/i18n/use-t";
+import { formatCents } from "~/features/billing/format-money";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { listItem } from "~/ui/motion-presets";
 import { NumberTicker } from "~/ui/NumberTicker";
@@ -28,8 +27,6 @@ export function LaunchCard({
   children,
   action,
 }: LaunchCardProps) {
-  const t = useT();
-  const format = useFormat();
   return (
     <motion.div variants={listItem} className="flex">
       <GlassPanel className="hover:border-line-strong flex w-full flex-col gap-4 p-5 transition-colors">
@@ -50,23 +47,18 @@ export function LaunchCard({
         <div className="border-line flex items-center justify-between gap-3 border-t pt-4">
           {monthlyCents === null ? (
             <span className="text-fg-subtle text-[0.8125rem]">
-              {priceNote ?? t("home.launchCard.priceUnavailable")}
+              {priceNote ?? "Price unavailable"}
             </span>
           ) : monthlyCents === 0 ? (
-            <span className="text-fg font-mono text-base">
-              {t("home.launchCard.free")}
-            </span>
+            <span className="text-fg font-mono text-base">Free</span>
           ) : (
             <span className="text-fg text-sm">
               <NumberTicker
                 value={monthlyCents}
-                format={(cents) => format.money(Math.round(cents))}
+                format={(cents) => formatCents(Math.round(cents))}
                 className="text-base"
               />
-              <span className="text-fg-subtle text-xs">
-                {" "}
-                {t("home.launchCard.mo")}
-              </span>
+              <span className="text-fg-subtle text-xs"> /mo</span>
             </span>
           )}
           {action}

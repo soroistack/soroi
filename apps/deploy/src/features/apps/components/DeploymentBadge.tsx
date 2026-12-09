@@ -3,12 +3,10 @@ import {
   DEPLOYMENT_STATUS_VIEW,
   isDeploymentActive,
 } from "~/features/apps/components/app-status";
-import { useT } from "~/features/i18n/use-t";
 import { Badge } from "~/ui/Badge";
 import { cn } from "~/ui/class-names";
 
 export function DeploymentBadge({ status }: { status: DeploymentStatus }) {
-  const t = useT();
   const view = DEPLOYMENT_STATUS_VIEW[status];
   return (
     <Badge tone={view.tone}>
@@ -21,7 +19,7 @@ export function DeploymentBadge({ status }: { status: DeploymentStatus }) {
           )}
         />
       ) : null}
-      {t(view.labelKey)}
+      {view.label}
     </Badge>
   );
 }

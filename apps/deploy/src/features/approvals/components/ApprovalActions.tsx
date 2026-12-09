@@ -2,9 +2,7 @@ import type { Plan } from "~/features/operations/operations";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { planCostText } from "~/features/approvals/approvals";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
+import { formatPlanCost } from "~/features/approvals/approvals";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
@@ -14,8 +12,6 @@ function message(error: unknown, fallback: string) {
 }
 
 export function ApprovalActions({ plan }: { plan: Plan }) {
-  const format = useFormat();
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -37,9 +33,9 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
   async function run() {
     try {
       await execute.mutateAsync({ planId: plan.id });
-      toast.success(t("approvals.actions.planApprovedAndDone"));
+      toast.success("Plan approved and done.");
     } catch (error) {
-      toast.error(message(error, t("approvals.actions.thePlanDidNot")));
+      toast.error(message(error, "The plan did not run."));
     }
   }
 
@@ -47,9 +43,7 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
     try {
       await approve.mutateAsync({ planId: plan.id });
     } catch (error) {
-      toast.error(
-        message(error, t("approvals.actions.approvalFailedTryAgain")),
-      );
+      toast.error(message(error, "Approval failed. Try again."));
       await refresh();
       return;
     }
@@ -61,9 +55,9 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
   async function rejectPlan() {
     try {
       await reject.mutateAsync({ planId: plan.id });
-      toast.success(t("approvals.actions.planRejectedNothingChanged"));
+      toast.success("Plan rejected. Nothing changed.");
     } catch (error) {
-      toast.error(message(error, t("approvals.actions.rejectFailedTryAgain")));
+      toast.error(message(error, "Reject failed. Try again."));
     }
     await refresh();
   }
@@ -75,7 +69,7 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
         loading={execute.isPending}
         onClick={() => void run().then(refresh)}
       >
-        {t("approvals.approvalActions.runApprovedPlan")}
+        Run approved plan
       </Button>
     );
   }
@@ -89,7 +83,7 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
         disabled={approve.isPending || execute.isPending}
         onClick={() => void rejectPlan()}
       >
-        {t("approvals.approvalActions.reject")}
+        Reject
       </Button>
       <ConfirmDialog
         trigger={
@@ -97,17 +91,17 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
             variant={plan.destructive ? "danger" : "primary"}
             disabled={reject.isPending}
           >
-            {t("approvals.approvalActions.approve")}
+            Approve
           </Button>
         }
         title={
           plan.destructive
-            ? t("approvals.actions.approveADestructiveChange")
-            : t("approvals.actions.approveThisChange")
+            ? "Approve a destructive change?"
+            : "Approve this change?"
         }
-        description={t("approvals.approvalActions.soroiDeployRunsThe")}
+        description="Soroi Deploy runs the plan right after you approve it."
         tone={plan.destructive ? "danger" : "primary"}
-        confirmLabel={t("approvals.approvalActions.approveAndRun")}
+        confirmLabel="Approve and run"
         onConfirm={approveAndRun}
       >
         <div className="border-line bg-raised/50 rounded-control flex flex-col gap-2 border p-3 text-sm">
@@ -117,9 +111,9 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
             ))}
           </ul>
           <p className="text-fg-muted">
-            {t("approvals.approvalActions.cost")}
+            Cost:{" "}
             <span className="text-fg font-mono tabular-nums">
-              {planCostText(t, format, plan.cost)}
+              {formatPlanCost(plan.cost)}
             </span>
           </p>
         </div>

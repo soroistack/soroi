@@ -3,7 +3,6 @@ import type { NavItem } from "~/features/shell/nav-items";
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { PendingApprovalsCount } from "~/features/approvals/components/PendingApprovalsCount";
-import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { spring } from "~/ui/motion-presets";
 
@@ -14,7 +13,6 @@ interface NavLinkProps {
 }
 
 export function NavLink({ item, active, onNavigate }: NavLinkProps) {
-  const t = useT();
   const Icon = item.icon;
 
   return (
@@ -42,7 +40,7 @@ export function NavLink({ item, active, onNavigate }: NavLinkProps) {
           active ? "text-ion" : "text-fg-subtle group-hover:text-fg-muted",
         )}
       />
-      <span className="relative">{t(item.label)}</span>
+      <span className="relative">{item.label}</span>
       {item.badge === "pendingApprovals" ? <PendingApprovalsCount /> : null}
     </Link>
   );

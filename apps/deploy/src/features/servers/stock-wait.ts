@@ -1,7 +1,5 @@
-import type { Format } from "~/features/i18n/format";
-import type { MessageKey } from "~/features/i18n/messages";
-import type { Translate } from "~/features/i18n/translator";
 import { z } from "zod/v4";
+import { timeAgo } from "~/features/databases/database-status";
 import { LOCATION_CODES } from "~/features/locations/locations";
 import {
   createServerInput,
@@ -38,15 +36,15 @@ export const ACTIVE_STOCK_WAIT_STATUSES: readonly StockWaitStatus[] = [
   "starting",
 ];
 
-export const STOCK_WAIT_STATUS_KEYS: Record<StockWaitStatus, MessageKey> = {
-  waiting: "servers.stockStatus.waiting",
-  launching: "servers.stockStatus.launching",
-  stopping: "servers.stockStatus.stopping",
-  resizing: "servers.stockStatus.resizing",
-  starting: "servers.stockStatus.starting",
-  done: "servers.stockStatus.done",
-  failed: "servers.stockStatus.failed",
-  cancelled: "servers.stockStatus.cancelled",
+export const STOCK_WAIT_STATUS_LABELS: Record<StockWaitStatus, string> = {
+  waiting: "Waiting for stock",
+  launching: "Launching",
+  stopping: "Shutting down",
+  resizing: "Resizing",
+  starting: "Starting",
+  done: "Done",
+  failed: "Failed",
+  cancelled: "Cancelled",
 };
 
 export const queueForStockInput = z.discriminatedUnion("operation", [
@@ -70,18 +68,14 @@ export const stockHistoryInput = z.object({
     }),
 });
 
-function spell(t: Translate, minutes: number) {
-  if (minutes < 2) return t("servers.stock.briefly");
-  if (minutes < 60) return t("servers.stock.forMinutes", { minutes });
-  return t("servers.stock.forHours", {
-    hours: Math.round(minutes / 60),
-  });
+function spell(minutes: number) {
+  if (minutes < 2) return "briefly";
+  if (minutes < 60) return `for ${minutes} min`;
+  return `for ${Math.round(minutes / 60)} h`;
 }
 
 // Dokkr samples stock every STOCK_CHECK_MINUTES, so a shorter spell reads as "briefly".
 export function lastInStockLabel(
-  t: Translate,
-  format: Format,
   entry: {
     at: Date | null;
     forMinutes: number | null;
@@ -90,22 +84,17 @@ export function lastInStockLabel(
   now: Date,
 ) {
   if (entry.at) {
-    const ago = format.ago(entry.at, now);
-    return entry.forMinutes === null
-      ? t("servers.stock.lastInStock", { ago })
-      : t("servers.stock.lastInStockFor", {
-          ago,
-          spell: spell(t, entry.forMinutes),
-        });
+    const length =
+      entry.forMinutes === null ? "" : `, ${spell(entry.forMinutes)}`;
+    return `Last in stock ${timeAgo(entry.at, now)}${length}`;
   }
   if (entry.trackedSince) {
-    const day = format.date(entry.trackedSince, {
+    const day = entry.trackedSince.toLocaleDateString("en-GB", {
       day: "numeric",
       month: "short",
+      timeZone: "UTC",
     });
-    return t("servers.stock.notSeenSince", {
-      day,
-    });
+    return `Not seen in stock since ${day}`;
   }
-  return t("servers.stock.noHistory");
+  return "No stock history yet";
 }

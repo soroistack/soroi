@@ -1,5 +1,4 @@
 import type { ServerDetailData } from "~/features/servers/server-outputs";
-import { useT } from "~/features/i18n/use-t";
 import { DeleteServerButton } from "~/features/servers/components/DeleteServerButton";
 import { RebuildServerDialog } from "~/features/servers/components/RebuildServerDialog";
 import { ResizeServerDialog } from "~/features/servers/components/ResizeServerDialog";
@@ -11,39 +10,38 @@ interface DangerZoneProps {
 }
 
 export function DangerZone({ server, onPlanStarted }: DangerZoneProps) {
-  const t = useT();
   const rows = [
     {
-      title: t("servers.dangerZone.resize"),
-      text: t("servers.dangerZone.changeVcpuMemoryAnd"),
+      title: "Resize",
+      text: "Change vCPU, memory and disk. The server must be shut down.",
       action: (
         <ResizeServerDialog server={server} onPlanStarted={onPlanStarted} />
       ),
     },
     {
-      title: t("servers.dangerZone.rebuild"),
-      text: t("servers.dangerZone.eraseTheDiskAnd"),
+      title: "Rebuild",
+      text: "Erase the disk and install a fresh operating system. IPs stay.",
       action: (
         <RebuildServerDialog server={server} onPlanStarted={onPlanStarted} />
       ),
     },
     {
-      title: t("servers.dangerZone.delete"),
-      text: t("servers.dangerZone.deleteTheServerIts"),
+      title: "Delete",
+      text: "Delete the server, its disk and its auto-delete IPs. Volumes stay.",
       action: <DeleteServerButton server={server} />,
     },
   ];
 
   return (
     <Card
-      title={t("servers.dangerZone.dangerZone")}
-      description={t("servers.dangerZone.eachChangeShowsIts")}
+      title="Danger zone"
+      description="Each change shows its exact plan before it runs."
       className="border-danger/25"
     >
       <ul className="divide-line flex flex-col divide-y">
         {rows.map((row) => (
           <li
-            key={row.text}
+            key={row.title}
             className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex flex-col gap-0.5">

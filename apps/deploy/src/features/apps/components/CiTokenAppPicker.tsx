@@ -1,5 +1,4 @@
 import type { CiTokensData } from "~/features/apps/components/app-detail-types";
-import { useT } from "~/features/i18n/use-t";
 import { Badge } from "~/ui/Badge";
 import { Button } from "~/ui/Button";
 import { Checkbox } from "~/ui/Checkbox";
@@ -13,14 +12,13 @@ export function CiTokenAppPicker({
   value: string[];
   onChange: (appIds: string[]) => void;
 }) {
-  const t = useT();
   const selected = new Set(value);
 
   return (
     <fieldset className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <legend className="text-fg text-sm font-medium">
-          {t("apps.ciTokenAppPicker.appsThisTokenMay")}
+          Apps this token may deploy
         </legend>
         <div className="flex gap-1">
           <Button
@@ -35,7 +33,7 @@ export function CiTokenAppPicker({
               )
             }
           >
-            {t("apps.ciTokenAppPicker.imageApps")}
+            Image apps
           </Button>
           <Button
             type="button"
@@ -43,7 +41,7 @@ export function CiTokenAppPicker({
             size="sm"
             onClick={() => onChange([])}
           >
-            {t("apps.ciTokenAppPicker.none")}
+            None
           </Button>
         </div>
       </div>
@@ -67,9 +65,7 @@ export function CiTokenAppPicker({
                     {app.slug}
                   </code>
                   {app.sourceMode === "git" ? (
-                    <Badge className="ml-auto">
-                      {t("apps.ciTokenAppPicker.buildsFromGit")}
-                    </Badge>
+                    <Badge className="ml-auto">builds from git</Badge>
                   ) : null}
                 </span>
               }

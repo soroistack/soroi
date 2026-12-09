@@ -1,5 +1,4 @@
 import type { LinkablePlacementGroup } from "~/features/servers/server-outputs";
-import { useT } from "~/features/i18n/use-t";
 import { Select } from "~/ui/Select";
 
 const NONE = "none";
@@ -15,19 +14,16 @@ export function PlacementGroupPicker({
   value,
   onChange,
 }: PlacementGroupPickerProps) {
-  const t = useT();
   return (
     <label className="flex flex-col gap-1.5 sm:max-w-xs">
-      <span className="text-fg-muted text-sm">
-        {t("servers.placementGroupPicker.placementGroup")}
-      </span>
+      <span className="text-fg-muted text-sm">Placement group</span>
       <Select
         items={[
-          { value: NONE, label: t("servers.placementGroupPicker.none") },
+          { value: NONE, label: "None" },
           ...groups.map((group) => ({
             value: group.id,
             label: group.name,
-            detail: t("counts.servers", { count: group.serverCount }),
+            detail: `${group.serverCount} ${group.serverCount === 1 ? "server" : "servers"}`,
           })),
         ]}
         value={value ?? NONE}

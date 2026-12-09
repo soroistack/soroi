@@ -3,7 +3,6 @@ import type { AppTab } from "~/features/apps/components/app-tabs";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
-import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { buttonVariants } from "~/ui/button-variants";
@@ -18,7 +17,6 @@ interface AddToAppMenuProps {
 
 // Databases and domains always belong to an app. The button picks the app and opens its tab.
 export function AddToAppMenu({ label, icon: Icon, tab }: AddToAppMenuProps) {
-  const t = useT();
   const trpc = useTRPC();
   const navigate = useNavigate();
   const { data: apps } = useSuspenseQuery(trpc.apps.list.queryOptions());
@@ -42,7 +40,7 @@ export function AddToAppMenu({ label, icon: Icon, tab }: AddToAppMenuProps) {
         </Button>
       }
       items={[
-        { kind: "label", label: t("apps.addToAppMenu.pickAnApp") },
+        { kind: "label", label: "Pick an app" },
         ...apps.map((app) => ({
           label: app.name,
           onSelect: () =>

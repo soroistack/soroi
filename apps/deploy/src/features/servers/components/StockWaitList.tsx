@@ -10,12 +10,10 @@ import { Link } from "@tanstack/react-router";
 import { ChevronDown, Hourglass } from "lucide-react";
 import { toast } from "sonner";
 import { TimeAgo } from "~/features/databases/components/TimeAgo";
-import { Rich } from "~/features/i18n/components/Rich";
-import { useT } from "~/features/i18n/use-t";
 import { StockHistory } from "~/features/servers/components/StockHistory";
 import {
   STOCK_CHECK_MINUTES,
-  STOCK_WAIT_STATUS_KEYS,
+  STOCK_WAIT_STATUS_LABELS,
 } from "~/features/servers/stock-wait";
 import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
@@ -38,7 +36,6 @@ const DOT_STATUS: Record<StockWaitRow["status"], ResourceStatus> = {
 const REFRESH_MS = 30_000;
 
 export function StockWaitList() {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [historyFor, setHistoryFor] = useState<string | null>(null);
@@ -64,12 +61,10 @@ export function StockWaitList() {
       title={
         <span className="font-display inline-flex items-center gap-3 text-lg font-medium tracking-tight">
           <Hourglass aria-hidden className="text-ion size-5" />
-          {t("servers.stockWaitList.waitingForStock")}
+          Waiting for stock
         </span>
       }
-      description={t("servers.stockWaitList.description", {
-        minutes: STOCK_CHECK_MINUTES,
-      })}
+      description={`Soroi Deploy checks every ${STOCK_CHECK_MINUTES} minutes and runs each one as soon as its location has stock.`}
     >
       <ul className="flex flex-col">
         {waits.map((wait) => {
@@ -85,31 +80,21 @@ export function StockWaitList() {
                 <span className="text-fg text-sm">
                   <span className="font-mono">{wait.label}</span>
                   <span className="text-fg-muted">
-                    {" · "}
-                    <Rich
-                      id={
-                        wait.operation === "server.create"
-                          ? "servers.stockWaitList.launchIn"
-                          : "servers.stockWaitList.resizeIn"
-                      }
-                      values={{ type: wait.serverType, city: wait.city }}
-                      tags={{
-                        type: (children) => (
-                          <span className="font-mono uppercase">
-                            {children}
-                          </span>
-                        ),
-                      }}
-                    />
+                    {wait.operation === "server.create"
+                      ? " · launch "
+                      : " · resize to "}
+                    <span className="font-mono uppercase">
+                      {wait.serverType}
+                    </span>{" "}
+                    in {wait.city}
                   </span>
                 </span>
                 <span className="text-fg-subtle text-xs">
-                  {t("servers.stockWaitList.queued")}
-                  <TimeAgo at={wait.createdAt} />
+                  Queued <TimeAgo at={wait.createdAt} />
                 </span>
                 {wait.status === "failed" && wait.error ? (
                   <span className="text-danger text-[0.8125rem]">
-                    {t("servers.stockWaitList.failed", { error: wait.error })}
+                    Failed: {wait.error}
                   </span>
                 ) : null}
               </div>
@@ -117,7 +102,7 @@ export function StockWaitList() {
                 <StatusDot
                   status={DOT_STATUS[wait.status]}
                   showLabel
-                  label={t(STOCK_WAIT_STATUS_KEYS[wait.status])}
+                  label={STOCK_WAIT_STATUS_LABELS[wait.status]}
                 />
                 {wait.status === "done" && wait.serverId ? (
                   <Link
@@ -125,7 +110,7 @@ export function StockWaitList() {
                     params={{ serverId: wait.serverId }}
                     className="text-fg underline"
                   >
-                    {t("servers.stockWaitList.open")}
+                    Open
                   </Link>
                 ) : null}
                 <Button
@@ -141,7 +126,7 @@ export function StockWaitList() {
                       ),
                   )}
                 >
-                  {t("servers.stockWaitList.history")}
+                  History
                   <ChevronDown
                     aria-hidden
                     className={cn(
@@ -159,7 +144,7 @@ export function StockWaitList() {
                     }
                     onClick={() => cancel.mutate({ id: wait.id })}
                   >
-                    {t("servers.stockWaitList.cancel")}
+                    Cancel
                   </Button>
                 ) : null}
               </div>

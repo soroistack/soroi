@@ -4,11 +4,10 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  SIZE_LABEL_KEYS,
+  SIZE_LABELS,
   sizeOfServerType,
 } from "~/features/databases/database-status";
 import { DATABASE_SIZES } from "~/features/databases/databases";
-import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { OptionTile } from "~/features/servers/components/OptionTile";
@@ -24,7 +23,6 @@ export function ResizeDatabaseCard({
 }: {
   database: DatabaseDetailData;
 }) {
-  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   // client-query: Hetzner prices may be unavailable. The loader prefetches them; a failure
@@ -38,7 +36,7 @@ export function ResizeDatabaseCard({
       await queryClient.invalidateQueries({
         queryKey: trpc.databases.pathKey(),
       });
-      toast.success(t("databases.resizeDatabaseCard.resizeDone"));
+      toast.success("Resize done.");
     },
   });
   const reachable = ["available", "degraded"].includes(database.status);
@@ -47,8 +45,8 @@ export function ResizeDatabaseCard({
   return (
     <>
       <Card
-        title={t("databases.resizeDatabaseCard.size")}
-        description={t("databases.resizeDatabaseCard.growTheDiskAny")}
+        title="Size"
+        description="Grow the disk any time. A bigger server needs a short restart."
       >
         <form
           noValidate
@@ -63,10 +61,8 @@ export function ResizeDatabaseCard({
         >
           <Field
             className="flex-1"
-            label={t("databases.resizeDatabaseCard.diskSizeInGb")}
-            hint={t("databases.resizeDatabaseCard.diskHint", {
-              gb: database.volumeGb,
-            })}
+            label="Disk size in GB"
+            hint={`Now ${database.volumeGb} GB. Disks only grow. No downtime.`}
           >
             <Input
               type="number"
@@ -83,16 +79,14 @@ export function ResizeDatabaseCard({
             disabled={!reachable || !(volumeGb > database.volumeGb)}
             loading={flow.planning}
           >
-            {t("databases.resizeDatabaseCard.growDisk")}
+            Grow disk
           </Button>
         </form>
         <div className="border-line flex flex-col gap-3 border-t pt-4">
-          <span className="text-fg text-sm font-medium">
-            {t("databases.resizeDatabaseCard.serverSize")}
-          </span>
+          <span className="text-fg text-sm font-medium">Server size</span>
           <div
             role="radiogroup"
-            aria-label={t("databases.resizeDatabaseCard.serverSize")}
+            aria-label="Server size"
             className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4"
           >
             {(Object.keys(DATABASE_SIZES) as DatabaseSize[]).map((name) => {
@@ -106,19 +100,14 @@ export function ResizeDatabaseCard({
                   onSelect={() => setSize(name)}
                 >
                   <span className="text-fg text-sm font-medium">
-                    {t(SIZE_LABEL_KEYS[name])}
+                    {SIZE_LABELS[name]}
                     {name === current ? (
-                      <span className="text-fg-subtle font-normal">
-                        {" "}
-                        {t("databases.resizeDatabaseCard.now")}
-                      </span>
+                      <span className="text-fg-subtle font-normal"> · now</span>
                     ) : null}
                   </span>
                   <span className="text-fg-muted text-[0.8125rem]">
-                    {details?.cores ?? "…"}{" "}
-                    {t("databases.resizeDatabaseCard.vcpu")}{" "}
-                    {details?.memoryGb ?? "…"}{" "}
-                    {t("databases.resizeDatabaseCard.gbRam")}
+                    {details?.cores ?? "…"} vCPU · {details?.memoryGb ?? "…"} GB
+                    RAM
                   </span>
                 </OptionTile>
               );
@@ -126,7 +115,8 @@ export function ResizeDatabaseCard({
           </div>
           {sizeChanged ? (
             <Alert tone="info">
-              {t("databases.resizeDatabaseCard.changingTheServerSize")}
+              Changing the server size restarts the database. Expect a few
+              minutes of downtime. The review shows the new price.
             </Alert>
           ) : null}
           <Button
@@ -144,16 +134,14 @@ export function ResizeDatabaseCard({
               });
             }}
           >
-            {t("databases.resizeDatabaseCard.changeServerSize")}
+            Change server size
           </Button>
         </div>
       </Card>
       <PlanConfirmDialog
         change={flow}
         confirmLabel={(plan) =>
-          plan.destructive
-            ? t("databases.resizeDatabaseCard.resizeWithDowntime")
-            : t("databases.resizeDatabaseCard.growDisk")
+          plan.destructive ? "Resize with downtime" : "Grow disk"
         }
       />
     </>
