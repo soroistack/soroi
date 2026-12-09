@@ -2793,7 +2793,8 @@
     "errorText": "{app} ma setgħetx ittella' din il-paġna. Id-data tiegħek hija sigura. Erġa' pprova ftit wara.",
     "workspaces": "Spazji tax-xogħol",
     "switchToWorkspace": "Aqleb għal {name}",
-    "itemsInWorkspace": "{items} f'{name}"
+    "itemsInWorkspace": "{items} f'{name}",
+    "askQuestion": "Staqsi mistoqsija"
   },
   "table": {
     "name": "Isem",

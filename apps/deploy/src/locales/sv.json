@@ -2793,7 +2793,8 @@
     "errorText": "{app} kunde inte läsa in sidan. Dina data är säkra. Försök igen om en stund.",
     "workspaces": "Arbetsytor",
     "switchToWorkspace": "Byt till {name}",
-    "itemsInWorkspace": "{items} i {name}"
+    "itemsInWorkspace": "{items} i {name}",
+    "askQuestion": "Ställ en fråga"
   },
   "table": {
     "name": "Namn",

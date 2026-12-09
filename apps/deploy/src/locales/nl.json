@@ -2793,7 +2793,8 @@
     "errorText": "{app} kon deze pagina niet laden. Je gegevens zijn veilig. Probeer het zo opnieuw.",
     "workspaces": "Werkruimtes",
     "switchToWorkspace": "Wisselen naar {name}",
-    "itemsInWorkspace": "{items} in {name}"
+    "itemsInWorkspace": "{items} in {name}",
+    "askQuestion": "Een vraag stellen"
   },
   "table": {
     "name": "Naam",

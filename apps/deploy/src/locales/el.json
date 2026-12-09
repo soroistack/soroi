@@ -2793,7 +2793,8 @@
     "errorText": "Η εφαρμογή {app} δεν μπόρεσε να φορτώσει αυτή τη σελίδα. Τα δεδομένα σας είναι ασφαλή. Δοκιμάστε ξανά σε λίγο.",
     "workspaces": "Χώροι εργασίας",
     "switchToWorkspace": "Μετάβαση σε {name}",
-    "itemsInWorkspace": "{items} στο {name}"
+    "itemsInWorkspace": "{items} στο {name}",
+    "askQuestion": "Υποβολή ερώτησης"
   },
   "table": {
     "name": "Όνομα",

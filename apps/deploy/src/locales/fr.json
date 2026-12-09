@@ -2793,7 +2793,8 @@
     "errorText": "{app} n’a pas pu charger cette page. Vos données sont en sécurité. Réessayez dans un instant.",
     "workspaces": "Espaces de travail",
     "switchToWorkspace": "Passer à {name}",
-    "itemsInWorkspace": "{items} dans {name}"
+    "itemsInWorkspace": "{items} dans {name}",
+    "askQuestion": "Poser une question"
   },
   "table": {
     "name": "Nom",

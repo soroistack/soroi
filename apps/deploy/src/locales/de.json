@@ -2793,7 +2793,8 @@
     "errorText": "{app} konnte diese Seite nicht laden. Deine Daten sind sicher. Versuche es gleich noch einmal.",
     "workspaces": "Workspaces",
     "switchToWorkspace": "Zu {name} wechseln",
-    "itemsInWorkspace": "{items} in {name}"
+    "itemsInWorkspace": "{items} in {name}",
+    "askQuestion": "Frage stellen"
   },
   "table": {
     "name": "Name",

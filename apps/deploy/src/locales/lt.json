@@ -2793,7 +2793,8 @@
     "errorText": "{app} nepavyko įkelti šio puslapio. Jūsų duomenys saugūs. Bandykite po akimirkos.",
     "workspaces": "Darbo sritys",
     "switchToWorkspace": "Perjungti į {name}",
-    "itemsInWorkspace": "{items} darbo srityje {name}"
+    "itemsInWorkspace": "{items} darbo srityje {name}",
+    "askQuestion": "Užduoti klausimą"
   },
   "table": {
     "name": "Pavadinimas",

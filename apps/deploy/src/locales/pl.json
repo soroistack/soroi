@@ -2793,7 +2793,8 @@
     "errorText": "{app} nie może wczytać tej strony. Twoje dane są bezpieczne. Spróbuj ponownie za chwilę.",
     "workspaces": "Przestrzenie robocze",
     "switchToWorkspace": "Przełącz na {name}",
-    "itemsInWorkspace": "{items} w {name}"
+    "itemsInWorkspace": "{items} w {name}",
+    "askQuestion": "Zadaj pytanie"
   },
   "table": {
     "name": "Nazwa",

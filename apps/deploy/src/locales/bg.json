@@ -2793,7 +2793,8 @@
     "errorText": "{app} не можа да зареди тази страница. Данните ви са в безопасност. Опитайте отново след малко.",
     "workspaces": "Работни пространства",
     "switchToWorkspace": "Превключване към {name}",
-    "itemsInWorkspace": "{items} в {name}"
+    "itemsInWorkspace": "{items} в {name}",
+    "askQuestion": "Задаване на въпрос"
   },
   "table": {
     "name": "Име",

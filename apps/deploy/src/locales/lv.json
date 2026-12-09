@@ -2793,7 +2793,8 @@
     "errorText": "{app} nevarēja ielādēt šo lapu. Tavi dati ir drošībā. Mēģini pēc brīža.",
     "workspaces": "Darbvietas",
     "switchToWorkspace": "Pārslēgties uz {name}",
-    "itemsInWorkspace": "{items} darbvietā {name}"
+    "itemsInWorkspace": "{items} darbvietā {name}",
+    "askQuestion": "Uzdot jautājumu"
   },
   "table": {
     "name": "Nosaukums",

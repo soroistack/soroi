@@ -2793,7 +2793,8 @@
     "errorText": "{app} no pudo cargar esta página. Tus datos están a salvo. Inténtalo de nuevo en un momento.",
     "workspaces": "Espacios de trabajo",
     "switchToWorkspace": "Cambiar a {name}",
-    "itemsInWorkspace": "{items} en {name}"
+    "itemsInWorkspace": "{items} en {name}",
+    "askQuestion": "Hacer una pregunta"
   },
   "table": {
     "name": "Nombre",

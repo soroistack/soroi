@@ -2793,7 +2793,8 @@
     "errorText": "A(z) {app} nem tudta betölteni ezt az oldalt. Az adataid biztonságban vannak. Próbáld újra egy pillanat múlva.",
     "workspaces": "Munkaterületek",
     "switchToWorkspace": "Váltás erre: {name}",
-    "itemsInWorkspace": "{items} itt: {name}"
+    "itemsInWorkspace": "{items} itt: {name}",
+    "askQuestion": "Kérdés feltevése"
   },
   "table": {
     "name": "Név",

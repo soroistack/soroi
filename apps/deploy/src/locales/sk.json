@@ -2793,7 +2793,8 @@
     "errorText": "{app} nemohla načítať túto stránku. Vaše dáta sú v bezpečí. Skúste to o chvíľu znova.",
     "workspaces": "Pracovné priestory",
     "switchToWorkspace": "Prepnúť na {name}",
-    "itemsInWorkspace": "{items} v {name}"
+    "itemsInWorkspace": "{items} v {name}",
+    "askQuestion": "Položiť otázku"
   },
   "table": {
     "name": "Názov",

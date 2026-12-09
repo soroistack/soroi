@@ -2793,7 +2793,8 @@
     "errorText": "{app} kunne ikke laste denne siden. Dataene dine er trygge. Prøv igjen om et øyeblikk.",
     "workspaces": "Arbeidsområder",
     "switchToWorkspace": "Bytt til {name}",
-    "itemsInWorkspace": "{items} i {name}"
+    "itemsInWorkspace": "{items} i {name}",
+    "askQuestion": "Still et spørsmål"
   },
   "table": {
     "name": "Navn",

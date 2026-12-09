@@ -2793,7 +2793,8 @@
     "errorText": "{app} nu a putut încărca această pagină. Datele tale sunt în siguranță. Încearcă din nou peste puțin timp.",
     "workspaces": "Spații de lucru",
     "switchToWorkspace": "Treci la {name}",
-    "itemsInWorkspace": "{items} în {name}"
+    "itemsInWorkspace": "{items} în {name}",
+    "askQuestion": "Pune o întrebare"
   },
   "table": {
     "name": "Nume",

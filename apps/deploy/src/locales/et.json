@@ -2793,7 +2793,8 @@
     "errorText": "{app} ei saanud seda lehte laadida. Sinu andmed on turvaliselt alles. Proovi hetke pärast uuesti.",
     "workspaces": "Tööruumid",
     "switchToWorkspace": "Mine tööruumi {name}",
-    "itemsInWorkspace": "{items} tööruumis {name}"
+    "itemsInWorkspace": "{items} tööruumis {name}",
+    "askQuestion": "Esita küsimus"
   },
   "table": {
     "name": "Nimi",

@@ -2793,7 +2793,8 @@
     "errorText": "{app} nije mogla učitati ovu stranicu. Vaši su podaci sigurni. Pokušajte ponovno za trenutak.",
     "workspaces": "Radni prostori",
     "switchToWorkspace": "Prebaci na {name}",
-    "itemsInWorkspace": "{items} u {name}"
+    "itemsInWorkspace": "{items} u {name}",
+    "askQuestion": "Postavi pitanje"
   },
   "table": {
     "name": "Naziv",

@@ -2793,7 +2793,8 @@
     "errorText": "Níorbh fhéidir le {app} an leathanach seo a lódáil. Tá do shonraí slán. Bain triail eile as i gceann nóiméad.",
     "workspaces": "Spásanna oibre",
     "switchToWorkspace": "Athraigh go {name}",
-    "itemsInWorkspace": "{items} in {name}"
+    "itemsInWorkspace": "{items} in {name}",
+    "askQuestion": "Cuir ceist"
   },
   "table": {
     "name": "Ainm",

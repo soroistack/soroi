@@ -2793,7 +2793,8 @@
     "errorText": "{app} te strani ni mogla naložiti. Vaši podatki so varni. Poskusite znova čez trenutek.",
     "workspaces": "Delovni prostori",
     "switchToWorkspace": "Preklopi na {name}",
-    "itemsInWorkspace": "{items} v {name}"
+    "itemsInWorkspace": "{items} v {name}",
+    "askQuestion": "Postavi vprašanje"
   },
   "table": {
     "name": "Ime",

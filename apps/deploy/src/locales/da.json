@@ -2793,7 +2793,8 @@
     "errorText": "{app} kunne ikke indlæse denne side. Dine data er i sikkerhed. Prøv igen om lidt.",
     "workspaces": "Arbejdsområder",
     "switchToWorkspace": "Skift til {name}",
-    "itemsInWorkspace": "{items} i {name}"
+    "itemsInWorkspace": "{items} i {name}",
+    "askQuestion": "Stil et spørgsmål"
   },
   "table": {
     "name": "Navn",

@@ -2793,7 +2793,8 @@
     "errorText": "{app} ei voinut ladata tätä sivua. Tietosi ovat tallessa. Yritä hetken päästä uudelleen.",
     "workspaces": "Työtilat",
     "switchToWorkspace": "Vaihda työtilaan {name}",
-    "itemsInWorkspace": "{items} työtilassa {name}"
+    "itemsInWorkspace": "{items} työtilassa {name}",
+    "askQuestion": "Kysy kysymys"
   },
   "table": {
     "name": "Nimi",
