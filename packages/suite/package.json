@@ -15,7 +15,8 @@
     "./telemetry": "./src/telemetry.ts",
     "./telemetry-client": "./src/telemetry-client.ts",
     "./telemetry-server": "./src/telemetry-server.ts",
-    "./project-keys": "./src/project-keys.ts"
+    "./project-keys": "./src/project-keys.ts",
+    "./support-chat": "./src/support-chat.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -222,6 +222,19 @@ services:
     volumes:
       - chat:/data
 
+  support:
+    <<: *app
+    image: ghcr.io/soroistack/support:${SOROI_VERSION:-main}
+    profiles: [support]
+    environment:
+      <<: *env
+      BASE_URL: https://support.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_support:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-Soroi <no-reply@soroi.dev>}
+      INBOUND_EMAIL_DOMAIN: support.${SOROI_DOMAIN}
+      RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
+
   # Analytics keeps the visits in its own database and reads only who is signed in from Account's.
   analytics:
     <<: *app

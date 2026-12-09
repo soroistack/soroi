@@ -2,9 +2,10 @@ import type { MemberColorId } from "@soroi/suite";
 import type { SuiteAppId, SuiteWorkspace } from "@soroi/suite";
 import type { ReactNode } from "react";
 import { appLogos, suiteApp } from "@soroi/suite";
+import { canAskQuestions, openSupportChat } from "@soroi/suite/support-chat";
 import { canReportBugs } from "@soroi/suite/telemetry";
 import { Link } from "@tanstack/react-router";
-import { Bug } from "lucide-react";
+import { Bug, LifeBuoy } from "lucide-react";
 import { useState } from "react";
 
 import type { UserMenuItem } from "./user-menu-item";
@@ -27,8 +28,9 @@ export type HeaderWorkspaces = {
 
 // The top bar of every Soroi app: app switcher, app name, workspace, pages, then the person.
 // `nav` holds NavLinks for wide screens, `mobileNav` holds NavTabs for a second row on small ones.
-// `userMenuItems` adds the app's own entries to the avatar menu. "Report a bug" follows them
-// when the app has a Soroi Errors project (see telemetry.ts).
+// `userMenuItems` adds the app's own entries to the avatar menu. "Ask a question" (Soroi Support,
+// see support-chat.ts) and "Report a bug" (when the app has a Soroi Errors project, see
+// telemetry.ts) follow them.
 export function AppHeader({
   app,
   domain,
@@ -59,12 +61,21 @@ export function AppHeader({
   className?: string;
 }) {
   const [reporting, setReporting] = useState(false);
-  const menuItems: UserMenuItem[] = canReportBugs(app, domain)
-    ? [
-        ...(userMenuItems ?? []),
-        { label: "Report a bug", icon: Bug, onSelect: () => setReporting(true) },
-      ]
-    : (userMenuItems ?? []);
+  const menuItems: UserMenuItem[] = [
+    ...(userMenuItems ?? []),
+    ...(canAskQuestions(domain)
+      ? [
+          {
+            label: "Ask a question",
+            icon: LifeBuoy,
+            onSelect: () => openSupportChat(domain, user ?? undefined),
+          },
+        ]
+      : []),
+    ...(canReportBugs(app, domain)
+      ? [{ label: "Report a bug", icon: Bug, onSelect: () => setReporting(true) }]
+      : []),
+  ];
   return (
     <header
       className={cn(

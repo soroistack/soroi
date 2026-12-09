@@ -86,7 +86,9 @@ export function stripQuotedReply(text: string) {
 /** A subject for a conversation from its first message. */
 export function subjectFrom(body: string) {
   const line = body.trim().split("\n")[0]!.trim();
-  return line.length > 80 ? `${line.slice(0, 77)}...` : line || "Question";
+  if (line.length <= 80) return line || "Question";
+  const cut = line.slice(0, 78);
+  return `${cut.slice(0, cut.lastIndexOf(" ") > 40 ? cut.lastIndexOf(" ") : 78)}...`;
 }
 
 export function previewOf(body: string) {

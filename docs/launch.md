@@ -38,6 +38,7 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 | `photos` (added 2026-12-04) | `apps/photos/Dockerfile` | `/api/health` | `node .output/release.cjs` | photos.soroi.dev | Account's, role `soroi_photos`; persistent folder `/data` (originals) |
 | `time` (added 2026-12-04) | `apps/time/Dockerfile` | `/api/health` | `node .output/release.cjs` | time.soroi.dev | Account's, role `soroi_time` |
 | `chat` (added 2026-12-08) | `apps/chat/Dockerfile` | `/api/health` | `node .output/release.cjs` | chat.soroi.dev | Account's, role `soroi_chat`; persistent folder `/data` (files) |
+| `support` (added 2026-12-09) | `apps/support/Dockerfile` | `/api/health` | `node .output/release.cjs` | support.soroi.dev | Account's, role `soroi_support`; MX of support.soroi.dev to Resend Receiving |
 | `analytics` | `apps/analytics/Dockerfile` | `/api/health` | `node .output/release.mjs` | analytics.soroi.dev | its own, plus role `soroi_analytics` |
 | `errors` | `apps/errors/Dockerfile` | `/api/health` | none | errors.soroi.dev | SQLite in `/data`, plus role `soroi_errors` |
 | `git` | `apps/git/suite.Dockerfile` | `/health` | none | git.soroi.dev | its own, repos in `/data`, plus role `soroi_git` |
@@ -56,7 +57,7 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 
 Second wave, next to `SOROI_DOMAIN` and the shared `AUTH_SECRET`:
 
-- translate, design, secrets, posts, calendar, docs, sheets, photos, split, time, chat: `BASE_URL`, `POSTGRES_URL` with their role. Calendar fetches public holidays from https://date.nager.at, so it needs outbound HTTPS.
+- translate, design, secrets, posts, calendar, docs, sheets, photos, split, time, chat, support: `BASE_URL`, `POSTGRES_URL` with their role. Calendar fetches public holidays from https://date.nager.at, so it needs outbound HTTPS.
 - analytics: `BASE_URL`, `IDENTITY_DATABASE_URL` with its role. Dokkr sets `DATABASE_URL`.
 - errors: `BASE_URL`, `IDENTITY_DATABASE_URL` with its role. Persistent folder `/data`.
 - git: `PLAINGIT_URL`, `SOROI_AUTH_DATABASE_URL` with its role, `SOROI_AUTH_SECRET`, `SOROI_GIT_ADMINS`. Dokkr sets `DATABASE_URL`. Persistent folder `/data`. HTTPS only, no SSH.
@@ -94,6 +95,7 @@ Soroi Deploy (deploy.soroi.dev) gives each app its own Docker network. Postgres 
 | `split` | `soroi_split` | `POSTGRES_URL` |
 | `time` | `soroi_time` | `POSTGRES_URL` |
 | `chat` | `soroi_chat` | `POSTGRES_URL` |
+| `support` | `soroi_support` | `POSTGRES_URL` |
 | `map` | `soroi_map` | `POSTGRES_URL` |
 | `analytics` | `soroi_analytics` | `IDENTITY_DATABASE_URL` |
 | `errors` | `soroi_errors` | `IDENTITY_DATABASE_URL` |

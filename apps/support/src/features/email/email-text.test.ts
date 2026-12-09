@@ -62,6 +62,7 @@ describe("e-mail text", () => {
     expect(subjectFrom("  How do I export?\nMore text")).toBe(
       "How do I export?",
     );
-    expect(subjectFrom("x".repeat(100))).toHaveLength(80);
+    expect(subjectFrom("x".repeat(100))).toHaveLength(81);
+    expect(subjectFrom(`${"word ".repeat(30)}end`)).toMatch(/word\.\.\.$/);
   });
 });

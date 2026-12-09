@@ -68,6 +68,10 @@ chat.{$SOROI_DOMAIN} {
 	reverse_proxy chat:3000
 }
 
+support.{$SOROI_DOMAIN} {
+	reverse_proxy support:3000
+}
+
 analytics.{$SOROI_DOMAIN} {
 	reverse_proxy analytics:3000
 }

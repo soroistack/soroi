@@ -12,6 +12,7 @@ import {
 import { receiveEmail } from "~/features/email/server/inbound";
 import { testOutbox } from "~/features/email/server/mailer";
 import { ensureInbox, updateInbox } from "~/features/inbox/server/service";
+import { tools } from "~/features/mcp/server/tools";
 import { handleWidgetRequest } from "~/features/widget/server/widget-api";
 import { db, pool } from "~/platform/db";
 
@@ -337,5 +338,57 @@ describe("team inbox", () => {
       (await widget("config", null, undefined, "https://evil.example")).status,
     ).toBe(403);
     await updateInbox(db, workspaceId, { allowedOrigins: [] });
+  });
+});
+
+describe("mcp tools", () => {
+  const ctx = {
+    db,
+    actor: { ...mari, canWrite: true, clientName: "Claude Code" },
+    baseUrl: "http://support.soroi.localhost:3220",
+  };
+  const tool = (name: string) => tools.find((item) => item.name === name)!;
+
+  it("lists what waits, reads a conversation and answers it", async () => {
+    const listed = await tool("list_conversations").run(ctx, {
+      waitingOnly: true,
+    });
+    const rows = listed.data as { number: number; url: string }[];
+    expect(rows.length).toBeGreaterThan(0);
+    const number = rows[0]!.number;
+    expect(rows[0]!.url).toBe(`${ctx.baseUrl}/inbox/${number}`);
+    const read = await tool("get_conversation").run(ctx, { number });
+    expect(
+      (read.data as { messages: unknown[] }).messages.length,
+    ).toBeGreaterThan(0);
+    const answered = await tool("reply").run(ctx, {
+      number,
+      text: "Thanks, sorted.",
+      close: true,
+    });
+    expect(answered.text).toMatch(/and closed it/);
+    const { conversation, messages } = await getConversation(db, mari, number);
+    expect(conversation.status).toBe("closed");
+    expect(messages.at(-1)?.via).toBe("Claude Code");
+  });
+
+  it("assigns by name and tells the inbox address", async () => {
+    await tool("update_conversation").run(ctx, {
+      number: 2,
+      assignee: "Jaan Kask",
+    });
+    expect((await getConversation(db, mari, 2)).conversation.assigneeId).toBe(
+      jaan.userId,
+    );
+    await expect(
+      tool("update_conversation").run(ctx, {
+        number: 2,
+        assignee: "Nobody Here",
+      }),
+    ).rejects.toThrow(/Nobody in the workspace/);
+    const inbox = await tool("get_inbox").run(ctx, {});
+    expect((inbox.data as { address: string }).address).toBe(
+      `${emailName}@${domain}`,
+    );
   });
 });
