@@ -116,7 +116,7 @@ export function AppHeader({
         </div>
       </div>
       {mobileNav ? (
-        <nav className="border-line flex overflow-x-auto border-t px-1 md:hidden">
+        <nav className="border-line flex [scrollbar-width:none] overflow-x-auto border-t px-1 md:hidden">
           {mobileNav}
         </nav>
       ) : null}

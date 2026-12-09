@@ -15,7 +15,7 @@ export function NavTab({
     <Link
       to={to}
       activeOptions={{ exact }}
-      className="text-fg-muted data-[status=active]:border-fg data-[status=active]:text-fg -mb-px flex h-10 shrink-0 items-center border-b-2 border-transparent px-2.5 text-sm whitespace-nowrap transition-colors"
+      className="text-fg-muted data-[status=active]:border-fg data-[status=active]:text-fg flex h-10 shrink-0 items-center border-b-2 border-transparent px-2.5 text-sm whitespace-nowrap transition-colors"
     >
       {children}
     </Link>
