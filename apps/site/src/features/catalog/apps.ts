@@ -132,7 +132,7 @@ export const apps: SuiteApp[] = [
   {
     id: "files",
     status: statusOf("files"),
-    name: "Soroi Files",
+    name: "Files",
     job: "Files and folders",
     summary:
       "Store files and folders, preview them in the browser, and share them with a link or with your team.",
@@ -252,7 +252,7 @@ export const apps: SuiteApp[] = [
   {
     id: "meet",
     status: statusOf("meet"),
-    name: "Soroi Meet",
+    name: "Meet",
     job: "Video meetings",
     summary:
       "Video meetings in the browser from one link. Guests join with a name. Camera, microphone and screen share, on your own media server.",
