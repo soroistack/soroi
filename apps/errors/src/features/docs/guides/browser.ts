@@ -2,7 +2,7 @@ import type { Guide } from "~/features/docs/guide-types";
 
 const install = {
   title: "Install",
-  code: { language: "sh", code: "npm install @hibi/js" },
+  code: { language: "sh", code: "npm install soroi" },
 };
 
 export const browserGuides: Guide[] = [
@@ -27,9 +27,9 @@ export const browserGuides: Guide[] = [
         code: {
           file: "main.js",
           language: "js",
-          code: `import * as Hibi from "@hibi/js";
+          code: `import * as Errors from "soroi/errors";
 
-Hibi.init({ dsn: "{DSN}" });`,
+Errors.init({ dsn: "{DSN}" });`,
         },
       },
       {
@@ -37,7 +37,7 @@ Hibi.init({ dsn: "{DSN}" });`,
         code: {
           language: "js",
           code: `setTimeout(() => {
-  throw new Error("Hibi test error");
+  throw new Error("Soroi Errors test error");
 });`,
         },
       },
@@ -52,20 +52,20 @@ Hibi.init({ dsn: "{DSN}" });`,
     steps: [
       install,
       {
-        title: "Start Hibi before React",
+        title: "Start Soroi Errors before React",
         text: "Errors that no error boundary catches are sent on their own. onCaughtError also sends the errors that your error boundaries catch.",
         code: {
           file: "src/main.tsx",
           language: "tsx",
-          code: `import * as Hibi from "@hibi/js";
+          code: `import * as Errors from "soroi/errors";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 
-Hibi.init({ dsn: import.meta.env.VITE_HIBI_DSN });
+Errors.init({ dsn: import.meta.env.VITE_ERRORS_DSN });
 
 createRoot(document.getElementById("root")!, {
   onCaughtError: (error, info) => {
-    Hibi.captureException(error);
+    Errors.captureException(error);
     console.error(error, info.componentStack);
   },
 }).render(<App />);`,
@@ -73,13 +73,13 @@ createRoot(document.getElementById("root")!, {
       },
       {
         title: "Add the DSN",
-        code: { file: ".env", language: "sh", code: "VITE_HIBI_DSN={DSN}" },
+        code: { file: ".env", language: "sh", code: "VITE_ERRORS_DSN={DSN}" },
       },
       {
         title: "Send a test error",
         code: {
           language: "tsx",
-          code: `<button onClick={() => { throw new Error("Hibi test error"); }}>
+          code: `<button onClick={() => { throw new Error("Soroi Errors test error"); }}>
   Break the app
 </button>`,
         },
@@ -95,20 +95,20 @@ createRoot(document.getElementById("root")!, {
     steps: [
       install,
       {
-        title: "Start Hibi and use its error handler",
+        title: "Start Soroi Errors and use its error handler",
         text: "Vue catches errors in components itself, so they never reach the window. The errorHandler sends them.",
         code: {
           file: "src/main.ts",
           language: "ts",
-          code: `import * as Hibi from "@hibi/js";
+          code: `import * as Errors from "soroi/errors";
 import { createApp } from "vue";
 import App from "./App.vue";
 
-Hibi.init({ dsn: import.meta.env.VITE_HIBI_DSN });
+Errors.init({ dsn: import.meta.env.VITE_ERRORS_DSN });
 
 const app = createApp(App);
 app.config.errorHandler = (error) => {
-  Hibi.captureException(error);
+  Errors.captureException(error);
   console.error(error);
 };
 app.mount("#app");`,
@@ -116,7 +116,7 @@ app.mount("#app");`,
       },
       {
         title: "Add the DSN",
-        code: { file: ".env", language: "sh", code: "VITE_HIBI_DSN={DSN}" },
+        code: { file: ".env", language: "sh", code: "VITE_ERRORS_DSN={DSN}" },
       },
     ],
   },
@@ -129,16 +129,16 @@ app.mount("#app");`,
     steps: [
       install,
       {
-        title: "Start Hibi",
+        title: "Start Soroi Errors",
         code: {
           file: "src/main.ts",
           language: "ts",
-          code: `import * as Hibi from "@hibi/js";
+          code: `import * as Errors from "soroi/errors";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { AppComponent } from "./app/app.component";
 import { appConfig } from "./app/app.config";
 
-Hibi.init({ dsn: "{DSN}" });
+Errors.init({ dsn: "{DSN}" });
 
 bootstrapApplication(AppComponent, appConfig);`,
         },
@@ -150,7 +150,7 @@ bootstrapApplication(AppComponent, appConfig);`,
           file: "src/app/app.config.ts",
           language: "ts",
           code: `import { ApplicationConfig, ErrorHandler } from "@angular/core";
-import * as Hibi from "@hibi/js";
+import * as Errors from "soroi/errors";
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -158,7 +158,7 @@ export const appConfig: ApplicationConfig = {
       provide: ErrorHandler,
       useValue: {
         handleError: (error: unknown) => {
-          Hibi.captureException(error);
+          Errors.captureException(error);
           console.error(error);
         },
       },

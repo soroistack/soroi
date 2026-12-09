@@ -26,14 +26,28 @@ const API_TOKENS = [
   "grant select, insert, update, delete on auth.rate_limits to {role}",
 ];
 
+// Errors, Analytics and Issues check Soroi project keys from the SDK. They see the secret key's hash only.
+// The update reads last_used_at in its WHERE, so select needs that column too.
+const PROJECT_KEYS = [
+  "grant usage on schema keys to {role}",
+  "grant select (id, workspace_id, name, public_key, secret_hash, products, created_by, revoked_at, last_used_at) on keys.project_keys to {role}",
+  "grant update (last_used_at) on keys.project_keys to {role}",
+];
+
 const EXTRA: Partial<Record<string, string[]>> = {
   // Deleting a workspace deletes its secrets.
-  secrets: [...API_TOKENS, "grant references (id) on auth.workspaces to {role}"],
+  secrets: [
+    ...API_TOKENS,
+    "grant references (id) on auth.workspaces to {role}",
+  ],
   calendar: API_TOKENS,
   docs: API_TOKENS,
   sheets: API_TOKENS,
   split: API_TOKENS,
   time: API_TOKENS,
+  errors: PROJECT_KEYS,
+  analytics: PROJECT_KEYS,
+  issues: PROJECT_KEYS,
 };
 
 export async function grantAppAccess(pool: pg.Pool) {

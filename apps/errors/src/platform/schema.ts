@@ -22,6 +22,9 @@ export const project = sqliteTable("project", {
   workspaceId: text().notNull().default(""),
   // The key in the DSN. It is public by design: browsers send it.
   publicKey: text().notNull().unique(),
+  // The Soroi project key (keys.project_keys in the identity database) whose events land here
+  // when the SDK names no project. The first event with a new key makes the project.
+  soroiKeyId: text().unique(),
   createdAt: integer({ mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),

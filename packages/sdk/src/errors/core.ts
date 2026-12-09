@@ -1,17 +1,30 @@
-import type { Frame } from "./stack";
-import { parseStack } from "./stack";
+import type { Frame } from "./stack.js";
+import { parseStack } from "./stack.js";
 
 export type Level = "fatal" | "error" | "warning" | "info";
 
-export type Options = {
-  // From the project's setup page: https://<key>@<host>/<project>
-  dsn: string;
+// Where events go: a DSN from the project's setup page, or a Soroi project key.
+export type Target =
+  | {
+      // https://<key>@<host>/<project>
+      dsn: string;
+    }
+  | {
+      // A Soroi project key: pk_... works everywhere, sk_... only on servers.
+      key: string | undefined;
+      // An Errors project id of the key's workspace. Without it, events go to the key's own project.
+      project?: string;
+      // The Errors app, e.g. https://errors.example.com for a self-hosted Soroi.
+      url?: string;
+    };
+
+export type Options = Target & {
   release?: string;
   environment?: string;
   // Set false to turn automatic error reports off, e.g. in tests or by user choice. sendReport still works.
   enabled?: boolean;
   // Change or drop (return null) an event before it is sent.
-  beforeSend?: (event: HibiEvent) => HibiEvent | null;
+  beforeSend?: (event: SoroiEvent) => SoroiEvent | null;
   // Logs what the SDK does to the console.
   debug?: boolean;
 };
@@ -43,7 +56,7 @@ export type Report = {
   tags?: Record<string, string>;
 };
 
-export type HibiEvent = {
+export type SoroiEvent = {
   id: string;
   timestamp: string;
   platform: string;
@@ -59,25 +72,35 @@ export type HibiEvent = {
   breadcrumbs: Breadcrumb[];
 };
 
+/** @deprecated The old name of SoroiEvent. */
+export type HibiEvent = SoroiEvent;
+
 export type Platform = {
   name: string;
+  // Browsers must never hold the secret key.
+  server: boolean;
   isInApp: (file: string) => boolean;
   addSourceContext: (frames: Frame[]) => Promise<Frame[]>;
   defaultTags: () => Record<string, string>;
-  defaultRequest: () => HibiEvent["request"] | undefined;
+  defaultRequest: () => SoroiEvent["request"] | undefined;
   install: () => void;
 };
 
-const SDK = { name: "hibi.js", version: "0.1.0" };
+const SDK = { name: "soroi.js", version: "0.1.0" };
+const DEFAULT_URL = "https://errors.soroi.dev";
 const MAX_EVENTS_PER_MINUTE = 30;
 // Headers that can hold secrets never leave the app.
 const SECRET_HEADERS =
-  /^(authorization|cookie|set-cookie|x-api-key|x-hibi-key|proxy-authorization)$/i;
+  /^(authorization|cookie|set-cookie|x-api-key|x-hibi-key|x-soroi-key|proxy-authorization)$/i;
+
+// The key goes in the URL for DSN keys and public keys, so browsers send no CORS preflight.
+// A secret key goes in a header, so it stays out of URL logs.
+type Auth = { key: string; inHeader: boolean };
 
 type State = {
   options: Options;
   endpoint: string;
-  key: string;
+  auth: Auth;
   platform: Platform;
   user: User;
   tags: Record<string, string>;
@@ -94,7 +117,7 @@ let state: State | null = null;
 // Where sendReport posts. It is set even when automatic reports are off.
 type ReportTarget = {
   endpoint: string;
-  key: string;
+  auth: Auth;
   options: Options;
   platform: Platform;
 };
@@ -104,7 +127,7 @@ let reportsThisMinute = 0;
 let reportMinuteStartedAt = 0;
 
 function log(...args: unknown[]) {
-  if (state?.options.debug) console.info("[hibi]", ...args);
+  if (state?.options.debug) console.info("[soroi errors]", ...args);
 }
 
 export function parseDsn(dsn: string) {
@@ -118,17 +141,69 @@ export function parseDsn(dsn: string) {
   };
 }
 
+type Resolved = { events: string; reports: string; auth: Auth };
+
+function withQuery(url: string, query: Record<string, string | undefined>) {
+  const params = Object.entries(query).filter(
+    (entry): entry is [string, string] => Boolean(entry[1]),
+  );
+  if (params.length === 0) return url;
+  return `${url}?${new URLSearchParams(params).toString()}`;
+}
+
+// Returns the endpoints, or the reason the options cannot send anything.
+export function resolveTarget(
+  options: Target,
+  server: boolean,
+): Resolved | string {
+  if ("dsn" in options) {
+    const parsed = parseDsn(options.dsn ?? "");
+    if (!parsed) {
+      return `The DSN "${options.dsn}" is not valid. Copy it from the project's setup page.`;
+    }
+    return {
+      events: parsed.endpoint,
+      reports: parsed.reportsEndpoint,
+      auth: { key: parsed.key, inHeader: false },
+    };
+  }
+  const key = options.key?.trim();
+  if (!key) return "No Soroi project key. Errors sends nothing.";
+  const secret = key.startsWith("sk_");
+  if (secret && !server) {
+    return "This is the secret key. Browser code must use the public key (pk_...). Errors sends nothing.";
+  }
+  if (!secret && !key.startsWith("pk_")) {
+    return "A Soroi project key starts with pk_ or sk_. Copy it from Soroi Account.";
+  }
+  const base = (options.url ?? DEFAULT_URL).replace(/\/+$/, "");
+  const query = { project: options.project };
+  return {
+    events: withQuery(`${base}/api/sdk/events`, query),
+    reports: withQuery(`${base}/api/sdk/reports`, query),
+    auth: { key, inHeader: secret },
+  };
+}
+
+function post(url: string, auth: Auth, body: string, keepalive = false) {
+  // text/plain keeps the browser from sending a CORS preflight first.
+  const headers: Record<string, string> = { "Content-Type": "text/plain" };
+  if (auth.inHeader) headers["X-Soroi-Key"] = auth.key;
+  const target = auth.inHeader
+    ? url
+    : `${url}${url.includes("?") ? "&" : "?"}key=${encodeURIComponent(auth.key)}`;
+  return fetch(target, { method: "POST", headers, body, keepalive });
+}
+
 export function setupClient(options: Options, platform: Platform) {
-  const parsed = parseDsn(options.dsn ?? "");
-  if (!parsed) {
-    console.warn(
-      `[hibi] The DSN "${options.dsn}" is not valid. Copy it from the project's setup page.`,
-    );
+  const resolved = resolveTarget(options, platform.server);
+  if (typeof resolved === "string") {
+    console.warn(`[soroi errors] ${resolved}`);
     return;
   }
   reportTarget = {
-    endpoint: parsed.reportsEndpoint,
-    key: parsed.key,
+    endpoint: resolved.reports,
+    auth: resolved.auth,
     options,
     platform,
   };
@@ -140,8 +215,8 @@ export function setupClient(options: Options, platform: Platform) {
   const firstInit = state === null;
   state = {
     options,
-    endpoint: parsed.endpoint,
-    key: parsed.key,
+    endpoint: resolved.events,
+    auth: resolved.auth,
     platform,
     user: state?.user ?? null,
     tags: state?.tags ?? {},
@@ -153,7 +228,7 @@ export function setupClient(options: Options, platform: Platform) {
     lastEventId: state?.lastEventId ?? null,
   };
   if (firstInit) platform.install();
-  log("ready", parsed.endpoint);
+  log("ready", resolved.events);
 }
 
 export function isEnabled() {
@@ -199,7 +274,7 @@ function headersOf(source: unknown): Record<string, string> {
 
 function toRequest(
   request: RequestLike | undefined,
-): HibiEvent["request"] | undefined {
+): SoroiEvent["request"] | undefined {
   if (!request) return undefined;
   const url =
     ("url" in request && request.url) ||
@@ -236,22 +311,18 @@ function rateLimited(current: State) {
   return current.sentThisMinute > MAX_EVENTS_PER_MINUTE;
 }
 
-async function send(current: State, event: HibiEvent) {
+async function send(current: State, event: SoroiEvent) {
   const final = current.options.beforeSend
     ? current.options.beforeSend(event)
     : event;
   if (!final) return;
   const body = JSON.stringify(final);
   try {
-    // text/plain keeps the browser from sending a CORS preflight first.
-    const response = await fetch(
-      `${current.endpoint}?key=${encodeURIComponent(current.key)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "text/plain" },
-        body,
-        keepalive: body.length < 60_000,
-      },
+    const response = await post(
+      current.endpoint,
+      current.auth,
+      body,
+      body.length < 60_000,
     );
     log("sent", final.exception?.type ?? final.message, response.status);
   } catch (error) {
@@ -268,9 +339,9 @@ function track(promise: Promise<unknown>) {
 
 async function buildEvent(
   current: State,
-  base: Pick<HibiEvent, "level"> & Partial<HibiEvent>,
+  base: Pick<SoroiEvent, "level"> & Partial<SoroiEvent>,
   context: CaptureContext | undefined,
-): Promise<HibiEvent> {
+): Promise<SoroiEvent> {
   const user = context?.user ?? current.user;
   return {
     id: crypto.randomUUID().replaceAll("-", ""),
@@ -380,10 +451,7 @@ export async function sendReport(report: Report): Promise<boolean> {
   try {
     // Pending error events go first, so the report can link to the last one.
     await flush(2000);
-    const response = await fetch(
-      `${target.endpoint}?key=${encodeURIComponent(target.key)}`,
-      { method: "POST", headers: { "Content-Type": "text/plain" }, body },
-    );
+    const response = await post(target.endpoint, target.auth, body);
     log("sent report", response.status);
     return response.ok;
   } catch (error) {
@@ -416,14 +484,14 @@ export function wrapHandler<Args extends unknown[], Result>(
   };
 }
 
-// For Next.js instrumentation.ts: export const onRequestError = Hibi.captureRequestError
+// For Next.js instrumentation.ts: export const onRequestError = Errors.captureRequestError
 export function captureRequestError(error: unknown, request?: RequestLike) {
   captureException(error, { request });
 }
 
 type NextFunction = (error?: unknown) => void;
 
-// Express and Connect: app.use(Hibi.expressErrorHandler()) after all routes.
+// Express and Connect: app.use(Errors.expressErrorHandler()) after all routes.
 export function expressErrorHandler() {
   return (
     error: unknown,

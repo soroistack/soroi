@@ -1,0 +1,106 @@
+// The Node build: what `import "soroi/..."` gives a server.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { mockFetch } from "./fetch-mock.ts";
+
+const http = mockFetch();
+const { createSoroi, SoroiError } = await import("soroi/server");
+const Errors = await import("soroi/errors");
+const { email, createEmail } = await import("soroi/email");
+const { issues } = await import("soroi/issues");
+const { analytics } = await import("soroi/analytics");
+
+test("the node build of soroi/errors sends a DSN event without createSoroi", async () => {
+  Errors.init({ dsn: "https://abc123@errors.example.com/shop", environment: "test" });
+  Errors.captureException(new Error("dsn boom"));
+  await Errors.flush();
+  const [call] = http.take();
+  assert.equal(call?.url, "https://errors.example.com/api/shop/events?key=abc123");
+  const event = JSON.parse(call.body);
+  assert.equal(event.platform, "node");
+  assert.equal(event.sdk.name, "soroi.js");
+  assert.equal(event.exception.message, "dsn boom");
+});
+
+// Errors keeps one setup per process, so each test sets it up again.
+const setup = () =>
+  createSoroi({
+    key: "sk_secret",
+    environment: "test",
+    use: [Errors.errors(), email({ name: "Acme", replyTo: "hi@acme.test" }), issues()],
+  });
+const soroi = { email: setup().email, issues: setup().issues };
+
+test("server errors send the secret key in a header, never in the URL", async () => {
+  const soroi = setup();
+  soroi.errors.captureException(new Error("key boom"));
+  await soroi.errors.flush();
+  const [call] = http.take();
+  assert.equal(call?.url, "https://errors.soroi.dev/api/sdk/events");
+  assert.equal(call.headers["x-soroi-key"], "sk_secret");
+  assert.equal(JSON.parse(call.body).environment, "test");
+});
+
+test("server errors send to a named project of the key's workspace", async () => {
+  createSoroi({ key: "sk_secret", use: [Errors.errors({ project: "api" })] });
+  Errors.captureMessage("hello", "error");
+  await Errors.flush();
+  const [call] = http.take();
+  assert.equal(call?.url, "https://errors.soroi.dev/api/sdk/events?project=api");
+});
+
+test("email posts to Soroi Account with the secret key", async () => {
+  http.answer(Response.json({ id: "mail-1" }));
+  const sent = await soroi.email.send({ to: "ann@example.com", subject: "Hi", text: "Hello" });
+  assert.deepEqual(sent, { id: "mail-1" });
+  const [call] = http.take();
+  assert.equal(call?.url, "https://account.soroi.dev/api/sdk/email");
+  assert.equal(call.headers.authorization, "Bearer sk_secret");
+  assert.deepEqual(JSON.parse(call.body), {
+    to: "ann@example.com",
+    subject: "Hi",
+    text: "Hello",
+    name: "Acme",
+    replyTo: "hi@acme.test",
+  });
+});
+
+test("issues posts to Soroi Issues and returns the id", async () => {
+  http.answer(Response.json({ id: "WEB-12", url: "https://issues.soroi.dev/issue/WEB-12" }));
+  const created = await soroi.issues.create({ team: "WEB", title: "Checkout fails" });
+  assert.equal(created.id, "WEB-12");
+  assert.equal(http.take()[0]?.url, "https://issues.soroi.dev/api/sdk/issues");
+});
+
+test("a refused call throws SoroiError with the status and the app's message", async () => {
+  http.answer(Response.json({ error: "No team \"NOPE\"." }, { status: 400 }));
+  await assert.rejects(soroi.issues.create({ team: "NOPE", title: "x" }), (error) => {
+    assert.ok(error instanceof SoroiError);
+    assert.equal(error.status, 400);
+    assert.equal(error.message, 'No team "NOPE".');
+    return true;
+  });
+  http.take();
+});
+
+test("server products refuse the public key before any request", async () => {
+  const mail = createEmail({ key: "pk_public" });
+  await assert.rejects(mail.send({ to: "a@example.com", subject: "x", text: "x" }), /secret key/);
+  assert.equal(http.calls.length, 0);
+});
+
+test("domain moves every product to a self-hosted Soroi", async () => {
+  const selfHosted = createSoroi({ key: "sk_secret", domain: "soroi.example.com", use: [email()] });
+  await selfHosted.email.send({ to: "a@example.com", subject: "x", text: "x" });
+  assert.equal(http.take()[0]?.url, "https://account.soroi.example.com/api/sdk/email");
+});
+
+test("analytics does nothing on a server", () => {
+  const api = createSoroi({ key: "pk_public", use: [analytics()] }).analytics;
+  api.pageview();
+  assert.equal(http.calls.length, 0);
+});
+
+test("the same product twice is an error", () => {
+  assert.throws(() => createSoroi({ key: "sk_secret", use: [email(), email()] }), /twice/);
+});

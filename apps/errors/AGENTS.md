@@ -15,7 +15,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 ## Data rules
 
 - Every event goes through `ingestEvent` (`features/events/server/ingest.ts`). It owns grouping and regressions.
-- Every SDK sends the protocol in `features/events/protocol.ts`. Change the SDKs (`sdk/js`, `sdk/php`, `sdk/python`) together with it.
+- Every SDK sends the protocol in `features/events/protocol.ts`. Change the SDKs (`packages/sdk/src/errors` = `soroi/errors`, `sdk/php`, `sdk/python`, `sdk/rust`) together with it. The `soroi` package also sends to `/api/sdk/events` and `/api/sdk/reports` with a Soroi project key (`X-Soroi-Key` or `?key=`, checked against Account's `keys.project_keys`); without `?project=` the key's own project is used, made on the first event (`project.soroi_key_id`).
 - SDK code runs inside other people's apps: no dependencies, rate limited, never throws, never sends secret headers.
 - Each guide in `features/docs/guides/` must be tried in a real app of that framework before it changes. Note in the PR which ones were tried.
 - `pnpm seed` must keep working: it is the demo. It reads the demo files, so seeded frames match the real source.

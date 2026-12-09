@@ -1,7 +1,8 @@
-import type { Options, Platform } from "./core";
-import type { Frame } from "./stack";
-import { addBreadcrumb, captureException, setupClient } from "./core";
-import { contextFromLines } from "./stack";
+import type { Options, Platform } from "./core.js";
+import type { Frame } from "./stack.js";
+import { addBreadcrumb, captureException, setupClient } from "./core.js";
+import { errorsProduct } from "./product.js";
+import { contextFromLines } from "./stack.js";
 
 export {
   addBreadcrumb,
@@ -16,7 +17,7 @@ export {
   setTag,
   setUser,
   wrapHandler,
-} from "./core";
+} from "./core.js";
 export type {
   Breadcrumb,
   CaptureContext,
@@ -24,8 +25,11 @@ export type {
   Level,
   Options,
   Report,
+  SoroiEvent,
+  Target,
   User,
-} from "./core";
+} from "./core.js";
+export type { ErrorsApi, ErrorsOptions } from "./product.js";
 
 const hasWindow = typeof window !== "undefined";
 const sources = new Map<string, Promise<string[] | null>>();
@@ -119,7 +123,9 @@ function install() {
       init?.method ?? (input instanceof Request ? input.method : "GET")
     ).toUpperCase();
     // The SDK's own requests would only add noise.
-    if (/\/(events|reports)\?key=/.test(url)) return originalFetch(input, init);
+    if (/\/api\/[\w-]+\/(events|reports)(\?|$)/.test(url)) {
+      return originalFetch(input, init);
+    }
     try {
       const response = await originalFetch(input, init);
       addBreadcrumb({
@@ -149,6 +155,7 @@ function install() {
 }
 
 const platform: Platform = {
+  server: false,
   name: "javascript",
   // Bundlers in dev mode name files webpack-internal:///./app/page.tsx.
   isInApp: (file) =>
@@ -172,3 +179,6 @@ const platform: Platform = {
 export function init(options: Options) {
   setupClient(options, platform);
 }
+
+// For createSoroi from soroi/client: use: [errors()].
+export const errors = errorsProduct(init);

@@ -3,6 +3,7 @@ import {
   Bot,
   Building2,
   House,
+  KeyRound,
   ShieldCheck,
   UserRound,
   UsersRound,
@@ -14,7 +15,8 @@ export type NavPath =
   | "/security"
   | "/agents"
   | "/workspace"
-  | "/people";
+  | "/people"
+  | "/keys";
 
 export const NAV_ITEMS: { to: NavPath; label: string; icon: LucideIcon }[] = [
   { to: "/", label: "Home", icon: House },
@@ -23,4 +25,5 @@ export const NAV_ITEMS: { to: NavPath; label: string; icon: LucideIcon }[] = [
   { to: "/agents", label: "MCP", icon: Bot },
   { to: "/workspace", label: "Workspace", icon: Building2 },
   { to: "/people", label: "People", icon: UsersRound },
+  { to: "/keys", label: "Keys", icon: KeyRound },
 ];

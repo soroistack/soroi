@@ -1,5 +1,5 @@
 import type { SiteInput } from "~/features/sites/sites";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { site } from "~/features/sites/server/schema";
 import { db } from "~/platform/db";
 
@@ -32,10 +32,47 @@ export async function getOwnedSite(ownerId: string, siteId: string) {
 // For the public ingest endpoint, which knows only the site id from the snippet.
 export async function getSiteDomain(siteId: string) {
   const [row] = await db
-    .select({ id: site.id, domain: site.domain })
+    .select({ id: site.id, domain: site.domain, ownerId: site.ownerId })
     .from(site)
     .where(eq(site.id, siteId));
   return row ?? null;
+}
+
+// The site of a Soroi project key: the linked one, else the workspace's site for this host
+// (linked from now on), else a new site for the host.
+export async function siteForKey(
+  key: { id: string; workspaceId: string; name: string },
+  host: string,
+) {
+  const domainColumns = { id: site.id, domain: site.domain };
+  const [linked] = await db
+    .select(domainColumns)
+    .from(site)
+    .where(eq(site.soroiKeyId, key.id));
+  if (linked) return linked;
+  const [adopted] = await db
+    .update(site)
+    .set({ soroiKeyId: key.id })
+    .where(
+      and(
+        eq(site.ownerId, key.workspaceId),
+        eq(site.domain, host),
+        isNull(site.soroiKeyId),
+      ),
+    )
+    .returning(domainColumns);
+  if (adopted) return adopted;
+  const [created] = await db
+    .insert(site)
+    .values({
+      ownerId: key.workspaceId,
+      name: key.name,
+      domain: host,
+      soroiKeyId: key.id,
+    })
+    .onConflictDoNothing()
+    .returning(domainColumns);
+  return created ?? null;
 }
 
 async function domainTaken(ownerId: string, domain: string, exceptId = "") {

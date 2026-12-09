@@ -35,9 +35,19 @@ const errorsDsns: Partial<Record<TelemetryAppId, string>> = {
   posts: "https://830e41fe24f9de83523b3e0a48213fe5@errors.soroi.dev/soroi-posts",
 };
 
+// Soroi project keys (public) of apps that report through the soroi package instead of the script tags.
+// Their browser code calls createSoroi from soroi/client; their server reports with the same key.
+const projectKeys: Partial<Record<TelemetryAppId, string>> = {};
+
 export type TelemetryConfig = {
   analyticsSite?: string;
   errorsDsn?: string;
+  // With a public key, the app boots the soroi package and gets no script tags.
+  publicKey?: string;
+  // The Errors project id from the DSN, so the key keeps reporting to the same project.
+  errorsProject?: string;
+  errorsUrl: string;
+  analyticsUrl: string;
   environment: string;
   analyticsScript: string;
   errorsScript: string;
@@ -45,20 +55,29 @@ export type TelemetryConfig = {
 
 // import.meta.env is missing in plain Node scripts (migrations, seeds).
 const viteEnv = import.meta.env as
-  | { VITE_SOROI_ANALYTICS_SITE?: string; VITE_SOROI_ERRORS_DSN?: string }
+  | {
+      VITE_SOROI_ANALYTICS_SITE?: string;
+      VITE_SOROI_ERRORS_DSN?: string;
+      VITE_SOROI_PUBLIC_KEY?: string;
+    }
   | undefined;
 
 // Only the apps on soroi.dev report. Local dev and self-hosted copies send nothing,
-// unless VITE_SOROI_ANALYTICS_SITE or VITE_SOROI_ERRORS_DSN is set for a local test.
+// unless VITE_SOROI_ANALYTICS_SITE, VITE_SOROI_ERRORS_DSN or VITE_SOROI_PUBLIC_KEY is set for a local test.
 export function telemetryConfig(app: TelemetryAppId, domain: string): TelemetryConfig | null {
   const production = domain === PRODUCTION_DOMAIN;
   const analyticsSite =
     viteEnv?.VITE_SOROI_ANALYTICS_SITE || (production ? analyticsSites[app] : undefined);
   const errorsDsn = viteEnv?.VITE_SOROI_ERRORS_DSN || (production ? errorsDsns[app] : undefined);
-  if (!analyticsSite && !errorsDsn) return null;
+  const publicKey = viteEnv?.VITE_SOROI_PUBLIC_KEY || (production ? projectKeys[app] : undefined);
+  if (!analyticsSite && !errorsDsn && !publicKey) return null;
   return {
     analyticsSite,
     errorsDsn,
+    publicKey,
+    errorsProject: errorsDsn ? /\/([\w-]+)\/?$/.exec(errorsDsn)?.[1] : undefined,
+    errorsUrl: appUrl("errors", domain, ""),
+    analyticsUrl: appUrl("analytics", domain, ""),
     environment: production ? "production" : "development",
     analyticsScript: appUrl("analytics", domain, "/script.js"),
     errorsScript: appUrl("errors", domain, "/hibi.js"),
@@ -68,7 +87,7 @@ export function telemetryConfig(app: TelemetryAppId, domain: string): TelemetryC
 // <script> entries for a TanStack root route's head().
 export function telemetryScripts(app: TelemetryAppId, domain: string) {
   const config = telemetryConfig(app, domain);
-  if (!config) return [];
+  if (!config || config.publicKey) return [];
   const scripts: Record<string, string | boolean>[] = [];
   if (config.errorsDsn) {
     scripts.push({
@@ -88,6 +107,14 @@ export function telemetryScripts(app: TelemetryAppId, domain: string) {
 export type BugReport = { message: string; email?: string };
 
 type HibiGlobal = { sendReport?: (report: BugReport) => Promise<boolean> };
+type BugReporter = (report: BugReport) => Promise<boolean>;
+
+const BUG_REPORTER = Symbol.for("soroi.bugReporter");
+
+// Apps on the soroi package hand their errors.sendReport here, because they have no Hibi global.
+export function registerBugReporter(reporter: BugReporter) {
+  (globalThis as { [BUG_REPORTER]?: BugReporter })[BUG_REPORTER] = reporter;
+}
 
 // Sends a "Report a bug" form to the app's Soroi Errors project. Returns false when it fails.
 export async function sendBugReport(
@@ -95,6 +122,8 @@ export async function sendBugReport(
   domain: string,
   report: BugReport,
 ): Promise<boolean> {
+  const registered = (globalThis as { [BUG_REPORTER]?: BugReporter })[BUG_REPORTER];
+  if (registered) return registered(report);
   // The script-tag SDK adds breadcrumbs and the last error event, so the report links to it.
   const hibi = (globalThis as { Hibi?: HibiGlobal }).Hibi;
   if (hibi?.sendReport) return hibi.sendReport(report);
@@ -123,5 +152,6 @@ export async function sendBugReport(
 
 // The "Report a bug" menu item shows only where the app has an Errors project.
 export function canReportBugs(app: TelemetryAppId, domain: string) {
-  return Boolean(telemetryConfig(app, domain)?.errorsDsn);
+  const config = telemetryConfig(app, domain);
+  return Boolean(config?.errorsDsn || config?.publicKey);
 }

@@ -71,7 +71,7 @@ function assigneeFrom(overview: Overview, ctx: ToolContext, ref: string) {
   )?.id;
 }
 
-function labelIdsFrom(overview: Overview, refs: string[]) {
+export function labelIdsFrom(overview: Overview, refs: string[]) {
   const ids: string[] = [];
   for (const ref of refs) {
     const found = findByRef(overview.labels, ref);

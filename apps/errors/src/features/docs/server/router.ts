@@ -8,7 +8,7 @@ export const docsRouter = createTRPCRouter({
     const baseUrl = env.BASE_URL;
     return {
       baseUrl,
-      js: `${baseUrl}/sdk/hibi-js-0.1.0.tgz`,
+      js: `${baseUrl}/sdk/soroi-0.1.0.tgz`,
       python: `${baseUrl}/sdk/hibi-0.1.0.tar.gz`,
       phpPath: resolve("sdk/php"),
     };

@@ -1,8 +1,10 @@
 import { z } from "zod/v4";
 
 // The body the script sends. Short keys keep the beacon small.
+// s is the site id from the script tag. k is a Soroi public key from the soroi package; with it, s is optional.
 export const eventBody = z.object({
-  s: z.string().max(64),
+  s: z.string().max(64).nullish(),
+  k: z.string().max(100).nullish(),
   n: z.literal("pageview"),
   u: z.string().max(2000),
   r: z.string().max(2000).nullish(),

@@ -19,6 +19,8 @@ import { Route as AppDocsGuideRouteImport } from './routes/_app.docs.$guide'
 import { Route as AppPProjectRouteImport } from './routes/_app.p.$project'
 import { Route as ApiProjectEventsRouteImport } from './routes/api.$project.events'
 import { Route as ApiProjectReportsRouteImport } from './routes/api.$project.reports'
+import { Route as ApiSdkEventsRouteImport } from './routes/api.sdk.events'
+import { Route as ApiSdkReportsRouteImport } from './routes/api.sdk.reports'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as AppPProjectIndexRouteImport } from './routes/_app.p.$project.index'
 import { Route as AppPProjectSetupRouteImport } from './routes/_app.p.$project.setup'
@@ -75,6 +77,16 @@ const ApiProjectReportsRoute = ApiProjectReportsRouteImport.update({
   path: '/api/$project/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSdkEventsRoute = ApiSdkEventsRouteImport.update({
+  id: '/api/sdk/events',
+  path: '/api/sdk/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSdkReportsRoute = ApiSdkReportsRouteImport.update({
+  id: '/api/sdk/reports',
+  path: '/api/sdk/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -117,6 +129,8 @@ export interface FileRoutesByFullPath {
   '/p/$project': typeof AppPProjectRouteWithChildren
   '/api/$project/events': typeof ApiProjectEventsRoute
   '/api/$project/reports': typeof ApiProjectReportsRoute
+  '/api/sdk/events': typeof ApiSdkEventsRoute
+  '/api/sdk/reports': typeof ApiSdkReportsRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/docs/': typeof AppDocsIndexRoute
   '/p/$project/setup': typeof AppPProjectSetupRoute
@@ -133,6 +147,8 @@ export interface FileRoutesByTo {
   '/docs/$guide': typeof AppDocsGuideRoute
   '/api/$project/events': typeof ApiProjectEventsRoute
   '/api/$project/reports': typeof ApiProjectReportsRoute
+  '/api/sdk/events': typeof ApiSdkEventsRoute
+  '/api/sdk/reports': typeof ApiSdkReportsRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/docs': typeof AppDocsIndexRoute
   '/p/$project/setup': typeof AppPProjectSetupRoute
@@ -152,6 +168,8 @@ export interface FileRoutesById {
   '/_app/p/$project': typeof AppPProjectRouteWithChildren
   '/api/$project/events': typeof ApiProjectEventsRoute
   '/api/$project/reports': typeof ApiProjectReportsRoute
+  '/api/sdk/events': typeof ApiSdkEventsRoute
+  '/api/sdk/reports': typeof ApiSdkReportsRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/docs/': typeof AppDocsIndexRoute
   '/_app/p/$project/setup': typeof AppPProjectSetupRoute
@@ -171,6 +189,8 @@ export interface FileRouteTypes {
     | '/p/$project'
     | '/api/$project/events'
     | '/api/$project/reports'
+    | '/api/sdk/events'
+    | '/api/sdk/reports'
     | '/api/trpc/$'
     | '/docs/'
     | '/p/$project/setup'
@@ -187,6 +207,8 @@ export interface FileRouteTypes {
     | '/docs/$guide'
     | '/api/$project/events'
     | '/api/$project/reports'
+    | '/api/sdk/events'
+    | '/api/sdk/reports'
     | '/api/trpc/$'
     | '/docs'
     | '/p/$project/setup'
@@ -205,6 +227,8 @@ export interface FileRouteTypes {
     | '/_app/p/$project'
     | '/api/$project/events'
     | '/api/$project/reports'
+    | '/api/sdk/events'
+    | '/api/sdk/reports'
     | '/api/trpc/$'
     | '/_app/docs/'
     | '/_app/p/$project/setup'
@@ -220,6 +244,8 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   ApiProjectEventsRoute: typeof ApiProjectEventsRoute
   ApiProjectReportsRoute: typeof ApiProjectReportsRoute
+  ApiSdkEventsRoute: typeof ApiSdkEventsRoute
+  ApiSdkReportsRoute: typeof ApiSdkReportsRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -293,6 +319,20 @@ declare module '@tanstack/react-router' {
       path: '/api/$project/reports'
       fullPath: '/api/$project/reports'
       preLoaderRoute: typeof ApiProjectReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/sdk/events': {
+      id: '/api/sdk/events'
+      path: '/api/sdk/events'
+      fullPath: '/api/sdk/events'
+      preLoaderRoute: typeof ApiSdkEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/sdk/reports': {
+      id: '/api/sdk/reports'
+      path: '/api/sdk/reports'
+      fullPath: '/api/sdk/reports'
+      preLoaderRoute: typeof ApiSdkReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/trpc/$': {
@@ -384,6 +424,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   ApiProjectEventsRoute: ApiProjectEventsRoute,
   ApiProjectReportsRoute: ApiProjectReportsRoute,
+  ApiSdkEventsRoute: ApiSdkEventsRoute,
+  ApiSdkReportsRoute: ApiSdkReportsRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

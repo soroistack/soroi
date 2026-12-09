@@ -22,6 +22,13 @@
       "when": 1796767629567,
       "tag": "0002_bug_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796771466284,
+      "tag": "0003_soroi_project_keys",
+      "breakpoints": true
     }
   ]
 }

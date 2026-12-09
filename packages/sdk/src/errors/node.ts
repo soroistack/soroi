@@ -2,10 +2,11 @@ import { readFile } from "node:fs/promises";
 import { hostname } from "node:os";
 import { fileURLToPath } from "node:url";
 
-import type { Options, Platform } from "./core";
-import type { Frame } from "./stack";
-import { addBreadcrumb, captureException, flush, setupClient } from "./core";
-import { contextFromLines } from "./stack";
+import type { Options, Platform } from "./core.js";
+import type { Frame } from "./stack.js";
+import { addBreadcrumb, captureException, flush, setupClient } from "./core.js";
+import { errorsProduct } from "./product.js";
+import { contextFromLines } from "./stack.js";
 
 export {
   addBreadcrumb,
@@ -20,7 +21,7 @@ export {
   setTag,
   setUser,
   wrapHandler,
-} from "./core";
+} from "./core.js";
 export type {
   Breadcrumb,
   CaptureContext,
@@ -28,8 +29,11 @@ export type {
   Level,
   Options,
   Report,
+  SoroiEvent,
+  Target,
   User,
-} from "./core";
+} from "./core.js";
+export type { ErrorsApi, ErrorsOptions } from "./product.js";
 
 const files = new Map<string, Promise<string[] | null>>();
 
@@ -73,7 +77,7 @@ async function addSourceContext(frames: Frame[]) {
 }
 
 // Node keeps running after an uncaught error only when some listener says so.
-// When Hibi is the only listener, it sends the error and then exits like Node would.
+// When Soroi Errors is the only listener, it sends the error and then exits like Node would.
 async function exitAfterSend(error: unknown) {
   captureException(error, { level: "fatal" });
   await flush(2000);
@@ -115,6 +119,7 @@ const runtime =
       : `node ${process.versions.node}`;
 
 const platform: Platform = {
+  server: true,
   name: "node",
   isInApp,
   addSourceContext,
@@ -126,10 +131,16 @@ const platform: Platform = {
 export function init(options: Options) {
   setupClient(
     {
-      environment: process.env.NODE_ENV,
-      release: process.env.HIBI_RELEASE,
       ...options,
+      environment: options.environment ?? process.env.NODE_ENV,
+      release:
+        options.release ??
+        process.env.SOROI_RELEASE ??
+        process.env.HIBI_RELEASE,
     },
     platform,
   );
 }
+
+// For createSoroi from soroi/server: use: [errors()].
+export const errors = errorsProduct(init);

@@ -1,9 +1,11 @@
 import type pg from "pg";
+import type { Migration } from "~/platform/schema-migrations";
+import { migrateSchema } from "~/platform/schema-migrations";
 
 // Account's own tables for the Soroi MCP, in schema "mcp" of the identity database.
 // The OAuth clients and tokens stay in "auth", where @soroi/auth makes them.
 // Append only. Never edit a migration that has shipped; add a new one.
-const migrations: { id: number; statements: string[] }[] = [
+const migrations: Migration[] = [
   {
     id: 1,
     statements: [
@@ -68,32 +70,6 @@ const migrations: { id: number; statements: string[] }[] = [
   },
 ];
 
-export async function migrateMcp(pool: pg.Pool) {
-  const client = await pool.connect();
-  try {
-    await client.query("begin");
-    await client.query("create schema if not exists mcp");
-    await client.query(
-      "create table if not exists mcp.migrations (id integer primary key, applied_at timestamptz not null default now())",
-    );
-    // Two deploys that start at once must not run a migration twice.
-    await client.query("lock table mcp.migrations in exclusive mode");
-    const { rows } = await client.query<{ id: number }>(
-      "select coalesce(max(id), 0) as id from mcp.migrations",
-    );
-    const applied = rows[0]?.id ?? 0;
-    for (const migration of migrations.filter((m) => m.id > applied)) {
-      for (const statement of migration.statements)
-        await client.query(statement);
-      await client.query("insert into mcp.migrations (id) values ($1)", [
-        migration.id,
-      ]);
-    }
-    await client.query("commit");
-  } catch (error) {
-    await client.query("rollback");
-    throw error;
-  } finally {
-    client.release();
-  }
+export function migrateMcp(pool: pg.Pool) {
+  return migrateSchema(pool, "mcp", migrations);
 }

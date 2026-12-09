@@ -36,6 +36,13 @@
       "when": 1796224562620,
       "tag": "0004_drop_access_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796808169694,
+      "tag": "0005_soroi_project_keys",
+      "breakpoints": true
     }
   ]
 }
