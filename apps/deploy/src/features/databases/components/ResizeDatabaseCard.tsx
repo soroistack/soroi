@@ -64,7 +64,7 @@ export function ResizeDatabaseCard({
           <Field
             className="flex-1"
             label={t("databases.resizeDatabaseCard.diskSizeInGb")}
-            hint={t("databases.resizeDatabaseCard.diskHint|Now {gb} GB. Disks only grow. No downtime.", { gb: database.volumeGb })}
+            hint={t("databases.resizeDatabaseCard.diskHint", { gb: database.volumeGb })}
           >
             <Input
               type="number"

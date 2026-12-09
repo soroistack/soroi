@@ -108,7 +108,7 @@ export function DatabaseDetail({
             <span>{city}</span>
             <span className="text-fg-subtle">
               {database.lastBackupAt
-                ? t("databases.databaseDetail.lastBackup|Last backup {ago}", { ago: format.ago(database.lastBackupAt, now) })
+                ? t("databases.databaseDetail.lastBackup", { ago: format.ago(database.lastBackupAt, now) })
                 : t("databases.databaseDetail.noBackupYet")}
             </span>
           </span>
@@ -116,7 +116,7 @@ export function DatabaseDetail({
         meta={
           database.monthlyCents === null
             ? undefined
-            : t("databases.databaseDetail.perMonth|{price} per month", { price: format.money(database.monthlyCents) })
+            : t("databases.databaseDetail.perMonth", { price: format.money(database.monthlyCents) })
         }
         actions={
           <DatabasePowerMenu database={database} onPlanStarted={onPlanChange} />

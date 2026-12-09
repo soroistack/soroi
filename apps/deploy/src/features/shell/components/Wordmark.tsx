@@ -5,7 +5,7 @@ export function Wordmark() {
     <Link
       to="/"
       className="group rounded-control flex items-center gap-2.5"
-      aria-label="Soroi Deploy overview"
+      aria-label={t("shell.wordmark.soroiDeployOverview")}
     >
       <span aria-hidden className="relative grid size-7 place-items-center">
         <span className="border-ion/50 absolute inset-0 rounded-full border" />

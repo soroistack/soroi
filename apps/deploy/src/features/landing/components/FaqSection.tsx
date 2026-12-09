@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import { SectionIntro } from "~/features/landing/components/SectionIntro";
+import { useT } from "~/features/i18n/use-t";
 
 const QUESTIONS = [
   {
@@ -35,14 +36,15 @@ const QUESTIONS = [
 ] as const;
 
 export function FaqSection() {
+  const t = useT();
   return (
     <section
       id="faq"
       aria-labelledby="faq-heading"
       className="grid scroll-mt-8 grid-cols-[minmax(0,1fr)] items-start gap-10 py-20 sm:py-28 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16"
     >
-      <SectionIntro id="faq-heading" title="Questions">
-        <p>Short answers to the usual ones.</p>
+      <SectionIntro id="faq-heading" title={t("landing.faqSection.questions")}>
+        <p>{t("landing.faqSection.shortAnswersToThe")}</p>
       </SectionIntro>
       <div className="border-line border-t">
         {QUESTIONS.map((item) => (

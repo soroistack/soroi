@@ -77,10 +77,10 @@ export function SwitchOverCard({ database }: { database: DatabaseDetailData }) {
         className="border-ion/35"
         title={
           candidate.onCopyPage
-            ? t("databases.switchOverCard.isCopy|This is a restored copy of \"{name}\"", { name: candidate.originalName })
-            : t("databases.switchOverCard.ready|Restored copy \"{name}\" is ready", { name: candidate.copyName })
+            ? t("databases.switchOverCard.isCopy", { name: candidate.originalName })
+            : t("databases.switchOverCard.ready", { name: candidate.copyName })
         }
-        description={t("databases.switchOverCard.description|Check the data in it first. Switching over gives the copy the name and private address of \"{name}\", so your apps reach it without changes. \"{name}\" stops and stays for {days} days.", { name: candidate.originalName, days: SWITCH_OVER_KEEP_DAYS })}
+        description={t("databases.switchOverCard.description", { name: candidate.originalName, days: SWITCH_OVER_KEEP_DAYS })}
         actions={
           <>
             {candidate.onCopyPage ? null : (

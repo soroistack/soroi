@@ -1,6 +1,7 @@
 import type { NetworkDetailData } from "~/features/networks/network-types";
 import { motion, useReducedMotion } from "motion/react";
 import { duration, ease, staggerDelay } from "~/ui/motion-presets";
+import { useT } from "~/features/i18n/use-t";
 
 const COLUMN = { network: 70, subnet: 300, server: 540 } as const;
 const ROW = 56;
@@ -19,6 +20,7 @@ function link(from: { x: number; y: number }, to: { x: number; y: number }) {
 // Network on the left, its subnets in the middle, attached servers on the right.
 // Links draw in once, then a slow dashed flow runs along them unless reduced motion is on.
 export function NetworkTopology({ network }: NetworkTopologyProps) {
+  const t = useT();
   const reduced = useReducedMotion();
   const servers = network.subnets.flatMap((subnet, subnetIndex) =>
     network.servers
@@ -209,8 +211,7 @@ export function NetworkTopology({ network }: NetworkTopologyProps) {
           y={height / 2 + 4}
           className="fill-fg-subtle text-[12px]"
         >
-          No servers attached
-        </text>
+          {t("networks.networkTopology.noServersAttached")}</text>
       ) : null}
     </svg>
   );

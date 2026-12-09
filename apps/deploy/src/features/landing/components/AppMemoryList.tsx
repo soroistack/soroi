@@ -5,16 +5,19 @@ import {
   EXAMPLE_APPS,
   SERVER_MEMORY_MB,
 } from "~/features/landing/density-example";
+import { Rich } from "~/features/i18n/components/Rich";
+import { useT } from "~/features/i18n/use-t";
 
 const gb = (mb: number) => (mb / 1024).toFixed(1);
 
 // Memory per app against its limit. The fills grow in when the list scrolls into view.
 export function AppMemoryList() {
+  const t = useT();
   return (
     <div className="flex flex-col gap-3">
       <div className="text-fg-subtle flex items-baseline justify-between gap-3 text-xs">
-        <span>Memory per app</span>
-        <span className="font-mono">limit {APP_MEMORY_LIMIT_MB} MB each</span>
+        <span>{t("landing.appMemoryList.memoryPerApp")}</span>
+        <span className="font-mono">{t("landing.appMemoryList.limitMbEach", { APP_MEMORY_LIMIT_MB })}</span>
       </div>
       <ul className="flex flex-col gap-2">
         {EXAMPLE_APPS.map((app, index) => (
@@ -35,17 +38,16 @@ export function AppMemoryList() {
               />
             </span>
             <span className="text-fg-muted text-right font-mono text-xs tabular-nums">
-              {app.memoryMb} MB
-            </span>
+              {t("landing.appMemoryList.mb", { memoryMb: app.memoryMb })}</span>
           </li>
         ))}
       </ul>
       <p className="border-line text-fg-muted border-t pt-3 text-sm">
-        The apps use{" "}
-        <span className="text-fg font-mono">{gb(APPS_MEMORY_MB)} GB</span> of
-        the server's{" "}
-        <span className="text-fg font-mono">{gb(SERVER_MEMORY_MB)} GB</span>.
-        The rest is room to grow.
+        <Rich
+          id="landing.appMemoryList.summary"
+          values={{ apps: gb(APPS_MEMORY_MB), server: gb(SERVER_MEMORY_MB) }}
+          tags={{ mono: (children) => <span className="text-fg font-mono">{children}</span> }}
+        />
       </p>
     </div>
   );

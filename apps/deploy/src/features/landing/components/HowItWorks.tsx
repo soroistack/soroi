@@ -1,5 +1,6 @@
 import { Reveal } from "~/features/landing/components/Reveal";
 import { SectionIntro } from "~/features/landing/components/SectionIntro";
+import { useT } from "~/features/i18n/use-t";
 
 const STEPS = [
   {
@@ -20,17 +21,16 @@ const STEPS = [
 ] as const;
 
 export function HowItWorks() {
+  const t = useT();
   return (
     <section
       id="how-it-works"
       aria-labelledby="how-heading"
       className="flex scroll-mt-8 flex-col gap-12 py-20 sm:py-28"
     >
-      <SectionIntro id="how-heading" title="How it works">
+      <SectionIntro id="how-heading" title={t("landing.howItWorks.howItWorks")}>
         <p>
-          Soroi Deploy uses your Dockerfile. Without one, it detects Node, PHP,
-          Python, Go and static sites and builds them for you.
-        </p>
+          {t("landing.howItWorks.soroiDeployUsesYour")}</p>
       </SectionIntro>
       <div className="relative">
         <div

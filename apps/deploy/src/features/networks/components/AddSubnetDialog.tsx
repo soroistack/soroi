@@ -13,6 +13,7 @@ import { Dialog } from "~/ui/Dialog";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 import { Select } from "~/ui/Select";
+import { useT } from "~/features/i18n/use-t";
 
 type Zone = (typeof NETWORK_ZONES)[number];
 
@@ -28,6 +29,7 @@ export function AddSubnetDialog({
   subnetRanges,
   onAdd,
 }: AddSubnetDialogProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const schema = z.object({
     networkZone: z.enum(NETWORK_ZONES),
@@ -64,10 +66,9 @@ export function AddSubnetDialog({
       trigger={
         <Button size="sm">
           <Plus />
-          Add subnet
-        </Button>
+          {t("networks.addSubnetDialog.addSubnet")}</Button>
       }
-      title="Add subnet"
+      title={t("networks.addSubnetDialog.addSubnet")}
       description={`A range inside ${networkRange} for servers in one network zone.`}
     >
       <form
@@ -80,7 +81,7 @@ export function AddSubnetDialog({
       >
         <form.Field name="networkZone">
           {(field) => (
-            <Field label="Network zone">
+            <Field label={t("networks.addSubnetDialog.networkZone")}>
               <Select
                 name={field.name}
                 items={NETWORK_ZONES.map((zone) => ({
@@ -96,8 +97,8 @@ export function AddSubnetDialog({
         <form.Field name="ipRange">
           {(field) => (
             <Field
-              label="IP range"
-              hint="It must not overlap another subnet."
+              label={t("networks.addSubnetDialog.ipRange")}
+              hint={t("networks.addSubnetDialog.itMustNotOverlap")}
               error={field.state.meta.errors.map((issue) => issue?.message)}
             >
               <Input
@@ -114,13 +115,11 @@ export function AddSubnetDialog({
         </form.Field>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={() => setOpen(false)}>
-            Cancel
-          </Button>
+            {t("networks.addSubnetDialog.cancel")}</Button>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(submitting) => (
               <Button type="submit" variant="primary" loading={submitting}>
-                Add subnet
-              </Button>
+                {t("networks.addSubnetDialog.addSubnet")}</Button>
             )}
           </form.Subscribe>
         </div>

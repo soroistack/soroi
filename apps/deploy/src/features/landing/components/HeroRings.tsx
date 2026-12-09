@@ -1,9 +1,11 @@
 import { RingGuide } from "~/features/landing/components/RingGuide";
 import { cssVars } from "~/features/landing/css-vars";
+import { useT } from "~/features/i18n/use-t";
 
 // Two slow rings behind the headline. Each ring rotates as one composited layer.
 // Quiet labels name the parts on wide screens: the server, its apps and a database.
 export function HeroRings() {
+  const t = useT();
   return (
     <div
       aria-hidden
@@ -12,8 +14,7 @@ export function HeroRings() {
       <div className="bg-ion/10 absolute inset-[38%] rounded-full blur-3xl" />
       <div className="border-ion/40 absolute inset-[44%] rounded-full border shadow-[0_0_40px_-8px_var(--color-ion)]">
         <span className="text-fg-subtle absolute top-full left-1/2 mt-3 hidden -translate-x-1/2 font-mono text-xs whitespace-nowrap lg:inline">
-          your server
-        </span>
+          {t("landing.heroRings.yourServer")}</span>
       </div>
       <div
         className="ring-spin absolute inset-[24%]"
@@ -24,7 +25,7 @@ export function HeroRings() {
           className="top-1/2 left-0"
           spin="48s"
           counter="ring-spin-reverse"
-          label="app · deploying"
+          label={t("landing.heroRings.appDeploying")}
         >
           <span className="bg-flare size-2 rounded-full shadow-[0_0_10px_var(--color-flare)]" />
         </RingGuide>

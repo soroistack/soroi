@@ -6,6 +6,7 @@ import { GlassPanel } from "~/ui/GlassPanel";
 import { listItem } from "~/ui/motion-presets";
 import { NumberTicker } from "~/ui/NumberTicker";
 import { useFormat } from "~/features/i18n/use-t";
+import { useT } from "~/features/i18n/use-t";
 
 interface LaunchCardProps {
   icon: LucideIcon;
@@ -28,6 +29,7 @@ export function LaunchCard({
   children,
   action,
 }: LaunchCardProps) {
+  const t = useT();
   const format = useFormat();
   return (
     <motion.div variants={listItem} className="flex">
@@ -52,7 +54,7 @@ export function LaunchCard({
               {priceNote ?? "Price unavailable"}
             </span>
           ) : monthlyCents === 0 ? (
-            <span className="text-fg font-mono text-base">Free</span>
+            <span className="text-fg font-mono text-base">{t("home.launchCard.free")}</span>
           ) : (
             <span className="text-fg text-sm">
               <NumberTicker
@@ -60,7 +62,7 @@ export function LaunchCard({
                 format={(cents) => format.money(Math.round(cents))}
                 className="text-base"
               />
-              <span className="text-fg-subtle text-xs"> /mo</span>
+              <span className="text-fg-subtle text-xs"> {t("home.launchCard.mo")}</span>
             </span>
           )}
           {action}

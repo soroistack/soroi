@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { HeroRings } from "~/features/landing/components/HeroRings";
 import { buttonVariants } from "~/ui/button-variants";
+import { useT } from "~/features/i18n/use-t";
 
 const FACTS = [
   "git push deploys",
@@ -11,6 +12,7 @@ const FACTS = [
 ] as const;
 
 export function DokkrHero() {
+  const t = useT();
   return (
     <section
       aria-labelledby="hero-heading"
@@ -21,25 +23,20 @@ export function DokkrHero() {
         id="hero-heading"
         className="font-display text-fg max-w-[16ch] text-[2.5rem] leading-[1.02] font-medium tracking-tight sm:text-[4rem]"
       >
-        Your apps on your own server.
-      </h1>
+        {t("landing.dokkrHero.yourAppsOnYour")}</h1>
       <p className="text-fg-muted max-w-[52ch] text-lg sm:text-xl">
-        Push to GitHub. Soroi Deploy builds it, ships it with zero downtime and
-        serves it over HTTPS, on your own server. Many small apps share one box.
-      </p>
+        {t("landing.dokkrHero.pushToGithubSoroi")}</p>
       <div className="flex flex-wrap items-center gap-3">
         <Link
           to="/sign-in"
           className={buttonVariants({ variant: "primary", size: "lg" })}
         >
-          Sign in
-        </Link>
+          {t("landing.dokkrHero.signIn")}</Link>
         <a
           href="#how-it-works"
           className={buttonVariants({ variant: "ghost", size: "lg" })}
         >
-          How it works
-        </a>
+          {t("landing.dokkrHero.howItWorks")}</a>
       </div>
       <ul className="text-fg-subtle flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs">
         {FACTS.map((fact) => (

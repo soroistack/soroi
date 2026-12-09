@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Wordmark } from "~/features/shell/components/Wordmark";
 import { buttonVariants } from "~/ui/button-variants";
+import { useT } from "~/features/i18n/use-t";
 
 const SECTIONS = [
   { href: "#how-it-works", label: "How it works" },
@@ -8,10 +9,11 @@ const SECTIONS = [
 ] as const;
 
 export function LandingHeader() {
+  const t = useT();
   return (
     <header className="mx-auto flex h-16 w-full max-w-[1200px] items-center gap-6 px-4 sm:px-8">
       <Wordmark />
-      <nav aria-label="Sections" className="hidden items-center gap-1 md:flex">
+      <nav aria-label={t("landing.landingHeader.sections")} className="hidden items-center gap-1 md:flex">
         {SECTIONS.map((section) => (
           <a
             key={section.href}
@@ -27,8 +29,7 @@ export function LandingHeader() {
           to="/sign-in"
           className={buttonVariants({ variant: "ghost", size: "sm" })}
         >
-          Sign in
-        </Link>
+          {t("landing.landingHeader.signIn")}</Link>
       </div>
     </header>
   );

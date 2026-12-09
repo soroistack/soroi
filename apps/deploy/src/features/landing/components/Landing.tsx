@@ -3,8 +3,10 @@ import { Link } from "@tanstack/react-router";
 import { accountLoginUrl } from "~/features/accounts/accounts";
 import { landingShots } from "~/features/landing/landing-shots";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
+import { useT } from "~/features/i18n/use-t";
 
 export function Landing() {
+  const t = useT();
   return (
     <LandingPage
       app="deploy"
@@ -19,8 +21,7 @@ export function Landing() {
             className: "h-11 px-4 text-base",
           })}
         >
-          Database hosting
-        </Link>
+          {t("landing.landing.databaseHosting")}</Link>
       }
     />
   );

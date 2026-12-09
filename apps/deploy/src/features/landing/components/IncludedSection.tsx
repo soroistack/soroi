@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Reveal } from "~/features/landing/components/Reveal";
 import { SectionIntro } from "~/features/landing/components/SectionIntro";
+import { useT } from "~/features/i18n/use-t";
 
 const ITEMS = [
   {
@@ -49,13 +50,14 @@ const ITEMS = [
 ] as const;
 
 export function IncludedSection() {
+  const t = useT();
   return (
     <section
       aria-labelledby="included-heading"
       className="flex flex-col gap-12 py-20 sm:py-28"
     >
-      <SectionIntro id="included-heading" title="What's included">
-        <p>The parts you would otherwise set up by hand, on every server.</p>
+      <SectionIntro id="included-heading" title={t("landing.includedSection.whatSIncluded")}>
+        <p>{t("landing.includedSection.thePartsYouWould")}</p>
       </SectionIntro>
       <Reveal>
         <dl className="border-line grid border-t sm:grid-cols-2 sm:gap-x-12">

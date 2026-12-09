@@ -7,6 +7,7 @@ import { snapshotMismatch } from "~/features/servers/boot-source";
 import { ImagePicker } from "~/features/servers/components/ImagePicker";
 import { OptionTile } from "~/features/servers/components/OptionTile";
 import { Tabs } from "~/ui/Tabs";
+import { useT } from "~/features/i18n/use-t";
 
 interface BootSourcePickerProps {
   images: CreateOptionsData["images"];
@@ -28,6 +29,7 @@ export function BootSourcePicker({
   image,
   onChange,
 }: BootSourcePickerProps) {
+  const t = useT();
   return (
     <Tabs
       value={value.kind}
@@ -57,12 +59,11 @@ export function BootSourcePicker({
           content:
             snapshots.length === 0 ? (
               <p className="text-fg-subtle text-sm">
-                No snapshots yet. Take one from a server page.
-              </p>
+                {t("servers.bootSourcePicker.noSnapshotsYetTake")}</p>
             ) : (
               <div
                 role="radiogroup"
-                aria-label="Snapshot"
+                aria-label={t("servers.bootSourcePicker.snapshot")}
                 className="grid gap-2.5 sm:grid-cols-2"
               >
                 {snapshots.map((snapshot) => {
@@ -88,7 +89,7 @@ export function BootSourcePicker({
                         {snapshot.name}
                       </span>
                       <span className="text-fg-subtle font-mono text-xs tabular-nums">
-                        {snapshot.diskSizeGb} GB disk · {snapshot.architecture}
+                        {t("servers.bootSourcePicker.gbDisk", { diskSizeGb: snapshot.diskSizeGb, architecture: snapshot.architecture })}
                       </span>
                       {mismatch ? (
                         <span className="text-fg-subtle text-xs">

@@ -25,6 +25,7 @@ export function FirewallPicker({
   onChange,
 }: FirewallPickerProps) {
   const t = useT();
+  const t = useT();
   const existingDefault = firewalls.find(
     (firewall) => firewall.name === DEFAULT_FIREWALL_NAME,
   );
@@ -50,8 +51,7 @@ export function FirewallPicker({
               <span className="flex min-w-0 flex-col">
                 <span className="text-fg">{DEFAULT_FIREWALL_NAME}</span>
                 <span className="text-fg-subtle text-xs">
-                  New. Allows SSH (22) and ping from anywhere.
-                </span>
+                  {t("servers.firewallPicker.newAllowsSsh22")}</span>
               </span>
             }
             className="w-full"

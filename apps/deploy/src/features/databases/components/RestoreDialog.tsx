@@ -56,7 +56,7 @@ export function RestoreDialog({
         queryKey: trpc.databases.pathKey(),
       });
       toast.success(
-        t("databases.restoreDialog.restoring|Restoring into \"{copy}\". \"{name}\" keeps running.", { copy: name, name: database.name }),
+        t("databases.restoreDialog.restoring", { copy: name, name: database.name }),
       );
       const created = z.object({ id: z.string() }).safeParse(result);
       if (created.success) {
@@ -102,8 +102,8 @@ export function RestoreDialog({
             {t("databases.restoreDialog.restoreToThisTime")}
           </Button>
         }
-        title={t("databases.restoreDialog.title|Restore to {point}", { point: pointLabel })}
-        description={t("databases.restoreDialog.description|Soroi Deploy restores into a NEW database server. \"{name}\" keeps running. Switch over when you have checked the copy.", { name: database.name })}
+        title={t("databases.restoreDialog.title", { point: pointLabel })}
+        description={t("databases.restoreDialog.description", { name: database.name })}
       >
         <form
           noValidate
@@ -117,7 +117,7 @@ export function RestoreDialog({
             label={t("databases.restoreDialog.nameOfTheNew")}
             hint={
               point.kind === "time"
-                ? t("databases.restoreDialog.holdsAt|Holds the data as it was at {moment}.", { moment: format.moment(point.time) })
+                ? t("databases.restoreDialog.holdsAt", { moment: format.moment(point.time) })
                 : t(
                     "databases.restoreDialog.holdsTheDataAs",
                   )

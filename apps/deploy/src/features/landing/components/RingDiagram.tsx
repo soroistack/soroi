@@ -15,7 +15,7 @@ export function RingDiagram() {
   return (
     <div
       role="img"
-      aria-label="One small server in the middle with ten apps circling it."
+      aria-label={t("landing.ringDiagram.oneSmallServerIn")}
       className="relative mx-auto aspect-square w-full max-w-[26rem]"
     >
       <div className="border-line absolute inset-[2%] rounded-full border border-dashed" />
