@@ -41,7 +41,11 @@ export function TopBar() {
         currentId: data.current.id,
         onSwitch: openWorkspace,
         reloadTo: "/",
-        itemNoun: { one: "app", other: "apps" },
+        itemNoun: {
+          one: "app",
+          other: "apps",
+          label: (count) => t("shell.workspaceItems.appCount", { count }),
+        },
       }}
       actions={
         <>

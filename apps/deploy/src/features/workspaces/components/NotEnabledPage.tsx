@@ -29,7 +29,11 @@ export function NotEnabledPage({
             domain={SOROI_DOMAIN}
             onSwitch={openWorkspace}
             reloadTo="/"
-            itemNoun={{ one: "app", other: "apps" }}
+            itemNoun={{
+              one: "app",
+              other: "apps",
+              label: (count) => t("shell.workspaceItems.appCount", { count }),
+            }}
           />
         </div>
       }

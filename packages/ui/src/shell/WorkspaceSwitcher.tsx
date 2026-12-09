@@ -3,11 +3,11 @@ import { useCallback, useRef, useState } from "react";
 import { appUrl } from "@soroi/suite";
 
 import type { WorkspaceItemNoun } from "./workspace-items";
+import { useUiText } from "../text/ui-text";
 import { useDismiss } from "./use-dismiss";
 import { workspaceWithItems } from "./workspace-items";
 import { WorkspaceElsewhere } from "./WorkspaceElsewhere";
 import { WorkspaceOption } from "./WorkspaceOption";
-import { useUiText } from "../text/ui-text";
 
 // The same workspace menu in every Soroi app. Switching changes the active workspace of the
 // shared session, so every app follows; the page reloads because all page data depends on it.
@@ -94,7 +94,7 @@ export function WorkspaceSwitcher({
             className="border-line-strong bg-surface shadow-menu animate-pop-in rounded-panel absolute top-full left-0 z-50 mt-1.5 w-64 origin-top-left border p-1.5"
           >
             <p className="text-fg-subtle px-2.5 pt-1 pb-1.5 text-xs">
-              Workspaces
+              {text.workspaces}
             </p>
             <ul className="flex max-h-72 flex-col gap-0.5 overflow-y-auto">
               {workspaces.map((workspace) => (

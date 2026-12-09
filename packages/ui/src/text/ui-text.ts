@@ -25,6 +25,9 @@ export const UI_TEXT = {
   reportSend: "Send report",
   couldNotSwitch: "Could not switch",
   workspace: "Workspace",
+  workspaces: "Workspaces",
+  switchToWorkspace: "Switch to {name}",
+  itemsInWorkspace: "{items} in {name}",
   managePeople: "Manage people",
   newWorkspace: "New workspace",
   notFoundTitle: "No such page",
@@ -33,7 +36,8 @@ export const UI_TEXT = {
     "It may have been deleted, or it belongs to another workspace.",
   errorTitle: "This page did not load",
   tryAgain: "Try again",
-  errorText: "{app} could not load this page. Your data is safe. Try again in a moment.",
+  errorText:
+    "{app} could not load this page. Your data is safe. Try again in a moment.",
 };
 
 export type UiText = typeof UI_TEXT;
@@ -46,5 +50,8 @@ export function useUiText() {
 
 // Puts values into "{name}" slots.
 export function fillUiText(text: string, values: Record<string, string>) {
-  return text.replace(/\{(\w+)\}/g, (slot, name: string) => values[name] ?? slot);
+  return text.replace(
+    /\{(\w+)\}/g,
+    (slot, name: string) => values[name] ?? slot,
+  );
 }
