@@ -1,26 +1,34 @@
 import type { RestorePoint } from "~/features/databases/backup-timeline";
 import type { DatabaseDetailData } from "~/features/databases/database-types";
+import type { MessageKey } from "~/features/i18n/messages";
 import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   backupForTime,
   clampToWindow,
-  formatMoment,
   timelineSpan,
 } from "~/features/databases/backup-timeline";
 import { BackupNowButton } from "~/features/databases/components/BackupNowButton";
 import { BackupTimeline } from "~/features/databases/components/BackupTimeline";
 import { RestoreDialog } from "~/features/databases/components/RestoreDialog";
 import { TestRestoreHistory } from "~/features/databases/components/TestRestoreHistory";
+import { useT } from "~/features/i18n/use-t";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
 import { cn } from "~/ui/class-names";
 import { GlassPanel } from "~/ui/GlassPanel";
+import { useFormat } from "~/features/i18n/use-t";
 
-const TYPE_LABELS = { full: "Full", diff: "Changes", incr: "Changes" } as const;
+const TYPE_LABELS = {
+  full: "databases.backupsPanel.type.full",
+  diff: "databases.backupsPanel.type.changes",
+  incr: "databases.backupsPanel.type.changes",
+} as const;
 
 export function BackupsPanel({ database }: { database: DatabaseDetailData }) {
+  const format = useFormat();
+  const t = useT();
   const trpc = useTRPC();
   const { data: timeline } = useSuspenseQuery(
     trpc.databases.backups.queryOptions({ id: database.id }),
@@ -48,9 +56,11 @@ export function BackupsPanel({ database }: { database: DatabaseDetailData }) {
     (chosenTime === null ? null : backupForTime(timeline.backups, chosenTime));
   const pointLabel =
     chosenBackup !== null
-      ? `the backup of ${formatMoment(chosenBackup.stoppedAt)}`
+      ? t("databases.backupsPanel.theBackupOf", {
+          moment: format.moment(chosenBackup.stoppedAt),
+        })
       : chosenTime !== null
-        ? formatMoment(chosenTime)
+        ? format.moment(chosenTime)
         : "";
   const newestFirst = [...timeline.backups].reverse();
 
@@ -59,11 +69,22 @@ export function BackupsPanel({ database }: { database: DatabaseDetailData }) {
       <GlassPanel brackets className="flex flex-col gap-4 p-4 sm:p-5">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <h2 className="text-fg text-base font-semibold">Backups</h2>
+            <h2 className="text-fg text-base font-semibold">
+              {t("databases.backupsPanel.backups")}
+            </h2>
             <p className="text-fg-muted text-sm">
               {window
-                ? `Restore to any minute from ${formatMoment(window.earliest)} to ${formatMoment(window.latest)}. Kept ${database.backupRetentionDays} days.`
-                : "The first backup runs as soon as the database is ready."}
+                ? t(
+                    "databases.backupsPanel.window",
+                    {
+                      from: format.moment(window.earliest),
+                      to: format.moment(window.latest),
+                      days: database.backupRetentionDays,
+                    },
+                  )
+                : t(
+                    "databases.backupsPanel.firstBackup",
+                  )}
             </p>
           </div>
           <BackupNowButton database={database} />
@@ -86,31 +107,32 @@ export function BackupsPanel({ database }: { database: DatabaseDetailData }) {
                   aria-hidden
                   className="bg-ion inline-block h-3 w-0.5 rounded-full"
                 />
-                Full backup
+                {t("databases.backupsPanel.fullBackup")}
               </span>
               <span className="flex items-center gap-1.5">
                 <span
                   aria-hidden
                   className="bg-flare inline-block h-2 w-0.5 rounded-full"
                 />
-                Changes since the last full backup
+                {t("databases.backupsPanel.changesSinceTheLast")}
               </span>
               <span className="flex items-center gap-1.5">
                 <span
                   aria-hidden
                   className="bg-ion/40 inline-block h-1.5 w-4 rounded-full"
                 />
-                Restorable to the minute
+                {t("databases.backupsPanel.restorableToTheMinute")}
               </span>
             </div>
             <div className="border-line flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-fg text-sm">
-                Restore to <span className="font-mono">{pointLabel}</span>
+                {t("databases.backupsPanel.restoreTo")}
+                <span className="font-mono">{pointLabel}</span>
                 {startsFrom && chosenBackup === null ? (
                   <span className="text-fg-muted">
-                    {" "}
-                    · starts from the backup of{" "}
-                    {formatMoment(startsFrom.stoppedAt)}
+                    {t("databases.backupsPanel.startsFromTheBackup", {
+                      moment: format.moment(startsFrom.stoppedAt),
+                    })}
                   </span>
                 ) : null}
               </p>
@@ -126,8 +148,13 @@ export function BackupsPanel({ database }: { database: DatabaseDetailData }) {
         ) : null}
         {newestFirst.length > 0 ? (
           <div className="flex flex-col gap-2">
-            <h3 className="text-fg-muted text-sm">Or pick a backup</h3>
-            <ul className="flex flex-col gap-1" aria-label="Backups">
+            <h3 className="text-fg-muted text-sm">
+              {t("databases.backupsPanel.orPickABackup")}
+            </h3>
+            <ul
+              className="flex flex-col gap-1"
+              aria-label={t("databases.backupsPanel.backups")}
+            >
               {newestFirst.map((backup) => {
                 const selected = chosenBackup?.label === backup.label;
                 return (
@@ -153,10 +180,12 @@ export function BackupsPanel({ database }: { database: DatabaseDetailData }) {
                               : "flare"
                         }
                       >
-                        {backup.error ? "Failed" : TYPE_LABELS[backup.type]}
+                        {backup.error
+                          ? t("databases.backupsPanel.failed")
+                          : t(TYPE_LABELS[backup.type])}
                       </Badge>
                       <span className="text-fg font-mono">
-                        {formatMoment(backup.stoppedAt)}
+                        {format.moment(backup.stoppedAt)}
                       </span>
                       <span className="text-fg-muted ml-auto font-mono tabular-nums">
                         {backup.sizeBytes === null

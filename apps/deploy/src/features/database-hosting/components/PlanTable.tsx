@@ -1,6 +1,5 @@
 import type { DatabasePlan } from "~/features/database-hosting/database-plans";
-import { formatCents } from "~/features/billing/format-money";
-import { databaseHostingText } from "~/features/database-hosting/database-hosting-text";
+import { useDatabaseHostingText } from "~/features/database-hosting/database-hosting-text";
 import { findLocation } from "~/features/locations/locations";
 
 export function PlanTable({
@@ -10,7 +9,7 @@ export function PlanTable({
   plans: DatabasePlan[];
   location: string | null;
 }) {
-  const text = databaseHostingText.plans;
+  const text = useDatabaseHostingText().plans;
   const city = location ? findLocation(location)?.city : null;
   const priced = city && plans.every((plan) => plan.monthlyCents !== null);
   return (
@@ -59,7 +58,7 @@ export function PlanTable({
                     {text.noPrice}
                   </span>
                 ) : (
-                  formatCents(plan.monthlyCents)
+                  text.money(plan.monthlyCents)
                 )}
               </td>
             </tr>

@@ -6,6 +6,7 @@ import { Eye } from "lucide-react";
 import { ConnectionSnippets } from "~/features/databases/components/ConnectionSnippets";
 import { RotatePasswordButton } from "~/features/databases/components/RotatePasswordButton";
 import { connectionString } from "~/features/databases/connection-snippets";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
@@ -22,6 +23,7 @@ interface ConnectPanelProps {
 type Route = "private" | "public";
 
 export function ConnectPanel({ database, credentials }: ConnectPanelProps) {
+  const t = useT();
   const trpc = useTRPC();
   const { data: info } = useSuspenseQuery(
     trpc.databases.connectionInfo.queryOptions({ id: database.id }),
@@ -38,7 +40,7 @@ export function ConnectPanel({ database, credentials }: ConnectPanelProps) {
   if (!host) {
     return (
       <Alert tone="info">
-        The address appears here when the server is ready, in a few minutes.
+        {t("databases.connectPanel.theAddressAppearsHere")}
       </Alert>
     );
   }
@@ -51,10 +53,13 @@ export function ConnectPanel({ database, credentials }: ConnectPanelProps) {
     password,
   };
   const fields = [
-    { label: "Host", value: host },
-    { label: "Port", value: String(info.port) },
-    { label: "Database", value: info.database },
-    { label: "User", value: info.user },
+    { label: t("databases.connectPanel.host"), value: host },
+    { label: t("databases.connectPanel.port"), value: String(info.port) },
+    {
+      label: t("databases.connectPanel.database"),
+      value: info.database,
+    },
+    { label: t("databases.connectPanel.user"), value: info.user },
     { label: "SSL mode", value: info.sslmode },
   ];
 
@@ -65,13 +70,25 @@ export function ConnectPanel({ database, credentials }: ConnectPanelProps) {
         className="flex flex-col gap-4 p-4 sm:p-5 lg:col-span-3"
       >
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-fg text-base font-semibold">Connection</h2>
+          <h2 className="text-fg text-base font-semibold">
+            {t("databases.connectPanel.connection")}
+          </h2>
           {info.publicHost ? (
             <Select
               className="w-56"
               items={[
-                { value: "private", label: "From your servers" },
-                { value: "public", label: "From the internet" },
+                {
+                  value: "private",
+                  label: t(
+                    "databases.connectPanel.fromYourServers",
+                  ),
+                },
+                {
+                  value: "public",
+                  label: t(
+                    "databases.connectPanel.fromTheInternet",
+                  ),
+                },
               ]}
               value={route}
               onValueChange={setRoute}
@@ -79,14 +96,16 @@ export function ConnectPanel({ database, credentials }: ConnectPanelProps) {
           ) : null}
         </header>
         <div className="flex flex-col gap-2">
-          <span className="text-fg-muted text-sm">Connection string</span>
+          <span className="text-fg-muted text-sm">
+            {t("databases.connectPanel.connectionString")}
+          </span>
           <div className="bg-raised/60 rounded-control flex items-start gap-2 px-3 py-2">
             <code className="text-fg min-w-0 flex-1 font-mono text-sm break-all">
               {connectionString(parts, { mask: password === null })}
             </code>
             <CopyButton
               value={connectionString(parts)}
-              label="connection string"
+              label={t("databases.connectPanel.connectionString2")}
             />
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -98,15 +117,19 @@ export function ConnectPanel({ database, credentials }: ConnectPanelProps) {
                 onClick={credentials.reveal}
               >
                 <Eye />
-                Reveal once
+                {t("databases.connectPanel.revealOnce")}
               </Button>
             ) : password === null ? (
               <RotatePasswordButton database={database} />
             ) : null}
             <p className="text-fg-subtle text-[0.8125rem]">
               {password === null
-                ? "Soroi Deploy keeps no copy of the password. Copy puts YOUR_PASSWORD in its place."
-                : "The password shows only until you leave this page."}
+                ? t(
+                    "databases.connectPanel.soroiDeployKeepsNo",
+                  )
+                : t(
+                    "databases.connectPanel.thePasswordShowsOnly",
+                  )}
             </p>
           </div>
         </div>
@@ -128,14 +151,18 @@ export function ConnectPanel({ database, credentials }: ConnectPanelProps) {
         </dl>
         <p className="text-fg-muted text-sm">
           {database.publicAccess
-            ? "Your servers connect over the private network. Other machines connect over the internet from the allowed IP ranges in Settings."
-            : "Only your servers in the same private network can connect. To connect from elsewhere, allow internet access in Settings."}
+            ? t(
+                "databases.connectPanel.yourServersConnectOver",
+              )
+            : t(
+                "databases.connectPanel.onlyYourServersIn",
+              )}
         </p>
       </GlassPanel>
       <div className="flex flex-col gap-4 lg:col-span-2">
         <Card
-          title="Code"
-          description="Paste into your app. Every snippet uses TLS."
+          title={t("databases.connectPanel.code")}
+          description={t("databases.connectPanel.pasteIntoYourApp")}
         >
           <ConnectionSnippets parts={parts} />
         </Card>

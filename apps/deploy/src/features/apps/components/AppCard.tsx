@@ -7,11 +7,11 @@ import { appStateView, liveUrls } from "~/features/apps/components/app-status";
 import { DeployCommit } from "~/features/apps/components/DeployCommit";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
 import { UsageBars } from "~/features/apps/components/UsageBars";
-import { timeAgo } from "~/features/databases/database-status";
 import { useT } from "~/features/i18n/use-t";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { listItem } from "~/ui/motion-presets";
 import { StatusDot } from "~/ui/StatusDot";
+import { useFormat } from "~/features/i18n/use-t";
 
 // One app: where it runs, where it lives, what shipped last, and how hard it works.
 export function AppCard({
@@ -23,6 +23,7 @@ export function AppCard({
   now: Date;
   suggestion?: AppLimitAdvice;
 }) {
+  const format = useFormat();
   const t = useT();
   const deployment = app.lastDeployment;
   const urls = liveUrls(app.domains);
@@ -101,7 +102,7 @@ export function AppCard({
                 deployment={deployment}
                 provider={app.gitProvider}
                 repo={app.repo}
-                meta={`#${deployment.number} · ${timeAgo(deployment.createdAt, now)}`}
+                meta={`#${deployment.number} · ${format.ago(deployment.createdAt, now)}`}
               />
               <DeploymentBadge status={deployment.status} />
             </>

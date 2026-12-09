@@ -889,12 +889,248 @@
       "addDatabase": "Add database",
       "noDatabasesYet": "No databases yet",
       "openAnAppGo": "Open an app, go to its Database tab and add Postgres. It is free and runs on the app's server.",
-      "openApps": "Open apps"
+      "openApps": "Open apps",
+      "aManagedDatabaseRuns": "A managed database runs on its own server, with backups and restore to any minute. A free Postgres runs on an app's server, one database per app.",
+      "addToAnApp": "Add to an app",
+      "createDatabase": "Create database",
+      "createAManagedPostgres": "Create a managed Postgres on its own server, or open an app's Database tab for a free one on the app's server."
     },
     "copy": {
       "password": "password",
       "connectionString": "connection string"
-    }
+    },
+    "backupsPanel": {
+      "backups": "Backups",
+      "fullBackup": "Full backup",
+      "changesSinceTheLast": "Changes since the last full backup",
+      "restorableToTheMinute": "Restorable to the minute",
+      "restoreTo": "Restore to",
+      "startsFromTheBackup": "· starts from the backup of {moment}",
+      "orPickABackup": "Or pick a backup",
+      "type": {
+        "full": "Full",
+        "changes": "Changes"
+      },
+      "theBackupOf": "the backup of {moment}",
+      "window": "Restore to any minute from {from} to {to}. Kept {days} days.",
+      "firstBackup": "The first backup runs as soon as the database is ready.",
+      "failed": "Failed"
+    },
+    "createDatabaseForm": {
+      "createDatabase": "Create database",
+      "loadingSizesAndPrices": "Loading sizes and prices",
+      "databasesAreNotAvailable": "Databases are not available on this Soroi Deploy yet. The operator has not set up backup storage.",
+      "name": "Name",
+      "lowercaseLettersDigitsAnd": "Lowercase letters, digits and hyphens.",
+      "size": "Size",
+      "youCanGrowIt": "You can grow it later in Settings.",
+      "location": "Location",
+      "allowConnectionsFromThe": "Allow connections from the internet",
+      "offIsSafestOnly": "Off is safest: only your servers can connect. Turn it on to connect from your laptop or another cloud. Only the IP ranges you list get in, and always over TLS.",
+      "moreOptions": "More options",
+      "postgresVersion": "Postgres version",
+      "perMonthExclVat": "per month, excl. VAT. Backups included.",
+      "cancel": "Cancel",
+      "reviewAndCreate": "Review and create",
+      "databaseCreatedSaveIts": "Database created. Save its password on the next page.",
+      "enterAName": "Enter a name.",
+      "addAtLeastOne": "Add at least one IP range, or turn off internet access.",
+      "whereYourServersRun": "Where your servers run, so they connect over the private network.",
+      "yourServersReachIt": "Your servers reach it over the private network in the same region.",
+      "managedPostgres": "A managed Postgres database, with backups and restore to any minute. Soroi Deploy shows the password once."
+    },
+    "databaseDetail": {
+      "databases": "Databases",
+      "noBackupYet": "No backup yet",
+      "connect": "Connect",
+      "overview": "Overview",
+      "backups": "Backups",
+      "settings": "Settings"
+    },
+    "managedDatabaseTable": {
+      "noneYet": "None yet",
+      "managedDatabases": "Managed databases"
+    },
+    "restoreDialog": {
+      "restoreToThisTime": "Restore to this time",
+      "nameOfTheNew": "Name of the new database",
+      "cancel": "Cancel",
+      "reviewRestore": "Review restore",
+      "restoreIntoNewDatabase": "Restore into new database",
+      "enterAName": "Enter a name.",
+      "holdsTheDataAs": "Holds the data as it was when this backup ended."
+    },
+    "switchOverCard": {
+      "openCopy": "Open copy",
+      "switchOver": "Switch over",
+      "switchedOverYourApps": "Switched over. Your apps now reach the restored copy."
+    },
+    "addToDatabaseDialog": {
+      "addADatabaseOr": "Add a database or user",
+      "whatToAdd": "What to add",
+      "name": "Name",
+      "lowercaseLettersDigitsAnd": "Lowercase letters, digits and underscores.",
+      "fullAccessToDatabase": "Full access to database",
+      "leaveEmptyForA": "Leave empty for a login without access yet.",
+      "cancel": "Cancel",
+      "anEmptyPostgresDatabase": "An empty Postgres database on the same server.",
+      "userCreatedRevealIts": "User created. Reveal its password at the top of the page.",
+      "databaseCreated": "Database created.",
+      "addUser": "Add user",
+      "addDatabase": "Add database",
+      "createUser": "Create user",
+      "createDatabase": "Create database",
+      "kind": {
+        "database": "A database",
+        "user": "A user",
+        "userText": "A login with its own password. Not a superuser."
+      }
+    },
+    "backupNowButton": {
+      "backUpNow": "Back up now",
+      "startBackup": "Start backup",
+      "backupStartedItShows": "Backup started. It shows on the timeline when it ends."
+    },
+    "backupTimeline": {
+      "pointInTimeTo": "Point in time to restore"
+    },
+    "cidrListEditor": {
+      "allowedIpRanges": "Allowed IP ranges",
+      "allowedIpRange": "Allowed IP range",
+      "oneAddressLike203": "One address like 203.0.113.7 or a range like 203.0.113.0/24.",
+      "add": "Add",
+      "enterAnIpRange": "Enter an IP range.",
+      "thisRangeIsIn": "This range is in the list already."
+    },
+    "connectPanel": {
+      "theAddressAppearsHere": "The address appears here when the server is ready, in a few minutes.",
+      "connection": "Connection",
+      "connectionString": "Connection string",
+      "connectionString2": "connection string",
+      "revealOnce": "Reveal once",
+      "code": "Code",
+      "pasteIntoYourApp": "Paste into your app. Every snippet uses TLS.",
+      "host": "Host",
+      "port": "Port",
+      "database": "Database",
+      "user": "User",
+      "fromYourServers": "From your servers",
+      "fromTheInternet": "From the internet",
+      "soroiDeployKeepsNo": "Soroi Deploy keeps no copy of the password. Copy puts YOUR_PASSWORD in its place.",
+      "thePasswordShowsOnly": "The password shows only until you leave this page.",
+      "yourServersConnectOver": "Your servers connect over the private network. Other machines connect over the internet from the allowed IP ranges in Settings.",
+      "onlyYourServersIn": "Only your servers in the same private network can connect. To connect from elsewhere, allow internet access in Settings."
+    },
+    "databasePowerMenu": {
+      "power": "Power",
+      "restartDatabase": "Restart database",
+      "connectionsDropForA": "Connections drop for a few seconds",
+      "restartPostgres": "Restart Postgres"
+    },
+    "deleteDatabaseCard": {
+      "dangerZone": "Danger zone",
+      "deleteDatabase": "Delete database",
+      "deletesTheServerAnd": "Deletes the server and its data. Backups stay for {backupRetentionDays} days, so you can still restore them into a new database."
+    },
+    "overviewPanel": {
+      "liveMetricsAreUnavailable": "Live metrics are unavailable right now. Reload the page to try again.",
+      "metricsAppearWhenThe": "Metrics appear when the Soroi Deploy agent on the server checks in, a few minutes after setup.",
+      "live": "Live",
+      "agentReport": "agent report {ago}",
+      "cpu": "CPU",
+      "cpuShowsHereOnce": "CPU shows here once the server reports it.",
+      "connections": "Connections",
+      "of": "of {maxConnections}",
+      "disk": "Disk",
+      "diskUsed": "Disk used",
+      "almostFullGrowThe": "Almost full. Grow the disk in Settings.",
+      "postgresIsNotAnswering": "Postgres is not answering on the server. Try a restart from the Power menu.",
+      "databases": "Databases"
+    },
+    "publicAccessCard": {
+      "internetAccess": "Internet access",
+      "offByDefaultYour": "Off by default. Your servers always connect over the private network.",
+      "allowConnectionsFromThe": "Allow connections from the internet",
+      "onlyTheseIpRanges": "Only these IP ranges get through the firewall. Connections must use TLS.",
+      "address": "Address:",
+      "reviewAccess": "Review access",
+      "updateAccess": "Update access",
+      "internetAccessUpdated": "Internet access updated."
+    },
+    "resizeDatabaseCard": {
+      "size": "Size",
+      "growTheDiskAny": "Grow the disk any time. A bigger server needs a short restart.",
+      "diskSizeInGb": "Disk size in GB",
+      "growDisk": "Grow disk",
+      "serverSize": "Server size",
+      "now": "· now",
+      "vcpu": "vCPU ·",
+      "gbRam": "GB RAM",
+      "changingTheServerSize": "Changing the server size restarts the database. Expect a few minutes of downtime. The review shows the new price.",
+      "changeServerSize": "Change server size",
+      "resizeDone": "Resize done.",
+      "resizeWithDowntime": "Resize with downtime"
+    },
+    "rotatePasswordButton": {
+      "rotatePassword": "Rotate password",
+      "newPasswordSetReveal": "New password set. Reveal it once to copy it."
+    },
+    "sizePicker": {
+      "size": "Size",
+      "vcpu": "vCPU ·",
+      "gbRamGbDisk": "GB RAM · {volumeGb} GB disk",
+      "notAvailableInThis": "Not available in this location",
+      "notHere": "Not here"
+    },
+    "testRestoreHistory": {
+      "restoreTests": "Restore tests",
+      "eachWeekSoroiDeploy": "Each week Soroi Deploy restores your backups on a separate server and checks the data. You do not need to do anything.",
+      "pointInTimeChecked": "Point in time checked",
+      "tablesChecked": "Tables checked",
+      "rowsChecked": "Rows checked",
+      "error": "Error",
+      "latestState": "Latest state",
+      "pointInTime": "Point in time",
+      "status": {
+        "passed": "passed",
+        "failed": "failed",
+        "running": "running",
+        "scheduled": "scheduled"
+      },
+      "none": "No automatic restore test yet. The first runs a day after setup.",
+      "last": "Last automatic restore test: {status} {ago}",
+      "passedWithIndex": "Restored, data checks passed, index check passed",
+      "passed": "Restored, data checks passed",
+      "failed": "Failed"
+    },
+    "disk": {
+      "gb": "{gb} GB",
+      "usedOf": "{used} of {total} GB"
+    },
+    "setupProgress": {
+      "restoringYourData": "Restoring your data",
+      "settingUpYourDatabase": "Setting up your database",
+      "changeInProgress": "Change in progress",
+      "thisTakesAbout5": "This takes about 5 minutes. You can leave this page. The status turns to Running when it is ready.",
+      "copyingDataFromThe": "Copying data from the backups",
+      "installingPostgresAndThe": "Installing Postgres and the Soroi Deploy agent"
+    },
+    "status": {
+      "running": "Running",
+      "startingUp": "Starting up",
+      "restoring": "Restoring",
+      "needsAttention": "Needs attention",
+      "stopped": "Stopped",
+      "deleting": "Deleting",
+      "deleted": "Deleted"
+    },
+    "sizes": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "xlarge": "Extra large"
+    },
+    "kind": "Postgres {version} · {size}"
   },
   "dokkrHost": {
     "dokkrAppCard": {
@@ -907,7 +1143,12 @@
     "dokkrAppRow": {
       "soroiDeploy": "Soroi Deploy",
       "running": "Running",
-      "lastBackupOfSoroi": "Last backup of Soroi Deploy's database failed: {lastError}"
+      "lastBackupOfSoroi": "Last backup of Soroi Deploy's database failed: {lastError}",
+      "deployed": "{commit}, deployed {ago}",
+      "devBuild": "Development build",
+      "noBackup": "No backup of Soroi Deploy's database yet.",
+      "backedUp": "Database backed up {ago}, locked until {day}.",
+      "backingUp": "Backing up Soroi Deploy's database now."
     }
   },
   "firewalls": {
@@ -1590,5 +1831,118 @@
     "exclVat": "{price}, excl. VAT",
     "perMonth": "{price}/mo",
     "now": "{price} now"
+  },
+  "databaseHosting": {
+    "meta": {
+      "title": "Managed Postgres in Soroi · Soroi Deploy",
+      "description": "A managed Postgres database service: backups every few minutes, restore to any minute of the last 14 days, private or public access. Monthly prices from Soroi Deploy."
+    },
+    "hero": {
+      "title": "Start a managed Postgres database in Soroi",
+      "lead": "Pick a size and a location, and copy the connection string into your app. Soroi Deploy keeps the database running and backs it up all day.",
+      "create": "Create a database",
+      "agent": "Set it up with an AI agent",
+      "invited": "Soroi Deploy is open to invited workspaces for now.",
+      "anatomyLabel": "The connection string you get, part by part"
+    },
+    "anatomy": {
+      "user": "Your user",
+      "password": "Shown once",
+      "host": "Private address",
+      "database": "Your first database",
+      "tls": "Always TLS"
+    },
+    "engines": {
+      "title": "Which databases",
+      "text": "PostgreSQL 17, or 16 if your app needs it. Add more databases and users to it whenever you need them. MySQL, MariaDB and Redis are not offered."
+    },
+    "plans": {
+      "title": "Sizes and prices",
+      "text": "Every database has its own CPU, memory and disk. Nobody else's queries run on it.",
+      "columns": {
+        "size": "Size",
+        "cpu": "CPU",
+        "memory": "Memory",
+        "disk": "Disk",
+        "price": "Per month"
+      },
+      "sizes": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "xlarge": "Extra large"
+      },
+      "cpu": "{cores} vCPU",
+      "gigabytes": "{gb} GB",
+      "specs": "{cores} vCPU, {memoryGb} GB memory, {diskGb} GB disk",
+      "noPrice": "In the form",
+      "priced": "Prices without VAT, for a database in {city}. Backups are included. You pay by the hour, never more than the monthly price.",
+      "unpriced": "Prices are not available right now. The form shows the monthly price before anything starts.",
+      "grow": "Grow the disk any time without downtime. A bigger size needs a restart of a few minutes."
+    },
+    "included": {
+      "title": "What you get",
+      "backups": {
+        "name": "Backups",
+        "text": "Every change goes to encrypted backup storage within 5 minutes. A full backup each week, a smaller one each day, all kept for 14 days."
+      },
+      "restore": {
+        "name": "Restore",
+        "text": "Pick any minute of the last 14 days. The copy starts as a new database next to the old one, so nothing is overwritten."
+      },
+      "tested": {
+        "name": "Tested backups",
+        "text": "Once a week Soroi Deploy restores a backup on its own and checks that the data is there."
+      },
+      "private": {
+        "name": "Private access",
+        "text": "By default only your apps in the same region reach the database, over a private network."
+      },
+      "public": {
+        "name": "Public access",
+        "text": "Turn it on to connect from your laptop or another cloud. Only the IP ranges you list get in, always over TLS."
+      },
+      "connection": {
+        "name": "Connection info",
+        "text": "Host, port, user and a ready connection string, with examples for psql, Node, Prisma, PHP and Python. The password shows once. Make a new one any time."
+      },
+      "live": {
+        "name": "Live numbers",
+        "text": "CPU, connections and disk use while it runs."
+      }
+    },
+    "start": {
+      "title": "From sign-up to a connection string",
+      "account": {
+        "title": "Make a Soroi account",
+        "text": "One account for every Soroi app. The database form opens right after."
+      },
+      "size": {
+        "title": "Pick a size and a location",
+        "text": "You see the monthly price before anything starts."
+      },
+      "connect": {
+        "title": "Connect your app",
+        "text": "The database is ready in a few minutes. Copy the connection string into your app."
+      }
+    },
+    "agent": {
+      "title": "Or ask your AI agent",
+      "text": "Soroi Deploy's tools are part of Soroi MCP. Your agent plans the database, you approve the price in Soroi Deploy, and the agent gets the connection details for your app.",
+      "password": "The password never passes through the agent. You see it once in Soroi Deploy.",
+      "addLabel": "Add Soroi to Claude Code",
+      "promptLabel": "Then ask",
+      "prompt": "Create a small Postgres 17 database called shop in Helsinki. Then show me how to connect my app to it.",
+      "toolsLabel": "Tools your agent can use"
+    },
+    "closing": {
+      "title": "Start with a small database",
+      "priced": "{price} a month, without VAT. Grow it when your app does.",
+      "unpriced": "Grow it when your app does."
+    },
+    "copy": {
+      "command": "command",
+      "prompt": "prompt"
+    }
   }
 }

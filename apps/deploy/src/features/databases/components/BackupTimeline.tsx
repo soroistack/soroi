@@ -8,12 +8,12 @@ import { motion } from "motion/react";
 import {
   clampToWindow,
   dayTicks,
-  formatDay,
-  formatMoment,
   fractionOf,
 } from "~/features/databases/backup-timeline";
+import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { duration, ease, staggerDelay } from "~/ui/motion-presets";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface BackupTimelineProps {
   backups: readonly TimelineBackup[];
@@ -43,6 +43,8 @@ export function BackupTimeline({
   onChange,
   activeLabel,
 }: BackupTimelineProps) {
+  const format = useFormat();
+  const t = useT();
   const windowStart = fractionOf(Date.parse(window.earliest), span);
   const windowEnd = fractionOf(Date.parse(window.latest), span);
   const selected = fractionOf(value, span);
@@ -115,13 +117,13 @@ export function BackupTimeline({
             className="bg-surface-solid border-line-strong text-fg rounded-chip absolute -top-7 left-0 border px-1.5 py-0.5 font-mono text-[0.6875rem] whitespace-nowrap"
             style={{ transform: `translateX(-${selected * 100}%)` }}
           >
-            {formatMoment(value)}
+            {format.moment(value)}
           </div>
         </div>
         <input
           type="range"
-          aria-label="Point in time to restore"
-          aria-valuetext={formatMoment(value)}
+          aria-label={t("databases.backupTimeline.pointInTimeTo")}
+          aria-valuetext={format.moment(value)}
           min={span.start}
           max={span.end}
           step={60_000}
@@ -140,7 +142,7 @@ export function BackupTimeline({
             className="text-fg-subtle absolute -translate-x-1/2 font-mono text-[0.6875rem] whitespace-nowrap"
             style={{ left: percent(fractionOf(tick, span)) }}
           >
-            {formatDay(tick)}
+            {format.day(tick)}
           </span>
         ))}
       </div>

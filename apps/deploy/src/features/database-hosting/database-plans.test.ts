@@ -4,7 +4,7 @@ import {
   buildServerQuote,
   buildVolumeQuote,
 } from "~/features/billing/server/quote";
-import { databaseHostingText } from "~/features/database-hosting/database-hosting-text";
+import { AGENT_TOOLS } from "~/features/database-hosting/database-hosting-text";
 import {
   databasePlans,
   SIZE_SPECS,
@@ -127,7 +127,7 @@ describe("agent section", () => {
     const names = new Set(
       buildTools(operationRegistry, registeredTools).map((tool) => tool.name),
     );
-    for (const tool of databaseHostingText.agent.tools) {
+    for (const tool of AGENT_TOOLS) {
       expect(names, tool).toContain(tool);
     }
   });

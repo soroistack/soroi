@@ -1,24 +1,16 @@
 import type { DokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { DatabaseBackup } from "lucide-react";
 import { useNow } from "~/features/databases/components/use-now";
-import { timeAgo } from "~/features/databases/database-status";
 import { useT } from "~/features/i18n/use-t";
 import { formatBytes } from "~/features/servers/format-metrics";
 import { cn } from "~/ui/class-names";
 import { StatusDot } from "~/ui/StatusDot";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface DokkrAppRowProps {
   dokkr: DokkrApp;
   className?: string;
   highlighted?: boolean;
-}
-
-function formatDay(date: Date) {
-  return date.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
 }
 
 // Dokkr itself in a server's app list. It deploys from GitHub on its own, so it has no actions.
@@ -27,6 +19,7 @@ export function DokkrAppRow({
   className,
   highlighted = false,
 }: DokkrAppRowProps) {
+  const format = useFormat();
   const t = useT();
   const now = useNow();
   const backup = dokkr.backup;
@@ -47,15 +40,18 @@ export function DokkrAppRow({
       </div>
       <p className="text-fg-subtle font-mono text-xs">
         {dokkr.build
-          ? `${dokkr.build.commit}, deployed ${timeAgo(dokkr.build.deployedAt, now)}`
-          : "Development build"}{" "}
+          ? t("dokkrHost.dokkrAppRow.deployed", {
+              commit: dokkr.build.commit,
+              ago: format.ago(dokkr.build.deployedAt, now),
+            })
+          : t("dokkrHost.dokkrAppRow.devBuild")}{" "}
         · {formatBytes(dokkr.memoryBytes)}
       </p>
       <p className="text-fg-muted flex items-start gap-1.5 text-xs">
         <DatabaseBackup aria-hidden className="mt-px size-3.5 shrink-0" />
         <span>
           {!backup ? (
-            "No backup of Soroi Deploy's database yet."
+            t("dokkrHost.dokkrAppRow.noBackup")
           ) : backup.lastStatus === "failed" ? (
             <span className="text-danger">
               {t("dokkrHost.dokkrAppRow.lastBackupOfSoroi", {
@@ -63,9 +59,12 @@ export function DokkrAppRow({
               })}
             </span>
           ) : backup.uploadedAt && backup.lockedUntil ? (
-            `Database backed up ${timeAgo(backup.uploadedAt, now)}, locked until ${formatDay(backup.lockedUntil)}.`
+            t("dokkrHost.dokkrAppRow.backedUp", {
+              ago: format.ago(backup.uploadedAt, now),
+              day: format.day(backup.lockedUntil),
+            })
           ) : (
-            "Backing up Soroi Deploy's database now."
+            t("dokkrHost.dokkrAppRow.backingUp")
           )}
         </span>
       </p>

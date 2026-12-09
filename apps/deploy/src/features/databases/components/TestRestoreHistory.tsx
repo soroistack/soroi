@@ -1,24 +1,37 @@
 import type { TestRestoreRow } from "~/features/databases/database-types";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { CircleCheck, CircleX, Clock } from "lucide-react";
-import { formatMoment } from "~/features/databases/backup-timeline";
 import { useNow } from "~/features/databases/components/use-now";
-import { timeAgo } from "~/features/databases/database-status";
+import type { Format } from "~/features/i18n/format";
+import type { MessageKey } from "~/features/i18n/messages";
+import type { Translate } from "~/features/i18n/translator";
+import { useFormat, useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Card } from "~/ui/Card";
 
-const STATUS_WORDS: Record<TestRestoreRow["status"], string> = {
-  passed: "passed",
-  failed: "failed",
-  running: "running",
-  scheduled: "scheduled",
+
+const STATUS_WORDS: Record<TestRestoreRow["status"], MessageKey> = {
+  passed: "databases.testRestoreHistory.status.passed",
+  failed: "databases.testRestoreHistory.status.failed",
+  running: "databases.testRestoreHistory.status.running",
+  scheduled: "databases.testRestoreHistory.status.scheduled",
 };
 
-function headline(latest: TestRestoreRow | undefined, now: Date) {
+function headline(
+  t: Translate,
+  format: Format,
+  latest: TestRestoreRow | undefined,
+  now: Date,
+) {
   if (!latest)
-    return "No automatic restore test yet. The first runs a day after setup.";
+    return t(
+      "databases.testRestoreHistory.none",
+    );
   const at = latest.finishedAt ?? latest.startedAt ?? latest.scheduledAt;
-  return `Last automatic restore test: ${STATUS_WORDS[latest.status]} ${timeAgo(at, now)}`;
+  return t(
+    "databases.testRestoreHistory.last",
+    { status: t(STATUS_WORDS[latest.status]), ago: format.ago(at, now) },
+  );
 }
 
 function StatusIcon({ status }: { status: TestRestoreRow["status"] }) {
@@ -30,6 +43,8 @@ function StatusIcon({ status }: { status: TestRestoreRow["status"] }) {
 }
 
 export function TestRestoreHistory({ databaseId }: { databaseId: string }) {
+  const format = useFormat();
+  const t = useT();
   const trpc = useTRPC();
   const now = useNow();
   const { data: tests } = useSuspenseQuery(
@@ -42,12 +57,12 @@ export function TestRestoreHistory({ databaseId }: { databaseId: string }) {
 
   return (
     <Card
-      title="Restore tests"
-      description="Each week Soroi Deploy restores your backups on a separate server and checks the data. You do not need to do anything."
+      title={t("databases.testRestoreHistory.restoreTests")}
+      description={t("databases.testRestoreHistory.eachWeekSoroiDeploy")}
     >
       <p className="text-fg flex items-center gap-2 text-sm font-medium">
         {latest ? <StatusIcon status={latest.status} /> : null}
-        {headline(latest, now)}
+        {headline(t, format, latest, now)}
       </p>
       {tests.length > 0 ? (
         <ul className="divide-line flex flex-col divide-y">
@@ -57,24 +72,26 @@ export function TestRestoreHistory({ databaseId }: { databaseId: string }) {
                 <summary className="flex cursor-pointer items-center gap-2 text-sm">
                   <StatusIcon status={test.status} />
                   <span className="text-fg">
-                    {formatMoment(test.finishedAt ?? test.scheduledAt)}
+                    {format.moment(test.finishedAt ?? test.scheduledAt)}
                   </span>
                   <span className="text-fg-muted ml-auto">
-                    {STATUS_WORDS[test.status]}
+                    {t(STATUS_WORDS[test.status])}
                   </span>
                 </summary>
                 <dl className="text-fg-muted mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 pl-6 text-[0.8125rem]">
                   {test.targetTime ? (
                     <>
-                      <dt>Point in time checked</dt>
+                      <dt>
+                        {t("databases.testRestoreHistory.pointInTimeChecked")}
+                      </dt>
                       <dd className="text-fg font-mono">
-                        {formatMoment(test.targetTime)}
+                        {format.moment(test.targetTime)}
                       </dd>
                     </>
                   ) : null}
                   {test.checkedTables !== null ? (
                     <>
-                      <dt>Tables checked</dt>
+                      <dt>{t("databases.testRestoreHistory.tablesChecked")}</dt>
                       <dd className="text-fg font-mono">
                         {test.checkedTables}
                       </dd>
@@ -82,9 +99,9 @@ export function TestRestoreHistory({ databaseId }: { databaseId: string }) {
                   ) : null}
                   {test.checkedRows !== null ? (
                     <>
-                      <dt>Rows checked</dt>
+                      <dt>{t("databases.testRestoreHistory.rowsChecked")}</dt>
                       <dd className="text-fg font-mono">
-                        {test.checkedRows.toLocaleString("en-US")}
+                        {format.number(test.checkedRows)}
                       </dd>
                     </>
                   ) : null}
@@ -92,19 +109,25 @@ export function TestRestoreHistory({ databaseId }: { databaseId: string }) {
                     <div key={check.name} className="contents">
                       <dt>
                         {check.name === "latest"
-                          ? "Latest state"
-                          : "Point in time"}
+                          ? t(
+                              "databases.testRestoreHistory.latestState",
+                            )
+                          : t(
+                              "databases.testRestoreHistory.pointInTime",
+                            )}
                       </dt>
                       <dd className={check.ok ? "text-ion" : "text-danger"}>
                         {check.ok
-                          ? `Restored, data checks passed${check.amcheckOk ? ", index check passed" : ""}`
-                          : (check.error ?? "Failed")}
+                          ? check.amcheckOk
+                            ? t("databases.testRestoreHistory.passedWithIndex")
+                            : t("databases.testRestoreHistory.passed")
+                          : (check.error ?? t("databases.testRestoreHistory.failed"))}
                       </dd>
                     </div>
                   ))}
                   {test.error ? (
                     <>
-                      <dt>Error</dt>
+                      <dt>{t("databases.testRestoreHistory.error")}</dt>
                       <dd className="text-danger">{test.error}</dd>
                     </>
                   ) : null}

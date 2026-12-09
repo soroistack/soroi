@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -14,6 +15,7 @@ export function DeleteDatabaseCard({
 }: {
   database: DatabaseDetailData;
 }) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -31,14 +33,19 @@ export function DeleteDatabaseCard({
 
   return (
     <>
-      <Card title="Danger zone" className="border-danger/25">
+      <Card
+        title={t("databases.deleteDatabaseCard.dangerZone")}
+        className="border-danger/25"
+      >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-0.5">
-            <span className="text-fg text-sm font-medium">Delete database</span>
+            <span className="text-fg text-sm font-medium">
+              {t("databases.deleteDatabaseCard.deleteDatabase")}
+            </span>
             <span className="text-fg-muted text-sm">
-              Deletes the server and its data. Backups stay for{" "}
-              {database.backupRetentionDays} days, so you can still restore them
-              into a new database.
+              {t("databases.deleteDatabaseCard.deletesTheServerAnd", {
+                backupRetentionDays: database.backupRetentionDays,
+              })}
             </span>
           </div>
           <Button
@@ -54,11 +61,14 @@ export function DeleteDatabaseCard({
             }
           >
             <Trash2 />
-            Delete database
+            {t("databases.deleteDatabaseCard.deleteDatabase")}
           </Button>
         </div>
       </Card>
-      <PlanConfirmDialog change={flow} confirmLabel="Delete database" />
+      <PlanConfirmDialog
+        change={flow}
+        confirmLabel={t("databases.deleteDatabaseCard.deleteDatabase")}
+      />
     </>
   );
 }

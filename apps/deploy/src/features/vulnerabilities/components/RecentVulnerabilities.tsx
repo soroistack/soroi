@@ -3,15 +3,16 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useT } from "~/features/i18n/use-t";
 import {
-  formatDay,
   toneLabel,
 } from "~/features/vulnerabilities/vulnerabilities";
 import { useTRPC } from "~/platform/trpc-client";
 import { cn } from "~/ui/class-names";
 import { GlassPanel } from "~/ui/GlassPanel";
+import { useFormat } from "~/features/i18n/use-t";
 
 // The critical patches of the last week. Each row opens its card on the vulnerabilities page.
 export function RecentVulnerabilities() {
+  const format = useFormat();
   const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.vulnerabilities.recent.queryOptions());
@@ -71,7 +72,7 @@ export function RecentVulnerabilities() {
               </Link>
               {patch.publishedAt ? (
                 <span className="text-fg-subtle font-mono text-xs tabular-nums">
-                  {formatDay(patch.publishedAt)}
+                  {format.date(patch.publishedAt)}
                 </span>
               ) : null}
             </li>

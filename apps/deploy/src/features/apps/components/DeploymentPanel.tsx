@@ -6,7 +6,6 @@ import { DeployCommit } from "~/features/apps/components/DeployCommit";
 import { DeployLogViewer } from "~/features/apps/components/DeployLogViewer";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
 import { useNow } from "~/features/databases/components/use-now";
-import { timeAgo } from "~/features/databases/database-status";
 import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";

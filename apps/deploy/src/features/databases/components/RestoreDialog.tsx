@@ -7,11 +7,11 @@ import { History } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod/v4";
 import {
-  formatMoment,
   restoreNameFor,
   restoreTargetOf,
 } from "~/features/databases/backup-timeline";
 import { databaseNameSchema } from "~/features/databases/databases";
+import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -19,6 +19,7 @@ import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface RestoreDialogProps {
   database: DatabaseDetailData;
@@ -32,6 +33,8 @@ export function RestoreDialog({
   point,
   pointLabel,
 }: RestoreDialogProps) {
+  const format = useFormat();
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -69,7 +72,10 @@ export function RestoreDialog({
   async function submit() {
     const parsed = databaseNameSchema.safeParse(name);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Enter a name.");
+      setError(
+        parsed.error.issues[0]?.message ??
+          t("databases.restoreDialog.enterAName"),
+      );
       return;
     }
     setError(null);
@@ -93,7 +99,7 @@ export function RestoreDialog({
         trigger={
           <Button variant="primary">
             <History />
-            Restore to this time
+            {t("databases.restoreDialog.restoreToThisTime")}
           </Button>
         }
         title={`Restore to ${pointLabel}`}
@@ -108,11 +114,13 @@ export function RestoreDialog({
           }}
         >
           <Field
-            label="Name of the new database"
+            label={t("databases.restoreDialog.nameOfTheNew")}
             hint={
               point.kind === "time"
-                ? `Holds the data as it was at ${formatMoment(point.time)}.`
-                : "Holds the data as it was when this backup ended."
+                ? `Holds the data as it was at ${format.moment(point.time)}.`
+                : t(
+                    "databases.restoreDialog.holdsTheDataAs",
+                  )
             }
             error={error}
           >
@@ -124,17 +132,17 @@ export function RestoreDialog({
           </Field>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
+              {t("databases.restoreDialog.cancel")}
             </Button>
             <Button type="submit" variant="primary" loading={flow.planning}>
-              Review restore
+              {t("databases.restoreDialog.reviewRestore")}
             </Button>
           </div>
         </form>
       </Dialog>
       <PlanConfirmDialog
         change={flow}
-        confirmLabel="Restore into new database"
+        confirmLabel={t("databases.restoreDialog.restoreIntoNewDatabase")}
       />
     </>
   );

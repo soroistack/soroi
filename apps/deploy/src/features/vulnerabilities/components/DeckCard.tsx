@@ -5,11 +5,11 @@ import { motion, useMotionValue, useTransform } from "motion/react";
 import { useT } from "~/features/i18n/use-t";
 import { CardFixLine } from "~/features/patching/components/CardFixLine";
 import {
-  formatDay,
   toneLabel,
 } from "~/features/vulnerabilities/vulnerabilities";
 import { Badge } from "~/ui/Badge";
 import { cn } from "~/ui/class-names";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface DeckCardProps {
   patch: PatchView;
@@ -122,6 +122,7 @@ export function DeckCard({
   fix,
   onOpen,
 }: DeckCardProps) {
+  const format = useFormat();
   const t = useT();
   const m = useDeckMotion(position, index);
   const tone = TONE[patch.tone];
@@ -129,7 +130,7 @@ export function DeckCard({
     <span className="flex flex-col gap-0.5">
       <span className="text-fg-subtle font-mono text-xs">{label}</span>
       <span className="text-fg font-mono text-sm tabular-nums sm:text-base">
-        {value ? formatDay(value) : fallback}
+        {value ? format.date(value) : fallback}
       </span>
     </span>
   );

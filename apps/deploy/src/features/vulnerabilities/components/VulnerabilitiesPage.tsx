@@ -1,7 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { useNow } from "~/features/databases/components/use-now";
-import { timeAgo } from "~/features/databases/database-status";
 import { useT } from "~/features/i18n/use-t";
 import { PatchActivityNote } from "~/features/patching/components/PatchActivityNote";
 import { ReadyPatches } from "~/features/patching/components/ReadyPatches";
@@ -10,6 +9,7 @@ import { PatchPanel } from "~/features/vulnerabilities/components/PatchPanel";
 import { useTRPC } from "~/platform/trpc-client";
 import { EmptyState } from "~/ui/EmptyState";
 import { PageHeader } from "~/ui/PageHeader";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface VulnerabilitiesPageProps {
   openId: string | undefined;
@@ -20,6 +20,7 @@ export function VulnerabilitiesPage({
   openId,
   onOpen,
 }: VulnerabilitiesPageProps) {
+  const format = useFormat();
   const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.vulnerabilities.page.queryOptions());
@@ -32,8 +33,8 @@ export function VulnerabilitiesPage({
 
   const since = data.previousVisitAt
     ? data.newCount
-      ? `${data.newCount} new since your last visit, ${timeAgo(data.previousVisitAt, now)}.`
-      : `Nothing new since your last visit, ${timeAgo(data.previousVisitAt, now)}.`
+      ? `${data.newCount} new since your last visit, ${format.ago(data.previousVisitAt, now)}.`
+      : `Nothing new since your last visit, ${format.ago(data.previousVisitAt, now)}.`
     : "The last 30 days.";
 
   return (
@@ -47,7 +48,7 @@ export function VulnerabilitiesPage({
         }
         meta={
           data.checkedAt
-            ? `Feeds read ${timeAgo(data.checkedAt, now)}`
+            ? `Feeds read ${format.ago(data.checkedAt, now)}`
             : "Feeds not read yet"
         }
       />

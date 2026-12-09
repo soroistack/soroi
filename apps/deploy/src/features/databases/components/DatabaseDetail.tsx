@@ -18,14 +18,15 @@ import { useNow } from "~/features/databases/components/use-now";
 import {
   databaseKindLabel,
   databaseStatusView,
-  timeAgo,
 } from "~/features/databases/database-status";
+import { useT } from "~/features/i18n/use-t";
 import { findLocation } from "~/features/locations/locations";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { PageHeader } from "~/ui/PageHeader";
 import { StatusDot } from "~/ui/StatusDot";
 import { Tabs } from "~/ui/Tabs";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface DatabaseDetailProps {
   databaseId: string;
@@ -42,6 +43,8 @@ export function DatabaseDetail({
   onPlanChange,
   onTabChange,
 }: DatabaseDetailProps) {
+  const format = useFormat();
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: database } = useSuspenseQuery(
@@ -93,21 +96,21 @@ export function DatabaseDetail({
         className="text-fg-muted hover:text-fg inline-flex items-center gap-1.5 self-start text-sm"
       >
         <ArrowLeft aria-hidden className="size-4" />
-        Databases
+        {t("databases.databaseDetail.databases")}
       </Link>
       <PageHeader
         title={database.name}
         description={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <StatusDot status={view.dot} label={view.label} />
+            <StatusDot status={view.dot} label={t(view.labelKey)} />
             <span>
-              {databaseKindLabel(database.version, database.serverType)}
+              {databaseKindLabel(t, database.version, database.serverType)}
             </span>
             <span>{city}</span>
             <span className="text-fg-subtle">
               {database.lastBackupAt
-                ? `Last backup ${timeAgo(database.lastBackupAt, now)}`
-                : "No backup yet"}
+                ? `Last backup ${format.ago(database.lastBackupAt, now)}`
+                : t("databases.databaseDetail.noBackupYet")}
             </span>
           </span>
         }
@@ -136,14 +139,14 @@ export function DatabaseDetail({
         tabs={[
           {
             value: "connect",
-            label: "Connect",
+            label: t("databases.databaseDetail.connect"),
             content: (
               <ConnectPanel database={database} credentials={credentials} />
             ),
           },
           {
             value: "overview",
-            label: "Overview",
+            label: t("databases.databaseDetail.overview"),
             content: (
               <OverviewPanel
                 database={database}
@@ -155,12 +158,12 @@ export function DatabaseDetail({
           },
           {
             value: "backups",
-            label: "Backups",
+            label: t("databases.databaseDetail.backups"),
             content: <BackupsPanel database={database} />,
           },
           {
             value: "settings",
-            label: "Settings",
+            label: t("databases.databaseDetail.settings"),
             content: <SettingsPanel database={database} />,
           },
         ]}

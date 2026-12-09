@@ -1,0 +1,61 @@
+src/features/databases/components/AddToDatabaseDialog.tsx:103 mixed text+elements (consider Rich)
+src/features/databases/components/AddToDatabaseDialog.tsx:109 template attr description: `Inside "${database.name}". Free.`
+src/features/databases/components/AddToDatabaseDialog.tsx:22 literal: "An empty Postgres database on the same server."
+src/features/databases/components/AddToDatabaseDialog.tsx:52 literal: "User created. Reveal its password at the top of the page."
+src/features/databases/components/AddToDatabaseDialog.tsx:53 literal: "Database created."
+src/features/databases/components/AddToDatabaseDialog.tsx:109 template: `Inside "${database.name}". Free.`
+src/features/databases/components/AddToDatabaseDialog.tsx:171 literal: "Add user"
+src/features/databases/components/AddToDatabaseDialog.tsx:171 literal: "Add database"
+src/features/databases/components/AddToDatabaseDialog.tsx:178 literal: "Create user"
+src/features/databases/components/AddToDatabaseDialog.tsx:178 literal: "Create database"
+src/features/databases/components/BackupNowButton.tsx:24 mixed text+elements (consider Rich)
+src/features/databases/components/BackupNowButton.tsx:17 literal: "Backup started. It shows on the timeline when it ends."
+src/features/databases/components/CidrListEditor.tsx:51 template attr label: `Remove ${cidr}`
+src/features/databases/components/CidrListEditor.tsx:81 mixed text+elements (consider Rich)
+src/features/databases/components/CidrListEditor.tsx:27 literal: "Enter an IP range."
+src/features/databases/components/CidrListEditor.tsx:32 literal: "This range is in the list already."
+src/features/databases/components/CidrListEditor.tsx:51 template: `Remove ${cidr}`
+src/features/databases/components/ConnectionSnippets.tsx:22 template attr label: `${snippet.label} snippet`
+src/features/databases/components/ConnectPanel.tsx:94 mixed text+elements (consider Rich)
+src/features/databases/components/ConnectPanel.tsx:54 literal: "Host"
+src/features/databases/components/ConnectPanel.tsx:55 literal: "Port"
+src/features/databases/components/ConnectPanel.tsx:56 literal: "Database"
+src/features/databases/components/ConnectPanel.tsx:57 literal: "User"
+src/features/databases/components/ConnectPanel.tsx:73 literal: "From your servers"
+src/features/databases/components/ConnectPanel.tsx:74 literal: "From the internet"
+src/features/databases/components/ConnectPanel.tsx:108 literal: "Soroi Deploy keeps no copy of the password. Copy puts YOUR_PASSWORD in its place."
+src/features/databases/components/ConnectPanel.tsx:109 literal: "The password shows only until you leave this page."
+src/features/databases/components/ConnectPanel.tsx:131 literal: "Your servers connect over the private network. Other machines connect over the internet f
+src/features/databases/components/ConnectPanel.tsx:132 literal: "Only your servers in the same private network can connect. To connect from elsewhere, all
+src/features/databases/components/DatabasePowerMenu.tsx:28 mixed text+elements (consider Rich)
+src/features/databases/components/DatabasePowerMenu.tsx:35 literal: "Connections drop for a few seconds"
+src/features/databases/components/DatabasePowerMenu.tsx:37 literal: "Restart Postgres"
+src/features/databases/components/DeleteDatabaseCard.tsx:44 mixed text+elements (consider Rich)
+src/features/databases/components/DeleteDatabaseCard.tsx:26 template: `Database "${database.name}" deleted. Its backups stay for ${database.backupRetentionDays}
+src/features/databases/components/OverviewPanel.tsx:150 template: `Postgres ${postgres.version}`
+src/features/databases/components/PublicAccessCard.tsx:58 mixed text+elements (consider Rich)
+src/features/databases/components/PublicAccessCard.tsx:31 literal: "Internet access updated."
+src/features/databases/components/ResizeDatabaseCard.tsx:65 template attr hint: `Now ${database.volumeGb} GB. Disks only grow. No downtime.`
+src/features/databases/components/ResizeDatabaseCard.tsx:39 literal: "Resize done."
+src/features/databases/components/ResizeDatabaseCard.tsx:65 template: `Now ${database.volumeGb} GB. Disks only grow. No downtime.`
+src/features/databases/components/ResizeDatabaseCard.tsx:144 literal: "Resize with downtime"
+src/features/databases/components/ResizeDatabaseCard.tsx:144 literal: "Grow disk"
+src/features/databases/components/RotatePasswordButton.tsx:54 mixed text+elements (consider Rich)
+src/features/databases/components/RotatePasswordButton.tsx:30 literal: "New password set. Reveal it once to copy it."
+src/features/databases/components/SetupProgress.tsx:27 literal: "Restoring your data"
+src/features/databases/components/SetupProgress.tsx:29 literal: "Setting up your database"
+src/features/databases/components/SetupProgress.tsx:30 literal: "Change in progress"
+src/features/databases/components/SetupProgress.tsx:34 literal: "This takes about 5 minutes. You can leave this page. The status turns to Running when it 
+src/features/databases/components/SetupProgress.tsx:53 literal: "Copying data from the backups"
+src/features/databases/components/SetupProgress.tsx:54 literal: "Installing Postgres and the Soroi Deploy agent"
+src/features/databases/components/SizePicker.tsx:42 literal: "Not available in this location"
+src/features/databases/components/SizePicker.tsx:53 literal: "Not here"
+src/features/databases/components/TestRestoreHistory.tsx:17 literal: "No automatic restore test yet. The first runs a day after setup."
+src/features/databases/components/TestRestoreHistory.tsx:19 template: `Last automatic restore test: ${STATUS_WORDS[latest.status]} ${format.ago(at, now)}`
+src/features/databases/components/TestRestoreHistory.tsx:93 literal: "Latest state"
+src/features/databases/components/TestRestoreHistory.tsx:94 literal: "Point in time"
+src/features/databases/components/TestRestoreHistory.tsx:98 template: `Restored, data checks passed${check.amcheckOk ? ", index check passed" : ""}`
+src/routes/_app.databases.$databaseId.tsx:7 literal: "Database · Soroi Deploy"
+src/routes/_app.databases.new.tsx:5 literal: "Create database · Soroi Deploy"
+src/routes/database-hosting.tsx:27 literal: "Soroi"
+src/routes/__root.tsx:60 literal: "Soroi Deploy"

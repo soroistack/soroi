@@ -1,7 +1,7 @@
-import { databaseHostingText } from "~/features/database-hosting/database-hosting-text";
+import { useDatabaseHostingText } from "~/features/database-hosting/database-hosting-text";
 
 export function StartSteps() {
-  const text = databaseHostingText.start;
+  const text = useDatabaseHostingText().start;
   return (
     <section className="flex flex-col gap-8">
       <h2 className="font-display text-2xl font-medium tracking-tight">

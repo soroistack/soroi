@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CidrListEditor } from "~/features/databases/components/CidrListEditor";
+import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -19,6 +20,7 @@ export function PublicAccessCard({
 }: {
   database: DatabaseDetailData;
 }) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [enabled, setEnabled] = useState(database.publicAccess);
@@ -28,7 +30,11 @@ export function PublicAccessCard({
       await queryClient.invalidateQueries({
         queryKey: trpc.databases.pathKey(),
       });
-      toast.success("Internet access updated.");
+      toast.success(
+        t(
+          "databases.publicAccessCard.internetAccessUpdated",
+        ),
+      );
     },
   });
   const changed =
@@ -41,23 +47,21 @@ export function PublicAccessCard({
   return (
     <>
       <Card
-        title="Internet access"
-        description="Off by default. Your servers always connect over the private network."
+        title={t("databases.publicAccessCard.internetAccess")}
+        description={t("databases.publicAccessCard.offByDefaultYour")}
       >
         <Switch
-          label="Allow connections from the internet"
+          label={t("databases.publicAccessCard.allowConnectionsFromThe")}
           checked={enabled}
           onCheckedChange={setEnabled}
         />
         {enabled ? (
           <>
             <p className="text-fg-muted text-sm">
-              Only these IP ranges get through the firewall. Connections must
-              use TLS.
+              {t("databases.publicAccessCard.onlyTheseIpRanges")}
               {database.publicHost ? (
                 <>
-                  {" "}
-                  Address:{" "}
+                  {t("databases.publicAccessCard.address")}
                   <span className="text-fg font-mono">
                     {database.publicHost}
                   </span>
@@ -82,10 +86,13 @@ export function PublicAccessCard({
             })
           }
         >
-          Review access
+          {t("databases.publicAccessCard.reviewAccess")}
         </Button>
       </Card>
-      <PlanConfirmDialog change={flow} confirmLabel="Update access" />
+      <PlanConfirmDialog
+        change={flow}
+        confirmLabel={t("databases.publicAccessCard.updateAccess")}
+      />
     </>
   );
 }

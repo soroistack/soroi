@@ -7,7 +7,6 @@ import { formatMb } from "~/features/app-databases/app-databases";
 import { RemoveSharedPostgresCard } from "~/features/app-databases/components/RemoveSharedPostgresCard";
 import { SharedDatabasesCard } from "~/features/app-databases/components/SharedDatabasesCard";
 import { useNow } from "~/features/databases/components/use-now";
-import { timeAgo } from "~/features/databases/database-status";
 import { useT } from "~/features/i18n/use-t";
 import { LockedCopiesCard } from "~/features/offsite-backups/components/LockedCopiesCard";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
@@ -15,6 +14,7 @@ import { useTRPC } from "~/platform/trpc-client";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { PageHeader } from "~/ui/PageHeader";
 import { StatusDot } from "~/ui/StatusDot";
+import { useFormat } from "~/features/i18n/use-t";
 
 function Stat({
   label,
@@ -36,6 +36,7 @@ function Stat({
 
 // One server's shared Postgres: its databases, memory, backups and the restore-a-copy flow.
 export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
+  const format = useFormat();
   const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -124,7 +125,7 @@ export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
           label={t("appDatabases.sharedPostgresDetail.lastWalArchived")}
           value={
             live?.lastArchivedAt
-              ? timeAgo(live.lastArchivedAt, now)
+              ? format.ago(live.lastArchivedAt, now)
               : detail.backupsOn
                 ? t("appDatabases.sharedDetail.noneYet")
                 : "Off"

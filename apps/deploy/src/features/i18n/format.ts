@@ -67,6 +67,11 @@ function create(locale: Locale) {
     // "9 Dec 2026, 14:05 UTC". UTC is written the same in every language here.
     utc: (value: Date | string | number) =>
       `${dateFormat({ dateStyle: "medium", timeStyle: "short" }).format(new Date(value))} UTC`,
+    // "28 Oct, 14:05 UTC": a moment in the last weeks, without the year.
+    moment: (value: Date | string | number) =>
+      `${dateFormat({ month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(value))} UTC`,
+    day: (value: Date | string | number) =>
+      dateFormat({ month: "short", day: "numeric" }).format(new Date(value)),
     time: (value: Date | string | number) =>
       dateFormat({ hour: "2-digit", minute: "2-digit" }).format(
         new Date(value),

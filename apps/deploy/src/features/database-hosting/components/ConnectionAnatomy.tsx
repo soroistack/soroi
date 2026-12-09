@@ -1,7 +1,7 @@
-import { databaseHostingText } from "~/features/database-hosting/database-hosting-text";
+import { useDatabaseHostingText } from "~/features/database-hosting/database-hosting-text";
 
 export function ConnectionAnatomy() {
-  const text = databaseHostingText;
+  const text = useDatabaseHostingText();
   return (
     <figure className="bg-surface-solid rounded-panel px-5 py-8 sm:px-10 sm:py-12">
       <figcaption className="text-fg-subtle mb-6 text-sm">

@@ -1,17 +1,18 @@
 import type { PatchView } from "~/features/vulnerabilities/vulnerabilities";
-import { formatDay } from "~/features/vulnerabilities/vulnerabilities";
+import { useFormat } from "~/features/i18n/use-t";
 
 export function PatchFacts({ patch }: { patch: PatchView }) {
+  const format = useFormat();
   const rows: [string, React.ReactNode][] = [];
   if (patch.affected) rows.push(["Affected", patch.affected]);
   rows.push(["Fixed in", patch.fix ?? "No fixed version yet"]);
-  if (patch.reportedAt) rows.push(["Reported", formatDay(patch.reportedAt)]);
+  if (patch.reportedAt) rows.push(["Reported", format.date(patch.reportedAt)]);
   if (patch.publishedAt)
-    rows.push(["Made public", formatDay(patch.publishedAt)]);
+    rows.push(["Made public", format.date(patch.publishedAt)]);
   rows.push([
     "Fix released",
     patch.fixReleasedAt
-      ? formatDay(patch.fixReleasedAt)
+      ? format.date(patch.fixReleasedAt)
       : patch.fix
         ? "Not tagged yet"
         : "No fix yet",
@@ -28,7 +29,7 @@ export function PatchFacts({ patch }: { patch: PatchView }) {
         >
           {d.id}
         </a>
-        {d.fix ? `: ${d.fix}` : ""}, {formatDay(d.date)}
+        {d.fix ? `: ${d.fix}` : ""}, {format.date(d.date)}
       </>,
     ]);
 

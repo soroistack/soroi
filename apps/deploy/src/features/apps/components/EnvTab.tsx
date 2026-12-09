@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { envKeySchema, envValueSchema } from "~/features/apps/apps";
 import { EnvPasteCard } from "~/features/apps/components/EnvPasteCard";
 import { useNow } from "~/features/databases/components/use-now";
-import { timeAgo } from "~/features/databases/database-status";
 import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
@@ -87,7 +86,7 @@ export function EnvTab({ app }: { app: AppDetailData }) {
                 <div className="flex items-center gap-2">
                   <span className="text-fg-subtle hidden text-xs sm:inline">
                     {t("apps.envTab.changed", {
-                      timeAgo: timeAgo(entry.updatedAt, now),
+                      timeAgo: format.ago(entry.updatedAt, now),
                     })}
                   </span>
                   <ConfirmDialog

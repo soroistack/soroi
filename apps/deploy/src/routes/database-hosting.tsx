@@ -2,6 +2,9 @@ import { appUrl } from "@soroi/suite/urls";
 import { createFileRoute } from "@tanstack/react-router";
 import { DatabaseHostingPage } from "~/features/database-hosting/components/DatabaseHostingPage";
 import { databaseHostingText } from "~/features/database-hosting/database-hosting-text";
+import { createFormat } from "~/features/i18n/format";
+import { requestLocale } from "~/features/i18n/request-locale";
+import { createTranslator } from "~/features/i18n/translator";
 import { getPlanPrices } from "~/features/database-hosting/plan-prices";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
@@ -10,7 +13,11 @@ export const Route = createFileRoute("/database-hosting")({
   staticData: { shell: false },
   loader: () => getPlanPrices(),
   head: () => {
-    const { title, description } = databaseHostingText.meta;
+    const locale = requestLocale();
+    const { title, description } = databaseHostingText(
+      createTranslator(locale),
+      createFormat(locale),
+    ).meta;
     const url = appUrl("deploy", SOROI_DOMAIN, "/database-hosting");
     return {
       meta: [

@@ -7,11 +7,11 @@ import {
 } from "~/features/apps/components/app-status";
 import { DeployCommit } from "~/features/apps/components/DeployCommit";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
-import { timeAgo } from "~/features/databases/database-status";
 import { useT } from "~/features/i18n/use-t";
 import { Button } from "~/ui/Button";
 import { cn } from "~/ui/class-names";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface DeploymentRowProps {
   deployment: AppDeploymentPage["items"][number];
@@ -34,6 +34,7 @@ export function DeploymentRow({
   onOpen,
   onRollback,
 }: DeploymentRowProps) {
+  const format = useFormat();
   const t = useT();
   const current = deployment.id === currentDeploymentId;
   return (
@@ -50,7 +51,7 @@ export function DeploymentRow({
         deployment={deployment}
         provider={provider}
         repo={repo}
-        meta={timeAgo(deployment.createdAt, now)}
+        meta={format.ago(deployment.createdAt, now)}
       />
       <span className="text-fg-subtle col-start-2 font-mono text-xs tabular-nums sm:col-start-auto sm:text-right">
         {formatDuration(deployment.durationMs)}

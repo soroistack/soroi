@@ -4,6 +4,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRightLeft } from "lucide-react";
 import { toast } from "sonner";
 import { SWITCH_OVER_KEEP_DAYS } from "~/features/databases/databases";
+import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -43,6 +44,7 @@ function candidateOf(database: DatabaseDetailData) {
 }
 
 export function SwitchOverCard({ database }: { database: DatabaseDetailData }) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -52,7 +54,11 @@ export function SwitchOverCard({ database }: { database: DatabaseDetailData }) {
       await queryClient.invalidateQueries({
         queryKey: trpc.databases.pathKey(),
       });
-      toast.success("Switched over. Your apps now reach the restored copy.");
+      toast.success(
+        t(
+          "databases.switchOverCard.switchedOverYourApps",
+        ),
+      );
       if (candidate) {
         await navigate({
           to: "/databases/$databaseId",
@@ -83,7 +89,7 @@ export function SwitchOverCard({ database }: { database: DatabaseDetailData }) {
                 params={{ databaseId: candidate.copyId }}
                 className={buttonVariants({ variant: "ghost", size: "sm" })}
               >
-                Open copy
+                {t("databases.switchOverCard.openCopy")}
               </Link>
             )}
             <Button
@@ -98,12 +104,15 @@ export function SwitchOverCard({ database }: { database: DatabaseDetailData }) {
               }
             >
               <ArrowRightLeft />
-              Switch over
+              {t("databases.switchOverCard.switchOver")}
             </Button>
           </>
         }
       />
-      <PlanConfirmDialog change={flow} confirmLabel="Switch over" />
+      <PlanConfirmDialog
+        change={flow}
+        confirmLabel={t("databases.switchOverCard.switchOver")}
+      />
     </>
   );
 }
