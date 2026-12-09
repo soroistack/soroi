@@ -2,6 +2,7 @@ import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod/v4";
+import { boardCounts } from "~/features/prototypes/server/service";
 import { accountLoginUrl, accountUrl } from "~/platform/account-links";
 import {
   auth,
@@ -9,6 +10,7 @@ import {
   viewerFromHeaders,
   workspacesFromHeaders,
 } from "~/platform/auth";
+import { db } from "~/platform/db";
 
 // Server functions for route beforeLoad. They live outside server/ because route files import them.
 
@@ -28,7 +30,17 @@ export const getSignedInUser = createServerFn({ method: "GET" })
       workspacesFromHeaders(headers),
       colorFromHeaders(headers, user),
     ]);
-    return { user: { ...user, color }, workspaces };
+    const boards = await boardCounts(
+      db,
+      workspaces.map((workspace) => workspace.id),
+    );
+    return {
+      user: { ...user, color },
+      workspaces: workspaces.map((workspace) => ({
+        ...workspace,
+        itemCount: boards.get(workspace.id) ?? 0,
+      })),
+    };
   });
 
 export type SignedInUser = NonNullable<

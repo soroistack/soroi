@@ -27,6 +27,7 @@ export function TopBar({
               currentId: viewer.workspaceId,
               onSwitch: openWorkspace,
               reloadTo: "/",
+              itemNoun: { one: "app", other: "apps" },
             }
           : null
       }

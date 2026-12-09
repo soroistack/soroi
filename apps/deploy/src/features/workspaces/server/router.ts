@@ -9,7 +9,7 @@ export const workspacesRouter = createTRPCRouter({
   me: workspaceProcedure.query(async ({ ctx }) => {
     const [workspaces, soroiWorkspaces] = await Promise.all([
       listWorkspacesForUser(ctx.db, ctx.user.id),
-      listSoroiWorkspaces(ctx.user.id),
+      listSoroiWorkspaces(ctx.db, ctx.user.id),
     ]);
     return {
       current: {

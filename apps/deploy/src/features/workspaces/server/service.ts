@@ -13,6 +13,7 @@ import {
   ownersOf,
   workspacesOwnedByEmail,
 } from "~/features/accounts/server/service";
+import { appCountsByWorkspace } from "~/features/apps/server/service";
 import { Workspace } from "~/features/workspaces/server/schema";
 import { toWorkspaceRole } from "~/features/workspaces/workspaces";
 
@@ -65,12 +66,15 @@ export async function resolveWorkspace(
 }
 
 // All the person's Soroi workspaces, with or without Deploy, for the workspace switcher.
-export async function listSoroiWorkspaces(userId: string) {
+export async function listSoroiWorkspaces(db: DbOrTx, userId: string) {
   const memberships = await membershipsOf(userId);
+  const ids = memberships.map((membership) => membership.workspaceId);
+  const appCounts = await appCountsByWorkspace(db, ids);
   return memberships.map((membership) => ({
     id: membership.workspaceId,
     name: membership.workspaceName,
     role: toWorkspaceRole(membership.role),
+    itemCount: appCounts.get(membership.workspaceId) ?? 0,
   }));
 }
 

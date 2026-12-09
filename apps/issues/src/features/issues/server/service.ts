@@ -533,3 +533,15 @@ export async function deleteComment(
   }
   await db.delete(comment).where(eq(comment.id, id));
 }
+
+export async function openIssueCounts(workspaceIds: string[]) {
+  if (workspaceIds.length === 0) return new Map<string, number>();
+  const rows = await db
+    .select({ workspaceId: issue.workspaceId, open: count() })
+    .from(issue)
+    .where(
+      and(inArray(issue.workspaceId, workspaceIds), isNull(issue.completedAt)),
+    )
+    .groupBy(issue.workspaceId);
+  return new Map(rows.map((row) => [row.workspaceId, row.open]));
+}

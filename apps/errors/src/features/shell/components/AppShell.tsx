@@ -19,6 +19,7 @@ export function AppShell() {
                 currentId: viewer.workspaceId,
                 onSwitch: openWorkspace,
                 reloadTo: "/",
+                itemNoun: { one: "project", other: "projects" },
               }
             : null
         }

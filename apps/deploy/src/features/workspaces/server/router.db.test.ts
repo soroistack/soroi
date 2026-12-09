@@ -140,8 +140,13 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
       cleo.workspaceId,
     ]);
     expect(me.soroiWorkspaces).toEqual([
-      { id: cleo.workspaceId, name: "Cleo's workspace", role: "owner" },
-      { id: side.id, name: "Side projects", role: "owner" },
+      {
+        id: cleo.workspaceId,
+        name: "Cleo's workspace",
+        role: "owner",
+        itemCount: 0,
+      },
+      { id: side.id, name: "Side projects", role: "owner", itemCount: 0 },
     ]);
   });
 

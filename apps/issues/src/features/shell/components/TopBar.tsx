@@ -10,7 +10,7 @@ export function TopBar({
 }: {
   viewer: Viewer;
   workspace: WorkspaceRef;
-  workspaces: WorkspaceRef[];
+  workspaces: (WorkspaceRef & { itemCount: number })[];
 }) {
   return (
     <AppHeader
@@ -22,6 +22,7 @@ export function TopBar({
         currentId: workspace.id,
         onSwitch: openWorkspace,
         reloadTo: "/",
+        itemNoun: { one: "open issue", other: "open issues" },
       }}
       nav={
         <>

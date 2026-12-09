@@ -27,6 +27,7 @@ export function NotEnabledPage({
             domain={SOROI_DOMAIN}
             onSwitch={openWorkspace}
             reloadTo="/"
+            itemNoun={{ one: "app", other: "apps" }}
           />
         </div>
       }

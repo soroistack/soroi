@@ -2,9 +2,11 @@ import { viewerColor } from "@soroi/suite";
 // Server functions. Pages import them. In the browser, the TanStack Start compiler turns each body into an RPC call.
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
+import { unreadChannelCounts } from "~/features/channels/server/service";
 import { timeZoneFromCookie } from "~/features/clock/time-zone-cookie";
 import { isAdminRole } from "~/features/members/roles";
 import { auth } from "~/platform/auth";
+import { db } from "~/platform/db";
 
 function validTimeZone(zone: string | null) {
   if (!zone) return "UTC";
@@ -24,11 +26,14 @@ export const getSession = createServerFn().handler(async () => {
     auth.workspaces.current(),
     auth.workspaces.list(),
   ]);
-  const color = await viewerColor(
-    auth.workspaces,
-    current?.workspace.id,
-    user.id,
-  );
+  const [color, unread] = await Promise.all([
+    viewerColor(auth.workspaces, current?.workspace.id, user.id),
+    unreadChannelCounts(
+      db,
+      user.id,
+      workspaces.map((row) => row.workspace.id),
+    ),
+  ]);
   return {
     user: { id: user.id, email: user.email, name: user.name, color },
     workspace: current?.workspace ?? null,
@@ -38,7 +43,11 @@ export const getSession = createServerFn().handler(async () => {
     timeZone: validTimeZone(
       timeZoneFromCookie(getRequestHeaders().get("cookie")),
     ),
-    workspaces: workspaces.map((row) => ({ ...row.workspace, role: row.role })),
+    workspaces: workspaces.map((row) => ({
+      ...row.workspace,
+      role: row.role,
+      itemCount: unread.get(row.workspace.id) ?? 0,
+    })),
   };
 });
 
