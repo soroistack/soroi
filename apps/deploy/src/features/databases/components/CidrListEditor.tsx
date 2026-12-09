@@ -60,7 +60,7 @@ export function CidrListEditor({ value, onChange }: CidrListEditorProps) {
             >
               {cidr}
               <IconButton
-                label={`Remove ${cidr}`}
+                label={t("databases.cidrListEditor.remove|Remove {cidr}", { cidr })}
                 size="sm"
                 icon={<X />}
                 onClick={() =>

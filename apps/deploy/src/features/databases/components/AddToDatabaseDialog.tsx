@@ -113,7 +113,7 @@ export function AddToDatabaseDialog({
           </Button>
         }
         title={t("databases.addToDatabaseDialog.addADatabaseOr")}
-        description={`Inside "${database.name}". Free.`}
+        description={t("databases.addToDatabaseDialog.inside|Inside \"{name}\". Free.", { name: database.name })}
       >
         <form
           noValidate

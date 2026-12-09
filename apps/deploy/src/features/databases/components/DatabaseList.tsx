@@ -27,7 +27,7 @@ export function DatabaseList() {
       <PageHeader
         title={t("databases.databaseList.databases")}
         description={t("databases.databaseList.aManagedDatabaseRuns")}
-        meta={`${total} ${total === 1 ? "database" : "databases"}`}
+        meta={t("counts.databases|{count, plural, one {# database} other {# databases}}", { count: total })}
         actions={
           <>
             <AddToAppMenu

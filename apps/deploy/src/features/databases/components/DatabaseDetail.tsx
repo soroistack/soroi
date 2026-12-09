@@ -4,7 +4,6 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useSubscription } from "@trpc/tanstack-react-query";
 import { ArrowLeft } from "lucide-react";
-import { formatCents } from "~/features/billing/format-money";
 import { BackupsPanel } from "~/features/databases/components/BackupsPanel";
 import { ConnectPanel } from "~/features/databases/components/ConnectPanel";
 import { DatabasePowerMenu } from "~/features/databases/components/DatabasePowerMenu";
@@ -109,7 +108,7 @@ export function DatabaseDetail({
             <span>{city}</span>
             <span className="text-fg-subtle">
               {database.lastBackupAt
-                ? `Last backup ${format.ago(database.lastBackupAt, now)}`
+                ? t("databases.databaseDetail.lastBackup|Last backup {ago}", { ago: format.ago(database.lastBackupAt, now) })
                 : t("databases.databaseDetail.noBackupYet")}
             </span>
           </span>
@@ -117,7 +116,7 @@ export function DatabaseDetail({
         meta={
           database.monthlyCents === null
             ? undefined
-            : `${formatCents(database.monthlyCents)} per month`
+            : t("databases.databaseDetail.perMonth|{price} per month", { price: format.money(database.monthlyCents) })
         }
         actions={
           <DatabasePowerMenu database={database} onPlanStarted={onPlanChange} />

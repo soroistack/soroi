@@ -25,7 +25,10 @@ export function DeleteDatabaseCard({
         queryKey: trpc.databases.list.queryKey(),
       });
       toast.success(
-        `Database "${database.name}" deleted. Its backups stay for ${database.backupRetentionDays} days.`,
+        t("databases.deleteDatabaseCard.deleted|Database \"{name}\" deleted. Its backups stay for {days} days.", {
+          name: database.name,
+          days: database.backupRetentionDays,
+        }),
       );
       await navigate({ to: "/databases" });
     },

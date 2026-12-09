@@ -19,7 +19,7 @@ export function ConnectionSnippets({ parts }: { parts: ConnectionParts }) {
             </pre>
             <CopyButton
               value={snippet.code}
-              label={`${snippet.label} snippet`}
+              label={t("databases.connectionSnippets.label|{name} snippet", { name: snippet.label })}
               className="absolute top-2 right-2"
             />
           </div>
