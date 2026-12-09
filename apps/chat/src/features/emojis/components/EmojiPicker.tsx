@@ -4,6 +4,7 @@ import { cn } from "@soroi/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Search } from "lucide-react";
+import { NotoEmoji } from "~/features/emojis/components/NotoEmoji";
 import {
   recentEmojis,
   rememberEmoji,
@@ -118,9 +119,11 @@ export function EmojiPicker({
                       className="size-6 object-contain"
                     />
                   ) : (
-                    <span className="text-2xl leading-none">
-                      {choice.emoji}
-                    </span>
+                    <NotoEmoji
+                      emoji={choice.emoji}
+                      className="size-6"
+                      play={hovered?.emoji === choice.emoji}
+                    />
                   )}
                 </button>
               ))}

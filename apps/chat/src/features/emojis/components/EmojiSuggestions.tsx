@@ -1,5 +1,6 @@
 import type { EmojiChoice } from "~/features/emojis/emoji-search";
 import { cn } from "@soroi/ui";
+import { NotoEmoji } from "~/features/emojis/components/NotoEmoji";
 import { emojiUrl } from "~/features/emojis/emoji-name";
 
 // The list above the composer while someone types :name.
@@ -41,9 +42,7 @@ export function EmojiSuggestions({
                 className="size-5 object-contain"
               />
             ) : (
-              <span className="w-5 text-center text-lg leading-none">
-                {choice.emoji}
-              </span>
+              <NotoEmoji emoji={choice.emoji} className="size-5" />
             )}
             <span className="font-medium">{choice.label}</span>
             {choice.kind === "custom" ? (

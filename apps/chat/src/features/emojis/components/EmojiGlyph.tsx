@@ -1,12 +1,12 @@
 import { cn } from "@soroi/ui";
+import { NotoEmoji } from "~/features/emojis/components/NotoEmoji";
 import { useEmojis } from "~/features/emojis/components/use-emojis";
 import { customName, emojiUrl } from "~/features/emojis/emoji-name";
 
 const sizes = {
-  sm: { image: "size-4", text: "text-base" },
-  md: { image: "size-5.5 -my-0.5", text: "text-lg" },
-  lg: { image: "size-8", text: "text-3xl" },
-  picker: { image: "size-6", text: "text-2xl" },
+  sm: "size-4",
+  md: "size-5.5 -my-0.5",
+  lg: "size-8",
 };
 
 // One emoji: a character, or a workspace image for ":name:". A deleted workspace emoji shows its :name:.
@@ -19,12 +19,7 @@ export function EmojiGlyph({
 }) {
   const { emojiOf } = useEmojis();
   const name = customName(emoji);
-  if (!name)
-    return (
-      <span className={cn("inline-block leading-none", sizes[size].text)}>
-        {emoji}
-      </span>
-    );
+  if (!name) return <NotoEmoji emoji={emoji} className={sizes[size]} />;
   const found = emojiOf(name);
   if (!found) return <span>{emoji}</span>;
   return (
@@ -33,10 +28,7 @@ export function EmojiGlyph({
       alt={emoji}
       title={emoji}
       loading="lazy"
-      className={cn(
-        "inline-block object-contain align-middle",
-        sizes[size].image,
-      )}
+      className={cn("inline-block object-contain align-middle", sizes[size])}
     />
   );
 }

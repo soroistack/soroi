@@ -93,6 +93,18 @@ export function EmojisPage() {
             ))}
           </ul>
         )}
+        <p className="text-fg-subtle text-caption px-3">
+          Standard emojis are{" "}
+          <a
+            href="https://github.com/googlefonts/noto-emoji"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-current/30 underline-offset-2 hover:decoration-current"
+          >
+            Noto Emoji
+          </a>{" "}
+          by Google: images under Apache 2.0, animations under CC BY 4.0.
+        </p>
       </div>
     </div>
   );

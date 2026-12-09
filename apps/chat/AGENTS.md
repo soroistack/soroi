@@ -57,6 +57,7 @@ KAA-75. Set up in channel settings by the channel's maker, owners and admins. Ch
 - Messages keep `:name:` as plain text. It shows as the image while the emoji exists, else as text. Standard emojis are stored as characters.
 - Reactions live in `message.reactions` (jsonb, `[{ emoji, userIds }]`), not in a table: a reaction updates the row, so its `xid` changes and sync brings it. `setReaction` locks the row. A reaction is one standard emoji (`\p{RGI_Emoji}`) or an existing `:name:`, up to 20 different per message. Reading the channel is enough to react; reacting does not join it and sends no notice. Archived channels and deleted messages take none.
 - The standard emoji list (`features/emojis/unicode-emojis.json`) comes from `emojibase-data` via `pnpm emoji:data` and loads on first use as its own chunk. Skin tones are left out. Recently used emojis are kept per browser in `localStorage`.
+- Standard emojis show as Google Noto Emoji images from `public/emoji/noto-17` (`s/` static, `a/` animated, 64 px WebP; see its README). Text keeps the character; `NotoEmoji` draws the image with the character hidden beside it for copy and screen readers, and falls back to the character when there is no image. An emoji moves only on hover and never with reduced motion. The folder is cached as immutable, so a new Noto version gets a new folder. The Emojis page credits Noto (Apache 2.0 images, CC BY 4.0 animations).
 
 ## Live updates
 

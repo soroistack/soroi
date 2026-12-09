@@ -8,7 +8,12 @@ export default defineConfig({
     "./server-plugins/security-headers.ts",
     "./server-plugins/webhook-worker.ts",
   ],
-  routeRules: { "/**": { headers: SECURITY_HEADERS } },
+  routeRules: {
+    "/**": { headers: SECURITY_HEADERS },
+    "/emoji/**": {
+      headers: { "cache-control": "public, max-age=31536000, immutable" },
+    },
+  },
   handlers: [
     {
       route: "/api/files/:id",

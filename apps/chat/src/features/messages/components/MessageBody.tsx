@@ -7,6 +7,7 @@ import { useSession } from "~/features/session/components/use-session";
 
 // Spaces and standard emojis only. Built with RegExp: the "v" flag is newer than the TypeScript target.
 const EMOJI_TEXT = new RegExp("^(?:\\p{RGI_Emoji}|\\s)*$", "v");
+const EMOJI_SPLIT = new RegExp("(\\p{RGI_Emoji})", "v");
 const MAX_BIG = 12;
 
 export function MessageBody({ body }: { body: string }) {
@@ -31,7 +32,20 @@ export function MessageBody({ body }: { body: string }) {
       )}
     >
       {parts.map((part, index) => {
-        if (part.kind === "text") return part.text;
+        if (part.kind === "text")
+          return part.text
+            .split(EMOJI_SPLIT)
+            .map((piece, at) =>
+              at % 2 === 1 ? (
+                <EmojiGlyph
+                  key={`${index}-${at}`}
+                  emoji={piece}
+                  size={big ? "lg" : "md"}
+                />
+              ) : (
+                piece
+              ),
+            );
         if (part.kind === "emoji")
           return emojiOf(part.name) ? (
             <EmojiGlyph
