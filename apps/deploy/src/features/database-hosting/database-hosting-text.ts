@@ -4,13 +4,13 @@ import type { DatabaseSize } from "~/features/databases/databases";
 // Components take their words from here and hold none of their own.
 export const databaseHostingText = {
   meta: {
-    title: "Managed Postgres hosting · Soroi Deploy",
+    title: "Managed Postgres in Soroi · Soroi Deploy",
     description:
       "A managed Postgres database service: backups every few minutes, restore to any minute of the last 14 days, private or public access. Monthly prices from Soroi Deploy.",
   },
   hero: {
-    title: "Postgres, run for you",
-    lead: "A managed database service. Pick a size and a location, and Soroi Deploy runs your Postgres, backs it up all day and gives you a connection string.",
+    title: "Start a managed Postgres database in Soroi",
+    lead: "Pick a size and a location, and copy the connection string into your app. Soroi Deploy keeps the database running and backs it up all day.",
     create: "Create a database",
     agent: "Set it up with an AI agent",
     invited: "Soroi Deploy is open to invited workspaces for now.",
