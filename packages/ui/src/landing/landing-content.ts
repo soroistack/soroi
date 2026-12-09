@@ -224,6 +224,26 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "A public status page of Soroi Status with an open incident above the monitors",
     },
   },
+  meet: {
+    title: "Video meetings from a link",
+    lead: "Start a meeting and send the link. People in your workspace join with their account, guests with just a name.",
+    description:
+      "Soroi Meet runs video meetings in the browser: camera, microphone, screen share and a grid of everyone in the call, on a media server you host.",
+    mainAlt: "A Soroi Meet call with four people in a grid and the call controls below",
+    features: [
+      ["One link", "Start a meeting at once, or plan one ahead. The link stays the same."],
+      ["Guests", "People without an account join with a name. Nothing to install."],
+      ["Camera and microphone", "Check them before you join, and turn them off any time."],
+      ["Screen share", "Share a window or a screen. It fills the call for everyone."],
+      ["Calendar", "Put a planned meeting in Soroi Calendar. The event has a Join link."],
+      ["Your own server", "Video runs on a LiveKit media server you host, not on someone else's cloud."],
+    ],
+    detail: {
+      title: "Ready before you join",
+      text: "The first page shows your camera and your name. Turn the camera or microphone off, then join. Guests type a name and they are in.",
+      alt: "The join page of Soroi Meet with a camera preview, a name field and the Join button",
+    },
+  },
   issues: {
     title: "Issues on boards, for small teams",
     lead: "One board, one column per status. Drag a card, or press a key.",

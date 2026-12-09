@@ -17,6 +17,7 @@ All your dev tools, in one place: the same people and workspaces in every app, a
 | `apps/notes` | Soroi Notes | MVP |
 | `apps/issues` | Soroi Issues (was Kanbanana) | first pass |
 | `apps/status` | Soroi Status | first pass |
+| `apps/meet` | Soroi Meet | first pass |
 
 ## Packages
 
@@ -50,6 +51,7 @@ Every app runs on `<app>.soroi.localhost:<port>` and shares one session cookie o
 | Notes | http://notes.soroi.localhost:3070 |
 | Issues | http://issues.soroi.localhost:3017 |
 | Status | http://status.soroi.localhost:3185 |
+| Meet | http://meet.soroi.localhost:3235 |
 
 Production still runs the old repos (Dokkr, Glance, PlainGit). Nothing here deploys yet.
 

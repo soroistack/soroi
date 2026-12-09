@@ -68,6 +68,16 @@ status.{$SOROI_DOMAIN} {
 	reverse_proxy status:3000
 }
 
+meet.{$SOROI_DOMAIN} {
+	reverse_proxy meet:3000
+}
+
+# Soroi Meet's media server: browsers connect here first. Audio and video then go straight to
+# the server on ports 7881 (TCP) and 7882 (UDP).
+livekit.{$SOROI_DOMAIN} {
+	reverse_proxy livekit:7880
+}
+
 chat.{$SOROI_DOMAIN} {
 	reverse_proxy chat:3000
 }

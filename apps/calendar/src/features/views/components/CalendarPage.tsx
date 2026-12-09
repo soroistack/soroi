@@ -16,7 +16,11 @@ import { CalendarList } from "~/features/calendars/components/CalendarList";
 import { useCalendarList } from "~/features/calendars/components/use-calendar-list";
 import { BirthdayDialog } from "~/features/events/components/BirthdayDialog";
 import { EventDialog } from "~/features/events/components/EventDialog";
-import { formOfEvent, newEventForm } from "~/features/events/event-form";
+import {
+  formOfEvent,
+  newEventForm,
+  prefilledEventForm,
+} from "~/features/events/event-form";
 import { ageOn } from "~/features/events/kind";
 import { NewTaskDialog } from "~/features/tasks/components/NewTaskDialog";
 import { TaskDialog } from "~/features/tasks/components/TaskDialog";
@@ -67,7 +71,6 @@ export function CalendarPage() {
     refetchInterval: 60_000,
   });
   const list = useCalendarList();
-  const [dialog, setDialog] = useState<Dialog>(null);
   const [now, setNow] = useState(loadedAt);
 
   const shown = new Map(
@@ -108,6 +111,38 @@ export function CalendarPage() {
     list.listed.find(
       (row) => row.role === "owner" && !row.feed && row.active,
     ) ?? list.listed.find((row) => row.role === "owner" && !row.feed)!;
+
+  const [dialog, setDialog] = useState<Dialog>(null);
+  // A link with a new event opens the dialog filled in. The Modal portals into document.body,
+  // so it opens after the first render, not in the server render.
+  useEffect(() => {
+    if (!search.start || !search.end) return;
+    setDialog({
+      eventId: null,
+      form: prefilledEventForm(
+        {
+          calendarId: defaultCalendar.id,
+          title: search.title ?? "",
+          start: new Date(search.start),
+          end: new Date(search.end),
+          place: search.place ?? "",
+        },
+        timeZone,
+      ),
+    });
+    // Only the link the page opened with. Later search changes are view changes.
+  }, []);
+
+  // Drops the new-event fields from the address, so a reload does not open the dialog again.
+  function closeDialog() {
+    setDialog(null);
+    if (search.start || search.title || search.place) {
+      void navigate({
+        search: ({ view, date }) => ({ view, date }),
+        replace: true,
+      });
+    }
+  }
 
   function go(next: { view?: View; date?: DayKey }) {
     void navigate({ search: (current) => ({ ...current, ...next }) });
@@ -229,7 +264,7 @@ export function CalendarPage() {
               ? undefined
               : (draft) => setDialog({ newTask: draft })
           }
-          onClose={() => setDialog(null)}
+          onClose={closeDialog}
         />
       ) : null}
       {dialog && "newTask" in dialog ? (
@@ -238,7 +273,7 @@ export function CalendarPage() {
           workspaces={session.workspaces}
           workspaceId={session.workspace?.id ?? session.workspaces[0]?.id ?? ""}
           onEvent={switchToEvent}
-          onClose={() => setDialog(null)}
+          onClose={closeDialog}
         />
       ) : null}
       {dialog && "birthday" in dialog ? (
@@ -250,18 +285,18 @@ export function CalendarPage() {
           initialDate={dialog.birthday.date}
           initialYearKnown={dialog.birthday.yearKnown}
           readOnly={dialog.birthday.readOnly}
-          onClose={() => setDialog(null)}
+          onClose={closeDialog}
         />
       ) : null}
       {dialog && "task" in dialog ? (
         <TaskDialog
           key={dialog.task.pageId}
           task={dialog.task}
-          onClose={() => setDialog(null)}
+          onClose={closeDialog}
         />
       ) : null}
       {dialog && "calendars" in dialog ? (
-        <Modal title="Calendars" onClose={() => setDialog(null)}>
+        <Modal title="Calendars" onClose={closeDialog}>
           <CalendarList />
         </Modal>
       ) : null}

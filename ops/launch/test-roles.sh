@@ -9,7 +9,7 @@ work=$(mktemp -d)
 db=soroi_launch_test
 own=soroi_launch_own
 gitdb=soroi_launch_git
-roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_posts soroi_calendar soroi_docs soroi_files soroi_slides soroi_sheets soroi_photos soroi_split soroi_map soroi_time soroi_chat soroi_support soroi_status soroi_analytics soroi_errors soroi_git soroi_deploy soroi_owner_test soroi_stranger_test"
+roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_posts soroi_calendar soroi_docs soroi_files soroi_slides soroi_sheets soroi_photos soroi_split soroi_map soroi_time soroi_chat soroi_support soroi_status soroi_meet soroi_analytics soroi_errors soroi_git soroi_deploy soroi_owner_test soroi_stranger_test"
 pids=()
 cleanup() {
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
@@ -33,11 +33,11 @@ done
 echo "Building in $work"
 tar -C "$src" --exclude=.git --exclude=.claude --exclude=node_modules --exclude=.output --exclude=dist \
   --exclude=target --exclude='.env*' --exclude=.data --exclude=.pgdata --exclude=.nitro --exclude=.tanstack \
-  -cf - packages apps/{account,notes,issues,site,translate,design,secrets,posts,calendar,docs,files,slides,sheets,photos,split,map,time,chat,support,status,analytics,errors,git} | tar -C "$work" -xf -
+  -cf - packages apps/{account,notes,issues,site,translate,design,secrets,posts,calendar,docs,files,slides,sheets,photos,split,map,time,chat,support,status,meet,analytics,errors,git} | tar -C "$work" -xf -
 export CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 VITE_APP_ENV=production VITE_SOROI_DOMAIN=soroi.dev
 (cd "$work/packages/auth" && bun install --frozen-lockfile >/dev/null && bun run --filter @soroi/auth build >/dev/null)
 for p in suite ui; do (cd "$work/packages/$p" && pnpm install --frozen-lockfile --prefer-offline >/dev/null); done
-for app in account notes issues site translate design secrets posts calendar docs files slides sheets photos split map time chat support status analytics errors; do
+for app in account notes issues site translate design secrets posts calendar docs files slides sheets photos split map time chat support status meet analytics errors; do
   (
     cd "$work/apps/$app"
     pnpm install --frozen-lockfile --prefer-offline >/dev/null
@@ -147,6 +147,8 @@ start time 4133 soroi_time POSTGRES_URL
 start chat 4205 soroi_chat POSTGRES_URL FILES_DIR="$work/run/chat/data/files"
 start support 4220 soroi_support POSTGRES_URL
 start status 4134 soroi_status POSTGRES_URL
+start meet 4135 soroi_meet POSTGRES_URL LIVEKIT_URL=ws://127.0.0.1:7880 LIVEKIT_API_KEY=devkey \
+  LIVEKIT_API_SECRET=secret-for-local-dev-only-0123456789
 start analytics 4114 soroi_analytics IDENTITY_DATABASE_URL BASE_URL=https://analytics.soroi.dev \
   DATABASE_URL=postgres://soroi_owner_test@localhost:5432/$own
 start errors 4160 soroi_errors IDENTITY_DATABASE_URL DATABASE_PATH="$work/run/errors/data/errors.db"

@@ -250,6 +250,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.7 0.13 255)",
   },
   {
+    id: "meet",
+    status: statusOf("meet"),
+    name: "Soroi Meet",
+    job: "Video meetings",
+    summary:
+      "Video meetings in the browser from one link. Guests join with a name. Camera, microphone and screen share, on your own media server.",
+    logo: appLogos.meet,
+    accent: "oklch(0.76 0.11 35)",
+  },
+  {
     id: "mail",
     status: "soon",
     name: "Soroi Mail",

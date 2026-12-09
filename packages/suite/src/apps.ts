@@ -21,7 +21,8 @@ export type SuiteAppId =
   | "time"
   | "chat"
   | "support"
-  | "status";
+  | "status"
+  | "meet";
 
 export type SuiteApp = {
   id: SuiteAppId;
@@ -85,6 +86,7 @@ export const suiteApps: SuiteApp[] = [
   { id: "chat", name: "Chat", job: "Team chat", subdomain: "chat", devPort: 3205, accountDatabase: "tenant" },
   { id: "support", name: "Support", job: "Customer questions", subdomain: "support", devPort: 3220, accountDatabase: "tenant" },
   { id: "status", name: "Status", job: "Uptime checks and status pages", subdomain: "status", devPort: 3185, accountDatabase: "tenant" },
+  { id: "meet", name: "Meet", job: "Video meetings", subdomain: "meet", devPort: 3235, accountDatabase: "tenant" },
   { id: "account", name: "Account", job: "Profile, workspaces and sessions", subdomain: "account", devPort: 3075 },
 ];
 

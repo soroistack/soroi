@@ -3,11 +3,20 @@ import type { EventForm } from "~/features/events/event-form";
 import type { Repeat } from "~/features/events/repeat";
 import type { TaskDraft } from "~/features/tasks/plan";
 import { useState } from "react";
-import { Button, cn, ConfirmButton, inputClasses, Modal } from "@soroi/ui";
+import {
+  Button,
+  buttonVariants,
+  cn,
+  ConfirmButton,
+  inputClasses,
+  Modal,
+} from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Video } from "lucide-react";
 import { toast } from "sonner";
 import { useCalendarList } from "~/features/calendars/components/use-calendar-list";
 import { fieldsOfForm, moveStartDate } from "~/features/events/event-form";
+import { joinLink } from "~/features/events/join-link";
 import { REPEATS, repeatLabels } from "~/features/events/repeat";
 import { KindSwitch } from "~/features/views/components/KindSwitch";
 import { weekdayName } from "~/features/views/format";
@@ -234,6 +243,32 @@ export function EventDialog({
               </select>
             </label>
           )}
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="event-place" className="text-sm font-medium">
+              Place
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="event-place"
+                value={form.location}
+                maxLength={200}
+                onChange={(event) => set({ location: event.target.value })}
+                placeholder="An address or a meeting link"
+                className={cn(field, "min-w-0 flex-1")}
+              />
+              {joinLink(form.location) ? (
+                <a
+                  href={joinLink(form.location)!}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={buttonVariants({ variant: "primary" })}
+                >
+                  <Video />
+                  Join
+                </a>
+              ) : null}
+            </div>
+          </div>
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-medium">Notes</span>
             <textarea

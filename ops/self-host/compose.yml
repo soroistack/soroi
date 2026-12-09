@@ -223,6 +223,34 @@ services:
       BASE_URL: https://status.${SOROI_DOMAIN}
       POSTGRES_URL: postgres://soroi_status:${SOROI_DB_PASSWORD}@postgres:5432/soroi
 
+  meet:
+    <<: *app
+    image: ghcr.io/soroistack/meet:${SOROI_VERSION:-main}
+    profiles: [meet]
+    environment:
+      <<: *env
+      BASE_URL: https://meet.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_meet:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      LIVEKIT_URL: wss://livekit.${SOROI_DOMAIN}
+      LIVEKIT_API_URL: http://livekit:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-soroi}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+
+  # The media server (SFU) of Soroi Meet. Signalling goes through Caddy; audio and video use
+  # 7881/tcp and 7882/udp, which must be open on the server's firewall.
+  livekit:
+    image: livekit/livekit-server:v1.13
+    restart: unless-stopped
+    profiles: [meet]
+    command: ["--config", "/etc/livekit.yaml"]
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:-soroi}: ${LIVEKIT_API_SECRET:-}"
+    ports:
+      - "7881:7881"
+      - "7882:7882/udp"
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+
   chat:
     <<: *app
     image: ghcr.io/soroistack/chat:${SOROI_VERSION:-main}

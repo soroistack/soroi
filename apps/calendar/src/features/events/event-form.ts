@@ -78,6 +78,32 @@ export function newEventForm(input: {
   };
 }
 
+// A new event from a link of another Soroi app, e.g. a planned meeting of Soroi Meet.
+export function prefilledEventForm(
+  input: {
+    calendarId: string;
+    title: string;
+    start: Date;
+    end: Date;
+    place: string;
+  },
+  timeZone: string,
+): EventForm {
+  return {
+    calendarId: input.calendarId,
+    title: input.title,
+    allDay: false,
+    startDate: localDay(input.start, timeZone),
+    startTime: localTime(input.start, timeZone),
+    endDate: localDay(input.end, timeZone),
+    endTime: localTime(input.end, timeZone),
+    repeat: "none",
+    repeatUntil: "",
+    location: input.place,
+    notes: "",
+  };
+}
+
 export function formOfEvent(event: StoredEvent, timeZone: string): EventForm {
   const common = {
     calendarId: event.calendarId,
