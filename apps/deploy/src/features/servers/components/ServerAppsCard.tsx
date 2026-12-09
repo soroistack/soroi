@@ -17,6 +17,7 @@ import { buttonVariants } from "~/ui/button-variants";
 import { Card } from "~/ui/Card";
 import { cn } from "~/ui/class-names";
 import { StatusDot } from "~/ui/StatusDot";
+import { useFormat } from "~/features/i18n/use-t";
 
 const TONE_CLASSES = {
   flare: "border-flare/35 bg-flare/8",
@@ -31,6 +32,7 @@ interface ServerAppsCardProps {
 
 // The apps that share this server, their load, and plain advice on when to grow.
 export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
+  const format = useFormat();
   const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(
@@ -42,7 +44,7 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
   if (!data.appServer && appCount === 0) return null;
 
   const advice = data.appServer
-    ? data.advice.map((entry) => adviceView(entry, data.apps))
+    ? data.advice.map((entry) => adviceView(t, format, entry, data.apps))
     : [];
   const newApp = (
     <Link

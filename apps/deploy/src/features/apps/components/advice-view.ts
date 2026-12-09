@@ -1,5 +1,7 @@
 import type { Advice } from "~/features/apps/server-advice";
-import { formatCents } from "~/features/billing/format-money";
+import type { Format } from "~/features/i18n/format";
+import type { Translate } from "~/features/i18n/translator";
+import { translateMessage } from "~/features/i18n/message-catalog";
 
 export interface AdviceView {
   kind: Advice["kind"];
@@ -10,13 +12,15 @@ export interface AdviceView {
 }
 
 // Signed monthly change, e.g. "+€3.40/mo". The minus sign is U+2212, as in the advice text.
-export function formatMonthlyDelta(cents: number) {
+export function formatMonthlyDelta(format: Format, cents: number) {
   const sign = cents >= 0 ? "+" : "−";
-  return `${sign}${formatCents(Math.abs(cents))}/mo`;
+  return `${sign}${format.money(Math.abs(cents))}/mo`;
 }
 
 // The advice banner's text and buttons. The move button needs the app's ID, so it looks the slug up.
 export function adviceView(
+  t: Translate,
+  format: Format,
   advice: Advice,
   apps: readonly { id: string; slug: string; name: string }[],
 ): AdviceView {
@@ -24,7 +28,7 @@ export function adviceView(
     return {
       kind: advice.kind,
       tone: "neutral",
-      message: advice.message,
+      message: translateMessage(t.locale, advice.message),
       upgrade: null,
       move: null,
     };
@@ -33,7 +37,7 @@ export function adviceView(
     return {
       kind: advice.kind,
       tone: "ion",
-      message: advice.message,
+      message: translateMessage(t.locale, advice.message),
       upgrade: null,
       move: null,
     };
@@ -44,18 +48,21 @@ export function adviceView(
   return {
     kind: advice.kind,
     tone: "flare",
-    message: advice.message,
+    message: translateMessage(t.locale, advice.message),
     upgrade: advice.upgrade
       ? {
           serverType: advice.upgrade.serverType,
-          label: `Upgrade to ${advice.upgrade.serverType.toUpperCase()} (${formatMonthlyDelta(advice.upgrade.deltaMonthlyCents)})`,
+          label: t("apps.advice.upgrade", {
+            type: advice.upgrade.serverType.toUpperCase(),
+            delta: formatMonthlyDelta(format, advice.upgrade.deltaMonthlyCents),
+          }),
         }
       : null,
     move: moved
       ? {
           appId: moved.id,
           appName: moved.name,
-          label: `Move ${moved.name} to a new server`,
+          label: t("apps.advice.move", { app: moved.name }),
         }
       : null,
   };

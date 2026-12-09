@@ -32,7 +32,11 @@ export function StackDatabaseCard({ database }: { database: StackDatabase }) {
       </div>
       <StatusDot
         status={setupDotStatus("databases", database.status)}
-        label={SETUP_STATUS_LABELS[database.status]}
+        label={
+          SETUP_STATUS_LABELS[database.status]
+            ? t(SETUP_STATUS_LABELS[database.status] ?? "home.setupStatus.active")
+            : undefined
+        }
         className="shrink-0"
       />
     </article>

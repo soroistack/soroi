@@ -1,3 +1,4 @@
+import { createFormat } from "~/features/i18n/format";
 import type { AppDetailData } from "~/features/apps/components/app-detail-types";
 import { describe, expect, it } from "vitest";
 import {
@@ -49,6 +50,8 @@ function viewOf(input: Parameters<typeof appStateView>[0]) {
   const view = appStateView(input);
   return { dot: view.dot, label: en(view.labelKey) };
 }
+
+const enFormat = createFormat("en");
 
 describe("deploy log buffer", () => {
   it("appends chunks in order and ignores ones it already has", () => {
@@ -260,7 +263,7 @@ describe("advice banner", () => {
   ];
 
   it("turns busy advice into upgrade and move buttons", () => {
-    const view = adviceView(
+    const view = adviceView(en, enFormat, 
       {
         kind: "cpu",
         message:
@@ -280,16 +283,16 @@ describe("advice banner", () => {
   });
 
   it("keeps quiet advice without buttons", () => {
-    const room = adviceView(
+    const room = adviceView(en, enFormat, 
       { kind: "room", message: "There is room for more apps." },
       apps,
     );
     expect(room).toMatchObject({ tone: "ion", upgrade: null, move: null });
     expect(
-      adviceView({ kind: "collecting", message: "Wait." }, apps).tone,
+      adviceView(en, enFormat, { kind: "collecting", message: "Wait." }, apps).tone,
     ).toBe("neutral");
     expect(
-      adviceView(
+      adviceView(en, enFormat, 
         {
           kind: "memory",
           message: "Memory use averaged 90% over 24 h.",
@@ -302,8 +305,8 @@ describe("advice banner", () => {
   });
 
   it("signs monthly price changes", () => {
-    expect(formatMonthlyDelta(340)).toBe("+€3.40/mo");
-    expect(formatMonthlyDelta(-125)).toBe("−€1.25/mo");
+    expect(formatMonthlyDelta(enFormat, 340)).toBe("+€3.40/mo");
+    expect(formatMonthlyDelta(enFormat, -125)).toBe("−€1.25/mo");
   });
 });
 

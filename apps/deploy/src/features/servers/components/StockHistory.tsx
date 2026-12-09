@@ -13,6 +13,7 @@ import {
 import { STOCK_CHECK_MINUTES } from "~/features/servers/stock-wait";
 import { useTRPC } from "~/platform/trpc-client";
 import { Spinner } from "~/ui/Spinner";
+import { useFormat } from "~/features/i18n/use-t";
 
 interface StockHistoryProps {
   id: string;
@@ -28,6 +29,7 @@ function percent(fraction: number) {
 }
 
 export function StockHistory({ id, serverType, location }: StockHistoryProps) {
+  const format = useFormat();
   const t = useT();
   const trpc = useTRPC();
   const now = useNow();
@@ -60,7 +62,7 @@ export function StockHistory({ id, serverType, location }: StockHistoryProps) {
 
   return (
     <div id={id} className="flex flex-col gap-3">
-      <p className="text-fg-muted text-sm">{stockHistoryLine(data, now)}</p>
+      <p className="text-fg-muted text-sm">{stockHistoryLine(t, format, data, now)}</p>
       <div>
         <div className="overflow-hidden rounded-full">
           <svg
@@ -106,7 +108,7 @@ export function StockHistory({ id, serverType, location }: StockHistoryProps) {
           </svg>
         </div>
         <div aria-hidden className="relative mt-1 h-4">
-          {dayLabels(now).map((day) => (
+          {dayLabels(now, t.locale).map((day) => (
             <span
               key={day.at}
               className="text-fg-subtle absolute -translate-x-1/2 font-mono text-xs"
@@ -128,7 +130,7 @@ export function StockHistory({ id, serverType, location }: StockHistoryProps) {
                 key={spell.startedAt.toISOString()}
                 className={spell.endedAt ? undefined : "text-ion"}
               >
-                {spellLabel(spell, now)}
+                {spellLabel(t, format, spell, now)}
               </li>
             ))}
           </ul>

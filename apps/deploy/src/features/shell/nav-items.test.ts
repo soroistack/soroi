@@ -1,3 +1,4 @@
+import type { MessageKey } from "~/features/i18n/messages";
 import { describe, expect, it } from "vitest";
 import { paletteCommands } from "~/features/command-palette/commands";
 import { createTranslator } from "~/features/i18n/translator";
@@ -11,7 +12,9 @@ import {
   navItemsIn,
 } from "~/features/shell/nav-items";
 
-const labels = (items: { label: string }[]) => items.map((item) => item.label);
+const en = createTranslator("en");
+const labels = (items: { label: MessageKey }[]) =>
+  items.map((item) => en(item.label));
 
 describe("nav items", () => {
   const servers = NAV_ITEMS.find((item) => item.to === "/servers");

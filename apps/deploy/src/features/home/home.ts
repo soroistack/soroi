@@ -1,3 +1,4 @@
+import type { MessageKey } from "~/features/i18n/messages";
 import type { ResourceStatus } from "~/ui/resource-status";
 import { serverDotStatus } from "~/features/servers/servers";
 
@@ -31,11 +32,11 @@ export function setupDotStatus(
   }
 }
 
-export const SETUP_STATUS_LABELS: Record<string, string> = {
-  pending_delegation: "Waiting for nameservers",
-  provisioning: "Setting up",
-  available: "Running",
-  active: "Active",
+export const SETUP_STATUS_LABELS: Record<string, MessageKey> = {
+  pending_delegation: "home.setupStatus.pendingDelegation",
+  provisioning: "home.setupStatus.provisioning",
+  available: "home.setupStatus.available",
+  active: "home.setupStatus.active",
 };
 
 // "web" becomes "web-1", or the first "web-N" nobody uses yet.

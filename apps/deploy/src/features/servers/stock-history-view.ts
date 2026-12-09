@@ -1,3 +1,5 @@
+import type { Format } from "~/features/i18n/format";
+import type { Translate } from "~/features/i18n/translator";
 export const STOCK_HISTORY_DAYS = 7;
 
 const MINUTE = 60_000;
@@ -93,7 +95,7 @@ export function midnightFractions(now: Date) {
 
 // A weekday label in the middle of each UTC day on the bar.
 // Short edge days get none, so labels never overlap or run off the bar.
-export function dayLabels(now: Date) {
+export function dayLabels(now: Date, locale = "en-GB") {
   const start = windowStartOf(now);
   const labels: { at: number; label: string }[] = [];
   for (
@@ -106,7 +108,7 @@ export function dayLabels(now: Date) {
     if (to - from < MIN_LABELLED_DAY) continue;
     labels.push({
       at: (fraction(from, now) + fraction(to, now)) / 2,
-      label: new Date(day).toLocaleDateString("en-GB", {
+      label: new Date(day).toLocaleDateString(locale, {
         weekday: "short",
         timeZone: "UTC",
       }),
@@ -115,30 +117,16 @@ export function dayLabels(now: Date) {
   return labels;
 }
 
-export function formatMinutes(minutes: number) {
-  if (minutes < 60) return `${minutes} min`;
+export function formatMinutes(t: Translate, minutes: number) {
+  const m = (n: number) => t("common.duration.minutes", { n });
+  const h = (n: number) => t("common.duration.hours", { n });
+  const d = (n: number) => t("common.duration.days", { n });
+  if (minutes < 60) return m(minutes);
   const days = Math.floor(minutes / 1440);
   const hours = Math.floor((minutes % 1440) / 60);
   const rest = minutes % 60;
-  if (days > 0) return hours > 0 ? `${days} d ${hours} h` : `${days} d`;
-  return rest > 0 ? `${hours} h ${rest} min` : `${hours} h`;
-}
-
-function formatDay(time: Date) {
-  return time.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
-}
-
-function formatTime(time: Date) {
-  return time.toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-    timeZone: "UTC",
-  });
+  if (days > 0) return hours > 0 ? `${d(days)} ${h(hours)}` : d(days);
+  return rest > 0 ? `${h(hours)} ${m(rest)}` : h(hours);
 }
 
 function sameUtcDay(a: Date, b: Date) {
@@ -146,41 +134,58 @@ function sameUtcDay(a: Date, b: Date) {
 }
 
 // "20 Nov 13:01–13:11 · 10 min", or "since 13:01 · in stock now" for the open spell.
-export function spellLabel(spell: StockSpell, now: Date) {
+export function spellLabel(
+  t: Translate,
+  format: Format,
+  spell: StockSpell,
+  now: Date,
+) {
   const start = spell.startedAt;
   if (!spell.endedAt) {
     const since = sameUtcDay(start, now)
-      ? formatTime(start)
-      : `${formatDay(start)} ${formatTime(start)}`;
-    return `since ${since} · in stock now`;
+      ? format.time(start)
+      : `${format.day(start)} ${format.time(start)}`;
+    return t("servers.stock.openSpell", { since });
   }
   const end = spell.endedAt;
   const endText = sameUtcDay(start, end)
-    ? formatTime(end)
-    : `${formatDay(end)} ${formatTime(end)}`;
+    ? format.time(end)
+    : `${format.day(end)} ${format.time(end)}`;
   const minutes = Math.round((end.getTime() - start.getTime()) / MINUTE);
-  return `${formatDay(start)} ${formatTime(start)}–${endText} · ${formatMinutes(minutes)}`;
+  return `${format.day(start)} ${format.time(start)}–${endText} · ${formatMinutes(t, minutes)}`;
 }
 
-function times(count: number) {
-  if (count === 1) return "once";
-  if (count === 2) return "twice";
-  return `${count} times`;
-}
-
-export function stockHistoryLine(history: StockHistory, now: Date) {
+export function stockHistoryLine(
+  t: Translate,
+  format: Format,
+  history: StockHistory,
+  now: Date,
+) {
   const { trackedSince } = history;
-  if (!trackedSince) return "No stock history yet.";
+  if (!trackedSince) return t("servers.stock.noHistory");
   const tracking =
     trackedSince.getTime() > windowStartOf(now)
-      ? ` Tracking since ${formatDay(trackedSince)}.`
+      ? ` ${t("servers.stock.tracking", { day: format.day(trackedSince) })}`
       : "";
   const summary = stockHistorySummary(history.spells, now);
   if (summary.last) {
-    return `In stock ${times(summary.count)} in the last ${STOCK_HISTORY_DAYS} days, ${formatMinutes(summary.minutesInStock)} in total. Last: ${spellLabel(summary.last, now)}.${tracking}`;
+    return `${t(
+      "servers.stock.summary",
+      {
+        count: summary.count,
+        days: STOCK_HISTORY_DAYS,
+        total: formatMinutes(t, summary.minutesInStock),
+        last: spellLabel(t, format, summary.last, now),
+      },
+    )}${tracking}`;
   }
   if (history.lastSeenAt) {
-    return `Not in stock in the last ${STOCK_HISTORY_DAYS} days. Last seen ${formatDay(history.lastSeenAt)}.${tracking}`;
+    return `${t(
+      "servers.stock.notInStock",
+      { days: STOCK_HISTORY_DAYS, day: format.day(history.lastSeenAt) },
+    )}${tracking}`;
   }
-  return `Not seen in stock since ${formatDay(trackedSince)}.`;
+  return t("servers.stock.notSeen", {
+    day: format.day(trackedSince),
+  });
 }

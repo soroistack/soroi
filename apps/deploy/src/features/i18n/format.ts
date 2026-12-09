@@ -5,7 +5,13 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 // Dates print in UTC, so the server render and hydration show the same text (AGENTS.md "Data flow").
-function create(locale: Locale) {
+// English uses British formats ("20 Nov 2026", 24-hour time): the product serves the EU.
+function intlLocale(locale: Locale) {
+  return locale === "en" ? "en-GB" : locale;
+}
+
+function create(appLocale: Locale) {
+  const locale = intlLocale(appLocale);
   const euros = new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "EUR",
@@ -43,7 +49,7 @@ function create(locale: Locale) {
   const lists = new Intl.ListFormat(locale, { type: "conjunction" });
 
   return {
-    locale,
+    locale: appLocale,
     // Money is stored in cents. Prices are always in euros.
     money: (cents: number) => euros.format(cents / 100),
     // Hourly prices are below a cent, so they keep up to 5 decimals.
@@ -73,7 +79,7 @@ function create(locale: Locale) {
     day: (value: Date | string | number) =>
       dateFormat({ month: "short", day: "numeric" }).format(new Date(value)),
     time: (value: Date | string | number) =>
-      dateFormat({ hour: "2-digit", minute: "2-digit" }).format(
+      dateFormat({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(
         new Date(value),
       ),
     // "2 h ago". Future times count as now, so clock skew never shows "in 3 s".
@@ -101,7 +107,7 @@ function create(locale: Locale) {
       return relative.format(Math.ceil(ahead / DAY), "day");
     },
     list: (items: string[]) => lists.format(items),
-    region: (code: string) => regionName(locale, code),
+    region: (code: string) => regionName(appLocale, code),
   };
 }
 

@@ -764,6 +764,10 @@
       "restartWithNewSettings": "Restart with new settings",
       "movedToAnotherServer": "Moved to another server",
       "securityPatch": "Security patch"
+    },
+    "advice": {
+      "upgrade": "Upgrade to {type} ({delta})",
+      "move": "Move {app} to a new server"
     }
   },
   "audit": {
@@ -1333,6 +1337,12 @@
       "ready": "Servers are ready",
       "allLive": "{count, plural, one {All # app live} other {All # apps live}}",
       "calm": "{count, plural, one {The server is calm.} other {# servers, all calm.}}"
+    },
+    "setupStatus": {
+      "pendingDelegation": "Waiting for nameservers",
+      "provisioning": "Setting up",
+      "available": "Running",
+      "active": "Active"
     }
   },
   "mcp": {
@@ -1816,7 +1826,12 @@
       "lastInStock": "Last in stock {ago}",
       "lastInStockFor": "Last in stock {ago}, {spell}",
       "notSeenSince": "Not seen in stock since {day}",
-      "noHistory": "No stock history yet"
+      "noHistory": "No stock history yet.",
+      "openSpell": "since {since} · in stock now",
+      "tracking": "Tracking since {day}.",
+      "summary": "In stock {count, plural, =1 {once} =2 {twice} other {# times}} in the last {days} days, {total} in total. Last: {last}.",
+      "notInStock": "Not in stock in the last {days} days. Last seen {day}.",
+      "notSeen": "Not seen in stock since {day}."
     },
     "bootSourcePicker": {
       "noSnapshotsYetTake": "No snapshots yet. Take one from a server page.",
@@ -2100,7 +2115,12 @@
     "exclVat": "{price}, excl. VAT",
     "perMonth": "{price}/mo",
     "now": "{price} now",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "duration": {
+      "minutes": "{n} min",
+      "hours": "{n} h",
+      "days": "{n} d"
+    }
   },
   "databaseHosting": {
     "meta": {
@@ -2779,16 +2799,44 @@
     },
     "patching": {
       "asksForSetItTo": "Asks for {label} {requested}{where}. Set it to {name} so Soroi Deploy patches it by itself.",
+      "doesNotHave": "Does not have {value}",
       "doesNotNeedARestart": "{name} does not need a restart.",
+      "has": "Has {name} {installed}",
+      "hasInstallsByItselfWith": "Has {name} {installed}. {fixVersion} installs by itself with the daily security updates",
+      "hasNotReportedItsPackages": "Has not reported its packages yet. Its agent updates itself soon",
       "notFound": "{what} not found.",
+      "patchedAutomaticallyOn": "Patched automatically on {name}: {label} {version}",
+      "patchedAutomaticallyOn2": "Patched automatically on {name}: {name2} {installed}",
+      "patchedAutomaticallyOn3": "Patched automatically on {serverName}: {label} {version}",
+      "patchedOnPostgres": "Patched on {serverName}: Postgres {version}",
+      "postgresHasNotReportedIts": "Postgres has not reported its version yet",
       "postgresOnAlreadyRunsThe": "Postgres on {name} already runs {version}, the newest {version2} release.",
       "postgresOnIsNotReady": "Postgres on {name} is not ready.",
+      "postgresRestartsOnThePatched": "Postgres restarts on the patched image",
+      "restartsOtherwiseItRestartsBy": "{value}. Restarts {name}, {downtime}. Otherwise it restarts by itself at {AUTOMATIC_REBOOT_TIME} UTC",
+      "runs": "Runs {label} {version}",
+      "runs2": "Runs {label} {version}. {value}",
+      "runsInstallsByItselfWith": "Runs {label} {version}. {target} installs by itself with the daily updates",
+      "runsKernel": "Runs kernel {kernel}",
+      "runsNewerThanTheFixed": "Runs {label} {version}, newer than the fixed lines",
+      "runsNoFixedReleaseYet": "Runs {label} {version}. No fixed release yet",
+      "runsPostgres": "Runs Postgres {version}",
+      "runsPostgresNewerThanThe": "Runs Postgres {version}, newer than the fixed lines",
+      "runsPostgresNoFixedRelease": "Runs Postgres {version}. No fixed release yet",
+      "runsPostgresWhichGetsNo": "Runs Postgres {version}, which gets no fix. A new major version needs a new server",
+      "runsSoroiDeployBuildsIt": "Runs {label} {version}. Soroi Deploy builds it again with {target} within the hour, with no downtime",
+      "runsTheFixIsOnly": "Runs {label} {version}. The fix is only in another major version. Soroi Deploy keeps this one, and its fix installs by itself when it ships",
+      "runsWhichGetsNoFix": "Runs {label} {version}, which gets no fix. Move the app to a newer {label2} line",
       "setTheVersionToSo": "Set the {label} version to {name} so Soroi Deploy patches it by itself.",
       "sharedPostgres": "Shared Postgres",
       "soroiDeployDoesNotKnow": "Soroi Deploy does not know the newest Postgres {version} yet.",
+      "soroiDeployIsBuildingAgain": "Soroi Deploy is building {name} again with the newest {label} patch",
       "soroiDeployRunsYourPushed": "Soroi Deploy runs your pushed image as it is. Build it again in CI with {label} {target} or newer.",
+      "theAutomaticBuildDidNot": "The automatic build did not bring {label} {target}. Open its deploy log",
       "theDockerfileSBaseImage": "The Dockerfile's base image sets {label} {version}. Use a tag with only the release line, then push.",
-      "theSoroiDeployAgentOn": "The Soroi Deploy agent on {name} updates itself first. Try again in a few minutes."
+      "theFixedKernelIsInstalled": "The fixed kernel is installed. {text}",
+      "theSoroiDeployAgentOn": "The Soroi Deploy agent on {name} updates itself first. Try again in a few minutes.",
+      "ubuntuHasNotShippedThe": "Ubuntu has not shipped the fix yet. It installs by itself when it does"
     },
     "placementGroups": {
       "aPlacementGroupNamedAlready": "A placement group named \"{name}\" already exists. Choose another name.",

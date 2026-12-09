@@ -4,8 +4,10 @@ import { PatchApplyButton } from "~/features/patching/components/PatchApplyButto
 import { cn } from "~/ui/class-names";
 import { useT } from "~/features/i18n/use-t";
 import { useFormat } from "~/features/i18n/use-t";
+import { useMessage } from "~/features/i18n/message-catalog";
 
 export function FixRowItem({ row }: { row: FixRow }) {
+  const message = useMessage();
   const format = useFormat();
   const t = useT();
   const view = FIX_STATE_VIEW[row.state];
@@ -26,7 +28,7 @@ export function FixRowItem({ row }: { row: FixRow }) {
           ) : null}
         </span>
         <span className="text-fg-muted text-sm leading-relaxed">
-          {row.text}
+          {message(row.text)}
         </span>
       </span>
       {row.action ? <PatchApplyButton action={row.action} /> : null}

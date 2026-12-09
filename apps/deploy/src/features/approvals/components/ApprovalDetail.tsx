@@ -128,10 +128,10 @@ export function ApprovalDetail({ planId }: { planId: string }) {
           </p>
         )}
         {!plan.checks.quota.ok ? (
-          <Alert>{plan.checks.quota.reason}</Alert>
+          <Alert>{message(plan.checks.quota.reason)}</Alert>
         ) : null}
         {!plan.checks.spendCap.ok ? (
-          <Alert>{plan.checks.spendCap.reason}</Alert>
+          <Alert>{message(plan.checks.spendCap.reason)}</Alert>
         ) : null}
       </Card>
     </div>
