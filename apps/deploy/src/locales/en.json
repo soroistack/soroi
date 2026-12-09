@@ -47,7 +47,7 @@
       "env": "Env"
     },
     "databaseAppSettings": {
-      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver or DataGrip: turn on &ldquo;Over SSH&rdquo; and use your SSH key.",
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver or DataGrip: turn on “Over SSH” and use your SSH key.",
       "password": "Password",
       "revealItOnceAbove": "Reveal it once above"
     },
@@ -2195,7 +2195,6 @@
       "utc": "{value} UTC",
       "toRestoreRun": "To restore, run",
       "onTheSoroiDeploy": "on the Soroi Deploy server. It never touches the live folder.",
-      "pnpmDataCopyFetch": "pnpm data-copy:fetch &lt;key&gt; &lt;new folder&gt;",
       "description": "Every night after {hour}:00 UTC, Soroi Deploy packs this folder, encrypts it and copies it to the locked backup bucket. SQLite files are copied during a pause of a few seconds. Each copy is kept {days} days, and nobody can delete it sooner. Folders over {size} are skipped."
     },
     "lockedCopiesCard": {

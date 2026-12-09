@@ -114,7 +114,7 @@ export function DataCopiesCard({ appId }: { appId: string }) {
           <p className="text-fg-muted text-sm">
             {t("offsiteBackups.dataCopiesCard.toRestoreRun")}
             <code className="font-mono text-xs">
-              {t("offsiteBackups.dataCopiesCard.pnpmDataCopyFetch")}
+              {"pnpm data-copy:fetch <key> <new folder>"}
             </code>{" "}
             {t("offsiteBackups.dataCopiesCard.onTheSoroiDeploy")}
           </p>
