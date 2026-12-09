@@ -11,7 +11,7 @@ revoke connect on database soroi from public;
 SQL
 
 set --
-for app in notes issues translate design secrets posts calendar docs slides sheets photos split map time chat support status analytics errors git deploy; do
+for app in notes issues translate design secrets posts calendar docs files slides sheets photos split map time chat support status analytics errors git deploy; do
   set -- "$@" -v "${app}_password=$SOROI_DB_PASSWORD"
 done
 psql -U "$POSTGRES_USER" -d soroi "$@" -f /soroi/roles.sql

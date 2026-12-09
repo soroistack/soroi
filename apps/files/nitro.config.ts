@@ -1,0 +1,30 @@
+import { defineConfig } from "nitro";
+
+import { SECURITY_HEADERS } from "../../packages/suite/src/security-headers";
+
+export default defineConfig({
+  scanDirs: ["."],
+  plugins: [
+    "./server-plugins/security-headers.ts",
+    "./server-plugins/purge-trash.ts",
+  ],
+  routeRules: {
+    "/**": { headers: SECURITY_HEADERS },
+    // The file page shows PDFs in a frame of this app.
+    "/api/content/**": {
+      headers: {
+        ...SECURITY_HEADERS,
+        "x-frame-options": "SAMEORIGIN",
+        "content-security-policy":
+          "frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+      },
+    },
+  },
+  handlers: [
+    {
+      route: "/api/content/:id",
+      method: "GET",
+      handler: "./src/features/uploads/server/content-route.ts",
+    },
+  ],
+});

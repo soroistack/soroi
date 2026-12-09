@@ -9,7 +9,7 @@ work=$(mktemp -d)
 db=soroi_launch_test
 own=soroi_launch_own
 gitdb=soroi_launch_git
-roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_posts soroi_calendar soroi_docs soroi_slides soroi_sheets soroi_photos soroi_split soroi_map soroi_time soroi_chat soroi_support soroi_status soroi_analytics soroi_errors soroi_git soroi_deploy soroi_owner_test soroi_stranger_test"
+roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_posts soroi_calendar soroi_docs soroi_files soroi_slides soroi_sheets soroi_photos soroi_split soroi_map soroi_time soroi_chat soroi_support soroi_status soroi_analytics soroi_errors soroi_git soroi_deploy soroi_owner_test soroi_stranger_test"
 pids=()
 cleanup() {
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
@@ -33,11 +33,11 @@ done
 echo "Building in $work"
 tar -C "$src" --exclude=.git --exclude=.claude --exclude=node_modules --exclude=.output --exclude=dist \
   --exclude=target --exclude='.env*' --exclude=.data --exclude=.pgdata --exclude=.nitro --exclude=.tanstack \
-  -cf - packages apps/{account,notes,issues,site,translate,design,secrets,posts,calendar,docs,slides,sheets,photos,split,map,time,chat,support,status,analytics,errors,git} | tar -C "$work" -xf -
+  -cf - packages apps/{account,notes,issues,site,translate,design,secrets,posts,calendar,docs,files,slides,sheets,photos,split,map,time,chat,support,status,analytics,errors,git} | tar -C "$work" -xf -
 export CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 VITE_APP_ENV=production VITE_SOROI_DOMAIN=soroi.dev
 (cd "$work/packages/auth" && bun install --frozen-lockfile >/dev/null && bun run --filter @soroi/auth build >/dev/null)
 for p in suite ui; do (cd "$work/packages/$p" && pnpm install --frozen-lockfile --prefer-offline >/dev/null); done
-for app in account notes issues site translate design secrets posts calendar docs slides sheets photos split map time chat support status analytics errors; do
+for app in account notes issues site translate design secrets posts calendar docs files slides sheets photos split map time chat support status analytics errors; do
   (
     cd "$work/apps/$app"
     pnpm install --frozen-lockfile --prefer-offline >/dev/null
@@ -112,7 +112,7 @@ check "account made the auth tables" 1 "$(psql -d $db -qAtc "select count(*) fro
 psql -d "$db" -q -v notes_password=n -v issues_password=i -f ops/launch/roles.sql
 # A second run with only the new passwords, like on the live database.
 psql -d "$db" -q -v translate_password=t -v design_password=d -v secrets_password=s -v analytics_password=a \
-  -v errors_password=e -v git_password=g -v deploy_password=y -v posts_password=p -v docs_password=o -v slides_password=l -v sheets_password=s \
+  -v errors_password=e -v git_password=g -v deploy_password=y -v posts_password=p -v docs_password=o -v files_password=r -v slides_password=l -v sheets_password=s \
   -v photos_password=f -v calendar_password=c -v split_password=l -v map_password=m -v time_password=t -v chat_password=h -v support_password=u -f ops/launch/roles.sql
 # Account's release grants the app roles their rights, so it runs again now that they exist.
 (cd "$work/run/account" && env APP_ENV=production NODE_ENV=production BASE_URL=https://account.soroi.dev AUTH_SECRET=$secret \
@@ -125,7 +125,7 @@ psql -d "$db" -qc "grant connect on database $db to soroi_stranger_test"
 (cd "$work/run/notes" && POSTGRES_URL=postgres://soroi_notes@localhost:5432/$db node .output/release.cjs)
 (cd "$work/run/calendar" && POSTGRES_URL=postgres://soroi_calendar@localhost:5432/$db node .output/release.cjs)
 (cd "$work/run/issues" && DATABASE_URL=postgres://soroi_issues@localhost:5432/$db node .output/release.cjs)
-for app in translate design secrets posts docs slides sheets photos split map time chat support; do
+for app in translate design secrets posts files docs slides sheets photos split map time chat support; do
   (cd "$work/run/$app" && POSTGRES_URL=postgres://soroi_$app@localhost:5432/$db node .output/release.cjs)
 done
 (cd "$work/run/analytics" && DATABASE_URL=postgres://soroi_owner_test@localhost:5432/$own node .output/release.mjs)
@@ -137,6 +137,7 @@ start secrets 4186 soroi_secrets POSTGRES_URL
 start posts 4130 soroi_posts POSTGRES_URL
 start calendar 4131 soroi_calendar POSTGRES_URL
 start docs 4145 soroi_docs POSTGRES_URL
+start files 4225 soroi_files POSTGRES_URL FILES_DIR="$work/run/files/data/files"
 start slides 4185 soroi_slides POSTGRES_URL
 start sheets 4132 soroi_sheets POSTGRES_URL
 start photos 4140 soroi_photos POSTGRES_URL MEDIA_DIR="$work/run/photos/data/media"
@@ -175,7 +176,7 @@ SQL
 for name in __Secure-soroi soroi __Secure-soroi_session soroi_session; do jar="${jar:-}$name=$token; "; done
 check "account home signed in" 200 "$(code http://127.0.0.1:4175/ "$jar")"
 check "account people page" 200 "$(code http://127.0.0.1:4175/people "$jar")"
-for app in notes:4170 issues:4117 translate:4155 design:4195 secrets:4186 posts:4130 calendar:4131 docs:4145 slides:4185 sheets:4132 photos:4140 split:4161 time:4133 chat:4205 support:4220 analytics:4114 errors:4160 git:4105; do
+for app in notes:4170 issues:4117 translate:4155 design:4195 secrets:4186 posts:4130 calendar:4131 docs:4145 files:4225 slides:4185 sheets:4132 photos:4140 split:4161 time:4133 chat:4205 support:4220 analytics:4114 errors:4160 git:4105; do
   name=${app%%:*}
   check "$name signed out shows its landing page" 200 "$(curl -s -o "$work/$name.landing.html" -w '%{http_code}' "http://127.0.0.1:${app##*:}/")"
   check "$name landing is canonical" yes "$(grep -q "rel=\"canonical\" href=\"https://$name.soroi.dev/\"" "$work/$name.landing.html" && echo yes || echo no)"
@@ -188,7 +189,7 @@ check "notes signed in" 200 "$(curl -sL -o "$work/notes.html" -w '%{http_code}' 
 check "issues signed in" 200 "$(curl -sL -o "$work/issues.html" -w '%{http_code}' -H "cookie: $jar" http://127.0.0.1:4117/)"
 check "notes shows the workspace" yes "$(grep -q Acme "$work/notes.html" && echo yes || echo no)"
 check "issues shows the workspace" yes "$(grep -q Acme "$work/issues.html" && echo yes || echo no)"
-for app in translate:4155 design:4195 secrets:4186 posts:4130 calendar:4131 docs:4145 slides:4185 sheets:4132 photos:4140 split:4161 time:4133 chat:4205 support:4220 analytics:4114 errors:4160 git:4105; do
+for app in translate:4155 design:4195 secrets:4186 posts:4130 calendar:4131 docs:4145 files:4225 slides:4185 sheets:4132 photos:4140 split:4161 time:4133 chat:4205 support:4220 analytics:4114 errors:4160 git:4105; do
   name=${app%%:*}
   check "$name signed in" 200 "$(curl -sL -o "$work/$name.html" -w '%{http_code}' -H "cookie: $jar" "http://127.0.0.1:${app##*:}/")"
   check "$name shows the workspace" yes "$(grep -q Acme "$work/$name.html" && echo yes || echo no)"
@@ -206,6 +207,8 @@ allowed "deploy reading people and roles" soroi_deploy "select u.email, m.role f
 allowed "calendar reading dated Notes pages" soroi_calendar "select id, workspace_id, title, plan from notes.page"
 allowed "calendar changing a page's date" soroi_calendar "update notes.page set plan = null, updated_at = now(), updated_by = gen_random_uuid() where id = gen_random_uuid() and workspace_id = gen_random_uuid()"
 allowed "calendar adding a task page" soroi_calendar "insert into notes.page (workspace_id, title, doc, plan, created_by, updated_by) select gen_random_uuid(), 'x', '{}', null, gen_random_uuid(), gen_random_uuid() where false"
+allowed "files reading document titles" soroi_files "select id, workspace_id, title, updated_at from docs.document"
+allowed "files reading sheet titles" soroi_files "select id, workspace_id, title, updated_at from sheets.workbook"
 allowed "deploy renewing a session" soroi_deploy "update auth.sessions set expires_at = expires_at, last_seen_at = now() where id = '$hash'"
 
 denied() { # name role sql
@@ -243,6 +246,10 @@ denied "docs reading pages" soroi_docs "select * from notes.page"
 denied "notes reading documents" soroi_notes "select * from docs.document"
 denied "slides reading documents" soroi_slides "select * from docs.document"
 denied "docs reading decks" soroi_docs "select * from slides.deck"
+denied "files reading document text" soroi_files "select text from docs.document"
+denied "files changing a document" soroi_files "update docs.document set title = 'x'"
+denied "files reading cells" soroi_files "select * from sheets.cell"
+denied "docs reading files" soroi_docs "select * from files.node"
 denied "sheets reading notes" soroi_sheets "select * from notes.page"
 denied "calendar reading sheets" soroi_calendar "select * from sheets.cell"
 denied "photos reading pages" soroi_photos "select * from notes.page"

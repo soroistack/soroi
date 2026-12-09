@@ -130,6 +130,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.83 0.13 120)",
   },
   {
+    id: "files",
+    status: statusOf("files"),
+    name: "Soroi Files",
+    job: "Files and folders",
+    summary:
+      "Store files and folders, preview them in the browser, and share them with a link or with your team.",
+    logo: appLogos.files,
+    accent: "oklch(0.72 0.13 35)",
+  },
+  {
     id: "slides",
     status: statusOf("slides"),
     name: "Soroi Slides",

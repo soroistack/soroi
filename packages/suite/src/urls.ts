@@ -32,7 +32,7 @@ export function siteUrl(domain: string, path = "/"): string {
 export function suiteOrigins(domain: string): string[] {
   return [
     new URL(siteUrl(domain)).origin,
-    ...(["account", "git", "deploy", "errors", "analytics", "translate", "secrets", "design", "notes", "issues", "posts", "calendar", "docs", "slides", "sheets", "photos", "split", "map", "time", "chat", "support", "status"] as const).map(
+    ...(["account", "git", "deploy", "errors", "analytics", "translate", "secrets", "design", "notes", "issues", "posts", "calendar", "docs", "files", "slides", "sheets", "photos", "split", "map", "time", "chat", "support", "status"] as const).map(
       (id) => new URL(appUrl(id, domain)).origin,
     ),
   ];

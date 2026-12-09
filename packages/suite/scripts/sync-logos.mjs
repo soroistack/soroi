@@ -20,6 +20,7 @@ const targets = {
   map: "apps/map/public/favicon.svg",
   chat: "apps/chat/public/favicon.svg",
   support: "apps/support/public/favicon.svg",
+  files: "apps/files/public/favicon.svg",
 };
 
 for (const [logo, target] of Object.entries(targets)) {

@@ -100,6 +100,26 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     desktop:
       "It opens Word files, saves .docx and PDF, and keeps your documents on your computer with no account. Connect it to Soroi to see the same documents here.",
   },
+  files: {
+    title: "Your files, shared on your terms",
+    lead: "Keep files and folders in one place, open them in the browser, and share a folder with a link or with your team.",
+    description:
+      "Soroi Files stores files and folders, previews them in the browser, and shares them with a link or with people in your workspace.",
+    mainAlt: "A folder in Soroi Files with subfolders, PDFs and images, and the storage used in the sidebar",
+    features: [
+      ["Upload", "Drop files or whole folders. Large files stream straight to storage."],
+      ["Preview", "Images, PDFs, video, audio and text open in the browser."],
+      ["Share", "A view or edit link, or a person in your workspace."],
+      ["Docs and Sheets", "Your documents and spreadsheets show up as files and open in their app."],
+      ["Trash", "Deleted files wait 30 days before they go for good."],
+      ["Agents", "Your own AI agent lists, reads, uploads and shares files over MCP."],
+    ],
+    detail: {
+      title: "A link that does one job",
+      text: "Share a folder with a view link for a client, or an edit link so they can drop their files in. Turn the link off and it is gone for good.",
+      alt: "The share dialog of a folder in Soroi Files",
+    },
+  },
   slides: {
     title: "Slides you draw",
     lead: "Sketch your talk on one open canvas. Each frame is a slide, and presenting glides from one to the next.",
