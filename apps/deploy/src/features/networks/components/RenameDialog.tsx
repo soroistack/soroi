@@ -2,6 +2,7 @@ import { useState } from "react";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { Pencil } from "lucide-react";
 import { z } from "zod/v4";
+import { useT } from "~/features/i18n/use-t";
 import { resourceNameSchema } from "~/features/networks/networks";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -23,6 +24,7 @@ export function RenameDialog({
   currentName,
   onRename,
 }: RenameDialogProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const form = useForm({
     defaultValues: { name: currentName },
@@ -43,7 +45,7 @@ export function RenameDialog({
       trigger={
         <Button variant="ghost">
           <Pencil />
-          Rename
+          {t("networks.renameDialog.rename")}
         </Button>
       }
       title={`Rename ${noun}`}
@@ -59,7 +61,7 @@ export function RenameDialog({
         <form.Field name="name">
           {(field) => (
             <Field
-              label="Name"
+              label={t("networks.renameDialog.name")}
               error={field.state.meta.errors.map((issue) => issue?.message)}
             >
               <Input
@@ -74,12 +76,12 @@ export function RenameDialog({
         </form.Field>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={() => setOpen(false)}>
-            Cancel
+            {t("networks.renameDialog.cancel")}
           </Button>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(submitting) => (
               <Button type="submit" variant="primary" loading={submitting}>
-                Rename {noun}
+                {t("networks.renameDialog.rename2", { noun })}
               </Button>
             )}
           </form.Subscribe>

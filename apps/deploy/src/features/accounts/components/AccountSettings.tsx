@@ -1,4 +1,5 @@
 import { accountUrl } from "~/features/accounts/accounts";
+import { useT } from "~/features/i18n/use-t";
 import { buttonVariants } from "~/ui/button-variants";
 import { Card } from "~/ui/Card";
 
@@ -9,6 +10,7 @@ export function AccountSettings({
   name: string;
   email: string;
 }) {
+  const t = useT();
   return (
     <Card
       title={name}
@@ -18,7 +20,7 @@ export function AccountSettings({
         href={accountUrl("/")}
         className={buttonVariants({ className: "self-start" })}
       >
-        Open Soroi Account
+        {t("accounts.accountSettings.openSoroiAccount")}
       </a>
     </Card>
   );

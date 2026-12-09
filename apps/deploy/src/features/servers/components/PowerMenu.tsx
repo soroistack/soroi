@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Zap,
 } from "lucide-react";
+import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { POWER_COMMAND_LABELS } from "~/features/servers/servers";
@@ -23,6 +24,7 @@ interface PowerMenuProps {
 }
 
 export function PowerMenu({ server, onPlanStarted }: PowerMenuProps) {
+  const t = useT();
   const trpc = useTRPC();
   const flow = usePlannedChange(trpc.servers, {
     onExecuted: ({ plan }) => onPlanStarted(plan.id),
@@ -54,7 +56,7 @@ export function PowerMenu({ server, onPlanStarted }: PowerMenuProps) {
         trigger={
           <Button variant="secondary" loading={flow.planning}>
             <Power />
-            Power
+            {t("servers.powerMenu.power")}
             <ChevronDown />
           </Button>
         }

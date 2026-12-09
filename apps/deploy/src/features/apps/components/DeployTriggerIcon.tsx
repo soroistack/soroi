@@ -8,8 +8,9 @@ import {
   Undo2,
   Workflow,
 } from "lucide-react";
-import { TRIGGER_LABELS } from "~/features/apps/components/app-status";
+import { TRIGGER_LABEL_KEYS } from "~/features/apps/components/app-status";
 import { cn } from "~/ui/class-names";
+import { useT } from "~/features/i18n/use-t";
 
 const ICONS = {
   push: GitCommitHorizontal,
@@ -28,14 +29,15 @@ export function DeployTriggerIcon({
   trigger: DeploymentTrigger;
   className?: string;
 }) {
+  const t = useT();
   const Icon = ICONS[trigger];
   return (
-    <span title={TRIGGER_LABELS[trigger]} className="inline-flex">
+    <span title={t(TRIGGER_LABEL_KEYS[trigger])} className="inline-flex">
       <Icon
         aria-hidden
         className={cn("text-fg-subtle size-4 shrink-0", className)}
       />
-      <span className="sr-only">{TRIGGER_LABELS[trigger]}</span>
+      <span className="sr-only">{t(TRIGGER_LABEL_KEYS[trigger])}</span>
     </span>
   );
 }

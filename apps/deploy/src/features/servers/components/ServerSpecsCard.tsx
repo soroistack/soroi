@@ -1,5 +1,6 @@
 import type { ServerDetailData } from "~/features/servers/server-outputs";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { useT } from "~/features/i18n/use-t";
 import { BackupsToggle } from "~/features/servers/components/BackupsToggle";
 import { DiskUsageBar } from "~/features/servers/components/DiskUsageBar";
 import { diskUsage } from "~/features/servers/disk-usage";
@@ -21,6 +22,7 @@ export function ServerSpecsCard({
   server,
   onPlanStarted,
 }: ServerSpecsCardProps) {
+  const t = useT();
   const trpc = useTRPC();
   const { data: summary } = useSuspenseQuery(
     trpc.apps.serverSummary.queryOptions({ serverId: server.id }),
@@ -51,7 +53,7 @@ export function ServerSpecsCard({
   ];
 
   return (
-    <Card title="Specs">
+    <Card title={t("servers.serverSpecsCard.specs")}>
       <dl className="flex flex-col gap-2 text-sm">
         {rows.map((row) => (
           <div key={row.label} className="flex justify-between gap-4">
@@ -68,7 +70,9 @@ export function ServerSpecsCard({
         {disk ? <DiskUsageBar usage={disk} className="mt-1" /> : null}
         <div className="border-line mt-1 flex items-center justify-between gap-4 border-t pt-3">
           <dt className="flex flex-col">
-            <span className="text-fg">Daily backups</span>
+            <span className="text-fg">
+              {t("servers.serverSpecsCard.dailyBackups")}
+            </span>
             <span className="text-fg-subtle text-xs">
               {server.backupWindow
                 ? `Window ${server.backupWindow} UTC`

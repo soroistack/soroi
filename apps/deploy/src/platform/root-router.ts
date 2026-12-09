@@ -14,6 +14,7 @@ import { dokkrHostRouter } from "~/features/dokkr-host/server/router";
 import { domainsRouter } from "~/features/domains/server/router";
 import { firewallsRouter } from "~/features/firewalls/server/router";
 import { homeRouter } from "~/features/home/server/router";
+import { i18nRouter } from "~/features/i18n/server/router";
 import { ipsRouter } from "~/features/ips/server/router";
 import { loadBalancersRouter } from "~/features/load-balancers/server/router";
 import { locationsRouter } from "~/features/locations/server/router";
@@ -52,6 +53,7 @@ export const appRouter = createTRPCRouter({
   databases: databasesRouter,
   firewalls: firewallsRouter,
   home: homeRouter,
+  i18n: i18nRouter,
   ips: ipsRouter,
   loadBalancers: loadBalancersRouter,
   locations: locationsRouter,

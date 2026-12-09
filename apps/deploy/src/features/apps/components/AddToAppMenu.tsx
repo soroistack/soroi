@@ -7,6 +7,7 @@ import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { buttonVariants } from "~/ui/button-variants";
 import { DropdownMenu } from "~/ui/DropdownMenu";
+import { useT } from "~/features/i18n/use-t";
 
 interface AddToAppMenuProps {
   label: string;
@@ -17,6 +18,7 @@ interface AddToAppMenuProps {
 
 // Databases and domains always belong to an app. The button picks the app and opens its tab.
 export function AddToAppMenu({ label, icon: Icon, tab }: AddToAppMenuProps) {
+  const t = useT();
   const trpc = useTRPC();
   const navigate = useNavigate();
   const { data: apps } = useSuspenseQuery(trpc.apps.list.queryOptions());
@@ -40,7 +42,7 @@ export function AddToAppMenu({ label, icon: Icon, tab }: AddToAppMenuProps) {
         </Button>
       }
       items={[
-        { kind: "label", label: "Pick an app" },
+        { kind: "label", label: t("apps.addToAppMenu.pickAnApp") },
         ...apps.map((app) => ({
           label: app.name,
           onSelect: () =>

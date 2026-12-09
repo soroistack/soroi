@@ -7,12 +7,14 @@ import { DeployCommit } from "~/features/apps/components/DeployCommit";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
 import { useNow } from "~/features/databases/components/use-now";
 import { timeAgo } from "~/features/databases/database-status";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { listItem } from "~/ui/motion-presets";
 
 // The last deploys across all apps. The Home stack stream keeps their status live.
 export function RecentDeploys() {
+  const t = useT();
   const trpc = useTRPC();
   const now = useNow();
   const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
@@ -30,13 +32,13 @@ export function RecentDeploys() {
           id="recent-deploys-heading"
           className="font-display text-fg text-lg font-medium tracking-tight"
         >
-          Recent deploys
+          {t("home.recentDeploys.recentDeploys")}
         </h2>
         <Link
           to="/apps"
           className="text-fg-muted hover:text-fg inline-flex items-center gap-1.5 text-sm"
         >
-          All apps
+          {t("home.recentDeploys.allApps")}
           <ArrowRight aria-hidden className="size-4" />
         </Link>
       </div>

@@ -1,6 +1,7 @@
 import type { FixTab } from "~/features/vulnerabilities/vulnerabilities";
 import { CopyButton } from "~/ui/CopyButton";
 import { Tabs } from "~/ui/Tabs";
+import { useT } from "~/features/i18n/use-t";
 
 // Steps mark inline code with backticks, like Markdown.
 function prose(text: string) {
@@ -19,14 +20,15 @@ function prose(text: string) {
 }
 
 export function FixSteps({ tabs }: { tabs: FixTab[] }) {
+  const t = useT();
   return (
     <Tabs
-      tabs={tabs.map((t) => ({
-        value: t.tab,
-        label: t.tab,
+      tabs={tabs.map((fix) => ({
+        value: fix.tab,
+        label: fix.tab,
         content: (
           <ol className="text-fg-muted flex list-decimal flex-col gap-2.5 pl-5 text-sm leading-relaxed">
-            {t.steps.map((step, index) =>
+            {fix.steps.map((step, index) =>
               typeof step === "string" ? (
                 <li key={index}>{prose(step)}</li>
               ) : (
@@ -35,7 +37,7 @@ export function FixSteps({ tabs }: { tabs: FixTab[] }) {
                     <code className="text-fg min-w-0 flex-1 overflow-x-auto font-mono text-[0.8125rem] whitespace-pre">
                       {step.cmd}
                     </code>
-                    <CopyButton value={step.cmd} label="command" />
+                    <CopyButton value={step.cmd} label={t("vulnerabilities.copy.command")} />
                   </div>
                 </li>
               ),

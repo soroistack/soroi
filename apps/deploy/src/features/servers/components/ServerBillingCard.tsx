@@ -3,21 +3,25 @@ import {
   formatCents,
   formatHourlyMillicents,
 } from "~/features/billing/format-money";
+import { useT } from "~/features/i18n/use-t";
 import { Card } from "~/ui/Card";
 import { NumberTicker } from "~/ui/NumberTicker";
 
 export function ServerBillingCard({ server }: { server: ServerDetailData }) {
+  const t = useT();
   const { lines, monthToDateCents } = server.billing;
   const hourly = lines.reduce((sum, line) => sum + line.hourlyMillicents, 0);
 
   return (
     <Card
-      title="Billing"
-      description="Excludes VAT. Billed hourly, capped at the monthly price."
+      title={t("servers.serverBillingCard.billing")}
+      description={t("servers.serverBillingCard.excludesVatBilledHourly")}
     >
       <div className="flex items-end justify-between gap-4">
         <div className="flex flex-col gap-0.5">
-          <span className="text-fg-subtle text-xs">This month so far</span>
+          <span className="text-fg-subtle text-xs">
+            {t("servers.serverBillingCard.thisMonthSoFar")}
+          </span>
           <span className="text-fg text-2xl">
             <NumberTicker
               value={monthToDateCents / 100}
@@ -26,7 +30,9 @@ export function ServerBillingCard({ server }: { server: ServerDetailData }) {
           </span>
         </div>
         <div className="flex flex-col items-end gap-0.5">
-          <span className="text-fg-subtle text-xs">Per month</span>
+          <span className="text-fg-subtle text-xs">
+            {t("servers.serverBillingCard.perMonth")}
+          </span>
           <span className="text-fg font-mono tabular-nums">
             {server.monthlyCents === null
               ? "—"

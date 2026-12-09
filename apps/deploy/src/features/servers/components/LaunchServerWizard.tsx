@@ -10,6 +10,7 @@ import { ChevronRight, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { formatCents } from "~/features/billing/format-money";
 import { DEFAULT_FIREWALL_NAME } from "~/features/firewalls/firewalls";
+import { useT } from "~/features/i18n/use-t";
 import { LOCATION_CODES } from "~/features/locations/locations";
 import { networkZoneOf } from "~/features/networks/networks";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
@@ -40,6 +41,7 @@ function isLocationCode(code: string): code is LocationCode {
 }
 
 export function LaunchServerWizard() {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -295,12 +297,16 @@ export function LaunchServerWizard() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Launch server"
-        description="Pick where it runs and how big it is. Soroi Deploy installs Ubuntu and sets it up for apps with Docker, HTTPS and its agent. You see the plan and the monthly price before anything starts."
+        title={t("servers.launchServerWizard.launchServer")}
+        description={t("servers.launchServerWizard.pickWhereItRuns")}
       />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-4">
-          <WizardStep step={1} title="Location" aside={location}>
+          <WizardStep
+            step={1}
+            title={t("servers.launchServerWizard.location")}
+            aside={location}
+          >
             <LocationPicker
               locations={options.locations}
               value={location}
@@ -309,7 +315,7 @@ export function LaunchServerWizard() {
           </WizardStep>
           <WizardStep
             step={2}
-            title="Server type"
+            title={t("servers.launchServerWizard.serverType")}
             aside={type?.name.toUpperCase()}
           >
             <ServerTypePicker
@@ -322,13 +328,18 @@ export function LaunchServerWizard() {
           </WizardStep>
           <WizardStep
             step={3}
-            title="SSH keys"
-            description="These keys can log in as root."
+            title={t("servers.launchServerWizard.sshKeys")}
+            description={t("servers.launchServerWizard.theseKeysCanLog")}
             aside={`${sshKeyIds.length} selected`}
           >
             <SshKeyPicker value={sshKeyIds} onChange={setSshKeyIds} />
           </WizardStep>
-          <WizardStep step={4} title="Networking, firewalls and backups">
+          <WizardStep
+            step={4}
+            title={t(
+              "servers.launchServerWizard.networkingFirewallsAndBackups",
+            )}
+          >
             <NetworkOptions
               value={network}
               backupPercent={options.backupPercent}
@@ -345,13 +356,15 @@ export function LaunchServerWizard() {
                 className="text-ion mt-0.5 size-4 shrink-0"
               />
               <p className="text-fg-muted">
-                <span className="text-fg">Firewalls are on by default.</span>{" "}
+                <span className="text-fg">
+                  {t("servers.launchServerWizard.firewallsAreOnBy")}
+                </span>{" "}
                 {architecture === "x86"
                   ? `"${DEFAULT_FIREWALL_NAME}" allows SSH (22) and ping, "web" allows HTTP (80) and HTTPS (443). All other inbound traffic is blocked, and outbound mail ports are closed.`
                   : `"${DEFAULT_FIREWALL_NAME}" allows SSH (22) and ping. All other inbound traffic is blocked.`}{" "}
-                Change them later under{" "}
+                {t("servers.launchServerWizard.changeThemLaterUnder")}
                 <Link to="/firewalls" className="text-fg underline">
-                  Firewalls
+                  {t("servers.launchServerWizard.firewalls")}
                 </Link>
                 .
               </p>
@@ -359,11 +372,13 @@ export function LaunchServerWizard() {
           </WizardStep>
           <WizardStep
             step={5}
-            title="Name"
-            description="Also the hostname. Lowercase letters, digits and hyphens."
+            title={t("servers.launchServerWizard.name")}
+            description={t(
+              "servers.launchServerWizard.alsoTheHostnameLowercase",
+            )}
           >
             <Field
-              label="Server name"
+              label={t("servers.launchServerWizard.serverName")}
               error={
                 nameCheck.success ? null : nameCheck.error.issues[0]?.message
               }
@@ -383,12 +398,12 @@ export function LaunchServerWizard() {
                 aria-hidden
                 className="size-4 transition-transform duration-200 group-open:rotate-90"
               />
-              Advanced: private network, volumes and placement
+              {t("servers.launchServerWizard.advancedPrivateNetworkVolumes")}
             </summary>
             <div className="mt-2 flex flex-col gap-4">
               <WizardStep
                 step={6}
-                title="Private network"
+                title={t("servers.launchServerWizard.privateNetwork")}
                 description={`Servers in ${zone ?? "the same zone"} talk over it without public traffic.`}
                 aside={privateNetwork?.name}
               >
@@ -401,11 +416,13 @@ export function LaunchServerWizard() {
               </WizardStep>
               <WizardStep
                 step={7}
-                title="Volumes and placement"
-                description="Attach free volumes from this location. A spread placement group keeps servers on different hosts."
+                title={t("servers.launchServerWizard.volumesAndPlacement")}
+                description={t(
+                  "servers.launchServerWizard.attachFreeVolumesFrom",
+                )}
                 aside={
                   pickedVolumes.length > 0
-                    ? `${pickedVolumes.length} ${pickedVolumes.length === 1 ? "volume" : "volumes"}`
+                    ? t("counts.volumes", { count: pickedVolumes.length })
                     : undefined
                 }
               >
@@ -479,14 +496,18 @@ export function LaunchServerWizard() {
           />
         </div>
       </div>
-      <PlanConfirmDialog change={flow} confirmLabel="Launch server" size="lg" />
+      <PlanConfirmDialog
+        change={flow}
+        confirmLabel={t("servers.launchServerWizard.launchServer")}
+        size="lg"
+      />
       <ConfirmDialog
         open={confirmingQueue}
         onOpenChange={setConfirmingQueue}
         size="md"
         title={`Queue "${serverName}"?`}
         description={`${type?.name.toUpperCase() ?? "This type"} is out of stock in ${city}. Soroi Deploy checks every ${STOCK_CHECK_MINUTES} minutes and launches the server as soon as there is stock. Billing starts only then.`}
-        confirmLabel="Queue launch"
+        confirmLabel={t("servers.launchServerWizard.queueLaunch")}
         onConfirm={confirmQueue}
       >
         <dl className="border-line flex flex-col gap-2 border-y py-3 text-sm">
@@ -511,7 +532,7 @@ export function LaunchServerWizard() {
           ))}
         </dl>
         <p className="text-fg-muted text-sm">
-          You can cancel it on the Servers page until it starts.
+          {t("servers.launchServerWizard.youCanCancelIt")}
         </p>
       </ConfirmDialog>
     </div>

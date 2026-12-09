@@ -8,6 +8,7 @@ import {
   RULE_PRESETS,
 } from "~/features/firewalls/firewalls";
 import { checkDrafts, ruleToDraft } from "~/features/firewalls/rule-drafts";
+import { useT } from "~/features/i18n/use-t";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
 import { IconButton } from "~/ui/IconButton";
@@ -26,6 +27,7 @@ const DIRECTION_LABELS = { in: "Inbound", out: "Outbound" } as const;
 
 // Rows of firewall rules with presets. Rows add and leave with a layout animation.
 export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
+  const t = useT();
   const { rows, listError } = checkDrafts(rules);
 
   function update(key: string, patch: Partial<RuleDraft>) {
@@ -37,7 +39,9 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-fg-muted text-sm">Presets</span>
+        <span className="text-fg-muted text-sm">
+          {t("firewalls.ruleEditor.presets")}
+        </span>
         {RULE_PRESETS.map((preset) => (
           <Button
             key={preset.key}
@@ -134,7 +138,7 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
                 <Input
                   aria-label={`Rule ${index + 1} description`}
                   autoComplete="off"
-                  placeholder="Description (optional)"
+                  placeholder={t("firewalls.ruleEditor.descriptionOptional")}
                   value={rule.description}
                   onChange={(event) =>
                     update(rule.key, { description: event.target.value })
@@ -153,7 +157,7 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
 
       {rules.length === 0 ? (
         <p className="text-fg-muted text-sm">
-          No rules. A server with this firewall accepts no inbound traffic.
+          {t("firewalls.ruleEditor.noRulesAServer")}
         </p>
       ) : null}
 
@@ -173,7 +177,7 @@ export function RuleEditor({ rules, onChange, showErrors }: RuleEditorProps) {
           }
         >
           <Plus />
-          Add rule
+          {t("firewalls.ruleEditor.addRule")}
         </Button>
       </div>
 

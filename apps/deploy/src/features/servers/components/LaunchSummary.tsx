@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Clock, Rocket } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { formatCents } from "~/features/billing/format-money";
+import { useT } from "~/features/i18n/use-t";
 import { Button } from "~/ui/Button";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { duration, ease } from "~/ui/motion-presets";
@@ -28,12 +29,15 @@ export function LaunchSummary({
   queueHint = null,
   onLaunch,
 }: LaunchSummaryProps) {
+  const t = useT();
   const total = lines.reduce((sum, line) => sum + line.monthlyCents, 0);
 
   return (
     <GlassPanel brackets className="flex flex-col gap-5 p-5">
       <div className="flex flex-col gap-1">
-        <span className="text-fg-subtle text-xs">Per month, excl. VAT</span>
+        <span className="text-fg-subtle text-xs">
+          {t("servers.launchSummary.perMonthExclVat")}
+        </span>
         <span className="font-display text-fg text-[2.25rem] leading-none font-medium tracking-tight">
           <NumberTicker
             value={total / 100}
@@ -42,8 +46,9 @@ export function LaunchSummary({
           />
         </span>
         <span className="text-fg-subtle font-mono text-xs tabular-nums">
-          about {formatCents(Math.ceil(hourlyMillicents / 1000))}/h, billed
-          hourly, capped monthly
+          {t("servers.launchSummary.about")}
+          {formatCents(Math.ceil(hourlyMillicents / 1000))}
+          {t("servers.launchSummary.hBilledHourlyCapped")}
         </span>
       </div>
       <dl className="flex flex-col gap-2 text-sm">
@@ -85,12 +90,12 @@ export function LaunchSummary({
           {queueHint === null ? (
             <>
               <Rocket />
-              Launch server
+              {t("servers.launchSummary.launchServer")}
             </>
           ) : (
             <>
               <Clock />
-              Queue launch
+              {t("servers.launchSummary.queueLaunch")}
             </>
           )}
         </Button>

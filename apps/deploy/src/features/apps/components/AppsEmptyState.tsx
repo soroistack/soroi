@@ -1,24 +1,26 @@
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
+import { useT } from "~/features/i18n/use-t";
 import { buttonVariants } from "~/ui/button-variants";
 import { GlassPanel } from "~/ui/GlassPanel";
 
 const STEPS = [
   {
-    title: "Connect GitHub or GitLab",
-    text: "Soroi Deploy sees the repos you allow. Your repo stays as it is.",
+    title: "apps.appsEmptyState.connectGithubOrGitlab",
+    text: "apps.appsEmptyState.soroiDeploySeesThe",
   },
   {
-    title: "Pick a repo and a server",
-    text: "Many small apps share one server. Soroi Deploy builds from your Dockerfile, or detects Node, PHP, Python, Go or static files.",
+    title: "apps.appsEmptyState.pickARepoAnd",
+    text: "apps.appsEmptyState.manySmallAppsShare",
   },
   {
-    title: "Push to deploy",
-    text: "Every push to the branch goes live with HTTPS. Roll back to any earlier deploy in one click.",
+    title: "apps.appsEmptyState.pushToDeploy",
+    text: "apps.appsEmptyState.everyPushToThe",
   },
 ] as const;
 
 export function AppsEmptyState() {
+  const t = useT();
   return (
     <GlassPanel
       brackets
@@ -26,11 +28,10 @@ export function AppsEmptyState() {
     >
       <div className="flex max-w-md flex-col gap-4">
         <h2 className="font-display text-fg text-[1.625rem] leading-tight font-medium tracking-tight">
-          Put your first app online
+          {t("apps.appsEmptyState.putYourFirstApp")}
         </h2>
         <p className="text-fg-muted text-[0.9375rem]">
-          Bring the apps you built. Soroi Deploy runs them on your own server,
-          with the price of the server and nothing per app.
+          {t("apps.appsEmptyState.bringTheAppsYou")}
         </p>
         <div>
           <Link
@@ -38,7 +39,7 @@ export function AppsEmptyState() {
             className={buttonVariants({ variant: "primary", size: "lg" })}
           >
             <Plus />
-            New app
+            {t("apps.appsEmptyState.newApp")}
           </Link>
         </div>
       </div>
@@ -49,9 +50,9 @@ export function AppsEmptyState() {
               {index + 1}
             </span>
             <div className="flex flex-col gap-0.5">
-              <span className="text-fg text-sm font-medium">{step.title}</span>
+              <span className="text-fg text-sm font-medium">{t(step.title)}</span>
               <span className="text-fg-muted text-[0.8125rem]">
-                {step.text}
+                {t(step.text)}
               </span>
             </div>
           </li>

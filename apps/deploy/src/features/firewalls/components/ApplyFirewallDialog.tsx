@@ -2,6 +2,7 @@ import type { FirewallDetailData } from "~/features/firewalls/firewall-types";
 import { useState } from "react";
 import { ShieldPlus } from "lucide-react";
 import { MAX_FIREWALLS_PER_SERVER } from "~/features/firewalls/firewalls";
+import { useT } from "~/features/i18n/use-t";
 import { Button } from "~/ui/Button";
 import { Checkbox } from "~/ui/Checkbox";
 import { Dialog } from "~/ui/Dialog";
@@ -16,6 +17,7 @@ export function ApplyFirewallDialog({
   candidates,
   onApply,
 }: ApplyFirewallDialogProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [pending, setPending] = useState(false);
@@ -39,10 +41,10 @@ export function ApplyFirewallDialog({
       trigger={
         <Button size="sm" disabled={candidates.length === 0}>
           <ShieldPlus />
-          Apply to servers
+          {t("firewalls.applyFirewallDialog.applyToServers")}
         </Button>
       }
-      title="Apply to servers"
+      title={t("firewalls.applyFirewallDialog.applyToServers")}
       description={`A server can have ${MAX_FIREWALLS_PER_SERVER} firewalls, including the Soroi Deploy egress guard. Free.`}
     >
       <div className="flex flex-col gap-4">
@@ -75,7 +77,7 @@ export function ApplyFirewallDialog({
         </ul>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={() => setOpen(false)}>
-            Cancel
+            {t("firewalls.applyFirewallDialog.cancel")}
           </Button>
           <Button
             variant="primary"
@@ -83,7 +85,7 @@ export function ApplyFirewallDialog({
             disabled={selected.length === 0}
             onClick={() => void submit()}
           >
-            Apply firewall
+            {t("firewalls.applyFirewallDialog.applyFirewall")}
           </Button>
         </div>
       </div>

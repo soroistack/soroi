@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { parseEnvPaste } from "~/features/apps/env-paste";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Card } from "~/ui/Card";
@@ -9,6 +10,7 @@ import { Field } from "~/ui/Field";
 import { Textarea } from "~/ui/Textarea";
 
 export function EnvPasteCard({ appId }: { appId: string }) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
@@ -18,7 +20,7 @@ export function EnvPasteCard({ appId }: { appId: string }) {
     trpc.apps.setEnv.mutationOptions({
       onSuccess: async () => {
         toast.success(
-          `Saved ${count} ${count === 1 ? "variable" : "variables"}. Deploy to use them.`,
+          t("apps.envPasteCard.saved", { count }),
         );
         setText("");
         await queryClient.invalidateQueries({
@@ -31,8 +33,8 @@ export function EnvPasteCard({ appId }: { appId: string }) {
 
   return (
     <Card
-      title="Paste a .env file"
-      description="Copy the app's .env from the old server. Existing names get the new value."
+      title={t("apps.envPasteCard.pasteAEnvFile")}
+      description={t("apps.envPasteCard.copyTheAppS")}
     >
       <form
         className="flex flex-col gap-4"
@@ -42,18 +44,18 @@ export function EnvPasteCard({ appId }: { appId: string }) {
         }}
       >
         <Field
-          label=".env contents"
+          label={t("apps.envPasteCard.envContents")}
           hint={
             parsed.problems.length > 0
               ? parsed.problems.join(" ")
-              : "One NAME=value per line. Comments and PORT are skipped."
+              : t("apps.envPasteCard.oneNameValuePer")
           }
         >
           <Textarea
             mono
             autoComplete="off"
             spellCheck={false}
-            placeholder={"DATABASE_URL=postgres://…\nAPI_KEY=…"}
+            placeholder={t("apps.envPasteCard.databaseUrlPostgresApi")}
             value={text}
             onChange={(event) => setText(event.target.value)}
           />
@@ -65,8 +67,8 @@ export function EnvPasteCard({ appId }: { appId: string }) {
           loading={setEnv.isPending}
         >
           {count > 0
-            ? `Save ${count} ${count === 1 ? "variable" : "variables"}`
-            : "Save variables"}
+            ? t("apps.envPasteCard.saveCount", { count })
+            : t("apps.envPasteCard.saveVariables")}
         </Button>
       </form>
     </Card>

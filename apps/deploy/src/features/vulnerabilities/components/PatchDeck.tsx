@@ -2,6 +2,7 @@ import type { CardFix } from "~/features/patching/patching";
 import type { PatchView } from "~/features/vulnerabilities/vulnerabilities";
 import { useRef } from "react";
 import { useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useT } from "~/features/i18n/use-t";
 import { DeckCard } from "~/features/vulnerabilities/components/DeckCard";
 import { DeckProgress } from "~/features/vulnerabilities/components/DeckProgress";
 
@@ -14,6 +15,7 @@ interface PatchDeckProps {
 // A stack of cards, one per patch. Each screen of scrolling flings the top card away and the next one
 // rises to the front. The section is one screen tall per card; the stack sticks below the top bar.
 export function PatchDeck({ patches, fixes, onOpen }: PatchDeckProps) {
+  const t = useT();
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -45,7 +47,7 @@ export function PatchDeck({ patches, fixes, onOpen }: PatchDeckProps) {
   return (
     <section
       ref={ref}
-      aria-label="Critical patches"
+      aria-label={t("vulnerabilities.patchDeck.criticalPatches")}
       className="relative -mt-4"
       style={{ height: `calc(${patches.length} * (100svh - 3.5rem))` }}
     >

@@ -1,4 +1,5 @@
 import type { serverLoad } from "~/features/servers/server-load";
+import { useT } from "~/features/i18n/use-t";
 import {
   DISK_TONE_BAR,
   DISK_TONE_TEXT,
@@ -30,32 +31,47 @@ function UsageRow({ name, percent, tone }: UsageRowProps) {
 }
 
 export function ServerUsageBars({ load }: { load: ServerLoad }) {
+  const t = useT();
   const { cpu, memory, disk } = load;
   return (
     <Tooltip
       content={
         <span className="flex flex-col gap-0.5 font-mono tabular-nums">
-          <span>CPU {cpu.label}</span>
+          <span>{t("servers.serverUsageBars.cpu", { label: cpu.label })}</span>
           {memory ? (
             <span>
-              Memory {memory.label} · {Math.round(memory.percent)}%
+              {t("servers.serverUsageBars.memory", {
+                label: memory.label,
+                round: Math.round(memory.percent),
+              })}
             </span>
           ) : null}
           {disk ? (
             <span className={DISK_TONE_TEXT[disk.tone]}>
-              Disk {disk.label} · {Math.round(disk.percent)}% ·{" "}
-              {formatMemoryGb(disk.freeBytes)} GB free
+              {t("servers.serverUsageBars.diskGbFree", {
+                label: disk.label,
+                round: Math.round(disk.percent),
+                memoryGb: formatMemoryGb(disk.freeBytes),
+              })}
             </span>
           ) : null}
         </span>
       }
     >
       <div className="flex w-28 flex-col gap-1.5 py-1">
-        <UsageRow name="CPU" percent={cpu.percent} />
-        {memory ? <UsageRow name="Mem" percent={memory.percent} /> : null}
+        <UsageRow
+          name={t("servers.serverUsageBars.cpu2")}
+          percent={cpu.percent}
+        />
+        {memory ? (
+          <UsageRow
+            name={t("servers.serverUsageBars.mem")}
+            percent={memory.percent}
+          />
+        ) : null}
         {disk ? (
           <UsageRow
-            name="Disk"
+            name={t("servers.serverUsageBars.disk")}
             percent={disk.percent}
             tone={DISK_TONE_BAR[disk.tone]}
           />

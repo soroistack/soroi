@@ -1,5 +1,6 @@
 import type { Plan } from "~/features/operations/operations";
 import { formatCents } from "~/features/billing/format-money";
+import { useT } from "~/features/i18n/use-t";
 
 // What a plan does. A bundle shows its effects grouped by step, in run order.
 export function PlanEffects({
@@ -7,6 +8,7 @@ export function PlanEffects({
 }: {
   plan: Pick<Plan, "effects" | "steps">;
 }) {
+  const t = useT();
   if (!plan.steps) {
     return (
       <ul className="text-fg flex list-disc flex-col gap-1.5 pl-5 text-sm">
@@ -47,8 +49,7 @@ export function PlanEffects({
         ))}
       </ol>
       <p className="text-fg-subtle text-[0.8125rem]">
-        Steps run in this order. If one fails, Soroi Deploy stops there and
-        keeps what the earlier steps made. Nothing is undone automatically.
+        {t("operations.planEffects.stepsRunInThis")}
       </p>
     </div>
   );

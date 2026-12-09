@@ -1,4 +1,5 @@
 import type { LinkableNetwork } from "~/features/servers/server-outputs";
+import { useT } from "~/features/i18n/use-t";
 import { OptionTile } from "~/features/servers/components/OptionTile";
 
 interface PrivateNetworkPickerProps {
@@ -15,17 +16,20 @@ export function PrivateNetworkPicker({
   value,
   onChange,
 }: PrivateNetworkPickerProps) {
+  const t = useT();
   return (
     <div className="flex flex-col gap-3">
       <div
         role="radiogroup"
-        aria-label="Private network"
+        aria-label={t("servers.privateNetworkPicker.privateNetwork")}
         className="grid gap-2.5 sm:grid-cols-2"
       >
         <OptionTile selected={value === null} onSelect={() => onChange(null)}>
-          <span className="text-fg text-sm">No private network</span>
+          <span className="text-fg text-sm">
+            {t("servers.privateNetworkPicker.noPrivateNetwork")}
+          </span>
           <span className="text-fg-subtle text-xs">
-            Public IPs are enough for apps.
+            {t("servers.privateNetworkPicker.publicIpsAreEnough")}
           </span>
         </OptionTile>
         {networks.map((network) => (
@@ -43,7 +47,8 @@ export function PrivateNetworkPicker({
       </div>
       {networks.length === 0 ? (
         <p className="text-fg-subtle text-xs">
-          No network has a subnet in {zone ?? "this zone"}.
+          {t("servers.privateNetworkPicker.noNetworkHasA")}
+          {zone ?? "this zone"}.
         </p>
       ) : null}
     </div>

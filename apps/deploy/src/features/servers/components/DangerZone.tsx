@@ -1,4 +1,5 @@
 import type { ServerDetailData } from "~/features/servers/server-outputs";
+import { useT } from "~/features/i18n/use-t";
 import { DeleteServerButton } from "~/features/servers/components/DeleteServerButton";
 import { RebuildServerDialog } from "~/features/servers/components/RebuildServerDialog";
 import { ResizeServerDialog } from "~/features/servers/components/ResizeServerDialog";
@@ -10,6 +11,7 @@ interface DangerZoneProps {
 }
 
 export function DangerZone({ server, onPlanStarted }: DangerZoneProps) {
+  const t = useT();
   const rows = [
     {
       title: "Resize",
@@ -34,8 +36,8 @@ export function DangerZone({ server, onPlanStarted }: DangerZoneProps) {
 
   return (
     <Card
-      title="Danger zone"
-      description="Each change shows its exact plan before it runs."
+      title={t("servers.dangerZone.dangerZone")}
+      description={t("servers.dangerZone.eachChangeShowsIts")}
       className="border-danger/25"
     >
       <ul className="divide-line flex flex-col divide-y">

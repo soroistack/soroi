@@ -1,6 +1,8 @@
+import type { Translate } from "~/features/i18n/translator";
 import type { LinkableFirewall } from "~/features/servers/server-outputs";
 import { DEFAULT_FIREWALL_NAME } from "~/features/firewalls/firewalls";
 import { Checkbox } from "~/ui/Checkbox";
+import { useT } from "~/features/i18n/use-t";
 
 interface FirewallPickerProps {
   firewalls: LinkableFirewall[];
@@ -10,10 +12,10 @@ interface FirewallPickerProps {
   onChange: (ids: string[]) => void;
 }
 
-function rulesLabel(count: number) {
+function rulesLabel(t: Translate, count: number) {
   return count === 0
-    ? "no rules: blocks all inbound traffic"
-    : `${count} ${count === 1 ? "rule" : "rules"}`;
+    ? t("servers.firewallPicker.noRules")
+    : t("counts.rules", { count: count });
 }
 
 export function FirewallPicker({
@@ -22,6 +24,7 @@ export function FirewallPicker({
   max,
   onChange,
 }: FirewallPickerProps) {
+  const t = useT();
   const existingDefault = firewalls.find(
     (firewall) => firewall.name === DEFAULT_FIREWALL_NAME,
   );
@@ -72,7 +75,7 @@ export function FirewallPicker({
                 <span className="flex min-w-0 flex-col">
                   <span className="text-fg">{firewall.name}</span>
                   <span className="text-fg-subtle text-xs">
-                    {rulesLabel(firewall.ruleCount)}
+                    {rulesLabel(t, firewall.ruleCount)}
                   </span>
                 </span>
               }

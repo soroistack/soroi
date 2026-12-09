@@ -1,16 +1,21 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Gauge } from "lucide-react";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 
 // Quiet lines on Home: apps whose limits do not fit their use, and servers near their limits.
 export function LimitSuggestions() {
+  const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.apps.limitSuggestions.queryOptions());
   if (data.apps.length === 0 && data.servers.length === 0) return null;
 
   return (
-    <section aria-label="Suggestions" className="flex flex-col gap-1.5">
+    <section
+      aria-label={t("apps.limitSuggestions.suggestions")}
+      className="flex flex-col gap-1.5"
+    >
       {data.servers.map((entry) => (
         <p
           key={`${entry.serverId}:${entry.kind}`}

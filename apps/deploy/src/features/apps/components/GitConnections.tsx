@@ -6,6 +6,7 @@ import {
 import { GitBranch, Unplug } from "lucide-react";
 import { toast } from "sonner";
 import { GitConnectButtons } from "~/features/apps/components/GitConnectButtons";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonVariants } from "~/ui/button-variants";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
@@ -15,6 +16,7 @@ const NAMES = { github: "GitHub", gitlab: "GitLab" } as const;
 
 // The banner that asks for a git connection, or the connected accounts once there are some.
 export function GitConnections() {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: connections } = useSuspenseQuery(
@@ -44,11 +46,13 @@ export function GitConnections() {
     return (
       <GlassPanel className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="flex max-w-[60ch] flex-col gap-1">
-          <h2 className="text-fg text-base font-semibold">Connect your code</h2>
+          <h2 className="text-fg text-base font-semibold">
+            {t("apps.gitConnections.connectYourCode")}
+          </h2>
           <p className="text-fg-muted text-sm">
             {noneConfigured
-              ? "GitHub and GitLab are not set up on this Soroi Deploy yet. You can still deploy images from your own CI."
-              : "Soroi Deploy deploys every push to your branch. Connect GitHub or GitLab once and pick repos when you add apps. Nothing changes in your repo."}
+              ? t("apps.gitConnections.githubAndGitlabAre")
+              : t("apps.gitConnections.soroiDeployDeploysEvery")}
           </p>
         </div>
         <GitConnectButtons variant="primary" />
@@ -58,10 +62,12 @@ export function GitConnections() {
 
   return (
     <section
-      aria-label="Git connections"
+      aria-label={t("apps.gitConnections.gitConnections")}
       className="flex flex-wrap items-center gap-2 text-sm"
     >
-      <span className="text-fg-muted">Connected:</span>
+      <span className="text-fg-muted">
+        {t("apps.gitConnections.connected")}
+      </span>
       {connections.map((connection) => (
         <span
           key={connection.id}
@@ -76,15 +82,15 @@ export function GitConnections() {
             trigger={
               <button
                 type="button"
-                aria-label={`Disconnect ${NAMES[connection.provider]} ${connection.accountLogin}`}
+                aria-label={t("apps.gitConnections.disconnectLabel", { provider: NAMES[connection.provider], account: connection.accountLogin })}
                 className="rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-6 cursor-pointer place-items-center"
               >
                 <Unplug className="size-3.5" />
               </button>
             }
-            title={`Disconnect ${NAMES[connection.provider]} ${connection.accountLogin}?`}
-            description="Soroi Deploy stops seeing these repos. Apps that deploy from them must be deleted first."
-            confirmLabel="Disconnect"
+            title={t("apps.gitConnections.disconnectTitle", { provider: NAMES[connection.provider], account: connection.accountLogin })}
+            description={t("apps.gitConnections.soroiDeployStopsSeeing")}
+            confirmLabel={t("apps.gitConnections.disconnect")}
             tone="danger"
             onConfirm={() =>
               disconnect
@@ -102,7 +108,7 @@ export function GitConnections() {
           href={providers.github.installUrl}
           className={buttonVariants({ variant: "ghost", size: "sm" })}
         >
-          Choose GitHub repos
+          {t("apps.gitConnections.chooseGithubRepos")}
         </a>
       ) : null}
     </section>

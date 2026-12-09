@@ -2,6 +2,7 @@ import type { DokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { DatabaseBackup } from "lucide-react";
 import { useNow } from "~/features/databases/components/use-now";
 import { timeAgo } from "~/features/databases/database-status";
+import { useT } from "~/features/i18n/use-t";
 import { formatBytes } from "~/features/servers/format-metrics";
 import { cn } from "~/ui/class-names";
 import { StatusDot } from "~/ui/StatusDot";
@@ -26,6 +27,7 @@ export function DokkrAppRow({
   className,
   highlighted = false,
 }: DokkrAppRowProps) {
+  const t = useT();
   const now = useNow();
   const backup = dokkr.backup;
   return (
@@ -34,8 +36,14 @@ export function DokkrAppRow({
       className={cn("flex flex-col gap-1.5", className)}
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="text-fg text-sm font-medium">Soroi Deploy</span>
-        <StatusDot status="running" label="Running" className="shrink-0" />
+        <span className="text-fg text-sm font-medium">
+          {t("dokkrHost.dokkrAppRow.soroiDeploy")}
+        </span>
+        <StatusDot
+          status="running"
+          label={t("dokkrHost.dokkrAppRow.running")}
+          className="shrink-0"
+        />
       </div>
       <p className="text-fg-subtle font-mono text-xs">
         {dokkr.build
@@ -50,7 +58,9 @@ export function DokkrAppRow({
             "No backup of Soroi Deploy's database yet."
           ) : backup.lastStatus === "failed" ? (
             <span className="text-danger">
-              Last backup of Soroi Deploy's database failed: {backup.lastError}
+              {t("dokkrHost.dokkrAppRow.lastBackupOfSoroi", {
+                lastError: backup.lastError,
+              })}
             </span>
           ) : backup.uploadedAt && backup.lockedUntil ? (
             `Database backed up ${timeAgo(backup.uploadedAt, now)}, locked until ${formatDay(backup.lockedUntil)}.`

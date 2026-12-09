@@ -6,9 +6,12 @@ import {
   LIVE_HOST_WINDOW,
 } from "~/features/servers/servers";
 import { notFoundOnMissing } from "~/platform/route-errors";
+import { pageTitle } from "~/features/i18n/page-title";
 
 export const Route = createFileRoute("/_app/servers/$serverId")({
-  head: () => ({ meta: [{ title: "Server · Soroi Deploy" }] }),
+  head: () => ({
+    meta: [{ title: pageTitle("pageTitles.server") }],
+  }),
   // The plan whose progress the page shows, e.g. right after a launch.
   validateSearch: z.object({
     plan: z.uuid().optional().catch(undefined),

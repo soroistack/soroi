@@ -1,22 +1,24 @@
 import type { AppDetailData } from "~/features/apps/components/app-detail-types";
 import { Link } from "@tanstack/react-router";
 import { containerSsh } from "~/features/apps/container-shell";
+import { useT } from "~/features/i18n/use-t";
 import { sshLogin } from "~/features/servers/ssh-login";
 import { Card } from "~/ui/Card";
 import { CommandSnippet } from "~/ui/CommandSnippet";
 
 export function SshTab({ app }: { app: AppDetailData }) {
+  const t = useT();
   const serverIp = app.server?.ipv4 ?? null;
   const live = app.currentDeployment;
 
   return (
     <Card
-      title="SSH"
+      title={t("apps.sshTab.ssh")}
       description={
         <>
-          Log in as root with one of your{" "}
+          {t("apps.sshTab.logInAsRoot")}
           <Link to="/ssh-keys" className="text-fg hover:text-ion underline">
-            SSH keys
+            {t("apps.sshTab.sshKeys")}
           </Link>
           .
         </>
@@ -25,7 +27,7 @@ export function SshTab({ app }: { app: AppDetailData }) {
       <div className="flex flex-col gap-3">
         {live ? (
           <CommandSnippet
-            label="SSH into the app's container"
+            label={t("apps.sshTab.sshIntoTheApp")}
             code={containerSsh({
               serverIp,
               slug: app.slug,
@@ -34,17 +36,19 @@ export function SshTab({ app }: { app: AppDetailData }) {
           />
         ) : (
           <p className="text-fg-muted text-sm">
-            The app has no running container yet. Deploy it first.
+            {t("apps.sshTab.theAppHasNo")}
           </p>
         )}
-        <CommandSnippet label="SSH into the server" code={sshLogin(serverIp)} />
+        <CommandSnippet
+          label={t("apps.sshTab.sshIntoTheServer")}
+          code={sshLogin(serverIp)}
+        />
         {live ? (
           <p className="text-fg-muted text-sm">
-            Each deploy starts a new container with a new name. The command uses
-            the live one.{" "}
+            {t("apps.sshTab.eachDeployStartsA")}
             {app.settings.dataPath
               ? `Only files in ${app.settings.dataPath} stay after the next deploy.`
-              : "Files you change in the container are gone after the next deploy."}
+              : t("apps.sshTab.filesYouChangeIn")}
           </p>
         ) : null}
       </div>

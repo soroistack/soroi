@@ -6,6 +6,7 @@ import { RotatePasswordButton } from "~/features/databases/components/RotatePass
 import { Button } from "~/ui/Button";
 import { CopyButton } from "~/ui/CopyButton";
 import { fadeRise } from "~/ui/motion-presets";
+import { useT } from "~/features/i18n/use-t";
 
 interface OneTimeCredentialsProps {
   database: DatabaseDetailData;
@@ -17,6 +18,7 @@ export function OneTimeCredentials({
   database,
   credentials,
 }: OneTimeCredentialsProps) {
+  const t = useT();
   const { pending, revealed } = credentials;
   const show = Boolean(pending ?? revealed);
 
@@ -45,14 +47,14 @@ export function OneTimeCredentials({
                 <code className="text-fg min-w-0 flex-1 font-mono text-sm break-all">
                   {revealed.uri}
                 </code>
-                <CopyButton value={revealed.uri} label="connection string" />
+                <CopyButton value={revealed.uri} label={t("databases.copy.connectionString")} />
               </div>
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="text-fg-muted">Password only:</span>
                 <code className="text-fg font-mono break-all">
                   {revealed.password}
                 </code>
-                <CopyButton value={revealed.password} label="password" />
+                <CopyButton value={revealed.password} label={t("databases.copy.password")} />
               </div>
               <p className="text-fg flex items-start gap-2 text-sm">
                 <TriangleAlert

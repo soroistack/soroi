@@ -16,6 +16,7 @@ import {
   viewRows,
 } from "~/features/app-logs/components/log-view";
 import { LogLineRow } from "~/features/app-logs/components/LogLineRow";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
@@ -35,6 +36,7 @@ interface LogLinesViewProps {
 // A column-reverse scroller starts at the newest line on the server already, stays there as lines
 // arrive, and keeps its place when older lines load above. No script scrolls it.
 export function LogLinesView({ appId, filters }: LogLinesViewProps) {
+  const t = useT();
   const trpc = useTRPC();
   const pages = useSuspenseInfiniteQuery(
     trpc.appLogs.list.infiniteQueryOptions(
@@ -98,28 +100,45 @@ export function LogLinesView({ appId, filters }: LogLinesViewProps) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-fg-muted flex items-center gap-2 text-xs">
           {subscription.status === "error" ? (
-            <StatusDot status="error" showLabel label="Live tail stopped" />
+            <StatusDot
+              status="error"
+              showLabel
+              label={t("appLogs.logLinesView.liveTailStopped")}
+            />
           ) : subscription.status === "pending" ? (
-            <StatusDot status="running" showLabel label="Live" />
+            <StatusDot
+              status="running"
+              showLabel
+              label={t("appLogs.logLinesView.live")}
+            />
           ) : (
-            <StatusDot status="starting" showLabel label="Connecting" />
+            <StatusDot
+              status="starting"
+              showLabel
+              label={t("appLogs.logLinesView.connecting")}
+            />
           )}
           <span className="text-fg-subtle">
-            Times in UTC. Kept for {RETENTION_DAYS} days.
+            {t("appLogs.logLinesView.timesInUtcKept", { RETENTION_DAYS })}
           </span>
         </div>
         <div className="text-fg-subtle flex items-center gap-2 font-mono text-xs tabular-nums">
           <span>
-            {total} {total === 1 ? "line" : "lines"} shown
+            {total} {total === 1 ? "line" : "lines"}{" "}
+            {t("appLogs.logLinesView.shown")}
           </span>
-          <CopyButton value={linesText(lines)} label="shown lines" />
+          <CopyButton
+            value={linesText(lines)}
+            label={t("appLogs.logLinesView.shownLines")}
+          />
         </div>
       </div>
 
       {subscription.status === "error" ? (
         <Alert>
-          New lines stopped coming: {subscription.error.message} Reload the page
-          to try again.
+          {t("appLogs.logLinesView.newLinesStoppedComing", {
+            message: subscription.error.message,
+          })}
         </Alert>
       ) : null}
 
@@ -130,7 +149,7 @@ export function LogLinesView({ appId, filters }: LogLinesViewProps) {
           tabIndex={0}
           role="log"
           aria-live="off"
-          aria-label="App logs"
+          aria-label={t("appLogs.logLinesView.appLogs")}
           className="bg-canvas/80 border-line rounded-control flex max-h-[min(70vh,40rem)] min-h-32 [scrollbar-width:thin] flex-col-reverse overflow-auto border font-mono text-xs leading-5"
         >
           <div className="py-2">
@@ -142,7 +161,7 @@ export function LogLinesView({ appId, filters }: LogLinesViewProps) {
                   loading={pages.isFetchingNextPage}
                   onClick={() => void pages.fetchNextPage()}
                 >
-                  Load older lines
+                  {t("appLogs.logLinesView.loadOlderLines")}
                 </Button>
               </div>
             ) : total > 0 ? (
@@ -174,7 +193,7 @@ export function LogLinesView({ appId, filters }: LogLinesViewProps) {
                         row.label
                       ) : (
                         <span>
-                          New version
+                          {t("appLogs.logLinesView.newVersion")}
                           {row.version?.commitSha ? (
                             <span className="text-fg-muted ml-1.5 font-mono">
                               {row.version.commitSha.slice(0, 7)}
@@ -202,7 +221,7 @@ export function LogLinesView({ appId, filters }: LogLinesViewProps) {
               className="border-line-strong bg-surface-solid text-fg rounded-control absolute right-3 bottom-3 inline-flex h-8 cursor-pointer items-center gap-1.5 border px-3 text-xs shadow-lg"
             >
               <ArrowDownToLine aria-hidden className="size-3.5" />
-              Jump to latest
+              {t("appLogs.logLinesView.jumpToLatest")}
               {unseen > 0 ? (
                 <span className="text-flare font-mono">+{unseen}</span>
               ) : null}

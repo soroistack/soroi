@@ -2,6 +2,7 @@ import type { AppDetailData } from "~/features/apps/components/app-detail-types"
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -11,6 +12,7 @@ import { Select } from "~/ui/Select";
 
 // Moves the app with its database, folder and domains to another app server of the workspace.
 export function MoveAppCard({ app }: { app: AppDetailData }) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
@@ -23,7 +25,7 @@ export function MoveAppCard({ app }: { app: AppDetailData }) {
     onExecuted: async () => {
       await queryClient.invalidateQueries({ queryKey: trpc.apps.pathKey() });
       toast.success(
-        "The move started. Its progress shows at the top of the page.",
+        t("apps.moveAppCard.theMoveStartedIts"),
       );
     },
   });
@@ -40,11 +42,14 @@ export function MoveAppCard({ app }: { app: AppDetailData }) {
 
   return (
     <Card
-      title="Move to another server"
+      title={t("apps.moveAppCard.moveToAnotherServer")}
       description={
         retry
-          ? `The move to ${move?.targetServer ?? "the new server"} stopped: ${move?.error ?? "unknown error"}`
-          : "Soroi Deploy copies the database and the persistent folder, starts the same version on the new server and moves the domains. Apps with data are down for a few minutes."
+          ? t("apps.moveAppCard.moveStopped", {
+              server: move?.targetServer ?? t("apps.moveAppCard.theNewServer"),
+              error: move?.error ?? t("apps.moveAppCard.unknownError"),
+            })
+          : t("apps.moveAppCard.explain")
       }
     >
       {retry ? (
@@ -54,18 +59,18 @@ export function MoveAppCard({ app }: { app: AppDetailData }) {
             loading={change.planning}
             onClick={() => plan(retry)}
           >
-            Retry the move
+            {t("apps.moveAppCard.retryTheMove")}
           </Button>
         </div>
       ) : targets.length === 0 ? (
         <p className="text-fg-muted text-sm">
-          The workspace has no other ready app server. Launch one first.
+          {t("apps.moveAppCard.theWorkspaceHasNo")}
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           <Select
             className="w-64"
-            placeholder="Pick a server"
+            placeholder={t("apps.moveAppCard.pickAServer")}
             value={serverId}
             onValueChange={setServerId}
             disabled={moving}
@@ -83,13 +88,13 @@ export function MoveAppCard({ app }: { app: AppDetailData }) {
               if (serverId) plan(serverId);
             }}
           >
-            Plan the move
+            {t("apps.moveAppCard.planTheMove")}
           </Button>
         </div>
       )}
       <PlanConfirmDialog
         change={change}
-        confirmLabel="Move the app"
+        confirmLabel={t("apps.moveAppCard.moveTheApp")}
         size="md"
       />
     </Card>

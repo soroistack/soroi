@@ -6,6 +6,7 @@ import {
 import { DEPLOYS_PAGE_SIZE } from "~/features/apps/components/app-tabs";
 import { DeploymentRow } from "~/features/apps/components/DeploymentRow";
 import { useNow } from "~/features/databases/components/use-now";
+import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -21,6 +22,7 @@ interface DeploysTabProps {
 
 // Every deploy, newest first, with its log and a way back to any earlier one that ran.
 export function DeploysTab({ app, selectedId, onOpen }: DeploysTabProps) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const now = useNow();
@@ -43,11 +45,14 @@ export function DeploysTab({ app, selectedId, onOpen }: DeploysTabProps) {
   const items = pages.data.pages.flatMap((page) => page.items);
   const pending = app.pendingImage ? (
     <Alert tone="info">
-      CI sent {app.pendingImage.image}
       {app.pendingImage.commitSha
-        ? ` (commit ${app.pendingImage.commitSha.slice(0, 7)})`
-        : ""}
-      . It waits until you press Deploy and stays until that deploy goes live.
+        ? t("apps.deploysTab.ciSentCommit", {
+            image: app.pendingImage.image,
+            commit: app.pendingImage.commitSha.slice(0, 7),
+          })
+        : t("apps.deploysTab.ciSent", {
+            image: app.pendingImage.image,
+          })}
     </Alert>
   ) : null;
 
@@ -58,8 +63,10 @@ export function DeploysTab({ app, selectedId, onOpen }: DeploysTabProps) {
         <GlassPanel className="p-6">
           <p className="text-fg-muted text-sm">
             {app.git
-              ? `No deploys yet. Push to ${app.git.branch ?? "the branch"} or press Deploy.`
-              : "No deploys yet. Your CI starts one through the deploy hook: see the CI tab."}
+              ? app.git.branch
+                ? t("apps.deploysTab.noDeploysPushTo", { branch: app.git.branch })
+                : t("apps.deploysTab.noDeploysPush")
+              : t("apps.deploysTab.noDeploysCi")}
           </p>
         </GlassPanel>
       </div>
@@ -70,7 +77,7 @@ export function DeploysTab({ app, selectedId, onOpen }: DeploysTabProps) {
     <div className="flex flex-col gap-3">
       {pending}
       <GlassPanel className="overflow-hidden">
-        <ol aria-label="Deploys">
+        <ol aria-label={t("apps.deploysTab.deploys")}>
           {items.map((deployment) => (
             <DeploymentRow
               key={deployment.id}
@@ -98,10 +105,13 @@ export function DeploysTab({ app, selectedId, onOpen }: DeploysTabProps) {
           loading={pages.isFetchingNextPage}
           onClick={() => void pages.fetchNextPage()}
         >
-          Show older deploys
+          {t("apps.deploysTab.showOlderDeploys")}
         </Button>
       ) : null}
-      <PlanConfirmDialog change={rollback} confirmLabel="Roll back" />
+      <PlanConfirmDialog
+        change={rollback}
+        confirmLabel={t("apps.deploysTab.rollBack")}
+      />
     </div>
   );
 }

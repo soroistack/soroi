@@ -4,6 +4,7 @@ import { commitUrl, firstLine } from "~/features/apps/components/app-status";
 import { DeployTriggerIcon } from "~/features/apps/components/DeployTriggerIcon";
 import { Badge } from "~/ui/Badge";
 import { cn } from "~/ui/class-names";
+import { useT } from "~/features/i18n/use-t";
 
 interface DeployCommitProps {
   deployment: {
@@ -29,6 +30,7 @@ export function DeployCommit({
   meta,
   className,
 }: DeployCommitProps) {
+  const t = useT();
   const sha = shortSha(deployment.commitSha);
   const href = commitUrl(provider, repo, deployment.commitSha);
   const title =
@@ -42,8 +44,8 @@ export function DeployCommit({
           {deployment.trigger === "rollback" ? (
             <Badge tone="flare" className="h-5 shrink-0 px-1.5">
               {deployment.rollbackOfNumber
-                ? `Rollback to #${deployment.rollbackOfNumber}`
-                : "Rollback"}
+                ? t("apps.deployCommit.rollbackTo", { number: String(deployment.rollbackOfNumber) })
+                : t("apps.deployCommit.rollback")}
             </Badge>
           ) : null}
         </span>

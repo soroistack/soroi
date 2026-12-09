@@ -5,6 +5,8 @@ import { initialNewApp } from "~/features/apps/components/new-app-form";
 import { NewApp } from "~/features/apps/components/NewApp";
 import { useTRPC } from "~/platform/trpc-client";
 import { PageHeader } from "~/ui/PageHeader";
+import { pageTitle } from "~/features/i18n/page-title";
+import { useT } from "~/features/i18n/use-t";
 
 export const Route = createFileRoute("/_app/apps/new")({
   // serverId picks a server. from copies an app's repo and port, e.g. to move it to a new server.
@@ -13,7 +15,9 @@ export const Route = createFileRoute("/_app/apps/new")({
     from: z.uuid().optional().catch(undefined),
   }),
   loaderDeps: ({ search }) => ({ from: search.from }),
-  head: () => ({ meta: [{ title: "New app · Soroi Deploy" }] }),
+  head: () => ({
+    meta: [{ title: pageTitle("pageTitles.newApp") }],
+  }),
   loader: async ({ context, deps }) => {
     const { queryClient, trpc } = context;
     await Promise.all([
@@ -35,6 +39,7 @@ export const Route = createFileRoute("/_app/apps/new")({
 });
 
 function RouteComponent() {
+  const t = useT();
   const { serverId, from } = Route.useSearch();
   const trpc = useTRPC();
   const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
@@ -61,11 +66,15 @@ function RouteComponent() {
   return (
     <main className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-4 py-6 sm:px-8 lg:py-8">
       <PageHeader
-        title={source ? `Move ${source.name}` : "New app"}
+        title={
+          source
+            ? t("routes.appsNew.moveTitle", { name: source.name })
+            : t("routes.appsNew.title")
+        }
         description={
           source
-            ? "Deploy the same repo on a new server. Delete the old app once the new one is live."
-            : "Pick a repo and a server. Soroi Deploy builds it, gives it HTTPS and deploys every push."
+            ? t("routes.appsNew.moveDescription")
+            : t("routes.appsNew.description")
         }
       />
       <NewApp

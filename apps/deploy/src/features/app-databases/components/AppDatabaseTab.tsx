@@ -7,6 +7,7 @@ import { DatabasePlanButton } from "~/features/app-databases/components/Database
 import { DatabaseSharingCard } from "~/features/app-databases/components/DatabaseSharingCard";
 import { TunnelSnippets } from "~/features/app-databases/components/TunnelSnippets";
 import { useAppDatabase } from "~/features/app-databases/components/use-app-database-reveal";
+import { useT } from "~/features/i18n/use-t";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { buttonVariants } from "~/ui/button-variants";
 import { Card } from "~/ui/Card";
@@ -25,6 +26,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 
 // The app's own Postgres on its server: connection facts, a one-time password, an SSH tunnel.
 export function AppDatabaseTab({ appId }: { appId: string }) {
+  const t = useT();
   const state = useAppDatabase(appId);
   const { data } = state;
   const database = data.database;
@@ -37,7 +39,7 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
         <GlassPanel brackets>
           <EmptyState
             icon={Database}
-            title="No database yet"
+            title={t("appDatabases.appDatabaseTab.noDatabaseYet")}
             description={`Give ${data.appName} its own Postgres database on ${server}. Free, backed up, and reachable only from apps on this server. Soroi Deploy sets DATABASE_URL for you.`}
             action={
               <DatabasePlanButton
@@ -45,11 +47,11 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
                 label={
                   <>
                     <Plus />
-                    Add a database
+                    {t("appDatabases.appDatabaseTab.addADatabase")}
                   </>
                 }
                 variant="primary"
-                confirmLabel="Add database"
+                confirmLabel={t("appDatabases.appDatabaseTab.addDatabase")}
                 done="Postgres is on its way. The password shows here once."
               />
             }
@@ -64,7 +66,7 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
     <div className="flex flex-col gap-4">
       <AppDatabaseCredentials state={state} />
       <Card
-        title="Postgres database"
+        title={t("appDatabases.appDatabaseTab.postgresDatabase")}
         description={`On the shared Postgres of ${server}. Only apps on this server can connect.`}
         actions={
           data.instance ? (
@@ -73,7 +75,7 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
               params={{ instanceId: data.instance.id }}
               className={buttonVariants({ size: "sm", variant: "ghost" })}
             >
-              Backups and restore
+              {t("appDatabases.appDatabaseTab.backupsAndRestore")}
               <ArrowRight />
             </Link>
           ) : null
@@ -86,19 +88,25 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
           ) : null}
           {data.instance?.status === "provisioning" ? (
             <span className="text-fg-muted">
-              Postgres starts on the server in a minute or two.
+              {t("appDatabases.appDatabaseTab.postgresStartsOnThe")}
             </span>
           ) : null}
         </div>
         <dl className="grid gap-4 sm:grid-cols-3">
           <Fact
-            label="Host (from apps)"
+            label={t("appDatabases.appDatabaseTab.hostFromApps")}
             value={`${database.host}:${database.port}`}
           />
-          <Fact label="Database" value={database.name} />
-          <Fact label="User" value={database.role} />
           <Fact
-            label="Size"
+            label={t("appDatabases.appDatabaseTab.database")}
+            value={database.name}
+          />
+          <Fact
+            label={t("appDatabases.appDatabaseTab.user")}
+            value={database.role}
+          />
+          <Fact
+            label={t("appDatabases.appDatabaseTab.size")}
             value={
               database.sizeBytes === null
                 ? "—"
@@ -106,13 +114,13 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
             }
           />
           <Fact
-            label="Connections now"
+            label={t("appDatabases.appDatabaseTab.connectionsNow")}
             value={
               database.connections === null ? "—" : String(database.connections)
             }
           />
           <Fact
-            label="Last backup"
+            label={t("appDatabases.appDatabaseTab.lastBackup")}
             value={
               data.instance?.lastBackupAt
                 ? data.instance.lastBackupAt
@@ -126,14 +134,14 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
           />
         </dl>
         <p className="text-fg-muted text-sm">
-          The app gets{" "}
+          {t("appDatabases.appDatabaseTab.theAppGets")}
           {database.envKeys.map((key, index) => (
             <span key={key}>
               {index > 0 ? ", " : ""}
               <code className="text-fg font-mono text-[0.8125rem]">{key}</code>
             </span>
           ))}
-          . They show as keys in the Environment tab.
+          {t("appDatabases.appDatabaseTab.theyShowAsKeys")}
         </p>
         <div className="border-line flex flex-wrap gap-2 border-t pt-4">
           <DatabasePlanButton
@@ -144,11 +152,11 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
             label={
               <>
                 <RotateCw />
-                Rotate password
+                {t("appDatabases.appDatabaseTab.rotatePassword")}
               </>
             }
             disabled={database.status !== "ready"}
-            confirmLabel="Rotate password"
+            confirmLabel={t("appDatabases.appDatabaseTab.rotatePassword")}
             done="New password set. The app restarts with it. Reveal it once above."
           />
           <DatabasePlanButton
@@ -156,12 +164,12 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
             label={
               <>
                 <Trash2 />
-                Delete database
+                {t("appDatabases.appDatabaseTab.deleteDatabase")}
               </>
             }
             variant="danger"
             disabled={data.sharing.usedBy.length > 0}
-            confirmLabel="Delete database"
+            confirmLabel={t("appDatabases.appDatabaseTab.deleteDatabase")}
             done="The database is being deleted. Backups keep it until they expire."
           />
         </div>
@@ -170,24 +178,23 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
       <DatabaseSharingCard data={data} />
 
       <Card
-        title="Connect from your computer"
-        description="Postgres is not open to the internet. You reach it over SSH with your server key."
+        title={t("appDatabases.appDatabaseTab.connectFromYourComputer")}
+        description={t("appDatabases.appDatabaseTab.postgresIsNotOpen")}
       >
         <DatabaseAppSettings settings={database.databaseApp} />
         <span className="text-fg-muted text-sm">
-          Or open a tunnel for psql or dbee:
+          {t("appDatabases.appDatabaseTab.orOpenATunnel")}
         </span>
         <TunnelSnippets snippets={database.tunnel} />
         <p className="text-fg-subtle text-[0.8125rem]">
-          psql asks for the password. For dbee, put it in place of PASSWORD.
-          Reveal it once above, or rotate it to get a new one.
+          {t("appDatabases.appDatabaseTab.psqlAsksForThe")}
         </p>
       </Card>
 
       {data.copies.length > 0 ? (
         <Card
-          title="Restored copies"
-          description="Copied out of a backup. The app still uses its own database: point DATABASE_URL at a copy, or copy rows back yourself."
+          title={t("appDatabases.appDatabaseTab.restoredCopies")}
+          description={t("appDatabases.appDatabaseTab.copiedOutOfA")}
         >
           <ul className="divide-line flex flex-col divide-y">
             {data.copies.map((copy) => (
@@ -212,12 +219,12 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
                   label={
                     <>
                       <Trash2 />
-                      Delete copy
+                      {t("appDatabases.appDatabaseTab.deleteCopy")}
                     </>
                   }
                   variant="ghost"
                   disabled={copy.status !== "ready" && copy.status !== "failed"}
-                  confirmLabel="Delete copy"
+                  confirmLabel={t("appDatabases.appDatabaseTab.deleteCopy")}
                   done="The copy is being deleted."
                 />
               </li>

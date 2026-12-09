@@ -10,6 +10,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronDown, Hourglass } from "lucide-react";
 import { toast } from "sonner";
 import { TimeAgo } from "~/features/databases/components/TimeAgo";
+import { useT } from "~/features/i18n/use-t";
 import { StockHistory } from "~/features/servers/components/StockHistory";
 import {
   STOCK_CHECK_MINUTES,
@@ -36,6 +37,7 @@ const DOT_STATUS: Record<StockWaitRow["status"], ResourceStatus> = {
 const REFRESH_MS = 30_000;
 
 export function StockWaitList() {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [historyFor, setHistoryFor] = useState<string | null>(null);
@@ -61,7 +63,7 @@ export function StockWaitList() {
       title={
         <span className="font-display inline-flex items-center gap-3 text-lg font-medium tracking-tight">
           <Hourglass aria-hidden className="text-ion size-5" />
-          Waiting for stock
+          {t("servers.stockWaitList.waitingForStock")}
         </span>
       }
       description={`Soroi Deploy checks every ${STOCK_CHECK_MINUTES} minutes and runs each one as soon as its location has stock.`}
@@ -86,15 +88,16 @@ export function StockWaitList() {
                     <span className="font-mono uppercase">
                       {wait.serverType}
                     </span>{" "}
-                    in {wait.city}
+                    {t("servers.stockWaitList.in", { city: wait.city })}
                   </span>
                 </span>
                 <span className="text-fg-subtle text-xs">
-                  Queued <TimeAgo at={wait.createdAt} />
+                  {t("servers.stockWaitList.queued")}
+                  <TimeAgo at={wait.createdAt} />
                 </span>
                 {wait.status === "failed" && wait.error ? (
                   <span className="text-danger text-[0.8125rem]">
-                    Failed: {wait.error}
+                    {t("servers.stockWaitList.failed", { error: wait.error })}
                   </span>
                 ) : null}
               </div>
@@ -110,7 +113,7 @@ export function StockWaitList() {
                     params={{ serverId: wait.serverId }}
                     className="text-fg underline"
                   >
-                    Open
+                    {t("servers.stockWaitList.open")}
                   </Link>
                 ) : null}
                 <Button
@@ -126,7 +129,7 @@ export function StockWaitList() {
                       ),
                   )}
                 >
-                  History
+                  {t("servers.stockWaitList.history")}
                   <ChevronDown
                     aria-hidden
                     className={cn(
@@ -144,7 +147,7 @@ export function StockWaitList() {
                     }
                     onClick={() => cancel.mutate({ id: wait.id })}
                   >
-                    Cancel
+                    {t("servers.stockWaitList.cancel")}
                   </Button>
                 ) : null}
               </div>

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 
@@ -16,6 +17,7 @@ export function DownloadLogsButton({
   appId,
   filters,
 }: DownloadLogsButtonProps) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -48,7 +50,7 @@ export function DownloadLogsButton({
   return (
     <Button size="sm" loading={busy} onClick={() => void download()}>
       <Download aria-hidden />
-      Download
+      {t("appLogs.downloadLogsButton.download")}
     </Button>
   );
 }

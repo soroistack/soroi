@@ -6,6 +6,7 @@ import { Clock, Maximize2, PowerOff } from "lucide-react";
 import { toast } from "sonner";
 import { formatCents } from "~/features/billing/format-money";
 import { useNow } from "~/features/databases/components/use-now";
+import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { DiskChoice } from "~/features/servers/components/DiskChoice";
@@ -33,6 +34,7 @@ export function ResizeServerDialog({
   initialTarget,
   trigger,
 }: ResizeServerDialogProps) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const now = useNow();
@@ -101,12 +103,12 @@ export function ResizeServerDialog({
           ) : (
             <Button variant="secondary" {...intent}>
               <Maximize2 />
-              Resize
+              {t("servers.resizeServerDialog.resize")}
             </Button>
           )
         }
         title={`Resize "${server.name}"`}
-        description="The type changes only while the server is off. Your data stays."
+        description={t("servers.resizeServerDialog.theTypeChangesOnly")}
       >
         {options.isPending ? (
           <Spinner />
@@ -133,7 +135,7 @@ export function ResizeServerDialog({
               })}
               value={target}
               onValueChange={setTarget}
-              placeholder="Pick a server type"
+              placeholder={t("servers.resizeServerDialog.pickAServerType")}
             />
             {chosen && chosen.diskGb > server.primaryDiskGb ? (
               <DiskChoice
@@ -146,22 +148,19 @@ export function ResizeServerDialog({
             ) : null}
             {outOfStock ? (
               <Alert tone="info">
-                {chosen.name.toUpperCase()} is out of stock here. Soroi Deploy
-                checks every {STOCK_CHECK_MINUTES} minutes. When stock appears,
-                Soroi Deploy shuts the server down, resizes it and starts it
-                again, so expect about 1–2 minutes of downtime at that moment.
-                If the server is off then, it stays off. You can cancel on the
-                Servers page until it starts.
+                {t("servers.resizeServerDialog.isOutOfStock", {
+                  upperCase: chosen.name.toUpperCase(),
+                  STOCK_CHECK_MINUTES,
+                })}
               </Alert>
             ) : !off ? (
               <p className="text-fg-muted text-sm">
-                Shut the server down first. Soroi Deploy asks the operating
-                system to stop, so nothing is lost.
+                {t("servers.resizeServerDialog.shutTheServerDown")}
               </p>
             ) : null}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button variant="ghost" onClick={() => setOpen(false)}>
-                Cancel
+                {t("servers.resizeServerDialog.cancel")}
               </Button>
               {outOfStock ? (
                 <Button
@@ -176,7 +175,7 @@ export function ResizeServerDialog({
                   }}
                 >
                   <Clock />
-                  Queue resize
+                  {t("servers.resizeServerDialog.queueResize")}
                 </Button>
               ) : !off ? (
                 <Button
@@ -190,7 +189,7 @@ export function ResizeServerDialog({
                   }
                 >
                   <PowerOff />
-                  Shut down server
+                  {t("servers.resizeServerDialog.shutDownServer")}
                 </Button>
               ) : (
                 <Button
@@ -206,14 +205,17 @@ export function ResizeServerDialog({
                     });
                   }}
                 >
-                  Review resize
+                  {t("servers.resizeServerDialog.reviewResize")}
                 </Button>
               )}
             </div>
           </div>
         )}
       </Dialog>
-      <PlanConfirmDialog change={flow} confirmLabel="Resize server" />
+      <PlanConfirmDialog
+        change={flow}
+        confirmLabel={t("servers.resizeServerDialog.resizeServer")}
+      />
     </>
   );
 }

@@ -12,6 +12,7 @@ import {
 } from "~/features/home/components/stack-health";
 import { StackAppChip } from "~/features/home/components/StackAppChip";
 import { setupDotStatus } from "~/features/home/home";
+import { useT } from "~/features/i18n/use-t";
 import { serverLoad } from "~/features/servers/server-load";
 import { SERVER_STATUS_LABELS } from "~/features/servers/servers";
 import { Meter } from "~/ui/Meter";
@@ -32,6 +33,7 @@ interface StackServerCardProps {
 // The card's glow and edge take the color of the server's worst load, so a busy server
 // stands out before anyone reads a number.
 export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
+  const t = useT();
   const load = serverLoad(server.appServer, server.status);
   const pressure = load
     ? serverPressure({
@@ -110,7 +112,9 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
         <dl className="flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between gap-2 text-sm">
-              <dt className="text-fg-muted">Memory</dt>
+              <dt className="text-fg-muted">
+                {t("home.stackServerCard.memory")}
+              </dt>
               <dd className="text-fg font-mono tabular-nums">
                 {load?.memory ? `${Math.round(load.memory.percent)}%` : "–"}
               </dd>
@@ -122,7 +126,9 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
           </div>
           <div className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between gap-2 text-sm">
-              <dt className="text-fg-muted">Disk</dt>
+              <dt className="text-fg-muted">
+                {t("home.stackServerCard.disk")}
+              </dt>
               <dd className="text-fg font-mono tabular-nums">
                 {load?.disk ? `${Math.round(load.disk.percent)}%` : "–"}
               </dd>
@@ -140,13 +146,13 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
         <p className="text-fg-subtle text-xs">
           {appCount === 0
             ? "No apps yet"
-            : `${appCount} ${appCount === 1 ? "app" : "apps"}`}
+            : t("counts.apps", { count: appCount })}
         </p>
         {appCount > 0 || server.sharedPostgres ? (
           <div className="flex flex-wrap gap-1.5">
             {dokkr ? (
               <StackAppChip
-                name="Soroi Deploy"
+                name={t("home.stackServerCard.soroiDeploy")}
                 state="live"
                 memoryBytes={dokkr.memoryBytes}
                 link={{
@@ -171,7 +177,7 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
                 className="rounded-control border-line hover:border-line-strong hover:bg-raised text-fg-muted relative inline-flex h-8 items-center gap-2 border border-dashed px-2.5 text-sm transition-colors"
               >
                 <Database aria-hidden className="text-flare size-3.5" />
-                Postgres
+                {t("home.stackServerCard.postgres")}
               </Link>
             ) : null}
           </div>

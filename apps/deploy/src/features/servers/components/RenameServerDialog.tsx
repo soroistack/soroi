@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Pencil } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "~/features/i18n/use-t";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { serverNameSchema } from "~/features/servers/servers";
 import { useTRPC } from "~/platform/trpc-client";
@@ -12,6 +13,7 @@ import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 
 export function RenameServerDialog({ server }: { server: ServerDetailData }) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -40,11 +42,11 @@ export function RenameServerDialog({ server }: { server: ServerDetailData }) {
       trigger={
         <Button variant="ghost">
           <Pencil />
-          Rename
+          {t("servers.renameServerDialog.rename")}
         </Button>
       }
-      title="Rename server"
-      description="The OS hostname on the server stays as it is."
+      title={t("servers.renameServerDialog.renameServer")}
+      description={t("servers.renameServerDialog.theOsHostnameOn")}
     >
       <form
         noValidate
@@ -59,7 +61,7 @@ export function RenameServerDialog({ server }: { server: ServerDetailData }) {
         }}
       >
         <Field
-          label="Name"
+          label={t("servers.renameServerDialog.name")}
           error={check.success ? null : check.error.issues[0]?.message}
         >
           <Input
@@ -72,7 +74,7 @@ export function RenameServerDialog({ server }: { server: ServerDetailData }) {
         </Field>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={() => setOpen(false)}>
-            Cancel
+            {t("servers.renameServerDialog.cancel")}
           </Button>
           <Button
             type="submit"
@@ -80,7 +82,7 @@ export function RenameServerDialog({ server }: { server: ServerDetailData }) {
             loading={flow.planning}
             disabled={!check.success || check.data === server.name}
           >
-            Rename server
+            {t("servers.renameServerDialog.renameServer")}
           </Button>
         </div>
       </form>

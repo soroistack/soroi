@@ -5,6 +5,7 @@ import { formatCents } from "~/features/billing/format-money";
 import { OBJECT_STORAGE_PRICING_URL } from "~/features/buckets/buckets";
 import { OtherCostRow } from "~/features/costs/components/OtherCostRow";
 import { ServerCostRow } from "~/features/costs/components/ServerCostRow";
+import { useT } from "~/features/i18n/use-t";
 import { findLocation } from "~/features/locations/locations";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
@@ -18,6 +19,7 @@ const NOTE =
   "Estimate from current list prices, excluding VAT. Servers are billed by the hour, capped at the monthly price. Your invoice is the final word.";
 
 export function CostsPage() {
+  const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.costs.overview.queryOptions());
   const { prices, bucketCount, dokkrServer } = data;
@@ -29,28 +31,27 @@ export function CostsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Costs"
-        description="What your cloud resources cost per month, excluding VAT."
+        title={t("costs.costsPage.costs")}
+        description={t("costs.costsPage.whatYourCloudResources")}
       />
       {prices === null ? (
         <Alert tone="info">
-          Prices are unavailable right now, so Soroi Deploy cannot add up your
-          costs. Try again in a few minutes.
+          {t("costs.costsPage.pricesAreUnavailableRight")}
         </Alert>
       ) : null}
       {prices && !priced && buckets === 0 ? (
         <GlassPanel>
           <EmptyState
             icon={Receipt}
-            title="Nothing to pay for yet"
-            description="Servers, extra disks and IP addresses show up here with their monthly price."
+            title={t("costs.costsPage.nothingToPayFor")}
+            description={t("costs.costsPage.serversExtraDisksAnd")}
             action={
               <Link
                 to="/servers/new"
                 className={buttonVariants({ variant: "primary" })}
               >
                 <Rocket />
-                Launch server
+                {t("costs.costsPage.launchServer")}
               </Link>
             }
           />
@@ -60,7 +61,9 @@ export function CostsPage() {
         <>
           <GlassPanel brackets className="flex flex-col gap-2 p-4 sm:p-5">
             <div className="flex items-end justify-between gap-4">
-              <span className="text-fg-muted text-sm">Total per month</span>
+              <span className="text-fg-muted text-sm">
+                {t("costs.costsPage.totalPerMonth")}
+              </span>
               <span className="text-fg font-mono text-2xl tabular-nums sm:text-3xl">
                 {formatCents(
                   prices.totalCents + (dokkrServer?.monthlyCents ?? 0),
@@ -78,8 +81,8 @@ export function CostsPage() {
           </GlassPanel>
           {dokkrServer ? (
             <Card
-              title="Soroi Deploy itself"
-              description="The server Soroi Deploy runs on. Only you see it."
+              title={t("costs.costsPage.soroiDeployItself")}
+              description={t("costs.costsPage.theServerSoroiDeploy")}
             >
               <div className="flex items-start justify-between gap-4">
                 <span className="text-fg-subtle font-mono text-xs">
@@ -97,7 +100,7 @@ export function CostsPage() {
             </Card>
           ) : null}
           {prices.servers.length > 0 ? (
-            <Card title="Servers">
+            <Card title={t("costs.costsPage.servers")}>
               <ul className="divide-line flex flex-col divide-y">
                 {prices.servers.map((server) => (
                   <ServerCostRow key={server.id} server={server} />
@@ -106,7 +109,7 @@ export function CostsPage() {
             </Card>
           ) : null}
           {prices.others.length > 0 ? (
-            <Card title="Other resources">
+            <Card title={t("costs.costsPage.otherResources")}>
               <ul className="divide-line flex flex-col divide-y">
                 {prices.others.map((row) => (
                   <OtherCostRow key={row.id} row={row} />
@@ -117,17 +120,17 @@ export function CostsPage() {
         </>
       ) : null}
       {buckets > 0 ? (
-        <Card title="Object Storage">
+        <Card title={t("costs.costsPage.objectStorage")}>
           <p className="text-fg-muted text-sm">
-            {buckets} {buckets === 1 ? "bucket" : "buckets"} · billed
-            separately.{" "}
+            {buckets} {buckets === 1 ? "bucket" : "buckets"}{" "}
+            {t("costs.costsPage.billedSeparately")}
             <a
               href={OBJECT_STORAGE_PRICING_URL}
               target="_blank"
               rel="noreferrer"
               className="text-fg hover:text-ion underline underline-offset-4"
             >
-              See Object Storage prices
+              {t("costs.costsPage.seeObjectStoragePrices")}
             </a>
           </p>
         </Card>

@@ -1,4 +1,5 @@
 import type { DiskUsage } from "~/features/servers/disk-usage";
+import { useT } from "~/features/i18n/use-t";
 import { formatMemoryGb } from "~/features/servers/format-metrics";
 import { cn } from "~/ui/class-names";
 import { ProgressBar } from "~/ui/ProgressBar";
@@ -21,10 +22,11 @@ interface DiskUsageBarProps {
 }
 
 export function DiskUsageBar({ usage, className }: DiskUsageBarProps) {
+  const t = useT();
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <ProgressBar
-        label="Disk used"
+        label={t("servers.diskUsageBar.diskUsed")}
         showValue
         value={usage.percent}
         tone={DISK_TONE_BAR[usage.tone]}
@@ -35,15 +37,17 @@ export function DiskUsageBar({ usage, className }: DiskUsageBarProps) {
           DISK_TONE_TEXT[usage.tone],
         )}
       >
-        {usage.label} · {formatMemoryGb(usage.freeBytes)} GB free
+        {t("servers.diskUsageBar.gbFree", {
+          label: usage.label,
+          memoryGb: formatMemoryGb(usage.freeBytes),
+        })}
       </p>
       {usage.tone === "ok" ? null : (
         <p className={cn("text-xs", DISK_TONE_TEXT[usage.tone])}>
           {usage.tone === "danger"
             ? "The disk is almost full."
             : "The disk is filling up."}{" "}
-          Builds fail when no space is left. Remove apps you do not use, or
-          resize the server with a bigger disk.
+          {t("servers.diskUsageBar.buildsFailWhenNo")}
         </p>
       )}
     </div>

@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ServerList } from "~/features/servers/components/ServerList";
+import { pageTitle } from "~/features/i18n/page-title";
 
 export const Route = createFileRoute("/_app/servers/")({
-  head: () => ({ meta: [{ title: "Servers · Soroi Deploy" }] }),
+  head: () => ({
+    meta: [{ title: pageTitle("pageTitles.servers") }],
+  }),
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(

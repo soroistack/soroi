@@ -9,6 +9,7 @@ import {
 } from "~/features/approvals/approvals";
 import { ApprovalBatchBar } from "~/features/approvals/components/ApprovalBatchBar";
 import { ApprovalRow } from "~/features/approvals/components/ApprovalRow";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Checkbox } from "~/ui/Checkbox";
 import { EmptyState } from "~/ui/EmptyState";
@@ -17,6 +18,7 @@ import { listItem, staggerDelay } from "~/ui/motion-presets";
 import { PageHeader } from "~/ui/PageHeader";
 
 export function ApprovalList() {
+  const t = useT();
   const trpc = useTRPC();
   const { data: plans } = useSuspenseQuery(
     trpc.operations.listPending.queryOptions(undefined, {
@@ -45,8 +47,8 @@ export function ApprovalList() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        title="Approvals"
-        description="Changes that wait for a person. AI agents can plan paid or destructive changes, but only you can approve them."
+        title={t("approvals.approvalList.approvals")}
+        description={t("approvals.approvalList.changesThatWaitFor")}
         meta={
           plans.length === 1
             ? "1 plan waiting"
@@ -57,8 +59,8 @@ export function ApprovalList() {
         {plans.length === 0 ? (
           <EmptyState
             icon={ShieldCheck}
-            title="Nothing waits for you"
-            description="When an agent plans a paid or destructive change, it shows up here."
+            title={t("approvals.approvalList.nothingWaitsForYou")}
+            description={t("approvals.approvalList.whenAnAgentPlans")}
           />
         ) : (
           <>
@@ -94,9 +96,13 @@ export function ApprovalList() {
                             onCheckedChange={(on) => toggle(ids, on)}
                             label={
                               <span className="text-fg-muted text-sm">
-                                {group.plans.length} plans from{" "}
-                                {describePlanActor(first.actor, agentNames)}
-                                {" · "}
+                                {t("approvals.approvalList.plansFrom", {
+                                  count: group.plans.length,
+                                  describePlanActor: describePlanActor(
+                                    first.actor,
+                                    agentNames,
+                                  ),
+                                })}
                                 <code className="font-mono text-xs">
                                   {first.operation}
                                 </code>

@@ -8,6 +8,7 @@ import { appStateView } from "~/features/apps/components/app-status";
 import { UsageBars } from "~/features/apps/components/UsageBars";
 import { DokkrAppRow } from "~/features/dokkr-host/components/DokkrAppRow";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
+import { useT } from "~/features/i18n/use-t";
 import { ResizeServerDialog } from "~/features/servers/components/ResizeServerDialog";
 import { formatBytes } from "~/features/servers/format-metrics";
 import { useTRPC } from "~/platform/trpc-client";
@@ -30,6 +31,7 @@ interface ServerAppsCardProps {
 
 // The apps that share this server, their load, and plain advice on when to grow.
 export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
+  const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(
     trpc.apps.serverSummary.queryOptions({ serverId: server.id }),
@@ -49,7 +51,7 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
       className={buttonVariants({ size: "sm", variant: "secondary" })}
     >
       <Plus />
-      New app
+      {t("servers.serverAppsCard.newApp")}
     </Link>
   );
 
@@ -113,22 +115,30 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
               params={{ instanceId: data.postgres.id }}
               className="text-fg hover:text-ion"
             >
-              Shared Postgres, up to {formatMb(data.postgres.memoryMb)}
+              {t("servers.serverAppsCard.sharedPostgresUpTo", {
+                mb: formatMb(data.postgres.memoryMb),
+              })}
             </Link>
           ) : (
-            <span>No shared Postgres yet</span>
+            <span>{t("servers.serverAppsCard.noSharedPostgresYet")}</span>
           )}
           <span className="text-fg-subtle">
-            · apps use {formatMb(data.headroom.appsMb)}, the system keeps{" "}
-            {formatMb(data.headroom.systemMb)},{" "}
-            {formatMb(Math.max(0, data.headroom.freeMb))} free of{" "}
-            {formatMb(data.headroom.totalMb)}
+            {t("servers.serverAppsCard.appsUseTheSystem", {
+              mb: formatMb(data.headroom.appsMb),
+              mb2: formatMb(data.headroom.systemMb),
+            })}
+            {formatMb(Math.max(0, data.headroom.freeMb))}{" "}
+            {t("servers.serverAppsCard.freeOf", {
+              mb: formatMb(data.headroom.totalMb),
+            })}
           </span>
         </p>
       ) : null}
 
       {appCount === 0 ? (
-        <p className="text-fg-muted text-sm">No apps here yet.</p>
+        <p className="text-fg-muted text-sm">
+          {t("servers.serverAppsCard.noAppsHereYet")}
+        </p>
       ) : (
         <ul className="divide-line flex flex-col divide-y">
           {dokkrHere ? (
@@ -156,12 +166,14 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
                   <span className="flex flex-wrap items-center gap-x-3 text-xs">
                     <StatusDot
                       status={appStateView(app).dot}
-                      label={appStateView(app).label}
+                      label={t(appStateView(app).labelKey)}
                     />
                     {average ? (
                       <span className="text-fg-subtle font-mono tabular-nums">
-                        24 h: {average.cpuAvgPercent}% CPU ·{" "}
-                        {formatBytes(average.memoryAvgBytes)}
+                        {t("servers.serverAppsCard.n24HCpu", {
+                          cpuAvgPercent: average.cpuAvgPercent,
+                          bytes: formatBytes(average.memoryAvgBytes),
+                        })}
                       </span>
                     ) : null}
                   </span>

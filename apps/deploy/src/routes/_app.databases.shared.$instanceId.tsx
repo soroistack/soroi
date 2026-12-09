@@ -1,9 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SharedPostgresDetail } from "~/features/app-databases/components/SharedPostgresDetail";
 import { notFoundOnMissing } from "~/platform/route-errors";
+import { pageTitle } from "~/features/i18n/page-title";
 
 export const Route = createFileRoute("/_app/databases/shared/$instanceId")({
-  head: () => ({ meta: [{ title: "Postgres on app server · Soroi Deploy" }] }),
+  head: () => ({
+    meta: [{ title: pageTitle("pageTitles.sharedPostgres") }],
+  }),
   loader: async ({ context, params }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(

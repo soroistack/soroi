@@ -5,6 +5,8 @@ import { Rocket, Server } from "lucide-react";
 import { useLiveApps } from "~/features/apps/components/use-live-apps";
 import { formatCents } from "~/features/billing/format-money";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
+import { Msg } from "~/features/i18n/components/Msg";
+import { useT } from "~/features/i18n/use-t";
 import { ServerSummaryStrip } from "~/features/servers/components/ServerSummaryStrip";
 import { ServerUsageBars } from "~/features/servers/components/ServerUsageBars";
 import { StockWaitList } from "~/features/servers/components/StockWaitList";
@@ -70,7 +72,10 @@ const columns = column.columns([
             {type.name}
           </span>
           <span className="text-fg-subtle text-xs">
-            {type.cores} vCPU · {type.memoryGb} GB
+            <Msg
+              id="servers.serverList.vcpuGb"
+              values={{ cores: type.cores, memoryGb: type.memoryGb }}
+            />
           </span>
         </span>
       );
@@ -121,6 +126,7 @@ const columns = column.columns([
 ]);
 
 export function ServerList() {
+  const t = useT();
   const trpc = useTRPC();
   const { data: list } = useSuspenseQuery(trpc.servers.list.queryOptions());
   const { data: apps } = useSuspenseQuery(trpc.apps.list.queryOptions());
@@ -141,15 +147,15 @@ export function ServerList() {
   const launch = (
     <Link to="/servers/new" className={buttonVariants({ variant: "primary" })}>
       <Rocket />
-      Launch server
+      {t("servers.serverList.launchServer")}
     </Link>
   );
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Servers"
-        description="Cloud servers in your workspace, billed by the hour."
+        title={t("servers.serverList.servers")}
+        description={t("servers.serverList.cloudServersInYour")}
         actions={servers.length > 0 ? launch : undefined}
       />
       <StockWaitList />
@@ -157,8 +163,8 @@ export function ServerList() {
         <GlassPanel>
           <EmptyState
             icon={Server}
-            title="No servers yet"
-            description="Launch a server in any of six locations. It is ready in about a minute."
+            title={t("servers.serverList.noServersYet")}
+            description={t("servers.serverList.launchAServerIn")}
             action={launch}
           />
         </GlassPanel>
@@ -166,7 +172,7 @@ export function ServerList() {
         <>
           <ServerSummaryStrip servers={servers} />
           <DataTable
-            caption="Servers"
+            caption={t("servers.serverList.servers")}
             columns={columns}
             data={servers}
             getRowId={(server) => server.id}

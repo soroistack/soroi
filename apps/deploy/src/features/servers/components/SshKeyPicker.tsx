@@ -1,4 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { useT } from "~/features/i18n/use-t";
 import { AddSshKeyDialog } from "~/features/ssh-keys/components/AddSshKeyDialog";
 import { useTRPC } from "~/platform/trpc-client";
 import { Checkbox } from "~/ui/Checkbox";
@@ -9,6 +10,7 @@ interface SshKeyPickerProps {
 }
 
 export function SshKeyPicker({ value, onChange }: SshKeyPickerProps) {
+  const t = useT();
   const trpc = useTRPC();
   const { data: keys } = useSuspenseQuery(trpc.sshKeys.list.queryOptions());
 
@@ -16,7 +18,7 @@ export function SshKeyPicker({ value, onChange }: SshKeyPickerProps) {
     <div className="flex flex-col gap-3">
       {keys.length === 0 ? (
         <p className="text-fg-muted text-sm">
-          Soroi Deploy never sets a root password, so you need a key to log in.
+          {t("servers.sshKeyPicker.soroiDeployNeverSets")}
         </p>
       ) : (
         <ul className="flex flex-col gap-2">

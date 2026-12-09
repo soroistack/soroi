@@ -1,11 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getNotEnabledWorkspace } from "~/features/accounts/session-guards";
 import { NotEnabledPage } from "~/features/workspaces/components/NotEnabledPage";
+import { pageTitle } from "~/features/i18n/page-title";
 
 // The active Soroi workspace has no Deploy settings row (`pnpm workspace:enable` turns it on).
 export const Route = createFileRoute("/not-enabled")({
   staticData: { shell: false },
-  head: () => ({ meta: [{ title: "Deploy is not enabled · Soroi Deploy" }] }),
+  head: () => ({
+    meta: [{ title: pageTitle("pageTitles.notEnabled") }],
+  }),
   loader: () => getNotEnabledWorkspace(),
   component: RouteComponent,
 });

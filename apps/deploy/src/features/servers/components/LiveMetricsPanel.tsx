@@ -3,6 +3,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useSubscription } from "@trpc/tanstack-react-query";
 import { useLiveApps } from "~/features/apps/components/use-live-apps";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
+import { useT } from "~/features/i18n/use-t";
 import { DiskHistoryChart } from "~/features/servers/components/DiskHistoryChart";
 import { MemoryHistoryChart } from "~/features/servers/components/MemoryHistoryChart";
 import {
@@ -24,6 +25,7 @@ import { GlassPanel } from "~/ui/GlassPanel";
 import { LiveChart } from "~/ui/LiveChart";
 
 export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const hostQuery = trpc.servers.hostHistory.queryOptions({
@@ -74,7 +76,9 @@ export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
   return (
     <GlassPanel brackets className="flex flex-col gap-5 p-4 sm:p-5">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-fg text-base font-semibold">Live telemetry</h2>
+        <h2 className="text-fg text-base font-semibold">
+          {t("servers.liveMetricsPanel.liveTelemetry")}
+        </h2>
         <span className="text-fg-subtle font-mono text-xs">
           {subscription.status === "error"
             ? "telemetry unavailable"
@@ -83,11 +87,11 @@ export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
       </header>
       {server.status === "off" ? (
         <p className="text-fg-muted text-sm">
-          The server is off. Telemetry starts again when it runs.
+          {t("servers.liveMetricsPanel.theServerIsOff")}
         </p>
       ) : null}
       <LiveChart
-        label="CPU, all cores"
+        label={t("servers.liveMetricsPanel.cpuAllCores")}
         unit="%"
         points={series("cpu")}
         min={0}
@@ -98,7 +102,7 @@ export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
       />
       <div className="grid gap-5 sm:grid-cols-2">
         <LiveChart
-          label="Network in"
+          label={t("servers.liveMetricsPanel.networkIn")}
           points={series("netIn")}
           min={0}
           intervalMs={LIVE_METRICS_INTERVAL_MS}
@@ -106,7 +110,7 @@ export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
           markers={markers}
         />
         <LiveChart
-          label="Network out"
+          label={t("servers.liveMetricsPanel.networkOut")}
           tone="flare"
           points={series("netOut")}
           min={0}
@@ -120,14 +124,14 @@ export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
           {host.memory.length > 0 ? (
             <MemoryHistoryChart
               readings={host.memory}
-              label="Memory used, last 24 hours"
+              label={t("servers.liveMetricsPanel.memoryUsedLast24")}
               markers={markers}
             />
           ) : null}
           {host.disk.length > 0 ? (
             <DiskHistoryChart
               readings={host.disk}
-              label="Disk used, last 24 hours"
+              label={t("servers.liveMetricsPanel.diskUsedLast24")}
               markers={markers}
             />
           ) : null}

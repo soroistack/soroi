@@ -11,6 +11,7 @@ import {
 } from "~/features/audit/components/audit-display";
 import { AuditActorBadge } from "~/features/audit/components/AuditActorBadge";
 import { AuditDetailValue } from "~/features/audit/components/AuditDetailValue";
+import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { duration, ease } from "~/ui/motion-presets";
 
@@ -39,6 +40,7 @@ interface AuditEventItemProps {
 }
 
 export function AuditEventItem({ event, agentNames }: AuditEventItemProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const detailsId = useId();
   const details = Object.entries(event.details ?? {});
@@ -101,7 +103,9 @@ export function AuditEventItem({ event, agentNames }: AuditEventItemProps) {
             transition={{ duration: duration.base, ease: ease.out }}
             className="border-line bg-raised/40 rounded-control grid gap-x-4 gap-y-2 border p-3 text-[0.8125rem] sm:grid-cols-[10rem_1fr]"
           >
-            <dt className="text-fg-subtle">Subject</dt>
+            <dt className="text-fg-subtle">
+              {t("audit.auditEventItem.subject")}
+            </dt>
             <dd className="text-fg">
               {event.subjectLabel}
               {event.subjectId ? (

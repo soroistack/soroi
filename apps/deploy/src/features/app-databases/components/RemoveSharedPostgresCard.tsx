@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { formatMb } from "~/features/app-databases/app-databases";
+import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -15,6 +16,7 @@ export function RemoveSharedPostgresCard({
 }: {
   detail: SharedPostgresDetail;
 }) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -36,7 +38,7 @@ export function RemoveSharedPostgresCard({
   }
   return (
     <Card
-      title="Remove this Postgres"
+      title={t("appDatabases.removeSharedPostgresCard.removeThisPostgres")}
       description={`No database is left on it. Removing it frees ${formatMb(detail.memoryMb)} of memory on the server. A database you add later starts a new one.`}
       actions={
         <Button
@@ -50,11 +52,14 @@ export function RemoveSharedPostgresCard({
             })
           }
         >
-          Remove Postgres
+          {t("appDatabases.removeSharedPostgresCard.removePostgres")}
         </Button>
       }
     >
-      <PlanConfirmDialog change={flow} confirmLabel="Remove Postgres" />
+      <PlanConfirmDialog
+        change={flow}
+        confirmLabel={t("appDatabases.removeSharedPostgresCard.removePostgres")}
+      />
     </Card>
   );
 }

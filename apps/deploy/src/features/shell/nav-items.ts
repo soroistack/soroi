@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import type { MessageKey } from "~/features/i18n/messages";
 import {
   AppWindow,
   Archive,
@@ -16,7 +17,8 @@ import {
 } from "lucide-react";
 
 export interface NavItem {
-  label: string;
+  // A key in the locale files; t() gives the text.
+  label: MessageKey;
   // Some targets have no route yet. NavLink casts `to` for the typed router.
   to: string;
   icon: LucideIcon;
@@ -34,7 +36,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   {
-    label: "Home",
+    label: "nav.home",
     to: "/",
     icon: StackMapIcon,
     group: "main",
@@ -42,7 +44,7 @@ export const NAV_ITEMS: NavItem[] = [
     keywords: ["overview", "dashboard", "server cards", "quick launch"],
   },
   {
-    label: "Apps",
+    label: "nav.apps",
     to: "/apps",
     icon: AppWindow,
     group: "main",
@@ -50,7 +52,7 @@ export const NAV_ITEMS: NavItem[] = [
     keywords: ["deploy", "deploys", "git", "github", "repo", "push"],
   },
   {
-    label: "Servers",
+    label: "nav.servers",
     to: "/servers",
     icon: Server,
     group: "main",
@@ -58,7 +60,7 @@ export const NAV_ITEMS: NavItem[] = [
     keywords: ["vm", "instance", "machine"],
   },
   {
-    label: "Databases",
+    label: "nav.databases",
     to: "/databases",
     icon: Database,
     group: "main",
@@ -66,14 +68,14 @@ export const NAV_ITEMS: NavItem[] = [
     keywords: ["postgres", "sql", "db"],
   },
   {
-    label: "Domains",
+    label: "nav.domains",
     to: "/domains",
     icon: Globe,
     group: "main",
     keywords: ["dns", "records", "a record", "https"],
   },
   {
-    label: "Approvals",
+    label: "nav.approvals",
     to: "/approvals",
     icon: ShieldCheck,
     group: "main",
@@ -81,28 +83,28 @@ export const NAV_ITEMS: NavItem[] = [
     keywords: ["pending", "plans", "approve", "agent", "mcp", "confirm"],
   },
   {
-    label: "SSH keys",
+    label: "nav.sshKeys",
     to: "/ssh-keys",
     icon: KeyRound,
     group: "advanced",
     keywords: ["ssh", "public key", "access"],
   },
   {
-    label: "Firewalls",
+    label: "nav.firewalls",
     to: "/firewalls",
     icon: ShieldHalf,
     group: "advanced",
     keywords: ["rules", "ports", "security"],
   },
   {
-    label: "Vulnerabilities",
+    label: "nav.vulnerabilities",
     to: "/vulnerabilities",
     icon: ShieldAlert,
     group: "advanced",
     keywords: ["cve", "security", "patch", "exploit", "updates"],
   },
   {
-    label: "Buckets",
+    label: "nav.buckets",
     to: "/buckets",
     icon: Archive,
     group: "advanced",
@@ -110,21 +112,21 @@ export const NAV_ITEMS: NavItem[] = [
     keywords: ["s3", "object storage", "uploads", "files"],
   },
   {
-    label: "Costs",
+    label: "nav.costs",
     to: "/costs",
     icon: Receipt,
     group: "account",
     keywords: ["billing", "price", "prices", "money", "invoice", "monthly"],
   },
   {
-    label: "Audit log",
+    label: "nav.audit",
     to: "/audit",
     icon: ScrollText,
     group: "account",
     keywords: ["events", "history", "activity"],
   },
   {
-    label: "Settings",
+    label: "nav.settings",
     to: "/settings",
     icon: Settings,
     group: "account",

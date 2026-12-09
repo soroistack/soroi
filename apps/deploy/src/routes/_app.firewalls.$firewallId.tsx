@@ -1,9 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FirewallDetail } from "~/features/firewalls/components/FirewallDetail";
 import { notFoundOnMissing } from "~/platform/route-errors";
+import { pageTitle } from "~/features/i18n/page-title";
 
 export const Route = createFileRoute("/_app/firewalls/$firewallId")({
-  head: () => ({ meta: [{ title: "Firewall · Soroi Deploy" }] }),
+  head: () => ({
+    meta: [{ title: pageTitle("pageTitles.firewall") }],
+  }),
   loader: async ({ context, params }) => {
     await context.queryClient
       .ensureQueryData(

@@ -5,6 +5,7 @@ import type {
 import type { ServerTypeGroup } from "~/features/servers/servers";
 import { useState } from "react";
 import { Lock } from "lucide-react";
+import { useT } from "~/features/i18n/use-t";
 import { ServerTypeTile } from "~/features/servers/components/ServerTypeTile";
 import { SERVER_TYPE_GROUPS } from "~/features/servers/servers";
 import { Alert } from "~/ui/Alert";
@@ -32,6 +33,7 @@ export function ServerTypePicker({
   value,
   onChange,
 }: ServerTypePickerProps) {
+  const t = useT();
   const selectedGroup = serverTypes.find((type) => type.name === value)?.group;
   const [group, setGroup] = useState<ServerTypeGroup>(
     selectedGroup ?? "shared",
@@ -57,7 +59,7 @@ export function ServerTypePicker({
         ) : null}
         <div
           role="radiogroup"
-          aria-label="Server type"
+          aria-label={t("servers.serverTypePicker.serverType")}
           className="flex flex-col gap-2"
         >
           {types.map((type) => (
@@ -86,7 +88,10 @@ export function ServerTypePicker({
             {SERVER_TYPE_GROUPS[key].label}
             {key === "dedicated" &&
             serverTypes.some((type) => type.group === key && type.locked) ? (
-              <Lock aria-label="Locked" className="size-3.5" />
+              <Lock
+                aria-label={t("servers.serverTypePicker.locked")}
+                className="size-3.5"
+              />
             ) : null}
           </span>
         ),

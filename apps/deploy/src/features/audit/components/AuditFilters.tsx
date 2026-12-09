@@ -5,6 +5,7 @@ import {
   eventLabel,
   subjectLabel,
 } from "~/features/audit/components/audit-display";
+import { useT } from "~/features/i18n/use-t";
 import { Badge } from "~/ui/Badge";
 import { Field } from "~/ui/Field";
 import { Select } from "~/ui/Select";
@@ -17,9 +18,10 @@ interface AuditFiltersProps {
 }
 
 export function AuditFilters({ filter, onFilterChange }: AuditFiltersProps) {
+  const t = useT();
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-      <Field label="Event" className="sm:w-56">
+      <Field label={t("audit.auditFilters.event")} className="sm:w-56">
         <Select
           items={[
             { value: ALL, label: "All events" },
@@ -37,7 +39,7 @@ export function AuditFilters({ filter, onFilterChange }: AuditFiltersProps) {
           }
         />
       </Field>
-      <Field label="Subject" className="sm:w-48">
+      <Field label={t("audit.auditFilters.subject")} className="sm:w-48">
         <Select
           items={[
             { value: ALL, label: "All subjects" },
@@ -61,7 +63,7 @@ export function AuditFilters({ filter, onFilterChange }: AuditFiltersProps) {
           {filter.subjectId}
           <button
             type="button"
-            aria-label="Clear subject filter"
+            aria-label={t("audit.auditFilters.clearSubjectFilter")}
             onClick={() => onFilterChange({ ...filter, subjectId: undefined })}
             className="text-fg-subtle hover:text-fg cursor-pointer"
           >

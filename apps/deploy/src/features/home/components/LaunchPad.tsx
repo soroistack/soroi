@@ -1,16 +1,18 @@
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
+import { useT } from "~/features/i18n/use-t";
 import { buttonVariants } from "~/ui/button-variants";
 
 // The empty Home: a pad, a rocket and the ring it will take.
 export function LaunchPad() {
+  const t = useT();
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 py-4">
       <svg
         viewBox="0 0 240 150"
         className="w-full max-w-72"
         role="img"
-        aria-label="An empty launch pad"
+        aria-label={t("home.launchPad.anEmptyLaunchPad")}
       >
         <path
           d="M30 118 A92 74 0 0 1 210 118"
@@ -64,14 +66,14 @@ export function LaunchPad() {
       </svg>
       <div className="flex flex-col items-center gap-3 text-center">
         <p className="text-fg-muted max-w-[34ch] text-sm">
-          Your servers show up here as planets and your apps as their moons.
+          {t("home.launchPad.yourServersShowUp")}
         </p>
         <Link
           to="/servers/new"
           className={buttonVariants({ variant: "secondary", size: "sm" })}
         >
           <Plus />
-          New server
+          {t("home.launchPad.newServer")}
         </Link>
       </div>
     </div>

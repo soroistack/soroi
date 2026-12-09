@@ -1,8 +1,10 @@
 import type { ServerCostView } from "~/features/costs/cost-types";
 import { Link } from "@tanstack/react-router";
 import { formatCents } from "~/features/billing/format-money";
+import { useT } from "~/features/i18n/use-t";
 
 export function ServerCostRow({ server }: { server: ServerCostView }) {
+  const t = useT();
   return (
     <li className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
       <div className="flex items-start justify-between gap-4">
@@ -37,7 +39,9 @@ export function ServerCostRow({ server }: { server: ServerCostView }) {
         ))}
         {server.unpricedParts > 0 ? (
           <div className="flex justify-between gap-4">
-            <dt className="text-fg-subtle">Not in the price list</dt>
+            <dt className="text-fg-subtle">
+              {t("costs.serverCostRow.notInThePrice")}
+            </dt>
             <dd className="text-fg-subtle shrink-0 font-mono">—</dd>
           </div>
         ) : null}

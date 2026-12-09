@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { formatPlanCost } from "~/features/approvals/approvals";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
@@ -12,6 +13,7 @@ function message(error: unknown, fallback: string) {
 }
 
 export function ApprovalActions({ plan }: { plan: Plan }) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -69,7 +71,7 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
         loading={execute.isPending}
         onClick={() => void run().then(refresh)}
       >
-        Run approved plan
+        {t("approvals.approvalActions.runApprovedPlan")}
       </Button>
     );
   }
@@ -83,7 +85,7 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
         disabled={approve.isPending || execute.isPending}
         onClick={() => void rejectPlan()}
       >
-        Reject
+        {t("approvals.approvalActions.reject")}
       </Button>
       <ConfirmDialog
         trigger={
@@ -91,7 +93,7 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
             variant={plan.destructive ? "danger" : "primary"}
             disabled={reject.isPending}
           >
-            Approve
+            {t("approvals.approvalActions.approve")}
           </Button>
         }
         title={
@@ -99,9 +101,9 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
             ? "Approve a destructive change?"
             : "Approve this change?"
         }
-        description="Soroi Deploy runs the plan right after you approve it."
+        description={t("approvals.approvalActions.soroiDeployRunsThe")}
         tone={plan.destructive ? "danger" : "primary"}
-        confirmLabel="Approve and run"
+        confirmLabel={t("approvals.approvalActions.approveAndRun")}
         onConfirm={approveAndRun}
       >
         <div className="border-line bg-raised/50 rounded-control flex flex-col gap-2 border p-3 text-sm">
@@ -111,7 +113,7 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
             ))}
           </ul>
           <p className="text-fg-muted">
-            Cost:{" "}
+            {t("approvals.approvalActions.cost")}
             <span className="text-fg font-mono tabular-nums">
               {formatPlanCost(plan.cost)}
             </span>

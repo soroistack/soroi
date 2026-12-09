@@ -1,5 +1,6 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Check, ChevronsUpDown } from "lucide-react";
+import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { inputClasses } from "~/ui/input-classes";
 import { popupClasses, popupItemClasses } from "~/ui/popup-classes";
@@ -33,6 +34,7 @@ export function Combobox<TValue extends string>({
   disabled,
   className,
 }: ComboboxProps<TValue>) {
+  const t = useT();
   const selected = items.find((item) => item.value === value) ?? null;
   return (
     <BaseCombobox.Root
@@ -52,7 +54,7 @@ export function Combobox<TValue extends string>({
           className={cn(inputClasses, "h-10 pr-9")}
         />
         <BaseCombobox.Trigger
-          aria-label="Show all"
+          aria-label={t("ui.combobox.showAll")}
           className="text-fg-subtle hover:text-fg absolute inset-y-0 right-0 grid w-9 cursor-pointer place-items-center"
         >
           <ChevronsUpDown className="size-4" />

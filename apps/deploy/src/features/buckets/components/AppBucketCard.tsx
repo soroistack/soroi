@@ -3,6 +3,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { bucketEnvKeys, bucketLocationLabel } from "~/features/buckets/buckets";
+import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -49,6 +50,7 @@ function EnvNames({
 }
 
 function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: view } = useSuspenseQuery(
@@ -77,7 +79,7 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
     const { attachment } = view;
     return (
       <Card
-        title="Bucket"
+        title={t("buckets.appBucketCard.bucket")}
         description={`Files in ${attachment.name} survive deploys and losing the server.`}
         actions={
           <Button
@@ -90,23 +92,29 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
               })
             }
           >
-            Detach
+            {t("buckets.appBucketCard.detach")}
           </Button>
         }
       >
         <dl className="grid gap-3 text-sm sm:grid-cols-3">
           <div className="flex flex-col gap-0.5">
-            <dt className="text-fg-subtle">Bucket</dt>
+            <dt className="text-fg-subtle">
+              {t("buckets.appBucketCard.bucket")}
+            </dt>
             <dd className="text-fg font-mono">{attachment.name}</dd>
           </div>
           <div className="flex flex-col gap-0.5">
-            <dt className="text-fg-subtle">Location</dt>
+            <dt className="text-fg-subtle">
+              {t("buckets.appBucketCard.location")}
+            </dt>
             <dd className="text-fg">
               {bucketLocationLabel(attachment.location)}
             </dd>
           </div>
           <div className="flex flex-col gap-0.5">
-            <dt className="text-fg-subtle">Folder</dt>
+            <dt className="text-fg-subtle">
+              {t("buckets.appBucketCard.folder")}
+            </dt>
             <dd className="text-fg font-mono">
               {attachment.prefix ?? "Whole bucket"}
             </dd>
@@ -116,7 +124,10 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
           <EnvNames keys={attachment.envKeys} ownEnvKeys={ownEnvKeys} />
           <p className="text-fg-subtle text-[0.8125rem]">{hint}</p>
         </div>
-        <PlanConfirmDialog change={change} confirmLabel="Detach bucket" />
+        <PlanConfirmDialog
+          change={change}
+          confirmLabel={t("buckets.appBucketCard.detachBucket")}
+        />
       </Card>
     );
   }
@@ -124,8 +135,8 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
   if (!view.enabled) {
     return (
       <Card
-        title="Bucket"
-        description="App storage is not set up on this Soroi Deploy yet. The operator sets APP_BUCKETS_S3_ACCESS_KEY and APP_BUCKETS_S3_SECRET_KEY."
+        title={t("buckets.appBucketCard.bucket")}
+        description={t("buckets.appBucketCard.appStorageIsNot")}
       />
     );
   }
@@ -133,15 +144,15 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
   if (view.buckets.length === 0) {
     return (
       <Card
-        title="Bucket"
-        description="Keep uploads in a bucket, so they survive losing the server."
+        title={t("buckets.appBucketCard.bucket")}
+        description={t("buckets.appBucketCard.keepUploadsInA")}
       >
         <p className="text-fg-muted text-sm">
-          No buckets yet.{" "}
+          {t("buckets.appBucketCard.noBucketsYet")}
           <Link to="/buckets" className="text-ion hover:underline">
-            Create one in Buckets
+            {t("buckets.appBucketCard.createOneInBuckets")}
           </Link>
-          , then attach it here.
+          {t("buckets.appBucketCard.thenAttachItHere")}
         </p>
       </Card>
     );
@@ -150,11 +161,11 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
   const prefix = ownFolder ? view.ownFolderPrefix : null;
   return (
     <Card
-      title="Bucket"
-      description="Keep uploads in a bucket, so they survive losing the server. Many apps can share one bucket."
+      title={t("buckets.appBucketCard.bucket")}
+      description={t("buckets.appBucketCard.keepUploadsInA2")}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Bucket">
+        <Field label={t("buckets.appBucketCard.bucket")}>
           <Combobox
             items={view.buckets.map((bucket) => ({
               value: bucket.id,
@@ -163,14 +174,14 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
             }))}
             value={bucketId}
             onValueChange={setBucketId}
-            placeholder="Search buckets…"
+            placeholder={t("buckets.appBucketCard.searchBuckets")}
           />
         </Field>
         <div className="flex flex-col justify-end gap-1.5 pb-1">
           <Switch
             checked={ownFolder}
             onCheckedChange={setOwnFolder}
-            label="Own folder in the bucket"
+            label={t("buckets.appBucketCard.ownFolderInThe")}
           />
           <p className="text-fg-subtle text-[0.8125rem]">
             {ownFolder
@@ -196,10 +207,13 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
             });
           }}
         >
-          Attach bucket
+          {t("buckets.appBucketCard.attachBucket")}
         </Button>
       </div>
-      <PlanConfirmDialog change={change} confirmLabel="Attach bucket" />
+      <PlanConfirmDialog
+        change={change}
+        confirmLabel={t("buckets.appBucketCard.attachBucket")}
+      />
     </Card>
   );
 }

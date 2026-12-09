@@ -1,4 +1,5 @@
 import type { LinkableVolume } from "~/features/servers/server-outputs";
+import { useT } from "~/features/i18n/use-t";
 import { Checkbox } from "~/ui/Checkbox";
 
 interface VolumePickerProps {
@@ -15,11 +16,11 @@ export function VolumePicker({
   value,
   onChange,
 }: VolumePickerProps) {
+  const t = useT();
   if (volumes.length === 0) {
     return (
       <p className="text-fg-subtle text-sm">
-        No free volume in {city}. Volumes attach only to servers in their own
-        location.
+        {t("servers.volumePicker.noFreeVolumeIn", { city })}
       </p>
     );
   }
@@ -43,7 +44,7 @@ export function VolumePicker({
               <span className="flex min-w-0 items-baseline justify-between gap-3">
                 <span className="text-fg">{volume.name}</span>
                 <span className="text-fg-subtle font-mono text-xs tabular-nums">
-                  {volume.sizeGb} GB
+                  {t("servers.volumePicker.gb", { sizeGb: volume.sizeGb })}
                 </span>
               </span>
             }

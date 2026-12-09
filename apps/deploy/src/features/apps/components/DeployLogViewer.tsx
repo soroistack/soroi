@@ -1,3 +1,4 @@
+import type { MessageKey } from "~/features/i18n/messages";
 import type {
   LogBuffer,
   LogStream,
@@ -16,6 +17,7 @@ import {
   logText,
 } from "~/features/apps/components/deploy-log";
 import { LOG_STREAMS } from "~/features/apps/host-protocol";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { cn } from "~/ui/class-names";
@@ -23,11 +25,11 @@ import { CopyButton } from "~/ui/CopyButton";
 import { duration, ease } from "~/ui/motion-presets";
 import { Skeleton } from "~/ui/Skeleton";
 
-const STREAM_LABELS: Record<LogStream, string> = {
-  build: "Build",
-  release: "Release",
-  deploy: "Deploy",
-  runtime: "Runtime",
+const STREAM_LABELS: Record<LogStream, MessageKey> = {
+  build: "apps.deployLogViewer.build",
+  release: "apps.deployLogViewer.release",
+  deploy: "apps.deployLogViewer.deploy",
+  runtime: "apps.deployLogViewer.runtime",
 };
 
 const STREAM_COLORS: Record<LogStream, string> = {
@@ -56,6 +58,7 @@ export function DeployLogViewer({
   deploymentId,
   onStatus,
 }: DeployLogViewerProps) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [log, add] = useReducer(
@@ -142,7 +145,7 @@ export function DeployLogViewer({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
           role="group"
-          aria-label="Log streams"
+          aria-label={t("apps.deployLogViewer.logStreams")}
           className="flex flex-wrap items-center gap-1.5"
         >
           {LOG_STREAMS.map((stream) => {
@@ -160,7 +163,7 @@ export function DeployLogViewer({
                     : "border-line text-fg-subtle hover:text-fg-muted",
                 )}
               >
-                {STREAM_LABELS[stream]}
+                {t(STREAM_LABELS[stream])}
                 <span className="text-fg-subtle font-mono tabular-nums">
                   {counts[stream]}
                 </span>
@@ -170,15 +173,21 @@ export function DeployLogViewer({
         </div>
         <div className="text-fg-subtle flex items-center gap-2 font-mono text-xs tabular-nums">
           <span>
-            {total} {total === 1 ? "line" : "lines"}
-            {log.dropped > 0 ? ` · ${log.dropped} older not shown` : ""}
+            {t("apps.deployLogViewer.lineCount", { count: total })}
+            {log.dropped > 0
+              ? ` · ${t("apps.deployLogViewer.olderNotShown", { count: log.dropped })}`
+              : ""}
           </span>
-          <CopyButton value={logText(shown)} label="log" />
+          <CopyButton value={logText(shown)} label={t("apps.deployLogViewer.copyLog")} />
         </div>
       </div>
 
       {subscription.status === "error" ? (
-        <Alert>The log stream stopped: {subscription.error.message}</Alert>
+        <Alert>
+          {t("apps.deployLogViewer.theLogStreamStopped", {
+            message: subscription.error.message,
+          })}
+        </Alert>
       ) : null}
 
       <div className="relative">
@@ -188,7 +197,7 @@ export function DeployLogViewer({
           tabIndex={0}
           role="log"
           aria-live="off"
-          aria-label="Deploy log"
+          aria-label={t("apps.deployLogViewer.deployLog")}
           className="bg-canvas/80 border-line rounded-control max-h-[min(60vh,32rem)] min-h-32 [scrollbar-width:thin] overflow-auto border py-2 font-mono text-[0.75rem] leading-5"
         >
           {!received ? (
@@ -200,8 +209,8 @@ export function DeployLogViewer({
           ) : total === 0 ? (
             <p className="text-fg-subtle px-3 py-1 font-sans text-sm">
               {log.lines.length === 0
-                ? "No lines yet. The server agent sends them as the build runs."
-                : "No lines in the streams you picked."}
+                ? t("apps.deployLogViewer.noLinesYetThe")
+                : t("apps.deployLogViewer.noLinesInThe")}
             </p>
           ) : (
             <ol>
@@ -240,7 +249,7 @@ export function DeployLogViewer({
               className="border-line-strong bg-surface-solid text-fg rounded-control absolute right-3 bottom-3 inline-flex h-8 cursor-pointer items-center gap-1.5 border px-3 text-xs shadow-lg"
             >
               <ArrowDownToLine aria-hidden className="size-3.5" />
-              Jump to latest
+              {t("apps.deployLogViewer.jumpToLatest")}
               {unseen > 0 ? (
                 <span className="text-flare font-mono">+{unseen}</span>
               ) : null}

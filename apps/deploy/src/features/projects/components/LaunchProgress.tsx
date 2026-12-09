@@ -1,5 +1,6 @@
 import type { LaunchOutcome } from "~/features/projects/launch-outcome";
 import { useSubscription } from "@trpc/tanstack-react-query";
+import { useT } from "~/features/i18n/use-t";
 import { PlanStepList } from "~/features/operations/components/PlanStepList";
 import { LaunchResult } from "~/features/projects/components/LaunchResult";
 import { launchOutcome } from "~/features/projects/launch-outcome";
@@ -23,6 +24,7 @@ export function LaunchProgress({
   onStartOver,
   onFinished,
 }: LaunchProgressProps) {
+  const t = useT();
   const trpc = useTRPC();
   const subscription = useSubscription(
     trpc.operations.watchPlan.subscriptionOptions(
@@ -40,9 +42,15 @@ export function LaunchProgress({
 
   if (!progress) {
     return subscription.status === "error" ? (
-      <Alert>Progress is not available: {subscription.error.message}</Alert>
+      <Alert>
+        {t("projects.launchProgress.progressIsNotAvailable", {
+          message: subscription.error.message,
+        })}
+      </Alert>
     ) : (
-      <ProgressBar label="Connecting to mission control" />
+      <ProgressBar
+        label={t("projects.launchProgress.connectingToMissionControl")}
+      />
     );
   }
 

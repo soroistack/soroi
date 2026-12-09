@@ -1,0 +1,1339 @@
+{
+  "accounts": {
+    "accountSettings": {
+      "openSoroiAccount": "Open Soroi Account"
+    }
+  },
+  "appDatabases": {
+    "appDatabaseCredentials": {
+      "oneTimePassword": "One-time password",
+      "passwordFor": "Password for",
+      "throughTheSshTunnel": "Through the SSH tunnel:",
+      "localConnectionString": "local connection string",
+      "copyItNowSoroi": "Copy it now. Soroi Deploy shows it this once. The app already has it in DATABASE_URL. Lost it? Rotate the password.",
+      "iSavedIt": "I saved it",
+      "thePasswordFor": "The password for",
+      "isReadyForYour": "is ready, for your own tools. Soroi Deploy shows it once.",
+      "revealOnce": "Reveal once"
+    },
+    "appDatabaseTab": {
+      "noDatabaseYet": "No database yet",
+      "addADatabase": "Add a database",
+      "addDatabase": "Add database",
+      "postgresDatabase": "Postgres database",
+      "backupsAndRestore": "Backups and restore",
+      "postgresStartsOnThe": "Postgres starts on the server in a minute or two.",
+      "hostFromApps": "Host (from apps)",
+      "database": "Database",
+      "user": "User",
+      "size": "Size",
+      "connectionsNow": "Connections now",
+      "lastBackup": "Last backup",
+      "theAppGets": "The app gets",
+      "theyShowAsKeys": ". They show as keys in the Environment tab.",
+      "rotatePassword": "Rotate password",
+      "deleteDatabase": "Delete database",
+      "connectFromYourComputer": "Connect from your computer",
+      "postgresIsNotOpen": "Postgres is not open to the internet. You reach it over SSH with your server key.",
+      "orOpenATunnel": "Or open a tunnel for psql or dbee:",
+      "psqlAsksForThe": "psql asks for the password. For dbee, put it in place of PASSWORD. Reveal it once above, or rotate it to get a new one.",
+      "restoredCopies": "Restored copies",
+      "copiedOutOfA": "Copied out of a backup. The app still uses its own database: point DATABASE_URL at a copy, or copy rows back yourself.",
+      "deleteCopy": "Delete copy"
+    },
+    "databaseAccessFacts": {
+      "role": "Role",
+      "env": "Env"
+    },
+    "databaseAppSettings": {
+      "tableplusDbeaverOrDatagrip": "TablePlus, DBeaver or DataGrip: turn on &ldquo;Over SSH&rdquo; and use your SSH key.",
+      "password": "Password",
+      "revealItOnceAbove": "Reveal it once above"
+    },
+    "databaseSharingCard": {
+      "sharedDatabases": "Shared databases",
+      "eachAppWithAccess": "Each app with access has its own login role. The role owns no tables: the database's app or its owner grants what it may read. Ending access drops the role and deletes no data.",
+      "usesTheDatabase": "{appName} uses the database",
+      "of": "of",
+      "endAccess": "End access",
+      "usesThisDatabase": "uses this database"
+    },
+    "postgresChoice": {
+      "wherePostgresRuns": "Where Postgres runs"
+    },
+    "removeSharedPostgresCard": {
+      "removeThisPostgres": "Remove this Postgres",
+      "removePostgres": "Remove Postgres"
+    },
+    "sharedDatabasesCard": {
+      "databases": "Databases",
+      "eachAppHasIts": "Each app has its own database and a user that can open only it. Apps reach Postgres as dokkr-postgres:5432.",
+      "noDatabasesYet": "No databases yet.",
+      "restoredCopy": "Restored copy"
+    },
+    "sharedPostgresDetail": {
+      "databases": "Databases",
+      "postgresUsedBy": "Postgres {version} · used by",
+      "free": "· Free",
+      "server": "Server {name}",
+      "connections": "Connections",
+      "memory": "Memory",
+      "lastWalArchived": "Last WAL archived",
+      "theAppsPostgresAnd": "The apps ({mb}), Postgres ({mb2}) and the system ({mb3}) need more than the server's {mb4}. Resize the server or move an app."
+    },
+    "sharedPostgresList": {
+      "postgresOn": "Postgres on {serverName}",
+      "usedBy": "used by {usedByText}",
+      "off": "Off",
+      "noneYet": "None yet",
+      "postgresOnYourApp": "Postgres on your app servers",
+      "onYourAppServers": "On your app servers",
+      "onePostgresPerServer": "One Postgres per server, shared by its apps. Each app has its own database and user.",
+      "postgresOnAppServers": "Postgres on app servers"
+    },
+    "tunnelSnippets": {
+      "n1OpenTheTunnel": "1. Open the tunnel (keep it running)",
+      "n2ConnectWithPsql": "2. Connect with psql in another terminal",
+      "orConnectDbeeIn": "Or connect dbee in Neovim to this URL"
+    }
+  },
+  "appLogs": {
+    "clearLogsButton": {
+      "deleteLogs": "Delete logs",
+      "soroiDeployDeletesEvery": "Soroi Deploy deletes every stored line of this app. The app keeps running, and new lines show up as before."
+    },
+    "downloadLogsButton": {
+      "download": "Download"
+    },
+    "logLinesView": {
+      "liveTailStopped": "Live tail stopped",
+      "live": "Live",
+      "connecting": "Connecting",
+      "timesInUtcKept": "Times in UTC. Kept for {RETENTION_DAYS} days.",
+      "shown": "shown",
+      "shownLines": "shown lines",
+      "newLinesStoppedComing": "New lines stopped coming: {message} Reload the page to try again.",
+      "appLogs": "App logs",
+      "loadOlderLines": "Load older lines",
+      "newVersion": "New version",
+      "jumpToLatest": "Jump to latest"
+    },
+    "logsTab": {
+      "searchLogsThenPress": "Search logs, then press Enter",
+      "searchLogs": "Search logs",
+      "clearSearch": "Clear search",
+      "level": "Level"
+    }
+  },
+  "approvals": {
+    "approvalActions": {
+      "runApprovedPlan": "Run approved plan",
+      "reject": "Reject",
+      "approve": "Approve",
+      "soroiDeployRunsThe": "Soroi Deploy runs the plan right after you approve it.",
+      "approveAndRun": "Approve and run",
+      "cost": "Cost:"
+    },
+    "approvalBatchBar": {
+      "selected": "{plural} selected",
+      "destructivePlansAreApproved": "· destructive plans are approved one at a time",
+      "reject": "Reject {count}",
+      "nothingInThemRuns": "Nothing in them runs. Agents must plan the changes again.",
+      "approve": "Approve {count}",
+      "soroiDeployApprovesAll": "Soroi Deploy approves all of them, then runs them one after another.",
+      "total": "Total:",
+      "leftOutOpenEach": "{plural} left out: {join}. Open each one to approve it on its own."
+    },
+    "approvalDetail": {
+      "approvals": "Approvals",
+      "destructive": "Destructive",
+      "paid": "Paid",
+      "whatHappens": "What happens",
+      "exactlyTheseChangesRun": "Exactly these changes run when you approve. The input cannot change after approval.",
+      "steps": "Steps",
+      "eachStepSStatus": "Each step's status while it runs.",
+      "total": "Total",
+      "thisChangeIsFree": "This change is free."
+    },
+    "approvalList": {
+      "approvals": "Approvals",
+      "changesThatWaitFor": "Changes that wait for a person. AI agents can plan paid or destructive changes, but only you can approve them.",
+      "nothingWaitsForYou": "Nothing waits for you",
+      "whenAnAgentPlans": "When an agent plans a paid or destructive change, it shows up here.",
+      "plansFrom": "{count} plans from {describePlanActor} ·"
+    },
+    "approvalRow": {
+      "destructive": "Destructive",
+      "paid": "Paid"
+    },
+    "expiryCountdown": {
+      "expires": "Expires {utc}",
+      "expiresIn": "Expires in",
+      "expired": "Expired"
+    },
+    "pendingApprovalsCount": {
+      "plansWaitForApproval": "plans wait for approval"
+    }
+  },
+  "apps": {
+    "appActions": {
+      "deploy": "Deploy",
+      "manage": "Manage",
+      "deployNewestOn": "Deploy the newest commit on {branch}",
+      "deployNewest": "Deploy the newest commit on the branch",
+      "deployPending": "Deploy {image}, which waits for a deploy",
+      "deployTheCurrentImage": "Deploy the current image again",
+      "imageAppsDeployFrom": "Image apps deploy from CI. See the CI tab.",
+      "start": "Start",
+      "restart": "Restart",
+      "stop": "Stop",
+      "deleteApp": "Delete app",
+      "stopApp": "Stop app",
+      "restartApp": "Restart app"
+    },
+    "appCard": {
+      "noServer": "No server",
+      "waitingForDns": "waiting for DNS",
+      "noDeploysYet": "No deploys yet",
+      "andMore": "and {count} more",
+      "noDomainAddOne": "No domain yet. Add one in the app's Domains tab.",
+      "noDomain": "No domain yet."
+    },
+    "appDetail": {
+      "apps": "Apps",
+      "deploysByHand": "Deploys by hand",
+      "waitingForDns": "waiting for DNS",
+      "deploysImagesFromCi": "Deploys images from CI",
+      "runsCiImagesYou": "Runs CI images you deploy",
+      "deploys": "Deploys",
+      "logs": "Logs",
+      "settings": "Settings",
+      "environmentCount": "Environment ({count})",
+      "environment": "Environment",
+      "database": "Database",
+      "domains": "Domains",
+      "metrics": "Metrics"
+    },
+    "appList": {
+      "apps": "Apps",
+      "yourAppsTheServers": "Your apps, the servers they share and every deploy. Push to your branch and Soroi Deploy ships it.",
+      "newApp": "New app"
+    },
+    "appRequirements": {
+      "whatYourAppNeeds": "What your app needs",
+      "build": "Build",
+      "aDockerfileOrA": "A Dockerfile, or a package.json with build and start scripts. Soroi Deploy also detects PHP, Python, Go and static sites.",
+      "port": "Port",
+      "setThePortYour": "Set the port your app listens on, and listen on all interfaces (0.0.0.0), not localhost. Apps that read PORT work with any value.",
+      "files": "Files",
+      "eachDeployReplacesThe": "Each deploy replaces the container. Keep uploads and SQLite files in a persistent folder, set in the app's settings. For uploads that must survive losing the server, attach a bucket."
+    },
+    "appsEmptyState": {
+      "putYourFirstApp": "Put your first app online",
+      "bringTheAppsYou": "Bring the apps you built. Soroi Deploy runs them on your own server, with the price of the server and nothing per app.",
+      "newApp": "New app",
+      "connectGithubOrGitlab": "Connect GitHub or GitLab",
+      "soroiDeploySeesThe": "Soroi Deploy sees the repos you allow. Your repo stays as it is.",
+      "pickARepoAnd": "Pick a repo and a server",
+      "manySmallAppsShare": "Many small apps share one server. Soroi Deploy builds from your Dockerfile, or detects Node, PHP, Python, Go or static files.",
+      "pushToDeploy": "Push to deploy",
+      "everyPushToThe": "Every push to the branch goes live with HTTPS. Roll back to any earlier deploy in one click."
+    },
+    "ciTab": {
+      "deployToken": "Deploy token",
+      "yourCiSendsIt": "Your CI sends it to Soroi Deploy's deploy hook. Store it as a CI secret named SOROI_DEPLOY_TOKEN.",
+      "set": "set",
+      "replaceToken": "Replace token",
+      "replaceTheDeployToken": "Replace the deploy token?",
+      "theOldTokenStops": "The old token stops working at once. Update the secret in your CI.",
+      "createDeployToken": "Create deploy token",
+      "registryLogin": "Registry login",
+      "theServerPullsYour": "The server pulls your image from its registry. A private repository's image is private too, so the server needs a login to pull it. For GitHub (ghcr.io): your GitHub username and a classic token with only the read:packages permission. Public images need no login. Soroi Deploy stores the password encrypted and never shows it.",
+      "registry": "Registry",
+      "soroiDeploySendsThis": "Soroi Deploy sends this login to no other registry.",
+      "username": "Username",
+      "passwordOrToken": "Password or token",
+      "saveLogin": "Save login",
+      "removeLogin": "Remove login",
+      "workflowFiles": "Workflow files",
+      "buildAndPushThe": "Build and push the image in your CI, then call Soroi Deploy. Commit one of these to your repo. The workspace token versions use one CI token from Settings for several apps and name this app in the call.",
+      "addTheCiSecret": "Add the CI secret",
+      "registryLoginSaved": "Registry login saved.",
+      "registryLoginRemoved": "Registry login removed.",
+      "workspaceTokenTab": "{title}, workspace token"
+    },
+    "ciTokenAppPicker": {
+      "appsThisTokenMay": "Apps this token may deploy",
+      "imageApps": "Image apps",
+      "none": "None",
+      "buildsFromGit": "builds from git"
+    },
+    "ciTokenRow": {
+      "created": "Created",
+      "lastUsed": "last used",
+      "apps": "Apps",
+      "theTokenDeploysOnly": "The token deploys only these apps. Changes apply to the next CI call.",
+      "saveApps": "Save apps",
+      "revoke": "Revoke",
+      "ciCallsWithThis": "CI calls with this token stop working at once. Apps keep running.",
+      "revokeToken": "Revoke token",
+      "tokenAppsSaved": "Token apps saved.",
+      "noApps": "No apps",
+      "appsFor": "Apps for “{name}”",
+      "revokeTitle": "Revoke “{name}”?",
+      "tokenRevoked": "Token revoked.",
+      "revokeFailed": "Revoke failed."
+    },
+    "ciTokensCard": {
+      "ciDeployTokens": "CI deploy tokens",
+      "oneTokenForSeveral": "One token for several apps, e.g. a monorepo's workflow. CI names the app in each call, and the token deploys only the apps it lists. Each app's own deploy token keeps working.",
+      "newCiToken": "New CI token",
+      "newCiDeployToken": "New CI deploy token",
+      "soroiDeployShowsThe": "Soroi Deploy shows the token once. Store it as the CI secret SOROI_WORKSPACE_TOKEN.",
+      "createToken": "Create token",
+      "name": "Name",
+      "whereItIsUsed": "Where it is used, e.g. the repository."
+    },
+    "deployLogViewer": {
+      "logStreams": "Log streams",
+      "theLogStreamStopped": "The log stream stopped: {message}",
+      "deployLog": "Deploy log",
+      "jumpToLatest": "Jump to latest",
+      "build": "Build",
+      "release": "Release",
+      "deploy": "Deploy",
+      "runtime": "Runtime",
+      "lineCount": "{count, plural, one {# line} other {# lines}}",
+      "olderNotShown": "{count} older not shown",
+      "copyLog": "log",
+      "noLinesYetThe": "No lines yet. The server agent sends them as the build runs.",
+      "noLinesInThe": "No lines in the streams you picked."
+    },
+    "deployTokenReveal": {
+      "copyItNowAnd": "Copy it now and store it as the CI secret {secretName}. Soroi Deploy keeps only a hash and cannot show it again.",
+      "deployToken": "deploy token"
+    },
+    "deploymentPanel": {
+      "deploy": "Deploy",
+      "closeLog": "Close log",
+      "thisLogWasToo": "This log was too long. Soroi Deploy kept the start of it.",
+      "deployNumber": "Deploy #{number}",
+      "took": "took {duration}"
+    },
+    "deploymentRow": {
+      "runningNow": "Running now",
+      "log": "Log",
+      "rollBackToThis": "Roll back to this",
+      "soroiDeployRunsThis": "Soroi Deploy runs this deploy's image again with today's environment variables. The release command does not run. Your next push deploys as usual.",
+      "rollBack": "Roll back",
+      "rollBackTitle": "Roll back to deploy #{number}?"
+    },
+    "deploysTab": {
+      "ciSent": "CI sent {image}. It waits until you press Deploy and stays until that deploy goes live.",
+      "deploys": "Deploys",
+      "showOlderDeploys": "Show older deploys",
+      "rollBack": "Roll back",
+      "ciSentCommit": "CI sent {image} (commit {commit}). It waits until you press Deploy and stays until that deploy goes live.",
+      "noDeploysPushTo": "No deploys yet. Push to {branch} or press Deploy.",
+      "noDeploysPush": "No deploys yet. Push to the branch or press Deploy.",
+      "noDeploysCi": "No deploys yet. Your CI starts one through the deploy hook: see the CI tab."
+    },
+    "dnsInstructions": {
+      "type": "Type",
+      "name": "Name",
+      "value": "Value",
+      "ipv4Address": "IPv4 address",
+      "signInWhereThe": "Sign in where the DNS of",
+      "isManagedUsuallyThe": "is managed (usually the registrar you bought it from) and open its DNS records.",
+      "findTheARecord": "Find the A record with name",
+      "ifItExistsFor": ". If it exists, for example pointing at an old server, change its value to",
+      "ifItDoesNot": ". If it does not exist, add it.",
+      "deleteAnyAaaaOr": "Delete any AAAA or CNAME record with the same name. It would send some visitors elsewhere.",
+      "saveSoroiDeployChecks": "Save. Soroi Deploy checks the domain every 5 minutes and turns on HTTPS when it points here. It usually takes a few minutes, at most a day."
+    },
+    "domainOverview": {
+      "domains": "Domains",
+      "yourDomainsStayAt": "Your domains stay at your registrar or DNS host. Point each one at its app's server with an A record. Soroi Deploy then serves it with HTTPS.",
+      "addDomain": "Add domain",
+      "noDomainsYet": "No domains yet",
+      "openAnAppAnd": "Open an app and add a domain in its Domains tab. Soroi Deploy then shows the record to set at your DNS host.",
+      "app": "App {name}",
+      "pointsAt": "Points at",
+      "httpsIsOn": ". HTTPS is on."
+    },
+    "domainsTab": {
+      "domains": "Domains",
+      "eachDomainGetsHttps": "Each domain gets HTTPS on its own once DNS points at the server.",
+      "noDomainsYet": "No domains yet.",
+      "remove": "Remove",
+      "removeDomain": "Remove domain",
+      "addADomain": "Add a domain",
+      "domain": "Domain",
+      "yourDnsStaysWhere": "Your DNS stays where it is. After you add the domain, Soroi Deploy shows the A record to set at your DNS host and checks it.",
+      "addDomain": "Add domain",
+      "answersOnIp": "The app answers on its server's address {ip} until you add one.",
+      "dnsHostedBySoroi": "DNS hosted by Soroi Deploy",
+      "dnsAtYourProvider": "DNS at your provider",
+      "removeTitle": "Remove {domain}?",
+      "theAppStopsAnswering": "The app stops answering on it. Soroi Deploy deletes the records it made for it.",
+      "theAppStopsAnswering2": "The app stops answering on it. Remove the record at your DNS host too."
+    },
+    "envPasteCard": {
+      "pasteAEnvFile": "Paste a .env file",
+      "copyTheAppS": "Copy the app's .env from the old server. Existing names get the new value.",
+      "envContents": ".env contents",
+      "databaseUrlPostgresApi": "DATABASE_URL=postgres://…\nAPI_KEY=…",
+      "saved": "Saved {count, plural, one {# variable} other {# variables}}. Deploy to use them.",
+      "oneNameValuePer": "One NAME=value per line. Comments and PORT are skipped.",
+      "saveCount": "Save {count, plural, one {# variable} other {# variables}}",
+      "saveVariables": "Save variables"
+    },
+    "envTab": {
+      "environmentVariables": "Environment variables",
+      "yourAppReadsThem": "Your app reads them at run time. Changes take effect with the next deploy.",
+      "noVariablesYetAdd": "No variables yet. Add DATABASE_URL, API keys and other settings here, not in your repo.",
+      "set": "set",
+      "changed": "changed {timeAgo}",
+      "theAppKeepsThe": "The app keeps the old value until its next deploy. Soroi Deploy cannot show or restore the value.",
+      "removeVariable": "Remove variable",
+      "name": "Name",
+      "databaseUrl": "DATABASE_URL",
+      "value": "Value",
+      "hiddenAsYouType": "Hidden as you type. One line only: line breaks are not allowed.",
+      "saved": "Saved {names}. Deploy to use it.",
+      "removeKey": "Remove {key}",
+      "removeKeyTitle": "Remove {key}?",
+      "replaceKey": "Replace {key}",
+      "addAVariable": "Add a variable",
+      "replaceValue": "Replace value",
+      "addVariable": "Add variable"
+    },
+    "gitConnectButtons": {
+      "notConfigured": "{name}: not configured",
+      "connect": "Connect {name}",
+      "notSetUp": "{name} is not set up on this Soroi Deploy yet."
+    },
+    "gitConnections": {
+      "connectYourCode": "Connect your code",
+      "gitConnections": "Git connections",
+      "connected": "Connected:",
+      "soroiDeployStopsSeeing": "Soroi Deploy stops seeing these repos. Apps that deploy from them must be deleted first.",
+      "disconnect": "Disconnect",
+      "chooseGithubRepos": "Choose GitHub repos",
+      "githubAndGitlabAre": "GitHub and GitLab are not set up on this Soroi Deploy yet. You can still deploy images from your own CI.",
+      "soroiDeployDeploysEvery": "Soroi Deploy deploys every push to your branch. Connect GitHub or GitLab once and pick repos when you add apps. Nothing changes in your repo.",
+      "disconnectLabel": "Disconnect {provider} {account}",
+      "disconnectTitle": "Disconnect {provider} {account}?"
+    },
+    "limitSuggestions": {
+      "suggestions": "Suggestions"
+    },
+    "metricsTab": {
+      "liveUsage": "Live usage",
+      "fromTheServerAgent": "from the server agent's heartbeats",
+      "cpu100IsOne": "CPU, 100% is one core",
+      "last24Hours": "Last 24 hours",
+      "averageCpu": "Average CPU",
+      "averageMemory": "Average memory",
+      "memoryNow": "Memory now",
+      "imageOnDisk": "Image on disk",
+      "persistentData": "Persistent data",
+      "restarts": "Restarts",
+      "theServerPageCompares": "The server page compares all apps on",
+      "andSaysWhenIt": "and says when it is time to upgrade.",
+      "memoryOfWhatThe": "Memory of what the server can give it",
+      "memoryOfLimit": "Memory of its {limit} MB limit"
+    },
+    "moveAppCard": {
+      "moveToAnotherServer": "Move to another server",
+      "retryTheMove": "Retry the move",
+      "theWorkspaceHasNo": "The workspace has no other ready app server. Launch one first.",
+      "pickAServer": "Pick a server",
+      "planTheMove": "Plan the move",
+      "moveTheApp": "Move the app",
+      "theMoveStartedIts": "The move started. Its progress shows at the top of the page.",
+      "moveStopped": "The move to {server} stopped: {error}",
+      "theNewServer": "the new server",
+      "unknownError": "unknown error",
+      "explain": "Soroi Deploy copies the database and the persistent folder, starts the same version on the new server and moves the domains. Apps with data are down for a few minutes."
+    },
+    "moveProgress": {
+      "movingStepOf": "Moving from {source} to {target}. Step {step} of {steps}: {phaseLabel}",
+      "moveProgress": "Move progress",
+      "theMoveFailed": "The move from {source} to {target} failed: {error}. {phaseLabel}.",
+      "theMoveStoppedRetry": "The move from {source} to {target} stopped: {error}. Retry it in Settings.",
+      "theMoveFailedAnd": "The move from {source} to {target} failed and was undone: {error}. The app runs on {sourceServer} again.",
+      "theAppMovedDomains": "The app moved from {source} to {target}. Domains with your own DNS need their A record pointed at the new server; the Domains tab shows when they reach it."
+    },
+    "newApp": {
+      "appName": "App name",
+      "lowercaseLettersDigitsAnd": "Lowercase letters, digits and hyphens.",
+      "source": "Source",
+      "firstImageOptional": "First image (optional)",
+      "yourCiSendsLater": "Your CI sends later images to Soroi Deploy's deploy hook. The app's CI tab has the snippet.",
+      "ghcrIoAcmeWeb": "ghcr.io/acme/web:latest",
+      "server": "Server",
+      "port": "Port",
+      "thePortYourApp": "The port your app listens on inside its own container. Apps never share a container, so they cannot clash: 3000 is fine for all of them. Soroi Deploy sets PORT to it.",
+      "domainOptional": "Domain (optional)",
+      "needsPostgres": "Needs Postgres",
+      "soroiDeploySetsDatabase": "Soroi Deploy sets DATABASE_URL before the first deploy.",
+      "perMonth": "Per month",
+      "createApp": "Create app",
+      "addDomain": "Add domain",
+      "buildRepo": "Build {repo} ({branch}) from its Dockerfile, or detect the language",
+      "branch": "branch",
+      "buildYourRepoFrom": "Build your repo from its Dockerfile, or detect the language",
+      "runTheImagesYour": "Run the images your CI pushes to Soroi Deploy's deploy hook",
+      "launchASmallApp": "Launch a small app server with Docker, HTTPS and daily backups",
+      "runOn": "Run it on {server}, next to its other apps",
+      "runOnYours": "Run it on your server, next to its other apps",
+      "serveOn": "Serve it on {url} with automatic HTTPS",
+      "deployNowAndAgain": "Deploy now, and again on every push",
+      "waitForTheFirst": "Wait for the first image from your CI",
+      "githubOrGitlabRepo": "GitHub or GitLab repo",
+      "imageFromMyCi": "Image from my CI",
+      "exclVatBilledBy": "Excl. VAT. Billed by the hour, capped at this price.",
+      "appsShareTheServer": "Apps share the server you already pay for.",
+      "reviewPlan": "Review plan",
+      "nothingHappensUntilYou": "Nothing happens until you approve the plan on the next screen.",
+      "theFirstDeployStarts": "The first deploy starts right away. Its live log opens next."
+    },
+    "repoPicker": {
+      "connectGithubOrGitlab": "Connect GitHub or GitLab to pick a repo. You come back here after.",
+      "account": "Account",
+      "repository": "Repository",
+      "branch": "Branch",
+      "everyPushToIt": "Every push to it deploys.",
+      "noReposSharedWith": "No repos shared with Soroi Deploy",
+      "searchRepos": "Search repos",
+      "noRepoMatches": "No repo matches.",
+      "searchBranches": "Search branches",
+      "pickARepoFirst": "Pick a repo first",
+      "noBranchMatches": "No branch matches."
+    },
+    "serverChoice": {
+      "server": "Server",
+      "newSmallServer": "New small server",
+      "mo": "{cents}/mo",
+      "stillSettingUpThe": "Still setting up. The app deploys when it is ready.",
+      "pricesAreUnavailableRight": "Prices are unavailable right now.",
+      "fits": "Fits: {hint}"
+    },
+    "settingsTab": {
+      "imagesFromCi": "Images from CI",
+      "yourCiSendsEach": "Your CI sends each new image to Soroi Deploy's deploy hook.",
+      "deployEachImageCi": "Deploy each image CI sends at once",
+      "startCommand": "Start command",
+      "replacesTheCmdOf": "Replaces the CMD of every image. Empty: each image runs its own CMD. CI builds the images, so the build mode, root directory and Dockerfile path do not apply.",
+      "build": "Build",
+      "buildTimeVariablesReach": "Build-time variables reach a Dockerfile only as BuildKit secrets, never as build args.",
+      "branch": "Branch",
+      "rootDirectory": "Root directory",
+      "forAMonorepoE": "For a monorepo, e.g. apps/web.",
+      "buildMode": "Build mode",
+      "buildCommand": "Build command",
+      "emptyTheDetectedDefault": "Empty: the detected default.",
+      "npmRunBuild": "npm run build",
+      "nodeServerJs": "node server.js",
+      "dockerfilePath": "Dockerfile path",
+      "emptyTheImageS": "Empty: the image's own command.",
+      "run": "Run",
+      "port": "Port",
+      "insideTheAppS": "Inside the app's own container, so it cannot clash with other apps. Soroi Deploy sets PORT to it and sends traffic there.",
+      "healthCheckPath": "Health check path",
+      "mustAnswer2xxOr": "Must answer 2xx or 3xx before traffic moves.",
+      "releaseCommand": "Release command",
+      "runsOnceInThe": "Runs once in the new version before traffic moves, e.g. migrations. The image needs sh.",
+      "npxPrismaMigrateDeploy": "npx prisma migrate deploy",
+      "persistentFolder": "Persistent folder",
+      "filesHereSurviveDeploys": "Files here survive deploys and restarts, e.g. /app/data for an app that writes data/board.json. Empty for none.",
+      "appData": "/app/data",
+      "resources": "Resources",
+      "reservedMemory": "Reserved memory",
+      "inMbFrom64": "In MB, from 64 to 65536.",
+      "reservedCpu": "Reserved CPU",
+      "coresEG0": "Cores, e.g. 0.5.",
+      "reset": "Reset",
+      "saveSettings": "Save settings",
+      "usesYourDockerfileWhen": "Uses your Dockerfile when the repo has one, else detects the language.",
+      "alwaysBuildsTheDockerfile": "Always builds the Dockerfile below.",
+      "detectsNodePhpPython": "Detects Node, PHP, Python, Go or static files and builds without a Dockerfile.",
+      "usesFreeMemoryAnd": "Uses free memory and CPU when it needs them, e.g. for builds or spikes, and gives way to reserved apps. Best for apps that mostly idle.",
+      "keepsThisMemoryAnd": "Keeps this memory and CPU free for the app. The app cannot use more. Best for apps that must always answer fast.",
+      "eachImageGoesLive": "Each image goes live as soon as CI sends it.",
+      "theNewestImageWaits": "The newest image waits until you press Deploy.",
+      "pushesToItDeploy": "Pushes to it deploy.",
+      "deploysOnlyWhenYou": "Deploys only when you press Deploy.",
+      "deployOnPushTo": "Deploy on every push to {branch}",
+      "deployOnPush": "Deploy on every push to the branch",
+      "auto": "Auto",
+      "detectLanguage": "Detect language",
+      "serverResourcesUsed": "{name} has {cores} vCPU and {memory} GB memory, {used} GB in use now.",
+      "serverResources": "{name} has {cores} vCPU and {memory} GB memory.",
+      "reserved": "Reserved",
+      "changesTakeEffectWith": "Changes take effect with the next deploy.",
+      "noChangesYet": "No changes yet."
+    },
+    "sourceCard": {
+      "source": "Source",
+      "thenCommitAWorkflow": "Then commit a workflow from the",
+      "ciTab": "CI tab",
+      "buildOnTheServer": "Build on the server from git?",
+      "everyDeployBuildsThe": "Every deploy builds the branch on the app's server again. Nothing restarts now: the running version keeps serving until the next deploy.",
+      "buildFromGit": "Build from git",
+      "keepTheStartCommand": "Keep the start command for CI images",
+      "runImagesFromCi": "Run images from CI instead",
+      "runImagesFromCi2": "Run images from CI?",
+      "forAppsTooHeavy": "For apps too heavy to build on this server. Pushes stop deploying; your CI builds the image and sends it to Soroi Deploy. Nothing restarts now. Soroi Deploy keeps the repository link, so switching back is one step.",
+      "runImagesFromCi3": "Run images from CI",
+      "changeSource": "Change source",
+      "yourCiBuildsThe": "Your CI builds the image and sends it to Soroi Deploy's deploy hook. Nothing builds on the server.",
+      "buildThisRepositoryOn": "Build this repository on the server"
+    },
+    "sshTab": {
+      "ssh": "SSH",
+      "logInAsRoot": "Log in as root with one of your",
+      "sshKeys": "SSH keys",
+      "sshIntoTheApp": "SSH into the app's container",
+      "theAppHasNo": "The app has no running container yet. Deploy it first.",
+      "sshIntoTheServer": "SSH into the server",
+      "eachDeployStartsA": "Each deploy starts a new container with a new name. The command uses the live one.",
+      "filesYouChangeIn": "Files you change in the container are gone after the next deploy."
+    },
+    "usageBars": {
+      "noLiveNumbersYet": "No live numbers yet. They come with the next heartbeat.",
+      "cpu": "CPU",
+      "memory": "Memory"
+    },
+    "addToAppMenu": {
+      "pickAnApp": "Pick an app"
+    },
+    "deployCommit": {
+      "rollbackTo": "Rollback to #{number}",
+      "rollback": "Rollback"
+    },
+    "limitPicker": {
+      "customValue": "{label}, custom value"
+    },
+    "status": {
+      "notDeployedYet": "Not deployed yet",
+      "deploying": "Deploying",
+      "live": "Live",
+      "deployFailed": "Deploy failed",
+      "stopped": "Stopped",
+      "queued": "Queued",
+      "building": "Building",
+      "releasing": "Releasing",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "replaced": "Replaced",
+      "waitingForDns": "Waiting for DNS",
+      "active": "Active",
+      "notReachable": "Not reachable",
+      "offline": "Offline",
+      "diskImage": "image {size}",
+      "diskData": "data {size}",
+      "diskLine": "Disk {size} · {parts}",
+      "noAppsYet": "No apps yet",
+      "fitNoData": "{apps}, no live data yet",
+      "fitFree": "{apps}, {free}% RAM free"
+    },
+    "trigger": {
+      "push": "Push",
+      "manualDeploy": "Manual deploy",
+      "fromCi": "From CI",
+      "rollback": "Rollback",
+      "restartWithNewSettings": "Restart with new settings",
+      "movedToAnotherServer": "Moved to another server",
+      "securityPatch": "Security patch"
+    }
+  },
+  "audit": {
+    "auditActorBadge": {
+      "viaMcp": "via MCP",
+      "for": "for {name}",
+      "assistant": "Assistant",
+      "operator": "Operator",
+      "soroiDeploy": "Soroi Deploy"
+    },
+    "auditEventItem": {
+      "subject": "Subject"
+    },
+    "auditFilters": {
+      "event": "Event",
+      "subject": "Subject",
+      "clearSubjectFilter": "Clear subject filter"
+    },
+    "auditTimeline": {
+      "auditLog": "Audit log",
+      "everyChangeInThis": "Every change in this workspace: who planned it, who approved it and what ran. Agent actions show in plasma.",
+      "loadOlderEvents": "Load older events"
+    }
+  },
+  "buckets": {
+    "appBucketCard": {
+      "bucket": "Bucket",
+      "detach": "Detach",
+      "location": "Location",
+      "folder": "Folder",
+      "detachBucket": "Detach bucket",
+      "appStorageIsNot": "App storage is not set up on this Soroi Deploy yet. The operator sets APP_BUCKETS_S3_ACCESS_KEY and APP_BUCKETS_S3_SECRET_KEY.",
+      "keepUploadsInA": "Keep uploads in a bucket, so they survive losing the server.",
+      "noBucketsYet": "No buckets yet.",
+      "thenAttachItHere": ", then attach it here.",
+      "createOneInBuckets": "Create one in Buckets",
+      "keepUploadsInA2": "Keep uploads in a bucket, so they survive losing the server. Many apps can share one bucket.",
+      "searchBuckets": "Search buckets…",
+      "ownFolderInThe": "Own folder in the bucket",
+      "attachBucket": "Attach bucket"
+    },
+    "bucketList": {
+      "missing": "missing",
+      "none": "None",
+      "actions": "Actions",
+      "buckets": "Buckets",
+      "s3ObjectStorageFor": "S3 object storage for files your apps keep: uploads, images, exports. They survive losing a server.",
+      "objectStorageIsBilled": "Object Storage is billed separately.",
+      "seeObjectStoragePrices": "See Object Storage prices",
+      "appStorageIsNot": "App storage is not set up on this Soroi Deploy yet. The operator sets APP_BUCKETS_S3_ACCESS_KEY and APP_BUCKETS_S3_SECRET_KEY, keys from a separate Object Storage project.",
+      "noBucketsYet": "No buckets yet",
+      "createABucketThen": "Create a bucket, then attach it to an app in the app's settings. Soroi Deploy sets the S3 variables at deploy."
+    },
+    "bucketsNotAvailable": {
+      "buckets": "Buckets",
+      "notAvailableOnThis": "Not available on this Soroi Deploy",
+      "bucketsAreOnlyFor": "Buckets are only for the owner of this Soroi Deploy."
+    },
+    "createBucketDialog": {
+      "createBucket": "Create bucket",
+      "aPrivateS3Bucket": "A private S3 bucket. Attach it to apps in their settings.",
+      "name": "Name",
+      "n3To63Lowercase": "3 to 63 lowercase letters, numbers and hyphens. Unique across all of Object Storage.",
+      "location": "Location",
+      "pickTheOneNext": "Pick the one next to your app servers.",
+      "cancel": "Cancel"
+    },
+    "deleteBucketButton": {
+      "deleteBucket": "Delete bucket"
+    }
+  },
+  "commandPalette": {
+    "commandPalette": {
+      "commandPalette": "Command palette",
+      "searchPagesAndActions": "Search pages and actions…",
+      "esc": "esc",
+      "noPageOrAction": "No page or action matches.",
+      "recent": "Recent",
+      "move": "move",
+      "open": "open",
+      "toggle": "toggle",
+      "rebootServer": "Reboot server",
+      "deploy": "Deploy"
+    },
+    "resourceCommands": {
+      "apps": "Apps",
+      "servers": "Servers",
+      "resources": "Resources"
+    },
+    "suiteAppCommands": {
+      "soroiApps": "Soroi apps"
+    },
+    "newApp": "New app",
+    "launchServer": "Launch server",
+    "actions": "Actions",
+    "goTo": "Go to",
+    "openFirewall": "Open firewall {name}",
+    "openResource": "Open {name}",
+    "deployApp": "Deploy {name}",
+    "detailDeploy": "deploy",
+    "appLogs": "Logs for {name}",
+    "detailLastDeploy": "last deploy",
+    "rebootServer": "Reboot {name}",
+    "detailReboot": "reboot"
+  },
+  "costs": {
+    "costsPage": {
+      "costs": "Costs",
+      "whatYourCloudResources": "What your cloud resources cost per month, excluding VAT.",
+      "pricesAreUnavailableRight": "Prices are unavailable right now, so Soroi Deploy cannot add up your costs. Try again in a few minutes.",
+      "nothingToPayFor": "Nothing to pay for yet",
+      "serversExtraDisksAnd": "Servers, extra disks and IP addresses show up here with their monthly price.",
+      "launchServer": "Launch server",
+      "totalPerMonth": "Total per month",
+      "soroiDeployItself": "Soroi Deploy itself",
+      "theServerSoroiDeploy": "The server Soroi Deploy runs on. Only you see it.",
+      "servers": "Servers",
+      "otherResources": "Other resources",
+      "objectStorage": "Object Storage",
+      "billedSeparately": "· billed separately.",
+      "seeObjectStoragePrices": "See Object Storage prices"
+    },
+    "serverCostRow": {
+      "notInThePrice": "Not in the price list"
+    }
+  },
+  "databases": {
+    "databaseList": {
+      "databases": "Databases",
+      "eachAppServerRuns": "Each app server runs one Postgres. Every app gets its own database and DATABASE_URL from the app's Database tab.",
+      "addDatabase": "Add database",
+      "noDatabasesYet": "No databases yet",
+      "openAnAppGo": "Open an app, go to its Database tab and add Postgres. It is free and runs on the app's server.",
+      "openApps": "Open apps"
+    },
+    "copy": {
+      "password": "password",
+      "connectionString": "connection string"
+    }
+  },
+  "dokkrHost": {
+    "dokkrAppCard": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Running",
+      "fromGithubActions": "{timeAgo} · from GitHub Actions",
+      "developmentBuild": "Development build",
+      "memory": "Memory {bytes}"
+    },
+    "dokkrAppRow": {
+      "soroiDeploy": "Soroi Deploy",
+      "running": "Running",
+      "lastBackupOfSoroi": "Last backup of Soroi Deploy's database failed: {lastError}"
+    }
+  },
+  "firewalls": {
+    "applyFirewallDialog": {
+      "applyToServers": "Apply to servers",
+      "cancel": "Cancel",
+      "applyFirewall": "Apply firewall"
+    },
+    "createFirewallDialog": {
+      "createFirewall": "Create firewall",
+      "inboundTrafficIsAllowed": "Inbound traffic is allowed only where a rule allows it. Outbound mail ports 25 and 465 stay blocked. Free.",
+      "name": "Name",
+      "cancel": "Cancel"
+    },
+    "firewallDetail": {
+      "deleteFirewall": "Delete firewall",
+      "rules": "Rules",
+      "discardChanges": "Discard changes",
+      "saveRules": "Save rules",
+      "appliedTo": "Applied to",
+      "notAppliedToAny": "Not applied to any server yet.",
+      "savedRulesApplyAt": "Saved rules apply at once to every server listed here."
+    },
+    "firewallList": {
+      "firewalls": "Firewalls",
+      "rulesForTheTraffic": "Rules for the traffic that reaches your servers.",
+      "noFirewallsYet": "No firewalls yet",
+      "createAFirewallThen": "Create a firewall, then apply it to your servers"
+    },
+    "ruleEditor": {
+      "presets": "Presets",
+      "descriptionOptional": "Description (optional)",
+      "noRulesAServer": "No rules. A server with this firewall accepts no inbound traffic.",
+      "addRule": "Add rule"
+    }
+  },
+  "home": {
+    "homeHero": {
+      "inSoroiDeploy": "{noun} in Soroi Deploy",
+      "newApp": "New app",
+      "newServer": "New server",
+      "jumpAnywhere": "Jump anywhere"
+    },
+    "launchPad": {
+      "anEmptyLaunchPad": "An empty launch pad",
+      "yourServersShowUp": "Your servers show up here as planets and your apps as their moons.",
+      "newServer": "New server"
+    },
+    "loadGauge": {
+      "cpu": "CPU"
+    },
+    "recentDeploys": {
+      "recentDeploys": "Recent deploys",
+      "allApps": "All apps"
+    },
+    "stackDatabaseCard": {
+      "postgres": "Postgres {version} · {location}"
+    },
+    "stackServerCard": {
+      "memory": "Memory",
+      "disk": "Disk",
+      "soroiDeploy": "Soroi Deploy",
+      "postgres": "Postgres"
+    }
+  },
+  "mcp": {
+    "aiAgentsCard": {
+      "aiAgents": "AI agents",
+      "agentsSuchAsClaude": "Agents such as Claude Code connect to all Soroi apps at once. Paid and destructive changes wait for your approval here. Connect an agent and choose what it may do in Soroi Account."
+    }
+  },
+  "networks": {
+    "renameDialog": {
+      "rename": "Rename",
+      "name": "Name",
+      "cancel": "Cancel",
+      "rename2": "Rename {noun}"
+    }
+  },
+  "offsiteBackups": {
+    "dataCopiesCard": {
+      "lockedCopiesOfThe": "Locked copies of the persistent folder",
+      "theLockedBackupBucket": "The locked backup bucket is not set up, so no copies are made. Set the OFFSITE_* values in Soroi Deploy's .env.",
+      "noCopyYetThe": "No copy yet. The first one starts the night after the app's first deploy.",
+      "lastTry": "Last try",
+      "utc": "{value} UTC",
+      "toRestoreRun": "To restore, run",
+      "onTheSoroiDeploy": "on the Soroi Deploy server. It never touches the live folder.",
+      "pnpmDataCopyFetch": "pnpm data-copy:fetch &lt;key&gt; &lt;new folder&gt;"
+    },
+    "lockedCopiesCard": {
+      "lockedCopies": "Locked copies",
+      "theLockedBackupBucket": "The locked backup bucket is not set up, so no copies are made. Set the OFFSITE_* values in Soroi Deploy's .env.",
+      "noCopyYetThe": "No copy yet. The first one starts within 15 minutes of a database being ready.",
+      "lastCopyFailed": "Last copy failed: {lastError}",
+      "lastCopy": "Last copy",
+      "noCopyMadeYet": "No copy made yet"
+    }
+  },
+  "operations": {
+    "actionProgress": {
+      "progressIsNotAvailable": "Progress is not available: {message}",
+      "connectingToMissionControl": "Connecting to mission control"
+    },
+    "planConfirmDialog": {
+      "thisHappens": "This happens:"
+    },
+    "planCostTable": {
+      "chargedNowOnceExcl": "Charged now, once, excl. VAT",
+      "perMonthExclVat": "Per month, excl. VAT",
+      "vatIsAddedAt": "VAT is added at checkout based on your billing address."
+    },
+    "planEffects": {
+      "stepsRunInThis": "Steps run in this order. If one fails, Soroi Deploy stops there and keeps what the earlier steps made. Nothing is undone automatically."
+    }
+  },
+  "patching": {
+    "cardFixSection": {
+      "onYourServers": "On your servers"
+    },
+    "patchActivityNote": {
+      "appliedAutomaticallyThisWeek": "applied automatically this week",
+      "noPatchesNeededThis": "No patches needed this week"
+    },
+    "patchApplyButton": {
+      "apply": "Apply"
+    },
+    "readyPatches": {
+      "readyToApply": "Ready to apply"
+    }
+  },
+  "projects": {
+    "launchProgress": {
+      "progressIsNotAvailable": "Progress is not available: {message}",
+      "connectingToMissionControl": "Connecting to mission control"
+    },
+    "launchResult": {
+      "server": "Server {name}",
+      "open": "Open",
+      "sshCommand": "SSH command",
+      "theIpAddressShows": "The IP address shows on the server page in a moment.",
+      "databaseOnTheServer": "Database {name} on the server",
+      "theAppAlreadyHas": "The app already has DATABASE_URL. The password shows once, on the app's Database tab.",
+      "database": "Database {name}",
+      "connectionLink": "connection link",
+      "itStartsInA": "It starts in a few minutes. The password shows once, on the database page. Connect from your server over the private network.",
+      "domain": "Domain {name}",
+      "soroiDeployRegisteredIn": "Soroi Deploy registered {name} in your name and pointed it at these nameservers. It can take a few hours to resolve everywhere.",
+      "setTheseNameserversWhere": "Set these nameservers where you bought {name}. The switch can take a few hours.",
+      "extraDiskMountedUnder": "Extra disk {name}, mounted under /mnt",
+      "app": "App {name}",
+      "theFirstDeployStarts": "The first deploy starts when the server is ready. Every push deploys again.",
+      "nextDeployYourApp": "Next: deploy your app",
+      "pushFromGithubOr": "Push from GitHub or GitLab and Soroi Deploy builds and runs it on this server.",
+      "newApp": "New app"
+    },
+    "launchReview": {
+      "thisHappensInThis": "This happens, in this order, when you launch:",
+      "back": "Back",
+      "launchFor": "Launch for"
+    }
+  },
+  "servers": {
+    "backupsToggle": {
+      "dailyBackups": "Daily backups"
+    },
+    "dangerZone": {
+      "dangerZone": "Danger zone",
+      "eachChangeShowsIts": "Each change shows its exact plan before it runs."
+    },
+    "deleteServerButton": {
+      "deleteServer": "Delete server"
+    },
+    "diskChoice": {
+      "disk": "Disk",
+      "cpuMemoryAndDisk": "CPU, memory and disk",
+      "growTheDiskTo": "Grow the disk to {targetDiskGb} GB at no extra cost. You cannot go back to {type} or any type with a smaller disk.",
+      "cpuAndMemoryOnly": "CPU and memory only",
+      "keepTheGbDisk": "Keep the {currentDiskGb} GB disk. You can size back down to {type} later."
+    },
+    "diskUsageBar": {
+      "diskUsed": "Disk used",
+      "gbFree": "{label} · {memoryGb} GB free",
+      "buildsFailWhenNo": "Builds fail when no space is left. Remove apps you do not use, or resize the server with a bigger disk."
+    },
+    "launchServerWizard": {
+      "launchServer": "Launch server",
+      "pickWhereItRuns": "Pick where it runs and how big it is. Soroi Deploy installs Ubuntu and sets it up for apps with Docker, HTTPS and its agent. You see the plan and the monthly price before anything starts.",
+      "location": "Location",
+      "serverType": "Server type",
+      "sshKeys": "SSH keys",
+      "theseKeysCanLog": "These keys can log in as root.",
+      "networkingFirewallsAndBackups": "Networking, firewalls and backups",
+      "changeThemLaterUnder": "Change them later under",
+      "firewallsAreOnBy": "Firewalls are on by default.",
+      "firewalls": "Firewalls",
+      "name": "Name",
+      "alsoTheHostnameLowercase": "Also the hostname. Lowercase letters, digits and hyphens.",
+      "serverName": "Server name",
+      "advancedPrivateNetworkVolumes": "Advanced: private network, volumes and placement",
+      "privateNetwork": "Private network",
+      "volumesAndPlacement": "Volumes and placement",
+      "attachFreeVolumesFrom": "Attach free volumes from this location. A spread placement group keeps servers on different hosts.",
+      "queueLaunch": "Queue launch",
+      "youCanCancelIt": "You can cancel it on the Servers page until it starts."
+    },
+    "launchSummary": {
+      "perMonthExclVat": "Per month, excl. VAT",
+      "about": "about",
+      "hBilledHourlyCapped": "/h, billed hourly, capped monthly",
+      "launchServer": "Launch server",
+      "queueLaunch": "Queue launch"
+    },
+    "liveMetricsPanel": {
+      "liveTelemetry": "Live telemetry",
+      "theServerIsOff": "The server is off. Telemetry starts again when it runs.",
+      "cpuAllCores": "CPU, all cores",
+      "networkIn": "Network in",
+      "networkOut": "Network out",
+      "memoryUsedLast24": "Memory used, last 24 hours",
+      "diskUsedLast24": "Disk used, last 24 hours"
+    },
+    "locationPicker": {
+      "location": "Location"
+    },
+    "metricsHistory": {
+      "history": "History"
+    },
+    "metricsHistoryCharts": {
+      "metricsAreUnavailableRight": "Metrics are unavailable right now. Try again in a minute.",
+      "cpuAllCores": "CPU, all cores",
+      "networkIn": "Network in",
+      "networkOut": "Network out",
+      "memoryUsed": "Memory used",
+      "diskUsed": "Disk used"
+    },
+    "placementGroupPicker": {
+      "placementGroup": "Placement group"
+    },
+    "powerMenu": {
+      "power": "Power"
+    },
+    "privateNetworkPicker": {
+      "privateNetwork": "Private network",
+      "noPrivateNetwork": "No private network",
+      "publicIpsAreEnough": "Public IPs are enough for apps.",
+      "noNetworkHasA": "No network has a subnet in"
+    },
+    "rebuildServerDialog": {
+      "rebuild": "Rebuild",
+      "pickTheOperatingSystem": "Pick the operating system. The next step shows exactly what is erased.",
+      "pickAnImage": "Pick an image",
+      "cancel": "Cancel",
+      "reviewRebuild": "Review rebuild",
+      "rebuildServer": "Rebuild server"
+    },
+    "renameServerDialog": {
+      "rename": "Rename",
+      "renameServer": "Rename server",
+      "theOsHostnameOn": "The OS hostname on the server stays as it is.",
+      "name": "Name",
+      "cancel": "Cancel"
+    },
+    "resizeServerDialog": {
+      "resize": "Resize",
+      "theTypeChangesOnly": "The type changes only while the server is off. Your data stays.",
+      "pickAServerType": "Pick a server type",
+      "isOutOfStock": "{upperCase} is out of stock here. Soroi Deploy checks every {STOCK_CHECK_MINUTES} minutes. When stock appears, Soroi Deploy shuts the server down, resizes it and starts it again, so expect about 1–2 minutes of downtime at that moment. If the server is off then, it stays off. You can cancel on the Servers page until it starts.",
+      "shutTheServerDown": "Shut the server down first. Soroi Deploy asks the operating system to stop, so nothing is lost.",
+      "cancel": "Cancel",
+      "queueResize": "Queue resize",
+      "shutDownServer": "Shut down server",
+      "reviewResize": "Review resize",
+      "resizeServer": "Resize server"
+    },
+    "serverAppsCard": {
+      "newApp": "New app",
+      "sharedPostgresUpTo": "Shared Postgres, up to {mb}",
+      "noSharedPostgresYet": "No shared Postgres yet",
+      "appsUseTheSystem": "· apps use {mb}, the system keeps {mb2},",
+      "freeOf": "free of {mb}",
+      "noAppsHereYet": "No apps here yet.",
+      "n24HCpu": "24 h: {cpuAvgPercent}% CPU · {bytes}"
+    },
+    "serverBillingCard": {
+      "billing": "Billing",
+      "excludesVatBilledHourly": "Excludes VAT. Billed hourly, capped at the monthly price.",
+      "thisMonthSoFar": "This month so far",
+      "perMonth": "Per month"
+    },
+    "serverDetail": {
+      "servers": "Servers"
+    },
+    "serverList": {
+      "vcpuGb": "{cores} vCPU · {memoryGb} GB",
+      "launchServer": "Launch server",
+      "servers": "Servers",
+      "cloudServersInYour": "Cloud servers in your workspace, billed by the hour.",
+      "noServersYet": "No servers yet",
+      "launchAServerIn": "Launch a server in any of six locations. It is ready in about a minute."
+    },
+    "serverNetworkCard": {
+      "network": "Network",
+      "noPublicIp": "No public IP.",
+      "rdns": "rDNS",
+      "privateNetworks": "Private networks",
+      "firewalls": "Firewalls",
+      "volumes": "Volumes",
+      "gb": "{sizeGb} GB"
+    },
+    "serverSpecsCard": {
+      "specs": "Specs",
+      "dailyBackups": "Daily backups"
+    },
+    "serverSshCard": {
+      "ssh": "SSH",
+      "logInAsRoot": "Log in as root with one of your",
+      "sshKeys": "SSH keys",
+      "logInToThe": "Log in to the server",
+      "noPublicIp": "No public IP."
+    },
+    "serverTypePicker": {
+      "serverType": "Server type",
+      "locked": "Locked"
+    },
+    "serverTypeTile": {
+      "mo": "/mo",
+      "outOfStockQueue": "Out of stock · queue"
+    },
+    "serverUsageBars": {
+      "cpu": "CPU {label}",
+      "memory": "Memory {label} · {round}%",
+      "diskGbFree": "Disk {label} · {round}% · {memoryGb} GB free",
+      "cpu2": "CPU",
+      "mem": "Mem",
+      "disk": "Disk"
+    },
+    "sshKeyPicker": {
+      "soroiDeployNeverSets": "Soroi Deploy never sets a root password, so you need a key to log in."
+    },
+    "stockHistory": {
+      "loadingStockHistory": "Loading stock history…",
+      "stockHistoryIsUnavailable": "Stock history is unavailable right now.",
+      "latestInStockUtc": "Latest in stock, UTC"
+    },
+    "stockWaitList": {
+      "waitingForStock": "Waiting for stock",
+      "in": "in {city}",
+      "queued": "Queued",
+      "failed": "Failed: {error}",
+      "open": "Open",
+      "history": "History",
+      "cancel": "Cancel"
+    },
+    "volumePicker": {
+      "noFreeVolumeIn": "No free volume in {city}. Volumes attach only to servers in their own location.",
+      "gb": "{sizeGb} GB"
+    },
+    "firewallPicker": {
+      "noRules": "no rules: blocks all inbound traffic"
+    }
+  },
+  "shell": {
+    "advancedNavGroup": {
+      "advanced": "Advanced"
+    },
+    "appShell": {
+      "skipToContent": "Skip to content"
+    },
+    "commandButton": {
+      "openCommandPalette": "Open command palette",
+      "searchOrJumpTo": "Search or jump to…"
+    },
+    "mobileNav": {
+      "primary": "Primary",
+      "more": "More",
+      "navigation": "Navigation"
+    },
+    "notFound": {
+      "nothingAnswersAtThis": "Nothing answers at this address. It may have moved, or it never launched."
+    },
+    "sidebar": {
+      "yourAppsYourServer": "Your apps, your server"
+    },
+    "sidebarNav": {
+      "main": "Main",
+      "account": "Account"
+    },
+    "utcClock": {
+      "utc": "UTC"
+    }
+  },
+  "sshKeys": {
+    "addSshKeyDialog": {
+      "addSshKey": "Add SSH key",
+      "pasteThePublicKey": "Paste the public key from your .pub file. Soroi Deploy puts it on servers you launch.",
+      "name": "Name",
+      "forExampleTheComputer": "For example, the computer the key is on.",
+      "publicKey": "Public key",
+      "startsWithSshEd25519": "Starts with ssh-ed25519, ssh-rsa or ecdsa-sha2-.",
+      "sshEd25519AaaaYou": "ssh-ed25519 AAAA… you@laptop",
+      "cancel": "Cancel"
+    },
+    "deleteSshKeyButton": {
+      "deleteSshKey": "Delete SSH key"
+    },
+    "sshKeyList": {
+      "actions": "Actions",
+      "sshKeys": "SSH keys",
+      "publicKeysThatSoroi": "Public keys that Soroi Deploy puts on the servers you launch.",
+      "noSshKeysYet": "No SSH keys yet",
+      "addAKeyTo": "Add a key to launch servers you can reach"
+    }
+  },
+  "vulnerabilities": {
+    "aiPromptButton": {
+      "pasteItIntoClaude": "Paste it into Claude Code or another agent connected to Soroi Deploy's MCP server. It finds the affected servers and apps through Soroi Deploy, patches the app code, and gives you the server commands."
+    },
+    "deckCard": {
+      "new": "New",
+      "showTheFix": "Show the fix"
+    },
+    "patchDeck": {
+      "criticalPatches": "Critical patches"
+    },
+    "patchPanel": {
+      "close": "Close"
+    },
+    "recentVulnerabilities": {
+      "criticalVulnerabilitiesThisWeek": "Critical vulnerabilities this week"
+    },
+    "vulnerabilitiesPage": {
+      "vulnerabilities": "Vulnerabilities",
+      "noCriticalPatches": "No critical patches"
+    },
+    "copy": {
+      "command": "command"
+    }
+  },
+  "workspaces": {
+    "notEnabledPage": {
+      "deployIsNotEnabled": "Deploy is not enabled for this workspace",
+      "hasNoDeploySetup": "{workspaceName} has no Deploy setup yet. Switch to a workspace that uses Deploy, or ask its owner to enable Deploy for it.",
+      "signedInAs": "Signed in as {email}."
+    },
+    "workspaceSettings": {
+      "yourServersDatabasesAnd": "Your servers, databases and invoices live in this workspace. Its name, members and invites are managed in Soroi Account.",
+      "suspended": "Suspended",
+      "thisWorkspaceIsSuspended": "This workspace is suspended. You can view it but not change it. Contact support to restore it.",
+      "manageInSoroiAccount": "Manage in Soroi Account"
+    }
+  },
+  "routes": {
+    "appsIndex": {
+      "dismiss": "Dismiss",
+      "gitConnected": "{provider} is connected. Pick a repo in New app."
+    },
+    "settings": {
+      "settings": "Settings",
+      "yourAccountWorkspaceAnd": "Your account, workspace and agents."
+    },
+    "appsNew": {
+      "moveTitle": "Move {name}",
+      "title": "New app",
+      "moveDescription": "Deploy the same repo on a new server. Delete the old app once the new one is live.",
+      "description": "Pick a repo and a server. Soroi Deploy builds it, gives it HTTPS and deploys every push."
+    }
+  },
+  "ui": {
+    "combobox": {
+      "showAll": "Show all"
+    },
+    "confirmDialog": {
+      "type": "Type",
+      "toConfirm": "to confirm"
+    },
+    "dialog": {
+      "close": "Close"
+    },
+    "copyButton": {
+      "copiedLabel": "Copied {label}",
+      "copyLabel": "Copy {label}",
+      "copied": "Copied",
+      "copy": "Copy"
+    }
+  },
+  "pageTitles": {
+    "approval": "Approval",
+    "approvals": "Approvals",
+    "app": "App",
+    "apps": "Apps",
+    "newApp": "New app",
+    "audit": "Audit log",
+    "buckets": "Buckets",
+    "costs": "Costs",
+    "databases": "Databases",
+    "sharedPostgres": "Postgres on app server",
+    "domains": "Domains",
+    "firewall": "Firewall",
+    "firewalls": "Firewalls",
+    "server": "Server",
+    "servers": "Servers",
+    "launchServer": "Launch server",
+    "settings": "Settings",
+    "sshKeys": "SSH keys",
+    "vulnerabilities": "Vulnerabilities",
+    "notEnabled": "Deploy is not enabled",
+    "description": "Your apps on your own server."
+  },
+  "nav": {
+    "home": "Home",
+    "apps": "Apps",
+    "servers": "Servers",
+    "databases": "Databases",
+    "domains": "Domains",
+    "approvals": "Approvals",
+    "sshKeys": "SSH keys",
+    "firewalls": "Firewalls",
+    "vulnerabilities": "Vulnerabilities",
+    "buckets": "Buckets",
+    "costs": "Costs",
+    "audit": "Audit log",
+    "settings": "Settings"
+  },
+  "counts": {
+    "domains": "{count, plural, one {# domain} other {# domains}}",
+    "buckets": "{count, plural, one {# bucket} other {# buckets}}",
+    "servers": "{count, plural, one {# server} other {# servers}}",
+    "rules": "{count, plural, one {# rule} other {# rules}}",
+    "firewalls": "{count, plural, one {# firewall} other {# firewalls}}",
+    "apps": "{count, plural, one {# app} other {# apps}}",
+    "volumes": "{count, plural, one {# volume} other {# volumes}}",
+    "keys": "{count, plural, one {# key} other {# keys}}"
+  },
+  "language": {
+    "label": "Language"
+  }
+}

@@ -1,4 +1,5 @@
 import { formatCents } from "~/features/billing/format-money";
+import { useT } from "~/features/i18n/use-t";
 import { ChoiceGroup } from "~/features/projects/components/ChoiceGroup";
 
 export type PostgresKind = "shared" | "dedicated";
@@ -26,12 +27,13 @@ export function PostgresChoice({
   sharedNote,
   sharedOff,
 }: PostgresChoiceProps) {
+  const t = useT();
   const dedicatedOff = dedicatedCents === null || dedicatedNote !== undefined;
   return (
     <div className="flex flex-col gap-2">
       <ChoiceGroup
         id={id}
-        label="Where Postgres runs"
+        label={t("appDatabases.postgresChoice.wherePostgresRuns")}
         value={value}
         onChange={onChange}
         choices={[

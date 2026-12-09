@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { CommandPaletteItem } from "~/features/command-palette/components/CommandPaletteItem";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 
 interface ResourceCommandsProps {
@@ -28,6 +29,7 @@ export function ResourceCommands({
   onDeploy,
   onLogs,
 }: ResourceCommandsProps) {
+  const t = useT();
   const trpc = useTRPC();
   // client-query: the palette opens anywhere, and these lists are not page data. Its triggers
   // prefetch them (prefetchPaletteLists); a closed palette costs nothing.
@@ -38,7 +40,7 @@ export function ResourceCommands({
   const resources: PaletteCommand[] = [
     ...firewalls.map((firewall) => ({
       id: `firewall:${firewall.id}`,
-      label: `Open firewall ${firewall.name}`,
+      label: t("commandPalette.openFirewall", { name: firewall.name }),
       group: "Resources" as const,
       icon: ShieldCheck,
       to: `/firewalls/${firewall.id}`,
@@ -49,11 +51,14 @@ export function ResourceCommands({
   return (
     <>
       {apps.length > 0 ? (
-        <Command.Group heading="Apps" className={groupClassName}>
+        <Command.Group
+          heading={t("commandPalette.resourceCommands.apps")}
+          className={groupClassName}
+        >
           {apps.flatMap((app) => {
             const open: PaletteCommand = {
               id: `app:${app.id}`,
-              label: `Open ${app.name}`,
+              label: t("commandPalette.openResource", { name: app.name }),
               group: "Apps",
               icon: AppWindow,
               to: `/apps/${app.id}`,
@@ -61,21 +66,21 @@ export function ResourceCommands({
             };
             const deploy: PaletteCommand = {
               id: `app-deploy:${app.id}`,
-              label: `Deploy ${app.name}`,
+              label: t("commandPalette.deployApp", { name: app.name }),
               group: "Apps",
               icon: Rocket,
               to: `/apps/${app.id}`,
-              detail: "deploy",
+              detail: t("commandPalette.detailDeploy"),
               keywords: ["deploy", "ship", "release", app.name],
             };
             const last = app.lastDeployment;
             const logs: PaletteCommand = {
               id: `app-logs:${app.id}`,
-              label: `Logs for ${app.name}`,
+              label: t("commandPalette.appLogs", { name: app.name }),
               group: "Apps",
               icon: ScrollText,
               to: `/apps/${app.id}`,
-              detail: "last deploy",
+              detail: t("commandPalette.detailLastDeploy"),
               keywords: ["logs", "build", "output", app.name],
             };
             return [
@@ -110,11 +115,14 @@ export function ResourceCommands({
         </Command.Group>
       ) : null}
       {servers.length > 0 ? (
-        <Command.Group heading="Servers" className={groupClassName}>
+        <Command.Group
+          heading={t("commandPalette.resourceCommands.servers")}
+          className={groupClassName}
+        >
           {servers.flatMap((server) => {
             const open: PaletteCommand = {
               id: `server:${server.id}`,
-              label: `Open ${server.name}`,
+              label: t("commandPalette.openResource", { name: server.name }),
               group: "Servers",
               icon: Server,
               to: `/servers/${server.id}`,
@@ -122,11 +130,11 @@ export function ResourceCommands({
             };
             const reboot: PaletteCommand = {
               id: `server-reboot:${server.id}`,
-              label: `Reboot ${server.name}`,
+              label: t("commandPalette.rebootServer", { name: server.name }),
               group: "Servers",
               icon: RefreshCw,
               to: `/servers/${server.id}`,
-              detail: "reboot",
+              detail: t("commandPalette.detailReboot"),
               keywords: ["reboot", "restart", "power", server.name],
             };
             return [
@@ -151,7 +159,10 @@ export function ResourceCommands({
         </Command.Group>
       ) : null}
       {resources.length > 0 ? (
-        <Command.Group heading="Resources" className={groupClassName}>
+        <Command.Group
+          heading={t("commandPalette.resourceCommands.resources")}
+          className={groupClassName}
+        >
           {resources.map((command) => (
             <CommandPaletteItem
               key={command.id}

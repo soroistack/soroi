@@ -27,6 +27,7 @@ import { MetricsTab } from "~/features/apps/components/MetricsTab";
 import { MoveProgress } from "~/features/apps/components/MoveProgress";
 import { SettingsTab } from "~/features/apps/components/SettingsTab";
 import { SshTab } from "~/features/apps/components/SshTab";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { PageHeader } from "~/ui/PageHeader";
 import { StatusDot } from "~/ui/StatusDot";
@@ -51,12 +52,13 @@ export function AppDetail({
   logFilters,
   onLogFiltersChange,
 }: AppDetailProps) {
+  const t = useT();
   const trpc = useTRPC();
   const { data: app } = useSuspenseQuery(
     trpc.apps.get.queryOptions({ id: appId }),
   );
   const urls = liveUrls(app.domains);
-  const disk = appDiskLine(app.live);
+  const disk = appDiskLine(t, app.live);
   const repoHref = repoUrl(app.gitProvider, app.repo);
 
   return (
@@ -66,7 +68,7 @@ export function AppDetail({
         className="text-fg-muted hover:text-fg inline-flex items-center gap-1.5 self-start text-sm"
       >
         <ArrowLeft aria-hidden className="size-4" />
-        Apps
+        {t("apps.appDetail.apps")}
       </Link>
       <PageHeader
         title={app.name}
@@ -75,7 +77,7 @@ export function AppDetail({
             <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <StatusDot
                 status={appStateView(app).dot}
-                label={appStateView(app).label}
+                label={t(appStateView(app).labelKey)}
               />
               {app.server ? (
                 <Link
@@ -110,11 +112,13 @@ export function AppDetail({
               {app.sourceMode === "image" ? (
                 <span className="text-sm">
                   {app.deployOnPush
-                    ? "Deploys images from CI"
-                    : "Runs CI images you deploy"}
+                    ? t("apps.appDetail.deploysImagesFromCi")
+                    : t("apps.appDetail.runsCiImagesYou")}
                 </span>
               ) : app.deployOnPush ? null : (
-                <span className="text-sm">Deploys by hand</span>
+                <span className="text-sm">
+                  {t("apps.appDetail.deploysByHand")}
+                </span>
               )}
             </span>
             {urls.length > 0 ? (
@@ -131,7 +135,7 @@ export function AppDetail({
                     <ExternalLink aria-hidden className="size-3.5" />
                     {entry.active ? null : (
                       <span className="text-fg-subtle font-sans text-xs">
-                        waiting for DNS
+                        {t("apps.appDetail.waitingForDns")}
                       </span>
                     )}
                   </a>
@@ -165,7 +169,7 @@ export function AppDetail({
         tabs={[
           {
             value: "deploys",
-            label: "Deploys",
+            label: t("apps.appDetail.deploys"),
             content: (
               <DeploysTab
                 app={app}
@@ -176,7 +180,7 @@ export function AppDetail({
           },
           {
             value: "logs",
-            label: "Logs",
+            label: t("apps.appDetail.logs"),
             content: (
               <LogsTab
                 app={app}
@@ -187,28 +191,31 @@ export function AppDetail({
           },
           {
             value: "settings",
-            label: "Settings",
+            label: t("apps.appDetail.settings"),
             content: <SettingsTab app={app} />,
           },
           {
             value: "environment",
-            label: `Environment${app.env.length > 0 ? ` (${app.env.length})` : ""}`,
+            label:
+              app.env.length > 0
+                ? t("apps.appDetail.environmentCount", { count: app.env.length })
+                : t("apps.appDetail.environment"),
             content: <EnvTab app={app} />,
           },
           {
             value: "database",
-            label: "Database",
+            label: t("apps.appDetail.database"),
             content: <AppDatabaseTab appId={app.id} />,
           },
           {
             value: "domains",
-            label: "Domains",
+            label: t("apps.appDetail.domains"),
             content: <DomainsTab app={app} />,
           },
           { value: "ci", label: "CI", content: <CiTab app={app} /> },
           {
             value: "metrics",
-            label: "Metrics",
+            label: t("apps.appDetail.metrics"),
             content: <MetricsTab app={app} />,
           },
           { value: "ssh", label: "SSH", content: <SshTab app={app} /> },

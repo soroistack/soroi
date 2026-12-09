@@ -1,5 +1,6 @@
 import type { MetricWindow } from "~/features/servers/servers";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { useT } from "~/features/i18n/use-t";
 import { DiskHistoryChart } from "~/features/servers/components/DiskHistoryChart";
 import { MemoryHistoryChart } from "~/features/servers/components/MemoryHistoryChart";
 import {
@@ -19,6 +20,7 @@ export function MetricsHistoryCharts({
   serverId,
   range,
 }: MetricsHistoryChartsProps) {
+  const t = useT();
   const trpc = useTRPC();
   const cpu = useSuspenseQuery(
     trpc.servers.metrics.queryOptions({
@@ -55,12 +57,12 @@ export function MetricsHistoryCharts({
     <div className="flex flex-col gap-5">
       {unavailable ? (
         <p className="text-danger text-sm" role="alert">
-          Metrics are unavailable right now. Try again in a minute.
+          {t("servers.metricsHistoryCharts.metricsAreUnavailableRight")}
         </p>
       ) : (
         <>
           <LiveChart
-            label="CPU, all cores"
+            label={t("servers.metricsHistoryCharts.cpuAllCores")}
             unit="%"
             points={cpuPoints}
             window={Math.max(2, cpuPoints.length - 2)}
@@ -72,7 +74,7 @@ export function MetricsHistoryCharts({
           />
           <div className="grid gap-5 sm:grid-cols-2">
             <LiveChart
-              label="Network in"
+              label={t("servers.metricsHistoryCharts.networkIn")}
               points={inPoints}
               window={Math.max(2, inPoints.length - 2)}
               min={0}
@@ -81,7 +83,7 @@ export function MetricsHistoryCharts({
               markers={markers}
             />
             <LiveChart
-              label="Network out"
+              label={t("servers.metricsHistoryCharts.networkOut")}
               tone="flare"
               points={outPoints}
               window={Math.max(2, outPoints.length - 2)}
@@ -98,14 +100,14 @@ export function MetricsHistoryCharts({
           {host.memory.length > 0 ? (
             <MemoryHistoryChart
               readings={host.memory}
-              label="Memory used"
+              label={t("servers.metricsHistoryCharts.memoryUsed")}
               markers={markers}
             />
           ) : null}
           {host.disk.length > 0 ? (
             <DiskHistoryChart
               readings={host.disk}
-              label="Disk used"
+              label={t("servers.metricsHistoryCharts.diskUsed")}
               markers={markers}
             />
           ) : null}

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNow } from "~/features/databases/components/use-now";
+import { useT } from "~/features/i18n/use-t";
 import {
   dayLabels,
   midnightFractions,
@@ -27,6 +28,7 @@ function percent(fraction: number) {
 }
 
 export function StockHistory({ id, serverType, location }: StockHistoryProps) {
+  const t = useT();
   const trpc = useTRPC();
   const now = useNow();
   // client-query: loaded on demand when the person opens the history. The toggle prefetches
@@ -40,14 +42,14 @@ export function StockHistory({ id, serverType, location }: StockHistoryProps) {
     return (
       <div id={id} className="text-fg-subtle flex items-center gap-2 text-xs">
         <Spinner />
-        Loading stock history…
+        {t("servers.stockHistory.loadingStockHistory")}
       </div>
     );
   }
   if (history.isError) {
     return (
       <p id={id} className="text-danger text-xs">
-        Stock history is unavailable right now.
+        {t("servers.stockHistory.stockHistoryIsUnavailable")}
       </p>
     );
   }
@@ -117,7 +119,9 @@ export function StockHistory({ id, serverType, location }: StockHistoryProps) {
       </div>
       {latest.length > 0 ? (
         <div className="flex flex-col gap-1">
-          <span className="text-fg-subtle text-xs">Latest in stock, UTC</span>
+          <span className="text-fg-subtle text-xs">
+            {t("servers.stockHistory.latestInStockUtc")}
+          </span>
           <ul className="text-fg-muted flex flex-col gap-0.5 font-mono text-xs">
             {latest.map((spell) => (
               <li

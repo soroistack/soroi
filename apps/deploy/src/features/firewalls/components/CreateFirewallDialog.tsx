@@ -11,6 +11,7 @@ import {
   firstDraftError,
   ruleToDraft,
 } from "~/features/firewalls/rule-drafts";
+import { useT } from "~/features/i18n/use-t";
 import { resourceNameSchema } from "~/features/networks/networks";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
@@ -31,6 +32,7 @@ export function CreateFirewallDialog({
 }: {
   variant?: "primary" | "secondary";
 }) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -74,11 +76,13 @@ export function CreateFirewallDialog({
         trigger={
           <Button variant={variant}>
             <Plus />
-            Create firewall
+            {t("firewalls.createFirewallDialog.createFirewall")}
           </Button>
         }
-        title="Create firewall"
-        description="Inbound traffic is allowed only where a rule allows it. Outbound mail ports 25 and 465 stay blocked. Free."
+        title={t("firewalls.createFirewallDialog.createFirewall")}
+        description={t(
+          "firewalls.createFirewallDialog.inboundTrafficIsAllowed",
+        )}
       >
         <form
           noValidate
@@ -100,7 +104,10 @@ export function CreateFirewallDialog({
             }}
           >
             {(field) => (
-              <Field label="Name" error={field.state.meta.errors}>
+              <Field
+                label={t("firewalls.createFirewallDialog.name")}
+                error={field.state.meta.errors}
+              >
                 <Input
                   name={field.name}
                   autoComplete="off"
@@ -129,19 +136,22 @@ export function CreateFirewallDialog({
           </form.Field>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
+              {t("firewalls.createFirewallDialog.cancel")}
             </Button>
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(submitting) => (
                 <Button type="submit" variant="primary" loading={submitting}>
-                  Create firewall
+                  {t("firewalls.createFirewallDialog.createFirewall")}
                 </Button>
               )}
             </form.Subscribe>
           </div>
         </form>
       </Dialog>
-      <PlanConfirmDialog change={change} confirmLabel="Create firewall" />
+      <PlanConfirmDialog
+        change={change}
+        confirmLabel={t("firewalls.createFirewallDialog.createFirewall")}
+      />
     </>
   );
 }

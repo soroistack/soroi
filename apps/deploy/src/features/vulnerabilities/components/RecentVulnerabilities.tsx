@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
+import { useT } from "~/features/i18n/use-t";
 import {
   formatDay,
   toneLabel,
@@ -11,6 +12,7 @@ import { GlassPanel } from "~/ui/GlassPanel";
 
 // The critical patches of the last week. Each row opens its card on the vulnerabilities page.
 export function RecentVulnerabilities() {
+  const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.vulnerabilities.recent.queryOptions());
   if (data.patches.length === 0) return null;
@@ -25,7 +27,9 @@ export function RecentVulnerabilities() {
           id="recent-vulnerabilities-heading"
           className="font-display text-fg text-lg font-medium tracking-tight"
         >
-          Critical vulnerabilities this week
+          {t(
+            "vulnerabilities.recentVulnerabilities.criticalVulnerabilitiesThisWeek",
+          )}
         </h2>
         <Link
           to="/vulnerabilities"

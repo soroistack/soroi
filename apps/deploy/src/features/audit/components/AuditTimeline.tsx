@@ -8,6 +8,7 @@ import { motion } from "motion/react";
 import { AUDIT_PAGE_SIZE } from "~/features/audit/components/audit-display";
 import { AuditEventItem } from "~/features/audit/components/AuditEventItem";
 import { AuditFilters } from "~/features/audit/components/AuditFilters";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { EmptyState } from "~/ui/EmptyState";
@@ -21,6 +22,7 @@ interface AuditTimelineProps {
 }
 
 export function AuditTimeline({ filter, onFilterChange }: AuditTimelineProps) {
+  const t = useT();
   const trpc = useTRPC();
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useSuspenseInfiniteQuery(
@@ -40,8 +42,8 @@ export function AuditTimeline({ filter, onFilterChange }: AuditTimelineProps) {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        title="Audit log"
-        description="Every change in this workspace: who planned it, who approved it and what ran. Agent actions show in plasma."
+        title={t("audit.auditTimeline.auditLog")}
+        description={t("audit.auditTimeline.everyChangeInThis")}
       />
       <AuditFilters filter={filter} onFilterChange={onFilterChange} />
       <GlassPanel className="p-4 sm:p-6">
@@ -82,7 +84,7 @@ export function AuditTimeline({ filter, onFilterChange }: AuditTimelineProps) {
             loading={isFetchingNextPage}
             onClick={() => void fetchNextPage()}
           >
-            Load older events
+            {t("audit.auditTimeline.loadOlderEvents")}
           </Button>
         ) : null}
       </GlassPanel>

@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { TimeAgo } from "~/features/databases/components/TimeAgo";
+import { useT } from "~/features/i18n/use-t";
 import {
   NIGHTLY_HOUR_UTC,
   OFFSITE_RETENTION_DAYS,
@@ -11,6 +12,7 @@ import { Card } from "~/ui/Card";
 import { StatusDot } from "~/ui/StatusDot";
 
 export function LockedCopiesCard({ instanceId }: { instanceId: string }) {
+  const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(
     trpc.offsiteBackups.forInstance.queryOptions({ instanceId }),
@@ -18,18 +20,16 @@ export function LockedCopiesCard({ instanceId }: { instanceId: string }) {
 
   return (
     <Card
-      title="Locked copies"
+      title={t("offsiteBackups.lockedCopiesCard.lockedCopies")}
       description={`Every night after ${String(NIGHTLY_HOUR_UTC).padStart(2, "0")}:00 UTC, Soroi Deploy copies each database, encrypted, to the locked backup bucket. Each copy is kept ${OFFSITE_RETENTION_DAYS} days, and nobody can delete it sooner, not even you.`}
     >
       {!data.configured ? (
         <Alert>
-          The locked backup bucket is not set up, so no copies are made. Set the
-          OFFSITE_* values in Soroi Deploy's .env.
+          {t("offsiteBackups.lockedCopiesCard.theLockedBackupBucket")}
         </Alert>
       ) : data.copies.length === 0 ? (
         <p className="text-fg-muted text-sm">
-          No copy yet. The first one starts within 15 minutes of a database
-          being ready.
+          {t("offsiteBackups.lockedCopiesCard.noCopyYetThe")}
         </p>
       ) : (
         <ul className="flex flex-col">
@@ -44,21 +44,26 @@ export function LockedCopiesCard({ instanceId }: { instanceId: string }) {
                 </span>
                 {copy.lastStatus === "failed" && copy.lastError ? (
                   <span className="text-danger text-[0.8125rem]">
-                    Last copy failed: {copy.lastError}
+                    {t("offsiteBackups.lockedCopiesCard.lastCopyFailed", {
+                      lastError: copy.lastError,
+                    })}
                   </span>
                 ) : null}
               </div>
               <div className="flex items-center gap-4 text-[0.8125rem]">
                 {copy.lastUploadedAt ? (
                   <span className="text-fg-muted">
-                    Last copy <TimeAgo at={copy.lastUploadedAt} />
+                    {t("offsiteBackups.lockedCopiesCard.lastCopy")}
+                    <TimeAgo at={copy.lastUploadedAt} />
                     {copy.sizeBytes !== null
                       ? `, ${formatBytes(copy.sizeBytes)}`
                       : ""}
                     {`. ${copy.copiesKept} kept`}
                   </span>
                 ) : (
-                  <span className="text-fg-muted">No copy made yet</span>
+                  <span className="text-fg-muted">
+                    {t("offsiteBackups.lockedCopiesCard.noCopyMadeYet")}
+                  </span>
                 )}
                 <StatusDot
                   status={

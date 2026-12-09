@@ -1,22 +1,24 @@
 import { ChevronRight } from "lucide-react";
+import { useT } from "~/features/i18n/use-t";
 import { GlassPanel } from "~/ui/GlassPanel";
 
 const NEEDS = [
   {
-    title: "Build",
-    text: "A Dockerfile, or a package.json with build and start scripts. Soroi Deploy also detects PHP, Python, Go and static sites.",
+    title: "apps.appRequirements.build",
+    text: "apps.appRequirements.aDockerfileOrA",
   },
   {
-    title: "Port",
-    text: "Set the port your app listens on, and listen on all interfaces (0.0.0.0), not localhost. Apps that read PORT work with any value.",
+    title: "apps.appRequirements.port",
+    text: "apps.appRequirements.setThePortYour",
   },
   {
-    title: "Files",
-    text: "Each deploy replaces the container. Keep uploads and SQLite files in a persistent folder, set in the app's settings. For uploads that must survive losing the server, attach a bucket.",
+    title: "apps.appRequirements.files",
+    text: "apps.appRequirements.eachDeployReplacesThe",
   },
 ] as const;
 
 export function AppRequirements() {
+  const t = useT();
   return (
     <GlassPanel className="p-5 sm:p-6">
       <details open className="group">
@@ -25,13 +27,13 @@ export function AppRequirements() {
             aria-hidden
             className="text-fg-subtle size-4 transition-transform duration-200 group-open:rotate-90"
           />
-          What your app needs
+          {t("apps.appRequirements.whatYourAppNeeds")}
         </summary>
         <dl className="mt-4 flex flex-col gap-3">
           {NEEDS.map((need) => (
             <div key={need.title} className="flex flex-col gap-0.5">
-              <dt className="text-fg text-sm">{need.title}</dt>
-              <dd className="text-fg-muted text-sm">{need.text}</dd>
+              <dt className="text-fg text-sm">{t(need.title)}</dt>
+              <dd className="text-fg-muted text-sm">{t(need.text)}</dd>
             </div>
           ))}
         </dl>

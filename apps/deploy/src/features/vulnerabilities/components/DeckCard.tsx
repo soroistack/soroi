@@ -2,6 +2,7 @@ import type { MotionValue } from "motion/react";
 import type { CardFix } from "~/features/patching/patching";
 import type { PatchView } from "~/features/vulnerabilities/vulnerabilities";
 import { motion, useMotionValue, useTransform } from "motion/react";
+import { useT } from "~/features/i18n/use-t";
 import { CardFixLine } from "~/features/patching/components/CardFixLine";
 import {
   formatDay,
@@ -121,6 +122,7 @@ export function DeckCard({
   fix,
   onOpen,
 }: DeckCardProps) {
+  const t = useT();
   const m = useDeckMotion(position, index);
   const tone = TONE[patch.tone];
   const date = (label: string, value: string | undefined, fallback: string) => (
@@ -162,7 +164,9 @@ export function DeckCard({
       ) : null}
       <span className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-2">
-          {patch.isNew ? <Badge tone="ion">New</Badge> : null}
+          {patch.isNew ? (
+            <Badge tone="ion">{t("vulnerabilities.deckCard.new")}</Badge>
+          ) : null}
           <span className={cn("text-sm font-medium", tone.text)}>
             {toneLabel(patch.tone)}
           </span>
@@ -196,7 +200,7 @@ export function DeckCard({
             : ""}
         </span>
         <span className="border-line-strong bg-raised text-fg rounded-control group-hover:border-ion/50 inline-flex h-10 items-center border px-4 text-sm font-medium transition-colors">
-          Show the fix
+          {t("vulnerabilities.deckCard.showTheFix")}
         </span>
       </span>
       <motion.span

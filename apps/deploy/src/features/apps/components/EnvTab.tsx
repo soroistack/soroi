@@ -7,6 +7,7 @@ import { envKeySchema, envValueSchema } from "~/features/apps/apps";
 import { EnvPasteCard } from "~/features/apps/components/EnvPasteCard";
 import { useNow } from "~/features/databases/components/use-now";
 import { timeAgo } from "~/features/databases/database-status";
+import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -16,9 +17,12 @@ import { Card } from "~/ui/Card";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
+import { useFormat } from "~/features/i18n/use-t";
 
 // Names only. Values go in once and are never shown again, not even here.
 export function EnvTab({ app }: { app: AppDetailData }) {
+  const format = useFormat();
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const now = useNow();
@@ -32,8 +36,8 @@ export function EnvTab({ app }: { app: AppDetailData }) {
   const setEnv = useMutation(
     trpc.apps.setEnv.mutationOptions({
       onSuccess: async (_, input) => {
-        const names = Object.keys(input.vars).join(", ");
-        toast.success(`Saved ${names}. Deploy to use it.`);
+        const names = format.list(Object.keys(input.vars));
+        toast.success(t("apps.envTab.saved", { names }));
         setKey("");
         setValue("");
         setShowErrors(false);
@@ -59,13 +63,12 @@ export function EnvTab({ app }: { app: AppDetailData }) {
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <Card
-        title="Environment variables"
-        description="Your app reads them at run time. Changes take effect with the next deploy."
+        title={t("apps.envTab.environmentVariables")}
+        description={t("apps.envTab.yourAppReadsThem")}
       >
         {app.env.length === 0 ? (
           <p className="text-fg-muted text-sm">
-            No variables yet. Add DATABASE_URL, API keys and other settings
-            here, not in your repo.
+            {t("apps.envTab.noVariablesYetAdd")}
           </p>
         ) : (
           <ul className="border-line rounded-control divide-line divide-y border">
@@ -79,25 +82,27 @@ export function EnvTab({ app }: { app: AppDetailData }) {
                   <span className="text-fg truncate font-mono text-sm">
                     {entry.key}
                   </span>
-                  <Badge tone="ion">set</Badge>
+                  <Badge tone="ion">{t("apps.envTab.set")}</Badge>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-fg-subtle hidden text-xs sm:inline">
-                    changed {timeAgo(entry.updatedAt, now)}
+                    {t("apps.envTab.changed", {
+                      timeAgo: timeAgo(entry.updatedAt, now),
+                    })}
                   </span>
                   <ConfirmDialog
                     trigger={
                       <Button
                         size="sm"
                         variant="ghost"
-                        aria-label={`Remove ${entry.key}`}
+                        aria-label={t("apps.envTab.removeKey", { key: entry.key })}
                       >
                         <Trash2 />
                       </Button>
                     }
-                    title={`Remove ${entry.key}?`}
-                    description="The app keeps the old value until its next deploy. Soroi Deploy cannot show or restore the value."
-                    confirmLabel="Remove variable"
+                    title={t("apps.envTab.removeKeyTitle", { key: entry.key })}
+                    description={t("apps.envTab.theAppKeepsThe")}
+                    confirmLabel={t("apps.envTab.removeVariable")}
                     tone="danger"
                     onConfirm={async () => {
                       await unset.start({
@@ -114,7 +119,7 @@ export function EnvTab({ app }: { app: AppDetailData }) {
       </Card>
 
       <div className="flex flex-col gap-4">
-        <Card title={replacing ? `Replace ${normalizedKey}` : "Add a variable"}>
+        <Card title={replacing ? t("apps.envTab.replaceKey", { key: normalizedKey }) : t("apps.envTab.addAVariable")}>
           <form
             className="flex flex-col gap-4"
             onSubmit={(event) => {
@@ -122,19 +127,22 @@ export function EnvTab({ app }: { app: AppDetailData }) {
               save();
             }}
           >
-            <Field label="Name" error={showErrors ? keyError : undefined}>
+            <Field
+              label={t("apps.envTab.name")}
+              error={showErrors ? keyError : undefined}
+            >
               <Input
                 mono
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="DATABASE_URL"
+                placeholder={t("apps.envTab.databaseUrl")}
                 value={key}
                 onChange={(event) => setKey(event.target.value)}
               />
             </Field>
             <Field
-              label="Value"
-              hint="Hidden as you type. One line only: line breaks are not allowed."
+              label={t("apps.envTab.value")}
+              hint={t("apps.envTab.hiddenAsYouType")}
               error={showErrors ? valueError : undefined}
             >
               <Input
@@ -146,13 +154,16 @@ export function EnvTab({ app }: { app: AppDetailData }) {
               />
             </Field>
             <Button type="submit" variant="primary" loading={setEnv.isPending}>
-              {replacing ? "Replace value" : "Add variable"}
+              {replacing ? t("apps.envTab.replaceValue") : t("apps.envTab.addVariable")}
             </Button>
           </form>
         </Card>
         <EnvPasteCard appId={app.id} />
       </div>
-      <PlanConfirmDialog change={unset} confirmLabel="Remove variable" />
+      <PlanConfirmDialog
+        change={unset}
+        confirmLabel={t("apps.envTab.removeVariable")}
+      />
     </div>
   );
 }

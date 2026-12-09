@@ -3,6 +3,7 @@ import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { createSshKeyInput } from "~/features/ssh-keys/ssh-keys";
@@ -22,6 +23,7 @@ export function AddSshKeyDialog({
   variant = "primary",
   onAdded,
 }: AddSshKeyDialogProps) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -54,11 +56,11 @@ export function AddSshKeyDialog({
         trigger={
           <Button variant={variant}>
             <Plus />
-            Add SSH key
+            {t("sshKeys.addSshKeyDialog.addSshKey")}
           </Button>
         }
-        title="Add SSH key"
-        description="Paste the public key from your .pub file. Soroi Deploy puts it on servers you launch."
+        title={t("sshKeys.addSshKeyDialog.addSshKey")}
+        description={t("sshKeys.addSshKeyDialog.pasteThePublicKey")}
       >
         <form
           noValidate
@@ -71,8 +73,8 @@ export function AddSshKeyDialog({
           <form.Field name="name">
             {(field) => (
               <Field
-                label="Name"
-                hint="For example, the computer the key is on."
+                label={t("sshKeys.addSshKeyDialog.name")}
+                hint={t("sshKeys.addSshKeyDialog.forExampleTheComputer")}
                 error={field.state.meta.errors.map((issue) => issue?.message)}
               >
                 <Input
@@ -89,8 +91,8 @@ export function AddSshKeyDialog({
           <form.Field name="publicKey">
             {(field) => (
               <Field
-                label="Public key"
-                hint="Starts with ssh-ed25519, ssh-rsa or ecdsa-sha2-."
+                label={t("sshKeys.addSshKeyDialog.publicKey")}
+                hint={t("sshKeys.addSshKeyDialog.startsWithSshEd25519")}
                 error={field.state.meta.errors.map((issue) => issue?.message)}
               >
                 <Textarea
@@ -99,7 +101,7 @@ export function AddSshKeyDialog({
                   rows={4}
                   spellCheck={false}
                   autoComplete="off"
-                  placeholder="ssh-ed25519 AAAA… you@laptop"
+                  placeholder={t("sshKeys.addSshKeyDialog.sshEd25519AaaaYou")}
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={(event) => field.handleChange(event.target.value)}
@@ -109,19 +111,22 @@ export function AddSshKeyDialog({
           </form.Field>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
+              {t("sshKeys.addSshKeyDialog.cancel")}
             </Button>
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(submitting) => (
                 <Button type="submit" variant="primary" loading={submitting}>
-                  Add SSH key
+                  {t("sshKeys.addSshKeyDialog.addSshKey")}
                 </Button>
               )}
             </form.Subscribe>
           </div>
         </form>
       </Dialog>
-      <PlanConfirmDialog change={change} confirmLabel="Add SSH key" />
+      <PlanConfirmDialog
+        change={change}
+        confirmLabel={t("sshKeys.addSshKeyDialog.addSshKey")}
+      />
     </>
   );
 }

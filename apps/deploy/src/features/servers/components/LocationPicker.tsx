@@ -1,4 +1,5 @@
 import type { CreateOptionsData } from "~/features/servers/server-outputs";
+import { useT } from "~/features/i18n/use-t";
 import { OptionTile } from "~/features/servers/components/OptionTile";
 
 interface LocationPickerProps {
@@ -12,10 +13,11 @@ export function LocationPicker({
   value,
   onChange,
 }: LocationPickerProps) {
+  const t = useT();
   return (
     <div
       role="radiogroup"
-      aria-label="Location"
+      aria-label={t("servers.locationPicker.location")}
       className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3"
     >
       {locations.map((location) => {

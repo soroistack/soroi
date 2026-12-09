@@ -1,6 +1,7 @@
 import type { SuiteWorkspace } from "@soroi/suite";
 import { StatusPage, WorkspaceSwitcher } from "@soroi/ui";
 import { openWorkspace } from "~/features/accounts/session-guards";
+import { useT } from "~/features/i18n/use-t";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export function NotEnabledPage({
@@ -14,10 +15,11 @@ export function NotEnabledPage({
   workspaces: SuiteWorkspace[];
   email: string;
 }) {
+  const t = useT();
   return (
     <StatusPage
       code="403"
-      title="Deploy is not enabled for this workspace"
+      title={t("workspaces.notEnabledPage.deployIsNotEnabled")}
       tone="danger"
       actions={
         <div className="border-line rounded-control [&_[role=menu]]:bg-surface-solid border">
@@ -33,10 +35,11 @@ export function NotEnabledPage({
       }
     >
       <p>
-        {workspaceName} has no Deploy setup yet. Switch to a workspace that uses
-        Deploy, or ask its owner to enable Deploy for it.
+        {t("workspaces.notEnabledPage.hasNoDeploySetup", { workspaceName })}
       </p>
-      <p className="text-fg-subtle text-sm">Signed in as {email}.</p>
+      <p className="text-fg-subtle text-sm">
+        {t("workspaces.notEnabledPage.signedInAs", { email })}
+      </p>
     </StatusPage>
   );
 }

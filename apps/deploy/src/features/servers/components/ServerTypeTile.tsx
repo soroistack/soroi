@@ -4,6 +4,7 @@ import {
   formatHourlyMillicents,
 } from "~/features/billing/format-money";
 import { useNow } from "~/features/databases/components/use-now";
+import { useT } from "~/features/i18n/use-t";
 import { OptionTile } from "~/features/servers/components/OptionTile";
 import { formatTraffic } from "~/features/servers/format-metrics";
 import { lastInStockLabel } from "~/features/servers/stock-wait";
@@ -23,6 +24,7 @@ export function ServerTypeTile({
   selected,
   onSelect,
 }: ServerTypeTileProps) {
+  const t = useT();
   const price = type.prices.find((entry) => entry.location === location);
   const orderable = type.availableIn.includes(location) && price !== undefined;
   const now = useNow();
@@ -66,12 +68,14 @@ export function ServerTypeTile({
           <>
             <span className="text-fg font-mono text-sm tabular-nums">
               {formatCents(price.monthlyCents)}
-              <span className="text-fg-subtle text-xs">/mo</span>
+              <span className="text-fg-subtle text-xs">
+                {t("servers.serverTypeTile.mo")}
+              </span>
             </span>
             {queueable && type.locked === null ? (
               <>
                 <span className="text-flare text-[0.6875rem]">
-                  Out of stock · queue
+                  {t("servers.serverTypeTile.outOfStockQueue")}
                 </span>
                 {lastStock ? (
                   <span className="text-fg-subtle text-right text-xs">

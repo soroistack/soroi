@@ -3,12 +3,14 @@ import { Link } from "@tanstack/react-router";
 import { Unlink } from "lucide-react";
 import { DatabaseAccessFacts } from "~/features/app-databases/components/DatabaseAccessFacts";
 import { DatabasePlanButton } from "~/features/app-databases/components/DatabasePlanButton";
+import { useT } from "~/features/i18n/use-t";
 import { Card } from "~/ui/Card";
 
 type Access = AppDatabaseView["sharing"]["uses"][number];
 
 // Access between apps' databases on one server, made by an agent with share_app_database.
 export function DatabaseSharingCard({ data }: { data: AppDatabaseView }) {
+  const t = useT();
   const { uses, usedBy } = data.sharing;
   if (uses.length === 0 && usedBy.length === 0) return null;
   const endable = (status: Access["status"]) =>
@@ -16,8 +18,8 @@ export function DatabaseSharingCard({ data }: { data: AppDatabaseView }) {
 
   return (
     <Card
-      title="Shared databases"
-      description="Each app with access has its own login role. The role owns no tables: the database's app or its owner grants what it may read. Ending access drops the role and deletes no data."
+      title={t("appDatabases.databaseSharingCard.sharedDatabases")}
+      description={t("appDatabases.databaseSharingCard.eachAppWithAccess")}
     >
       <ul className="divide-line flex flex-col divide-y">
         {uses.map((access) => (
@@ -27,8 +29,11 @@ export function DatabaseSharingCard({ data }: { data: AppDatabaseView }) {
           >
             <span className="flex min-w-0 flex-col gap-1">
               <span className="text-fg text-sm">
-                {data.appName} uses the database{" "}
-                <code className="font-mono">{access.database}</code> of{" "}
+                {t("appDatabases.databaseSharingCard.usesTheDatabase", {
+                  appName: data.appName,
+                })}
+                <code className="font-mono">{access.database}</code>{" "}
+                {t("appDatabases.databaseSharingCard.of")}
                 <Link
                   to="/apps/$appId"
                   params={{ appId: access.fromAppId }}
@@ -48,12 +53,12 @@ export function DatabaseSharingCard({ data }: { data: AppDatabaseView }) {
               label={
                 <>
                   <Unlink />
-                  End access
+                  {t("appDatabases.databaseSharingCard.endAccess")}
                 </>
               }
               variant="ghost"
               disabled={!endable(access.status)}
-              confirmLabel="End access"
+              confirmLabel={t("appDatabases.databaseSharingCard.endAccess")}
               done="Access is ending. The role goes and no data is deleted."
             />
           </li>
@@ -73,7 +78,7 @@ export function DatabaseSharingCard({ data }: { data: AppDatabaseView }) {
                 >
                   {access.appName}
                 </Link>{" "}
-                uses this database
+                {t("appDatabases.databaseSharingCard.usesThisDatabase")}
               </span>
               <DatabaseAccessFacts access={access} />
             </span>
@@ -85,12 +90,12 @@ export function DatabaseSharingCard({ data }: { data: AppDatabaseView }) {
               label={
                 <>
                   <Unlink />
-                  End access
+                  {t("appDatabases.databaseSharingCard.endAccess")}
                 </>
               }
               variant="ghost"
               disabled={!endable(access.status)}
-              confirmLabel="End access"
+              confirmLabel={t("appDatabases.databaseSharingCard.endAccess")}
               done="Access is ending. The role goes and no data is deleted."
             />
           </li>

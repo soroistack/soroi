@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldHalf } from "lucide-react";
 import { CreateFirewallDialog } from "~/features/firewalls/components/CreateFirewallDialog";
 import { EgressGuardNote } from "~/features/firewalls/components/EgressGuardNote";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { createDataTableColumns } from "~/ui/data-table-features";
 import { DataTable } from "~/ui/DataTable";
@@ -40,6 +41,7 @@ const columns = column.columns([
 ]);
 
 export function FirewallList() {
+  const t = useT();
   const trpc = useTRPC();
   const { data: firewalls } = useSuspenseQuery(
     trpc.firewalls.list.queryOptions(),
@@ -48,9 +50,9 @@ export function FirewallList() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Firewalls"
-        description="Rules for the traffic that reaches your servers."
-        meta={`${firewalls.length} ${firewalls.length === 1 ? "firewall" : "firewalls"}`}
+        title={t("firewalls.firewallList.firewalls")}
+        description={t("firewalls.firewallList.rulesForTheTraffic")}
+        meta={t("counts.firewalls", { count: firewalls.length })}
         actions={firewalls.length > 0 ? <CreateFirewallDialog /> : undefined}
       />
       <EgressGuardNote />
@@ -58,14 +60,14 @@ export function FirewallList() {
         <GlassPanel>
           <EmptyState
             icon={ShieldHalf}
-            title="No firewalls yet"
-            description="Create a firewall, then apply it to your servers"
+            title={t("firewalls.firewallList.noFirewallsYet")}
+            description={t("firewalls.firewallList.createAFirewallThen")}
             action={<CreateFirewallDialog />}
           />
         </GlassPanel>
       ) : (
         <DataTable
-          caption="Firewalls"
+          caption={t("firewalls.firewallList.firewalls")}
           columns={columns}
           data={firewalls}
           getRowId={(firewall) => firewall.id}

@@ -41,6 +41,14 @@ import {
   settingsPatch,
   validateSettings,
 } from "~/features/apps/components/settings-form";
+import { createTranslator } from "~/features/i18n/translator";
+
+const en = createTranslator("en");
+
+function viewOf(input: Parameters<typeof appStateView>[0]) {
+  const view = appStateView(input);
+  return { dot: view.dot, label: en(view.labelKey) };
+}
 
 describe("deploy log buffer", () => {
   it("appends chunks in order and ignores ones it already has", () => {
@@ -129,25 +137,25 @@ describe("deploy log buffer", () => {
 describe("status wording", () => {
   it("names a running deploy before the app status", () => {
     const base = { domains: [], live: null, lastDeployment: null } as const;
-    expect(appStateView({ ...base, status: "live" })).toEqual({
+    expect(viewOf({ ...base, status: "live" })).toEqual({
       dot: "running",
       label: "Live",
     });
     expect(
-      appStateView({
+      viewOf({
         ...base,
         status: "live",
         lastDeployment: { status: "building" },
       }).label,
     ).toBe("Building");
     expect(
-      appStateView({
+      viewOf({
         ...base,
         status: "failed",
         lastDeployment: { status: "failed" },
       }).label,
     ).toBe("Deploy failed");
-    expect(appStateView({ ...base, status: "new" }).label).toBe(
+    expect(viewOf({ ...base, status: "new" }).label).toBe(
       "Not deployed yet",
     );
   });
@@ -159,26 +167,26 @@ describe("status wording", () => {
       live: { state: "running" },
     } as const;
     expect(
-      appStateView({ ...live, domains: [{ status: "pending_dns" }] }),
+      viewOf({ ...live, domains: [{ status: "pending_dns" }] }),
     ).toEqual({ dot: "error", label: "Offline" });
     expect(
-      appStateView({ ...live, domains: [{ status: "error" }] }).label,
+      viewOf({ ...live, domains: [{ status: "error" }] }).label,
     ).toBe("Offline");
     expect(
-      appStateView({
+      viewOf({
         ...live,
         domains: [{ status: "error" }, { status: "active" }],
       }).label,
     ).toBe("Live");
     expect(
-      appStateView({ ...live, domains: [], live: { state: "restarting" } })
+      viewOf({ ...live, domains: [], live: { state: "restarting" } })
         .label,
     ).toBe("Offline");
-    expect(appStateView({ ...live, domains: [], live: null }).label).toBe(
+    expect(viewOf({ ...live, domains: [], live: null }).label).toBe(
       "Live",
     );
     expect(
-      appStateView({
+      viewOf({
         ...live,
         status: "stopped",
         domains: [{ status: "error" }],
@@ -224,22 +232,22 @@ describe("status wording", () => {
       ["https://shop.example.com", true],
       ["https://new.example.com", false],
     ]);
-    expect(appDiskLine(null)).toBeNull();
-    expect(appDiskLine({ imageBytes: null, dataBytes: null })).toBeNull();
+    expect(appDiskLine(en, null)).toBeNull();
+    expect(appDiskLine(en, { imageBytes: null, dataBytes: null })).toBeNull();
     expect(
-      appDiskLine({ imageBytes: 1_100_000_000, dataBytes: 120_000_000 }),
+      appDiskLine(en, { imageBytes: 1_100_000_000, dataBytes: 120_000_000 }),
     ).toBe("Disk 1.2 GB · image 1.1 GB, data 120 MB");
-    expect(appDiskLine({ imageBytes: 352_000_000 })).toBe(
+    expect(appDiskLine(en, { imageBytes: 352_000_000 })).toBe(
       "Disk 352 MB · image 352 MB",
     );
     expect(usageBars(null)).toBeNull();
     expect(
       usageBars({ cpuPercent: 140, memoryBytes: 256, memoryLimitBytes: 512 }),
     ).toEqual({ cpuPercent: 100, memoryPercent: 50 });
-    expect(serverFitHint({ appCount: 3, memoryPercent: 55 })).toBe(
+    expect(serverFitHint(en, { appCount: 3, memoryPercent: 55 })).toBe(
       "3 apps, 45% RAM free",
     );
-    expect(serverFitHint({ appCount: 0, memoryPercent: null })).toBe(
+    expect(serverFitHint(en, { appCount: 0, memoryPercent: null })).toBe(
       "No apps yet, no live data yet",
     );
   });

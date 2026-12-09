@@ -13,6 +13,7 @@ import {
   firstDraftError,
   ruleToDraft,
 } from "~/features/firewalls/rule-drafts";
+import { useT } from "~/features/i18n/use-t";
 import { RenameDialog } from "~/features/networks/components/RenameDialog";
 import { serverDotStatus } from "~/features/networks/server-status";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
@@ -39,6 +40,7 @@ function sameRules(a: RuleDraft[], b: RuleDraft[]) {
 }
 
 export function FirewallDetail({ firewallId }: { firewallId: string }) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -75,7 +77,7 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
     <div className="flex flex-col gap-8">
       <PageHeader
         title={firewall.name}
-        description={`${firewall.rules.length} ${firewall.rules.length === 1 ? "rule" : "rules"}`}
+        description={t("counts.rules", { count: firewall.rules.length })}
         meta={`Protects ${firewall.servers.length} ${firewall.servers.length === 1 ? "server" : "servers"}`}
         actions={
           <>
@@ -100,7 +102,7 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
               }
             >
               <Trash2 />
-              Delete firewall
+              {t("firewalls.firewallDetail.deleteFirewall")}
             </Button>
           </>
         }
@@ -109,7 +111,7 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
       <GlassPanel brackets className="flex flex-col gap-4 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-4">
           <h2 className="font-display text-lg font-medium tracking-tight">
-            Rules
+            {t("firewalls.firewallDetail.rules")}
           </h2>
           <div className="flex gap-2">
             {dirty ? (
@@ -121,7 +123,7 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
                   setTouched(false);
                 }}
               >
-                Discard changes
+                {t("firewalls.firewallDetail.discardChanges")}
               </Button>
             ) : null}
             <Button
@@ -138,7 +140,7 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
                 });
               }}
             >
-              Save rules
+              {t("firewalls.firewallDetail.saveRules")}
             </Button>
           </div>
         </div>
@@ -161,7 +163,7 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
             id="servers-heading"
             className="font-display text-lg font-medium tracking-tight"
           >
-            Applied to
+            {t("firewalls.firewallDetail.appliedTo")}
           </h2>
           <ApplyFirewallDialog
             candidates={firewall.candidates}
@@ -221,7 +223,7 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
             </AnimatePresence>
             {firewall.servers.length === 0 ? (
               <li className="text-fg-muted px-5 py-4 text-sm">
-                Not applied to any server yet.
+                {t("firewalls.firewallDetail.notAppliedToAny")}
               </li>
             ) : null}
           </ul>
@@ -231,7 +233,7 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
         </GlassPanel>
         {firewall.servers.length > 0 && dirty ? (
           <Alert tone="info">
-            Saved rules apply at once to every server listed here.
+            {t("firewalls.firewallDetail.savedRulesApplyAt")}
           </Alert>
         ) : null}
       </section>

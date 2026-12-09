@@ -5,6 +5,7 @@ import { Search, X } from "lucide-react";
 import { ClearLogsButton } from "~/features/app-logs/components/ClearLogsButton";
 import { DownloadLogsButton } from "~/features/app-logs/components/DownloadLogsButton";
 import { LogLinesView } from "~/features/app-logs/components/LogLinesView";
+import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { IconButton } from "~/ui/IconButton";
 import { Input } from "~/ui/Input";
@@ -34,6 +35,7 @@ interface LogsTabProps {
 
 // What the app prints, searchable and live. Filters live in the URL, so the first page renders on the server.
 export function LogsTab({ app, filters, onFiltersChange }: LogsTabProps) {
+  const t = useT();
   // A new number after a delete starts the view again without the lines it streamed.
   const [generation, setGeneration] = useState(0);
   const level = filters.level ?? "all";
@@ -65,14 +67,14 @@ export function LogsTab({ app, filters, onFiltersChange }: LogsTabProps) {
             name="q"
             type="search"
             defaultValue={filters.q ?? ""}
-            placeholder="Search logs, then press Enter"
-            aria-label="Search logs"
+            placeholder={t("appLogs.logsTab.searchLogsThenPress")}
+            aria-label={t("appLogs.logsTab.searchLogs")}
             className="pr-10 pl-9"
             mono
           />
           {filters.q ? (
             <IconButton
-              label="Clear search"
+              label={t("appLogs.logsTab.clearSearch")}
               icon={<X />}
               size="sm"
               className="absolute top-1/2 right-1 -translate-y-1/2"
@@ -82,7 +84,7 @@ export function LogsTab({ app, filters, onFiltersChange }: LogsTabProps) {
         </form>
         <div
           role="group"
-          aria-label="Level"
+          aria-label={t("appLogs.logsTab.level")}
           className="flex flex-wrap items-center gap-1.5"
         >
           {LEVELS.map((choice) => (

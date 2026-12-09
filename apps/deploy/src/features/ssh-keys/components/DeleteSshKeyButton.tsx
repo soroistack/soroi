@@ -2,12 +2,14 @@ import type { SshKeyRow } from "~/features/ssh-keys/ssh-key-types";
 import { useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
 import { IconButton } from "~/ui/IconButton";
 
 export function DeleteSshKeyButton({ sshKey }: { sshKey: SshKeyRow }) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const change = usePlannedChange(trpc.sshKeys, {
@@ -33,7 +35,10 @@ export function DeleteSshKeyButton({ sshKey }: { sshKey: SshKeyRow }) {
           })
         }
       />
-      <PlanConfirmDialog change={change} confirmLabel="Delete SSH key" />
+      <PlanConfirmDialog
+        change={change}
+        confirmLabel={t("sshKeys.deleteSshKeyButton.deleteSshKey")}
+      />
     </>
   );
 }

@@ -8,6 +8,7 @@ import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { LaunchPad } from "~/features/home/components/LaunchPad";
 import { StackCards } from "~/features/home/components/StackCards";
 import { StackHealthLine } from "~/features/home/components/StackHealthLine";
+import { useT } from "~/features/i18n/use-t";
 import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonVariants } from "~/ui/button-variants";
@@ -16,6 +17,7 @@ import { NumberTicker } from "~/ui/NumberTicker";
 
 // A short welcome with a one-line health check above the server cards.
 export function HomeHero() {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: stack } = useSuspenseQuery(trpc.apps.stack.queryOptions());
@@ -43,7 +45,7 @@ export function HomeHero() {
             className="font-display text-fg text-[1.625rem] leading-[1.1] font-medium tracking-tight sm:text-[2.25rem]"
           >
             <NumberTicker value={count} className="font-display text-ion" />{" "}
-            {noun} in Soroi Deploy
+            {t("home.homeHero.inSoroiDeploy", { noun })}
           </h1>
           {showApps ? (
             <StackHealthLine stack={stack} />
@@ -62,7 +64,7 @@ export function HomeHero() {
               className={buttonVariants({ variant: "primary", size: "lg" })}
             >
               <Plus />
-              New app
+              {t("home.homeHero.newApp")}
             </Link>
           ) : (
             <Link
@@ -70,7 +72,7 @@ export function HomeHero() {
               className={buttonVariants({ variant: "primary", size: "lg" })}
             >
               <Plus />
-              New server
+              {t("home.homeHero.newServer")}
             </Link>
           )}
           <button
@@ -79,7 +81,7 @@ export function HomeHero() {
             {...prefetchOnIntent(() => prefetchPaletteLists(queryClient, trpc))}
             className={buttonVariants({ variant: "ghost", size: "lg" })}
           >
-            Jump anywhere
+            {t("home.homeHero.jumpAnywhere")}
             <span className="flex gap-1 max-sm:hidden">
               <Kbd>⌘</Kbd>
               <Kbd>K</Kbd>

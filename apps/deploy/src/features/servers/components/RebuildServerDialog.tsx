@@ -2,6 +2,7 @@ import type { ServerDetailData } from "~/features/servers/server-outputs";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RotateCcw } from "lucide-react";
+import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
@@ -20,6 +21,7 @@ export function RebuildServerDialog({
   server,
   onPlanStarted,
 }: RebuildServerDialogProps) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -60,11 +62,11 @@ export function RebuildServerDialog({
             )}
           >
             <RotateCcw />
-            Rebuild
+            {t("servers.rebuildServerDialog.rebuild")}
           </Button>
         }
         title={`Rebuild "${server.name}"`}
-        description="Pick the operating system. The next step shows exactly what is erased."
+        description={t("servers.rebuildServerDialog.pickTheOperatingSystem")}
       >
         <div className="flex flex-col gap-4">
           {options.isPending ? (
@@ -74,12 +76,12 @@ export function RebuildServerDialog({
               items={items}
               value={image}
               onValueChange={setImage}
-              placeholder="Pick an image"
+              placeholder={t("servers.rebuildServerDialog.pickAnImage")}
             />
           )}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
+              {t("servers.rebuildServerDialog.cancel")}
             </Button>
             <Button
               variant="danger"
@@ -94,12 +96,15 @@ export function RebuildServerDialog({
                 });
               }}
             >
-              Review rebuild
+              {t("servers.rebuildServerDialog.reviewRebuild")}
             </Button>
           </div>
         </div>
       </Dialog>
-      <PlanConfirmDialog change={flow} confirmLabel="Rebuild server" />
+      <PlanConfirmDialog
+        change={flow}
+        confirmLabel={t("servers.rebuildServerDialog.rebuildServer")}
+      />
     </>
   );
 }

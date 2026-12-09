@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { useNow } from "~/features/databases/components/use-now";
 import { timeAgo } from "~/features/databases/database-status";
+import { useT } from "~/features/i18n/use-t";
 import { PatchActivityNote } from "~/features/patching/components/PatchActivityNote";
 import { ReadyPatches } from "~/features/patching/components/ReadyPatches";
 import { PatchDeck } from "~/features/vulnerabilities/components/PatchDeck";
@@ -19,6 +20,7 @@ export function VulnerabilitiesPage({
   openId,
   onOpen,
 }: VulnerabilitiesPageProps) {
+  const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.vulnerabilities.page.queryOptions());
   const { data: fixes } = useSuspenseQuery(
@@ -37,7 +39,7 @@ export function VulnerabilitiesPage({
   return (
     <>
       <PageHeader
-        title="Vulnerabilities"
+        title={t("vulnerabilities.vulnerabilitiesPage.vulnerabilities")}
         description={
           data.patches.length
             ? `${data.patches.length} critical ${data.patches.length === 1 ? "patch" : "patches"} for the common web stack. ${exploited ? `${exploited} already exploited in the wild.` : "None exploited in the wild yet."} ${since}`
@@ -60,7 +62,7 @@ export function VulnerabilitiesPage({
       ) : (
         <EmptyState
           icon={ShieldCheck}
-          title="No critical patches"
+          title={t("vulnerabilities.vulnerabilitiesPage.noCriticalPatches")}
           description={
             data.checkedAt
               ? "Nothing critical came out for PHP, Laravel, nginx, Node.js, Bun, React, Vite, TanStack, Docker, Caddy, Redis, OpenSSH, OpenSSL, PostgreSQL, Ubuntu or Arch in the last 30 days."

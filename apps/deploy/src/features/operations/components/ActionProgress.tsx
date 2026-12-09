@@ -1,5 +1,6 @@
 import type { PlanProgress } from "~/features/operations/components/plan-progress";
 import { useSubscription } from "@trpc/tanstack-react-query";
+import { useT } from "~/features/i18n/use-t";
 import {
   commandLabel,
   FINAL_PLAN_STATUSES,
@@ -23,6 +24,7 @@ export function ActionProgress({
   onSettled,
   className,
 }: ActionProgressProps) {
+  const t = useT();
   const trpc = useTRPC();
   const subscription = useSubscription(
     trpc.operations.watchPlan.subscriptionOptions(
@@ -39,7 +41,9 @@ export function ActionProgress({
   if (subscription.status === "error" && !progress) {
     return (
       <p className={cn("text-danger text-sm", className)} role="alert">
-        Progress is not available: {subscription.error.message}
+        {t("operations.actionProgress.progressIsNotAvailable", {
+          message: subscription.error.message,
+        })}
       </p>
     );
   }
@@ -48,7 +52,7 @@ export function ActionProgress({
     return (
       <ProgressBar
         className={className}
-        label="Connecting to mission control"
+        label={t("operations.actionProgress.connectingToMissionControl")}
         showValue
       />
     );

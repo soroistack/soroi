@@ -2,11 +2,13 @@ import type { StackOverview } from "~/features/apps/server/stack-overview";
 import { Link } from "@tanstack/react-router";
 import { Database } from "lucide-react";
 import { SETUP_STATUS_LABELS, setupDotStatus } from "~/features/home/home";
+import { useT } from "~/features/i18n/use-t";
 import { StatusDot } from "~/ui/StatusDot";
 
 type StackDatabase = StackOverview["databases"][number];
 
 export function StackDatabaseCard({ database }: { database: StackDatabase }) {
+  const t = useT();
   return (
     <article className="glass rounded-panel relative flex items-start justify-between gap-3 self-start p-5 max-sm:p-4">
       <div className="flex min-w-0 items-start gap-3">
@@ -21,7 +23,10 @@ export function StackDatabaseCard({ database }: { database: StackDatabase }) {
             </Link>
           </h3>
           <p className="text-fg-subtle font-mono text-xs">
-            Postgres {database.version} · {database.location}
+            {t("home.stackDatabaseCard.postgres", {
+              version: database.version,
+              location: database.location,
+            })}
           </p>
         </div>
       </div>

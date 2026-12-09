@@ -3,16 +3,19 @@ import { AppHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMatch, useNavigate } from "@tanstack/react-router";
 import { openWorkspace, signOut } from "~/features/accounts/session-guards";
+import { LanguageSwitcher } from "~/features/i18n/components/LanguageSwitcher";
 import { CommandButton } from "~/features/shell/components/CommandButton";
 import { UtcClock } from "~/features/shell/components/UtcClock";
 import { navItemsIn } from "~/features/shell/nav-items";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
+import { useT } from "~/features/i18n/use-t";
 
 // Audit log, Agents and Settings live in the avatar menu instead of the sidebar.
 const ACCOUNT_ITEMS = navItemsIn("account");
 
 export function TopBar() {
+  const t = useT();
   const trpc = useTRPC();
   const navigate = useNavigate();
   const { data } = useSuspenseQuery(trpc.workspaces.me.queryOptions());
@@ -22,7 +25,7 @@ export function TopBar() {
     select: (match) => match.context.user,
   });
   const items: UserMenuItem[] = ACCOUNT_ITEMS.map((item) => ({
-    label: item.label,
+    label: t(item.label),
     icon: item.icon,
     onSelect: () => void navigate({ to: item.to }),
   }));
@@ -43,6 +46,7 @@ export function TopBar() {
       actions={
         <>
           <UtcClock />
+          <LanguageSwitcher />
           <CommandButton />
         </>
       }

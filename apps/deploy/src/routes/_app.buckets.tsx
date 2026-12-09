@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BucketsPage } from "~/features/buckets/components/BucketsPage";
+import { pageTitle } from "~/features/i18n/page-title";
 
 export const Route = createFileRoute("/_app/buckets")({
-  head: () => ({ meta: [{ title: "Buckets · Soroi Deploy" }] }),
+  head: () => ({
+    meta: [{ title: pageTitle("pageTitles.buckets") }],
+  }),
   loader: async ({ context }) => {
     const { queryClient, trpc } = context;
     const access = await queryClient.ensureQueryData(

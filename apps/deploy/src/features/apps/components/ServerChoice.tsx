@@ -3,6 +3,7 @@ import { Plus, Server } from "lucide-react";
 import { serverFitHint } from "~/features/apps/components/app-status";
 import { NEW_SERVER } from "~/features/apps/components/new-app-form";
 import { formatCents } from "~/features/billing/format-money";
+import { useT } from "~/features/i18n/use-t";
 import { OptionTile } from "~/features/servers/components/OptionTile";
 
 interface ServerChoiceProps {
@@ -22,13 +23,14 @@ export function ServerChoice({
   newServerCents,
   newServerDisabled,
 }: ServerChoiceProps) {
+  const t = useT();
   const appServers = stack.servers.filter(
     (server) => server.appServer && server.appServer.status !== "failed",
   );
   return (
     <div
       role="radiogroup"
-      aria-label="Server"
+      aria-label={t("apps.serverChoice.server")}
       className="grid gap-2 sm:grid-cols-2"
     >
       {appServers.map((server) => {
@@ -50,11 +52,13 @@ export function ServerChoice({
             </span>
             <span className="text-fg-muted text-[0.8125rem]">
               {server.appServer?.status === "provisioning"
-                ? "Still setting up. The app deploys when it is ready."
-                : `Fits: ${serverFitHint({
-                    appCount: count,
-                    memoryPercent: server.appServer?.memoryPercent ?? null,
-                  })}`}
+                ? t("apps.serverChoice.stillSettingUpThe")
+                : t("apps.serverChoice.fits", {
+                    hint: serverFitHint(t, {
+                      appCount: count,
+                      memoryPercent: server.appServer?.memoryPercent ?? null,
+                    }),
+                  })}
             </span>
           </OptionTile>
         );
@@ -63,16 +67,18 @@ export function ServerChoice({
         selected={value === NEW_SERVER}
         disabled={Boolean(newServerDisabled) || newServerCents === null}
         disabledReason={
-          newServerDisabled ?? "Prices are unavailable right now."
+          newServerDisabled ?? t("apps.serverChoice.pricesAreUnavailableRight")
         }
         onSelect={() => onChange(NEW_SERVER)}
       >
         <span className="text-fg flex items-center gap-2 text-sm font-medium">
           <Plus aria-hidden className="text-fg-subtle size-4" />
-          New small server
+          {t("apps.serverChoice.newSmallServer")}
           {newServerCents !== null ? (
             <span className="text-fg-muted font-mono text-xs">
-              {formatCents(newServerCents)}/mo
+              {t("apps.serverChoice.mo", {
+                cents: formatCents(newServerCents),
+              })}
             </span>
           ) : null}
         </span>

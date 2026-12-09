@@ -8,11 +8,13 @@ import {
   Rocket,
   Server,
 } from "lucide-react";
+import { useT } from "~/features/i18n/use-t";
 import { buttonVariants } from "~/ui/button-variants";
 import { CopyButton } from "~/ui/CopyButton";
 
 // What the project made and the first thing to do with each part.
 export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
+  const t = useT();
   const { server, database, sharedDatabase, domain, storage, app } = outcome;
   return (
     <div className="flex flex-col gap-4">
@@ -21,14 +23,14 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-fg flex items-center gap-2 text-sm font-medium">
               <Server className="text-ion size-4" />
-              Server {server.name}
+              {t("projects.launchResult.server", { name: server.name })}
             </h3>
             <Link
               to="/servers/$serverId"
               params={{ serverId: server.id }}
               className={buttonVariants({ size: "sm", variant: "ghost" })}
             >
-              Open
+              {t("projects.launchResult.open")}
               <ArrowRight />
             </Link>
           </div>
@@ -37,11 +39,14 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
               <code className="text-fg truncate font-mono text-sm">
                 {server.ssh}
               </code>
-              <CopyButton value={server.ssh} label="SSH command" />
+              <CopyButton
+                value={server.ssh}
+                label={t("projects.launchResult.sshCommand")}
+              />
             </div>
           ) : (
             <p className="text-fg-muted text-sm">
-              The IP address shows on the server page in a moment.
+              {t("projects.launchResult.theIpAddressShows")}
             </p>
           )}
         </section>
@@ -52,7 +57,9 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-fg flex items-center gap-2 text-sm font-medium">
               <Database className="text-ion size-4" />
-              Database {sharedDatabase.name} on the server
+              {t("projects.launchResult.databaseOnTheServer", {
+                name: sharedDatabase.name,
+              })}
             </h3>
             <Link
               to="/apps/$appId"
@@ -60,13 +67,12 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
               search={{ tab: "database" }}
               className={buttonVariants({ size: "sm", variant: "ghost" })}
             >
-              Open
+              {t("projects.launchResult.open")}
               <ArrowRight />
             </Link>
           </div>
           <p className="text-fg-muted text-sm">
-            The app already has DATABASE_URL. The password shows once, on the
-            app's Database tab.
+            {t("projects.launchResult.theAppAlreadyHas")}
           </p>
         </section>
       ) : null}
@@ -76,7 +82,7 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-fg flex items-center gap-2 text-sm font-medium">
               <Database className="text-ion size-4" />
-              Database {database.name}
+              {t("projects.launchResult.database", { name: database.name })}
             </h3>
           </div>
           {database.url ? (
@@ -84,12 +90,14 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
               <code className="text-fg truncate font-mono text-sm">
                 {database.url}
               </code>
-              <CopyButton value={database.url} label="connection link" />
+              <CopyButton
+                value={database.url}
+                label={t("projects.launchResult.connectionLink")}
+              />
             </div>
           ) : null}
           <p className="text-fg-muted text-[0.8125rem]">
-            It starts in a few minutes. The password shows once, on the database
-            page. Connect from your server over the private network.
+            {t("projects.launchResult.itStartsInA")}
           </p>
         </section>
       ) : null}
@@ -99,22 +107,23 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-fg flex items-center gap-2 text-sm font-medium">
               <Globe className="text-ion size-4" />
-              Domain {domain.name}
+              {t("projects.launchResult.domain", { name: domain.name })}
             </h3>
           </div>
           {domain.purchased ? (
             <p className="text-fg-muted text-[0.8125rem]">
-              Soroi Deploy registered {domain.name} in your name and pointed it
-              at these nameservers. It can take a few hours to resolve
-              everywhere.
+              {t("projects.launchResult.soroiDeployRegisteredIn", {
+                name: domain.name,
+              })}
               {domain.emailVerification
                 ? " Check your email to verify the domain within 15 days."
                 : ""}
             </p>
           ) : (
             <p className="text-fg-muted text-[0.8125rem]">
-              Set these nameservers where you bought {domain.name}. The switch
-              can take a few hours.
+              {t("projects.launchResult.setTheseNameserversWhere", {
+                name: domain.name,
+              })}
             </p>
           )}
           <ul className="flex flex-col gap-1.5">
@@ -135,7 +144,9 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
         <section className="bg-raised/40 border-line rounded-control flex items-center justify-between gap-3 border p-4">
           <h3 className="text-fg flex items-center gap-2 text-sm font-medium">
             <HardDrive className="text-ion size-4" />
-            Extra disk {storage.name}, mounted under /mnt
+            {t("projects.launchResult.extraDiskMountedUnder", {
+              name: storage.name,
+            })}
           </h3>
         </section>
       ) : null}
@@ -145,11 +156,10 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
           <div className="flex flex-col gap-0.5">
             <h3 className="text-fg flex items-center gap-2 text-sm font-medium">
               <Rocket className="text-ion size-4" />
-              App {app.name}
+              {t("projects.launchResult.app", { name: app.name })}
             </h3>
             <p className="text-fg-muted text-[0.8125rem]">
-              The first deploy starts when the server is ready. Every push
-              deploys again.
+              {t("projects.launchResult.theFirstDeployStarts")}
             </p>
           </div>
           <Link
@@ -167,11 +177,10 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
           <div className="flex flex-col gap-0.5">
             <h3 className="text-fg flex items-center gap-2 text-sm font-medium">
               <Rocket className="text-fg-subtle size-4" />
-              Next: deploy your app
+              {t("projects.launchResult.nextDeployYourApp")}
             </h3>
             <p className="text-fg-muted text-[0.8125rem]">
-              Push from GitHub or GitLab and Soroi Deploy builds and runs it on
-              this server.
+              {t("projects.launchResult.pushFromGithubOr")}
             </p>
           </div>
           <Link
@@ -179,7 +188,7 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
             search={server ? { serverId: server.id } : {}}
             className={buttonVariants({ size: "sm", variant: "secondary" })}
           >
-            New app
+            {t("projects.launchResult.newApp")}
             <ArrowRight />
           </Link>
         </section>

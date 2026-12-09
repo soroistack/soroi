@@ -5,6 +5,7 @@ import {
   formatPlanCost,
   splitForBatchApprove,
 } from "~/features/approvals/approvals";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
@@ -27,6 +28,7 @@ export function ApprovalBatchBar({
   plans: Plan[];
   onDone: () => void;
 }) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const approveMany = useMutation(
@@ -104,19 +106,24 @@ export function ApprovalBatchBar({
   return (
     <div className="border-line bg-raised/60 flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
       <span className="text-fg text-sm">
-        {plural(plans.length, "plan")} selected
+        {t("approvals.approvalBatchBar.selected", {
+          plural: plural(plans.length, "plan"),
+        })}
         {destructive.length > 0 ? (
           <span className="text-fg-muted">
-            {" "}
-            · destructive plans are approved one at a time
+            {t("approvals.approvalBatchBar.destructivePlansAreApproved")}
           </span>
         ) : null}
       </span>
       <div className="flex gap-2">
         <ConfirmDialog
-          trigger={<Button variant="ghost">Reject {plans.length}</Button>}
+          trigger={
+            <Button variant="ghost">
+              {t("approvals.approvalBatchBar.reject", { count: plans.length })}
+            </Button>
+          }
           title={`Reject ${plural(plans.length, "plan")}?`}
-          description="Nothing in them runs. Agents must plan the changes again."
+          description={t("approvals.approvalBatchBar.nothingInThemRuns")}
           confirmLabel={`Reject ${plans.length}`}
           tone="danger"
           size="md"
@@ -131,11 +138,13 @@ export function ApprovalBatchBar({
         <ConfirmDialog
           trigger={
             <Button variant="primary" disabled={approvable.length === 0}>
-              Approve {approvable.length}
+              {t("approvals.approvalBatchBar.approve", {
+                count: approvable.length,
+              })}
             </Button>
           }
           title={`Approve ${plural(approvable.length, "change")}?`}
-          description="Soroi Deploy approves all of them, then runs them one after another."
+          description={t("approvals.approvalBatchBar.soroiDeployApprovesAll")}
           confirmLabel={`Approve and run ${approvable.length}`}
           size="lg"
           onConfirm={approveAndRun}
@@ -161,16 +170,17 @@ export function ApprovalBatchBar({
             ))}
           </ol>
           <p className="text-fg-muted text-sm">
-            Total:{" "}
+            {t("approvals.approvalBatchBar.total")}
             <span className="text-fg font-mono tabular-nums">
               {formatPlanCost(total)}
             </span>
           </p>
           {destructive.length > 0 ? (
             <Alert tone="info">
-              {plural(destructive.length, "destructive plan")} left out:{" "}
-              {destructive.map((plan) => plan.summary).join("; ")}. Open each
-              one to approve it on its own.
+              {t("approvals.approvalBatchBar.leftOutOpenEach", {
+                plural: plural(destructive.length, "destructive plan"),
+                join: destructive.map((plan) => plan.summary).join("; "),
+              })}
             </Alert>
           ) : null}
         </ConfirmDialog>

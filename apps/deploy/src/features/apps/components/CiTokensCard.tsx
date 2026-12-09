@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { CiTokenAppPicker } from "~/features/apps/components/CiTokenAppPicker";
 import { CiTokenRow } from "~/features/apps/components/CiTokenRow";
 import { DeployTokenReveal } from "~/features/apps/components/DeployTokenReveal";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Card } from "~/ui/Card";
@@ -18,6 +19,7 @@ import { Input } from "~/ui/Input";
 
 // Workspace CI tokens: one CI secret for many apps, each token limited to the apps it lists.
 export function CiTokensCard() {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data } = useSuspenseQuery(trpc.apps.ciTokens.queryOptions());
@@ -43,8 +45,8 @@ export function CiTokensCard() {
 
   return (
     <Card
-      title="CI deploy tokens"
-      description="One token for several apps, e.g. a monorepo's workflow. CI names the app in each call, and the token deploys only the apps it lists. Each app's own deploy token keeps working."
+      title={t("apps.ciTokensCard.ciDeployTokens")}
+      description={t("apps.ciTokensCard.oneTokenForSeveral")}
     >
       {token ? (
         <DeployTokenReveal token={token} secretName="SOROI_WORKSPACE_TOKEN" />
@@ -72,11 +74,11 @@ export function CiTokensCard() {
             disabled={data.apps.length === 0}
           >
             <KeyRound />
-            New CI token
+            {t("apps.ciTokensCard.newCiToken")}
           </Button>
         }
-        title="New CI deploy token"
-        description="Soroi Deploy shows the token once. Store it as the CI secret SOROI_WORKSPACE_TOKEN."
+        title={t("apps.ciTokensCard.newCiDeployToken")}
+        description={t("apps.ciTokensCard.soroiDeployShowsThe")}
         footer={
           <Button
             variant="primary"
@@ -84,11 +86,14 @@ export function CiTokensCard() {
             disabled={!name.trim() || appIds.length === 0}
             onClick={() => create.mutate({ name: name.trim(), appIds })}
           >
-            Create token
+            {t("apps.ciTokensCard.createToken")}
           </Button>
         }
       >
-        <Field label="Name" hint="Where it is used, e.g. the repository.">
+        <Field
+          label={t("apps.ciTokensCard.name")}
+          hint={t("apps.ciTokensCard.whereItIsUsed")}
+        >
           <Input
             autoComplete="off"
             value={name}

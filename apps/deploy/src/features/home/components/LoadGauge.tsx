@@ -1,4 +1,5 @@
 import { loadColor } from "~/features/home/components/stack-health";
+import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 
 interface LoadGaugeProps {
@@ -12,6 +13,7 @@ interface LoadGaugeProps {
 const ARC = "M 22.4 77.6 A 38 38 0 1 1 77.6 77.6";
 
 export function LoadGauge({ value, label, className }: LoadGaugeProps) {
+  const t = useT();
   const color = loadColor(value);
   return (
     <div
@@ -53,7 +55,9 @@ export function LoadGauge({ value, label, className }: LoadGaugeProps) {
         <span className="text-fg font-mono text-xl tabular-nums">
           {value === null ? "–" : `${Math.round(value)}%`}
         </span>
-        <span className="text-fg-subtle text-xs">CPU</span>
+        <span className="text-fg-subtle text-xs">
+          {t("home.loadGauge.cpu")}
+        </span>
       </div>
     </div>
   );

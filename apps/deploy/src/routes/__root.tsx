@@ -16,6 +16,10 @@ import {
 } from "@tanstack/react-router";
 import { MotionConfig } from "motion/react";
 import { CommandPalette } from "~/features/command-palette/components/CommandPalette";
+import { I18nProvider } from "~/features/i18n/components/I18nProvider";
+import { loadMessages } from "~/features/i18n/messages";
+import { requestLocale } from "~/features/i18n/request-locale";
+import { createTranslator } from "~/features/i18n/translator";
 import { AppShell } from "~/features/shell/components/AppShell";
 import { initClientSentry } from "~/platform/sentry-client";
 import { Toaster } from "~/ui/Toaster";
@@ -28,6 +32,12 @@ export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
   trpc: TRPCOptionsProxy<AppRouter>;
 }>()({
+  // The page's language: the picked one (cookie), else the browser's, else English.
+  beforeLoad: async () => {
+    const locale = requestLocale();
+    await loadMessages(locale);
+    return { locale };
+  },
   head: () => ({
     scripts: [suiteRuntimeScript()],
     links: [
@@ -50,7 +60,9 @@ export const Route = createRootRouteWithContext<{
       { title: "Soroi Deploy" },
       {
         name: "description",
-        content: "Your apps on your own server.",
+        content: createTranslator(requestLocale())(
+          "pageTitles.description",
+        ),
       },
     ],
   }),
@@ -58,24 +70,33 @@ export const Route = createRootRouteWithContext<{
 });
 
 function RootComponent() {
+  const { locale } = Route.useRouteContext();
   return (
-    <RootDocument>
-      <MotionConfig reducedMotion="user">
-        <Tooltip.Provider>
-          <AppShell>
-            <Outlet />
-          </AppShell>
-          <CommandPalette />
-          <Toaster />
-        </Tooltip.Provider>
-      </MotionConfig>
+    <RootDocument lang={locale}>
+      <I18nProvider locale={locale}>
+        <MotionConfig reducedMotion="user">
+          <Tooltip.Provider>
+            <AppShell>
+              <Outlet />
+            </AppShell>
+            <CommandPalette />
+            <Toaster />
+          </Tooltip.Provider>
+        </MotionConfig>
+      </I18nProvider>
     </RootDocument>
   );
 }
 
-function RootDocument({ children }: { children: ReactNode }) {
+function RootDocument({
+  lang,
+  children,
+}: {
+  lang: string;
+  children: ReactNode;
+}) {
   return (
-    <html lang="en" className="dark">
+    <html lang={lang} className="dark">
       <head>
         <HeadContent />
       </head>

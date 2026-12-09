@@ -1,13 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { VulnerabilitiesPage } from "~/features/vulnerabilities/components/VulnerabilitiesPage";
+import { pageTitle } from "~/features/i18n/page-title";
 
 export const Route = createFileRoute("/_app/vulnerabilities")({
   // The open patch lives in the URL, so its panel renders on the server and Telegram links open it.
   validateSearch: z.object({
     patch: z.string().max(100).optional().catch(undefined),
   }),
-  head: () => ({ meta: [{ title: "Vulnerabilities · Soroi Deploy" }] }),
+  head: () => ({
+    meta: [{ title: pageTitle("pageTitles.vulnerabilities") }],
+  }),
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(

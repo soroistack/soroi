@@ -8,6 +8,8 @@ import {
 } from "~/features/buckets/buckets";
 import { CreateBucketDialog } from "~/features/buckets/components/CreateBucketDialog";
 import { DeleteBucketButton } from "~/features/buckets/components/DeleteBucketButton";
+import { Msg } from "~/features/i18n/components/Msg";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Badge } from "~/ui/Badge";
@@ -32,7 +34,9 @@ const columns = column.columns([
       <span className="inline-flex items-center gap-2">
         {info.getValue()}
         {info.row.original.exists === false ? (
-          <Badge tone="danger">missing</Badge>
+          <Badge tone="danger">
+            <Msg id="buckets.bucketList.missing" />
+          </Badge>
         ) : null}
       </span>
     ),
@@ -47,7 +51,11 @@ const columns = column.columns([
     cell: (info) => {
       const apps = info.row.original.apps;
       if (apps.length === 0)
-        return <span className="text-fg-subtle">None</span>;
+        return (
+          <span className="text-fg-subtle">
+            <Msg id="buckets.bucketList.none" />
+          </span>
+        );
       return (
         <ul className="flex flex-col gap-0.5">
           {apps.map((app) => (
@@ -76,13 +84,18 @@ const columns = column.columns([
   }),
   column.display({
     id: "actions",
-    header: () => <span className="sr-only">Actions</span>,
+    header: () => (
+      <span className="sr-only">
+        <Msg id="buckets.bucketList.actions" />
+      </span>
+    ),
     meta: { align: "end" },
     cell: (info) => <DeleteBucketButton bucket={info.row.original} />,
   }),
 ]);
 
 export function BucketList() {
+  const t = useT();
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.buckets.list.queryOptions());
   const { buckets, enabled, storageError } = data;
@@ -90,44 +103,40 @@ export function BucketList() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Buckets"
-        description="S3 object storage for files your apps keep: uploads, images, exports. They survive losing a server."
-        meta={`${buckets.length} ${buckets.length === 1 ? "bucket" : "buckets"}`}
+        title={t("buckets.bucketList.buckets")}
+        description={t("buckets.bucketList.s3ObjectStorageFor")}
+        meta={t("counts.buckets", { count: buckets.length })}
         actions={
           enabled && buckets.length > 0 ? <CreateBucketDialog /> : undefined
         }
       />
       <p className="text-fg-subtle -mt-3 text-sm">
-        Object Storage is billed separately.{" "}
+        {t("buckets.bucketList.objectStorageIsBilled")}
         <a
           href={OBJECT_STORAGE_PRICING_URL}
           target="_blank"
           rel="noreferrer"
           className="text-fg-muted hover:text-fg underline underline-offset-4"
         >
-          See Object Storage prices
+          {t("buckets.bucketList.seeObjectStoragePrices")}
         </a>
       </p>
       {enabled ? null : (
-        <Alert tone="info">
-          App storage is not set up on this Soroi Deploy yet. The operator sets
-          APP_BUCKETS_S3_ACCESS_KEY and APP_BUCKETS_S3_SECRET_KEY, keys from a
-          separate Object Storage project.
-        </Alert>
+        <Alert tone="info">{t("buckets.bucketList.appStorageIsNot")}</Alert>
       )}
       {storageError ? <Alert>{storageError}</Alert> : null}
       {buckets.length === 0 ? (
         <GlassPanel>
           <EmptyState
             icon={Archive}
-            title="No buckets yet"
-            description="Create a bucket, then attach it to an app in the app's settings. Soroi Deploy sets the S3 variables at deploy."
+            title={t("buckets.bucketList.noBucketsYet")}
+            description={t("buckets.bucketList.createABucketThen")}
             action={enabled ? <CreateBucketDialog /> : undefined}
           />
         </GlassPanel>
       ) : (
         <DataTable
-          caption="Buckets"
+          caption={t("buckets.bucketList.buckets")}
           columns={columns}
           data={buckets}
           getRowId={(bucket) => bucket.id}

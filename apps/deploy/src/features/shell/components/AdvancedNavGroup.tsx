@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMatch } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { useT } from "~/features/i18n/use-t";
 import {
   readAdvancedOpen,
   subscribeAdvancedOpen,
@@ -26,6 +27,7 @@ export function AdvancedNavGroup({
   pathname,
   onNavigate,
 }: AdvancedNavGroupProps) {
+  const t = useT();
   const trpc = useTRPC();
   const { data: buckets } = useSuspenseQuery(
     trpc.buckets.access.queryOptions(),
@@ -74,7 +76,7 @@ export function AdvancedNavGroup({
             shown && "rotate-90",
           )}
         />
-        Advanced
+        {t("shell.advancedNavGroup.advanced")}
       </button>
       <AnimatePresence initial={false}>
         {shown ? (

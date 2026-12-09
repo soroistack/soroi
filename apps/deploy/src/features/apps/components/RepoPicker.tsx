@@ -1,5 +1,6 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { GitConnectButtons } from "~/features/apps/components/GitConnectButtons";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Combobox } from "~/ui/Combobox";
 import { Field } from "~/ui/Field";
@@ -22,6 +23,7 @@ interface RepoPickerProps {
 
 // Connection, then repo, then branch. The repo's default branch is picked for the person.
 export function RepoPicker({ value, onChange, error }: RepoPickerProps) {
+  const t = useT();
   const trpc = useTRPC();
   const { data: list } = useSuspenseQuery(
     trpc.apps.git.connections.queryOptions(),
@@ -47,7 +49,7 @@ export function RepoPicker({ value, onChange, error }: RepoPickerProps) {
     return (
       <div className="border-line bg-raised/30 rounded-control flex flex-col gap-3 border border-dashed p-4">
         <p className="text-fg-muted text-sm">
-          Connect GitHub or GitLab to pick a repo. You come back here after.
+          {t("apps.repoPicker.connectGithubOrGitlab")}
         </p>
         <GitConnectButtons size="sm" />
       </div>
@@ -56,7 +58,7 @@ export function RepoPicker({ value, onChange, error }: RepoPickerProps) {
 
   return (
     <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)]">
-      <Field label="Account">
+      <Field label={t("apps.repoPicker.account")}>
         <Select
           value={connectionId}
           onValueChange={(next) =>
@@ -70,7 +72,7 @@ export function RepoPicker({ value, onChange, error }: RepoPickerProps) {
         />
       </Field>
       <Field
-        label="Repository"
+        label={t("apps.repoPicker.repository")}
         error={error ?? (repos.isError ? repos.error.message : undefined)}
       >
         {repos.isPending ? (
@@ -80,10 +82,10 @@ export function RepoPicker({ value, onChange, error }: RepoPickerProps) {
             value={value.repo || null}
             placeholder={
               (repos.data ?? []).length === 0
-                ? "No repos shared with Soroi Deploy"
-                : "Search repos"
+                ? t("apps.repoPicker.noReposSharedWith")
+                : t("apps.repoPicker.searchRepos")
             }
-            emptyText="No repo matches."
+            emptyText={t("apps.repoPicker.noRepoMatches")}
             onValueChange={(repo) =>
               onChange({
                 connectionId,
@@ -102,15 +104,18 @@ export function RepoPicker({ value, onChange, error }: RepoPickerProps) {
           />
         )}
       </Field>
-      <Field label="Branch" hint="Every push to it deploys.">
+      <Field
+        label={t("apps.repoPicker.branch")}
+        hint={t("apps.repoPicker.everyPushToIt")}
+      >
         {value.repo && branches.isPending ? (
           <Skeleton className="h-10" />
         ) : (
           <Combobox
             value={value.branch || null}
             disabled={!value.repo}
-            placeholder={value.repo ? "Search branches" : "Pick a repo first"}
-            emptyText="No branch matches."
+            placeholder={value.repo ? t("apps.repoPicker.searchBranches") : t("apps.repoPicker.pickARepoFirst")}
+            emptyText={t("apps.repoPicker.noBranchMatches")}
             onValueChange={(branch) =>
               onChange({ connectionId, repo: value.repo, branch })
             }

@@ -3,12 +3,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 
 export function DeleteServerButton({ server }: { server: ServerDetailData }) {
+  const t = useT();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -35,9 +37,12 @@ export function DeleteServerButton({ server }: { server: ServerDetailData }) {
         }
       >
         <Trash2 />
-        Delete server
+        {t("servers.deleteServerButton.deleteServer")}
       </Button>
-      <PlanConfirmDialog change={flow} confirmLabel="Delete server" />
+      <PlanConfirmDialog
+        change={flow}
+        confirmLabel={t("servers.deleteServerButton.deleteServer")}
+      />
     </>
   );
 }

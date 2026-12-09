@@ -4,6 +4,7 @@ import { ExternalLink, Server } from "lucide-react";
 import { motion } from "motion/react";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
 import { timeAgo } from "~/features/databases/database-status";
+import { useT } from "~/features/i18n/use-t";
 import { formatBytes } from "~/features/servers/format-metrics";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { listItem } from "~/ui/motion-presets";
@@ -12,6 +13,7 @@ import { StatusDot } from "~/ui/StatusDot";
 // Dokkr itself in the app list, laid out like an app card. It deploys from GitHub Actions,
 // so it has no app page.
 export function DokkrAppCard({ dokkr, now }: { dokkr: DokkrApp; now: Date }) {
+  const t = useT();
   const last = dokkr.deploys.at(-1);
   return (
     <motion.li variants={listItem} className="list-none">
@@ -19,9 +21,12 @@ export function DokkrAppCard({ dokkr, now }: { dokkr: DokkrApp; now: Date }) {
         <header className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1.5">
             <span className="text-fg truncate text-base font-semibold">
-              Soroi Deploy
+              {t("dokkrHost.dokkrAppCard.soroiDeploy")}
             </span>
-            <StatusDot status="running" label="Running" />
+            <StatusDot
+              status="running"
+              label={t("dokkrHost.dokkrAppCard.running")}
+            />
           </div>
           {dokkr.serverId ? (
             <Link
@@ -49,17 +54,23 @@ export function DokkrAppCard({ dokkr, now }: { dokkr: DokkrApp; now: Date }) {
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-fg font-mono text-sm">{last.commit}</span>
                 <span className="text-fg-subtle text-xs">
-                  {timeAgo(last.at, now)} · from GitHub Actions
+                  {t("dokkrHost.dokkrAppCard.fromGithubActions", {
+                    timeAgo: timeAgo(last.at, now),
+                  })}
                 </span>
               </div>
               <DeploymentBadge status="live" />
             </>
           ) : (
-            <span className="text-fg-subtle text-sm">Development build</span>
+            <span className="text-fg-subtle text-sm">
+              {t("dokkrHost.dokkrAppCard.developmentBuild")}
+            </span>
           )}
         </div>
         <p className="text-fg-subtle mt-auto font-mono text-xs">
-          Memory {formatBytes(dokkr.memoryBytes)}
+          {t("dokkrHost.dokkrAppCard.memory", {
+            bytes: formatBytes(dokkr.memoryBytes),
+          })}
         </p>
       </GlassPanel>
     </motion.li>

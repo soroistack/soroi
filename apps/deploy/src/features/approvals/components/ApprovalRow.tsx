@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { formatPlanCost } from "~/features/approvals/approvals";
 import { ExpiryCountdown } from "~/features/approvals/components/ExpiryCountdown";
 import { PlanActorBadge } from "~/features/approvals/components/PlanActorBadge";
+import { useT } from "~/features/i18n/use-t";
 import { Badge } from "~/ui/Badge";
 import { Checkbox } from "~/ui/Checkbox";
 import { StatusDot } from "~/ui/StatusDot";
@@ -19,6 +20,7 @@ export function ApprovalRow({
   selected: boolean;
   onSelectedChange: (selected: boolean) => void;
 }) {
+  const t = useT();
   return (
     <div className="hover:bg-raised/50 flex items-center gap-3 pl-4 transition-colors sm:pl-5">
       <Checkbox
@@ -44,8 +46,14 @@ export function ApprovalRow({
           </div>
           <div className="text-fg-muted flex flex-wrap items-center gap-2 text-sm">
             <PlanActorBadge actor={plan.actor} agentNames={agentNames} />
-            {plan.destructive ? <Badge tone="danger">Destructive</Badge> : null}
-            {plan.paid ? <Badge tone="flare">Paid</Badge> : null}
+            {plan.destructive ? (
+              <Badge tone="danger">
+                {t("approvals.approvalRow.destructive")}
+              </Badge>
+            ) : null}
+            {plan.paid ? (
+              <Badge tone="flare">{t("approvals.approvalRow.paid")}</Badge>
+            ) : null}
             <ExpiryCountdown expiresAt={plan.expiresAt} />
           </div>
         </div>

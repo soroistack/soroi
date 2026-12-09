@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
+import { useT } from "~/features/i18n/use-t";
 import { DangerZone } from "~/features/servers/components/DangerZone";
 import { LiveMetricsPanel } from "~/features/servers/components/LiveMetricsPanel";
 import { MetricsHistory } from "~/features/servers/components/MetricsHistory";
@@ -31,6 +32,7 @@ export function ServerDetail({
   planId,
   onPlanChange,
 }: ServerDetailProps) {
+  const t = useT();
   const trpc = useTRPC();
   const { data: server } = useSuspenseQuery(
     trpc.servers.get.queryOptions({ id: serverId }),
@@ -45,7 +47,7 @@ export function ServerDetail({
         className="text-fg-muted hover:text-fg inline-flex items-center gap-1.5 self-start text-sm"
       >
         <ArrowLeft aria-hidden className="size-4" />
-        Servers
+        {t("servers.serverDetail.servers")}
       </Link>
       <PageHeader
         title={server.name}
