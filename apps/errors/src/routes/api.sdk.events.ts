@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CORS_HEADERS, handleSdkEvent } from "~/features/events/server/api";
 
-// The soroi package sends here with a Soroi project key instead of a DSN.
+// The @soroi/sdk package sends here with a Soroi project key instead of a DSN.
 export const Route = createFileRoute("/api/sdk/events")({
   server: {
     handlers: {

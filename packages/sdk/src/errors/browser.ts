@@ -180,5 +180,5 @@ export function init(options: Options) {
   setupClient(options, platform);
 }
 
-// For createSoroi from soroi/client: use: [errors()].
+// For createSoroi from @soroi/sdk/client: use: [errors()].
 export const errors = errorsProduct(init);

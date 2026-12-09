@@ -1,4 +1,4 @@
-// Demo Shop: a tiny shop with bugs on purpose. The server uses soroi/errors like any Node app.
+// Demo Shop: a tiny shop with bugs on purpose. The server uses @soroi/sdk/errors like any Node app.
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";

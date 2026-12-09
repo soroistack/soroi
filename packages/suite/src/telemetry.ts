@@ -35,14 +35,14 @@ const errorsDsns: Partial<Record<TelemetryAppId, string>> = {
   posts: "https://830e41fe24f9de83523b3e0a48213fe5@errors.soroi.dev/soroi-posts",
 };
 
-// Soroi project keys (public) of apps that report through the soroi package instead of the script tags.
-// Their browser code calls createSoroi from soroi/client; their server reports with the same key.
+// Soroi project keys (public) of apps that report through the @soroi/sdk package instead of the script tags.
+// Their browser code calls createSoroi from @soroi/sdk/client; their server reports with the same key.
 const projectKeys: Partial<Record<TelemetryAppId, string>> = {};
 
 export type TelemetryConfig = {
   analyticsSite?: string;
   errorsDsn?: string;
-  // With a public key, the app boots the soroi package and gets no script tags.
+  // With a public key, the app boots the @soroi/sdk package and gets no script tags.
   publicKey?: string;
   // The Errors project id from the DSN, so the key keeps reporting to the same project.
   errorsProject?: string;
@@ -111,7 +111,7 @@ type BugReporter = (report: BugReport) => Promise<boolean>;
 
 const BUG_REPORTER = Symbol.for("soroi.bugReporter");
 
-// Apps on the soroi package hand their errors.sendReport here, because they have no Hibi global.
+// Apps on the @soroi/sdk package hand their errors.sendReport here, because they have no Hibi global.
 export function registerBugReporter(reporter: BugReporter) {
   (globalThis as { [BUG_REPORTER]?: BugReporter })[BUG_REPORTER] = reporter;
 }

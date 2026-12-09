@@ -1,10 +1,10 @@
 // Compile-only checks: tsc fails when a line marked @ts-expect-error compiles.
-import { analytics } from "soroi/analytics";
-import { createSoroi } from "soroi/client";
-import { email } from "soroi/email";
-import { errors } from "soroi/errors";
-import { issues } from "soroi/issues";
-import { createSoroi as createServerSoroi } from "soroi/server";
+import { analytics } from "@soroi/sdk/analytics";
+import { createSoroi } from "@soroi/sdk/client";
+import { email } from "@soroi/sdk/email";
+import { errors } from "@soroi/sdk/errors";
+import { issues } from "@soroi/sdk/issues";
+import { createSoroi as createServerSoroi } from "@soroi/sdk/server";
 
 const client = createSoroi({ publicKey: "pk_123", use: [errors(), analytics()] });
 client.errors.captureException(new Error("x"));

@@ -30,6 +30,9 @@ importers:
       '@soroi/mcp':
         specifier: link:../../packages/mcp
         version: link:../../packages/mcp
+      '@soroi/sdk':
+        specifier: link:../../packages/sdk
+        version: link:../../packages/sdk
       '@soroi/suite':
         specifier: link:../../packages/suite
         version: link:../../packages/suite
@@ -105,9 +108,6 @@ importers:
       sonner:
         specifier: ^2.0.8
         version: 2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      soroi:
-        specifier: link:../../packages/sdk
-        version: link:../../packages/sdk
       superjson:
         specifier: 2.2.6
         version: 2.2.6

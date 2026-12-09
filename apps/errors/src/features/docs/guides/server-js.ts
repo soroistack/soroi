@@ -2,7 +2,7 @@ import type { Guide } from "~/features/docs/guide-types";
 
 const install = {
   title: "Install",
-  code: { language: "sh", code: "npm install soroi" },
+  code: { language: "sh", code: "npm install @soroi/sdk" },
 };
 
 const env = {
@@ -26,7 +26,7 @@ export const serverJsGuides: Guide[] = [
         code: {
           file: "index.js",
           language: "js",
-          code: `import * as Errors from "soroi/errors";
+          code: `import * as Errors from "@soroi/sdk/errors";
 
 Errors.init({ dsn: process.env.ERRORS_DSN });`,
         },
@@ -59,7 +59,7 @@ Errors.init({ dsn: process.env.ERRORS_DSN });`,
         code: {
           file: "app.js",
           language: "js",
-          code: `import * as Errors from "soroi/errors";
+          code: `import * as Errors from "@soroi/sdk/errors";
 import express from "express";
 
 Errors.init({ dsn: process.env.ERRORS_DSN });
@@ -86,7 +86,7 @@ app.use(Errors.expressErrorHandler());`,
         code: {
           file: "server.js",
           language: "js",
-          code: `import * as Errors from "soroi/errors";
+          code: `import * as Errors from "@soroi/sdk/errors";
 import Fastify from "fastify";
 
 Errors.init({ dsn: process.env.ERRORS_DSN });
@@ -117,7 +117,7 @@ app.addHook("onError", async (request, reply, error) => {
           language: "ts",
           code: `import { ArgumentsHost, Catch, HttpException } from "@nestjs/common";
 import { BaseExceptionFilter } from "@nestjs/core";
-import * as Errors from "soroi/errors";
+import * as Errors from "@soroi/sdk/errors";
 
 @Catch()
 export class SoroiErrorsFilter extends BaseExceptionFilter {
@@ -136,7 +136,7 @@ export class SoroiErrorsFilter extends BaseExceptionFilter {
           file: "src/main.ts",
           language: "ts",
           code: `import { HttpAdapterHost, NestFactory } from "@nestjs/core";
-import * as Errors from "soroi/errors";
+import * as Errors from "@soroi/sdk/errors";
 import { AppModule } from "./app.module";
 import { SoroiErrorsFilter } from "./soroi-errors.filter";
 
@@ -163,7 +163,7 @@ await app.listen(3000);`,
         code: {
           file: "src/index.ts",
           language: "ts",
-          code: `import * as Errors from "soroi/errors";
+          code: `import * as Errors from "@soroi/sdk/errors";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
@@ -195,7 +195,7 @@ app.onError((error, c) => {
         code: {
           file: "server.ts",
           language: "ts",
-          code: `import * as Errors from "soroi/errors";
+          code: `import * as Errors from "@soroi/sdk/errors";
 
 Errors.init({ dsn: process.env.ERRORS_DSN! });
 

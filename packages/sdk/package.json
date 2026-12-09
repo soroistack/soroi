@@ -1,5 +1,5 @@
 {
-  "name": "soroi",
+  "name": "@soroi/sdk",
   "version": "0.1.0",
   "description": "One SDK for Soroi: Errors, Analytics, Email and Issues.",
   "type": "module",

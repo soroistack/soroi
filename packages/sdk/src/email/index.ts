@@ -41,7 +41,7 @@ export function createEmail(
   };
 }
 
-// For createSoroi from soroi/server: use: [email({ name: "Acme" })].
+// For createSoroi from @soroi/sdk/server: use: [email({ name: "Acme" })].
 export function email(options: EmailOptions = {}): Product<"email", EmailApi, "server"> {
   return {
     name: "email",

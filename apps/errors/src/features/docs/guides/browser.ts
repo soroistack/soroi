@@ -2,7 +2,7 @@ import type { Guide } from "~/features/docs/guide-types";
 
 const install = {
   title: "Install",
-  code: { language: "sh", code: "npm install soroi" },
+  code: { language: "sh", code: "npm install @soroi/sdk" },
 };
 
 export const browserGuides: Guide[] = [
@@ -27,7 +27,7 @@ export const browserGuides: Guide[] = [
         code: {
           file: "main.js",
           language: "js",
-          code: `import * as Errors from "soroi/errors";
+          code: `import * as Errors from "@soroi/sdk/errors";
 
 Errors.init({ dsn: "{DSN}" });`,
         },
@@ -57,7 +57,7 @@ Errors.init({ dsn: "{DSN}" });`,
         code: {
           file: "src/main.tsx",
           language: "tsx",
-          code: `import * as Errors from "soroi/errors";
+          code: `import * as Errors from "@soroi/sdk/errors";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 
@@ -100,7 +100,7 @@ createRoot(document.getElementById("root")!, {
         code: {
           file: "src/main.ts",
           language: "ts",
-          code: `import * as Errors from "soroi/errors";
+          code: `import * as Errors from "@soroi/sdk/errors";
 import { createApp } from "vue";
 import App from "./App.vue";
 
@@ -133,7 +133,7 @@ app.mount("#app");`,
         code: {
           file: "src/main.ts",
           language: "ts",
-          code: `import * as Errors from "soroi/errors";
+          code: `import * as Errors from "@soroi/sdk/errors";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { AppComponent } from "./app/app.component";
 import { appConfig } from "./app/app.config";
@@ -150,7 +150,7 @@ bootstrapApplication(AppComponent, appConfig);`,
           file: "src/app/app.config.ts",
           language: "ts",
           code: `import { ApplicationConfig, ErrorHandler } from "@angular/core";
-import * as Errors from "soroi/errors";
+import * as Errors from "@soroi/sdk/errors";
 
 export const appConfig: ApplicationConfig = {
   providers: [

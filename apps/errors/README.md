@@ -13,13 +13,13 @@ pnpm dev    # Soroi Errors on http://errors.soroi.localhost:3060 (also builds th
 pnpm demo   # Demo Shop on http://localhost:3061
 ```
 
-The Demo Shop has bugs on purpose. The page uses the browser SDK through one script tag. Its Node server uses `soroi/errors`.
+The Demo Shop has bugs on purpose. The page uses the browser SDK through one script tag. Its Node server uses `@soroi/sdk/errors`.
 
 ## SDKs
 
 | Folder       | Package         | Covers                                                                                                                        |
 | ------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `../../packages/sdk` | `soroi` (`soroi/errors`) | Browsers, Node, Bun, Deno and the JS frameworks. One import: the `browser` and `node` export conditions pick the right build. |
+| `../../packages/sdk` | `@soroi/sdk` (`@soroi/sdk/errors`) | Browsers, Node, Bun, Deno and the JS frameworks. One import: the `browser` and `node` export conditions pick the right build. |
 | `sdk/php`    | `hibi/hibi-php` | PHP 8.1+, Laravel (auto-discovered, only `HIBI_DSN` needed), Symfony                                                          |
 | `sdk/python` | `hibi`          | Python 3.9+, Django, Flask, FastAPI and other ASGI apps                                                                       |
 | `sdk/rust`   | `soroi-errors`  | Rust apps (desktop, CLI, server): panics, errors and bug reports. A git dependency, see `sdk/rust/README.md`.                 |

@@ -10,14 +10,14 @@ Object.defineProperty(navigator, "webdriver", { value: false });
 // Without sendBeacon, analytics posts with fetch, so the mock sees it.
 Object.defineProperty(navigator, "sendBeacon", { value: undefined });
 const http = mockFetch();
-const { createSoroi } = await import("soroi/client");
-const { errors } = await import("soroi/errors");
-const { analytics } = await import("soroi/analytics");
+const { createSoroi } = await import("@soroi/sdk/client");
+const { errors } = await import("@soroi/sdk/errors");
+const { analytics } = await import("@soroi/sdk/analytics");
 
-test("soroi/server, soroi/email and soroi/issues fail to load in a browser build", async () => {
-  await assert.rejects(import("soroi/server"), /for server code/);
-  await assert.rejects(import("soroi/email"), /for server code/);
-  await assert.rejects(import("soroi/issues"), /for server code/);
+test("@soroi/sdk/server, @soroi/sdk/email and @soroi/sdk/issues fail to load in a browser build", async () => {
+  await assert.rejects(import("@soroi/sdk/server"), /for server code/);
+  await assert.rejects(import("@soroi/sdk/email"), /for server code/);
+  await assert.rejects(import("@soroi/sdk/issues"), /for server code/);
 });
 
 test("the client refuses the secret key at run time too", () => {

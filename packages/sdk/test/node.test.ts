@@ -1,16 +1,16 @@
-// The Node build: what `import "soroi/..."` gives a server.
+// The Node build: what `import "@soroi/sdk/..."` gives a server.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { mockFetch } from "./fetch-mock.ts";
 
 const http = mockFetch();
-const { createSoroi, SoroiError } = await import("soroi/server");
-const Errors = await import("soroi/errors");
-const { email, createEmail } = await import("soroi/email");
-const { issues } = await import("soroi/issues");
-const { analytics } = await import("soroi/analytics");
+const { createSoroi, SoroiError } = await import("@soroi/sdk/server");
+const Errors = await import("@soroi/sdk/errors");
+const { email, createEmail } = await import("@soroi/sdk/email");
+const { issues } = await import("@soroi/sdk/issues");
+const { analytics } = await import("@soroi/sdk/analytics");
 
-test("the node build of soroi/errors sends a DSN event without createSoroi", async () => {
+test("the node build of @soroi/sdk/errors sends a DSN event without createSoroi", async () => {
   Errors.init({ dsn: "https://abc123@errors.example.com/shop", environment: "test" });
   Errors.captureException(new Error("dsn boom"));
   await Errors.flush();

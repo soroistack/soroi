@@ -1,9 +1,9 @@
-# soroi
+# @soroi/sdk
 
 One package for Soroi: Errors, Analytics, Email and Issues.
 
 ```sh
-npm install soroi
+npm install @soroi/sdk
 ```
 
 Make a project key in Soroi Account, under Keys. A key has two parts:
@@ -14,10 +14,10 @@ Make a project key in Soroi Account, under Keys. A key has two parts:
 ## Server
 
 ```ts
-import { createSoroi } from "soroi/server"
-import { errors } from "soroi/errors"
-import { email } from "soroi/email"
-import { issues } from "soroi/issues"
+import { createSoroi } from "@soroi/sdk/server"
+import { errors } from "@soroi/sdk/errors"
+import { email } from "@soroi/sdk/email"
+import { issues } from "@soroi/sdk/issues"
 
 export const soroi = createSoroi({
   key: process.env.SOROI_SECRET_KEY,
@@ -32,27 +32,27 @@ soroi.errors.captureException(error)
 ## Browser
 
 ```ts
-import { createSoroi } from "soroi/client"
-import { errors } from "soroi/errors"
-import { analytics } from "soroi/analytics"
+import { createSoroi } from "@soroi/sdk/client"
+import { errors } from "@soroi/sdk/errors"
+import { analytics } from "@soroi/sdk/analytics"
 
 export const soroi = createSoroi({ publicKey: "pk_...", use: [errors(), analytics()] })
 ```
 
-`soroi/client` takes only browser-safe products. `email()` or `issues()` there is a type error, and so is a
-secret key literal. Bundlers that build for the browser get a file that throws for `soroi/server`,
-`soroi/email` and `soroi/issues`, so the secret key cannot end up in a bundle.
+`@soroi/sdk/client` takes only browser-safe products. `email()` or `issues()` there is a type error, and so is a
+secret key literal. Bundlers that build for the browser get a file that throws for `@soroi/sdk/server`,
+`@soroi/sdk/email` and `@soroi/sdk/issues`, so the secret key cannot end up in a bundle.
 
 ## Products
 
 | Import            | Where    | Key            | What it does                                                          |
 | ----------------- | -------- | -------------- | --------------------------------------------------------------------- |
-| `soroi/errors`    | anywhere | public, secret | Uncaught errors, `captureException`, bug reports with `sendReport`    |
-| `soroi/analytics` | browser  | public         | Page views, single-page navigation included. Does nothing on a server |
-| `soroi/email`     | server   | secret         | `send({ to, subject, text, html })`. 100 recipients a day per key      |
-| `soroi/issues`    | server   | secret         | `create({ team, title, description, priority, labels })`              |
+| `@soroi/sdk/errors`    | anywhere | public, secret | Uncaught errors, `captureException`, bug reports with `sendReport`    |
+| `@soroi/sdk/analytics` | browser  | public         | Page views, single-page navigation included. Does nothing on a server |
+| `@soroi/sdk/email`     | server   | secret         | `send({ to, subject, text, html })`. 100 recipients a day per key      |
+| `@soroi/sdk/issues`    | server   | secret         | `create({ team, title, description, priority, labels })`              |
 
-`soroi/errors` picks its Node or browser build by itself (export conditions).
+`@soroi/sdk/errors` picks its Node or browser build by itself (export conditions).
 
 Without a `project` (Errors) or `site` (Analytics), the first event makes the key's own project or site,
 named like the key. Analytics links an existing site of the workspace with the same domain. Name one to keep
@@ -61,10 +61,10 @@ reporting to it: `errors({ project: "shop" })`, `analytics({ site: "<site id>" }
 ## Each product alone
 
 ```ts
-import * as Errors from "soroi/errors"
+import * as Errors from "@soroi/sdk/errors"
 Errors.init({ key: "pk_..." }) // or { dsn: "https://<key>@errors.soroi.dev/<project>" }
 
-import { createEmail } from "soroi/email"
+import { createEmail } from "@soroi/sdk/email"
 const mail = createEmail({ key: process.env.SOROI_SECRET_KEY })
 ```
 
@@ -73,7 +73,7 @@ const mail = createEmail({ key: process.env.SOROI_SECRET_KEY })
 `createSoroi({ domain: "soroi.example.com", ... })` sends to `errors.soroi.example.com` and so on. A
 product's `url` option overrides one app.
 
-Failed calls of `email` and `issues` throw `SoroiError` (from `soroi/server`) with `status` and the app's
+Failed calls of `email` and `issues` throw `SoroiError` (from `@soroi/sdk/server`) with `status` and the app's
 message. Errors and Analytics never throw.
 
 ## Versions

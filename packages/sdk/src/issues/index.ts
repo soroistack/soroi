@@ -33,7 +33,7 @@ export function createIssues(
   };
 }
 
-// For createSoroi from soroi/server: use: [issues()].
+// For createSoroi from @soroi/sdk/server: use: [issues()].
 export function issues(options: IssuesOptions = {}): Product<"issues", IssuesApi, "server"> {
   return {
     name: "issues",

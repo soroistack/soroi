@@ -30,13 +30,13 @@ export function createSoroi<
   const key = options.publicKey;
   if (key?.startsWith("sk_")) {
     throw new Error(
-      "[soroi] createSoroi from soroi/client got the secret key. Use the public key (pk_...) in client code.",
+      "[soroi] createSoroi from @soroi/sdk/client got the secret key. Use the public key (pk_...) in client code.",
     );
   }
   for (const product of options.use) {
     if (product.runs !== "anywhere") {
       throw new Error(
-        `[soroi] ${product.name} needs the secret key. Use it from soroi/server.`,
+        `[soroi] ${product.name} needs the secret key. Use it from @soroi/sdk/server.`,
       );
     }
   }

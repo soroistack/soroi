@@ -142,5 +142,5 @@ export function init(options: Options) {
   );
 }
 
-// For createSoroi from soroi/server: use: [errors()].
+// For createSoroi from @soroi/sdk/server: use: [errors()].
 export const errors = errorsProduct(init);

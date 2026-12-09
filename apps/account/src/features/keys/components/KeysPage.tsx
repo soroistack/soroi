@@ -13,18 +13,18 @@ import { Page } from "~/ui/Page";
 import { PageHeader } from "~/ui/PageHeader";
 import { Section } from "~/ui/Section";
 
-const SERVER_CODE = `import { createSoroi } from "soroi/server"
-import { errors } from "soroi/errors"
-import { email } from "soroi/email"
+const SERVER_CODE = `import { createSoroi } from "@soroi/sdk/server"
+import { errors } from "@soroi/sdk/errors"
+import { email } from "@soroi/sdk/email"
 
 export const soroi = createSoroi({
   key: process.env.SOROI_SECRET_KEY,
   use: [errors(), email({ name: "Shop" })],
 })`;
 
-const CLIENT_CODE = `import { createSoroi } from "soroi/client"
-import { errors } from "soroi/errors"
-import { analytics } from "soroi/analytics"
+const CLIENT_CODE = `import { createSoroi } from "@soroi/sdk/client"
+import { errors } from "@soroi/sdk/errors"
+import { analytics } from "@soroi/sdk/analytics"
 
 export const soroi = createSoroi({
   publicKey: "pk_...",
@@ -50,7 +50,7 @@ export function KeysPage() {
     <Page>
       <PageHeader
         title="Keys"
-        description={`Project keys for the soroi package in ${session.workspace?.name ?? "this workspace"}. The public key goes in browser code. The secret key stays on your server.`}
+        description={`Project keys for the @soroi/sdk package in ${session.workspace?.name ?? "this workspace"}. The public key goes in browser code. The secret key stays on your server.`}
       />
       {data.canManage ? (
         <Section
@@ -83,7 +83,7 @@ export function KeysPage() {
           <p className="text-fg-muted px-5 py-4 text-sm">No keys yet.</p>
         )}
       </Section>
-      <Section title="Use it" description="npm install soroi">
+      <Section title="Use it" description="npm install @soroi/sdk">
         <div className="flex flex-col gap-3 px-4 py-4 sm:px-5">
           <CodeBlock label="server code" file="server.ts" code={SERVER_CODE} />
           <CodeBlock label="client code" file="client.ts" code={CLIENT_CODE} />

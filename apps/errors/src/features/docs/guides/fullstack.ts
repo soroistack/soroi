@@ -2,7 +2,7 @@ import type { Guide } from "~/features/docs/guide-types";
 
 const install = {
   title: "Install",
-  code: { language: "sh", code: "npm install soroi" },
+  code: { language: "sh", code: "npm install @soroi/sdk" },
 };
 
 export const fullstackGuides: Guide[] = [
@@ -30,7 +30,7 @@ NEXT_PUBLIC_ERRORS_DSN={DSN}`,
         code: {
           file: "instrumentation.ts",
           language: "ts",
-          code: `import * as Errors from "soroi/errors";
+          code: `import * as Errors from "@soroi/sdk/errors";
 
 export function register() {
   Errors.init({ dsn: process.env.ERRORS_DSN! });
@@ -44,7 +44,7 @@ export const onRequestError = Errors.captureRequestError;`,
         code: {
           file: "instrumentation-client.ts",
           language: "ts",
-          code: `import * as Errors from "soroi/errors";
+          code: `import * as Errors from "@soroi/sdk/errors";
 
 Errors.init({ dsn: process.env.NEXT_PUBLIC_ERRORS_DSN! });`,
         },
@@ -57,7 +57,7 @@ Errors.init({ dsn: process.env.NEXT_PUBLIC_ERRORS_DSN! });`,
           language: "tsx",
           code: `"use client";
 
-import * as Errors from "soroi/errors";
+import * as Errors from "@soroi/sdk/errors";
 import { useEffect } from "react";
 
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
@@ -97,7 +97,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
           file: "src/start.ts",
           language: "ts",
           code: `import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start";
-import * as Errors from "soroi/errors";
+import * as Errors from "@soroi/sdk/errors";
 
 Errors.init({ dsn: import.meta.env.VITE_ERRORS_DSN });
 
@@ -135,7 +135,7 @@ export const startInstance = createStart(() => ({
           file: "src/router.tsx",
           language: "tsx",
           code: `import { createRouter, ErrorComponent } from "@tanstack/react-router";
-import * as Errors from "soroi/errors";
+import * as Errors from "@soroi/sdk/errors";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
@@ -174,7 +174,7 @@ export function getRouter() {
         code: {
           file: "plugins/soroi-errors.ts",
           language: "ts",
-          code: `import * as Errors from "soroi/errors";
+          code: `import * as Errors from "@soroi/sdk/errors";
 
 export default defineNuxtPlugin((nuxtApp) => {
   Errors.init({ dsn: useRuntimeConfig().public.errorsDsn });
@@ -188,7 +188,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         code: {
           file: "server/plugins/soroi-errors.ts",
           language: "ts",
-          code: `import * as Errors from "soroi/errors";
+          code: `import * as Errors from "@soroi/sdk/errors";
 
 export default defineNitroPlugin((nitroApp) => {
   Errors.init({ dsn: useRuntimeConfig().public.errorsDsn });
@@ -223,7 +223,7 @@ export default defineNitroPlugin((nitroApp) => {
           language: "ts",
           code: `import type { HandleServerError } from "@sveltejs/kit";
 import { PUBLIC_ERRORS_DSN } from "$env/static/public";
-import * as Errors from "soroi/errors";
+import * as Errors from "@soroi/sdk/errors";
 
 Errors.init({ dsn: PUBLIC_ERRORS_DSN });
 
@@ -239,7 +239,7 @@ export const handleError: HandleServerError = ({ error, event, status }) => {
           language: "ts",
           code: `import type { HandleClientError } from "@sveltejs/kit";
 import { PUBLIC_ERRORS_DSN } from "$env/static/public";
-import * as Errors from "soroi/errors";
+import * as Errors from "@soroi/sdk/errors";
 
 Errors.init({ dsn: PUBLIC_ERRORS_DSN });
 
@@ -264,7 +264,7 @@ export const handleError: HandleClientError = ({ error, status }) => {
         code: {
           file: "app/entry.server.tsx",
           language: "tsx",
-          code: `import * as Errors from "soroi/errors";
+          code: `import * as Errors from "@soroi/sdk/errors";
 
 Errors.init({ dsn: process.env.ERRORS_DSN! });
 
@@ -280,7 +280,7 @@ export function handleError(error: unknown, { request }: { request: Request }) {
         code: {
           file: "app/root.tsx",
           language: "tsx",
-          code: `import * as Errors from "soroi/errors";
+          code: `import * as Errors from "@soroi/sdk/errors";
 import { useEffect } from "react";
 import { isRouteErrorResponse, useRouteError } from "react-router";
 
@@ -322,7 +322,7 @@ VITE_ERRORS_DSN={DSN}`,
           file: "src/middleware.ts",
           language: "ts",
           code: `import { defineMiddleware } from "astro:middleware";
-import * as Errors from "soroi/errors";
+import * as Errors from "@soroi/sdk/errors";
 
 Errors.init({ dsn: import.meta.env.PUBLIC_ERRORS_DSN });
 
@@ -343,7 +343,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
           file: "src/layouts/Layout.astro",
           language: "html",
           code: `<script>
-  import * as Errors from "soroi/errors";
+  import * as Errors from "@soroi/sdk/errors";
   Errors.init({ dsn: import.meta.env.PUBLIC_ERRORS_DSN });
 </script>`,
         },
