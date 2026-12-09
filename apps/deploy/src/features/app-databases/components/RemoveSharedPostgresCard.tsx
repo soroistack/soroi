@@ -39,7 +39,9 @@ export function RemoveSharedPostgresCard({
   return (
     <Card
       title={t("appDatabases.removeSharedPostgresCard.removeThisPostgres")}
-      description={t("appDatabases.removeShared.description", { memory: formatMb(detail.memoryMb, t.locale) })}
+      description={t("appDatabases.removeShared.description", {
+        memory: formatMb(detail.memoryMb, t.locale),
+      })}
       actions={
         <Button
           size="sm"

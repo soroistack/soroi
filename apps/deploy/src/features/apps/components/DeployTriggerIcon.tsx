@@ -9,8 +9,8 @@ import {
   Workflow,
 } from "lucide-react";
 import { TRIGGER_LABEL_KEYS } from "~/features/apps/components/app-status";
-import { cn } from "~/ui/class-names";
 import { useT } from "~/features/i18n/use-t";
+import { cn } from "~/ui/class-names";
 
 const ICONS = {
   push: GitCommitHorizontal,

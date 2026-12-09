@@ -20,8 +20,8 @@ import {
 } from "~/features/apps/components/new-app-form";
 import { RepoPicker } from "~/features/apps/components/RepoPicker";
 import { ServerChoice } from "~/features/apps/components/ServerChoice";
-import { formatCents } from "~/features/billing/format-money";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { ChoiceGroup } from "~/features/projects/components/ChoiceGroup";
@@ -35,7 +35,6 @@ import { Field } from "~/ui/Field";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { Input } from "~/ui/Input";
 import { Switch } from "~/ui/Switch";
-import { useFormat } from "~/features/i18n/use-t";
 
 function createdApp(result: unknown) {
   if (typeof result !== "object" || result === null) return null;
@@ -388,7 +387,9 @@ export function NewApp({ initial }: { initial: NewAppState }) {
             onClick={() => void review()}
           >
             <Rocket />
-            {newServer ? t("apps.newApp.reviewPlan") : t("apps.newApp.createApp")}
+            {newServer
+              ? t("apps.newApp.reviewPlan")
+              : t("apps.newApp.createApp")}
           </Button>
           <p className="text-fg-subtle text-[0.8125rem]">
             {newServer

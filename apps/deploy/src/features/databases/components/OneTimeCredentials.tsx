@@ -42,7 +42,9 @@ export function OneTimeCredentials({
                 <h2 className="text-fg text-sm font-medium">
                   <Rich
                     id="databases.oneTimeCredentials.connectionString"
-                    nodes={{ role: <span className="font-mono">{revealed.role}</span> }}
+                    nodes={{
+                      role: <span className="font-mono">{revealed.role}</span>,
+                    }}
                   />
                 </h2>
               </div>
@@ -56,7 +58,9 @@ export function OneTimeCredentials({
                 />
               </div>
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-fg-muted">{t("databases.oneTimeCredentials.passwordOnly")}</span>
+                <span className="text-fg-muted">
+                  {t("databases.oneTimeCredentials.passwordOnly")}
+                </span>
                 <code className="text-fg font-mono break-all">
                   {revealed.password}
                 </code>
@@ -81,7 +85,8 @@ export function OneTimeCredentials({
                 className="self-end"
                 onClick={credentials.dismiss}
               >
-                {t("databases.oneTimeCredentials.iSavedIt")}</Button>
+                {t("databases.oneTimeCredentials.iSavedIt")}
+              </Button>
             </>
           ) : pending ? (
             <div className="flex flex-wrap items-center gap-3">
@@ -89,7 +94,9 @@ export function OneTimeCredentials({
               <p className="text-fg min-w-0 flex-1 text-sm">
                 <Rich
                   id="databases.oneTimeCredentials.ready"
-                  nodes={{ role: <span className="font-mono">{pending.role}</span> }}
+                  nodes={{
+                    role: <span className="font-mono">{pending.role}</span>,
+                  }}
                 />
               </p>
               <Button
@@ -99,7 +106,8 @@ export function OneTimeCredentials({
                 onClick={credentials.reveal}
               >
                 <Eye />
-                {t("databases.oneTimeCredentials.revealOnce")}</Button>
+                {t("databases.oneTimeCredentials.revealOnce")}
+              </Button>
             </div>
           ) : null}
         </motion.section>

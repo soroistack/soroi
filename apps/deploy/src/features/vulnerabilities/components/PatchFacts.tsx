@@ -7,10 +7,16 @@ export function PatchFacts({ patch }: { patch: PatchView }) {
   const format = useFormat();
   const rows: [string, React.ReactNode][] = [];
   if (patch.affected) rows.push(["Affected", patch.affected]);
-  rows.push([t("vulnerabilities.patchFacts.fixedIn"), patch.fix ?? t("vulnerabilities.patchFacts.noFixedVersionYet")]);
+  rows.push([
+    t("vulnerabilities.patchFacts.fixedIn"),
+    patch.fix ?? t("vulnerabilities.patchFacts.noFixedVersionYet"),
+  ]);
   if (patch.reportedAt) rows.push(["Reported", format.date(patch.reportedAt)]);
   if (patch.publishedAt)
-    rows.push([t("vulnerabilities.patchFacts.madePublic"), format.date(patch.publishedAt)]);
+    rows.push([
+      t("vulnerabilities.patchFacts.madePublic"),
+      format.date(patch.publishedAt),
+    ]);
   rows.push([
     t("vulnerabilities.patchFacts.fixReleased"),
     patch.fixReleasedAt

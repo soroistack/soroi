@@ -3,7 +3,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Rocket, Server } from "lucide-react";
 import { useLiveApps } from "~/features/apps/components/use-live-apps";
-import { formatCents } from "~/features/billing/format-money";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { Money } from "~/features/i18n/components/Money";
 import { Msg } from "~/features/i18n/components/Msg";

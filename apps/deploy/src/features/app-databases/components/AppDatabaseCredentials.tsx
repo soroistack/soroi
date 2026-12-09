@@ -34,7 +34,10 @@ export function AppDatabaseCredentials({ state }: { state: AppDatabaseState }) {
                 <code className="text-fg min-w-0 flex-1 font-mono text-sm break-all">
                   {revealed.password}
                 </code>
-                <CopyButton value={revealed.password} label={t("databases.copy.password")} />
+                <CopyButton
+                  value={revealed.password}
+                  label={t("databases.copy.password")}
+                />
               </div>
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="text-fg-muted">

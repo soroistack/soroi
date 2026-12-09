@@ -8,10 +8,10 @@ import { DeployCommit } from "~/features/apps/components/DeployCommit";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
 import { UsageBars } from "~/features/apps/components/UsageBars";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { listItem } from "~/ui/motion-presets";
 import { StatusDot } from "~/ui/StatusDot";
-import { useFormat } from "~/features/i18n/use-t";
 
 // One app: where it runs, where it lives, what shipped last, and how hard it works.
 export function AppCard({

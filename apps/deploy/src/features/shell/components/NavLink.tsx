@@ -3,9 +3,9 @@ import type { NavItem } from "~/features/shell/nav-items";
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { PendingApprovalsCount } from "~/features/approvals/components/PendingApprovalsCount";
+import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { spring } from "~/ui/motion-presets";
-import { useT } from "~/features/i18n/use-t";
 
 interface NavLinkProps {
   item: NavItem;

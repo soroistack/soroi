@@ -9,6 +9,7 @@ import { UsageBars } from "~/features/apps/components/UsageBars";
 import { DokkrAppRow } from "~/features/dokkr-host/components/DokkrAppRow";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { ResizeServerDialog } from "~/features/servers/components/ResizeServerDialog";
 import { formatBytes } from "~/features/servers/format-metrics";
 import { useTRPC } from "~/platform/trpc-client";
@@ -17,7 +18,6 @@ import { buttonVariants } from "~/ui/button-variants";
 import { Card } from "~/ui/Card";
 import { cn } from "~/ui/class-names";
 import { StatusDot } from "~/ui/StatusDot";
-import { useFormat } from "~/features/i18n/use-t";
 
 const TONE_CLASSES = {
   flare: "border-flare/35 bg-flare/8",

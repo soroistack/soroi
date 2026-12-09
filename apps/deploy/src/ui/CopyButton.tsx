@@ -12,11 +12,7 @@ interface CopyButtonProps {
   className?: string;
 }
 
-export function CopyButton({
-  value,
-  label,
-  className,
-}: CopyButtonProps) {
+export function CopyButton({ value, label, className }: CopyButtonProps) {
   const t = useT();
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

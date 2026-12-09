@@ -7,10 +7,10 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useTable } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { dataTableFeatures } from "~/ui/data-table-features";
 import { duration, ease, staggerDelay } from "~/ui/motion-presets";
-import { useT } from "~/features/i18n/use-t";
 
 interface DataTableProps<TData extends RowData> {
   // Build with createDataTableColumns<T>() at module scope.

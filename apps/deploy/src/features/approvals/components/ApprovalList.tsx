@@ -49,9 +49,7 @@ export function ApprovalList() {
       <PageHeader
         title={t("approvals.approvalList.approvals")}
         description={t("approvals.approvalList.changesThatWaitFor")}
-        meta={
-          t("approvals.approvalList.waiting", { count: plans.length })
-        }
+        meta={t("approvals.approvalList.waiting", { count: plans.length })}
       />
       <GlassPanel brackets={plans.length > 0} className="overflow-hidden">
         {plans.length === 0 ? (
@@ -96,7 +94,8 @@ export function ApprovalList() {
                               <span className="text-fg-muted text-sm">
                                 {t("approvals.approvalList.plansFrom", {
                                   count: group.plans.length,
-                                  describePlanActor: planActorText(t, 
+                                  describePlanActor: planActorText(
+                                    t,
                                     first.actor,
                                     agentNames,
                                   ),

@@ -42,7 +42,10 @@ export function LocationPicker({
               <span className="text-fg-subtle truncate font-mono text-xs">
                 {empty
                   ? t("servers.locationPicker.soldOut")
-                  : t("servers.locationPicker.types", { count: location.availableTypes, zone: location.networkZone })}
+                  : t("servers.locationPicker.types", {
+                      count: location.availableTypes,
+                      zone: location.networkZone,
+                    })}
               </span>
             </span>
           </OptionTile>

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ServerList } from "~/features/servers/components/ServerList";
 import { pageTitle } from "~/features/i18n/page-title";
+import { ServerList } from "~/features/servers/components/ServerList";
 
 export const Route = createFileRoute("/_app/servers/")({
   head: () => ({

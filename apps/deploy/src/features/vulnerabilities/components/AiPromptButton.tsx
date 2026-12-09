@@ -29,7 +29,9 @@ export function AiPromptButton({ prompt }: { prompt: string }) {
         ) : (
           <Sparkles className="size-4" />
         )}
-        {copied ? "Copied" : t("vulnerabilities.aiPromptButton.copyPromptForAi")}
+        {copied
+          ? "Copied"
+          : t("vulnerabilities.aiPromptButton.copyPromptForAi")}
       </Button>
       <p className="text-fg-subtle text-xs leading-relaxed">
         {t("vulnerabilities.aiPromptButton.pasteItIntoClaude")}

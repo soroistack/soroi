@@ -16,7 +16,9 @@ export function DeleteServerButton({ server }: { server: ServerDetailData }) {
   const navigate = useNavigate();
   const flow = usePlannedChange(trpc.servers, {
     onExecuted: () => {
-      toast.success(t("servers.deleteServerButton.deleting", { name: server.name }));
+      toast.success(
+        t("servers.deleteServerButton.deleting", { name: server.name }),
+      );
       void queryClient.invalidateQueries({
         queryKey: trpc.servers.list.queryKey(),
       });

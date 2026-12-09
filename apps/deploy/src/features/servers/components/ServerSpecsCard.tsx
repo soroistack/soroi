@@ -31,10 +31,22 @@ export function ServerSpecsCard({
   const disk = summary.appServer ? diskUsage(summary.live) : null;
   const type = server.serverType;
   const rows = [
-    { label: t("servers.serverSpecsCard.type"), value: type.name.toUpperCase(), mono: true },
+    {
+      label: t("servers.serverSpecsCard.type"),
+      value: type.name.toUpperCase(),
+      mono: true,
+    },
     { label: "vCPU", value: String(type.cores), mono: true },
-    { label: t("servers.serverSpecsCard.memory"), value: `${type.memoryGb} GB`, mono: true },
-    { label: t("servers.serverSpecsCard.disk"), value: `${server.primaryDiskGb} GB`, mono: true },
+    {
+      label: t("servers.serverSpecsCard.memory"),
+      value: `${type.memoryGb} GB`,
+      mono: true,
+    },
+    {
+      label: t("servers.serverSpecsCard.disk"),
+      value: `${server.primaryDiskGb} GB`,
+      mono: true,
+    },
     {
       label: t("servers.serverSpecsCard.architecture"),
       value: type.architecture === "arm" ? "Arm64" : "x86",
@@ -75,7 +87,9 @@ export function ServerSpecsCard({
             </span>
             <span className="text-fg-subtle text-xs">
               {server.backupWindow
-                ? t("servers.serverSpecsCard.window", { window: server.backupWindow })
+                ? t("servers.serverSpecsCard.window", {
+                    window: server.backupWindow,
+                  })
                 : t("servers.serverSpecsCard.off")}
             </span>
           </dt>

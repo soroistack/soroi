@@ -4,11 +4,11 @@ import {
   appCardState,
   stackHealth,
 } from "~/features/home/components/stack-health";
+import { useFormat } from "~/features/i18n/use-t";
+import { useT } from "~/features/i18n/use-t";
 import { serverLoad } from "~/features/servers/server-load";
 import { SERVER_STATUS_LABELS } from "~/features/servers/servers";
 import { cn } from "~/ui/class-names";
-import { useFormat } from "~/features/i18n/use-t";
-import { useT } from "~/features/i18n/use-t";
 
 const TONES = {
   ok: {

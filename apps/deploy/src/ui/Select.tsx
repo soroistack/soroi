@@ -1,9 +1,9 @@
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { Check, ChevronsUpDown } from "lucide-react";
+import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { inputClasses } from "~/ui/input-classes";
 import { popupClasses, popupItemClasses } from "~/ui/popup-classes";
-import { useT } from "~/features/i18n/use-t";
 
 interface SelectItem<TValue extends string> {
   value: TValue;

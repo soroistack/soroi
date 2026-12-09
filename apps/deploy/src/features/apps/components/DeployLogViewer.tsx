@@ -1,8 +1,8 @@
-import type { MessageKey } from "~/features/i18n/messages";
 import type {
   LogBuffer,
   LogStream,
 } from "~/features/apps/components/deploy-log";
+import type { MessageKey } from "~/features/i18n/messages";
 import { useLayoutEffect, useReducer, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSubscription } from "@trpc/tanstack-react-query";
@@ -178,7 +178,10 @@ export function DeployLogViewer({
               ? ` · ${t("apps.deployLogViewer.olderNotShown", { count: log.dropped })}`
               : ""}
           </span>
-          <CopyButton value={logText(shown)} label={t("apps.deployLogViewer.copyLog")} />
+          <CopyButton
+            value={logText(shown)}
+            label={t("apps.deployLogViewer.copyLog")}
+          />
         </div>
       </div>
 

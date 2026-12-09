@@ -67,11 +67,7 @@ export function CreateDatabaseForm() {
       await queryClient.invalidateQueries({
         queryKey: trpc.databases.list.queryKey(),
       });
-      toast.success(
-        t(
-          "databases.createDatabaseForm.databaseCreatedSaveIts",
-        ),
-      );
+      toast.success(t("databases.createDatabaseForm.databaseCreatedSaveIts"));
       if (created.success) {
         await navigate({
           to: "/databases/$databaseId",
@@ -99,11 +95,7 @@ export function CreateDatabaseForm() {
       return;
     }
     if (publicAccess && allowedCidrs.length === 0) {
-      toast.error(
-        t(
-          "databases.createDatabaseForm.addAtLeastOne",
-        ),
-      );
+      toast.error(t("databases.createDatabaseForm.addAtLeastOne"));
       return;
     }
     if (!chosenLocation) return;
@@ -178,12 +170,8 @@ export function CreateDatabaseForm() {
               label={t("databases.createDatabaseForm.location")}
               hint={
                 chosenLocation && chosenLocation === data.defaultLocation
-                  ? t(
-                      "databases.createDatabaseForm.whereYourServersRun",
-                    )
-                  : t(
-                      "databases.createDatabaseForm.yourServersReachIt",
-                    )
+                  ? t("databases.createDatabaseForm.whereYourServersRun")
+                  : t("databases.createDatabaseForm.yourServersReachIt")
               }
             >
               <Select

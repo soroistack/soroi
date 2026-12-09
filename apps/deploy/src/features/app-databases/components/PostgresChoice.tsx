@@ -1,7 +1,6 @@
-import { formatCents } from "~/features/billing/format-money";
 import { useT } from "~/features/i18n/use-t";
-import { ChoiceGroup } from "~/features/projects/components/ChoiceGroup";
 import { useFormat } from "~/features/i18n/use-t";
+import { ChoiceGroup } from "~/features/projects/components/ChoiceGroup";
 
 export type PostgresKind = "shared" | "dedicated";
 
@@ -58,8 +57,7 @@ export function PostgresChoice({
       />
       <p className="text-fg-muted text-[0.8125rem]">
         {value === "shared"
-          ? (sharedNote ??
-            t("appDatabases.postgresChoice.itsOwnDatabaseAnd"))
+          ? (sharedNote ?? t("appDatabases.postgresChoice.itsOwnDatabaseAnd"))
           : t("appDatabases.postgresChoice.aSeparateDatabaseServer")}
       </p>
       {dedicatedNote && value === "shared" ? (

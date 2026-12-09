@@ -3,13 +3,11 @@ import type { CardFix } from "~/features/patching/patching";
 import type { PatchView } from "~/features/vulnerabilities/vulnerabilities";
 import { motion, useMotionValue, useTransform } from "motion/react";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { CardFixLine } from "~/features/patching/components/CardFixLine";
-import {
-  toneLabel,
-} from "~/features/vulnerabilities/vulnerabilities";
+import { toneLabel } from "~/features/vulnerabilities/vulnerabilities";
 import { Badge } from "~/ui/Badge";
 import { cn } from "~/ui/class-names";
-import { useFormat } from "~/features/i18n/use-t";
 
 interface DeckCardProps {
   patch: PatchView;
@@ -185,12 +183,22 @@ export function DeckCard({
       </span>
       {fix ? <CardFixLine fix={fix} /> : null}
       <span className="border-line mt-auto grid grid-cols-2 gap-x-8 gap-y-3 border-t pt-4 sm:grid-cols-3 sm:justify-start">
-        {date("Reported", patch.reportedAt, t("vulnerabilities.deckCard.notStated"))}
-        {date(t("vulnerabilities.deckCard.madePublic"), patch.publishedAt, t("vulnerabilities.deckCard.notStated"))}
+        {date(
+          "Reported",
+          patch.reportedAt,
+          t("vulnerabilities.deckCard.notStated"),
+        )}
+        {date(
+          t("vulnerabilities.deckCard.madePublic"),
+          patch.publishedAt,
+          t("vulnerabilities.deckCard.notStated"),
+        )}
         {date(
           t("vulnerabilities.deckCard.fixReleased"),
           patch.fixReleasedAt,
-          patch.fix ? t("vulnerabilities.deckCard.notTaggedYet") : t("vulnerabilities.deckCard.noFixYet"),
+          patch.fix
+            ? t("vulnerabilities.deckCard.notTaggedYet")
+            : t("vulnerabilities.deckCard.noFixYet"),
         )}
       </span>
       <span className="flex flex-wrap items-end justify-between gap-3">
@@ -199,7 +207,9 @@ export function DeckCard({
             ? t("vulnerabilities.fixedIn", { version: patch.fix })
             : t("vulnerabilities.deckCard.noFixedVersionYet")}
           {patch.replacesOlder
-            ? t("vulnerabilities.deckCard.replaces", { count: patch.replacesOlder })
+            ? t("vulnerabilities.deckCard.replaces", {
+                count: patch.replacesOlder,
+              })
             : ""}
         </span>
         <span className="border-line-strong bg-raised text-fg rounded-control group-hover:border-ion/50 inline-flex h-10 items-center border px-4 text-sm font-medium transition-colors">

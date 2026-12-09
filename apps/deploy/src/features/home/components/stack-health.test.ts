@@ -1,5 +1,3 @@
-import { createFormat } from "~/features/i18n/format";
-import { createTranslator } from "~/features/i18n/translator";
 import { describe, expect, it } from "vitest";
 import {
   appCardState,
@@ -8,6 +6,8 @@ import {
   serverPressure,
   stackHealth,
 } from "~/features/home/components/stack-health";
+import { createFormat } from "~/features/i18n/format";
+import { createTranslator } from "~/features/i18n/translator";
 
 const calm = { cpu: 8, memory: 40, disk: 46 };
 

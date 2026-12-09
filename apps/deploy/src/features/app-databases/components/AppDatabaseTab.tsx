@@ -40,7 +40,10 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
           <EmptyState
             icon={Database}
             title={t("appDatabases.appDatabaseTab.noDatabaseYet")}
-            description={t("appDatabases.tab.give", { app: data.appName, server })}
+            description={t("appDatabases.tab.give", {
+              app: data.appName,
+              server,
+            })}
             action={
               <DatabasePlanButton
                 request={{ operation: "app.add_database", input: { appId } }}

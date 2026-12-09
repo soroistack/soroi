@@ -1,7 +1,7 @@
 import type { ResourceStatus } from "~/ui/resource-status";
+import { useT } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { RESOURCE_STATUSES } from "~/ui/resource-status";
-import { useT } from "~/features/i18n/use-t";
 
 const DOT_CLASSES: Record<ResourceStatus, string> = {
   running: "bg-ion text-ion shadow-[0_0_8px_var(--color-ion)] status-ping",

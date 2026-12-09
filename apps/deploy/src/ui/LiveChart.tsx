@@ -1,5 +1,6 @@
 import type { ChartMarker } from "~/ui/chart-marker-layout";
 import { useId } from "react";
+import { useT } from "~/features/i18n/use-t";
 import { layoutChartMarkers, visibleFrame } from "~/ui/chart-marker-layout";
 import { MARKER_TONES } from "~/ui/chart-marker-tones";
 import { chartRange } from "~/ui/chart-range";
@@ -8,7 +9,6 @@ import { ChartSlide } from "~/ui/ChartSlide";
 import { cn } from "~/ui/class-names";
 import { NumberTicker } from "~/ui/NumberTicker";
 import { Skeleton } from "~/ui/Skeleton";
-import { useT } from "~/features/i18n/use-t";
 
 const TONE_COLORS = {
   ion: "var(--color-ion)",

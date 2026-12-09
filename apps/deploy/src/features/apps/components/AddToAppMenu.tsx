@@ -3,11 +3,11 @@ import type { AppTab } from "~/features/apps/components/app-tabs";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
+import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { buttonVariants } from "~/ui/button-variants";
 import { DropdownMenu } from "~/ui/DropdownMenu";
-import { useT } from "~/features/i18n/use-t";
 
 interface AddToAppMenuProps {
   label: string;

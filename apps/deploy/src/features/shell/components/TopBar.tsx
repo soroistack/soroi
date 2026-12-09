@@ -4,12 +4,12 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMatch, useNavigate } from "@tanstack/react-router";
 import { openWorkspace, signOut } from "~/features/accounts/session-guards";
 import { LanguageSwitcher } from "~/features/i18n/components/LanguageSwitcher";
+import { useT } from "~/features/i18n/use-t";
 import { CommandButton } from "~/features/shell/components/CommandButton";
 import { UtcClock } from "~/features/shell/components/UtcClock";
 import { navItemsIn } from "~/features/shell/nav-items";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
-import { useT } from "~/features/i18n/use-t";
 
 // Audit log, Agents and Settings live in the avatar menu instead of the sidebar.
 const ACCOUNT_ITEMS = navItemsIn("account");

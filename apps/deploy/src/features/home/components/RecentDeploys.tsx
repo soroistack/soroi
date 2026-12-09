@@ -7,10 +7,10 @@ import { DeployCommit } from "~/features/apps/components/DeployCommit";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
 import { useNow } from "~/features/databases/components/use-now";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { listItem } from "~/ui/motion-presets";
-import { useFormat } from "~/features/i18n/use-t";
 
 // The last deploys across all apps. The Home stack stream keeps their status live.
 export function RecentDeploys() {

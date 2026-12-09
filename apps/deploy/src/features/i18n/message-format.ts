@@ -39,7 +39,7 @@ function readName(cursor: Cursor) {
 
 function parseNodes(
   cursor: Cursor,
-  until: "end" | "}" | string,
+  until: string,
   inPlural: boolean,
 ): MessageNode[] {
   const nodes: MessageNode[] = [];

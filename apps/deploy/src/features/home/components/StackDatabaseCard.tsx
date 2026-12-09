@@ -34,7 +34,10 @@ export function StackDatabaseCard({ database }: { database: StackDatabase }) {
         status={setupDotStatus("databases", database.status)}
         label={
           SETUP_STATUS_LABELS[database.status]
-            ? t(SETUP_STATUS_LABELS[database.status] ?? "home.setupStatus.active")
+            ? t(
+                SETUP_STATUS_LABELS[database.status] ??
+                  "home.setupStatus.active",
+              )
             : undefined
         }
         className="shrink-0"

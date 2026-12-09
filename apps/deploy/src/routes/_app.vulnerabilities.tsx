@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
-import { VulnerabilitiesPage } from "~/features/vulnerabilities/components/VulnerabilitiesPage";
 import { pageTitle } from "~/features/i18n/page-title";
+import { VulnerabilitiesPage } from "~/features/vulnerabilities/components/VulnerabilitiesPage";
 
 export const Route = createFileRoute("/_app/vulnerabilities")({
   // The open patch lives in the URL, so its panel renders on the server and Telegram links open it.

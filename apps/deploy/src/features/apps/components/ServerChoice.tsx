@@ -2,10 +2,9 @@ import type { StackOverview } from "~/features/apps/server/stack-overview";
 import { Plus, Server } from "lucide-react";
 import { serverFitHint } from "~/features/apps/components/app-status";
 import { NEW_SERVER } from "~/features/apps/components/new-app-form";
-import { formatCents } from "~/features/billing/format-money";
 import { useT } from "~/features/i18n/use-t";
-import { OptionTile } from "~/features/servers/components/OptionTile";
 import { useFormat } from "~/features/i18n/use-t";
+import { OptionTile } from "~/features/servers/components/OptionTile";
 
 interface ServerChoiceProps {
   stack: StackOverview;

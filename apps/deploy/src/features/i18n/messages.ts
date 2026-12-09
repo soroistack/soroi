@@ -2,7 +2,9 @@ import type { Locale } from "~/features/i18n/locales";
 import { SOURCE_LOCALE } from "~/features/i18n/locales";
 import en from "~/locales/en.json";
 
-type Nested = { [key: string]: string | Nested };
+interface Nested {
+  [key: string]: string | Nested;
+}
 
 type Leaves<T, Prefix extends string = ""> = {
   [K in keyof T & string]: T[K] extends string

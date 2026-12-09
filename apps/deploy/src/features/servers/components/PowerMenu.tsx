@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import type { MessageKey } from "~/features/i18n/messages";
 import type { ServerDetailData } from "~/features/servers/server-outputs";
 import type { PowerCommand } from "~/features/servers/servers";
 import type { DropdownMenuItem } from "~/ui/DropdownMenu";
@@ -13,7 +14,6 @@ import {
 import { useT } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
-import type { MessageKey } from "~/features/i18n/messages";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { DropdownMenu } from "~/ui/DropdownMenu";
@@ -81,7 +81,9 @@ export function PowerMenu({ server, onPlanStarted }: PowerMenuProps) {
       <PlanConfirmDialog
         change={flow}
         confirmLabel={(plan) =>
-          plan.summary.startsWith("Reset") ? t("servers.powerMenu.resetServer") : t("servers.powerMenu.powerOffServer")
+          plan.summary.startsWith("Reset")
+            ? t("servers.powerMenu.resetServer")
+            : t("servers.powerMenu.powerOffServer")
         }
       />
     </>

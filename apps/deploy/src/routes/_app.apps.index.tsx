@@ -2,10 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { z } from "zod/v4";
 import { AppList } from "~/features/apps/components/AppList";
+import { pageTitle } from "~/features/i18n/page-title";
 import { useT } from "~/features/i18n/use-t";
 import { Alert } from "~/ui/Alert";
 import { IconButton } from "~/ui/IconButton";
-import { pageTitle } from "~/features/i18n/page-title";
 
 export const Route = createFileRoute("/_app/apps/")({
   // GitHub and GitLab send the person back here after connecting.

@@ -12,6 +12,7 @@ import {
 } from "~/features/databases/backup-timeline";
 import { databaseNameSchema } from "~/features/databases/databases";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -19,7 +20,6 @@ import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
-import { useFormat } from "~/features/i18n/use-t";
 
 interface RestoreDialogProps {
   database: DatabaseDetailData;
@@ -56,7 +56,10 @@ export function RestoreDialog({
         queryKey: trpc.databases.pathKey(),
       });
       toast.success(
-        t("databases.restoreDialog.restoring", { copy: name, name: database.name }),
+        t("databases.restoreDialog.restoring", {
+          copy: name,
+          name: database.name,
+        }),
       );
       const created = z.object({ id: z.string() }).safeParse(result);
       if (created.success) {
@@ -103,7 +106,9 @@ export function RestoreDialog({
           </Button>
         }
         title={t("databases.restoreDialog.title", { point: pointLabel })}
-        description={t("databases.restoreDialog.description", { name: database.name })}
+        description={t("databases.restoreDialog.description", {
+          name: database.name,
+        })}
       >
         <form
           noValidate
@@ -117,10 +122,10 @@ export function RestoreDialog({
             label={t("databases.restoreDialog.nameOfTheNew")}
             hint={
               point.kind === "time"
-                ? t("databases.restoreDialog.holdsAt", { moment: format.moment(point.time) })
-                : t(
-                    "databases.restoreDialog.holdsTheDataAs",
-                  )
+                ? t("databases.restoreDialog.holdsAt", {
+                    moment: format.moment(point.time),
+                  })
+                : t("databases.restoreDialog.holdsTheDataAs")
             }
             error={error}
           >

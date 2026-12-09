@@ -55,7 +55,10 @@ const columns = column.columns([
     cell: (info) => (
       <Msg
         id="appDatabases.sharedPostgresList.kind"
-        values={{ version: info.getValue(), memory: formatMb(info.row.original.memoryMb) }}
+        values={{
+          version: info.getValue(),
+          memory: formatMb(info.row.original.memoryMb),
+        }}
       />
     ),
   }),

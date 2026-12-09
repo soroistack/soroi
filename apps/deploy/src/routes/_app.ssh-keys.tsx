@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SshKeyList } from "~/features/ssh-keys/components/SshKeyList";
 import { pageTitle } from "~/features/i18n/page-title";
+import { SshKeyList } from "~/features/ssh-keys/components/SshKeyList";
 
 export const Route = createFileRoute("/_app/ssh-keys")({
   head: () => ({

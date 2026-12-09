@@ -36,14 +36,10 @@ export function DatabasePowerMenu({
         items={[
           {
             kind: "label",
-            label: t(
-              "databases.databasePowerMenu.connectionsDropForA",
-            ),
+            label: t("databases.databasePowerMenu.connectionsDropForA"),
           },
           {
-            label: t(
-              "databases.databasePowerMenu.restartPostgres",
-            ),
+            label: t("databases.databasePowerMenu.restartPostgres"),
             icon: RefreshCw,
             disabled: !reachable || flow.planning,
             onSelect: () =>

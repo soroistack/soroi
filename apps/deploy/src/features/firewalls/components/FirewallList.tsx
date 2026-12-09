@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldHalf } from "lucide-react";
 import { CreateFirewallDialog } from "~/features/firewalls/components/CreateFirewallDialog";
 import { EgressGuardNote } from "~/features/firewalls/components/EgressGuardNote";
+import { Msg } from "~/features/i18n/components/Msg";
 import { useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { createDataTableColumns } from "~/ui/data-table-features";
@@ -10,7 +11,6 @@ import { DataTable } from "~/ui/DataTable";
 import { EmptyState } from "~/ui/EmptyState";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { PageHeader } from "~/ui/PageHeader";
-import { Msg } from "~/features/i18n/components/Msg";
 
 const column = createDataTableColumns<FirewallRow>();
 

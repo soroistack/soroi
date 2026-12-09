@@ -66,7 +66,9 @@ export function StockWaitList() {
           {t("servers.stockWaitList.waitingForStock")}
         </span>
       }
-      description={t("servers.stockWaitList.description", { minutes: STOCK_CHECK_MINUTES })}
+      description={t("servers.stockWaitList.description", {
+        minutes: STOCK_CHECK_MINUTES,
+      })}
     >
       <ul className="flex flex-col">
         {waits.map((wait) => {

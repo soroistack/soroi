@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Field as BaseField } from "@base-ui/react/field";
-import { cn } from "~/ui/class-names";
 import { useMessage } from "~/features/i18n/message-catalog";
+import { cn } from "~/ui/class-names";
 
 interface FieldProps {
   label: ReactNode;

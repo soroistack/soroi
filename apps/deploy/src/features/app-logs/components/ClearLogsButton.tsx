@@ -39,9 +39,7 @@ export function ClearLogsButton({
         const result = await clear.mutateAsync({ appId });
         await queryClient.resetQueries({ queryKey: trpc.appLogs.pathKey() });
         onCleared();
-        toast(
-          t("appLogs.clear.deleted", { count: result.deleted }),
-        );
+        toast(t("appLogs.clear.deleted", { count: result.deleted }));
       }}
     />
   );

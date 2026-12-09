@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SharedPostgresDetail } from "~/features/app-databases/components/SharedPostgresDetail";
-import { notFoundOnMissing } from "~/platform/route-errors";
 import { pageTitle } from "~/features/i18n/page-title";
+import { notFoundOnMissing } from "~/platform/route-errors";
 
 export const Route = createFileRoute("/_app/databases/shared/$instanceId")({
   head: () => ({

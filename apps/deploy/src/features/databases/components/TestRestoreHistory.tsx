@@ -1,14 +1,13 @@
 import type { TestRestoreRow } from "~/features/databases/database-types";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { CircleCheck, CircleX, Clock } from "lucide-react";
-import { useNow } from "~/features/databases/components/use-now";
 import type { Format } from "~/features/i18n/format";
 import type { MessageKey } from "~/features/i18n/messages";
 import type { Translate } from "~/features/i18n/translator";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { CircleCheck, CircleX, Clock } from "lucide-react";
+import { useNow } from "~/features/databases/components/use-now";
 import { useFormat, useT } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Card } from "~/ui/Card";
-
 
 const STATUS_WORDS: Record<TestRestoreRow["status"], MessageKey> = {
   passed: "databases.testRestoreHistory.status.passed",
@@ -23,15 +22,12 @@ function headline(
   latest: TestRestoreRow | undefined,
   now: Date,
 ) {
-  if (!latest)
-    return t(
-      "databases.testRestoreHistory.none",
-    );
+  if (!latest) return t("databases.testRestoreHistory.none");
   const at = latest.finishedAt ?? latest.startedAt ?? latest.scheduledAt;
-  return t(
-    "databases.testRestoreHistory.last",
-    { status: t(STATUS_WORDS[latest.status]), ago: format.ago(at, now) },
-  );
+  return t("databases.testRestoreHistory.last", {
+    status: t(STATUS_WORDS[latest.status]),
+    ago: format.ago(at, now),
+  });
 }
 
 function StatusIcon({ status }: { status: TestRestoreRow["status"] }) {
@@ -109,19 +105,16 @@ export function TestRestoreHistory({ databaseId }: { databaseId: string }) {
                     <div key={check.name} className="contents">
                       <dt>
                         {check.name === "latest"
-                          ? t(
-                              "databases.testRestoreHistory.latestState",
-                            )
-                          : t(
-                              "databases.testRestoreHistory.pointInTime",
-                            )}
+                          ? t("databases.testRestoreHistory.latestState")
+                          : t("databases.testRestoreHistory.pointInTime")}
                       </dt>
                       <dd className={check.ok ? "text-ion" : "text-danger"}>
                         {check.ok
                           ? check.amcheckOk
                             ? t("databases.testRestoreHistory.passedWithIndex")
                             : t("databases.testRestoreHistory.passed")
-                          : (check.error ?? t("databases.testRestoreHistory.failed"))}
+                          : (check.error ??
+                            t("databases.testRestoreHistory.failed"))}
                       </dd>
                     </div>
                   ))}

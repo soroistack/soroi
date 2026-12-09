@@ -2,6 +2,7 @@ import { useState } from "react";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { Plus } from "lucide-react";
 import { z } from "zod/v4";
+import { useT } from "~/features/i18n/use-t";
 import { nextFreeSubnet } from "~/features/networks/ip-ranges";
 import {
   NETWORK_ZONES,
@@ -13,7 +14,6 @@ import { Dialog } from "~/ui/Dialog";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 import { Select } from "~/ui/Select";
-import { useT } from "~/features/i18n/use-t";
 
 type Zone = (typeof NETWORK_ZONES)[number];
 
@@ -66,10 +66,13 @@ export function AddSubnetDialog({
       trigger={
         <Button size="sm">
           <Plus />
-          {t("networks.addSubnetDialog.addSubnet")}</Button>
+          {t("networks.addSubnetDialog.addSubnet")}
+        </Button>
       }
       title={t("networks.addSubnetDialog.addSubnet")}
-      description={t("networks.addSubnetDialog.description", { range: networkRange })}
+      description={t("networks.addSubnetDialog.description", {
+        range: networkRange,
+      })}
     >
       <form
         noValidate
@@ -115,11 +118,13 @@ export function AddSubnetDialog({
         </form.Field>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={() => setOpen(false)}>
-            {t("networks.addSubnetDialog.cancel")}</Button>
+            {t("networks.addSubnetDialog.cancel")}
+          </Button>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(submitting) => (
               <Button type="submit" variant="primary" loading={submitting}>
-                {t("networks.addSubnetDialog.addSubnet")}</Button>
+                {t("networks.addSubnetDialog.addSubnet")}
+              </Button>
             )}
           </form.Subscribe>
         </div>

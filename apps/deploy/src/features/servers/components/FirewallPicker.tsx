@@ -1,8 +1,8 @@
 import type { Translate } from "~/features/i18n/translator";
 import type { LinkableFirewall } from "~/features/servers/server-outputs";
 import { DEFAULT_FIREWALL_NAME } from "~/features/firewalls/firewalls";
-import { Checkbox } from "~/ui/Checkbox";
 import { useT } from "~/features/i18n/use-t";
+import { Checkbox } from "~/ui/Checkbox";
 
 interface FirewallPickerProps {
   firewalls: LinkableFirewall[];
@@ -50,7 +50,8 @@ export function FirewallPicker({
               <span className="flex min-w-0 flex-col">
                 <span className="text-fg">{DEFAULT_FIREWALL_NAME}</span>
                 <span className="text-fg-subtle text-xs">
-                  {t("servers.firewallPicker.newAllowsSsh22")}</span>
+                  {t("servers.firewallPicker.newAllowsSsh22")}
+                </span>
               </span>
             }
             className="w-full"

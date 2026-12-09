@@ -1,14 +1,11 @@
 import type { ServerTypeOption } from "~/features/servers/server-outputs";
-import {
-  formatCents,
-  formatHourlyMillicents,
-} from "~/features/billing/format-money";
+import {} from "~/features/billing/format-money";
 import { useNow } from "~/features/databases/components/use-now";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { OptionTile } from "~/features/servers/components/OptionTile";
 import { formatTraffic } from "~/features/servers/format-metrics";
 import { lastInStockLabel } from "~/features/servers/stock-wait";
-import { useFormat } from "~/features/i18n/use-t";
 
 interface ServerTypeTileProps {
   type: ServerTypeOption;
@@ -36,8 +33,7 @@ export function ServerTypeTile({
   const queueable =
     !orderable && type.queueableIn.includes(location) && price !== undefined;
   const disabledReason =
-    type.locked ??
-    t("servers.serverTypeTile.notAvailableIn", { city });
+    type.locked ?? t("servers.serverTypeTile.notAvailableIn", { city });
   const specs = [
     { label: "vCPU", value: type.cores },
     { label: "RAM", value: `${type.memoryGb} GB` },

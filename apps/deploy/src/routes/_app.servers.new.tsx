@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LaunchServerWizard } from "~/features/servers/components/LaunchServerWizard";
 import { pageTitle } from "~/features/i18n/page-title";
+import { LaunchServerWizard } from "~/features/servers/components/LaunchServerWizard";
 
 export const Route = createFileRoute("/_app/servers/new")({
   head: () => ({

@@ -1,9 +1,9 @@
-import type { PlanCost } from "~/features/operations/operations";
 import type { Format } from "~/features/i18n/format";
 import type { Translate } from "~/features/i18n/translator";
+import type { PlanCost } from "~/features/operations/operations";
 import { useT } from "~/features/i18n/use-t";
-import { cn } from "~/ui/class-names";
 import { useFormat } from "~/features/i18n/use-t";
+import { cn } from "~/ui/class-names";
 
 interface PlanCostTableProps {
   cost: PlanCost;
@@ -15,7 +15,9 @@ export function costAmount(
   format: Format,
   cost: { oneOffCents?: number | null; monthlyCents: number },
 ) {
-  const monthly = t("common.perMonth", { price: format.money(cost.monthlyCents) });
+  const monthly = t("common.perMonth", {
+    price: format.money(cost.monthlyCents),
+  });
   if (!cost.oneOffCents) return monthly;
   const once = t("common.now", { price: format.money(cost.oneOffCents) });
   return cost.monthlyCents > 0 ? `${once} + ${monthly}` : once;
@@ -37,7 +39,9 @@ export function PlanCostTable({ cost, className }: PlanCostTableProps) {
           >
             <dt className="text-fg-muted">{line.label}</dt>
             <dd className="text-fg font-mono tabular-nums">
-              {line.oneOffCents ? costAmount(t, format, line) : format.money(line.monthlyCents)}
+              {line.oneOffCents
+                ? costAmount(t, format, line)
+                : format.money(line.monthlyCents)}
             </dd>
           </div>
         ))}

@@ -29,11 +29,7 @@ export function RotatePasswordButton({
       await queryClient.invalidateQueries({
         queryKey: trpc.databases.pendingReveals.queryKey({ id: database.id }),
       });
-      toast.success(
-        t(
-          "databases.rotatePasswordButton.newPasswordSetReveal",
-        ),
-      );
+      toast.success(t("databases.rotatePasswordButton.newPasswordSetReveal"));
     },
   });
   const start = () =>

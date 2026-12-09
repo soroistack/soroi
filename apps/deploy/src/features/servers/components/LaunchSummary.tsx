@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
 import { Clock, Rocket } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { formatCents } from "~/features/billing/format-money";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { Button } from "~/ui/Button";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { duration, ease } from "~/ui/motion-presets";
 import { NumberTicker } from "~/ui/NumberTicker";
-import { useFormat } from "~/features/i18n/use-t";
 
 interface LaunchSummaryProps {
   rows: { label: string; value: ReactNode }[];
@@ -105,9 +104,7 @@ export function LaunchSummary({
           className="text-fg-subtle min-h-5 text-center text-xs"
           aria-live="polite"
         >
-          {blocker ??
-            queueHint ??
-            t("servers.launchSummary.youReviewTheExact")}
+          {blocker ?? queueHint ?? t("servers.launchSummary.youReviewTheExact")}
         </p>
       </div>
     </GlassPanel>

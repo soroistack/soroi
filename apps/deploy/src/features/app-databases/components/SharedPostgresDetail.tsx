@@ -8,13 +8,13 @@ import { RemoveSharedPostgresCard } from "~/features/app-databases/components/Re
 import { SharedDatabasesCard } from "~/features/app-databases/components/SharedDatabasesCard";
 import { useNow } from "~/features/databases/components/use-now";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { LockedCopiesCard } from "~/features/offsite-backups/components/LockedCopiesCard";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { useTRPC } from "~/platform/trpc-client";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { PageHeader } from "~/ui/PageHeader";
 import { StatusDot } from "~/ui/StatusDot";
-import { useFormat } from "~/features/i18n/use-t";
 
 function Stat({
   label,
@@ -110,7 +110,9 @@ export function SharedPostgresDetail({ instanceId }: { instanceId: string }) {
           value={
             live && live.memoryLimitBytes > 0
               ? `${formatBytes(live.memoryBytes)} / ${formatMb(detail.memoryMb)}`
-              : t("appDatabases.sharedDetail.upTo", { memory: formatMb(detail.memoryMb, t.locale) })
+              : t("appDatabases.sharedDetail.upTo", {
+                  memory: formatMb(detail.memoryMb, t.locale),
+                })
           }
           hint={
             headroom

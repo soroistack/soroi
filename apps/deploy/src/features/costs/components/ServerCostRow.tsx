@@ -1,6 +1,5 @@
 import type { ServerCostView } from "~/features/costs/cost-types";
 import { Link } from "@tanstack/react-router";
-import { formatCents } from "~/features/billing/format-money";
 import { useT } from "~/features/i18n/use-t";
 import { useFormat } from "~/features/i18n/use-t";
 

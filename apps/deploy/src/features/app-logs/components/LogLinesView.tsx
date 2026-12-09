@@ -123,9 +123,7 @@ export function LogLinesView({ appId, filters }: LogLinesViewProps) {
           </span>
         </div>
         <div className="text-fg-subtle flex items-center gap-2 font-mono text-xs tabular-nums">
-          <span>
-            {t("appLogs.lines.shownCount", { count: total })}
-          </span>
+          <span>{t("appLogs.lines.shownCount", { count: total })}</span>
           <CopyButton
             value={linesText(lines)}
             label={t("appLogs.logLinesView.shownLines")}

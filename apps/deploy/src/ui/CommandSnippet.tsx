@@ -1,5 +1,5 @@
-import { CopyButton } from "~/ui/CopyButton";
 import { useT } from "~/features/i18n/use-t";
+import { CopyButton } from "~/ui/CopyButton";
 
 export function CommandSnippet({
   label,

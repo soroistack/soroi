@@ -8,10 +8,10 @@ import {
 import { DeployCommit } from "~/features/apps/components/DeployCommit";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { Button } from "~/ui/Button";
 import { cn } from "~/ui/class-names";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
-import { useFormat } from "~/features/i18n/use-t";
 
 interface DeploymentRowProps {
   deployment: AppDeploymentPage["items"][number];
@@ -75,7 +75,9 @@ export function DeploymentRow({
                 {t("apps.deploymentRow.rollBackToThis")}
               </Button>
             }
-            title={t("apps.deploymentRow.rollBackTitle", { number: String(deployment.number) })}
+            title={t("apps.deploymentRow.rollBackTitle", {
+              number: String(deployment.number),
+            })}
             description={t("apps.deploymentRow.soroiDeployRunsThis")}
             confirmLabel={t("apps.deploymentRow.rollBack")}
             onConfirm={onRollback}

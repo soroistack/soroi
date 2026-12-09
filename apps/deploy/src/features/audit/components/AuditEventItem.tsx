@@ -3,7 +3,6 @@ import type { AppRouter } from "~/platform/root-router";
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { motion } from "motion/react";
-
 import { parseMcpAuditLabel } from "~/features/audit/audit";
 import {
   eventLabel,
@@ -12,9 +11,9 @@ import {
 import { AuditActorBadge } from "~/features/audit/components/AuditActorBadge";
 import { AuditDetailValue } from "~/features/audit/components/AuditDetailValue";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { duration, ease } from "~/ui/motion-presets";
-import { useFormat } from "~/features/i18n/use-t";
 
 type AuditEventRow =
   inferRouterOutputs<AppRouter>["audit"]["list"]["items"][number];

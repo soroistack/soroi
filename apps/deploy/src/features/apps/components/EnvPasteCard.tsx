@@ -19,9 +19,7 @@ export function EnvPasteCard({ appId }: { appId: string }) {
   const setEnv = useMutation(
     trpc.apps.setEnv.mutationOptions({
       onSuccess: async () => {
-        toast.success(
-          t("apps.envPasteCard.saved", { count }),
-        );
+        toast.success(t("apps.envPasteCard.saved", { count }));
         setText("");
         await queryClient.invalidateQueries({
           queryKey: trpc.apps.get.queryKey({ id: appId }),

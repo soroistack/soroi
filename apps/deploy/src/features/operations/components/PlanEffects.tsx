@@ -1,8 +1,7 @@
 import type { Plan } from "~/features/operations/operations";
-import { formatCents } from "~/features/billing/format-money";
-import { costAmount } from "~/features/operations/components/PlanCostTable";
 import { useT } from "~/features/i18n/use-t";
 import { useFormat } from "~/features/i18n/use-t";
+import { costAmount } from "~/features/operations/components/PlanCostTable";
 
 // What a plan does. A bundle shows its effects grouped by step, in run order.
 export function PlanEffects({

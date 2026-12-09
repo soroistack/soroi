@@ -3,10 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { initialNewApp } from "~/features/apps/components/new-app-form";
 import { NewApp } from "~/features/apps/components/NewApp";
-import { useTRPC } from "~/platform/trpc-client";
-import { PageHeader } from "~/ui/PageHeader";
 import { pageTitle } from "~/features/i18n/page-title";
 import { useT } from "~/features/i18n/use-t";
+import { useTRPC } from "~/platform/trpc-client";
+import { PageHeader } from "~/ui/PageHeader";
 
 export const Route = createFileRoute("/_app/apps/new")({
   // serverId picks a server. from copies an app's repo and port, e.g. to move it to a new server.

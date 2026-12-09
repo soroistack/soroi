@@ -6,13 +6,13 @@ import { DeployCommit } from "~/features/apps/components/DeployCommit";
 import { DeployLogViewer } from "~/features/apps/components/DeployLogViewer";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
 import { useNow } from "~/features/databases/components/use-now";
+import { useMessage } from "~/features/i18n/message-catalog";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { IconButton } from "~/ui/IconButton";
-import { useFormat } from "~/features/i18n/use-t";
-import { useMessage } from "~/features/i18n/message-catalog";
 
 interface DeploymentPanelProps {
   deploymentId: string;
@@ -46,7 +46,9 @@ export function DeploymentPanel({
         <div className="flex min-w-0 flex-col gap-2">
           <h2 className="text-fg flex flex-wrap items-center gap-3 text-base font-semibold">
             {data
-              ? t("apps.deploymentPanel.deployNumber", { number: String(data.number) })
+              ? t("apps.deploymentPanel.deployNumber", {
+                  number: String(data.number),
+                })
               : t("apps.deploymentPanel.deploy")}
             {data ? <DeploymentBadge status={data.status} /> : null}
           </h2>

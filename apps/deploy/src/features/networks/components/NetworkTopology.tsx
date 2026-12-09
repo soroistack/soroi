@@ -1,7 +1,7 @@
 import type { NetworkDetailData } from "~/features/networks/network-types";
 import { motion, useReducedMotion } from "motion/react";
-import { duration, ease, staggerDelay } from "~/ui/motion-presets";
 import { useT } from "~/features/i18n/use-t";
+import { duration, ease, staggerDelay } from "~/ui/motion-presets";
 
 const COLUMN = { network: 70, subnet: 300, server: 540 } as const;
 const ROW = 56;
@@ -215,7 +215,8 @@ export function NetworkTopology({ network }: NetworkTopologyProps) {
           y={height / 2 + 4}
           className="fill-fg-subtle text-[12px]"
         >
-          {t("networks.networkTopology.noServersAttached")}</text>
+          {t("networks.networkTopology.noServersAttached")}
+        </text>
       ) : null}
     </svg>
   );

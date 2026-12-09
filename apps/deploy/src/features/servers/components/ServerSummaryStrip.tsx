@@ -1,10 +1,9 @@
 import type { ServerListRow } from "~/features/servers/server-outputs";
 import { motion } from "motion/react";
-import { formatCents } from "~/features/billing/format-money";
-import { listContainer, listItem } from "~/ui/motion-presets";
-import { NumberTicker } from "~/ui/NumberTicker";
 import { useT } from "~/features/i18n/use-t";
 import { useFormat } from "~/features/i18n/use-t";
+import { listContainer, listItem } from "~/ui/motion-presets";
+import { NumberTicker } from "~/ui/NumberTicker";
 
 export function ServerSummaryStrip({ servers }: { servers: ServerListRow[] }) {
   const format = useFormat();
@@ -21,8 +20,16 @@ export function ServerSummaryStrip({ servers }: { servers: ServerListRow[] }) {
     0,
   );
   const stats = [
-    { label: t("servers.serverSummaryStrip.servers"), value: servers.length, format: undefined },
-    { label: t("servers.serverSummaryStrip.running"), value: running, format: undefined },
+    {
+      label: t("servers.serverSummaryStrip.servers"),
+      value: servers.length,
+      format: undefined,
+    },
+    {
+      label: t("servers.serverSummaryStrip.running"),
+      value: running,
+      format: undefined,
+    },
     { label: "vCPU", value: cores, format: undefined },
     {
       label: t("servers.serverSummaryStrip.monthlyRunRate"),

@@ -34,11 +34,7 @@ export function CidrListEditor({ value, onChange }: CidrListEditorProps) {
     }
     const cidr = parsed.data;
     if (value.includes(cidr)) {
-      setError(
-        t(
-          "databases.cidrListEditor.thisRangeIsIn",
-        ),
-      );
+      setError(t("databases.cidrListEditor.thisRangeIsIn"));
       return;
     }
     setError(null);

@@ -80,7 +80,10 @@ export function planActorText(
   switch (actor.type) {
     case "mcp":
       return t("approvals.actor.mcp", {
-        agent: actor.label ?? agentNames[actor.tokenId] ?? t("approvals.actor.anAgent"),
+        agent:
+          actor.label ??
+          agentNames[actor.tokenId] ??
+          t("approvals.actor.anAgent"),
       });
     case "assistant":
       return t("approvals.actor.assistant");

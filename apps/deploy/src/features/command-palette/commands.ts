@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
-import type { Translate } from "~/features/i18n/translator";
 import type { MessageKey } from "~/features/i18n/messages";
+import type { Translate } from "~/features/i18n/translator";
 import { Plus, Rocket } from "lucide-react";
 import { NAV_ITEMS } from "~/features/shell/nav-items";
 

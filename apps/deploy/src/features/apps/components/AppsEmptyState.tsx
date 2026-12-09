@@ -50,7 +50,9 @@ export function AppsEmptyState() {
               {index + 1}
             </span>
             <div className="flex flex-col gap-0.5">
-              <span className="text-fg text-sm font-medium">{t(step.title)}</span>
+              <span className="text-fg text-sm font-medium">
+                {t(step.title)}
+              </span>
               <span className="text-fg-muted text-[0.8125rem]">
                 {t(step.text)}
               </span>

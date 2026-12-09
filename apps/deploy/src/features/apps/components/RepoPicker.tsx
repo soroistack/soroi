@@ -114,7 +114,11 @@ export function RepoPicker({ value, onChange, error }: RepoPickerProps) {
           <Combobox
             value={value.branch || null}
             disabled={!value.repo}
-            placeholder={value.repo ? t("apps.repoPicker.searchBranches") : t("apps.repoPicker.pickARepoFirst")}
+            placeholder={
+              value.repo
+                ? t("apps.repoPicker.searchBranches")
+                : t("apps.repoPicker.pickARepoFirst")
+            }
             emptyText={t("apps.repoPicker.noBranchMatches")}
             onValueChange={(branch) =>
               onChange({ connectionId, repo: value.repo, branch })

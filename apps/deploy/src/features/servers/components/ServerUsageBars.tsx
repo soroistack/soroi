@@ -23,7 +23,10 @@ function UsageRow({ name, percent, tone }: UsageRowProps) {
       <span className="text-fg-subtle w-7 text-xs leading-none">{name}</span>
       <Meter
         value={percent}
-        label={t("servers.serverUsageBars.used", { name, percent: Math.round(percent) })}
+        label={t("servers.serverUsageBars.used", {
+          name,
+          percent: Math.round(percent),
+        })}
         tone={tone}
         className="h-1 flex-1"
       />

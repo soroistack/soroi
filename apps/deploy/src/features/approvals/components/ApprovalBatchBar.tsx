@@ -6,11 +6,11 @@ import {
   splitForBatchApprove,
 } from "~/features/approvals/approvals";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
-import { useFormat } from "~/features/i18n/use-t";
 
 function message(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
@@ -73,9 +73,7 @@ export function ApprovalBatchBar({
     }
     const done = approvable.length - failed.length;
     if (failed.length === 0) {
-      toast.success(
-        t("approvals.batch.approvedDone", { count: done }),
-      );
+      toast.success(t("approvals.batch.approvedDone", { count: done }));
     } else {
       toast.error(
         t("approvals.batch.partlyDone", {
@@ -96,9 +94,7 @@ export function ApprovalBatchBar({
       });
       const failed = results.filter((result) => !result.ok);
       if (failed.length === 0) {
-        toast.success(
-          t("approvals.batch.rejected", { count: results.length }),
-        );
+        toast.success(t("approvals.batch.rejected", { count: results.length }));
       } else {
         toast.error(failed.map((result) => result.message).join(" "));
       }
@@ -128,7 +124,9 @@ export function ApprovalBatchBar({
           }
           title={t("approvals.batch.rejectTitle", { count: plans.length })}
           description={t("approvals.approvalBatchBar.nothingInThemRuns")}
-          confirmLabel={t("approvals.approvalBatchBar.reject", { count: plans.length })}
+          confirmLabel={t("approvals.approvalBatchBar.reject", {
+            count: plans.length,
+          })}
           tone="danger"
           size="md"
           onConfirm={rejectAll}
@@ -147,9 +145,13 @@ export function ApprovalBatchBar({
               })}
             </Button>
           }
-          title={t("approvals.batch.approveTitle", { count: approvable.length })}
+          title={t("approvals.batch.approveTitle", {
+            count: approvable.length,
+          })}
           description={t("approvals.approvalBatchBar.soroiDeployApprovesAll")}
-          confirmLabel={t("approvals.batch.approveAndRun", { count: approvable.length })}
+          confirmLabel={t("approvals.batch.approveAndRun", {
+            count: approvable.length,
+          })}
           size="lg"
           onConfirm={approveAndRun}
         >

@@ -1,6 +1,5 @@
-import type { MessageKey } from "~/features/i18n/messages";
 import type { OtherCostView } from "~/features/costs/cost-types";
-import { formatCents } from "~/features/billing/format-money";
+import type { MessageKey } from "~/features/i18n/messages";
 import { useFormat } from "~/features/i18n/use-t";
 import { useT } from "~/features/i18n/use-t";
 

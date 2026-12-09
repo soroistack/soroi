@@ -61,7 +61,9 @@ describe("nav items", () => {
   it("has unique targets and command IDs, and the palette reaches every page", () => {
     const targets = NAV_ITEMS.map((item) => item.to);
     expect(new Set(targets).size).toBe(targets.length);
-    const ids = paletteCommands(createTranslator("en")).map((command) => command.id);
+    const ids = paletteCommands(createTranslator("en")).map(
+      (command) => command.id,
+    );
     expect(new Set(ids).size).toBe(ids.length);
     for (const target of targets) {
       expect(ids).toContain(`nav:${target}`);

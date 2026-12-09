@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNow } from "~/features/databases/components/use-now";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import {
   dayLabels,
   midnightFractions,
@@ -13,7 +14,6 @@ import {
 import { STOCK_CHECK_MINUTES } from "~/features/servers/stock-wait";
 import { useTRPC } from "~/platform/trpc-client";
 import { Spinner } from "~/ui/Spinner";
-import { useFormat } from "~/features/i18n/use-t";
 
 interface StockHistoryProps {
   id: string;
@@ -62,14 +62,18 @@ export function StockHistory({ id, serverType, location }: StockHistoryProps) {
 
   return (
     <div id={id} className="flex flex-col gap-3">
-      <p className="text-fg-muted text-sm">{stockHistoryLine(t, format, data, now)}</p>
+      <p className="text-fg-muted text-sm">
+        {stockHistoryLine(t, format, data, now)}
+      </p>
       <div>
         <div className="overflow-hidden rounded-full">
           <svg
             viewBox={`0 0 ${WIDTH} 12`}
             preserveAspectRatio="none"
             role="img"
-            aria-label={t("servers.stockHistory.label", { days: STOCK_HISTORY_DAYS })}
+            aria-label={t("servers.stockHistory.label", {
+              days: STOCK_HISTORY_DAYS,
+            })}
             className="block h-3 w-full"
           >
             <rect

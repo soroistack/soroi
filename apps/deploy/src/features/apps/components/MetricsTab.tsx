@@ -76,7 +76,9 @@ export function MetricsTab({ app }: { app: AppDetailData }) {
           label={
             app.settings.resourceMode === "auto"
               ? t("apps.metricsTab.memoryOfWhatThe")
-              : t("apps.metricsTab.memoryOfLimit", { limit: app.settings.memoryMb })
+              : t("apps.metricsTab.memoryOfLimit", {
+                  limit: app.settings.memoryMb,
+                })
           }
           unit="%"
           tone="flare"

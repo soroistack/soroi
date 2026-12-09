@@ -1,6 +1,6 @@
-import type { MessageKey } from "~/features/i18n/messages";
 import type { LevelFilter, LogFilters } from "~/features/app-logs/app-logs";
 import type { APP_LOG_STREAMS } from "~/features/apps/host-protocol";
+import type { MessageKey } from "~/features/i18n/messages";
 import { useState } from "react";
 import { Search, X } from "lucide-react";
 import { ClearLogsButton } from "~/features/app-logs/components/ClearLogsButton";
@@ -110,7 +110,10 @@ export function LogsTab({ app, filters, onFiltersChange }: LogsTabProps) {
           ))}
         </div>
         <Select<StreamChoice>
-          items={STREAMS.map((stream) => ({ value: stream.value, label: t(stream.labelKey) }))}
+          items={STREAMS.map((stream) => ({
+            value: stream.value,
+            label: t(stream.labelKey),
+          }))}
           value={filters.stream ?? "all"}
           onValueChange={(stream) =>
             change({ stream: stream === "all" ? undefined : stream })

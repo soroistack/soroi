@@ -1,11 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Receipt, Rocket } from "lucide-react";
-import { formatCents } from "~/features/billing/format-money";
 import { OBJECT_STORAGE_PRICING_URL } from "~/features/buckets/buckets";
 import { OtherCostRow } from "~/features/costs/components/OtherCostRow";
 import { ServerCostRow } from "~/features/costs/components/ServerCostRow";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { findLocation } from "~/features/locations/locations";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
@@ -14,10 +14,8 @@ import { Card } from "~/ui/Card";
 import { EmptyState } from "~/ui/EmptyState";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { PageHeader } from "~/ui/PageHeader";
-import { useFormat } from "~/features/i18n/use-t";
 
-const NOTE =
-  "costs.costsPage.note";
+const NOTE = "costs.costsPage.note";
 
 export function CostsPage() {
   const format = useFormat();

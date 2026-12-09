@@ -4,9 +4,9 @@ import { cloneElement, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Clock, Maximize2, PowerOff } from "lucide-react";
 import { toast } from "sonner";
-import { formatCents } from "~/features/billing/format-money";
 import { useNow } from "~/features/databases/components/use-now";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { DiskChoice } from "~/features/servers/components/DiskChoice";
@@ -19,7 +19,6 @@ import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
 import { Select } from "~/ui/Select";
 import { Spinner } from "~/ui/Spinner";
-import { useFormat } from "~/features/i18n/use-t";
 
 interface ResizeServerDialogProps {
   server: ServerDetailData;
@@ -128,7 +127,9 @@ export function ResizeServerDialog({
                   ? ""
                   : ` · ${
                       lastStock
-                        ? t("servers.resizeServerDialog.outOfStockLast", { last: lastInStockLabel(t, format, lastStock, now) })
+                        ? t("servers.resizeServerDialog.outOfStockLast", {
+                            last: lastInStockLabel(t, format, lastStock, now),
+                          })
                         : t("servers.resizeServerDialog.outOfStock")
                     }`;
                 return {

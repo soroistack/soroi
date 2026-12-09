@@ -39,13 +39,17 @@ describe("formatMessage", () => {
 
 describe("resolveLocale", () => {
   it("takes the cookie first", () => {
-    expect(resolveLocale({ cookie: "soroi-locale=et", acceptLanguage: "de-DE" })).toBe("et");
+    expect(
+      resolveLocale({ cookie: "soroi-locale=et", acceptLanguage: "de-DE" }),
+    ).toBe("et");
   });
 
   it("falls back to the browser language", () => {
     expect(localeFromAcceptLanguage("fr-CH, fr;q=0.9, en;q=0.8")).toBe("fr");
     expect(localeFromAcceptLanguage("no;q=0.9, en;q=0.5")).toBe("nb");
-    expect(resolveLocale({ cookie: "soroi-locale=xx", acceptLanguage: "lt" })).toBe("lt");
+    expect(
+      resolveLocale({ cookie: "soroi-locale=xx", acceptLanguage: "lt" }),
+    ).toBe("lt");
   });
 
   it("uses English for languages Soroi Deploy does not have", () => {
@@ -60,7 +64,9 @@ describe("translateMessage", () => {
     registerMessages("et", {
       errors: {
         apps: { deploymentIsAlreadyLive: "Deploy #{number} on juba töös." },
-        common: { somethingWentWrongTryAgain: "Midagi läks valesti. Proovi uuesti." },
+        common: {
+          somethingWentWrongTryAgain: "Midagi läks valesti. Proovi uuesti.",
+        },
       },
     });
     expect(translateMessage("et", "Something went wrong. Try again.")).toBe(

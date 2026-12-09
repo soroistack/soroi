@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { useNow } from "~/features/databases/components/use-now";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { PatchActivityNote } from "~/features/patching/components/PatchActivityNote";
 import { ReadyPatches } from "~/features/patching/components/ReadyPatches";
 import { PatchDeck } from "~/features/vulnerabilities/components/PatchDeck";
@@ -9,7 +10,6 @@ import { PatchPanel } from "~/features/vulnerabilities/components/PatchPanel";
 import { useTRPC } from "~/platform/trpc-client";
 import { EmptyState } from "~/ui/EmptyState";
 import { PageHeader } from "~/ui/PageHeader";
-import { useFormat } from "~/features/i18n/use-t";
 
 interface VulnerabilitiesPageProps {
   openId: string | undefined;
@@ -33,8 +33,13 @@ export function VulnerabilitiesPage({
 
   const since = data.previousVisitAt
     ? data.newCount
-      ? t("vulnerabilities.vulnerabilitiesPage.newSince", { count: data.newCount, ago: format.ago(data.previousVisitAt, now) })
-      : t("vulnerabilities.vulnerabilitiesPage.nothingNew", { ago: format.ago(data.previousVisitAt, now) })
+      ? t("vulnerabilities.vulnerabilitiesPage.newSince", {
+          count: data.newCount,
+          ago: format.ago(data.previousVisitAt, now),
+        })
+      : t("vulnerabilities.vulnerabilitiesPage.nothingNew", {
+          ago: format.ago(data.previousVisitAt, now),
+        })
     : t("vulnerabilities.vulnerabilitiesPage.theLast30Days");
 
   return (
@@ -48,7 +53,9 @@ export function VulnerabilitiesPage({
         }
         meta={
           data.checkedAt
-            ? t("vulnerabilities.vulnerabilitiesPage.feedsRead", { ago: format.ago(data.checkedAt, now) })
+            ? t("vulnerabilities.vulnerabilitiesPage.feedsRead", {
+                ago: format.ago(data.checkedAt, now),
+              })
             : t("vulnerabilities.vulnerabilitiesPage.feedsNotReadYet")
         }
       />

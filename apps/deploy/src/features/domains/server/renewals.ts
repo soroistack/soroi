@@ -39,10 +39,10 @@ import {
   loadPricing,
 } from "~/features/domains/server/service";
 import { SOURCE_LOCALE } from "~/features/i18n/locales";
+import { translateMessage } from "~/features/i18n/message-catalog";
 import { emailLanguage, userLocales } from "~/features/i18n/server/service";
 import { getWorkspace } from "~/features/workspaces/server/service";
 import { tldOf } from "~/providers/registrar/capabilities";
-import { translateMessage } from "~/features/i18n/message-catalog";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const YEAR_MS = 365 * DAY_MS;
@@ -374,16 +374,13 @@ export async function runDueRenewals(db: DbOrTx, deps: DomainDeps) {
           subject: t("emails.renewalFailed.subject", {
             domain: registration.name,
           }),
-          text: t(
-            "emails.renewalFailed.text",
-            {
-              domain: registration.name,
-              reason: translateMessage(t.locale, outcome.message),
-              date: format.date(registration.expiresAt),
-              billingUrl: `${baseUrl}/billing`,
-              domainUrl: domainPageUrl(baseUrl, registration),
-            },
-          ),
+          text: t("emails.renewalFailed.text", {
+            domain: registration.name,
+            reason: translateMessage(t.locale, outcome.message),
+            date: format.date(registration.expiresAt),
+            billingUrl: `${baseUrl}/billing`,
+            domainUrl: domainPageUrl(baseUrl, registration),
+          }),
         }),
         deps,
       );
@@ -437,17 +434,11 @@ export async function sendExpiryReminders(db: DbOrTx, deps: DomainDeps) {
         return registration.autoRenew
           ? {
               subject: t("emails.renewsSoon.subject", values),
-              text: t(
-                "emails.renewsSoon.text",
-                values,
-              ),
+              text: t("emails.renewsSoon.text", values),
             }
           : {
               subject: t("emails.expiresSoon.subject", values),
-              text: t(
-                "emails.expiresSoon.text",
-                values,
-              ),
+              text: t("emails.expiresSoon.text", values),
             };
       },
       deps,

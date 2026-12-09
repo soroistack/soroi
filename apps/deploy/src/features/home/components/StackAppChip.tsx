@@ -1,13 +1,19 @@
 import type { LinkProps } from "@tanstack/react-router";
 import type { AppCardState } from "~/features/home/components/stack-health";
 import { Link } from "@tanstack/react-router";
+import { useT } from "~/features/i18n/use-t";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { cn } from "~/ui/class-names";
-import { useT } from "~/features/i18n/use-t";
 
 const STATES = {
-  live: { dot: "bg-ion shadow-[0_0_6px_var(--color-ion)]", label: "home.stackAppChip.live" },
-  deploying: { dot: "bg-flare status-pulse-fast", label: "home.stackAppChip.deploying" },
+  live: {
+    dot: "bg-ion shadow-[0_0_6px_var(--color-ion)]",
+    label: "home.stackAppChip.live",
+  },
+  deploying: {
+    dot: "bg-flare status-pulse-fast",
+    label: "home.stackAppChip.deploying",
+  },
   failed: {
     dot: "bg-danger shadow-[0_0_6px_var(--color-danger)]",
     label: "home.stackAppChip.down",

@@ -2,10 +2,10 @@ import { appUrl } from "@soroi/suite/urls";
 import { createFileRoute } from "@tanstack/react-router";
 import { DatabaseHostingPage } from "~/features/database-hosting/components/DatabaseHostingPage";
 import { databaseHostingText } from "~/features/database-hosting/database-hosting-text";
+import { getPlanPrices } from "~/features/database-hosting/plan-prices";
 import { createFormat } from "~/features/i18n/format";
 import { requestLocale } from "~/features/i18n/request-locale";
 import { createTranslator } from "~/features/i18n/translator";
-import { getPlanPrices } from "~/features/database-hosting/plan-prices";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 // Public: it sells managed databases to people without an account.

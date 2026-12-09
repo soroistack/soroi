@@ -106,7 +106,9 @@ export function CiTokenRow({
               toast.success(t("apps.ciTokenRow.tokenRevoked"));
             } catch (error) {
               toast.error(
-                error instanceof Error ? error.message : t("apps.ciTokenRow.revokeFailed"),
+                error instanceof Error
+                  ? error.message
+                  : t("apps.ciTokenRow.revokeFailed"),
               );
             }
             await refresh();

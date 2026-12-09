@@ -82,13 +82,19 @@ export function GitConnections() {
             trigger={
               <button
                 type="button"
-                aria-label={t("apps.gitConnections.disconnectLabel", { provider: NAMES[connection.provider], account: connection.accountLogin })}
+                aria-label={t("apps.gitConnections.disconnectLabel", {
+                  provider: NAMES[connection.provider],
+                  account: connection.accountLogin,
+                })}
                 className="rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-6 cursor-pointer place-items-center"
               >
                 <Unplug className="size-3.5" />
               </button>
             }
-            title={t("apps.gitConnections.disconnectTitle", { provider: NAMES[connection.provider], account: connection.accountLogin })}
+            title={t("apps.gitConnections.disconnectTitle", {
+              provider: NAMES[connection.provider],
+              account: connection.accountLogin,
+            })}
             description={t("apps.gitConnections.soroiDeployStopsSeeing")}
             confirmLabel={t("apps.gitConnections.disconnect")}
             tone="danger"

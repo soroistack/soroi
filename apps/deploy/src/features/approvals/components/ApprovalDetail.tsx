@@ -1,16 +1,14 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import {
-  formatCents,
-  planCostText,
-
-} from "~/features/approvals/approvals";
+import { planCostText } from "~/features/approvals/approvals";
 import { ApprovalActions } from "~/features/approvals/components/ApprovalActions";
 import { ExpiryCountdown } from "~/features/approvals/components/ExpiryCountdown";
 import { PlanActorBadge } from "~/features/approvals/components/PlanActorBadge";
 import { PlanStatusBadge } from "~/features/approvals/components/PlanStatusBadge";
+import { useMessage } from "~/features/i18n/message-catalog";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { ActionProgress } from "~/features/operations/components/ActionProgress";
 import { PlanEffects } from "~/features/operations/components/PlanEffects";
 import { useTRPC } from "~/platform/trpc-client";
@@ -18,8 +16,6 @@ import { Alert } from "~/ui/Alert";
 import { Badge } from "~/ui/Badge";
 import { Card } from "~/ui/Card";
 import { PageHeader } from "~/ui/PageHeader";
-import { useFormat } from "~/features/i18n/use-t";
-import { useMessage } from "~/features/i18n/message-catalog";
 
 export function ApprovalDetail({ planId }: { planId: string }) {
   const message = useMessage();
@@ -67,7 +63,9 @@ export function ApprovalDetail({ planId }: { planId: string }) {
           {open ? (
             <ExpiryCountdown expiresAt={plan.expiresAt} />
           ) : (
-            t("approvals.approvalDetail.planned", { date: format.utc(plan.createdAt) })
+            t("approvals.approvalDetail.planned", {
+              date: format.utc(plan.createdAt),
+            })
           )}
         </span>
       </div>
@@ -100,7 +98,11 @@ export function ApprovalDetail({ planId }: { planId: string }) {
           <ActionProgress planId={plan.id} />
         </Card>
       ) : null}
-      <Card title={plan.cost.oneOffCents ? "Cost" : t("approvals.detail.monthlyCost")}>
+      <Card
+        title={
+          plan.cost.oneOffCents ? "Cost" : t("approvals.detail.monthlyCost")
+        }
+      >
         {plan.cost.lines.length > 0 ? (
           <dl className="flex flex-col gap-2 text-sm">
             {plan.cost.lines.map((line) => (

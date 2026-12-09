@@ -8,11 +8,11 @@ import {
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronRight, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { formatCents } from "~/features/billing/format-money";
 import { DEFAULT_FIREWALL_NAME } from "~/features/firewalls/firewalls";
-import { useMessage } from "~/features/i18n/message-catalog";
 import { Rich } from "~/features/i18n/components/Rich";
+import { useMessage } from "~/features/i18n/message-catalog";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { LOCATION_CODES } from "~/features/locations/locations";
 import { networkZoneOf } from "~/features/networks/networks";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
@@ -33,7 +33,6 @@ import { ConfirmDialog } from "~/ui/ConfirmDialog";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 import { PageHeader } from "~/ui/PageHeader";
-import { useFormat } from "~/features/i18n/use-t";
 
 const HOURS_PER_MONTH = 730;
 // Only x86 Ubuntu becomes an app server, so the wizard offers no other boot source for now.
@@ -166,7 +165,9 @@ export function LaunchServerWizard() {
     ...(price && type
       ? [
           {
-            label: t("servers.launch.typeServer", { type: type.name.toUpperCase() }),
+            label: t("servers.launch.typeServer", {
+              type: type.name.toUpperCase(),
+            }),
             monthlyCents: price.monthlyCents,
           },
         ]
@@ -175,10 +176,20 @@ export function LaunchServerWizard() {
       ? [{ label: t("servers.launch.backups"), monthlyCents: backupCents }]
       : []),
     ...(network.publicIpv4 && ipv4
-      ? [{ label: t("servers.launch.primaryIpv4"), monthlyCents: ipv4.monthlyCents }]
+      ? [
+          {
+            label: t("servers.launch.primaryIpv4"),
+            monthlyCents: ipv4.monthlyCents,
+          },
+        ]
       : []),
     ...(network.publicIpv6 && ipv6
-      ? [{ label: t("servers.launch.primaryIpv6"), monthlyCents: ipv6.monthlyCents }]
+      ? [
+          {
+            label: t("servers.launch.primaryIpv6"),
+            monthlyCents: ipv6.monthlyCents,
+          },
+        ]
       : []),
   ];
   const ipMonthly =
@@ -202,7 +213,8 @@ export function LaunchServerWizard() {
           : !network.publicIpv4 && !network.publicIpv6 && !privateNetwork
             ? t("servers.launch.turnOnIpv4Or")
             : !nameCheck.success
-              ? (message(nameCheck.error.issues[0]?.message ?? "") || t("servers.launch.checkTheName"))
+              ? message(nameCheck.error.issues[0]?.message ?? "") ||
+                t("servers.launch.checkTheName")
               : null;
 
   const flow = usePlannedChange(trpc.servers, {
@@ -224,9 +236,7 @@ export function LaunchServerWizard() {
   const queueLaunch = useMutation(
     trpc.servers.queueForStock.mutationOptions({
       onSuccess: async () => {
-        toast.success(
-          t("servers.launch.queued", { name: serverName, city }),
-        );
+        toast.success(t("servers.launch.queued", { name: serverName, city }));
         await queryClient.invalidateQueries({
           queryKey: trpc.servers.stockWaits.queryKey(),
         });
@@ -365,8 +375,12 @@ export function LaunchServerWizard() {
                   {t("servers.launchServerWizard.firewallsAreOnBy")}
                 </span>{" "}
                 {architecture === "x86"
-                  ? t("servers.launch.firewallsX86", { name: DEFAULT_FIREWALL_NAME })
-                  : t("servers.launch.firewallsArm", { name: DEFAULT_FIREWALL_NAME })}{" "}
+                  ? t("servers.launch.firewallsX86", {
+                      name: DEFAULT_FIREWALL_NAME,
+                    })
+                  : t("servers.launch.firewallsArm", {
+                      name: DEFAULT_FIREWALL_NAME,
+                    })}{" "}
                 <Rich
                   id="servers.launch.changeLater"
                   tags={{
@@ -462,7 +476,11 @@ export function LaunchServerWizard() {
               {
                 label: t("servers.launch.type"),
                 value: type
-                  ? t("servers.launch.typeSpecs", { type: type.name.toUpperCase(), cores: type.cores, memory: type.memoryGb })
+                  ? t("servers.launch.typeSpecs", {
+                      type: type.name.toUpperCase(),
+                      cores: type.cores,
+                      memory: type.memoryGb,
+                    })
                   : "—",
               },
               {
@@ -470,7 +488,12 @@ export function LaunchServerWizard() {
                 value: imageVersion?.description ?? "—",
               },
               ...(privateNetwork
-                ? [{ label: t("servers.launch.network"), value: privateNetwork.name }]
+                ? [
+                    {
+                      label: t("servers.launch.network"),
+                      value: privateNetwork.name,
+                    },
+                  ]
                 : []),
               {
                 label: t("servers.launch.firewalls"),
@@ -483,12 +506,19 @@ export function LaunchServerWizard() {
                 ? [
                     {
                       label: t("servers.launch.volumes"),
-                      value: format.list(pickedVolumes.map((entry) => entry.name)),
+                      value: format.list(
+                        pickedVolumes.map((entry) => entry.name),
+                      ),
                     },
                   ]
                 : []),
               ...(placementGroup
-                ? [{ label: t("servers.launch.placement"), value: placementGroup.name }]
+                ? [
+                    {
+                      label: t("servers.launch.placement"),
+                      value: placementGroup.name,
+                    },
+                  ]
                 : []),
               {
                 label: t("servers.launch.name"),
@@ -501,7 +531,10 @@ export function LaunchServerWizard() {
             launching={flow.planning}
             queueHint={
               queued
-                ? t("servers.launch.queueHint", { city, minutes: STOCK_CHECK_MINUTES })
+                ? t("servers.launch.queueHint", {
+                    city,
+                    minutes: STOCK_CHECK_MINUTES,
+                  })
                 : null
             }
             onLaunch={launch}
@@ -532,7 +565,11 @@ export function LaunchServerWizard() {
             {
               label: t("servers.launch.type"),
               value: type
-                ? t("servers.launch.typeSpecs", { type: type.name.toUpperCase(), cores: type.cores, memory: type.memoryGb })
+                ? t("servers.launch.typeSpecs", {
+                    type: type.name.toUpperCase(),
+                    cores: type.cores,
+                    memory: type.memoryGb,
+                  })
                 : "—",
             },
             { label: t("servers.launch.location"), value: city },

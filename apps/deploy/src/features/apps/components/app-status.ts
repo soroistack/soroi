@@ -1,5 +1,3 @@
-import type { MessageKey } from "~/features/i18n/messages";
-import type { Translate } from "~/features/i18n/translator";
 import type {
   AppDomainStatus,
   AppStatus,
@@ -7,6 +5,8 @@ import type {
   DeploymentTrigger,
   GitProvider,
 } from "~/features/apps/apps";
+import type { MessageKey } from "~/features/i18n/messages";
+import type { Translate } from "~/features/i18n/translator";
 import type { ResourceStatus, StatusTone } from "~/ui/resource-status";
 import { formatBytes } from "~/features/servers/format-metrics";
 
@@ -85,7 +85,8 @@ export function appStateView(app: AppStateInput): {
   if (last && isDeploymentActive(last)) {
     return { dot: "starting", labelKey: DEPLOYMENT_STATUS_VIEW[last].labelKey };
   }
-  if (isAppOffline(app)) return { dot: "error", labelKey: "apps.status.offline" };
+  if (isAppOffline(app))
+    return { dot: "error", labelKey: "apps.status.offline" };
   return APP_STATUS_VIEW[app.status];
 }
 
@@ -218,8 +219,7 @@ export function serverFitHint(
     input.appCount === 0
       ? t("apps.status.noAppsYet")
       : t("counts.apps", { count: input.appCount });
-  if (input.memoryPercent === null)
-    return t("apps.status.fitNoData", { apps });
+  if (input.memoryPercent === null) return t("apps.status.fitNoData", { apps });
   const free = Math.round(100 - clampPercent(input.memoryPercent));
   return t("apps.status.fitFree", { apps, free });
 }

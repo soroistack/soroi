@@ -2,13 +2,11 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useT } from "~/features/i18n/use-t";
-import {
-  toneLabel,
-} from "~/features/vulnerabilities/vulnerabilities";
+import { useFormat } from "~/features/i18n/use-t";
+import { toneLabel } from "~/features/vulnerabilities/vulnerabilities";
 import { useTRPC } from "~/platform/trpc-client";
 import { cn } from "~/ui/class-names";
 import { GlassPanel } from "~/ui/GlassPanel";
-import { useFormat } from "~/features/i18n/use-t";
 
 // The critical patches of the last week. Each row opens its card on the vulnerabilities page.
 export function RecentVulnerabilities() {
@@ -36,7 +34,9 @@ export function RecentVulnerabilities() {
           to="/vulnerabilities"
           className="text-fg-muted hover:text-fg inline-flex items-center gap-1.5 text-sm"
         >
-          {data.more > 0 ? `${data.more} more` : t("vulnerabilities.recentVulnerabilities.allVulnerabilities")}
+          {data.more > 0
+            ? `${data.more} more`
+            : t("vulnerabilities.recentVulnerabilities.allVulnerabilities")}
           <ArrowRight aria-hidden className="size-4" />
         </Link>
       </div>
@@ -69,7 +69,9 @@ export function RecentVulnerabilities() {
                 <span className="text-fg-muted mt-0.5 block text-xs">
                   {patch.fix
                     ? t("vulnerabilities.fixedIn", { version: patch.fix })
-                    : t("vulnerabilities.recentVulnerabilities.noFixedVersionYet")}
+                    : t(
+                        "vulnerabilities.recentVulnerabilities.noFixedVersionYet",
+                      )}
                 </span>
               </Link>
               {patch.publishedAt ? (

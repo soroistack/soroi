@@ -24,9 +24,7 @@ export function MoveAppCard({ app }: { app: AppDetailData }) {
   const change = usePlannedChange(trpc.apps, {
     onExecuted: async () => {
       await queryClient.invalidateQueries({ queryKey: trpc.apps.pathKey() });
-      toast.success(
-        t("apps.moveAppCard.theMoveStartedIts"),
-      );
+      toast.success(t("apps.moveAppCard.theMoveStartedIts"));
     },
   });
   const move = app.move;

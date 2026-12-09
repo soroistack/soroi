@@ -1,5 +1,5 @@
-import type { MessageKey } from "~/features/i18n/messages";
 import type { DatabaseDetailData } from "~/features/databases/database-types";
+import type { MessageKey } from "~/features/i18n/messages";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
@@ -28,7 +28,11 @@ const KINDS = [
     label: "databases.addToDatabaseDialog.kind.user",
     text: "databases.addToDatabaseDialog.kind.userText",
   },
-] as const satisfies readonly { value: Kind; label: MessageKey; text: MessageKey }[];
+] as const satisfies readonly {
+  value: Kind;
+  label: MessageKey;
+  text: MessageKey;
+}[];
 
 export function AddToDatabaseDialog({
   database,
@@ -52,12 +56,8 @@ export function AddToDatabaseDialog({
       });
       toast.success(
         kind === "user"
-          ? t(
-              "databases.addToDatabaseDialog.userCreatedRevealIts",
-            )
-          : t(
-              "databases.addToDatabaseDialog.databaseCreated",
-            ),
+          ? t("databases.addToDatabaseDialog.userCreatedRevealIts")
+          : t("databases.addToDatabaseDialog.databaseCreated"),
       );
     },
   });
@@ -113,7 +113,9 @@ export function AddToDatabaseDialog({
           </Button>
         }
         title={t("databases.addToDatabaseDialog.addADatabaseOr")}
-        description={t("databases.addToDatabaseDialog.inside", { name: database.name })}
+        description={t("databases.addToDatabaseDialog.inside", {
+          name: database.name,
+        })}
       >
         <form
           noValidate

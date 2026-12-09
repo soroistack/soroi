@@ -69,7 +69,9 @@ export function AppActions({ app, onDeployStarted }: AppActionsProps) {
               ? t("apps.appActions.deployNewestOn", { branch: app.git.branch })
               : t("apps.appActions.deployNewest")
             : app.pendingImage
-              ? t("apps.appActions.deployPending", { image: app.pendingImage.image })
+              ? t("apps.appActions.deployPending", {
+                  image: app.pendingImage.image,
+                })
               : canDeploy
                 ? t("apps.appActions.deployTheCurrentImage")
                 : t("apps.appActions.imageAppsDeployFrom")
@@ -93,7 +95,10 @@ export function AppActions({ app, onDeployStarted }: AppActionsProps) {
         }
         items={[
           {
-            label: app.status === "stopped" ? t("apps.appActions.start") : t("apps.appActions.restart"),
+            label:
+              app.status === "stopped"
+                ? t("apps.appActions.start")
+                : t("apps.appActions.restart"),
             icon: RotateCcw,
             disabled: app.status === "new" || app.currentDeployment === null,
             onSelect: () =>

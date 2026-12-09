@@ -192,7 +192,9 @@ export function CiTab({ app }: { app: AppDetailData }) {
             ...snippets.workspaceSnippets.map((snippet) => ({
               snippet,
               value: `${snippet.provider}-workspace`,
-              label: t("apps.ciTab.workspaceTokenTab", { title: snippet.title }),
+              label: t("apps.ciTab.workspaceTokenTab", {
+                title: snippet.title,
+              }),
             })),
           ].map(({ snippet, value, label }) => ({
             value,

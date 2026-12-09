@@ -60,9 +60,7 @@ export const Route = createRootRouteWithContext<{
       { title: "Soroi Deploy" },
       {
         name: "description",
-        content: createTranslator(requestLocale())(
-          "pageTitles.description",
-        ),
+        content: createTranslator(requestLocale())("pageTitles.description"),
       },
     ],
   }),

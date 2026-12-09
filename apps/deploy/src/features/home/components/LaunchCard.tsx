@@ -1,12 +1,11 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { motion } from "motion/react";
-import { formatCents } from "~/features/billing/format-money";
+import { useFormat } from "~/features/i18n/use-t";
+import { useT } from "~/features/i18n/use-t";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { listItem } from "~/ui/motion-presets";
 import { NumberTicker } from "~/ui/NumberTicker";
-import { useFormat } from "~/features/i18n/use-t";
-import { useT } from "~/features/i18n/use-t";
 
 interface LaunchCardProps {
   icon: LucideIcon;
@@ -54,7 +53,9 @@ export function LaunchCard({
               {priceNote ?? t("home.launchCard.priceUnavailable")}
             </span>
           ) : monthlyCents === 0 ? (
-            <span className="text-fg font-mono text-base">{t("home.launchCard.free")}</span>
+            <span className="text-fg font-mono text-base">
+              {t("home.launchCard.free")}
+            </span>
           ) : (
             <span className="text-fg text-sm">
               <NumberTicker
@@ -62,7 +63,10 @@ export function LaunchCard({
                 format={(cents) => format.money(Math.round(cents))}
                 className="text-base"
               />
-              <span className="text-fg-subtle text-xs"> {t("home.launchCard.mo")}</span>
+              <span className="text-fg-subtle text-xs">
+                {" "}
+                {t("home.launchCard.mo")}
+              </span>
             </span>
           )}
           {action}

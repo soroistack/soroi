@@ -198,7 +198,9 @@ export function AppDetail({
             value: "environment",
             label:
               app.env.length > 0
-                ? t("apps.appDetail.environmentCount", { count: app.env.length })
+                ? t("apps.appDetail.environmentCount", {
+                    count: app.env.length,
+                  })
                 : t("apps.appDetail.environment"),
             content: <EnvTab app={app} />,
           },

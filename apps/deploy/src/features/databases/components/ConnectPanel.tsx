@@ -79,15 +79,11 @@ export function ConnectPanel({ database, credentials }: ConnectPanelProps) {
               items={[
                 {
                   value: "private",
-                  label: t(
-                    "databases.connectPanel.fromYourServers",
-                  ),
+                  label: t("databases.connectPanel.fromYourServers"),
                 },
                 {
                   value: "public",
-                  label: t(
-                    "databases.connectPanel.fromTheInternet",
-                  ),
+                  label: t("databases.connectPanel.fromTheInternet"),
                 },
               ]}
               value={route}
@@ -124,12 +120,8 @@ export function ConnectPanel({ database, credentials }: ConnectPanelProps) {
             ) : null}
             <p className="text-fg-subtle text-[0.8125rem]">
               {password === null
-                ? t(
-                    "databases.connectPanel.soroiDeployKeepsNo",
-                  )
-                : t(
-                    "databases.connectPanel.thePasswordShowsOnly",
-                  )}
+                ? t("databases.connectPanel.soroiDeployKeepsNo")
+                : t("databases.connectPanel.thePasswordShowsOnly")}
             </p>
           </div>
         </div>
@@ -151,12 +143,8 @@ export function ConnectPanel({ database, credentials }: ConnectPanelProps) {
         </dl>
         <p className="text-fg-muted text-sm">
           {database.publicAccess
-            ? t(
-                "databases.connectPanel.yourServersConnectOver",
-              )
-            : t(
-                "databases.connectPanel.onlyYourServersIn",
-              )}
+            ? t("databases.connectPanel.yourServersConnectOver")
+            : t("databases.connectPanel.onlyYourServersIn")}
         </p>
       </GlassPanel>
       <div className="flex flex-col gap-4 lg:col-span-2">

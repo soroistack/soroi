@@ -16,11 +16,7 @@ export function BackupNowButton({
   const trpc = useTRPC();
   const flow = usePlannedChange(trpc.databases, {
     onExecuted: () => {
-      toast.success(
-        t(
-          "databases.backupNowButton.backupStartedItShows",
-        ),
-      );
+      toast.success(t("databases.backupNowButton.backupStartedItShows"));
     },
   });
   const reachable = ["available", "degraded"].includes(database.status);

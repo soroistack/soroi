@@ -25,7 +25,9 @@ export function ServerNetworkCard({ server }: { server: ServerDetailData }) {
                   </span>
                   <CopyButton
                     value={entry.address}
-                    label={t("servers.serverNetworkCard.address", { family: entry.family })}
+                    label={t("servers.serverNetworkCard.address", {
+                      family: entry.family,
+                    })}
                   />
                 </span>
                 <span className="text-fg-subtle truncate font-mono text-xs">

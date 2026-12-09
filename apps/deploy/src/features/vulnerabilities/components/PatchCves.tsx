@@ -1,6 +1,6 @@
 import type { PatchView } from "~/features/vulnerabilities/vulnerabilities";
-import { cn } from "~/ui/class-names";
 import { useT } from "~/features/i18n/use-t";
+import { cn } from "~/ui/class-names";
 
 const DOT: Record<string, string> = {
   malware: "bg-danger",

@@ -169,21 +169,18 @@ export function stockHistoryLine(
       : "";
   const summary = stockHistorySummary(history.spells, now);
   if (summary.last) {
-    return `${t(
-      "servers.stock.summary",
-      {
-        count: summary.count,
-        days: STOCK_HISTORY_DAYS,
-        total: formatMinutes(t, summary.minutesInStock),
-        last: spellLabel(t, format, summary.last, now),
-      },
-    )}${tracking}`;
+    return `${t("servers.stock.summary", {
+      count: summary.count,
+      days: STOCK_HISTORY_DAYS,
+      total: formatMinutes(t, summary.minutesInStock),
+      last: spellLabel(t, format, summary.last, now),
+    })}${tracking}`;
   }
   if (history.lastSeenAt) {
-    return `${t(
-      "servers.stock.notInStock",
-      { days: STOCK_HISTORY_DAYS, day: format.day(history.lastSeenAt) },
-    )}${tracking}`;
+    return `${t("servers.stock.notInStock", {
+      days: STOCK_HISTORY_DAYS,
+      day: format.day(history.lastSeenAt),
+    })}${tracking}`;
   }
   return t("servers.stock.notSeen", {
     day: format.day(trackedSince),

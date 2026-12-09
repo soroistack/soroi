@@ -4,10 +4,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { planCostText } from "~/features/approvals/approvals";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
-import { useFormat } from "~/features/i18n/use-t";
 
 function message(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
@@ -47,7 +47,9 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
     try {
       await approve.mutateAsync({ planId: plan.id });
     } catch (error) {
-      toast.error(message(error, t("approvals.actions.approvalFailedTryAgain")));
+      toast.error(
+        message(error, t("approvals.actions.approvalFailedTryAgain")),
+      );
       await refresh();
       return;
     }

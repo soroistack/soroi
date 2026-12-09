@@ -1,9 +1,9 @@
 import type { MessageKey } from "~/features/i18n/messages";
 import type { PlanStatus } from "~/features/operations/operations";
 import type { StatusTone } from "~/ui/resource-status";
+import { useT } from "~/features/i18n/use-t";
 import { Badge } from "~/ui/Badge";
 import { StatusDot } from "~/ui/StatusDot";
-import { useT } from "~/features/i18n/use-t";
 
 const STATUS: Record<
   Exclude<PlanStatus, "pending">,

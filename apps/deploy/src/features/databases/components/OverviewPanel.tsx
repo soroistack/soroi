@@ -4,6 +4,7 @@ import type { AppRouter } from "~/platform/root-router";
 import { AddToDatabaseDialog } from "~/features/databases/components/AddToDatabaseDialog";
 import { useNow } from "~/features/databases/components/use-now";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { Card } from "~/ui/Card";
 import { GlassPanel } from "~/ui/GlassPanel";
@@ -11,7 +12,6 @@ import { LiveChart } from "~/ui/LiveChart";
 import { NumberTicker } from "~/ui/NumberTicker";
 import { ProgressBar } from "~/ui/ProgressBar";
 import { Skeleton } from "~/ui/Skeleton";
-import { useFormat } from "~/features/i18n/use-t";
 
 type LiveEvent =
   inferRouterOutputs<AppRouter>["databases"]["liveMetrics"] extends AsyncIterable<

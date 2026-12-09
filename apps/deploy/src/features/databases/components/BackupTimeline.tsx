@@ -11,9 +11,9 @@ import {
   fractionOf,
 } from "~/features/databases/backup-timeline";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { cn } from "~/ui/class-names";
 import { duration, ease, staggerDelay } from "~/ui/motion-presets";
-import { useFormat } from "~/features/i18n/use-t";
 
 interface BackupTimelineProps {
   backups: readonly TimelineBackup[];

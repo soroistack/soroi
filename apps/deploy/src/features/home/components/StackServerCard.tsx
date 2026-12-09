@@ -2,7 +2,6 @@ import type { StackOverview } from "~/features/apps/server/stack-overview";
 import type { DokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { Link } from "@tanstack/react-router";
 import { Database } from "lucide-react";
-import { formatCents } from "~/features/billing/format-money";
 import { LoadGauge } from "~/features/home/components/LoadGauge";
 import {
   appCardState,
@@ -13,11 +12,11 @@ import {
 import { StackAppChip } from "~/features/home/components/StackAppChip";
 import { setupDotStatus } from "~/features/home/home";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { serverLoad } from "~/features/servers/server-load";
 import { SERVER_STATUS_LABELS } from "~/features/servers/servers";
 import { Meter } from "~/ui/Meter";
 import { StatusDot } from "~/ui/StatusDot";
-import { useFormat } from "~/features/i18n/use-t";
 
 type StackServer = StackOverview["servers"][number];
 type StackApp = StackOverview["apps"][number];
@@ -123,7 +122,9 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
             </div>
             <Meter
               value={load?.memory?.percent ?? 0}
-              label={t("home.stackServerCard.memoryLabel", { server: server.name })}
+              label={t("home.stackServerCard.memoryLabel", {
+                server: server.name,
+              })}
             />
           </div>
           <div className="flex flex-col gap-1.5">
@@ -138,7 +139,9 @@ export function StackServerCard({ server, apps, dokkr }: StackServerCardProps) {
             <Meter
               value={load?.disk?.percent ?? 0}
               tone={load?.disk ? DISK_TONES[load.disk.tone] : undefined}
-              label={t("home.stackServerCard.diskLabel", { server: server.name })}
+              label={t("home.stackServerCard.diskLabel", {
+                server: server.name,
+              })}
             />
           </div>
         </dl>

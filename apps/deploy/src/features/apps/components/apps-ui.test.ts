@@ -1,4 +1,3 @@
-import { createFormat } from "~/features/i18n/format";
 import type { AppDetailData } from "~/features/apps/components/app-detail-types";
 import { describe, expect, it } from "vitest";
 import {
@@ -42,6 +41,7 @@ import {
   settingsPatch,
   validateSettings,
 } from "~/features/apps/components/settings-form";
+import { createFormat } from "~/features/i18n/format";
 import { createTranslator } from "~/features/i18n/translator";
 
 const en = createTranslator("en");
@@ -158,9 +158,7 @@ describe("status wording", () => {
         lastDeployment: { status: "failed" },
       }).label,
     ).toBe("Deploy failed");
-    expect(viewOf({ ...base, status: "new" }).label).toBe(
-      "Not deployed yet",
-    );
+    expect(viewOf({ ...base, status: "new" }).label).toBe("Not deployed yet");
   });
 
   it("shows a live app as offline when no domain answers or its container is down", () => {
@@ -169,12 +167,13 @@ describe("status wording", () => {
       lastDeployment: null,
       live: { state: "running" },
     } as const;
-    expect(
-      viewOf({ ...live, domains: [{ status: "pending_dns" }] }),
-    ).toEqual({ dot: "error", label: "Offline" });
-    expect(
-      viewOf({ ...live, domains: [{ status: "error" }] }).label,
-    ).toBe("Offline");
+    expect(viewOf({ ...live, domains: [{ status: "pending_dns" }] })).toEqual({
+      dot: "error",
+      label: "Offline",
+    });
+    expect(viewOf({ ...live, domains: [{ status: "error" }] }).label).toBe(
+      "Offline",
+    );
     expect(
       viewOf({
         ...live,
@@ -182,12 +181,9 @@ describe("status wording", () => {
       }).label,
     ).toBe("Live");
     expect(
-      viewOf({ ...live, domains: [], live: { state: "restarting" } })
-        .label,
+      viewOf({ ...live, domains: [], live: { state: "restarting" } }).label,
     ).toBe("Offline");
-    expect(viewOf({ ...live, domains: [], live: null }).label).toBe(
-      "Live",
-    );
+    expect(viewOf({ ...live, domains: [], live: null }).label).toBe("Live");
     expect(
       viewOf({
         ...live,
@@ -263,7 +259,9 @@ describe("advice banner", () => {
   ];
 
   it("turns busy advice into upgrade and move buttons", () => {
-    const view = adviceView(en, enFormat, 
+    const view = adviceView(
+      en,
+      enFormat,
       {
         kind: "cpu",
         message:
@@ -283,16 +281,21 @@ describe("advice banner", () => {
   });
 
   it("keeps quiet advice without buttons", () => {
-    const room = adviceView(en, enFormat, 
+    const room = adviceView(
+      en,
+      enFormat,
       { kind: "room", message: "There is room for more apps." },
       apps,
     );
     expect(room).toMatchObject({ tone: "ion", upgrade: null, move: null });
     expect(
-      adviceView(en, enFormat, { kind: "collecting", message: "Wait." }, apps).tone,
+      adviceView(en, enFormat, { kind: "collecting", message: "Wait." }, apps)
+        .tone,
     ).toBe("neutral");
     expect(
-      adviceView(en, enFormat, 
+      adviceView(
+        en,
+        enFormat,
         {
           kind: "memory",
           message: "Memory use averaged 90% over 24 h.",

@@ -1,11 +1,8 @@
 import type { StoredActor } from "~/features/operations/operations";
 import { Bot, User } from "lucide-react";
-import {
-  planActorText,
-  isAgentActor,
-} from "~/features/approvals/approvals";
-import { Badge } from "~/ui/Badge";
+import { planActorText, isAgentActor } from "~/features/approvals/approvals";
 import { useT } from "~/features/i18n/use-t";
+import { Badge } from "~/ui/Badge";
 
 interface PlanActorBadgeProps {
   actor: StoredActor;

@@ -37,11 +37,12 @@ export function DownloadLogsButton({
       link.download = file.fileName;
       link.click();
       URL.revokeObjectURL(url);
-      if (file.cut)
-        toast(t("appLogs.download.cut", { count: file.lines }));
+      if (file.cut) toast(t("appLogs.download.cut", { count: file.lines }));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : t("appLogs.download.couldNotSaveThe"),
+        error instanceof Error
+          ? error.message
+          : t("appLogs.download.couldNotSaveThe"),
       );
     } finally {
       setBusy(false);

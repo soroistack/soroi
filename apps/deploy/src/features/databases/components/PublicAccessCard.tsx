@@ -30,11 +30,7 @@ export function PublicAccessCard({
       await queryClient.invalidateQueries({
         queryKey: trpc.databases.pathKey(),
       });
-      toast.success(
-        t(
-          "databases.publicAccessCard.internetAccessUpdated",
-        ),
-      );
+      toast.success(t("databases.publicAccessCard.internetAccessUpdated"));
     },
   });
   const changed =

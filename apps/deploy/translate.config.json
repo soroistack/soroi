@@ -1,0 +1,6 @@
+{
+  "url": "https://translate.soroi.dev",
+  "project": "deploy",
+  "files": "src/locales/{locale}.json",
+  "format": "nested"
+}

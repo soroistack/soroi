@@ -1,9 +1,8 @@
 import type { Format } from "~/features/i18n/format";
 import type { Translate } from "~/features/i18n/translator";
-import { formatCents } from "~/features/billing/format-money";
-import { Switch } from "~/ui/Switch";
 import { useT } from "~/features/i18n/use-t";
 import { useFormat } from "~/features/i18n/use-t";
+import { Switch } from "~/ui/Switch";
 
 interface NetworkOptionsProps {
   value: { publicIpv4: boolean; publicIpv6: boolean; backups: boolean };

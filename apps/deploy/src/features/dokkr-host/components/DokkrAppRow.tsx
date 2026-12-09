@@ -2,10 +2,10 @@ import type { DokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { DatabaseBackup } from "lucide-react";
 import { useNow } from "~/features/databases/components/use-now";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { formatBytes } from "~/features/servers/format-metrics";
 import { cn } from "~/ui/class-names";
 import { StatusDot } from "~/ui/StatusDot";
-import { useFormat } from "~/features/i18n/use-t";
 
 interface DokkrAppRowProps {
   dokkr: DokkrApp;

@@ -82,7 +82,9 @@ export function LiveMetricsPanel({ server }: { server: ServerDetailData }) {
         <span className="text-fg-subtle font-mono text-xs">
           {subscription.status === "error"
             ? t("servers.liveMetricsPanel.unavailable")
-            : t("servers.liveMetricsPanel.every", { seconds: LIVE_METRICS_INTERVAL_MS / 1000 })}
+            : t("servers.liveMetricsPanel.every", {
+                seconds: LIVE_METRICS_INTERVAL_MS / 1000,
+              })}
         </span>
       </header>
       {server.status === "off" ? (

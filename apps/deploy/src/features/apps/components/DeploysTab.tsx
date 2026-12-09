@@ -64,7 +64,9 @@ export function DeploysTab({ app, selectedId, onOpen }: DeploysTabProps) {
           <p className="text-fg-muted text-sm">
             {app.git
               ? app.git.branch
-                ? t("apps.deploysTab.noDeploysPushTo", { branch: app.git.branch })
+                ? t("apps.deploysTab.noDeploysPushTo", {
+                    branch: app.git.branch,
+                  })
                 : t("apps.deploysTab.noDeploysPush")
               : t("apps.deploysTab.noDeploysCi")}
           </p>

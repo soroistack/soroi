@@ -17,7 +17,11 @@ export function AuditDetailValue({
     return <span className="text-fg font-mono break-all">{value}</span>;
   }
   if (name === "monthlyCents" && typeof value === "number") {
-    return <span className="font-mono">{planCostText(t, format, { monthlyCents: value })}</span>;
+    return (
+      <span className="font-mono">
+        {planCostText(t, format, { monthlyCents: value })}
+      </span>
+    );
   }
   if (Array.isArray(value)) {
     return (

@@ -3,14 +3,14 @@ import { useState } from "react";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { Link2 } from "lucide-react";
 import { z } from "zod/v4";
+import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { parseIpv4 } from "~/features/networks/ip-ranges";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 import { Select } from "~/ui/Select";
-import { useT } from "~/features/i18n/use-t";
-import { useFormat } from "~/features/i18n/use-t";
 
 interface AttachServerDialogProps {
   candidates: NetworkDetailData["candidates"];
@@ -67,12 +67,15 @@ export function AttachServerDialog({
       trigger={
         <Button size="sm" disabled={candidates.length === 0}>
           <Link2 />
-          {t("networks.attachServerDialog.attachServer")}</Button>
+          {t("networks.attachServerDialog.attachServer")}
+        </Button>
       }
       title={t("networks.attachServerDialog.attachServer")}
       description={
         zones.length
-          ? t("networks.attachServerDialog.description", { zones: format.list(zones) })
+          ? t("networks.attachServerDialog.description", {
+              zones: format.list(zones),
+            })
           : t("networks.attachServerDialog.descriptionNoZone")
       }
     >
@@ -129,11 +132,13 @@ export function AttachServerDialog({
         </form.Field>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={() => setOpen(false)}>
-            {t("networks.attachServerDialog.cancel")}</Button>
+            {t("networks.attachServerDialog.cancel")}
+          </Button>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(submitting) => (
               <Button type="submit" variant="primary" loading={submitting}>
-                {t("networks.attachServerDialog.attachServer")}</Button>
+                {t("networks.attachServerDialog.attachServer")}
+              </Button>
             )}
           </form.Subscribe>
         </div>

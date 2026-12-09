@@ -1,10 +1,10 @@
-import type { MessageKey } from "~/features/i18n/messages";
 import type { AppResourceMode } from "~/features/apps/apps";
 import type { AppDetailData } from "~/features/apps/components/app-detail-types";
 import type {
   BuildMode,
   SettingsFormState,
 } from "~/features/apps/components/settings-form";
+import type { MessageKey } from "~/features/i18n/messages";
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { APP_PORT_SUGGESTIONS } from "~/features/apps/apps";
@@ -22,6 +22,7 @@ import {
 import { SourceCard } from "~/features/apps/components/SourceCard";
 import { AppBucketCard } from "~/features/buckets/components/AppBucketCard";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { DataCopiesCard } from "~/features/offsite-backups/components/DataCopiesCard";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
@@ -33,19 +34,16 @@ import { Card } from "~/ui/Card";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 import { Switch } from "~/ui/Switch";
-import { useFormat } from "~/features/i18n/use-t";
 
 const MODE_HINTS: Record<BuildMode, MessageKey> = {
   auto: "apps.settingsTab.usesYourDockerfileWhen",
   dockerfile: "apps.settingsTab.alwaysBuildsTheDockerfile",
-  railpack:
-    "apps.settingsTab.detectsNodePhpPython",
+  railpack: "apps.settingsTab.detectsNodePhpPython",
 };
 
 const RESOURCE_MODE_HINTS: Record<AppResourceMode, MessageKey> = {
   auto: "apps.settingsTab.usesFreeMemoryAnd",
-  reserved:
-    "apps.settingsTab.keepsThisMemoryAnd",
+  reserved: "apps.settingsTab.keepsThisMemoryAnd",
 };
 
 export function SettingsTab({ app }: { app: AppDetailData }) {
@@ -158,7 +156,9 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
               onCheckedChange={(deployOnPush) => set({ deployOnPush })}
               label={
                 state.branch.trim()
-                  ? t("apps.settingsTab.deployOnPushTo", { branch: state.branch.trim() })
+                  ? t("apps.settingsTab.deployOnPushTo", {
+                      branch: state.branch.trim(),
+                    })
                   : t("apps.settingsTab.deployOnPush")
               }
             />
@@ -174,7 +174,10 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
                 choices={[
                   { value: "auto", label: t("apps.settingsTab.auto") },
                   { value: "dockerfile", label: "Dockerfile" },
-                  { value: "railpack", label: t("apps.settingsTab.detectLanguage") },
+                  {
+                    value: "railpack",
+                    label: t("apps.settingsTab.detectLanguage"),
+                  },
                 ]}
                 className="max-w-md"
               />
@@ -302,7 +305,10 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
                     name: server.name,
                     cores: server.serverType.cores,
                     memory: server.serverType.memoryGb,
-                    used: format.number(memoryUsedGb, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+                    used: format.number(memoryUsedGb, {
+                      minimumFractionDigits: 1,
+                      maximumFractionDigits: 1,
+                    }),
                   })
                 : t("apps.settingsTab.serverResources", {
                     name: server.name,

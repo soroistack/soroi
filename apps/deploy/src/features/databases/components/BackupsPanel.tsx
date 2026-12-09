@@ -1,6 +1,5 @@
 import type { RestorePoint } from "~/features/databases/backup-timeline";
 import type { DatabaseDetailData } from "~/features/databases/database-types";
-import type { MessageKey } from "~/features/i18n/messages";
 import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
@@ -13,12 +12,12 @@ import { BackupTimeline } from "~/features/databases/components/BackupTimeline";
 import { RestoreDialog } from "~/features/databases/components/RestoreDialog";
 import { TestRestoreHistory } from "~/features/databases/components/TestRestoreHistory";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
 import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
 import { cn } from "~/ui/class-names";
 import { GlassPanel } from "~/ui/GlassPanel";
-import { useFormat } from "~/features/i18n/use-t";
 
 const TYPE_LABELS = {
   full: "databases.backupsPanel.type.full",
@@ -74,17 +73,12 @@ export function BackupsPanel({ database }: { database: DatabaseDetailData }) {
             </h2>
             <p className="text-fg-muted text-sm">
               {window
-                ? t(
-                    "databases.backupsPanel.window",
-                    {
-                      from: format.moment(window.earliest),
-                      to: format.moment(window.latest),
-                      days: database.backupRetentionDays,
-                    },
-                  )
-                : t(
-                    "databases.backupsPanel.firstBackup",
-                  )}
+                ? t("databases.backupsPanel.window", {
+                    from: format.moment(window.earliest),
+                    to: format.moment(window.latest),
+                    days: database.backupRetentionDays,
+                  })
+                : t("databases.backupsPanel.firstBackup")}
             </p>
           </div>
           <BackupNowButton database={database} />

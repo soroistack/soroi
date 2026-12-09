@@ -1,7 +1,7 @@
+import type { AppStateInput } from "~/features/apps/components/app-status";
 import type { Format } from "~/features/i18n/format";
 import type { MessageKey } from "~/features/i18n/messages";
 import type { Translate } from "~/features/i18n/translator";
-import type { AppStateInput } from "~/features/apps/components/app-status";
 import {
   isAppOffline,
   isDeploymentActive,
@@ -109,7 +109,6 @@ interface HealthInput {
   }[];
   apps: readonly { name: string; state: AppCardState }[];
 }
-
 
 // One sentence for "is everything fine?". Down apps come first, then servers that do not run,
 // then the busiest server, then deploys.

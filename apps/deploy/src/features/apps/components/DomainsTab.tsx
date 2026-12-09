@@ -45,9 +45,7 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
         {app.domains.length === 0 ? (
           <p className="text-fg-muted text-sm">
             {t("apps.domainsTab.noDomainsYet")}
-            {ipv4
-              ? ` ${t("apps.domainsTab.answersOnIp", { ip: ipv4 })}`
-              : null}
+            {ipv4 ? ` ${t("apps.domainsTab.answersOnIp", { ip: ipv4 })}` : null}
           </p>
         ) : (
           <ul className="flex flex-col gap-3">
@@ -89,7 +87,9 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
                           {t("apps.domainsTab.remove")}
                         </Button>
                       }
-                      title={t("apps.domainsTab.removeTitle", { domain: entry.domain })}
+                      title={t("apps.domainsTab.removeTitle", {
+                        domain: entry.domain,
+                      })}
                       description={
                         entry.dnsMode === "dokkr"
                           ? t("apps.domainsTab.theAppStopsAnswering")

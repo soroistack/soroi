@@ -1,5 +1,5 @@
-import type { MessageKey } from "~/features/i18n/messages";
 import type { RuleDraft } from "~/features/firewalls/rule-drafts";
+import type { MessageKey } from "~/features/i18n/messages";
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -79,7 +79,9 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
       <PageHeader
         title={firewall.name}
         description={t("counts.rules", { count: firewall.rules.length })}
-        meta={t("firewalls.firewallDetail.protects", { count: firewall.servers.length })}
+        meta={t("firewalls.firewallDetail.protects", {
+          count: firewall.servers.length,
+        })}
         actions={
           <>
             <RenameDialog
@@ -209,7 +211,9 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
                   <IconButton
                     size="sm"
                     className="ml-auto"
-                    label={t("firewalls.firewallDetail.removeFrom", { server: server.name })}
+                    label={t("firewalls.firewallDetail.removeFrom", {
+                      server: server.name,
+                    })}
                     icon={<ShieldMinus />}
                     disabled={change.planning}
                     onClick={() =>

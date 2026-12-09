@@ -2,8 +2,8 @@ import type { UiText } from "@soroi/ui";
 import type { ReactNode } from "react";
 import type { Locale } from "~/features/i18n/locales";
 import type { MessageKey } from "~/features/i18n/messages";
-import { UI_TEXT, UiTextProvider } from "@soroi/ui";
 import { useMemo } from "react";
+import { UI_TEXT, UiTextProvider } from "@soroi/ui";
 import { LocaleContext } from "~/features/i18n/i18n-context";
 import { createTranslator } from "~/features/i18n/translator";
 

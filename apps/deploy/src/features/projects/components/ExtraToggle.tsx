@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { formatCents } from "~/features/billing/format-money";
-import { Switch } from "~/ui/Switch";
 import { useFormat } from "~/features/i18n/use-t";
+import { Switch } from "~/ui/Switch";
 
 interface ExtraToggleProps {
   title: string;

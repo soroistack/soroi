@@ -45,7 +45,9 @@ export function ApplyFirewallDialog({
         </Button>
       }
       title={t("firewalls.applyFirewallDialog.applyToServers")}
-      description={t("firewalls.applyFirewallDialog.limit", { max: MAX_FIREWALLS_PER_SERVER })}
+      description={t("firewalls.applyFirewallDialog.limit", {
+        max: MAX_FIREWALLS_PER_SERVER,
+      })}
     >
       <div className="flex flex-col gap-4">
         <ul className="flex flex-col gap-2">

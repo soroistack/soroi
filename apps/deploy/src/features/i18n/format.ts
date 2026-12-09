@@ -79,9 +79,11 @@ function create(appLocale: Locale) {
     day: (value: Date | string | number) =>
       dateFormat({ month: "short", day: "numeric" }).format(new Date(value)),
     time: (value: Date | string | number) =>
-      dateFormat({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(
-        new Date(value),
-      ),
+      dateFormat({
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      }).format(new Date(value)),
     // "2 h ago". Future times count as now, so clock skew never shows "in 3 s".
     ago: (at: Date | string | number, now: Date | number) => {
       const elapsed = Math.max(

@@ -4,12 +4,12 @@ import type {
   PlanStepProgress,
 } from "~/features/operations/components/plan-progress";
 import { motion } from "motion/react";
+import { useT } from "~/features/i18n/use-t";
 import { commandLabel } from "~/features/operations/components/plan-progress";
 import { StepMarker } from "~/features/operations/components/StepMarker";
 import { cn } from "~/ui/class-names";
 import { listItem } from "~/ui/motion-presets";
 import { ProgressBar } from "~/ui/ProgressBar";
-import { useT } from "~/features/i18n/use-t";
 
 const STATUS_LABELS: Record<PlanStepProgress["status"], MessageKey> = {
   pending: "operations.planStepList.waiting",

@@ -1,7 +1,7 @@
-import { z } from "zod/v4";
 import type { Format } from "~/features/i18n/format";
 import type { MessageKey } from "~/features/i18n/messages";
 import type { Translate } from "~/features/i18n/translator";
+import { z } from "zod/v4";
 import { LOCATION_CODES } from "~/features/locations/locations";
 import {
   createServerInput,
@@ -72,8 +72,7 @@ export const stockHistoryInput = z.object({
 
 function spell(t: Translate, minutes: number) {
   if (minutes < 2) return t("servers.stock.briefly");
-  if (minutes < 60)
-    return t("servers.stock.forMinutes", { minutes });
+  if (minutes < 60) return t("servers.stock.forMinutes", { minutes });
   return t("servers.stock.forHours", {
     hours: Math.round(minutes / 60),
   });

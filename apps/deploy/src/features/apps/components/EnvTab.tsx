@@ -7,6 +7,7 @@ import { envKeySchema, envValueSchema } from "~/features/apps/apps";
 import { EnvPasteCard } from "~/features/apps/components/EnvPasteCard";
 import { useNow } from "~/features/databases/components/use-now";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -16,7 +17,6 @@ import { Card } from "~/ui/Card";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
-import { useFormat } from "~/features/i18n/use-t";
 
 // Names only. Values go in once and are never shown again, not even here.
 export function EnvTab({ app }: { app: AppDetailData }) {
@@ -94,7 +94,9 @@ export function EnvTab({ app }: { app: AppDetailData }) {
                       <Button
                         size="sm"
                         variant="ghost"
-                        aria-label={t("apps.envTab.removeKey", { key: entry.key })}
+                        aria-label={t("apps.envTab.removeKey", {
+                          key: entry.key,
+                        })}
                       >
                         <Trash2 />
                       </Button>
@@ -118,7 +120,13 @@ export function EnvTab({ app }: { app: AppDetailData }) {
       </Card>
 
       <div className="flex flex-col gap-4">
-        <Card title={replacing ? t("apps.envTab.replaceKey", { key: normalizedKey }) : t("apps.envTab.addAVariable")}>
+        <Card
+          title={
+            replacing
+              ? t("apps.envTab.replaceKey", { key: normalizedKey })
+              : t("apps.envTab.addAVariable")
+          }
+        >
           <form
             className="flex flex-col gap-4"
             onSubmit={(event) => {
@@ -153,7 +161,9 @@ export function EnvTab({ app }: { app: AppDetailData }) {
               />
             </Field>
             <Button type="submit" variant="primary" loading={setEnv.isPending}>
-              {replacing ? t("apps.envTab.replaceValue") : t("apps.envTab.addVariable")}
+              {replacing
+                ? t("apps.envTab.replaceValue")
+                : t("apps.envTab.addVariable")}
             </Button>
           </form>
         </Card>

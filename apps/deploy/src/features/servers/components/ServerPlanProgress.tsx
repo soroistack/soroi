@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
+import { useT } from "~/features/i18n/use-t";
 import { ActionProgress } from "~/features/operations/components/ActionProgress";
 import { useTRPC } from "~/platform/trpc-client";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { duration, ease } from "~/ui/motion-presets";
-import { useT } from "~/features/i18n/use-t";
 
 interface ServerPlanProgressProps {
   serverId: string;

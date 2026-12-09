@@ -1,10 +1,9 @@
 import type { Plan } from "~/features/operations/operations";
-import { formatCents } from "~/features/billing/format-money";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { PlanCostTable } from "~/features/operations/components/PlanCostTable";
 import { PlanEffects } from "~/features/operations/components/PlanEffects";
 import { Button } from "~/ui/Button";
-import { useFormat } from "~/features/i18n/use-t";
 
 interface LaunchReviewProps {
   plan: Plan;
@@ -39,7 +38,9 @@ export function LaunchReview({ plan, onBack, onLaunch }: LaunchReviewProps) {
                 once: format.money(plan.cost.oneOffCents),
                 monthly: format.money(plan.cost.monthlyCents),
               })
-            : t("common.perMonth", { price: format.money(plan.cost.monthlyCents) })}
+            : t("common.perMonth", {
+                price: format.money(plan.cost.monthlyCents),
+              })}
         </Button>
       </div>
     </div>

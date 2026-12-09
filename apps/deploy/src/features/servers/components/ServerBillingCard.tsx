@@ -1,12 +1,9 @@
 import type { ServerDetailData } from "~/features/servers/server-outputs";
-import {
-  formatCents,
-  formatHourlyMillicents,
-} from "~/features/billing/format-money";
+import {} from "~/features/billing/format-money";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { Card } from "~/ui/Card";
 import { NumberTicker } from "~/ui/NumberTicker";
-import { useFormat } from "~/features/i18n/use-t";
 
 export function ServerBillingCard({ server }: { server: ServerDetailData }) {
   const format = useFormat();

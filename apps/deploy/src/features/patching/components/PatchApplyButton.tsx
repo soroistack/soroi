@@ -42,7 +42,9 @@ export function PatchApplyButton({ action }: { action: PatchAction }) {
       <PlanConfirmDialog
         change={flow}
         confirmLabel={
-          action.type === "postgres" ? t("patching.patchApplyButton.restartPostgres") : t("patching.patchApplyButton.restartServer")
+          action.type === "postgres"
+            ? t("patching.patchApplyButton.restartPostgres")
+            : t("patching.patchApplyButton.restartServer")
         }
       />
     </>

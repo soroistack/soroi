@@ -1,8 +1,8 @@
 import type { DatabaseDetailData } from "~/features/databases/database-types";
+import { useT } from "~/features/i18n/use-t";
 import { ActionProgress } from "~/features/operations/components/ActionProgress";
 import { Card } from "~/ui/Card";
 import { ProgressBar } from "~/ui/ProgressBar";
-import { useT } from "~/features/i18n/use-t";
 
 interface SetupProgressProps {
   database: DatabaseDetailData;
@@ -28,17 +28,11 @@ export function SetupProgress({
         restoring
           ? t("databases.setupProgress.restoringYourData")
           : busy
-            ? t(
-                "databases.setupProgress.settingUpYourDatabase",
-              )
+            ? t("databases.setupProgress.settingUpYourDatabase")
             : t("databases.setupProgress.changeInProgress")
       }
       description={
-        busy
-          ? t(
-              "databases.setupProgress.thisTakesAbout5",
-            )
-          : undefined
+        busy ? t("databases.setupProgress.thisTakesAbout5") : undefined
       }
     >
       <div className="flex flex-col gap-4">
@@ -56,12 +50,8 @@ export function SetupProgress({
             showValue
             label={
               restoring
-                ? t(
-                    "databases.setupProgress.copyingDataFromThe",
-                  )
-                : t(
-                    "databases.setupProgress.installingPostgresAndThe",
-                  )
+                ? t("databases.setupProgress.copyingDataFromThe")
+                : t("databases.setupProgress.installingPostgresAndThe")
             }
           />
         ) : null}

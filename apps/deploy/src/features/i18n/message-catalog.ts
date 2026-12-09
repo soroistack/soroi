@@ -48,10 +48,7 @@ function index() {
   return exact;
 }
 
-export function translateMessage(
-  locale: Locale,
-  message: string,
-): string {
+export function translateMessage(locale: Locale, message: string): string {
   if (locale === SOURCE_LOCALE) return message;
   const t = createTranslator(locale);
   const key = index().get(message);
@@ -72,9 +69,7 @@ export function translateMessage(
 
 // A placeholder may hold another server message, e.g. "{reason} Your card was refunded."
 function nestedMessage(locale: Locale, value: string, outer: string): string {
-  return value.length < outer.length
-    ? translateMessage(locale, value)
-    : value;
+  return value.length < outer.length ? translateMessage(locale, value) : value;
 }
 
 // Form checks in shared code return English too; the UI shows them through this.

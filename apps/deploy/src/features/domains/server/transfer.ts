@@ -49,8 +49,8 @@ import {
   requireContactFor,
   toRegistrantContact,
 } from "~/features/domains/server/service";
-import { tldOf } from "~/providers/registrar/capabilities";
 import { translateMessage } from "~/features/i18n/message-catalog";
+import { tldOf } from "~/providers/registrar/capabilities";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const YEAR_MS = 365 * DAY_MS;

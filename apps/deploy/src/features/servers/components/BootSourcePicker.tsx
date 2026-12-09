@@ -3,11 +3,11 @@ import type {
   BootSnapshot,
   CreateOptionsData,
 } from "~/features/servers/server-outputs";
+import { useT } from "~/features/i18n/use-t";
 import { snapshotMismatch } from "~/features/servers/boot-source";
 import { ImagePicker } from "~/features/servers/components/ImagePicker";
 import { OptionTile } from "~/features/servers/components/OptionTile";
 import { Tabs } from "~/ui/Tabs";
-import { useT } from "~/features/i18n/use-t";
 
 interface BootSourcePickerProps {
   images: CreateOptionsData["images"];
@@ -55,11 +55,14 @@ export function BootSourcePicker({
         },
         {
           value: "snapshot",
-          label: t("servers.bootSourcePicker.snapshotCount", { count: snapshots.length }),
+          label: t("servers.bootSourcePicker.snapshotCount", {
+            count: snapshots.length,
+          }),
           content:
             snapshots.length === 0 ? (
               <p className="text-fg-subtle text-sm">
-                {t("servers.bootSourcePicker.noSnapshotsYetTake")}</p>
+                {t("servers.bootSourcePicker.noSnapshotsYetTake")}
+              </p>
             ) : (
               <div
                 role="radiogroup"
@@ -89,7 +92,10 @@ export function BootSourcePicker({
                         {snapshot.name}
                       </span>
                       <span className="text-fg-subtle font-mono text-xs tabular-nums">
-                        {t("servers.bootSourcePicker.gbDisk", { diskSizeGb: snapshot.diskSizeGb, architecture: snapshot.architecture })}
+                        {t("servers.bootSourcePicker.gbDisk", {
+                          diskSizeGb: snapshot.diskSizeGb,
+                          architecture: snapshot.architecture,
+                        })}
                       </span>
                       {mismatch ? (
                         <span className="text-fg-subtle text-xs">

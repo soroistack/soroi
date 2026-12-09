@@ -2,9 +2,9 @@ import type { DeploymentTrigger, GitProvider } from "~/features/apps/apps";
 import { shortSha } from "~/features/apps/apps";
 import { commitUrl, firstLine } from "~/features/apps/components/app-status";
 import { DeployTriggerIcon } from "~/features/apps/components/DeployTriggerIcon";
+import { useT } from "~/features/i18n/use-t";
 import { Badge } from "~/ui/Badge";
 import { cn } from "~/ui/class-names";
-import { useT } from "~/features/i18n/use-t";
 
 interface DeployCommitProps {
   deployment: {
@@ -44,7 +44,9 @@ export function DeployCommit({
           {deployment.trigger === "rollback" ? (
             <Badge tone="flare" className="h-5 shrink-0 px-1.5">
               {deployment.rollbackOfNumber
-                ? t("apps.deployCommit.rollbackTo", { number: String(deployment.rollbackOfNumber) })
+                ? t("apps.deployCommit.rollbackTo", {
+                    number: String(deployment.rollbackOfNumber),
+                  })
                 : t("apps.deployCommit.rollback")}
             </Badge>
           ) : null}

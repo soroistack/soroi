@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AccountSettings } from "~/features/accounts/components/AccountSettings";
 import { CiTokensCard } from "~/features/apps/components/CiTokensCard";
+import { pageTitle } from "~/features/i18n/page-title";
 import { useT } from "~/features/i18n/use-t";
 import { AiAgentsCard } from "~/features/mcp/components/AiAgentsCard";
 import { WorkspaceSettings } from "~/features/workspaces/components/WorkspaceSettings";
 import { PageHeader } from "~/ui/PageHeader";
-import { pageTitle } from "~/features/i18n/page-title";
 
 export const Route = createFileRoute("/_app/settings")({
   head: () => ({

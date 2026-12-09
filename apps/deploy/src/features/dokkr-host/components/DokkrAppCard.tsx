@@ -4,11 +4,11 @@ import { ExternalLink, Server } from "lucide-react";
 import { motion } from "motion/react";
 import { DeploymentBadge } from "~/features/apps/components/DeploymentBadge";
 import { useT } from "~/features/i18n/use-t";
+import { useFormat } from "~/features/i18n/use-t";
 import { formatBytes } from "~/features/servers/format-metrics";
 import { GlassPanel } from "~/ui/GlassPanel";
 import { listItem } from "~/ui/motion-presets";
 import { StatusDot } from "~/ui/StatusDot";
-import { useFormat } from "~/features/i18n/use-t";
 
 // Dokkr itself in the app list, laid out like an app card. It deploys from GitHub Actions,
 // so it has no app page.

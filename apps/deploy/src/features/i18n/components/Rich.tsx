@@ -5,6 +5,10 @@ import { Fragment } from "react";
 import { parseMessage, renderMessage } from "~/features/i18n/message-format";
 import { useT } from "~/features/i18n/use-t";
 
+// Marks where a React node goes inside the rendered text. No message contains it.
+const MARK = String.fromCharCode(0);
+const NODE_SLOT = new RegExp(`${MARK}([A-Za-z0-9_]+)${MARK}`);
+
 // A text with <tags>, e.g. "Run <code>pnpm build</code> first." Each tag maps to an element.
 // `nodes` puts a React element where the text has {name}.
 export function Rich({
@@ -20,7 +24,7 @@ export function Rich({
 }) {
   const t = useT();
   const placeholders = Object.fromEntries(
-    Object.keys(nodes).map((name) => [name, `\u0000${name}\u0000`]),
+    Object.keys(nodes).map((name) => [name, `${MARK}${name}${MARK}`]),
   );
   const parts = renderMessage<ReactNode>(
     parseMessage(t.source(id)),
@@ -28,9 +32,9 @@ export function Rich({
     { ...values, ...placeholders },
     {
       text: (value) => {
-        if (!value.includes("\u0000")) return value;
+        if (!value.includes(MARK)) return value;
         return value
-          .split(/\u0000([A-Za-z0-9_]+)\u0000/)
+          .split(NODE_SLOT)
           .map((piece, index) => (index % 2 === 1 ? nodes[piece] : piece));
       },
       tag: (name, children) => {

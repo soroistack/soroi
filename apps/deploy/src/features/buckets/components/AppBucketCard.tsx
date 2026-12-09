@@ -72,15 +72,16 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
       setBucketId(null);
     },
   });
-  const hint =
-    t("buckets.appBucketCard.soroiDeploySetsThese");
+  const hint = t("buckets.appBucketCard.soroiDeploySetsThese");
 
   if (view.attachment) {
     const { attachment } = view;
     return (
       <Card
         title={t("buckets.appBucketCard.bucket")}
-        description={t("buckets.appBucketCard.filesSurvive", { bucket: attachment.name })}
+        description={t("buckets.appBucketCard.filesSurvive", {
+          bucket: attachment.name,
+        })}
         actions={
           <Button
             variant="ghost"
@@ -185,7 +186,9 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
           />
           <p className="text-fg-subtle text-[0.8125rem]">
             {ownFolder
-              ? t("buckets.appBucketCard.ownFolder", { prefix: view.ownFolderPrefix })
+              ? t("buckets.appBucketCard.ownFolder", {
+                  prefix: view.ownFolderPrefix,
+                })
               : t("buckets.appBucketCard.theAppGetsThe")}
           </p>
         </div>

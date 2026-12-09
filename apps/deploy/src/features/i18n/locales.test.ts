@@ -11,7 +11,11 @@ const LOCALES_DIR = path.join(__dirname, "../../locales");
 function read(code: string) {
   const file = path.join(LOCALES_DIR, `${code}.json`);
   if (!fs.existsSync(file)) return null;
-  return flattenMessages(JSON.parse(fs.readFileSync(file, "utf8")));
+  return flattenMessages(
+    JSON.parse(fs.readFileSync(file, "utf8")) as Parameters<
+      typeof flattenMessages
+    >[0],
+  );
 }
 
 const english = read(SOURCE_LOCALE);
@@ -73,10 +77,10 @@ describe.each(LOCALES.filter((locale) => locale.code !== SOURCE_LOCALE))(
         const origin = messageShape(source);
         if (sorted(shape.args).join() !== sorted(origin.args).join())
           problems.push(
-            `${key}: placeholders ${sorted(shape.args)} ≠ ${sorted(origin.args)}`,
+            `${key}: placeholders ${sorted(shape.args).join()} ≠ ${sorted(origin.args).join()}`,
           );
         if (sorted(shape.tags).join() !== sorted(origin.tags).join())
-          problems.push(`${key}: tags ${sorted(shape.tags)}`);
+          problems.push(`${key}: tags ${sorted(shape.tags).join()}`);
         for (const missing of missingPluralForms(code, source, translated))
           problems.push(`${key}: plural ${missing}`);
       }

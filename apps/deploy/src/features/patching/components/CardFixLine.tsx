@@ -1,8 +1,8 @@
 import type { CardFix } from "~/features/patching/patching";
-import { FIX_STATE_VIEW } from "~/features/patching/components/fix-state-view";
-import { cn } from "~/ui/class-names";
 import { useT } from "~/features/i18n/use-t";
 import { useFormat } from "~/features/i18n/use-t";
+import { FIX_STATE_VIEW } from "~/features/patching/components/fix-state-view";
+import { cn } from "~/ui/class-names";
 
 // The card's fix status in one line: the row that matters most, e.g. "Patch ready on apps-1".
 export function CardFixLine({ fix }: { fix: CardFix }) {

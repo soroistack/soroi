@@ -1,6 +1,7 @@
 import type { CardFix } from "~/features/patching/patching";
 import type { PatchView } from "~/features/vulnerabilities/vulnerabilities";
 import { Dialog } from "@base-ui/react/dialog";
+import { useT } from "~/features/i18n/use-t";
 import { CardFixSection } from "~/features/patching/components/CardFixSection";
 import { AiPromptButton } from "~/features/vulnerabilities/components/AiPromptButton";
 import { FixSteps } from "~/features/vulnerabilities/components/FixSteps";
@@ -8,7 +9,6 @@ import { PatchCves } from "~/features/vulnerabilities/components/PatchCves";
 import { PatchFacts } from "~/features/vulnerabilities/components/PatchFacts";
 import { toneLabel } from "~/features/vulnerabilities/vulnerabilities";
 import { cn } from "~/ui/class-names";
-import { useT } from "~/features/i18n/use-t";
 
 export function PatchDetails({
   patch,
@@ -35,10 +35,14 @@ export function PatchDetails({
         <p className="text-fg-muted text-sm">
           {patch.watch}, <span className="font-mono text-xs">{patch.id}</span>
           {patch.cveCount > 1
-            ? t("vulnerabilities.patchDetails.andMore", { count: patch.cveCount - 1 })
+            ? t("vulnerabilities.patchDetails.andMore", {
+                count: patch.cveCount - 1,
+              })
             : ""}
           {patch.replacesOlder
-            ? t("vulnerabilities.patchDetails.replaces", { count: patch.replacesOlder })
+            ? t("vulnerabilities.patchDetails.replaces", {
+                count: patch.replacesOlder,
+              })
             : ""}
         </p>
       </div>

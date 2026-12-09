@@ -1,5 +1,6 @@
 import type { LaunchOutcome } from "~/features/projects/launch-outcome";
 import { useSubscription } from "@trpc/tanstack-react-query";
+import { useMessage } from "~/features/i18n/message-catalog";
 import { useT } from "~/features/i18n/use-t";
 import { PlanStepList } from "~/features/operations/components/PlanStepList";
 import { LaunchResult } from "~/features/projects/components/LaunchResult";
@@ -8,7 +9,6 @@ import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
 import { ProgressBar } from "~/ui/ProgressBar";
-import { useMessage } from "~/features/i18n/message-catalog";
 
 interface LaunchProgressProps {
   planId: string;
@@ -86,7 +86,9 @@ export function LaunchProgress({
         </p>
       </div>
       <PlanStepList progress={progress} />
-      {failed && progress.error ? <Alert>{message(progress.error)}</Alert> : null}
+      {failed && progress.error ? (
+        <Alert>{message(progress.error)}</Alert>
+      ) : null}
       {done || (failed && finished.length > 0) ? (
         <LaunchResult outcome={outcome} />
       ) : null}
@@ -96,7 +98,9 @@ export function LaunchProgress({
             variant={done ? "secondary" : "primary"}
             onClick={onStartOver}
           >
-            {done ? t("projects.launchProgress.setUpAnotherProject") : t("projects.launchProgress.startOver")}
+            {done
+              ? t("projects.launchProgress.setUpAnotherProject")
+              : t("projects.launchProgress.startOver")}
           </Button>
         </div>
       ) : null}

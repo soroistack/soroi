@@ -10,8 +10,8 @@ import {
   DEPLOYS_PAGE_SIZE,
 } from "~/features/apps/components/app-tabs";
 import { AppDetail } from "~/features/apps/components/AppDetail";
-import { notFoundOnMissing } from "~/platform/route-errors";
 import { pageTitle } from "~/features/i18n/page-title";
+import { notFoundOnMissing } from "~/platform/route-errors";
 
 export const Route = createFileRoute("/_app/apps/$appId")({
   // deployment opens that deploy's live log above the tabs, e.g. right after a deploy starts.

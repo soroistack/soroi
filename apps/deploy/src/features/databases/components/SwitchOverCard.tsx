@@ -54,11 +54,7 @@ export function SwitchOverCard({ database }: { database: DatabaseDetailData }) {
       await queryClient.invalidateQueries({
         queryKey: trpc.databases.pathKey(),
       });
-      toast.success(
-        t(
-          "databases.switchOverCard.switchedOverYourApps",
-        ),
-      );
+      toast.success(t("databases.switchOverCard.switchedOverYourApps"));
       if (candidate) {
         await navigate({
           to: "/databases/$databaseId",
@@ -77,10 +73,15 @@ export function SwitchOverCard({ database }: { database: DatabaseDetailData }) {
         className="border-ion/35"
         title={
           candidate.onCopyPage
-            ? t("databases.switchOverCard.isCopy", { name: candidate.originalName })
+            ? t("databases.switchOverCard.isCopy", {
+                name: candidate.originalName,
+              })
             : t("databases.switchOverCard.ready", { name: candidate.copyName })
         }
-        description={t("databases.switchOverCard.description", { name: candidate.originalName, days: SWITCH_OVER_KEEP_DAYS })}
+        description={t("databases.switchOverCard.description", {
+          name: candidate.originalName,
+          days: SWITCH_OVER_KEEP_DAYS,
+        })}
         actions={
           <>
             {candidate.onCopyPage ? null : (

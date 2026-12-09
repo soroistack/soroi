@@ -3,10 +3,10 @@ import {
   CUSTOM_LIMIT,
   limitChoiceOf,
 } from "~/features/apps/components/settings-form";
+import { useT } from "~/features/i18n/use-t";
 import { Field } from "~/ui/Field";
 import { Input } from "~/ui/Input";
 import { Select } from "~/ui/Select";
-import { useT } from "~/features/i18n/use-t";
 
 interface LimitPickerProps {
   id: string;

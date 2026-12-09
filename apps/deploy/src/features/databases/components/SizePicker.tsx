@@ -1,6 +1,5 @@
 import type { DatabaseCreateOptions } from "~/features/databases/database-types";
 import type { DatabaseSize } from "~/features/databases/databases";
-import { formatCents } from "~/features/billing/format-money";
 import { SIZE_LABEL_KEYS } from "~/features/databases/database-status";
 import { useFormat } from "~/features/i18n/use-t";
 import { useT } from "~/features/i18n/use-t";
@@ -41,9 +40,7 @@ export function SizePicker({
               key={size.name}
               selected={value === size.name}
               disabled={!price}
-              disabledReason={t(
-                "databases.sizePicker.notAvailableInThis",
-              )}
+              disabledReason={t("databases.sizePicker.notAvailableInThis")}
               onSelect={() => onChange(size.name)}
             >
               <span className="text-fg text-sm font-medium">

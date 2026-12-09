@@ -184,7 +184,9 @@ export function CommandPalette() {
                     ))}
                   </Command.Group>
                 ) : null}
-                {(["Actions", t("commandPalette.commandPalette.goTo")] as const).map((group) => (
+                {(
+                  ["Actions", t("commandPalette.commandPalette.goTo")] as const
+                ).map((group) => (
                   <Command.Group
                     key={group}
                     heading={
@@ -194,16 +196,16 @@ export function CommandPalette() {
                     }
                     className={groupClasses}
                   >
-                    {commands.filter((c) => c.group === group).map(
-                      (command) => (
+                    {commands
+                      .filter((c) => c.group === group)
+                      .map((command) => (
                         <CommandPaletteItem
                           key={command.id}
                           value={command.id}
                           command={command}
                           onSelect={() => run(command)}
                         />
-                      ),
-                    )}
+                      ))}
                   </Command.Group>
                 ))}
                 {open ? (

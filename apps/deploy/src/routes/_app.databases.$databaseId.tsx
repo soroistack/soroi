@@ -1,8 +1,8 @@
-import { pageTitle } from "~/features/i18n/page-title";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { DatabaseDetail } from "~/features/databases/components/DatabaseDetail";
 import { DATABASE_TABS } from "~/features/databases/database-tabs";
+import { pageTitle } from "~/features/i18n/page-title";
 
 export const Route = createFileRoute("/_app/databases/$databaseId")({
   head: () => ({ meta: [{ title: pageTitle("pageTitles.database") }] }),
