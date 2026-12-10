@@ -10,6 +10,7 @@ import type { DeploymentLog } from "./deployment-log";
 import type { HostRuntime } from "./host-context";
 import type { Scrub } from "./scrub";
 import { tail } from "../run-process";
+import { freeDiskForBuild } from "./app-lifecycle";
 import { ensureAppNetwork } from "./app-network";
 import { buildImage } from "./build";
 import { applyCaddyConfig } from "./caddy";
@@ -258,6 +259,7 @@ export async function deployApp(
             dir,
             onLine: log.stream("build"),
           });
+          await freeDiskForBuild(runtime, log.stream("build"));
           tagMayExist = true;
           const kind = await buildImage(ctx, {
             dir,
@@ -276,6 +278,7 @@ export async function deployApp(
           log.line("build", `Built ${tag} with ${kind}`);
           digest = await imageId(runtime, tag);
         } else {
+          await freeDiskForBuild(runtime, log.stream("build"));
           tagMayExist = true;
           digest = await pullImage(ctx, {
             source,

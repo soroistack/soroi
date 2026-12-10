@@ -2,6 +2,7 @@ import type { Route } from "~/features/apps/host-protocol";
 import {
   BUILDER_NAME,
   imageRepository,
+  KEEP_IMAGES_PER_APP,
 } from "~/features/apps/engine/host-runtime";
 
 import type { HostRuntime } from "./host-context";
@@ -10,11 +11,12 @@ import { runChecked } from "../run-process";
 import { removeAppNetwork } from "./app-network";
 import { applyCaddyConfig, checkRoutes } from "./caddy";
 import { appContainers, containerAddress } from "./containers";
+import { readDiskPercent } from "./disk-space";
 import { readHostState, writeHostState } from "./host-state";
 
 // The age filter never removes cache younger than 72 h, so a day of big builds could fill
 // the disk. The size cap then drops the least recently used cache.
-export const BUILD_CACHE_MAX_SPACE = "3gb";
+export const BUILD_CACHE_MAX_SPACE = "2gb";
 
 // Changes the state under the lock and loads Caddy before saving, so the saved state always
 // matches the config Caddy runs.
@@ -150,8 +152,46 @@ export function parseDockerTime(text: string) {
   return Date.parse(`${date}T${time}${hours}:${minutes}`) || 0;
 }
 
-// Keeps the newest `keep` images of every app, and every image a container still uses.
-export async function pruneImages(runtime: HostRuntime, keep: number) {
+interface ListedImage {
+  repository: string;
+  image: string;
+  created: number;
+}
+
+// Per app: every image a container uses (the live one, a stopped app's), then the newest other
+// images until `keep` are left. With keep 2 that is the live image and one earlier version for
+// a rollback. A rollback to the earlier version makes it live, and the newer one stays.
+export function imagesToRemove(
+  images: ListedImage[],
+  used: Set<string>,
+  keep: number,
+) {
+  const byRepository = new Map<string, ListedImage[]>();
+  for (const image of images) {
+    const list = byRepository.get(image.repository) ?? [];
+    list.push(image);
+    byRepository.set(image.repository, list);
+  }
+  const remove: string[] = [];
+  for (const list of byRepository.values()) {
+    const kept = list.filter(({ image }) => used.has(image)).length;
+    const others = list
+      .filter(({ image }) => !used.has(image))
+      .sort((a, b) => b.created - a.created);
+    for (const { image } of others.slice(Math.max(0, keep - kept))) {
+      remove.push(image);
+    }
+  }
+  return remove;
+}
+
+// `trim` keeps the build cache under BUILD_CACHE_MAX_SPACE. `all` empties it, for a disk that
+// is too full to build: the next build is slower but fits.
+export async function pruneImages(
+  runtime: HostRuntime,
+  keep: number,
+  options: { cache?: "trim" | "all" } = {},
+) {
   const { ctx } = runtime;
   const listed = await runChecked(ctx.run, "docker", [
     "image",
@@ -174,27 +214,28 @@ export async function pruneImages(runtime: HostRuntime, keep: number) {
       .map((line) => line.trim())
       .filter(Boolean),
   );
-  const byRepository = new Map<string, { image: string; created: number }[]>();
+  const images: ListedImage[] = [];
   for (const line of listed.stdout.split("\n")) {
     const [repository, tag, created] = line.split("\t");
     if (!repository || !tag || tag === "<none>" || created === undefined)
       continue;
-    const images = byRepository.get(repository) ?? [];
     images.push({
+      repository,
       image: `${repository}:${tag}`,
       created: parseDockerTime(created),
     });
-    byRepository.set(repository, images);
   }
+  // One image at a time: an image Docker refuses must not stop the rest or the cache prune.
   const remove: string[] = [];
-  for (const images of byRepository.values()) {
-    images.sort((a, b) => b.created - a.created);
-    for (const { image } of images.slice(keep)) {
-      if (!used.has(image)) remove.push(image);
-    }
+  for (const image of imagesToRemove(images, used, keep)) {
+    const result = await ctx.run("docker", ["image", "rm", image]);
+    if (result.code === 0) remove.push(image);
+    else
+      ctx.log(
+        `Could not remove ${image}: ${result.stderr.trim().slice(0, 200)}`,
+      );
   }
   if (remove.length > 0) {
-    await runChecked(ctx.run, "docker", ["image", "rm", ...remove]);
     await runtime.lock(async () => {
       const state = await readHostState(ctx);
       const startCommands = Object.fromEntries(
@@ -206,25 +247,52 @@ export async function pruneImages(runtime: HostRuntime, keep: number) {
     });
   }
   await ctx.run("docker", ["image", "prune", "--force"]);
-  await ctx.run("docker", [
+  // --all includes the frontend and source records, so the cap holds for every kind of cache.
+  const prune = [
     "buildx",
     "prune",
     "--builder",
     BUILDER_NAME,
+    "--all",
     "--force",
-    "--filter",
-    "until=72h",
-  ]);
-  await ctx.run("docker", [
-    "buildx",
-    "prune",
-    "--builder",
-    BUILDER_NAME,
-    "--force",
-    "--max-used-space",
-    BUILD_CACHE_MAX_SPACE,
-  ]);
+  ];
+  if (options.cache === "all") {
+    await ctx.run("docker", prune);
+  } else {
+    await ctx.run("docker", [...prune, "--filter", "until=72h"]);
+    await ctx.run("docker", [
+      ...prune,
+      "--max-used-space",
+      BUILD_CACHE_MAX_SPACE,
+    ]);
+  }
   return remove;
+}
+
+// Builds need room for the new image, its export and new cache: about 9 GB for a big app.
+// Above this percent a deploy frees space before it builds or pulls.
+export const BUILD_CLEANUP_DISK_PERCENT = 80;
+
+// Runs in the build lane before a build or pull, so no other deploy or rollback runs meanwhile.
+// It keeps what pruneImages keeps: the live image and one earlier version of every app.
+export async function freeDiskForBuild(
+  runtime: HostRuntime,
+  say: (text: string) => void,
+) {
+  const { ctx } = runtime;
+  const before = await readDiskPercent(ctx).catch(() => null);
+  if (before === null || before < BUILD_CLEANUP_DISK_PERCENT) return;
+  say(
+    `The disk is ${Math.round(before)}% full. Removing old images and the build cache first.`,
+  );
+  const removed = await pruneImages(runtime, KEEP_IMAGES_PER_APP, {
+    cache: "all",
+  });
+  const after = await readDiskPercent(ctx).catch(() => null);
+  say(
+    `Removed ${removed.length} old ${removed.length === 1 ? "image" : "images"}.` +
+      (after === null ? "" : ` The disk is ${Math.round(after)}% full now.`),
+  );
 }
 
 // Docker can give a container a new address when it restarts after a crash. The heartbeat

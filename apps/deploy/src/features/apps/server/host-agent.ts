@@ -8,6 +8,7 @@ import type {
 import type { DbOrTx } from "~/platform/db";
 import { and, eq, gt, isNull, lt, sql } from "drizzle-orm";
 import { HOST_COMMAND_TYPES } from "~/features/apps/apps";
+import { KEEP_IMAGES_PER_APP } from "~/features/apps/engine/host-runtime";
 import {
   deploymentLogRequestSchema,
   HOST_PROTOCOL_VERSION,
@@ -48,8 +49,6 @@ export type AppServerRow = typeof AppServer.$inferSelect;
 // One sample per server this often. 288 rows a day per server.
 export const SAMPLE_EVERY_MS = 5 * 60 * 1000;
 export const SAMPLE_RETENTION_MS = 8 * 24 * 60 * 60 * 1000;
-// Every deploy leaves an image behind. The previous one stays for a quick rollback.
-export const KEEP_IMAGES_PER_APP = 2;
 // Logs kept per deployment. Later chunks are dropped and the deployment is marked truncated.
 export const MAX_LOG_BYTES_PER_DEPLOYMENT = 2 * 1024 * 1024;
 

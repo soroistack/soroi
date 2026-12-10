@@ -4,6 +4,8 @@ export const DOCKER_NETWORK = "dokkr";
 // BuildKit builder in its own container, so the build memory and CPU limits hold.
 export const BUILDER_NAME = "dokkr-builder";
 export const DOCKER_MAJOR = "29";
+// The live image and one earlier version per app, for a rollback.
+export const KEEP_IMAGES_PER_APP = 2;
 
 export const RAILPACK_VERSION = "0.43.0";
 export const RAILPACK_SHA256 =
