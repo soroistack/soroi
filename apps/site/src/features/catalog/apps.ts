@@ -101,6 +101,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.72 0.13 35)",
   },
   {
+    id: "pdf",
+    status: statusOf("pdf"),
+    name: "PDF",
+    job: "Read, mark up and sign PDFs",
+    summary:
+      "Read, highlight, fill in and sign PDFs in the browser. Rotate, reorder, merge and split pages.",
+    logo: appLogos.pdf,
+    accent: "oklch(0.7 0.16 22)",
+  },
+  {
     id: "slides",
     status: statusOf("slides"),
     name: "Slides",

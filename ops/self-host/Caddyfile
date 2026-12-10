@@ -40,6 +40,10 @@ files.{$SOROI_DOMAIN} {
 	reverse_proxy files:3000
 }
 
+pdf.{$SOROI_DOMAIN} {
+	reverse_proxy pdf:3000
+}
+
 slides.{$SOROI_DOMAIN} {
 	reverse_proxy slides:3000
 }

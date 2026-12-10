@@ -120,6 +120,26 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The share dialog of a folder in Soroi Files",
     },
   },
+  pdf: {
+    title: "PDFs you can read, mark up and sign",
+    lead: "Open a PDF in the browser, highlight it, fill in its form, sign it and save it again. Your agent reads it too.",
+    description:
+      "Soroi PDF keeps your team's PDFs: read them, change their pages, mark them up, fill in forms and sign them in the browser.",
+    mainAlt: "A contract in Soroi PDF with page thumbnails on the left and a highlighted paragraph",
+    features: [
+      ["Read", "Zoom, fit to width, thumbnails, jump to a page, search and copy text."],
+      ["Pages", "Rotate, delete and reorder pages, merge PDFs, or split pages out into a new PDF."],
+      ["Mark up", "Highlight, draw, add text and leave notes."],
+      ["Forms", "Fill in the form fields of a PDF."],
+      ["Sign", "Draw your signature or type it, and place it on the page."],
+      ["Agents", "Your own AI agent reads the text of each page and changes PDFs over MCP."],
+    ],
+    detail: {
+      title: "Sign without printing",
+      text: "Fill in the form, draw or type your signature, and save the signed PDF as a new file or over the old one.",
+      alt: "The signature dialog of Soroi PDF with a drawn signature",
+    },
+  },
   slides: {
     title: "Slides you draw",
     lead: "Sketch your talk on one open canvas. Each frame is a slide, and presenting glides from one to the next.",

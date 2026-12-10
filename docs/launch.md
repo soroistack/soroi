@@ -39,6 +39,7 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 | `time` (added 2026-12-04) | `apps/time/Dockerfile` | `/api/health` | `node .output/release.cjs` | time.soroi.dev | Account's, role `soroi_time` |
 | `chat` (added 2026-12-08) | `apps/chat/Dockerfile` | `/api/health` | `node .output/release.cjs` | chat.soroi.dev | Account's, role `soroi_chat`; persistent folder `/data` (files) |
 | `support` (added 2026-12-09) | `apps/support/Dockerfile` | `/api/health` | `node .output/release.cjs` | support.soroi.dev | Account's, role `soroi_support`; MX of support.soroi.dev to Resend Receiving |
+| `pdf` (added 2026-12-10) | `apps/pdf/Dockerfile` | `/api/health` | `node .output/release.cjs` | pdf.soroi.dev | Account's, role `soroi_pdf`; persistent folder `/data` (`PDF_DIR`) or an attached bucket |
 | `analytics` | `apps/analytics/Dockerfile` | `/api/health` | `node .output/release.mjs` | analytics.soroi.dev | its own, plus role `soroi_analytics` |
 | `errors` | `apps/errors/Dockerfile` | `/api/health` | none | errors.soroi.dev | SQLite in `/data`, plus role `soroi_errors` |
 | `git` | `apps/git/suite.Dockerfile` | `/health` | none | git.soroi.dev | its own, repos in `/data`, plus role `soroi_git` |

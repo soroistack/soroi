@@ -13,6 +13,7 @@ export type SuiteAppId =
   | "calendar"
   | "docs"
   | "files"
+  | "pdf"
   | "slides"
   | "sheets"
   | "photos"
@@ -77,6 +78,7 @@ export const suiteApps: SuiteApp[] = [
   { id: "calendar", name: "Calendar", job: "Calendars and shared events", subdomain: "calendar", devPort: 3130, accountDatabase: "tenant" },
   { id: "docs", name: "Docs", job: "Documents on real pages", subdomain: "docs", devPort: 3145, accountDatabase: "tenant" },
   { id: "files", name: "Files", job: "Files and folders you share", subdomain: "files", devPort: 3225, accountDatabase: "tenant" },
+  { id: "pdf", name: "PDF", job: "Read, mark up and sign PDFs", subdomain: "pdf", devPort: 3245, accountDatabase: "tenant" },
   { id: "slides", name: "Slides", job: "Slide decks", subdomain: "slides", devPort: 3185, accountDatabase: "tenant" },
   { id: "sheets", name: "Sheets", job: "Spreadsheets", subdomain: "sheets", devPort: 3150, accountDatabase: "tenant" },
   { id: "photos", name: "Photos", job: "Photos and videos", subdomain: "photos", devPort: 3140, accountDatabase: "tenant" },

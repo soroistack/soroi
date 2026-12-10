@@ -158,6 +158,18 @@ services:
     volumes:
       - files:/data
 
+  pdf:
+    <<: *app
+    image: ghcr.io/soroistack/pdf:${SOROI_VERSION:-main}
+    profiles: [pdf]
+    environment:
+      <<: *env
+      BASE_URL: https://pdf.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_pdf:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      PDF_DIR: /data/pdf
+    volumes:
+      - pdf:/data
+
   slides:
     <<: *app
     image: ghcr.io/soroistack/slides:${SOROI_VERSION:-main}
@@ -305,5 +317,6 @@ volumes:
   caddy:
   photos:
   files:
+  pdf:
   chat:
   errors:
