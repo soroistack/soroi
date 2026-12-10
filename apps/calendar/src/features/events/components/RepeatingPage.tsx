@@ -108,9 +108,18 @@ export function RepeatingPage() {
                   row.next &&
                     ageOn(row.seriesStart, row.next, row.birthYearKnown),
                 )
-              : ruleLabel(row, timeZone)
+              : ruleLabel(row, timeZone, session.timeFormat === "12h")
           }
-          next={row.next && nextLabel(row.next, row.allDay, timeZone, today)}
+          next={
+            row.next &&
+            nextLabel(
+              row.next,
+              row.allDay,
+              timeZone,
+              today,
+              session.timeFormat === "12h",
+            )
+          }
           calendarName={calendar?.name ?? ""}
           hue={hueStyle(calendar?.color ?? "sky")}
           onOpen={() =>

@@ -1,8 +1,8 @@
 import type { VisibleCalendarRow } from "~/features/calendars/components/calendar-types";
 import type { EventForm } from "~/features/events/event-form";
-import type { Repeat } from "~/features/events/repeat";
 import type { TaskDraft } from "~/features/tasks/plan";
 import { useState } from "react";
+import { appUrl } from "@soroi/suite/urls";
 import {
   Button,
   buttonVariants,
@@ -12,14 +12,23 @@ import {
   Modal,
 } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Video } from "lucide-react";
+import { MapPin, Video } from "lucide-react";
 import { toast } from "sonner";
 import { useCalendarList } from "~/features/calendars/components/use-calendar-list";
-import { fieldsOfForm, moveStartDate } from "~/features/events/event-form";
+import { RepeatFields } from "~/features/events/components/RepeatFields";
+import {
+  fieldsOfForm,
+  moveStartDate,
+  moveStartTime,
+} from "~/features/events/event-form";
 import { joinLink } from "~/features/events/join-link";
-import { REPEATS, repeatLabels } from "~/features/events/repeat";
+import { DateField } from "~/features/fields/components/DateField";
+import { TimeField } from "~/features/fields/components/TimeField";
+import { PlaceField } from "~/features/places/components/PlaceField";
+import { useHour12 } from "~/features/session/use-hour12";
 import { KindSwitch } from "~/features/views/components/KindSwitch";
 import { weekdayName } from "~/features/views/format";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 
 const field = cn(inputClasses, "h-10");
@@ -43,6 +52,7 @@ export function EventDialog({
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const list = useCalendarList();
+  const hour12 = useHour12();
   const [form, setForm] = useState(initial);
   const writable = calendars.filter(
     (row) => row.role !== "view" && !row.feed && row.listed,
@@ -126,63 +136,61 @@ export function EventDialog({
             className={cn(inputClasses, "h-11 text-base font-medium")}
           />
           <div className="grid grid-cols-[1fr_auto] items-end gap-x-3 gap-y-3">
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="event-start" className="text-sm font-medium">
                 Starts{" "}
                 <span className="text-fg-subtle font-normal">
                   {weekdayName(form.startDate)}
                 </span>
-              </span>
-              <input
-                type="date"
+              </label>
+              <DateField
+                id="event-start"
                 required
                 value={form.startDate}
-                onChange={(event) =>
-                  setForm((current) =>
-                    moveStartDate(current, event.target.value),
-                  )
+                onChange={(day) =>
+                  setForm((current) => moveStartDate(current, day))
                 }
-                className={field}
               />
-            </label>
+            </div>
             {form.allDay ? (
               <span />
             ) : (
-              <input
-                type="time"
+              <TimeField
                 required
                 aria-label="Start time"
+                hour12={hour12}
                 value={form.startTime}
-                onChange={(event) => set({ startTime: event.target.value })}
-                className={cn(field, "w-32")}
+                onChange={(startTime) =>
+                  setForm((current) => moveStartTime(current, startTime))
+                }
+                className="w-32"
               />
             )}
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="event-end" className="text-sm font-medium">
                 Ends{" "}
                 <span className="text-fg-subtle font-normal">
                   {weekdayName(form.endDate)}
                 </span>
-              </span>
-              <input
-                type="date"
+              </label>
+              <DateField
+                id="event-end"
                 required
                 min={form.startDate}
                 value={form.endDate}
-                onChange={(event) => set({ endDate: event.target.value })}
-                className={field}
+                onChange={(endDate) => set({ endDate })}
               />
-            </label>
+            </div>
             {form.allDay ? (
               <span />
             ) : (
-              <input
-                type="time"
+              <TimeField
                 required
                 aria-label="End time"
+                hour12={hour12}
                 value={form.endTime}
-                onChange={(event) => set({ endTime: event.target.value })}
-                className={cn(field, "w-32")}
+                onChange={(endTime) => set({ endTime })}
+                className="w-32"
               />
             )}
           </div>
@@ -195,36 +203,7 @@ export function EventDialog({
             />
             Any time
           </label>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Repeat</span>
-              <select
-                value={form.repeat}
-                onChange={(event) =>
-                  set({ repeat: event.target.value as Repeat })
-                }
-                className={cn(field, "cursor-pointer")}
-              >
-                {REPEATS.map((repeat) => (
-                  <option key={repeat} value={repeat}>
-                    {repeatLabels[repeat]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {form.repeat === "none" ? null : (
-              <label className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium">Until (optional)</span>
-                <input
-                  type="date"
-                  min={form.startDate}
-                  value={form.repeatUntil}
-                  onChange={(event) => set({ repeatUntil: event.target.value })}
-                  className={field}
-                />
-              </label>
-            )}
-          </div>
+          <RepeatFields form={form} set={set} />
           {readOnly ? null : (
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-medium">Calendar</span>
@@ -248,14 +227,34 @@ export function EventDialog({
               Place
             </label>
             <div className="flex gap-2">
-              <input
+              <PlaceField
                 id="event-place"
                 value={form.location}
-                maxLength={200}
-                onChange={(event) => set({ location: event.target.value })}
-                placeholder="An address or a meeting link"
-                className={cn(field, "min-w-0 flex-1")}
+                timeZone={timeZone}
+                onChange={(location) => set({ location })}
+                onMeeting={(meeting) =>
+                  setForm((current) =>
+                    current.title
+                      ? current
+                      : { ...current, title: meeting.title },
+                  )
+                }
               />
+              {form.location.trim() && !joinLink(form.location) ? (
+                <a
+                  href={appUrl(
+                    "map",
+                    SOROI_DOMAIN,
+                    `/?q=${encodeURIComponent(form.location.trim())}`,
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={buttonVariants()}
+                >
+                  <MapPin />
+                  Map
+                </a>
+              ) : null}
               {joinLink(form.location) ? (
                 <a
                   href={joinLink(form.location)!}

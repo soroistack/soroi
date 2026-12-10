@@ -1,6 +1,10 @@
 import { z } from "zod/v4";
 import { EVENT_KINDS } from "~/features/events/kind";
-import { REPEATS } from "~/features/events/repeat";
+import {
+  MAX_REPEAT_COUNT,
+  MAX_REPEAT_EVERY,
+  REPEATS,
+} from "~/features/events/repeat";
 import {
   agenda,
   createEvent,
@@ -25,6 +29,16 @@ const fields = z.object({
   allDay: z.boolean(),
   repeat: z.enum(REPEATS),
   repeatUntil: dayKey.nullable(),
+  // Optional, so an older phone or desktop app that does not know them keeps them on update.
+  repeatEvery: z.number().int().min(1).max(MAX_REPEAT_EVERY).optional(),
+  repeatWeekdays: z.array(z.number().int().min(1).max(7)).max(7).optional(),
+  repeatCount: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_REPEAT_COUNT)
+    .nullable()
+    .optional(),
   location: z.string().max(200),
   notes: z.string().max(5000),
 });

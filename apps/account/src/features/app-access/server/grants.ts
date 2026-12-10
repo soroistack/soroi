@@ -8,7 +8,7 @@ import { accountDatabaseRole, suiteApps } from "@soroi/suite/apps";
 // Apps see who is signed in. They never see password hashes, second factors or e-mail links.
 const READ_AUTH = [
   "grant usage on schema auth to {role}",
-  "grant select (id, email, email_verified_at, name, image, has_password, created_at) on auth.users to {role}",
+  "grant select (id, email, email_verified_at, name, image, has_password, created_at, time_format) on auth.users to {role}",
   "grant select on auth.workspaces, auth.members to {role}",
   // Apps read and renew sessions, switch the workspace and sign out. They cannot make a session.
   "grant select, delete on auth.sessions to {role}",

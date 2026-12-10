@@ -16,6 +16,7 @@ import {
 import { ageOn } from "~/features/events/kind";
 import {
   createEvent,
+  getEvent,
   listOccurrences,
   listSeries,
   updateEvent,
@@ -378,6 +379,71 @@ describe("birthdays and repeating events", () => {
       new Date("2026-12-03T10:00:00Z"),
     );
     expect(series.at(-1)).toMatchObject({ title: "Old course", next: null });
+  });
+});
+
+describe("custom repeats", () => {
+  it("keeps the custom rule when a change leaves it out, as older apps do", async () => {
+    const { id } = await createCalendar(db, owner, {
+      name: "Custom",
+      color: "teal",
+    });
+    const created = await createEvent(db, owner, {
+      calendarId: id,
+      kind: "event",
+      birthYearKnown: false,
+      title: "Swimming",
+      startsAt: new Date("2026-12-02T16:00:00Z"),
+      endsAt: new Date("2026-12-02T17:00:00Z"),
+      allDay: false,
+      repeat: "weekly",
+      repeatUntil: null,
+      repeatEvery: 2,
+      repeatWeekdays: [3, 1, 3],
+      repeatCount: 4,
+      location: "",
+      notes: "",
+    });
+    await updateEvent(db, owner, created.id, { title: "Swim" });
+    expect(await getEvent(db, owner, created.id)).toMatchObject({
+      title: "Swim",
+      repeatEvery: 2,
+      repeatWeekdays: [1, 3],
+      repeatCount: 4,
+    });
+    const shown = await listOccurrences(db, owner, {
+      start: "2026-11-30",
+      end: "2027-02-01",
+      timeZone: "UTC",
+    });
+    expect(
+      shown
+        .filter((row) => row.id === created.id)
+        .map((row) => row.start.toISOString().slice(0, 10)),
+    ).toEqual(["2026-12-02", "2026-12-14", "2026-12-16", "2026-12-28"]);
+  });
+
+  it("refuses an end date together with a number of times", async () => {
+    const { id } = await createCalendar(db, owner, {
+      name: "Both ends",
+      color: "teal",
+    });
+    await expect(
+      createEvent(db, owner, {
+        calendarId: id,
+        kind: "event",
+        birthYearKnown: false,
+        title: "Course",
+        startsAt: new Date("2026-12-02T16:00:00Z"),
+        endsAt: new Date("2026-12-02T17:00:00Z"),
+        allDay: false,
+        repeat: "daily",
+        repeatUntil: "2027-01-01",
+        repeatCount: 5,
+        location: "",
+        notes: "",
+      }),
+    ).rejects.toThrow("not both");
   });
 });
 

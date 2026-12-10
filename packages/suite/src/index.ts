@@ -21,3 +21,5 @@ export {
   memberHue,
   viewerColor,
 } from "./member-colors";
+export type { TimeFormat } from "./time-format";
+export { timeFormatOf, timeFormats } from "./time-format";

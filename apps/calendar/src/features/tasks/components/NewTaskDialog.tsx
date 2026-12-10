@@ -4,6 +4,9 @@ import { Button, cn, inputClasses, Modal } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useCalendarList } from "~/features/calendars/components/use-calendar-list";
+import { DateField } from "~/features/fields/components/DateField";
+import { TimeField } from "~/features/fields/components/TimeField";
+import { useHour12 } from "~/features/session/use-hour12";
 import { KindSwitch } from "~/features/views/components/KindSwitch";
 import { weekdayName } from "~/features/views/format";
 import { useTRPC } from "~/platform/trpc-client";
@@ -24,6 +27,7 @@ export function NewTaskDialog({
   onEvent: (draft: TaskDraft) => void;
   onClose: () => void;
 }) {
+  const hour12 = useHour12();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const list = useCalendarList();
@@ -78,27 +82,26 @@ export function NewTaskDialog({
           className={cn(inputClasses, "h-11 text-base font-medium")}
         />
         <div className="grid grid-cols-[1fr_auto] items-end gap-3">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="task-due" className="text-sm font-medium">
               Due{" "}
               <span className="text-fg-subtle font-normal">
                 {weekdayName(draft.date)}
               </span>
-            </span>
-            <input
-              type="date"
+            </label>
+            <DateField
+              id="task-due"
               required
               value={draft.date}
-              onChange={(event) => set({ date: event.target.value })}
-              className={field}
+              onChange={(date) => set({ date })}
             />
-          </label>
-          <input
-            type="time"
+          </div>
+          <TimeField
             aria-label="Time (optional)"
+            hour12={hour12}
             value={draft.time}
-            onChange={(event) => set({ time: event.target.value })}
-            className={cn(field, "w-32")}
+            onChange={(time) => set({ time })}
+            className="w-32"
           />
         </div>
         {workspaces.length > 1 ? (

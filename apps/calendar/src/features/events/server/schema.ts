@@ -1,9 +1,11 @@
 import type { EventKind } from "~/features/events/kind";
 import type { Repeat } from "~/features/events/repeat";
+import { sql } from "drizzle-orm";
 import {
   boolean,
   date,
   index,
+  integer,
   text,
   timestamp,
   uuid,
@@ -29,6 +31,15 @@ export const event = calendarSchema.table(
     repeat: text().$type<Repeat>().notNull().default("none"),
     // The last day a repeat may start on, in the time zone of the person who saved it.
     repeatUntil: date({ mode: "string" }),
+    // Every n days, weeks, months or years.
+    repeatEvery: integer().notNull().default(1),
+    // Weekly only: ISO weekdays, 1 is Monday. Empty means the weekday of the first start.
+    repeatWeekdays: integer()
+      .array()
+      .notNull()
+      .default(sql`'{}'::integer[]`),
+    // The series ends after this many times. Null for no limit.
+    repeatCount: integer(),
     location: text().notNull().default(""),
     notes: text().notNull().default(""),
     createdBy: uuid().notNull(),

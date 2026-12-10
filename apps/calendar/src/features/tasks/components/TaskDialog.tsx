@@ -1,14 +1,15 @@
 import type { NotesTask } from "~/features/tasks/plan";
 import { useState } from "react";
 import { appUrl } from "@soroi/suite/urls";
-import { Button, cn, inputClasses, Modal } from "@soroi/ui";
+import { Button, Modal } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
+import { DateField } from "~/features/fields/components/DateField";
+import { TimeField } from "~/features/fields/components/TimeField";
+import { useHour12 } from "~/features/session/use-hour12";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
-
-const field = cn(inputClasses, "h-10");
 
 // The date of a Soroi Notes page, and a quick Done for tasks. Other task fields are edited in Notes.
 export function TaskDialog({
@@ -18,6 +19,7 @@ export function TaskDialog({
   task: NotesTask;
   onClose: () => void;
 }) {
+  const hour12 = useHour12();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [date, setDate] = useState(task.when.date);
@@ -68,40 +70,42 @@ export function TaskDialog({
           Open the page in Soroi Notes
         </a>
         <div className="grid grid-cols-[1fr_auto] items-end gap-3">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">Starts</span>
-            <input
-              type="date"
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="task-start" className="text-sm font-medium">
+              Starts
+            </label>
+            <DateField
+              id="task-start"
               required
               value={date}
-              onChange={(event) => setDate(event.target.value)}
-              className={field}
+              onChange={setDate}
             />
-          </label>
-          <input
-            type="time"
+          </div>
+          <TimeField
             aria-label="Start time"
+            hour12={hour12}
             value={time}
-            onChange={(event) => setTime(event.target.value)}
-            className={cn(field, "w-32")}
+            onChange={setTime}
+            className="w-32"
           />
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">Ends (optional)</span>
-            <input
-              type="date"
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="task-end" className="text-sm font-medium">
+              Ends (optional)
+            </label>
+            <DateField
+              id="task-end"
               min={date}
               value={endDate}
-              onChange={(event) => setEndDate(event.target.value)}
-              className={field}
+              onChange={setEndDate}
             />
-          </label>
-          <input
-            type="time"
+          </div>
+          <TimeField
             aria-label="End time"
+            hour12={hour12}
             disabled={!time}
             value={time ? endTime : ""}
-            onChange={(event) => setEndTime(event.target.value)}
-            className={cn(field, "w-32 disabled:opacity-50")}
+            onChange={setEndTime}
+            className="w-32"
           />
         </div>
         <div className="flex items-center gap-2">

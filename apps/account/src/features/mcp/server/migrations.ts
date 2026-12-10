@@ -68,6 +68,13 @@ const migrations: Migration[] = [
          and (select count(*) from auth.members o where o.user_id = c.user_id) = 1`,
     ],
   },
+  {
+    id: 4,
+    statements: [
+      // The person's clock: '24h' or '12h', null for the default 24-hour. Every app may read it.
+      `alter table auth.users add column if not exists time_format text check (time_format in ('24h', '12h'))`,
+    ],
+  },
 ];
 
 export function migrateMcp(pool: pg.Pool) {

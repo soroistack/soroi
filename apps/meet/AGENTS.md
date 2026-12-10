@@ -27,6 +27,7 @@ Meet is lean on purpose (KAA-78): meetings with a link, guests with a name, came
 - `room.lookup` and `room.join` are public procedures. `join` gives a LiveKit token for 10 minutes; a call goes on after it expires. The LiveKit room name is the meeting id. Each join gets its own identity (`<user id or guest>-<random>`), so one person can join from two tabs.
 - The token's metadata says `{ guest }`. Tiles show "Guest" for people who are not members of the meeting's workspace.
 - A planned meeting has both `starts_at` and `ends_at`, at most 12 hours apart; an instant one has neither. Planned meetings that have not ended list first. The link works at any time.
+- Calendar's Place field lists the person's meetings. Meet's release grants `soroi_calendar` select on the `meet.meeting` columns it reads (`scripts/release.ts`). Keep those columns, or change both apps.
 - Calendar link: the Calendar button opens `calendar.<domain>/?title=&start=&end=&place=<link>`; Calendar fills in a new event and shows Join for a place that is a link. Meet never writes Calendar's tables. Agents do the same with `create_meeting`, then `calendar_create_event` with the link as `location`.
 - "In the call" counts come from LiveKit's server API (`listRooms`, 2 s timeout). When LiveKit is down the list still loads, with no counts.
 - The suite's `permissions-policy` turns the camera and the microphone off. Meet's `MEET_HEADERS` allow camera, microphone and display capture for its own origin only.

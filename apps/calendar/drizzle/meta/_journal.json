@@ -43,6 +43,13 @@
       "when": 1796653356814,
       "tag": "0005_personal",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796890282490,
+      "tag": "0006_custom_repeat",
+      "breakpoints": true
     }
   ]
 }
