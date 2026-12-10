@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import type { Item, ListMode, Role } from "~/features/browser/types";
 import type { PickedFile } from "~/features/uploads/upload-queue";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { cn } from "@soroi/ui";
 import { FileIcon } from "~/features/browser/components/FileIcon";
 import { ItemLink } from "~/features/browser/components/ItemLink";
 import { ItemMenu } from "~/features/browser/components/ItemMenu";
 import { NameDialog } from "~/features/browser/components/NameDialog";
+import { SelectionBar } from "~/features/browser/components/SelectionBar";
+import { download } from "~/features/browser/download";
 import { canEdit, NODE_DRAG_TYPE } from "~/features/browser/types";
 import { useNodeActions } from "~/features/browser/use-node-actions";
 import { formatBytes } from "~/features/nodes/file-types";
@@ -39,7 +41,18 @@ export function ItemList({
   const actions = useNodeActions();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [over, setOver] = useState<string | null>(null);
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const member = mode.kind === "member";
+  // Ids of items that left the list (moved, trashed, another folder) drop out of the selection.
+  const selected = items.filter((item) => picked.has(item.id));
+  const clear = useCallback(() => setPicked(new Set()), []);
+  const toggle = (id: string) =>
+    setPicked((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   return (
     <>
@@ -48,6 +61,7 @@ export function ItemList({
           const role = roleOf(item);
           const editable = member && canEdit(role);
           const changesItself = editable && (!sharedRoots || role === "owner");
+          const isPicked = picked.has(item.id);
           return (
             <li
               key={item.id}
@@ -87,9 +101,21 @@ export function ItemList({
               }}
               className={cn(
                 "group rounded-control hover:bg-raised/50 flex items-center gap-4 px-3 transition-colors",
+                isPicked && "bg-accent/10 hover:bg-accent/10",
                 over === item.id && "bg-accent/15 hover:bg-accent/15",
               )}
             >
+              <input
+                type="checkbox"
+                checked={isPicked}
+                onChange={() => toggle(item.id)}
+                aria-label={`Select ${item.name}`}
+                className={cn(
+                  "accent-accent size-4 shrink-0 cursor-pointer transition-opacity",
+                  selected.length === 0 &&
+                    "pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100",
+                )}
+              />
               <ItemLink item={item} mode={mode}>
                 <FileIcon kind={item.kind} mime={item.mime} />
                 <span className="flex min-w-0 flex-col">
@@ -135,6 +161,15 @@ export function ItemList({
           );
         })}
       </ul>
+      {selected.length > 0 ? (
+        <SelectionBar
+          count={selected.length}
+          total={items.length}
+          onSelectAll={() => setPicked(new Set(items.map((item) => item.id)))}
+          onDownload={() => download(selected, mode)}
+          onClear={clear}
+        />
+      ) : null}
       {dialog?.type === "rename" ? (
         <NameDialog
           title={`Rename ${dialog.item.kind}`}

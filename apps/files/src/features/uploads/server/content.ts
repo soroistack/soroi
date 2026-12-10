@@ -30,7 +30,7 @@ export function parseRange(header: string | null, size: number) {
 }
 
 // "attachment; filename=…" with a plain fallback and the UTF-8 name.
-function disposition(kind: "inline" | "attachment", name: string) {
+export function disposition(kind: "inline" | "attachment", name: string) {
   const plain = name.replace(/[^\x20-\x7e]|["\\]/g, "_");
   return `${kind}; filename="${plain}"; filename*=UTF-8''${encodeURIComponent(name)}`;
 }

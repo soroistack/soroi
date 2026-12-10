@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Files is a Drive for a workspace: folders, uploads, previews, trash, sharing, and MCP tools. KAA-84 has the decisions. Moving other apps' uploads into Files, the "Attach from Files" picker, folder zip download and the Burrow network share are follow-up issues. Do not add them without a decision there.
+Files is a Drive for a workspace: folders, uploads, previews, trash, sharing, and MCP tools. KAA-84 has the decisions. Moving other apps' uploads into Files, the "Attach from Files" picker and the Burrow network share are follow-up issues. Do not add them without a decision there.
 
 ## Structure
 
@@ -39,6 +39,9 @@ Files is a Drive for a workspace: folders, uploads, previews, trash, sharing, an
 - `/api/content/:id` is a plain Nitro route. Images (no SVG), PDF, video and audio show inline. Text-like files are sent as `text/plain`. Everything else downloads as `application/octet-stream`.
 - Every response except PDF gets a `sandbox` CSP. PDFs need the browser viewer, so the route rule in `nitro.config.ts` only allows framing from the same origin.
 - Range requests must keep working: video seeking and the text preview use them.
+- `/api/zip` (KAA-102) zips folders and selections while the client reads: one chunk of one file at a time, never a whole file or zip in memory. Already compressed types are stored, the rest is deflated. ZIP64 starts past 4 GB.
+- The zip checks `accessTo` for each picked id and leaves out what the actor cannot see. Everything under a visible folder is in, except the trash. A missing blob skips that file, not the whole zip.
+- Long selections come as a POST form with `id` fields, because they do not fit in a URL.
 
 ## Docs and Sheets
 

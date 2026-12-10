@@ -26,5 +26,9 @@ export default defineConfig({
       method: "GET",
       handler: "./src/features/uploads/server/content-route.ts",
     },
+    {
+      route: "/api/zip",
+      handler: "./src/features/downloads/server/zip-route.ts",
+    },
   ],
 });

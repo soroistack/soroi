@@ -1,6 +1,6 @@
 import type { Item, ListMode } from "~/features/browser/types";
 import { Download, MoreHorizontal, Pencil, Share2, Trash2 } from "lucide-react";
-import { contentUrl } from "~/features/browser/content-url";
+import { download } from "~/features/browser/download";
 import { MenuItem } from "~/ui/MenuItem";
 import { Popover } from "~/ui/Popover";
 
@@ -23,8 +23,6 @@ export function ItemMenu({
   onShare: () => void;
   onTrash: () => void;
 }) {
-  const hasDownload = item.kind === "file";
-  if (!hasDownload && !canRename && !canTrash && !canShare) return null;
   return (
     <Popover
       label={`Actions for ${item.name}`}
@@ -34,17 +32,15 @@ export function ItemMenu({
     >
       {(close) => (
         <>
-          {hasDownload ? (
-            <MenuItem
-              onClick={() => {
-                close();
-                window.location.assign(contentUrl(item.id, mode, true));
-              }}
-            >
-              <Download />
-              Download
-            </MenuItem>
-          ) : null}
+          <MenuItem
+            onClick={() => {
+              close();
+              download([item], mode);
+            }}
+          >
+            <Download />
+            {item.kind === "folder" ? "Download as zip" : "Download"}
+          </MenuItem>
           {canShare ? (
             <MenuItem
               onClick={() => {

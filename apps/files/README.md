@@ -19,6 +19,7 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 
 - Upload with the buttons, or drop files and folders anywhere. Drop onto a folder row to upload into it. Drag rows onto a folder or a breadcrumb to move them.
 - Images, PDF, video, audio and text files open in a preview. Everything else downloads.
+- Download a folder, or tick several items, to get one zip. This works on share links too.
 - "New version" replaces a file's content and keeps its links and shares.
 - Files are private to the person who uploads them. Share a file or folder with workspace members (view or edit), or with a link (view or edit). An edit link lets visitors upload into the folder.
 - "Docs and Sheets" lists the workspace's documents and sheets. They open in their own app.
