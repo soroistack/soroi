@@ -9,6 +9,17 @@ export type EmbedMarker = {
   selected?: boolean;
 };
 
+// A person who shares their location (Soroi Find). `accuracy` is in metres and draws a halo.
+export type EmbedPerson = {
+  id: string;
+  initials: string;
+  color: string;
+  position: LngLat;
+  accuracy: number | null;
+  // An old fix is drawn faded.
+  stale: boolean;
+};
+
 export type ToEmbed =
   | { type: "routes"; routes: NavRoute[]; selected: number }
   | { type: "markers"; markers: EmbedMarker[] }
@@ -22,10 +33,13 @@ export type ToEmbed =
     }
   // The dashed walk from a parking lot to the destination.
   | { type: "walk"; line: LngLat[] | null }
-  | { type: "fly"; center: LngLat; zoom: number };
+  | { type: "fly"; center: LngLat; zoom: number }
+  | { type: "people"; people: EmbedPerson[] }
+  | { type: "fitPoints"; points: LngLat[]; bottom: number };
 
 export type FromEmbed =
   | { type: "ready" }
   | { type: "longpress"; position: LngLat }
   | { type: "tap" }
-  | { type: "moved"; center: LngLat };
+  | { type: "moved"; center: LngLat }
+  | { type: "person"; id: string };

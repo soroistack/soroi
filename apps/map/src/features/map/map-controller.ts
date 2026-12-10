@@ -1,4 +1,4 @@
-import type { LngLat, NavRoute } from "@soroi/map-nav";
+import type { EmbedPerson, LngLat, NavRoute } from "@soroi/map-nav";
 import type {
   Feature as GeoFeature,
   FeatureCollection,
@@ -75,7 +75,7 @@ function setData(map: MapLibreMap, id: string, data: FeatureCollection) {
 export function addOverlays(map: MapLibreMap, theme: MapTheme) {
   if (map.getSource("routes")) return;
   const halo = theme === "dark" ? "#14171d" : "#ffffff";
-  for (const id of ["routes", "walk", "markers", "puck"]) {
+  for (const id of ["routes", "walk", "markers", "puck", "people"]) {
     map.addSource(id, { type: "geojson", data: EMPTY });
   }
 
@@ -225,6 +225,51 @@ export function addOverlays(map: MapLibreMap, theme: MapTheme) {
       "circle-stroke-width": 3,
     },
   });
+
+  // People in Soroi Find: an accuracy halo in metres, a dot in their colour and their initials.
+  map.addLayer({
+    id: "people-accuracy",
+    type: "circle",
+    source: "people",
+    paint: {
+      "circle-radius": [
+        "interpolate",
+        ["exponential", 2],
+        ["zoom"],
+        0,
+        ["/", ["get", "r22"], 2 ** 22],
+        22,
+        ["get", "r22"],
+      ],
+      "circle-color": ["get", "color"],
+      "circle-opacity": 0.12,
+    },
+  });
+  map.addLayer({
+    id: "people",
+    type: "circle",
+    source: "people",
+    paint: {
+      "circle-radius": 15,
+      "circle-color": ["get", "color"],
+      "circle-opacity": ["case", ["get", "stale"], 0.5, 1],
+      "circle-stroke-color": halo,
+      "circle-stroke-width": 2.5,
+    },
+  });
+  map.addLayer({
+    id: "people-label",
+    type: "symbol",
+    source: "people",
+    layout: {
+      "text-field": ["get", "initials"],
+      "text-font": FONT_MEDIUM,
+      "text-size": 12,
+      "text-allow-overlap": true,
+      "text-ignore-placement": true,
+    },
+    paint: { "text-color": "#ffffff" },
+  });
 }
 
 export function setRoutes(
@@ -305,6 +350,32 @@ export function setPuck(map: MapLibreMap, position: LngLat | null) {
             },
           ]
         : [],
+    ),
+  );
+}
+
+// Metres per pixel at zoom 22 on the equator. The accuracy halo scales from it with the zoom.
+const METRES_PER_PX_Z22 = 40_075_016.686 / 256 / 2 ** 22;
+
+export function setPeople(map: MapLibreMap, people: EmbedPerson[]) {
+  setData(
+    map,
+    "people",
+    collection(
+      people.map((person) => ({
+        type: "Feature",
+        properties: {
+          id: person.id,
+          initials: person.initials,
+          color: person.color,
+          stale: person.stale,
+          r22:
+            (person.accuracy ?? 0) /
+            (METRES_PER_PX_Z22 *
+              Math.cos((person.position[1] * Math.PI) / 180)),
+        },
+        geometry: { type: "Point", coordinates: person.position },
+      })),
     ),
   );
 }

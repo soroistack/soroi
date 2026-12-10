@@ -1,12 +1,20 @@
-import type { EmbedMarker, LngLat, NavRoute, ToEmbed } from "@soroi/map-nav";
+import type {
+  EmbedMarker,
+  EmbedPerson,
+  LngLat,
+  NavRoute,
+  ToEmbed,
+} from "@soroi/map-nav";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapTheme } from "~/features/map/map-style";
 import { useEffect, useRef, useState } from "react";
 import { postToApp } from "~/features/embed/post-to-app";
 import { MapCanvas } from "~/features/map/components/MapCanvas";
-import { fitLine } from "~/features/map/map-controller";
+import { fitLine, setPeople } from "~/features/map/map-controller";
 import { useColorScheme } from "~/features/map/use-color-scheme";
 import { useMapOverlays } from "~/features/map/use-map-overlays";
+
+const peopleClicks = new WeakSet<MapLibreMap>();
 
 // The map without any controls, for the phone app's WebView. The app sends commands with
 // postMessage and gets taps back.
@@ -21,6 +29,7 @@ export function EmbedMap({ theme: forced }: { theme?: MapTheme }) {
   const [markers, setMarkers] = useState<EmbedMarker[]>([]);
   const [puck, setPuck] = useState<LngLat | null>(null);
   const [walk, setWalk] = useState<LngLat[] | null>(null);
+  const [people, setPeopleState] = useState<EmbedPerson[]>([]);
   const mapRef = useRef(map);
   mapRef.current = map;
 
@@ -31,6 +40,10 @@ export function EmbedMap({ theme: forced }: { theme?: MapTheme }) {
     markers,
     puck,
   });
+
+  useEffect(() => {
+    if (map) setPeople(map, people);
+  }, [map, version, people]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -48,6 +61,25 @@ export function EmbedMap({ theme: forced }: { theme?: MapTheme }) {
           break;
         case "markers":
           setMarkers(message.markers);
+          break;
+        case "people":
+          setPeopleState(message.people);
+          break;
+        case "fitPoints":
+          // One point zooms to the street, more points fit all of them.
+          if (current && message.points.length === 1)
+            current.flyTo({
+              center: message.points[0]!,
+              zoom: 15,
+              duration: 600,
+            });
+          else if (current)
+            fitLine(current, message.points, {
+              top: 80,
+              bottom: message.bottom,
+              left: 60,
+              right: 60,
+            });
           break;
         case "walk":
           setWalk(message.line);
@@ -103,6 +135,14 @@ export function EmbedMap({ theme: forced }: { theme?: MapTheme }) {
             setMap(instance);
             setVersion((v) => v + 1);
             postToApp({ type: "ready" });
+            // onReady runs again after a theme change on the same map.
+            if (!peopleClicks.has(instance)) {
+              peopleClicks.add(instance);
+              instance.on("click", "people", (event) => {
+                const id = event.features?.[0]?.properties?.id;
+                if (typeof id === "string") postToApp({ type: "person", id });
+              });
+            }
             instance.on("moveend", () => {
               const c = instance.getCenter();
               postToApp({ type: "moved", center: [c.lng, c.lat] });

@@ -32,6 +32,8 @@ export const auth = createAuth({
     acceptInvite: accountUrl("/invite"),
   },
   workspaces: { roles: ROLES },
+  // The Soroi Find phone app signs in with an API token. The own prefix keeps it out of other suite apps.
+  tokens: { prefix: "mf" },
   rateLimit: env.APP_ENV !== "test",
   devLogin: env.DEV_LOGIN,
 });

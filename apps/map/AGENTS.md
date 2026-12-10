@@ -62,6 +62,16 @@ KAA-51. The map is a wrapper around open OpenStreetMap services, with our own st
 - Phone probes carry a random drive id per drive, never a user id. The server keeps fixes at most 5 minutes old, and only in memory.
 - `Permissions-Policy` allows `geolocation=(self)` here (`server-plugins/map-headers.ts`). The other Soroi apps deny it.
 
+## Soroi Find
+
+KAA-113. Map also holds the server part of the Soroi Find phone app (`apps/find-mobile`): people share their live location with people they pick. Code: `src/features/find`, `src/features/connect`, routes `/api/find/$`, `/mobile`, `/api/connect/token` and `/share/$code`.
+
+- Unlike the map, Find needs an account. The phone signs in with PKCE like Split (`/mobile`, then `POST /api/connect/token`) and gets a Map API token (`mf_…`, scope `find`, no workspace). `/api/find/…` refuses tokens without the `find` scope.
+- `map.location_share` holds one row per direction (owner, viewer). `map.share_invite` holds one-time invite links (SHA-256 of the code, 7 days). `map.live_location` holds the newest fix and the phone's push token per person. No history. Pausing drops the stored fix.
+- Names and e-mails come from `auth.users` (read only, `find/server/auth-tables.ts`).
+- `POST /api/find/look` is the viewer's poll. Phones whose fix is older than `FRESH_MS` get a silent push through the Expo push service (`push.ts`, only `{ type: "fix" }`), at most once per `PING_GAP_MS`. No pushes in tests.
+- The embed map draws people from the `people` bridge message (`setPeople` in `map-controller.ts`) and sends `person` when one is tapped.
+
 ## MCP
 
 `/mcp` serves read-only tools `search_places` and `plan_route` with Account's relay token, like the other apps. `plan_route` takes an optional `departAt` or `arriveBy` and returns a `directionsUrl` that opens the route on the map.
