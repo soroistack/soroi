@@ -90,6 +90,37 @@ describe("PDFs of a workspace", () => {
     await deletePdf(db, ann, created.id);
     await expect(getPdf(db, ann, created.id)).rejects.toThrow(/no such PDF/);
   });
+
+  it("takes the desktop app's id and refuses a save over a newer copy", async () => {
+    const id = crypto.randomUUID();
+    const created = await addPdf(db, ann, {
+      id,
+      name: "Lease",
+      bytes: await samplePdf(1),
+    });
+    expect(created.id).toBe(id);
+    await expect(
+      addPdf(db, ann, { id, name: "Again", bytes: await samplePdf(1) }),
+    ).rejects.toThrow(/exists/);
+    const base = created.updatedAt.toISOString();
+    const saved = await replacePdf(db, ann, {
+      id,
+      bytes: await samplePdf(2),
+      base,
+    });
+    await expect(
+      replacePdf(db, ann, { id, bytes: await samplePdf(3), base }),
+    ).rejects.toThrow(/changed on the server/);
+    expect(
+      (
+        await replacePdf(db, ann, {
+          id,
+          bytes: await samplePdf(3),
+          base: saved.updatedAt.toISOString(),
+        })
+      ).pageCount,
+    ).toBe(3);
+  });
 });
 
 describe("names", () => {

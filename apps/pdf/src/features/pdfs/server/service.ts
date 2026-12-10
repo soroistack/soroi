@@ -28,6 +28,13 @@ function badRequest(message: string): never {
   throw new TRPCError({ code: "BAD_REQUEST", message });
 }
 
+function conflict(): never {
+  throw new TRPCError({
+    code: "CONFLICT",
+    message: "This PDF changed on the server since you opened it.",
+  });
+}
+
 export function limits() {
   return {
     maxFileBytes: Math.round(env.PDF_MAX_FILE_MB * 1024 * 1024),
@@ -144,9 +151,11 @@ async function putBytes(workspaceId: string, bytes: Uint8Array) {
 export async function addPdf(
   db: DbOrTx,
   actor: Actor,
-  input: { name: string; bytes: Uint8Array },
+  input: { name: string; bytes: Uint8Array; id?: string },
 ) {
   const name = pdfName(input.name);
+  if (input.id !== undefined && !isUuid(input.id))
+    badRequest("This PDF id is not valid.");
   await checkRoom(db, actor.workspaceId, input.bytes.length);
   const pageCount = await countPages(input.bytes);
   const blobKey = await putBytes(actor.workspaceId, input.bytes);
@@ -154,6 +163,7 @@ export async function addPdf(
     const [created] = await db
       .insert(pdfFile)
       .values({
+        id: input.id,
         workspaceId: actor.workspaceId,
         name,
         size: input.bytes.length,
@@ -161,22 +171,38 @@ export async function addPdf(
         blobKey,
         createdBy: actor.userId,
         updatedBy: actor.userId,
+        // Milliseconds only, so a client can send the value back as `base`.
+        updatedAt: new Date(),
       })
+      .onConflictDoNothing({ target: pdfFile.id })
       .returning();
-    return created!;
+    if (!created)
+      throw new TRPCError({
+        code: "CONFLICT",
+        message: "A PDF with this id exists.",
+      });
+    return created;
   } catch (error) {
     await blobStore().remove(blobKey);
     throw error;
   }
 }
 
-/** Saves new bytes over a PDF. The old bytes are deleted after the row points at the new ones. */
+/**
+ * Saves new bytes over a PDF. The old bytes are deleted after the row points at the new ones.
+ * With `base` (the `updatedAt` the client last saw), a newer change on the server wins: the save
+ * is refused with CONFLICT, and the client keeps its copy as a new PDF.
+ */
 export async function replacePdf(
   db: DbOrTx,
   actor: Actor,
-  input: { id: string; bytes: Uint8Array },
+  input: { id: string; bytes: Uint8Array; base?: string },
 ) {
   const current = await getPdf(db, actor, input.id);
+  const base = input.base === undefined ? undefined : new Date(input.base);
+  if (base && Number.isNaN(base.getTime()))
+    badRequest("The base time is not valid.");
+  if (base && base.getTime() !== current.updatedAt.getTime()) conflict();
   await checkRoom(db, actor.workspaceId, input.bytes.length, current.size);
   const pageCount = await countPages(input.bytes);
   const blobKey = await putBytes(actor.workspaceId, input.bytes);
@@ -189,12 +215,21 @@ export async function replacePdf(
       updatedAt: new Date(),
       updatedBy: actor.userId,
     })
-    .where(eq(pdfFile.id, current.id))
+    .where(
+      and(
+        eq(pdfFile.id, current.id),
+        base ? eq(pdfFile.updatedAt, base) : undefined,
+      ),
+    )
     .returning();
+  if (!updated) {
+    await blobStore().remove(blobKey);
+    conflict();
+  }
   await blobStore()
     .remove(current.blobKey)
     .catch((error: unknown) => console.error("Could not delete", error));
-  return updated!;
+  return updated;
 }
 
 export async function renamePdf(
@@ -211,7 +246,11 @@ export async function renamePdf(
       updatedBy: actor.userId,
     })
     .where(eq(pdfFile.id, current.id))
-    .returning({ id: pdfFile.id, name: pdfFile.name });
+    .returning({
+      id: pdfFile.id,
+      name: pdfFile.name,
+      updatedAt: pdfFile.updatedAt,
+    });
   return updated!;
 }
 

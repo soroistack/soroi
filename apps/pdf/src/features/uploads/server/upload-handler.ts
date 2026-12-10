@@ -26,6 +26,7 @@ async function readBody(body: ReadableStream<Uint8Array>, size: number) {
 /**
  * PUT /api/upload?name=<name> adds a PDF. PUT /api/upload?replace=<id> saves over one. The body is
  * the raw PDF. The browser sends its length, so the limits apply before the first byte is read.
+ * The desktop app also sends `id` (its own id for a new PDF) and `base` (see `replacePdf`).
  */
 export async function handleUpload(request: Request) {
   const headers = new Headers();
@@ -47,10 +48,23 @@ export async function handleUpload(request: Request) {
     const params = new URL(request.url).searchParams;
     const replace = params.get("replace");
     const row = replace
-      ? await replacePdf(db, actor, { id: replace, bytes })
-      : await addPdf(db, actor, { name: params.get("name") ?? "", bytes });
+      ? await replacePdf(db, actor, {
+          id: replace,
+          bytes,
+          base: params.get("base") ?? undefined,
+        })
+      : await addPdf(db, actor, {
+          name: params.get("name") ?? "",
+          bytes,
+          id: params.get("id") ?? undefined,
+        });
     return Response.json(
-      { id: row.id, name: row.name, pageCount: row.pageCount },
+      {
+        id: row.id,
+        name: row.name,
+        pageCount: row.pageCount,
+        updatedAt: row.updatedAt,
+      },
       { headers },
     );
   } catch (error) {
