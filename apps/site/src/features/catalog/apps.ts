@@ -31,6 +31,135 @@ function statusOf(id: SuiteAppId) {
 
 export const apps: SuiteApp[] = [
   {
+    id: "notes",
+    status: statusOf("notes"),
+    name: "Notes",
+    job: "Notes",
+    summary:
+      "Pages for your notes, linked to each other. Share one with a public link.",
+    logo: appLogos.notes,
+    accent: "oklch(0.68 0.12 155)",
+  },
+  {
+    id: "docs",
+    status: statusOf("docs"),
+    name: "Docs",
+    job: "Documents",
+    summary:
+      "Letters, offers and reports on real pages. Open Word files, download .docx or PDF.",
+    logo: appLogos.docs,
+    accent: "oklch(0.83 0.13 120)",
+  },
+  {
+    id: "sheets",
+    status: statusOf("sheets"),
+    name: "Sheets",
+    job: "Spreadsheets",
+    summary:
+      "Spreadsheets for the workspace, with tabs, formulas and CSV. Also a desktop app that works without an account.",
+    logo: appLogos.sheets,
+    accent: "oklch(0.72 0.15 130)",
+  },
+  {
+    id: "secrets",
+    status: statusOf("secrets"),
+    name: "Secrets",
+    job: "Passwords and secrets",
+    summary:
+      "Shared secrets per project. Each person has their own access, and one click takes it away.",
+    logo: appLogos.secrets,
+    accent: "oklch(0.66 0.13 274)",
+  },
+  {
+    id: "calendar",
+    status: statusOf("calendar"),
+    name: "Calendar",
+    job: "Calendars",
+    summary:
+      "Several calendars, shared on your terms. Add your team's calendars, and dated Notes pages show on their day.",
+    logo: appLogos.calendar,
+    accent: "oklch(0.7 0.15 320)",
+  },
+  {
+    id: "photos",
+    status: statusOf("photos"),
+    name: "Photos",
+    job: "Photos and videos",
+    summary:
+      "Every photo and video on one timeline, as the originals. Albums for your team, a map, and search by what is in the picture.",
+    logo: appLogos.photos,
+    accent: "oklch(0.78 0.14 115)",
+  },
+  {
+    id: "files",
+    status: statusOf("files"),
+    name: "Files",
+    job: "Files and folders",
+    summary:
+      "Store files and folders, preview them in the browser, and share them with a link or with your team.",
+    logo: appLogos.files,
+    accent: "oklch(0.72 0.13 35)",
+  },
+  {
+    id: "slides",
+    status: statusOf("slides"),
+    name: "Slides",
+    job: "Slide decks",
+    summary:
+      "An Excalidraw canvas where frames are slides. Draw your talk, present it full screen, share a link.",
+    logo: appLogos.slides,
+    accent: "oklch(0.87 0.14 95)",
+  },
+  {
+    id: "chat",
+    status: statusOf("chat"),
+    name: "Chat",
+    job: "Team chat",
+    summary:
+      "Channels, direct messages and threads for your workspace, live in the browser. Mentions and files included.",
+    logo: appLogos.chat,
+    accent: "oklch(0.72 0.12 260)",
+  },
+  {
+    id: "split",
+    status: statusOf("split"),
+    name: "Split",
+    job: "Shared expenses",
+    summary:
+      "Split bills with friends, flatmates or the team. Guests need no account, and one click shows who pays whom to settle up.",
+    logo: appLogos.split,
+    accent: "oklch(0.72 0.12 205)",
+  },
+  {
+    id: "map",
+    status: statusOf("map"),
+    name: "Map",
+    job: "Maps and directions",
+    summary:
+      "Search places and plan drive, bike or walk routes anywhere. In Estonia, routes see live traffic and suggest parking near the end.",
+    logo: appLogos.map,
+    accent: "oklch(0.74 0.13 160)",
+  },
+  {
+    id: "time",
+    status: statusOf("time"),
+    name: "Time",
+    job: "Time tracking",
+    summary:
+      "Track hours from the web, a Chrome extension or the menu bar. Export the hours per client for invoices.",
+    logo: appLogos.time,
+    accent: "oklch(0.7 0.11 205)",
+  },
+  {
+    id: "issues",
+    status: statusOf("issues"),
+    name: "Issues",
+    job: "Issue tracking",
+    summary: "Issues on boards for small teams. Fast, plain, keyboard first.",
+    logo: appLogos.issues,
+    accent: "oklch(0.8 0.13 75)",
+  },
+  {
     id: "git",
     status: statusOf("git"),
     name: "Git",
@@ -81,16 +210,6 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.68 0.12 232)",
   },
   {
-    id: "secrets",
-    status: statusOf("secrets"),
-    name: "Secrets",
-    job: "Team secrets",
-    summary:
-      "Shared secrets per project. Each person has their own access, and one click takes it away.",
-    logo: appLogos.secrets,
-    accent: "oklch(0.66 0.13 274)",
-  },
-  {
     id: "design",
     status: statusOf("design"),
     name: "Design",
@@ -101,75 +220,6 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.66 0.17 38)",
   },
   {
-    id: "issues",
-    status: statusOf("issues"),
-    name: "Issues",
-    job: "Issue tracking",
-    summary: "Issues on boards for small teams. Fast, plain, keyboard first.",
-    logo: appLogos.issues,
-    accent: "oklch(0.8 0.13 75)",
-  },
-  {
-    id: "notes",
-    status: statusOf("notes"),
-    name: "Notes",
-    job: "Notes",
-    summary:
-      "Pages for your notes, linked to each other. Share one with a public link.",
-    logo: appLogos.notes,
-    accent: "oklch(0.68 0.12 155)",
-  },
-  {
-    id: "docs",
-    status: statusOf("docs"),
-    name: "Docs",
-    job: "Documents",
-    summary:
-      "Letters, offers and reports on real pages. Open Word files, download .docx or PDF.",
-    logo: appLogos.docs,
-    accent: "oklch(0.83 0.13 120)",
-  },
-  {
-    id: "files",
-    status: statusOf("files"),
-    name: "Files",
-    job: "Files and folders",
-    summary:
-      "Store files and folders, preview them in the browser, and share them with a link or with your team.",
-    logo: appLogos.files,
-    accent: "oklch(0.72 0.13 35)",
-  },
-  {
-    id: "slides",
-    status: statusOf("slides"),
-    name: "Slides",
-    job: "Slide decks",
-    summary:
-      "An Excalidraw canvas where frames are slides. Draw your talk, present it full screen, share a link.",
-    logo: appLogos.slides,
-    accent: "oklch(0.87 0.14 95)",
-  },
-  {
-    id: "calendar",
-    status: statusOf("calendar"),
-    name: "Calendar",
-    job: "Calendars",
-    summary:
-      "Several calendars, shared on your terms. Add your team's calendars, and dated Notes pages show on their day.",
-    logo: appLogos.calendar,
-    accent: "oklch(0.7 0.15 320)",
-  },
-  {
-    id: "sheets",
-    status: statusOf("sheets"),
-    name: "Sheets",
-    job: "Spreadsheets",
-    summary:
-      "Spreadsheets for the workspace, with tabs, formulas and CSV. Also a desktop app that works without an account.",
-    logo: appLogos.sheets,
-    accent: "oklch(0.72 0.15 130)",
-  },
-  {
     id: "posts",
     status: statusOf("posts"),
     name: "Posts",
@@ -178,56 +228,6 @@ export const apps: SuiteApp[] = [
       "AI designs your post, you pick and refine it, then export every Instagram, Facebook and Google size.",
     logo: appLogos.posts,
     accent: "oklch(0.7 0.16 355)",
-  },
-  {
-    id: "photos",
-    status: statusOf("photos"),
-    name: "Photos",
-    job: "Photos and videos",
-    summary:
-      "Every photo and video on one timeline, as the originals. Albums for your team, a map, and search by what is in the picture.",
-    logo: appLogos.photos,
-    accent: "oklch(0.78 0.14 115)",
-  },
-  {
-    id: "split",
-    status: statusOf("split"),
-    name: "Split",
-    job: "Shared expenses",
-    summary:
-      "Split bills with friends, flatmates or the team. Guests need no account, and one click shows who pays whom to settle up.",
-    logo: appLogos.split,
-    accent: "oklch(0.72 0.12 205)",
-  },
-  {
-    id: "map",
-    status: statusOf("map"),
-    name: "Map",
-    job: "Maps and directions",
-    summary:
-      "Search places and plan drive, bike or walk routes anywhere. In Estonia, routes see live traffic and suggest parking near the end.",
-    logo: appLogos.map,
-    accent: "oklch(0.74 0.13 160)",
-  },
-  {
-    id: "time",
-    status: statusOf("time"),
-    name: "Time",
-    job: "Time tracking",
-    summary:
-      "Track hours from the web, a Chrome extension or the menu bar. Export the hours per client for invoices.",
-    logo: appLogos.time,
-    accent: "oklch(0.7 0.11 205)",
-  },
-  {
-    id: "chat",
-    status: statusOf("chat"),
-    name: "Chat",
-    job: "Team chat",
-    summary:
-      "Channels, direct messages and threads for your workspace, live in the browser. Mentions and files included.",
-    logo: appLogos.chat,
-    accent: "oklch(0.72 0.12 260)",
   },
   {
     id: "support",
