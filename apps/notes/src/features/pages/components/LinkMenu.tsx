@@ -13,7 +13,7 @@ export function LinkMenu({
   onPick: (item: LinkCandidate) => void;
 }) {
   return (
-    <div className="rounded-control border-line-strong bg-surface shadow-menu animate-pop-in z-50 flex w-72 flex-col border p-1">
+    <div className="rounded-control bg-surface shadow-menu animate-pop-in z-50 flex w-72 flex-col p-1">
       {items.length === 0 ? (
         <p className="text-fg-subtle px-2.5 py-1.5 text-sm">
           Type a page title

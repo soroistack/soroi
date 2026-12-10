@@ -9,6 +9,7 @@ import { StarterKit } from "@tiptap/starter-kit";
 import { toast } from "sonner";
 import { isImage, uploadImage } from "~/features/files/upload-image";
 import { PageLink } from "~/features/pages/components/page-link-node";
+import { SlashCommand } from "~/features/pages/components/slash-command";
 import { linkCandidates } from "~/features/pages/link-candidates";
 import { putInList } from "~/features/pages/page-cache";
 import { trpcClient, useTRPC } from "~/platform/trpc-client";
@@ -57,8 +58,10 @@ export function usePageEditor(
           link: { openOnClick: false, autolink: true },
         }),
         Image,
+        SlashCommand,
         Placeholder.configure({
-          placeholder: "Write here. Type [[ to link a page, paste an image.",
+          placeholder:
+            "Write here. Type / for headings and lists, [[ to link a page.",
         }),
         PageLink.configure({
           candidates: (query) =>

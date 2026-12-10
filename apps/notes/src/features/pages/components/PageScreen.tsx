@@ -7,6 +7,7 @@ import { Link, useRouteContext } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { Backlinks } from "~/features/pages/components/Backlinks";
 import { DeletePageButton } from "~/features/pages/components/DeletePageButton";
+import { FormatBar } from "~/features/pages/components/FormatBar";
 import { ImageButton } from "~/features/pages/components/ImageButton";
 import { insertDictation } from "~/features/pages/components/insert-dictation";
 import { PageBody } from "~/features/pages/components/PageBody";
@@ -78,6 +79,7 @@ export function PageScreen({ data }: { data: PageData }) {
           <DeletePageButton pageId={page.id} />
         </div>
       </div>
+      <FormatBar editor={editor} />
       <Sheet className="flex flex-col gap-7 px-5 py-8 sm:px-16 sm:py-14">
         <textarea
           value={title}
