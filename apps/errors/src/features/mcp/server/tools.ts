@@ -142,10 +142,12 @@ export const tools: McpTool[] = [
     name: "list_issues",
     title: "List issues",
     description:
-      "Lists a project's error issues, regressions first, then by last seen. inbox holds new and regressed issues.",
+      "Lists error issues. With a project: regressions first, then by last seen. Without one: every project of the workspace, newest first. inbox holds new and regressed issues.",
     write: false,
     input: z.object({
-      project: projectRef,
+      project: projectRef
+        .optional()
+        .describe("Project name or id. Leave it out for all projects."),
       tab: z.enum(ISSUE_TABS).default("inbox"),
       query: z
         .string()
@@ -154,23 +156,31 @@ export const tools: McpTool[] = [
         .describe("Words in the title, message or culprit."),
     }),
     run: async (ctx, input) => {
-      const found = projectByRef(ctx, input.project);
-      if (!found) return noProject(input.project);
+      const found =
+        input.project === undefined
+          ? undefined
+          : projectByRef(ctx, input.project);
+      if (input.project !== undefined && !found)
+        return noProject(input.project);
       const rows = listIssues(
         ctx.db,
-        found.id,
+        found
+          ? { projectId: found.id }
+          : { workspaceId: ctx.actor.workspaceId },
         { tab: input.tab, query: input.query },
         new Date(),
       );
+      const where = found ? found.name : "all projects";
       return {
         text:
           rows.length === 0
-            ? `No ${input.tab} issues in ${found.name}.`
-            : `${rows.length} issue${rows.length === 1 ? "" : "s"} in ${found.name}.`,
+            ? `No ${input.tab} issues in ${where}.`
+            : `${rows.length} issue${rows.length === 1 ? "" : "s"} in ${where}.`,
         data:
           rows.length === 0
             ? undefined
             : rows.map((row) => ({
+                project: row.projectId,
                 issue: row.id,
                 title: row.title,
                 message: row.subtitle,
@@ -181,7 +191,7 @@ export const tools: McpTool[] = [
                 users: row.userCount,
                 firstSeen: row.firstSeen,
                 lastSeen: row.lastSeen,
-                url: issueUrl(ctx, found.id, row.id),
+                url: issueUrl(ctx, row.projectId, row.id),
               })),
       };
     },

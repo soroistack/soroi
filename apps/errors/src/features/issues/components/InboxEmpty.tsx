@@ -23,12 +23,10 @@ const TEXT = {
 } satisfies Record<IssueTab, unknown>;
 
 export function InboxEmpty({
-  project,
   tab,
   query,
   resolved,
 }: {
-  project: string;
   tab: IssueTab;
   query?: string;
   resolved: number;
@@ -40,8 +38,7 @@ export function InboxEmpty({
         title="No matches"
         actions={
           <Link
-            to="/p/$project"
-            params={{ project }}
+            to="."
             search={{ tab: tab === "inbox" ? undefined : tab }}
             className={buttonVariants({ size: "sm" })}
           >
@@ -61,8 +58,7 @@ export function InboxEmpty({
       actions={
         tab === "inbox" && resolved > 0 ? (
           <Link
-            to="/p/$project"
-            params={{ project }}
+            to="."
             search={{ tab: "resolved" }}
             className={buttonVariants({ variant: "ghost", size: "sm" })}
           >

@@ -168,6 +168,50 @@ describe("MCP over the Soroi relay", () => {
     expect(again.text).toContain(dsn);
   });
 
+  it("lists the latest issues of all projects, newest first", async () => {
+    const workspace = randomUUID();
+    const now = Date.now();
+    for (const [name, type, age] of [
+      ["Web", "OldError", 60_000],
+      ["Api", "NewError", 0],
+    ] as const) {
+      const id = randomUUID();
+      db.insert(project)
+        .values({
+          id,
+          name,
+          platform: "node",
+          workspaceId: workspace,
+          publicKey: randomUUID(),
+        })
+        .run();
+      ingestEvent(db, id, {
+        eventId: randomUUID().replaceAll("-", ""),
+        platform: "node",
+        sdk: null,
+        level: "error",
+        timestamp: new Date(now - age),
+        release: null,
+        environment: "production",
+        message: null,
+        exception: { type, message: "boom", frames: [] },
+        request: null,
+        user: null,
+        tags: {},
+        breadcrumbs: [],
+      });
+    }
+    const listed = await call("list_issues", {}, workspace);
+    expect(listed.text).toContain("2 issues in all projects");
+    expect(listed.text.indexOf("NewError")).toBeLessThan(
+      listed.text.indexOf("OldError"),
+    );
+    expect(listed.text).not.toContain("cart is undefined");
+    expect((await call("list_issues", {}, randomUUID())).text).toBe(
+      "No inbox issues in all projects.",
+    );
+  });
+
   it("does not show another workspace's projects", async () => {
     const other = await call("list_issues", { project: "Shop" }, randomUUID());
     expect(other.isError).toBe(true);

@@ -38,7 +38,7 @@ export const projectsRouter = createTRPCRouter({
       publicKey: ctx.project.publicKey,
       baseUrl: base.origin,
       dsn: projectDsn(base.origin, ctx.project),
-      counts: issueCounts(ctx.db, ctx.project.id),
+      counts: issueCounts(ctx.db, { projectId: ctx.project.id }),
       reportCount: reportCount(ctx.db, ctx.project.id),
       latestEvent: latest ?? null,
       now: new Date(),

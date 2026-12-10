@@ -1,9 +1,8 @@
-import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
+import type { IssueTab } from "~/features/issues/issue-tabs";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { cn } from "~/ui/class-names";
 import { inputClasses } from "~/ui/input-classes";
-
-const route = getRouteApi("/_app/p/$project/");
 
 const segment =
   "rounded-chip flex h-8 items-center gap-1.5 px-3 text-sm text-fg-muted transition-colors hover:text-fg";
@@ -11,13 +10,14 @@ const segmentActive = "bg-raised text-fg";
 
 export function InboxToolbar({
   counts,
+  tab,
+  query,
 }: {
   counts: { new: number; regressed: number; resolved: number; ignored: number };
+  tab: IssueTab;
+  query?: string;
 }) {
-  const { project } = route.useParams();
-  const search = route.useSearch();
   const navigate = useNavigate();
-  const tab = search.tab ?? "inbox";
   const tabs = [
     {
       id: "inbox" as const,
@@ -34,10 +34,9 @@ export function InboxToolbar({
         {tabs.map((item) => (
           <Link
             key={item.id}
-            to="/p/$project"
-            params={{ project }}
+            to="."
             search={{
-              ...search,
+              q: query,
               tab: item.id === "inbox" ? undefined : item.id,
             }}
             className={cn(segment, tab === item.id && segmentActive)}
@@ -55,10 +54,9 @@ export function InboxToolbar({
           event.preventDefault();
           const value = new FormData(event.currentTarget).get("q");
           void navigate({
-            to: "/p/$project",
-            params: { project },
+            to: ".",
             search: {
-              ...search,
+              tab: tab === "inbox" ? undefined : tab,
               q: typeof value === "string" && value ? value : undefined,
             },
           });
@@ -67,7 +65,7 @@ export function InboxToolbar({
         <Search className="text-fg-subtle pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
         <input
           name="q"
-          defaultValue={search.q}
+          defaultValue={query}
           placeholder="Search errors"
           aria-label="Search errors"
           className={cn(inputClasses, "h-10 pl-9")}

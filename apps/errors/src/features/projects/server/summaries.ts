@@ -37,7 +37,7 @@ export function projectSummaries(db: Db, workspaceId: string, now: Date) {
       id: item.id,
       name: item.name,
       platform: item.platform,
-      counts: issueCounts(db, item.id),
+      counts: issueCounts(db, { projectId: item.id }),
       events24h: hourly.reduce((sum, count) => sum + count, 0),
       hourly,
     };

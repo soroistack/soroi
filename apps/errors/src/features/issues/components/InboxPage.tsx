@@ -36,10 +36,13 @@ export function InboxPage() {
         />
       ) : (
         <>
-          <InboxToolbar counts={projectData.counts} />
+          <InboxToolbar
+            counts={projectData.counts}
+            tab={tab}
+            query={search.q}
+          />
           {data.issues.length === 0 ? (
             <InboxEmpty
-              project={project}
               tab={tab}
               query={search.q}
               resolved={projectData.counts.resolved}
@@ -48,7 +51,7 @@ export function InboxPage() {
             <ul className="rounded-panel bg-surface divide-line flex flex-col divide-y overflow-hidden">
               {data.issues.map((issue) => (
                 <li key={issue.id}>
-                  <IssueRow project={project} issue={issue} now={data.now} />
+                  <IssueRow issue={issue} now={data.now} />
                 </li>
               ))}
             </ul>

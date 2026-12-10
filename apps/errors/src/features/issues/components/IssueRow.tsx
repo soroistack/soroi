@@ -5,18 +5,18 @@ import { formatCount, formatRelative } from "~/ui/format-relative";
 import { Sparkline } from "~/ui/Sparkline";
 
 export function IssueRow({
-  project,
   issue,
   now,
+  showProject = false,
 }: {
-  project: string;
   issue: IssueListItem;
   now: Date;
+  showProject?: boolean;
 }) {
   return (
     <Link
       to="/p/$project/issues/$issueId"
-      params={{ project, issueId: String(issue.id) }}
+      params={{ project: issue.projectId, issueId: String(issue.id) }}
       className="hover:bg-raised/50 grid grid-cols-1 gap-3 px-5 py-3.5 transition-colors md:grid-cols-[minmax(0,1fr)_auto]"
     >
       <div className="flex min-w-0 flex-col gap-1">
@@ -27,6 +27,11 @@ export function IssueRow({
           </span>
         </div>
         <div className="text-caption text-fg-subtle flex flex-wrap items-center gap-x-3 gap-y-1">
+          {showProject ? (
+            <span className="text-fg-muted font-medium">
+              {issue.projectName}
+            </span>
+          ) : null}
           {issue.status === "new" || issue.status === "regressed" ? (
             <StatusBadge status={issue.status} />
           ) : null}
