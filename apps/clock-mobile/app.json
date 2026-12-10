@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "Clock",
+    "slug": "soroi-clock",
+    "version": "0.1.0",
+    "scheme": "soroiclock",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#191724",
+    "ios": {
+      "bundleIdentifier": "dev.soroi.clock",
+      "deploymentTarget": "26.0",
+      "supportsTablet": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "NSAlarmKitUsageDescription": "Clock rings your alarms, also when the phone is locked or silent.",
+        "NSSupportsLiveActivities": true
+      }
+    },
+    "android": {
+      "package": "dev.soroi.clock",
+      "adaptiveIcon": {
+        "backgroundColor": "#161b2b",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 96,
+          "backgroundColor": "#faf4ed",
+          "dark": {
+            "backgroundColor": "#191724"
+          }
+        }
+      ],
+      "expo-font",
+      "expo-sqlite",
+      "@react-native-community/datetimepicker",
+      "@bacons/apple-targets"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "owner": "kaareloun"
+  }
+}
