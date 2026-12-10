@@ -3,6 +3,7 @@ import { timeFormatOf, viewerColor } from "@soroi/suite";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
 import { TIME_ZONE_COOKIE } from "~/features/session/time-zone";
+import { SIDE_AREA_COOKIE } from "~/features/shell/side-area";
 import { isValidTimeZone } from "~/features/views/days";
 import { auth } from "~/platform/auth";
 import { pool } from "~/platform/db";
@@ -44,6 +45,7 @@ export const getSession = createServerFn().handler(async () => {
     })),
     timeZone: zone && isValidTimeZone(zone) ? zone : "UTC",
     timeFormat,
+    sideHidden: getCookie(SIDE_AREA_COOKIE) === "hidden",
   };
 });
 

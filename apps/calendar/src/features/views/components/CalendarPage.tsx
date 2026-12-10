@@ -22,6 +22,7 @@ import {
   prefilledEventForm,
 } from "~/features/events/event-form";
 import { ageOn } from "~/features/events/kind";
+import { useSideArea } from "~/features/shell/components/use-side-area";
 import { NewTaskDialog } from "~/features/tasks/components/NewTaskDialog";
 import { TaskDialog } from "~/features/tasks/components/TaskDialog";
 import { MonthGrid } from "~/features/views/components/MonthGrid";
@@ -58,6 +59,7 @@ export function CalendarPage() {
   const search = useSearch({ from: "/_app/" });
   const timeZone = session.timeZone;
   const view = search.view ?? "week";
+  const side = useSideArea();
   const anchor = search.date ?? today;
   const range = viewDays(view, anchor);
   const days = dayList(range.start, range.end);
@@ -244,6 +246,8 @@ export function CalendarPage() {
         onView={(next) => go({ view: next })}
         onNew={() => openNew(view === "day" ? anchor : today, 9 * 60)}
         onCalendars={() => setDialog({ calendars: true })}
+        sideHidden={side.hidden}
+        onSide={side.toggle}
       />
       <div className="bg-canvas flex min-h-0 flex-1 flex-col">
         {view === "month" ? (

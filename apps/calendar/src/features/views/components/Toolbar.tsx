@@ -1,6 +1,13 @@
 import type { View } from "~/features/views/days";
 import { Button, cn } from "@soroi/ui";
-import { ChevronLeft, ChevronRight, ListChecks, Plus } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ListChecks,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+} from "lucide-react";
 import { VIEWS } from "~/features/views/days";
 
 const viewKeys: Record<View, string> = { day: "D", week: "W", month: "M" };
@@ -13,6 +20,8 @@ export function Toolbar({
   onView,
   onNew,
   onCalendars,
+  sideHidden,
+  onSide,
 }: {
   title: string;
   view: View;
@@ -21,9 +30,21 @@ export function Toolbar({
   onView: (view: View) => void;
   onNew: () => void;
   onCalendars: () => void;
+  sideHidden: boolean;
+  onSide: () => void;
 }) {
   return (
     <div className="border-line flex flex-wrap items-center gap-1.5 border-b px-3 py-2.5 sm:gap-2 sm:px-4">
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={sideHidden ? "Show side area" : "Hide side area"}
+        title={sideHidden ? "Show side area (S)" : "Hide side area (S)"}
+        onClick={onSide}
+        className="hidden md:inline-flex"
+      >
+        {sideHidden ? <PanelLeftOpen /> : <PanelLeftClose />}
+      </Button>
       <Button
         size="sm"
         onClick={onToday}
