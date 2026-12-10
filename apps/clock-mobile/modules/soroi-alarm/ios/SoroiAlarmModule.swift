@@ -3,6 +3,7 @@ import AlarmKit
 import AVFoundation
 import ExpoModulesCore
 import SwiftUI
+import UIKit
 
 // The widget target declares the same empty type. Live Activities match the attributes by type name.
 struct SoroiAlarmMetadata: AlarmMetadata {}
