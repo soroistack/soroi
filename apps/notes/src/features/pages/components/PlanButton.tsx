@@ -1,7 +1,7 @@
 import type { PagePlan } from "~/features/pages/plan";
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
 import { Button, cn } from "@soroi/ui";
+import { useNavigate } from "@tanstack/react-router";
 import { CalendarDays, CircleCheck, Circle } from "lucide-react";
 import { PlanDialog } from "~/features/pages/components/PlanDialog";
 import { useSetPlan } from "~/features/pages/components/use-set-plan";

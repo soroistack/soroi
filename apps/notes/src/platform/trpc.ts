@@ -52,3 +52,9 @@ export const memberProcedure = userProcedure.use(async ({ next }) => {
   }
   return next({ ctx: { workspace: current.workspace, role: current.role } });
 });
+
+// Shared pages open without a workspace too: a person invited to one page may have none.
+export const viewerProcedure = userProcedure.use(async ({ next }) => {
+  const current = await auth.workspaces.current();
+  return next({ ctx: { workspaceId: current?.workspace.id ?? null } });
+});

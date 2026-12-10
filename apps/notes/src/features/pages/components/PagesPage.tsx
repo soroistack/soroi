@@ -1,7 +1,9 @@
 import { PageHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouteContext } from "@tanstack/react-router";
 import { Globe } from "lucide-react";
+import { NoWorkspace } from "~/features/access/components/NoWorkspace";
+import { SharedPagesList } from "~/features/access/components/SharedPagesList";
 import { NewPageButton } from "~/features/pages/components/NewPageButton";
 import { pageTitle } from "~/features/pages/page-cache";
 import { ViewSwitch } from "~/features/shell/components/ViewSwitch";
@@ -15,6 +17,14 @@ export function PagesPage() {
   // Tasks have their own list.
   const pages = data.pages.filter((row) => !isTask(row.plan));
   const count = pages.length;
+  const { session } = useRouteContext({ from: "/_app" });
+  if (!session.workspace)
+    return (
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-10 sm:py-10">
+        <NoWorkspace />
+        <SharedPagesList now={data.now} />
+      </div>
+    );
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-10 sm:py-10">
       <ViewSwitch />
@@ -66,6 +76,7 @@ export function PagesPage() {
           ))}
         </ul>
       )}
+      <SharedPagesList now={data.now} />
     </div>
   );
 }

@@ -2,7 +2,7 @@ import type { DocNode } from "~/features/pages/doc";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { putInList } from "~/features/pages/page-cache";
+import { putInList, putInSharedList } from "~/features/pages/page-cache";
 import { afterCreate } from "~/features/pages/pending-creates";
 import { trpcClient, useTRPC } from "~/platform/trpc-client";
 
@@ -13,7 +13,7 @@ const DELAY_MS = 600;
 
 // Saves title and doc changes 600 ms after the last edit. Saves run one at a time, in order,
 // and a page that was just made waits for its create first.
-export function useAutosave(pageId: string) {
+export function useAutosave(pageId: string, guest: boolean) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [state, setState] = useState<SaveState>("idle");
@@ -32,7 +32,9 @@ export function useAutosave(pageId: string) {
         .then(() => trpcClient.pages.update.mutate({ pageId, ...changes }))
         .then(
           (saved) => {
-            putInList(queryClient, trpc, saved);
+            // A shared page belongs to another workspace, so it stays out of the guest's own list.
+            if (guest) putInSharedList(queryClient, trpc, saved);
+            else putInList(queryClient, trpc, saved);
             queryClient.setQueryData(
               trpc.pages.get.queryKey({ pageId }),
               (old) =>
