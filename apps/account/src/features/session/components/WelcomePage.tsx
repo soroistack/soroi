@@ -17,7 +17,7 @@ export function WelcomePage() {
   return (
     <AuthLayout
       title="New workspace"
-      description="A workspace is your team. Every Soroi app shows the same workspaces and the same people."
+      description="A workspace is you, your family or your team. Every Soroi app shows the same workspaces and the same people."
     >
       <form
         method="post"
@@ -35,7 +35,7 @@ export function WelcomePage() {
         }}
       >
         <TextField
-          label="Team name"
+          label="Workspace name"
           name="name"
           placeholder="Acme"
           maxLength={60}

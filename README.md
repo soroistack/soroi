@@ -1,6 +1,6 @@
 # Soroi
 
-All your dev tools, in one place: the same people and workspaces in every app, and ⌘K to switch between them.
+All your apps, one login: the same people and workspaces in every app, and ⌘K to switch between them.
 
 ## Apps
 

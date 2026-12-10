@@ -10,7 +10,7 @@ export function LandingFooter({ app, domain, signInHref }: { app: LandingAppId; 
       </span>
       <span className="flex gap-5">
         <a href={siteUrl(domain)} className="hover:text-fg">
-          All dev tools
+          All apps
         </a>
         <a href={DESKTOP_URL} className="hover:text-fg">
           Desktop apps
