@@ -1,7 +1,6 @@
 import type { DocNode } from "~/features/pages/doc";
 import type { PagePlan } from "~/features/pages/plan";
 import { useState } from "react";
-import { DictateButton } from "@soroi/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
@@ -9,7 +8,6 @@ import { Backlinks } from "~/features/pages/components/Backlinks";
 import { DeletePageButton } from "~/features/pages/components/DeletePageButton";
 import { FormatBar } from "~/features/pages/components/FormatBar";
 import { ImageButton } from "~/features/pages/components/ImageButton";
-import { insertDictation } from "~/features/pages/components/insert-dictation";
 import { PageBody } from "~/features/pages/components/PageBody";
 import { PlanButton } from "~/features/pages/components/PlanButton";
 import { SaveStatus } from "~/features/pages/components/SaveStatus";
@@ -74,10 +72,6 @@ export function PageScreen({ data }: { data: PageData }) {
               today={todayIn(session.timeZone)}
             />
           )}
-          <DictateButton
-            compact
-            onText={(text) => editor && insertDictation(editor, text)}
-          />
           <ImageButton editor={editor} pageId={page.id} />
           <ShareButton
             pageId={page.id}

@@ -4,8 +4,6 @@ export { Button } from "./buttons/Button";
 export type { ButtonVariantProps } from "./buttons/button-variants";
 export { buttonVariants } from "./buttons/button-variants";
 export { ConfirmButton } from "./buttons/ConfirmButton";
-export { DictateButton } from "./dictation/DictateButton";
-export { dictatedText, useDictation } from "./dictation/use-dictation";
 export { Avatar } from "./display/Avatar";
 export { memberSwatch, memberTint } from "./display/member-tint";
 export { Kbd } from "./display/Kbd";
