@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Files is a Drive for a workspace: folders, uploads, previews, trash, sharing, and MCP tools. KAA-84 has the decisions. Moving other apps' uploads into Files, the "Attach from Files" picker and the Burrow network share are follow-up issues. Do not add them without a decision there.
+Files is a Drive for a workspace: folders, uploads, previews, trash, sharing, and MCP tools. KAA-84 has the decisions. "Send to Sign" in the file menu copies a file to Soroi Sign (`POST /api/import` there). Moving other apps' uploads into Files, the "Attach from Files" picker and the Burrow network share are follow-up issues. Do not add them without a decision there.
 
 ## Structure
 
