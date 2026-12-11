@@ -27,6 +27,7 @@ const ENV = {
 };
 const SRC = "/var/lib/dokkr-agent/builds/b-1/src";
 const ENV_FILE = `/var/lib/dokkr-agent/env/${NEW}.env`;
+const DF = "df -B1 --output=size,used,avail /";
 
 const APP = {
   id: "0b6c8f4e-2222-4333-8444-555566667777",
@@ -80,8 +81,11 @@ function dockerHost(
     network?: boolean;
     // `ip -json -4 route show` output. Null: the command fails.
     routes?: string | null;
+    // Percent full that df reports, one per call. The last one repeats. Missing: df prints nothing.
+    disk?: number[];
   } = {},
 ) {
+  const disk = [...(options.disk ?? [])];
   return createHostTestContext({
     health: options.health,
     files: {
@@ -95,6 +99,14 @@ function dockerHost(
         return { code: 1, stderr: `failed near ${ENV.SESSION_SECRET}` };
       }
       const [first, second] = call.args;
+      if (call.command === "df" && disk.length > 0) {
+        const percent = (disk.length > 1 ? disk.shift() : disk[0]) ?? 0;
+        const total = 100 * 10 ** 9;
+        const used = percent * 10 ** 9;
+        return {
+          stdout: `1B-blocks Used Avail\n${total} ${used} ${total - used}\n`,
+        };
+      }
       if (call.command === "git" && call.args.includes("fetch")) {
         emit("remote: Enumerating objects: 42, done.");
       }
@@ -233,6 +245,7 @@ describe("deployApp from git", () => {
       `git -C ${SRC} remote add origin https://github.com/acme/web.git`,
       `git -C ${SRC} -c credential.helper= fetch --depth 1 --no-tags origin ${SHA}`,
       `git -C ${SRC} checkout --quiet --detach FETCH_HEAD`,
+      DF,
       "docker buildx inspect dokkr-builder",
       `docker buildx build --builder dokkr-builder --load --progress plain --tag ${TAG} --secret id=DATABASE_URL,env=DOKKR_BUILD_SECRET_0 --secret id=NODE_ENV,env=DOKKR_BUILD_SECRET_1 --secret id=SESSION_SECRET,env=DOKKR_BUILD_SECRET_2 --file ${SRC}/Dockerfile ${SRC}`,
       `docker image inspect --format {{.Id}} ${TAG}`,
@@ -562,7 +575,8 @@ describe("deployApp from an image", () => {
     });
     const pull = host.calls.find((call) => call.args[0] === "pull");
     expect(pull?.env).toEqual(login?.env);
-    expect(host.lines().slice(0, 5)).toEqual([
+    expect(host.lines().slice(0, 6)).toEqual([
+      DF,
       "docker login --username acme-bot --password-stdin ghcr.io",
       "docker pull ghcr.io/acme/web:3f9a1c2",
       `docker tag ghcr.io/acme/web:3f9a1c2 ${TAG}`,
@@ -574,6 +588,60 @@ describe("deployApp from an image", () => {
       expect(call.line).not.toContain(REGISTRY_PASSWORD);
     }
     expect(host.lines()).toContain(`docker stop --time 30 ${OLD}`);
+  });
+});
+
+describe("disk cleanup before a build", () => {
+  const CLEAR_CACHE =
+    "docker buildx prune --builder dokkr-builder --all --force";
+
+  it("removes old images and the whole build cache when the disk is 80% full", async () => {
+    const host = dockerHost({ disk: [84, 61] });
+    await deployApp(host.runtime, deployCommand());
+    const lines = host.lines();
+    const build = lines.findIndex((line) =>
+      line.startsWith("docker buildx build"),
+    );
+    expect(lines.slice(build - 7, build)).toEqual([
+      DF,
+      "docker image ls --filter reference=dokkr/* --format {{.Repository}}\t{{.Tag}}\t{{.CreatedAt}}",
+      "docker ps --all --format {{.Image}}",
+      "docker image prune --force",
+      CLEAR_CACHE,
+      DF,
+      "docker buildx inspect dokkr-builder",
+    ]);
+    const logged = host.posted.flatMap((batch) => batch.lines);
+    expect(logged).toContain(
+      "The disk is 84% full. Removing old images and the build cache first.",
+    );
+    expect(logged).toContain("Removed 0 old images. The disk is 61% full now.");
+  });
+
+  it("frees space before it pulls a CI image", async () => {
+    const host = dockerHost({ disk: [90, 70] });
+    await deployApp(
+      host.runtime,
+      deployCommand({
+        source: { kind: "image", image: "ghcr.io/acme/web:3f9a1c2" },
+      }),
+    );
+    const lines = host.lines();
+    expect(lines.indexOf(CLEAR_CACHE)).toBeGreaterThan(-1);
+    expect(lines.indexOf(CLEAR_CACHE)).toBeLessThan(
+      lines.indexOf("docker pull ghcr.io/acme/web:3f9a1c2"),
+    );
+  });
+
+  it("leaves images and the build cache alone below 80%", async () => {
+    const host = dockerHost({ disk: [79] });
+    await deployApp(host.runtime, deployCommand());
+    const lines = host.lines();
+    expect(lines.filter((line) => line === DF)).toHaveLength(1);
+    expect(lines.some((line) => line.includes("buildx prune"))).toBe(false);
+    expect(lines.some((line) => line.startsWith("docker image ls"))).toBe(
+      false,
+    );
   });
 });
 

@@ -38,6 +38,24 @@ export const httpGuides: Guide[] = [
         title: "Fields",
         text: "id, timestamp (ISO 8601), level (fatal, error, warning, info), environment, message (instead of exception), breadcrumbs [{ timestamp, category, message, level }] and frame context { pre, line, post } are optional. The answer is { id, issueId, outcome }.",
       },
+      {
+        title: "Send a bug report",
+        text: 'For a "Report a bug" form. Only message is needed. lastEventId links the report to the error event the app sent last. The answer is { id }.',
+        code: {
+          language: "sh",
+          code: `curl {BASE_URL}/api/{PROJECT}/reports \\
+  -H "X-Hibi-Key: {KEY}" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "message": "The export button does nothing.",
+    "email": "mari@example.com",
+    "platform": "go",
+    "release": "1.4.2",
+    "tags": { "os": "macOS 15.2" },
+    "lastEventId": "0f8e3c2a9b7d4e1f8a6c5b4d3e2f1a0b"
+  }'`,
+        },
+      },
     ],
   },
 ];

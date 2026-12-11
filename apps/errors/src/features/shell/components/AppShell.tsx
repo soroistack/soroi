@@ -19,22 +19,25 @@ export function AppShell() {
                 currentId: viewer.workspaceId,
                 onSwitch: openWorkspace,
                 reloadTo: "/",
+                itemNoun: { one: "project", other: "projects" },
               }
             : null
         }
         nav={
           <>
             <NavLink to="/" exact>
-              Projects
+              Errors
             </NavLink>
+            <NavLink to="/projects">Projects</NavLink>
             <NavLink to="/docs">Docs</NavLink>
           </>
         }
         mobileNav={
           <>
             <NavTab to="/" exact>
-              Projects
+              Errors
             </NavTab>
+            <NavTab to="/projects">Projects</NavTab>
             <NavTab to="/docs">Docs</NavTab>
           </>
         }

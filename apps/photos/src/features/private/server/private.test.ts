@@ -8,7 +8,8 @@ import {
   addToAlbum,
   createAlbum,
   getAlbum,
-  setSharing,
+  setLink,
+  setShare,
   sharedAlbumHas,
 } from "~/features/albums/server/service";
 import { ingest } from "~/features/media/server/ingest";
@@ -34,8 +35,8 @@ import {
 import { db, pool } from "~/platform/db";
 
 const workspaceId = randomUUID();
-const mari = { userId: randomUUID(), workspaceId };
-const jaan = { userId: randomUUID(), workspaceId };
+const mari = { userId: randomUUID() };
+const jaan = { userId: randomUUID() };
 
 async function upload(color: string) {
   const bytes = await sharp({
@@ -49,7 +50,6 @@ async function upload(color: string) {
     declaredType: "image/jpeg",
     lastModified: null,
     timeZone: "UTC",
-    workspaceId,
     ownerId: mari.userId,
     overrides: { place: "Secret beach", latitude: 59.4, longitude: 24.7 },
   });
@@ -85,7 +85,7 @@ afterAll(async () => {
   await moveIn(db, mari, ids);
   await deletePrivate(db, mari, ids);
   await db.execute(
-    sql`delete from photos.private_vault where workspace_id = ${workspaceId}`,
+    sql`delete from photos.private_vault where owner_id in (${mari.userId}, ${jaan.userId})`,
   );
   await db.execute(sql`delete from auth.workspaces where id = ${workspaceId}`);
   await db.execute(
@@ -114,10 +114,8 @@ describe("Private", () => {
   it("hides a private photo from the timeline, search, map, albums and agents", async () => {
     const id = await upload("#1a1");
     const { id: albumId } = await createAlbum(db, mari, "Beach", [id]);
-    const { shareToken } = await setSharing(db, mari, albumId, {
-      workspaceAccess: "view",
-      link: true,
-    });
+    await setShare(db, mari, albumId, jaan.userId, "view");
+    const { shareToken } = await setLink(db, mari, albumId, true);
     const before = await labelStats(db, mari);
 
     expect(await moveIn(db, mari, [id])).toBe(1);

@@ -1,6 +1,7 @@
 import type { PagePlan } from "~/features/pages/plan";
 import { useState } from "react";
 import { Button, cn } from "@soroi/ui";
+import { useNavigate } from "@tanstack/react-router";
 import { CalendarDays, CircleCheck, Circle } from "lucide-react";
 import { PlanDialog } from "~/features/pages/components/PlanDialog";
 import { useSetPlan } from "~/features/pages/components/use-set-plan";
@@ -17,6 +18,7 @@ export function PlanButton({
   today: string;
 }) {
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
   const { save, pending } = useSetPlan(pageId);
   const isTask = plan?.done === true || plan?.done === false;
 
@@ -28,7 +30,11 @@ export function PlanButton({
           size="sm"
           aria-pressed={plan.done === true}
           disabled={pending}
-          onClick={() => void save({ when: plan.when, done: !plan.done })}
+          onClick={() =>
+            void save({ when: plan.when, done: !plan.done }).then(() => {
+              if (!plan.done) void navigate({ to: "/tasks" });
+            })
+          }
           className={cn(plan.done && "text-accent")}
         >
           {plan.done ? <CircleCheck /> : <Circle />}
@@ -42,7 +48,8 @@ export function PlanButton({
         className={cn(plan?.when && "text-fg")}
       >
         <CalendarDays />
-        {plan?.when ? whenLabel(plan.when) : "Date"}
+        {isTask ? "Due " : ""}
+        {plan?.when ? whenLabel(plan.when) : isTask ? "date" : "Date"}
       </Button>
       {open ? (
         <PlanDialog

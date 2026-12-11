@@ -30,19 +30,12 @@ const VARIANTS = new Set<MediaVariant>([
 
 // This runs outside a TanStack request, so the session comes from the request itself.
 // `headers` gets a renewed session cookie, which the response must carry.
-async function memberOf(
-  request: Request,
-  workspaceId: string,
-  headers: Headers,
-) {
+async function personOf(request: Request, headers: Headers) {
   const api = auth.withRequest(request);
   const user = await api.user();
   for (const cookie of api.headers.getSetCookie())
     headers.append("set-cookie", cookie);
-  if (!user) return null;
-  const workspaces = await api.workspaces.list();
-  if (!workspaces.some((row) => row.workspace.id === workspaceId)) return null;
-  return { userId: user.id, workspaceId };
+  return user ? { userId: user.id } : null;
 }
 
 async function canSee(
@@ -50,7 +43,7 @@ async function canSee(
   found: typeof media.$inferSelect,
   headers: Headers,
 ) {
-  const actor = await memberOf(request, found.workspaceId, headers);
+  const actor = await personOf(request, headers);
   if (!actor) return false;
   // A private item: only its owner, and only while the collection is unlocked.
   if (found.locked)

@@ -4,6 +4,7 @@ import type { HostRuntime } from "./host-context";
 import { syncAddresses } from "./app-lifecycle";
 import { appAddressOf } from "./app-network";
 import { dataVolumeName } from "./containers";
+import { readDiskSpace } from "./disk-space";
 import { createHostFactsReader } from "./host-facts";
 import { readHostState } from "./host-state";
 
@@ -200,24 +201,6 @@ export function createHostMetricsCollector(runtime: HostRuntime) {
     return Math.min(100, Math.max(0, busy * 100));
   }
 
-  async function disk() {
-    const result = await ctx.run("df", [
-      "-B1",
-      "--output=size,used,avail",
-      "/",
-    ]);
-    const [, values] = result.stdout.trim().split("\n");
-    const [size = 0, used = 0, avail] = (values ?? "")
-      .trim()
-      .split(/\s+/)
-      .map(Number);
-    return {
-      total: size || 0,
-      used: used || 0,
-      free: avail !== undefined && Number.isFinite(avail) ? avail : null,
-    };
-  }
-
   async function apps(): Promise<AppMetrics[]> {
     const state = await readHostState(ctx);
     const live = Object.entries(state.apps);
@@ -286,7 +269,11 @@ export function createHostMetricsCollector(runtime: HostRuntime) {
   return async function collect(): Promise<HostMetrics> {
     const memory = parseMeminfo((await ctx.files.read("/proc/meminfo")) ?? "");
     refreshAppDisk();
-    const space = await disk().catch(() => ({ total: 0, used: 0, free: null }));
+    const space = await readDiskSpace(ctx).catch(() => ({
+      total: 0,
+      used: 0,
+      free: null,
+    }));
     const host = await hostFacts();
     return {
       ...(host ? { host } : {}),

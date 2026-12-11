@@ -30,10 +30,12 @@ import { Route as OauthRegisterRouteImport } from './routes/oauth.register'
 import { Route as OauthRevokeRouteImport } from './routes/oauth.revoke'
 import { Route as OauthTokenRouteImport } from './routes/oauth.token'
 import { Route as AppAgentsIndexRouteImport } from './routes/_app.agents.index'
+import { Route as AppKeysIndexRouteImport } from './routes/_app.keys.index'
 import { Route as AppPeopleIndexRouteImport } from './routes/_app.people.index'
 import { Route as AppProfileIndexRouteImport } from './routes/_app.profile.index'
 import { Route as AppSecurityIndexRouteImport } from './routes/_app.security.index'
 import { Route as AppWorkspaceIndexRouteImport } from './routes/_app.workspace.index'
+import { Route as ApiSdkEmailRouteImport } from './routes/api.sdk.email'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const AppRoute = AppRouteImport.update({
@@ -142,6 +144,11 @@ const AppAgentsIndexRoute = AppAgentsIndexRouteImport.update({
   path: '/agents/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppKeysIndexRoute = AppKeysIndexRouteImport.update({
+  id: '/keys/',
+  path: '/keys/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPeopleIndexRoute = AppPeopleIndexRouteImport.update({
   id: '/people/',
   path: '/people/',
@@ -161,6 +168,11 @@ const AppWorkspaceIndexRoute = AppWorkspaceIndexRouteImport.update({
   id: '/workspace/',
   path: '/workspace/',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiSdkEmailRoute = ApiSdkEmailRouteImport.update({
+  id: '/api/sdk/email',
+  path: '/api/sdk/email',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
@@ -188,8 +200,10 @@ export interface FileRoutesByFullPath {
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/revoke': typeof OauthRevokeRoute
   '/oauth/token': typeof OauthTokenRoute
+  '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents/': typeof AppAgentsIndexRoute
+  '/keys/': typeof AppKeysIndexRoute
   '/people/': typeof AppPeopleIndexRoute
   '/profile/': typeof AppProfileIndexRoute
   '/security/': typeof AppSecurityIndexRoute
@@ -215,8 +229,10 @@ export interface FileRoutesByTo {
   '/oauth/revoke': typeof OauthRevokeRoute
   '/oauth/token': typeof OauthTokenRoute
   '/': typeof AppIndexRoute
+  '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents': typeof AppAgentsIndexRoute
+  '/keys': typeof AppKeysIndexRoute
   '/people': typeof AppPeopleIndexRoute
   '/profile': typeof AppProfileIndexRoute
   '/security': typeof AppSecurityIndexRoute
@@ -244,8 +260,10 @@ export interface FileRoutesById {
   '/oauth/revoke': typeof OauthRevokeRoute
   '/oauth/token': typeof OauthTokenRoute
   '/_app/': typeof AppIndexRoute
+  '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/agents/': typeof AppAgentsIndexRoute
+  '/_app/keys/': typeof AppKeysIndexRoute
   '/_app/people/': typeof AppPeopleIndexRoute
   '/_app/profile/': typeof AppProfileIndexRoute
   '/_app/security/': typeof AppSecurityIndexRoute
@@ -273,8 +291,10 @@ export interface FileRouteTypes {
     | '/oauth/register'
     | '/oauth/revoke'
     | '/oauth/token'
+    | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents/'
+    | '/keys/'
     | '/people/'
     | '/profile/'
     | '/security/'
@@ -300,8 +320,10 @@ export interface FileRouteTypes {
     | '/oauth/revoke'
     | '/oauth/token'
     | '/'
+    | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents'
+    | '/keys'
     | '/people'
     | '/profile'
     | '/security'
@@ -328,8 +350,10 @@ export interface FileRouteTypes {
     | '/oauth/revoke'
     | '/oauth/token'
     | '/_app/'
+    | '/api/sdk/email'
     | '/api/trpc/$'
     | '/_app/agents/'
+    | '/_app/keys/'
     | '/_app/people/'
     | '/_app/profile/'
     | '/_app/security/'
@@ -356,6 +380,7 @@ export interface RootRouteChildren {
   OauthRegisterRoute: typeof OauthRegisterRoute
   OauthRevokeRoute: typeof OauthRevokeRoute
   OauthTokenRoute: typeof OauthTokenRoute
+  ApiSdkEmailRoute: typeof ApiSdkEmailRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -508,6 +533,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAgentsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/keys/': {
+      id: '/_app/keys/'
+      path: '/keys'
+      fullPath: '/keys/'
+      preLoaderRoute: typeof AppKeysIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/people/': {
       id: '/_app/people/'
       path: '/people'
@@ -536,6 +568,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWorkspaceIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/sdk/email': {
+      id: '/api/sdk/email'
+      path: '/api/sdk/email'
+      fullPath: '/api/sdk/email'
+      preLoaderRoute: typeof ApiSdkEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -549,6 +588,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppAgentsIndexRoute: typeof AppAgentsIndexRoute
+  AppKeysIndexRoute: typeof AppKeysIndexRoute
   AppPeopleIndexRoute: typeof AppPeopleIndexRoute
   AppProfileIndexRoute: typeof AppProfileIndexRoute
   AppSecurityIndexRoute: typeof AppSecurityIndexRoute
@@ -558,6 +598,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppAgentsIndexRoute: AppAgentsIndexRoute,
+  AppKeysIndexRoute: AppKeysIndexRoute,
   AppPeopleIndexRoute: AppPeopleIndexRoute,
   AppProfileIndexRoute: AppProfileIndexRoute,
   AppSecurityIndexRoute: AppSecurityIndexRoute,
@@ -588,6 +629,7 @@ const rootRouteChildren: RootRouteChildren = {
   OauthRegisterRoute: OauthRegisterRoute,
   OauthRevokeRoute: OauthRevokeRoute,
   OauthTokenRoute: OauthTokenRoute,
+  ApiSdkEmailRoute: ApiSdkEmailRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

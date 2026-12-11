@@ -1,5 +1,7 @@
 import type { Value } from "~/features/formulas/values";
+import type { Align, CellFormat, Fill } from "~/features/workbooks/format";
 import { displayValue, isError } from "~/features/formulas/values";
+import { formatNumberAs } from "~/features/workbooks/format";
 
 // Sizes in pixels. Rows have one height, so the grid can draw only the rows in view.
 export const ROW_H = 28;
@@ -22,17 +24,32 @@ export function colEdges(widths: Record<string, number>, count: number) {
 
 export type Shown = {
   text: string;
-  align: "left" | "right" | "center";
+  align: Align;
   error: boolean;
   bold: boolean;
+  italic: boolean;
+  fill: Fill | null;
 };
 
-// Numbers sit on the right, TRUE/FALSE and errors in the middle, text on the left.
-export function shownOf(value: Value, bold: boolean): Shown {
-  const text = displayValue(value);
-  if (typeof value === "number")
-    return { text, align: "right", error: false, bold };
-  if (typeof value === "boolean" || isError(value))
-    return { text, align: "center", error: isError(value), bold };
-  return { text, align: "left", error: false, bold };
+// Numbers sit on the right, TRUE/FALSE and errors in the middle, text on the left, unless the cell
+// sets its own alignment.
+export function shownOf(value: Value, format: CellFormat): Shown {
+  const number = typeof value === "number";
+  const text =
+    number && format.numberFormat
+      ? formatNumberAs(value, format.numberFormat)
+      : displayValue(value);
+  const natural: Align = number
+    ? "right"
+    : typeof value === "boolean" || isError(value)
+      ? "center"
+      : "left";
+  return {
+    text,
+    align: format.align ?? natural,
+    error: isError(value),
+    bold: format.bold,
+    italic: format.italic,
+    fill: format.fill,
+  };
 }

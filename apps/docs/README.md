@@ -25,3 +25,5 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 - ⌘K finds documents by title at once and by text from the server. It also switches Soroi apps.
 - Share gives a public link at `/s/<id>`. Its images load through the share id.
 - Agents read and write documents as Markdown over MCP. A line with only `\pagebreak` is a page break.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

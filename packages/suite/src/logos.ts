@@ -2,35 +2,57 @@ import type { SuiteAppId } from "./apps";
 import account from "./logos/account.svg?url";
 import analytics from "./logos/analytics.svg?url";
 import calendar from "./logos/calendar.svg?url";
+import chat from "./logos/chat.svg?url";
 import deploy from "./logos/deploy.svg?url";
 import design from "./logos/design.svg?url";
 import docs from "./logos/docs.svg?url";
+import files from "./logos/files.svg?url";
+import pdf from "./logos/pdf.svg?url";
+import sign from "./logos/sign.svg?url";
 import errors from "./logos/errors.svg?url";
 import git from "./logos/git.svg?url";
 import issues from "./logos/issues.svg?url";
 import posts from "./logos/posts.svg?url";
+import map from "./logos/map.svg?url";
+import meet from "./logos/meet.svg?url";
 import notes from "./logos/notes.svg?url";
 import photos from "./logos/photos.svg?url";
 import secrets from "./logos/secrets.svg?url";
 import sheets from "./logos/sheets.svg?url";
+import slides from "./logos/slides.svg?url";
+import split from "./logos/split.svg?url";
+import status from "./logos/status.svg?url";
+import support from "./logos/support.svg?url";
 import soroi from "./logos/soroi.svg?url";
+import time from "./logos/time.svg?url";
 import translate from "./logos/translate.svg?url";
 
 export const appLogos: Record<SuiteAppId, string> = {
   account,
   analytics,
   calendar,
+  chat,
   deploy,
   design,
   docs,
+  files,
+  pdf,
+  sign,
   errors,
   git,
   issues,
   posts,
+  map,
+  meet,
   notes,
   photos,
   secrets,
   sheets,
+  slides,
+  split,
+  status,
+  support,
+  time,
   translate,
 };
 

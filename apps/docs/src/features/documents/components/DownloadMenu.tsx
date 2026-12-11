@@ -1,7 +1,13 @@
 import type { DocNode } from "~/features/documents/doc";
 import type { PageSize } from "~/features/documents/page-setup";
 import { useState } from "react";
-import { ChevronDown, Download, FileText, Printer } from "lucide-react";
+import {
+  ChevronDown,
+  Download,
+  FileText,
+  PenLine,
+  Printer,
+} from "lucide-react";
 import { toast } from "sonner";
 import { MenuRow } from "~/features/editor/components/MenuRow";
 import { Popover } from "~/ui/Popover";
@@ -23,6 +29,26 @@ export function DownloadMenu({
     } catch (error) {
       console.error(error);
       toast.error("The .docx file could not be made. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sign() {
+    // Opened before the first await: a window opened later counts as a pop-up.
+    const tab = window.open("", "_blank");
+    setBusy(true);
+    try {
+      const { sendToSign } = await import("~/features/documents/send-to-sign");
+      await sendToSign(tab, getDocument());
+    } catch (error) {
+      tab?.close();
+      console.error(error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Soroi Sign did not take the file.",
+      );
     } finally {
       setBusy(false);
     }
@@ -63,6 +89,15 @@ export function DownloadMenu({
           >
             <Printer />
             PDF or print
+          </MenuRow>
+          <MenuRow
+            onSelect={() => {
+              close();
+              void sign();
+            }}
+          >
+            <PenLine />
+            Send to Sign
           </MenuRow>
         </div>
       )}

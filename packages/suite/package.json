@@ -6,15 +6,24 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./apps": "./src/apps.ts",
+    "./member-colors": "./src/member-colors.ts",
     "./security-headers": "./src/security-headers.ts",
     "./urls": "./src/urls-entry.ts",
-    "./notes-plan": "./src/notes-plan.ts"
+    "./notes-plan": "./src/notes-plan.ts",
+    "./runtime": "./src/runtime.ts",
+    "./telemetry": "./src/telemetry.ts",
+    "./telemetry-client": "./src/telemetry-client.ts",
+    "./telemetry-server": "./src/telemetry-server.ts",
+    "./project-keys": "./src/project-keys.ts",
+    "./support-chat": "./src/support-chat.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "sync:logos": "node scripts/sync-logos.mjs"
   },
   "devDependencies": {
+    "@types/node": "22.20.5",
     "typescript": "^5.9.3",
     "vite": "7.1.12"
   }

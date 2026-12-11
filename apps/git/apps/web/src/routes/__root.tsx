@@ -6,6 +6,8 @@ import type { Viewer } from "~/features/accounts/accounts";
 import type { SuiteLinks } from "~/features/accounts/suite-links";
 import type { Workspace } from "~/features/workspaces/workspaces";
 import type { AppRouter } from "~/platform/root-router";
+import { suiteRuntimeScript } from "@soroi/suite/runtime";
+import { telemetryScripts } from "@soroi/suite/telemetry";
 import {
   createRootRouteWithContext,
   HeadContent,
@@ -17,6 +19,7 @@ import { getShell } from "~/features/accounts/session";
 import { CommandPalette } from "~/features/palette/components/CommandPalette";
 import { ErrorPage } from "~/features/shell/components/ErrorPage";
 import { TopBar } from "~/features/shell/components/TopBar";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { NowContext } from "~/ui/now-context";
 
 import appCss from "~/styles.css?url";
@@ -35,6 +38,7 @@ export const Route = createRootRouteWithContext<{
   trpc: TRPCOptionsProxy<AppRouter>;
   viewer: Viewer | null;
   workspaces: Workspace[];
+  activeWorkspace: string | null;
   instanceName: string;
   baseUrl: string;
   suite: SuiteLinks | null;
@@ -85,7 +89,11 @@ export const Route = createRootRouteWithContext<{
       { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    scripts: [{ children: themeScript }],
+    scripts: [
+      suiteRuntimeScript(),
+      { children: themeScript },
+      ...telemetryScripts("git", SOROI_DOMAIN),
+    ],
   }),
   // A failed shell load replaces the whole page, so the error page brings its own document.
   errorComponent: (props) => (

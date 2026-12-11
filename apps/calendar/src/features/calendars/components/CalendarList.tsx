@@ -1,7 +1,8 @@
 import type { VisibleCalendarRow } from "~/features/calendars/components/calendar-types";
 import { useState } from "react";
 import { cn } from "@soroi/ui";
-import { Link, useRouteContext } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { Plus, Repeat, Settings2, X } from "lucide-react";
 import { hueStyle, NOTES_HUE } from "~/features/calendars/calendar-colors";
 import { AddCalendarDialog } from "~/features/calendars/components/AddCalendarDialog";
@@ -12,13 +13,24 @@ import { SectionHeading } from "~/features/calendars/components/SectionHeading";
 import { useCalendarList } from "~/features/calendars/components/use-calendar-list";
 import { HolidaysDialog } from "~/features/holidays/components/HolidaysDialog";
 import { HOLIDAY_HUE } from "~/features/holidays/holiday";
+import { useTRPC } from "~/platform/trpc-client";
 
 const iconButton =
   "rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-7 shrink-0 cursor-pointer place-items-center [&_svg]:size-4";
 
 export function CalendarList() {
-  const { session } = useRouteContext({ from: "/_app" });
   const list = useCalendarList();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  // The dialogs load their lists on hover or touch of the button, so they open filled.
+  const preloadSharing = (calendarId: string) =>
+    void queryClient.prefetchQuery(
+      trpc.calendars.sharing.queryOptions({ calendarId }),
+    );
+  const preloadCountries = () =>
+    void queryClient.prefetchQuery(
+      trpc.calendars.holidayCountries.queryOptions(),
+    );
   const [dialog, setDialog] = useState<
     | { kind: "new" }
     | { kind: "add" }
@@ -29,7 +41,6 @@ export function CalendarList() {
   const own = list.calendars.filter((row) => row.role === "owner");
   const others = list.listed.filter((row) => row.role !== "owner");
   const available = list.calendars.filter((row) => !row.listed);
-  const workspaceName = session.workspace?.name ?? "the workspace";
 
   return (
     <div className="flex flex-col gap-5">
@@ -52,7 +63,7 @@ export function CalendarList() {
             <CalendarRow
               key={calendar.id}
               name={calendar.name}
-              detail={sharedLabel(calendar, workspaceName)}
+              detail={sharedLabel(calendar)}
               hue={hueStyle(calendar.color)}
               active={calendar.active}
               onToggle={(active) => list.toggle(calendar.id, active)}
@@ -60,6 +71,9 @@ export function CalendarList() {
                 <button
                   type="button"
                   aria-label={`Settings and sharing of ${calendar.name}`}
+                  onPointerEnter={() => preloadSharing(calendar.id)}
+                  onPointerDown={() => preloadSharing(calendar.id)}
+                  onFocus={() => preloadSharing(calendar.id)}
                   onClick={() => setDialog({ kind: "settings", calendar })}
                   className={iconButton}
                 >
@@ -133,6 +147,9 @@ export function CalendarList() {
               <button
                 type="button"
                 aria-label="Choose the country of the holidays"
+                onPointerEnter={preloadCountries}
+                onPointerDown={preloadCountries}
+                onFocus={preloadCountries}
                 onClick={() => setDialog({ kind: "holidays" })}
                 className={iconButton}
               >
@@ -184,7 +201,6 @@ export function CalendarList() {
       {dialog?.kind === "settings" ? (
         <CalendarSettingsDialog
           calendar={dialog.calendar}
-          workspaceName={workspaceName}
           onClose={() => setDialog(null)}
         />
       ) : null}
@@ -192,10 +208,9 @@ export function CalendarList() {
   );
 }
 
-function sharedLabel(calendar: VisibleCalendarRow, workspaceName: string) {
-  if (calendar.workspaceAccess === "edit")
-    return `${workspaceName} can change it`;
-  if (calendar.workspaceAccess === "view") return `${workspaceName} sees it`;
+function sharedLabel(calendar: VisibleCalendarRow) {
+  if (calendar.feedError) return calendar.feedError;
+  if (calendar.feed) return "From a link";
   if (calendar.sharedWith === 1) return "Shared with 1 person";
   if (calendar.sharedWith > 1)
     return `Shared with ${calendar.sharedWith} people`;

@@ -5,17 +5,16 @@ import { displayName } from "~/features/accounts/accounts";
 import { AssigneePicker } from "~/features/issues/components/AssigneePicker";
 import { IssueActivity } from "~/features/issues/components/IssueActivity";
 import { IssueBar } from "~/features/issues/components/IssueBar";
+import { IssueCopyMenu } from "~/features/issues/components/IssueCopyMenu";
 import { IssueDescriptionEditor } from "~/features/issues/components/IssueDescriptionEditor";
 import { IssueProperty } from "~/features/issues/components/IssueProperty";
 import { IssueTitleEditor } from "~/features/issues/components/IssueTitleEditor";
 import { LabelsPicker } from "~/features/issues/components/LabelsPicker";
 import { PriorityPicker } from "~/features/issues/components/PriorityPicker";
 import { StatusPicker } from "~/features/issues/components/StatusPicker";
-import { issuePath } from "~/features/issues/issues";
 import { useIssueMutations } from "~/features/issues/use-issue-mutations";
 import { useTRPC } from "~/platform/trpc-client";
 import { Avatar } from "~/ui/Avatar";
-import { CopyButton } from "~/ui/CopyButton";
 import { Icon } from "~/ui/Icon";
 import { useNow } from "~/ui/now-context";
 import { popupClasses, popupItemClasses } from "~/ui/popup-classes";
@@ -26,6 +25,7 @@ export function IssueView({
   overview,
   lookup,
   viewerId,
+  viewerEmail,
   canManage,
   baseUrl,
   onBack,
@@ -35,6 +35,7 @@ export function IssueView({
   overview: Overview;
   lookup: Lookups;
   viewerId: string;
+  viewerEmail: string;
   canManage: boolean;
   baseUrl: string;
   onBack: () => void;
@@ -54,9 +55,11 @@ export function IssueView({
   return (
     <>
       <IssueBar team={team} identifier={issue.identifier} onBack={onBack}>
-        <CopyButton
-          text={`${baseUrl}${issuePath(issue.identifier)}`}
-          label="Copy link"
+        <IssueCopyMenu
+          identifier={issue.identifier}
+          title={issue.title}
+          viewerEmail={viewerEmail}
+          baseUrl={baseUrl}
         />
         <Menu.Root>
           <Menu.Trigger

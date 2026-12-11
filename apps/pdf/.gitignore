@@ -1,0 +1,13 @@
+node_modules
+.nitro/
+.output/
+.tanstack/
+.cache
+dist/
+.env
+.env*.local
+.data/
+.claude/settings.local.json
+.claude/worktrees/
+public/pdfjs/
+.vite/

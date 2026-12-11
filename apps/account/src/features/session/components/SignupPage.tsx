@@ -11,7 +11,7 @@ import { TextField } from "~/ui/TextField";
 const route = getRouteApi("/signup");
 
 export function SignupPage() {
-  const { next } = route.useSearch();
+  const { next, email: invited } = route.useSearch();
   const options = route.useLoaderData();
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -96,6 +96,7 @@ export function SignupPage() {
           type="email"
           autoComplete="email"
           required
+          defaultValue={invited}
         />
         <TextField
           label="Password"

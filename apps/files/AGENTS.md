@@ -1,0 +1,55 @@
+# AGENTS.md
+
+Rules the code does not show. The stack follows the other Soroi apps: TanStack Start, tRPC, Drizzle on Postgres, oxlint/oxfmt, vitest. Login and workspaces come from `@soroi/auth`.
+
+## Before you finish
+
+Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must pass.
+
+## Scope
+
+Files is a Drive for a workspace: folders, uploads, previews, trash, sharing, and MCP tools. KAA-84 has the decisions. "Send to Sign" in the file menu copies a file to Soroi Sign (`POST /api/import` there). Moving other apps' uploads into Files, the "Attach from Files" picker and the Burrow network share are follow-up issues. Do not add them without a decision there.
+
+## Structure
+
+- Feature folders: `src/features/<name>/{components,server}`. No `lib`, `utils` or `helpers`.
+- One React component per `.tsx` file, routes included. Plain functions, no classes.
+- UI code never imports from `server/`. `features/nodes/file-types.ts` is shared by the UI and the server.
+- List data comes from route loaders (`ensureQueryData`) and `useSuspenseQuery`. No data fetching in effects.
+
+## Storage
+
+- File bytes never go into Postgres. `blobStore()` picks S3 when all `S3_*` settings exist (Soroi Deploy sets them when a bucket is attached), else the disk folder `FILES_DIR`.
+- Blob keys are `<workspaceId>/<uuid>`. A new version gets a new key, and the old blob is removed after the row points at the new one.
+- Uploads stream: `PUT /api/upload` needs `content-length`, and the store checks the byte count (`SizeMismatchError`). Never buffer a whole file in memory.
+- The S3 signer sends `UNSIGNED-PAYLOAD`. `sigv4.test.ts` checks it against AWS's published example. Keep that test when you change the signer.
+- Limits come from env: `FILES_MAX_FILE_MB` (default 2048) and `FILES_WORKSPACE_QUOTA_GB` (default 20). The trash counts toward the quota until it is purged.
+
+## Access rules
+
+- Every node has an owner and is private until it is shared. A share on a folder covers everything inside it. Workspace membership alone gives no access.
+- Roles are `view < edit < owner`. All checks go through `accessTo` / `requireAccess` in `nodes/server/access.ts`. Do not query `node` by id without it.
+- New nodes take the owner of their parent folder, so a file an editor adds to a shared folder stays in the owner's tree.
+- An editor cannot trash or move the shared root itself, only things inside it.
+- Link visitors (`?s=<token>`) never see owner names and cannot leave the shared folder. Turning a link off deletes the token; a new link gets a new one.
+- Only the trashed node gets `trashedAt`. Its children are hidden through the ancestor chain, so restore brings back the whole folder as it was.
+
+## Serving content
+
+- `/api/content/:id` is a plain Nitro route. Images (no SVG), PDF, video and audio show inline. Text-like files are sent as `text/plain`. Everything else downloads as `application/octet-stream`.
+- Every response except PDF gets a `sandbox` CSP. PDFs need the browser viewer, so the route rule in `nitro.config.ts` only allows framing from the same origin.
+- Range requests must keep working: video seeking and the text preview use them.
+- `/api/zip` (KAA-102) zips folders and selections while the client reads: one chunk of one file at a time, never a whole file or zip in memory. Already compressed types are stored, the rest is deflated. ZIP64 starts past 4 GB.
+- The zip checks `accessTo` for each picked id and leaves out what the actor cannot see. Everything under a visible folder is in, except the trash. A missing blob skips that file, not the whole zip.
+- Long selections come as a POST form with `id` fields, because they do not fit in a URL.
+
+## Docs and Sheets
+
+- The Docs and Sheets lists read `docs.document` and `sheets.workbook` directly: only id, workspace id, title and updated time. Those apps' release scripts grant that (`grantFiles()`).
+- When the grant or the table is missing, the list is empty. Never let it break a page or search.
+- Files never reads document text or cells. `ops/launch/test-roles.sh` checks that.
+
+## Data rules
+
+- Tables live in the Postgres schema `files` of the shared `soroi` database. Migrations go to `drizzle.__files_migrations`.
+- The trash is purged after 30 days by `server-plugins/purge-trash.ts`. Rows go first, then blobs: a failed blob delete leaves only an orphan object, never a row without bytes.

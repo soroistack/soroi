@@ -1,84 +1,17 @@
-import type {
-  SuggestionKeyDownProps,
-  SuggestionProps,
-} from "@tiptap/suggestion";
 import type { LinkCandidate } from "~/features/pages/link-candidates";
 import { PluginKey } from "@tiptap/pm/state";
-import {
-  mergeAttributes,
-  Node,
-  ReactNodeViewRenderer,
-  ReactRenderer,
-} from "@tiptap/react";
+import { mergeAttributes, Node, ReactNodeViewRenderer } from "@tiptap/react";
 import { Suggestion } from "@tiptap/suggestion";
 import { LinkMenu } from "~/features/pages/components/LinkMenu";
 import { PageLinkView } from "~/features/pages/components/PageLinkView";
+import { suggestionMenu } from "~/features/pages/components/suggestion-menu";
 
 type Options = {
   candidates: (query: string) => LinkCandidate[];
   createPage: (title: string) => Promise<{ id: string }>;
+  // Off for guests of a shared page: links to their own pages would not open for the owner.
+  linking: boolean;
 };
-
-type MenuProps = SuggestionProps<LinkCandidate, LinkCandidate>;
-
-// Keeps the highlighted row here, so LinkMenu stays a plain component without a ref.
-function menuRenderer() {
-  let renderer: ReactRenderer | null = null;
-  let unmount: (() => void) | null = null;
-  let current: MenuProps | null = null;
-  let index = 0;
-
-  function update() {
-    renderer?.updateProps({
-      items: current?.items ?? [],
-      index,
-      onPick: (item: LinkCandidate) => current?.command(item),
-    });
-  }
-
-  return {
-    onStart(props: MenuProps) {
-      current = props;
-      index = 0;
-      renderer = new ReactRenderer(LinkMenu, {
-        editor: props.editor,
-        props: { items: props.items, index, onPick: props.command },
-      });
-      unmount = props.mount(renderer.element);
-    },
-    onUpdate(props: MenuProps) {
-      current = props;
-      index = 0;
-      update();
-    },
-    onKeyDown({ event }: SuggestionKeyDownProps) {
-      const count = current?.items.length ?? 0;
-      if (event.key === "ArrowDown" && count > 0) {
-        index = (index + 1) % count;
-        update();
-        return true;
-      }
-      if (event.key === "ArrowUp" && count > 0) {
-        index = (index - 1 + count) % count;
-        update();
-        return true;
-      }
-      if (event.key === "Enter" || event.key === "Tab") {
-        const item = current?.items[index];
-        if (item) current?.command(item);
-        return Boolean(item);
-      }
-      return false;
-    },
-    onExit() {
-      unmount?.();
-      renderer?.destroy();
-      renderer = null;
-      unmount = null;
-      current = null;
-    },
-  };
-}
 
 // An inline link to another page. It stores only the page id, so renames never break it.
 export const PageLink = Node.create<Options>({
@@ -92,6 +25,7 @@ export const PageLink = Node.create<Options>({
     return {
       candidates: () => [],
       createPage: () => Promise.reject(new Error("No createPage option.")),
+      linking: true,
     };
   },
 
@@ -122,7 +56,8 @@ export const PageLink = Node.create<Options>({
   },
 
   addProseMirrorPlugins() {
-    const { candidates, createPage } = this.options;
+    const { candidates, createPage, linking } = this.options;
+    if (!linking) return [];
     return [
       Suggestion<LinkCandidate, LinkCandidate>({
         editor: this.editor,
@@ -155,7 +90,7 @@ export const PageLink = Node.create<Options>({
               .run(),
           );
         },
-        render: menuRenderer,
+        render: suggestionMenu(LinkMenu),
       }),
     ];
   },

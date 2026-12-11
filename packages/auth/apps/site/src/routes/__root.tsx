@@ -1,6 +1,7 @@
 import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { OG_IMAGE, SITE_URL, SUMMARY } from "~/lib/site";
+import { soroiTelemetryScripts } from "~/lib/soroi-telemetry";
 import appCss from "~/styles.css?url";
 
 const TITLE = "@soroi/auth: simple auth for any TypeScript server";
@@ -39,6 +40,7 @@ export const Route = createRootRoute({
       { rel: "manifest", href: "/site.webmanifest" },
       { rel: "alternate", type: "text/plain", href: "/llms.txt", title: "llms.txt" },
     ],
+    scripts: soroiTelemetryScripts(),
   }),
   shellComponent: RootDocument,
   component: Outlet,

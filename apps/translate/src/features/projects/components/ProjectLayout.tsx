@@ -4,7 +4,7 @@ import { useTRPC } from "~/platform/trpc-client";
 import { cn } from "~/ui/class-names";
 
 const tabClasses =
-  "relative flex h-11 items-center gap-2 px-1 text-sm text-fg-muted transition-colors hover:text-fg data-[status=active]:text-fg data-[status=active]:after:absolute data-[status=active]:after:inset-x-0 data-[status=active]:after:-bottom-px data-[status=active]:after:h-0.5 data-[status=active]:after:bg-accent";
+  "relative flex h-11 items-center gap-2 px-1 text-sm text-fg-muted transition-colors hover:text-fg data-[status=active]:text-fg data-[status=active]:after:absolute data-[status=active]:after:inset-x-0 data-[status=active]:after:bottom-0 data-[status=active]:after:h-0.5 data-[status=active]:after:bg-accent";
 
 export function ProjectLayout() {
   const trpc = useTRPC();
@@ -27,7 +27,7 @@ export function ProjectLayout() {
               {project.locales.map((locale) => locale.code).join(" ")}
             </span>
           </div>
-          <nav className="-mb-px flex gap-6 overflow-x-auto">
+          <nav className="-mb-px flex [scrollbar-width:none] gap-6 overflow-x-auto">
             <Link
               to="/p/$project"
               params={params}

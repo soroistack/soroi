@@ -1,6 +1,7 @@
 import type { Shown } from "~/features/grid/geometry";
 import { memo } from "react";
 import { cn } from "@soroi/ui";
+import { FILL_CLASSES } from "~/features/grid/fill-classes";
 import { HEAD_W, ROW_H } from "~/features/grid/geometry";
 
 // Redraws only when its own cells, the column widths or its header highlight change.
@@ -43,6 +44,8 @@ export const GridRow = memo(function GridRow({
               cell?.align === "right" && "justify-end tabular-nums",
               cell?.align === "center" && "justify-center",
               cell?.bold && "font-semibold",
+              cell?.italic && "italic",
+              cell?.fill && FILL_CLASSES[cell.fill],
               cell?.error && "text-danger",
             )}
           >

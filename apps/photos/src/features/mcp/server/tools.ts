@@ -156,7 +156,7 @@ export const tools: McpTool[] = [
     name: "list_albums",
     title: "List albums",
     description:
-      "The person's albums and the albums their workspace shares, with item counts and links.",
+      "The person's albums and the albums other people share with them, with item counts and links.",
     write: false,
     input: z.object({}),
     async run(ctx) {
@@ -166,7 +166,8 @@ export const tools: McpTool[] = [
         title: album.title,
         items: album.count,
         owner: album.ownerName ?? "you",
-        workspaceAccess: album.workspaceAccess,
+        access: album.role,
+        sharedWith: album.sharedWith,
         publicLink: album.hasLink,
         link: `${ctx.baseUrl}/albums/${album.id}`,
       });
@@ -203,7 +204,7 @@ export const tools: McpTool[] = [
     name: "add_to_album",
     title: "Add photos to an album",
     description:
-      "Adds the person's own photos to an album they own, or to a shared album that lets the workspace add.",
+      "Adds the person's own photos to an album they own, or to a shared album that lets them add.",
     write: true,
     input: z.object({
       albumId: z.uuid(),

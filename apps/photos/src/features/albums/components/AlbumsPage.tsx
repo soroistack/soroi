@@ -14,7 +14,7 @@ export function AlbumsPage() {
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-8 px-4 py-6 pb-16 md:px-6">
       <PageHeader
         title="Albums"
-        description="Your albums, and the ones your workspace shares."
+        description="Your albums, and the ones people share with you."
         actions={<NewAlbumButton />}
       />
       {data.own.length === 0 ? (

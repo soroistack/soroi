@@ -26,6 +26,7 @@ export function getRouter() {
       trpc,
       viewer: null,
       workspaces: [],
+      activeWorkspace: null,
       instanceName: "Soroi Git",
       baseUrl: "",
       suite: null,

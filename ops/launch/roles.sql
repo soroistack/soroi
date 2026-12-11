@@ -1,6 +1,7 @@
 -- The database roles of the apps that read Soroi Account's database.
--- Run it as a superuser in that database, after Account's first release made the "auth" schema.
--- Run it again after a new app joins. Give passwords only for roles that are new or get a new one.
+-- Run it as a superuser in that database. Soroi Deploy's share_app_database does the same per app,
+-- so with Soroi Deploy this script is only for restores and soroi_deploy.
+-- Give passwords only for roles that are new or get a new one.
 --
 --   psql -d <database> -v notes_password=… -v git_password=… -f ops/launch/roles.sql
 \set ON_ERROR_STOP on
@@ -8,7 +9,7 @@ begin;
 
 -- These apps keep their tables in this database, each in its own schema.
 create temp table tenant (role text primary key);
-insert into tenant values ('soroi_notes'), ('soroi_issues'), ('soroi_translate'), ('soroi_design'), ('soroi_secrets'), ('soroi_posts'), ('soroi_calendar'), ('soroi_docs'), ('soroi_sheets'), ('soroi_photos');
+insert into tenant values ('soroi_notes'), ('soroi_issues'), ('soroi_translate'), ('soroi_design'), ('soroi_secrets'), ('soroi_posts'), ('soroi_calendar'), ('soroi_docs'), ('soroi_files'), ('soroi_pdf'), ('soroi_slides'), ('soroi_sheets'), ('soroi_photos'), ('soroi_split'), ('soroi_map'), ('soroi_time'), ('soroi_chat'), ('soroi_support'), ('soroi_status'), ('soroi_meet');
 -- These apps have their own database and only read who is signed in.
 -- Deploy runs outside Docker on the same server and reads this database through 127.0.0.1:15432.
 create temp table reader (role text primary key);
@@ -43,11 +44,41 @@ alter role soroi_calendar password :'calendar_password';
 \if :{?docs_password}
 alter role soroi_docs password :'docs_password';
 \endif
+\if :{?files_password}
+alter role soroi_files password :'files_password';
+\endif
+\if :{?pdf_password}
+alter role soroi_pdf password :'pdf_password';
+\endif
+\if :{?slides_password}
+alter role soroi_slides password :'slides_password';
+\endif
 \if :{?sheets_password}
 alter role soroi_sheets password :'sheets_password';
 \endif
 \if :{?photos_password}
 alter role soroi_photos password :'photos_password';
+\endif
+\if :{?split_password}
+alter role soroi_split password :'split_password';
+\endif
+\if :{?map_password}
+alter role soroi_map password :'map_password';
+\endif
+\if :{?time_password}
+alter role soroi_time password :'time_password';
+\endif
+\if :{?chat_password}
+alter role soroi_chat password :'chat_password';
+\endif
+\if :{?support_password}
+alter role soroi_support password :'support_password';
+\endif
+\if :{?status_password}
+alter role soroi_status password :'status_password';
+\endif
+\if :{?meet_password}
+alter role soroi_meet password :'meet_password';
 \endif
 \if :{?analytics_password}
 alter role soroi_analytics password :'analytics_password';
@@ -62,33 +93,19 @@ alter role soroi_git password :'git_password';
 alter role soroi_deploy password :'deploy_password';
 \endif
 
--- Each tenant creates and owns its own schema. Migration journals share the "drizzle" schema.
-create schema if not exists drizzle;
+-- Each tenant creates and owns its own schema. Readers only connect.
 select format('grant connect, create on database %I to %I', current_database(), role) from tenant \gexec
-select format('grant usage, create on schema drizzle to %I', role) from tenant \gexec
 select format('grant connect on database %I to %I', current_database(), role) from reader \gexec
 
--- What an app needs to know who is signed in: no password hashes, no second factors, no e-mail links.
-select format('grant usage on schema auth to %I', role) from (table tenant union table reader) r \gexec
-select format('grant select (id, email, email_verified_at, name, image, has_password, created_at) on auth.users to %I', role)
-from (table tenant union table reader) r \gexec
-select format('grant select on auth.workspaces, auth.members to %I', role) from (table tenant union table reader) r \gexec
+-- Migration journals share the "drizzle" schema. Account owns it, like the database, so that
+-- Account's release can grant it with the rest. Account's release grants all table rights
+-- (apps/account/src/features/app-access/server/grants.ts), Notes' release grants Calendar's.
+-- Deploy Account (and Notes) after this script.
+create schema if not exists drizzle;
+select format('alter schema drizzle owner to %I', pg_get_userbyid(datdba)) from pg_database
+where datname = current_database() \gexec
 
--- Apps read and renew sessions, switch the workspace and sign out. They cannot make a session.
-select format('grant select, delete on auth.sessions to %I', role) from (table tenant union table reader) r \gexec
-select format('grant update (expires_at, last_seen_at, workspace_id) on auth.sessions to %I', role)
-from (table tenant union table reader) r \gexec
-
--- Deleting a workspace deletes its secrets.
-grant references (id) on auth.workspaces to soroi_secrets;
-
--- Calendar shows Notes pages that have a date, and changes their date and task state.
--- It reads and writes only these columns. Notes makes the table, so run this again after Notes' release.
-select 'grant usage on schema notes to soroi_calendar' where to_regclass('notes.page') is not null \gexec
-select 'grant select (id, workspace_id, title, plan) on notes.page to soroi_calendar' as statement
-where exists (select from information_schema.columns where table_schema = 'notes' and table_name = 'page' and column_name = 'plan')
-union all
-select 'grant update (plan, updated_at, updated_by) on notes.page to soroi_calendar'
-where exists (select from information_schema.columns where table_schema = 'notes' and table_name = 'page' and column_name = 'plan') \gexec
+-- Map searches places by trigrams. Only a superuser may create the extension.
+create extension if not exists pg_trgm;
 
 commit;

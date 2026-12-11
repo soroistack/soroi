@@ -4,6 +4,8 @@ import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { ReactNode } from "react";
 import type { Viewer } from "~/features/accounts/accounts";
 import type { AppRouter } from "~/platform/root-router";
+import { suiteRuntimeScript } from "@soroi/suite/runtime";
+import { telemetryScripts } from "@soroi/suite/telemetry";
 /// <reference types="vite/client" />
 import { SuiteSwitcher } from "@soroi/ui";
 import {
@@ -13,7 +15,7 @@ import {
   Scripts,
   useLocation,
 } from "@tanstack/react-router";
-import { getShell } from "~/features/accounts/session";
+import { shellQuery } from "~/features/accounts/session";
 import { ErrorPage } from "~/features/shell/components/ErrorPage";
 import { TopBar } from "~/features/shell/components/TopBar";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
@@ -28,7 +30,7 @@ export const Route = createRootRouteWithContext<{
   workspaces: SuiteWorkspace[];
   baseUrl: string;
 }>()({
-  beforeLoad: () => getShell(),
+  beforeLoad: ({ context }) => context.queryClient.ensureQueryData(shellQuery),
   loader: () => ({ renderedAt: Date.now() }),
   head: () => ({
     links: [
@@ -44,6 +46,10 @@ export const Route = createRootRouteWithContext<{
         content:
           "All your apps in one simple view. Cookieless analytics with no consent banner.",
       },
+    ],
+    scripts: [
+      suiteRuntimeScript(),
+      ...telemetryScripts("analytics", SOROI_DOMAIN),
     ],
   }),
   // A failed shell load replaces the whole page, so the error page brings its own document.

@@ -79,7 +79,7 @@ export function ImportFiles({ project }: { project: ProjectView }) {
       description="Load existing language files once, e.g. et.json and en.json. New keys are added and empty texts filled. Texts Soroi Translate already has stay, unless you replace them."
     >
       {files.length > 0 ? (
-        <ul className="divide-line rounded-control border-line flex flex-col divide-y border">
+        <ul className="divide-line flex flex-col divide-y">
           {files.map((file, index) => (
             <ImportFileRow
               key={`${file.name}:${index}`}

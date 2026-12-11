@@ -6,9 +6,12 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { FileSpreadsheet, FileUp, Plus, Trash2 } from "lucide-react";
+import { FileSpreadsheet, FileUp, Globe, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { readCsvFile } from "~/features/csv/csv-file";
+import {
+  OPEN_ACCEPT,
+  readSpreadsheet,
+} from "~/features/files/spreadsheet-file";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function WorkbookList() {
@@ -39,9 +42,16 @@ export function WorkbookList() {
     }),
   );
 
-  async function openCsv(file: File) {
-    const tab = await readCsvFile(file);
-    create.mutate({ title: tab.name, tabs: [tab] });
+  async function openFile(file: File) {
+    try {
+      const book = await readSpreadsheet(
+        file.name,
+        new Uint8Array(await file.arrayBuffer()),
+      );
+      create.mutate(book);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    }
   }
 
   return (
@@ -54,12 +64,12 @@ export function WorkbookList() {
             <input
               ref={fileInput}
               type="file"
-              accept=".csv,.tsv,.txt,text/csv"
+              accept={OPEN_ACCEPT}
               className="hidden"
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 event.target.value = "";
-                if (file) void openCsv(file);
+                if (file) void openFile(file);
               }}
             />
             <Button
@@ -67,7 +77,7 @@ export function WorkbookList() {
               disabled={create.isPending}
             >
               <FileUp />
-              Open CSV
+              Open file
             </Button>
             <Button
               variant="primary"
@@ -84,8 +94,8 @@ export function WorkbookList() {
         <div className="border-line rounded-panel flex flex-col items-center gap-3 border border-dashed px-6 py-16 text-center">
           <FileSpreadsheet className="text-fg-subtle size-8" />
           <p className="text-fg-muted max-w-sm">
-            No sheets yet. Make a new one, or open a CSV file from Excel, Google
-            Sheets or your bank.
+            No sheets yet. Make a new one, or open an .xlsx, .ods or .csv file
+            from Excel, Google Sheets, LibreOffice or your bank.
           </p>
         </div>
       ) : (
@@ -99,6 +109,12 @@ export function WorkbookList() {
               >
                 <FileSpreadsheet className="text-accent size-4 shrink-0" />
                 <span className="truncate font-medium">{sheet.title}</span>
+                {sheet.shared ? (
+                  <Globe
+                    aria-label="Shared with a public link"
+                    className="text-fg-subtle size-3.5 shrink-0"
+                  />
+                ) : null}
                 <span className="text-fg-subtle text-caption ml-auto shrink-0 tabular-nums">
                   {sheet.updatedAt.toISOString().slice(0, 10)}
                 </span>

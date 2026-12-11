@@ -8,9 +8,9 @@ const base = {
   subjectEmail: "ann@acme.test",
 };
 
-test("names the secret and the person", () => {
-  expect(describeActivity({ ...base, action: "secret.copy" })).toBe(
-    "copied Stripe",
+test("names the vault and the person", () => {
+  expect(describeActivity({ ...base, action: "item.copy" })).toBe(
+    "copied an item in Shop",
   );
   expect(describeActivity({ ...base, action: "access.revoke" })).toBe(
     "ended the access of ann@acme.test to Shop",

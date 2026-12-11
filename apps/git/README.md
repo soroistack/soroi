@@ -19,7 +19,7 @@ The repository is private for now, so anonymous downloads fail. Until it is publ
 gh api repos/kaareloun/plaingit/contents/install.sh -H "Accept: application/vnd.github.raw" | sh
 ```
 
-A running instance also offers its own binary, and its landing page shows the same steps:
+A running instance also offers its own binary:
 
 ```sh
 curl -fLo plaingit https://HOST/download/plaingit && chmod +x plaingit

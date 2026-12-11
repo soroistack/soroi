@@ -1,30 +1,58 @@
 import { viewerColor } from "@soroi/suite";
 // Server functions. Pages import them. In the browser, the TanStack Start compiler turns each body into an RPC call.
 import { createServerFn } from "@tanstack/react-start";
+import { getCookie } from "@tanstack/react-start/server";
+import { claimInvites, hasSharedPages } from "~/features/access/server/service";
+import { pageCounts } from "~/features/pages/server/workspace-counts";
+import {
+  isValidTimeZone,
+  TIME_ZONE_COOKIE,
+} from "~/features/session/time-zone";
 import { auth } from "~/platform/auth";
+import { db } from "~/platform/db";
 
 // The guard of every signed-in page. Null means signed out.
 export const getSession = createServerFn().handler(async () => {
   const user = await auth.user();
   if (!user) return null;
-  const [current, workspaces] = await Promise.all([
+  // An invite link brings a new person here right after sign-up, so invites turn into access first.
+  await claimInvites(db, user);
+  const [current, workspaces, hasShared] = await Promise.all([
     auth.workspaces.current(),
     auth.workspaces.list(),
+    hasSharedPages(db, user.id),
   ]);
-  const color = await viewerColor(
-    auth.workspaces,
-    current?.workspace.id,
-    user.id,
-  );
+  const [color, counts] = await Promise.all([
+    viewerColor(auth.workspaces, current?.workspace.id, user.id),
+    pageCounts(workspaces.map((row) => row.workspace.id)),
+  ]);
+  // UTC until the first page load has set the cookie.
+  const zone = getCookie(TIME_ZONE_COOKIE);
   return {
     user: { id: user.id, email: user.email, name: user.name, color },
+    timeZone: zone && isValidTimeZone(zone) ? zone : "UTC",
     workspace: current?.workspace ?? null,
+    // A person without a workspace still opens the pages shared with them.
+    hasShared,
     role: current?.role ?? null,
-    workspaces: workspaces.map((row) => ({ ...row.workspace, role: row.role })),
+    workspaces: workspaces.map((row) => ({
+      ...row.workspace,
+      role: row.role,
+      itemCount: counts.get(row.workspace.id) ?? 0,
+    })),
   };
 });
 
 export type SessionData = NonNullable<Awaited<ReturnType<typeof getSession>>>;
+
+// The browser asks for the session once per visit. The server render puts it in the query cache,
+// so a click to another page waits for no request. A workspace switch reloads the page.
+export const sessionQuery = {
+  queryKey: ["session"],
+  queryFn: () => getSession(),
+  staleTime: Infinity,
+  gcTime: Infinity,
+};
 
 export const signOut = createServerFn({ method: "POST" }).handler(() =>
   auth.signOut(),

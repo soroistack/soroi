@@ -30,9 +30,9 @@ export function LocaleSettings({ project }: { project: ProjectView }) {
       title="Languages"
       description="Each language is one JSON file in the repo. Removing a language deletes its texts here; the history keeps them."
     >
-      <ul className="divide-line rounded-control border-line flex flex-col divide-y border">
+      <ul className="divide-line flex flex-col divide-y">
         {project.locales.map((locale) => (
-          <li key={locale.code} className="flex items-center gap-3 px-3 py-2">
+          <li key={locale.code} className="flex items-center gap-3 py-2">
             <span className="w-12 font-mono text-sm uppercase">
               {locale.code}
             </span>

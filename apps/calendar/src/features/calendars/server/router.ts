@@ -13,8 +13,9 @@ import {
   setShare,
   updateCalendar,
 } from "~/features/calendars/server/service";
+import { refreshFeedNow, subscribeFeed } from "~/features/feeds/server/service";
 import { holidayCountries } from "~/features/holidays/server/holidays";
-import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
+import { createTRPCRouter, personProcedure } from "~/platform/trpc";
 
 const colorIds = memberColors.map((color) => color.id) as [
   (typeof memberColors)[number]["id"],
@@ -30,37 +31,53 @@ const nameSchema = z
 const calendarInput = z.object({ calendarId: z.uuid() });
 
 export const calendarsRouter = createTRPCRouter({
-  list: memberProcedure.query(({ ctx }) => listCalendars(ctx.db, ctx.actor)),
+  list: personProcedure.query(({ ctx }) => listCalendars(ctx.db, ctx.actor)),
 
-  create: memberProcedure
+  create: personProcedure
     .input(z.object({ name: nameSchema, color: colorSchema }))
     .mutation(({ ctx, input }) => createCalendar(ctx.db, ctx.actor, input)),
 
-  update: memberProcedure
+  // A calendar from an iCal link. Its events come from the link and refresh on the server.
+  subscribe: personProcedure
+    .input(
+      z.object({
+        url: z.string().trim().min(1, "Paste a link.").max(2000),
+        name: z.string().trim().max(80).optional(),
+        color: colorSchema,
+      }),
+    )
+    .mutation(({ ctx, input }) => subscribeFeed(ctx.db, ctx.actor, input)),
+
+  refresh: personProcedure
+    .input(calendarInput)
+    .mutation(({ ctx, input }) =>
+      refreshFeedNow(ctx.db, ctx.actor, input.calendarId),
+    ),
+
+  update: personProcedure
     .input(
       calendarInput.extend({
         name: nameSchema.optional(),
         color: colorSchema.optional(),
-        workspaceAccess: z.enum(ACCESS_LEVELS).optional(),
       }),
     )
     .mutation(({ ctx, input: { calendarId, ...changes } }) =>
       updateCalendar(ctx.db, ctx.actor, calendarId, changes),
     ),
 
-  remove: memberProcedure
+  remove: personProcedure
     .input(calendarInput)
     .mutation(({ ctx, input }) =>
       deleteCalendar(ctx.db, ctx.actor, input.calendarId),
     ),
 
-  sharing: memberProcedure
+  sharing: personProcedure
     .input(calendarInput)
     .query(({ ctx, input }) =>
       calendarSharing(ctx.db, ctx.actor, input.calendarId),
     ),
 
-  setShare: memberProcedure
+  setShare: personProcedure
     .input(
       calendarInput.extend({ userId: z.uuid(), level: z.enum(ACCESS_LEVELS) }),
     )
@@ -68,7 +85,7 @@ export const calendarsRouter = createTRPCRouter({
       setShare(ctx.db, ctx.actor, input.calendarId, input.userId, input.level),
     ),
 
-  setListed: memberProcedure
+  setListed: personProcedure
     .input(
       calendarInput.extend({
         listed: z.boolean(),
@@ -79,15 +96,15 @@ export const calendarsRouter = createTRPCRouter({
       setListed(ctx.db, ctx.actor, calendarId, state),
     ),
 
-  setNotesActive: memberProcedure
+  setNotesActive: personProcedure
     .input(z.object({ active: z.boolean() }))
     .mutation(({ ctx, input }) =>
       setNotesActive(ctx.db, ctx.actor, input.active),
     ),
 
-  holidayCountries: memberProcedure.query(() => holidayCountries()),
+  holidayCountries: personProcedure.query(() => holidayCountries()),
 
-  setHolidays: memberProcedure
+  setHolidays: personProcedure
     .input(
       z.object({
         country: z

@@ -7,6 +7,10 @@ import { cn } from "~/ui/class-names";
 const STATES = {
   live: { dot: "bg-ion shadow-[0_0_6px_var(--color-ion)]", label: "Live" },
   deploying: { dot: "bg-flare status-pulse-fast", label: "Deploying" },
+  deployFailed: {
+    dot: "bg-danger shadow-[0_0_6px_var(--color-danger)]",
+    label: "Deploy failed",
+  },
   failed: {
     dot: "bg-danger shadow-[0_0_6px_var(--color-danger)]",
     label: "Down",
@@ -16,6 +20,7 @@ const STATES = {
 
 const STATE_TEXT = {
   deploying: "text-flare",
+  deployFailed: "text-danger",
   failed: "text-danger",
   idle: "text-fg-subtle",
 } as const;
@@ -41,7 +46,8 @@ export function StackAppChip({
       aria-label={`App ${name}, ${view.label}`}
       className={cn(
         "rounded-control border-line bg-raised/60 hover:border-line-strong hover:bg-raised relative inline-flex h-8 items-center gap-2 overflow-hidden border px-2.5 text-sm transition-colors",
-        state === "failed" && "border-danger/50 bg-danger/10",
+        (state === "failed" || state === "deployFailed") &&
+          "border-danger/50 bg-danger/10",
         state === "deploying" && "border-flare/40",
       )}
     >

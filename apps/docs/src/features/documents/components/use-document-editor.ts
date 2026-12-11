@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { Placeholder } from "@tiptap/extensions";
 import { useEditor } from "@tiptap/react";
 import { toast } from "sonner";
+import { editorContent } from "~/features/documents/body-check";
 import { Pagination } from "~/features/documents/components/pagination";
 import { documentExtensions } from "~/features/documents/editor-extensions";
 import { isImage, uploadImage } from "~/features/files/upload-image";
@@ -51,7 +52,7 @@ export function useDocumentEditor(
     {
       // The server renders DocView instead. The editor mounts in the browser.
       immediatelyRender: false,
-      content: document.body,
+      content: editorContent(document.body),
       enableContentCheck: true,
       onContentError: ({ editor, error }) => {
         broken.current = true;

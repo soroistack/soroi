@@ -1,23 +1,36 @@
+import type { PagePlan } from "~/features/pages/plan";
 import { useEffect, useRef, useState } from "react";
 import { suiteLinks } from "@soroi/suite";
 import { onOpenSuiteSwitcher } from "@soroi/ui";
 import { Kbd, Modal, cn } from "@soroi/ui";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { CornerDownLeft, FileText, Plus, Search } from "lucide-react";
+  Circle,
+  CircleCheck,
+  CornerDownLeft,
+  FileText,
+  ListPlus,
+  Plus,
+  Search,
+} from "lucide-react";
 import { toast } from "sonner";
-import { pageTitle, putInList } from "~/features/pages/page-cache";
+import { useCreatePage } from "~/features/pages/components/use-create-page";
+import { pageTitle } from "~/features/pages/page-cache";
+import { dueLabel, parseQuickTask, todayIn } from "~/features/tasks/tasks";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 
 type Row =
-  | { kind: "page"; id: string; title: string; snippet: string | null }
+  | {
+      kind: "page";
+      id: string;
+      title: string;
+      snippet: string | null;
+      task: "open" | "done" | null;
+    }
   | { kind: "create"; title: string }
+  | { kind: "task"; title: string; date: string | null }
   | {
       kind: "app";
       id: string;
@@ -27,11 +40,11 @@ type Row =
       logo: string;
     };
 
-// ⌘K: jump to a page by title or text, create a page, or switch to another Soroi app.
+// ⌘K: jump to a page by title or text, create a page or a task, or switch to another Soroi app.
 export function CommandPalette() {
   const trpc = useTRPC();
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { session } = useRouteContext({ from: "/_app" });
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [index, setIndex] = useState(0);
@@ -44,15 +57,7 @@ export function CommandPalette() {
     enabled: open && query.length >= 2,
     placeholderData: keepPreviousData,
   });
-  const create = useMutation(
-    trpc.pages.create.mutationOptions({
-      onSuccess: (created) => {
-        putInList(queryClient, trpc, created);
-        void navigate({ to: "/p/$pageId", params: { pageId: created.id } });
-      },
-      onError: (error) => toast.error(error.message),
-    }),
-  );
+  const { createPage } = useCreatePage();
 
   // A global shortcut needs a window listener.
   useEffect(() => {
@@ -76,6 +81,14 @@ export function CommandPalette() {
     };
   }, []);
 
+  const taskState = (plan: PagePlan | null) =>
+    plan?.done === true
+      ? ("done" as const)
+      : plan?.done === false
+        ? ("open" as const)
+        : null;
+  const today = todayIn(session.timeZone);
+  const quickTask = parseQuickTask(query, today);
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const byTitle = (list.data?.pages ?? []).filter((row) =>
     words.every((word) => row.title.toLowerCase().includes(word)),
@@ -88,6 +101,7 @@ export function CommandPalette() {
       id: row.id,
       title: row.title,
       snippet: null,
+      task: taskState(row.plan),
     })),
     ...byText
       .filter((row) => !seen.has(row.id))
@@ -96,10 +110,18 @@ export function CommandPalette() {
         id: row.id,
         title: row.title,
         snippet: row.snippet,
+        task: taskState(row.plan),
       })),
     // Hidden while the text search runs, so a quick Enter opens a match instead of creating a page.
     ...(query && !(query.length >= 2 && search.isFetching)
-      ? [{ kind: "create" as const, title: query }]
+      ? [
+          { kind: "create" as const, title: query },
+          {
+            kind: "task" as const,
+            title: quickTask.title,
+            date: quickTask.date,
+          },
+        ]
       : []),
     ...suiteLinks("notes", SOROI_DOMAIN)
       .filter(
@@ -125,7 +147,24 @@ export function CommandPalette() {
     if (row.kind === "page") {
       void navigate({ to: "/p/$pageId", params: { pageId: row.id } });
     } else if (row.kind === "create") {
-      create.mutate({ title: row.title });
+      createPage({ title: row.title, open: true });
+    } else if (row.kind === "task") {
+      createPage({
+        title: row.title,
+        plan: {
+          when: row.date
+            ? {
+                date: row.date,
+                time: null,
+                endDate: null,
+                endTime: null,
+                remind: null,
+              }
+            : null,
+          done: false,
+        },
+      });
+      toast(`Added to Tasks: ${pageTitle(row.title)}`);
     } else {
       window.location.assign(row.href);
     }
@@ -172,7 +211,13 @@ export function CommandPalette() {
               <li className="text-fg-subtle px-3 py-2 text-sm">Loading…</li>
             ) : null}
             {rows.map((row, i) => (
-              <li key={row.kind === "create" ? "create" : row.id}>
+              <li
+                key={
+                  row.kind === "create" || row.kind === "task"
+                    ? row.kind
+                    : row.id
+                }
+              >
                 <button
                   type="button"
                   onMouseMove={(event) => {
@@ -188,7 +233,15 @@ export function CommandPalette() {
                   )}
                 >
                   {row.kind === "page" ? (
-                    <FileText className="text-fg-subtle size-4 shrink-0" />
+                    row.task === "open" ? (
+                      <Circle className="text-fg-subtle size-4 shrink-0" />
+                    ) : row.task === "done" ? (
+                      <CircleCheck className="text-accent size-4 shrink-0" />
+                    ) : (
+                      <FileText className="text-fg-subtle size-4 shrink-0" />
+                    )
+                  ) : row.kind === "task" ? (
+                    <ListPlus className="text-accent size-4 shrink-0" />
                   ) : row.kind === "create" ? (
                     <Plus className="text-accent size-4 shrink-0" />
                   ) : (
@@ -200,7 +253,9 @@ export function CommandPalette() {
                         ? pageTitle(row.title)
                         : row.kind === "create"
                           ? `Create page “${row.title}”`
-                          : row.name}
+                          : row.kind === "task"
+                            ? `Add task “${row.title}”${row.date ? `, due ${dueLabel(row.date, today).replace(/^(Today|Tomorrow)$/, (word) => word.toLowerCase())}` : ""}`
+                            : row.name}
                     </span>
                     {row.kind === "page" && row.snippet ? (
                       <span className="text-fg-subtle text-caption truncate">

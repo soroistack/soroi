@@ -14,14 +14,14 @@ import { Button } from "~/ui/Button";
 import { buttonVariants } from "~/ui/button-variants";
 
 export function InvitePage() {
-  const { token } = useSearch({ from: "/invite" });
+  const { token, next } = useSearch({ from: "/invite" });
   const { info, signedInAs } = useLoaderData({ from: "/invite" });
   const router = useRouter();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const here = `/invite?token=${encodeURIComponent(token)}`;
+  const here = `/invite?${new URLSearchParams(next ? { token, next } : { token })}`;
 
   if (!info.ok) {
     return (
@@ -53,6 +53,7 @@ export function InvitePage() {
               const result = await acceptInvite({ data: { token } });
               setPending(false);
               if (!result.ok) return setError(messages.en[result.error]);
+              if (next) return window.location.assign(next);
               queryClient.clear();
               await router.invalidate();
               await navigate({ to: "/" });
@@ -65,7 +66,7 @@ export function InvitePage() {
         <div className="flex flex-wrap gap-2">
           <Link
             to="/signup"
-            search={{ next: here }}
+            search={{ next: here, email: info.email }}
             className={buttonVariants({ variant: "primary" })}
           >
             Sign up as {info.email}

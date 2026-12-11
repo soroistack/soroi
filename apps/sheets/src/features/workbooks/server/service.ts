@@ -1,8 +1,11 @@
+import { randomBytes } from "node:crypto";
 import type { Edit } from "~/features/formulas/refs";
+import type { CellFormat } from "~/features/workbooks/format";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, gte, inArray, like, lt, sql } from "drizzle-orm";
 import { adjustForEdit, renameTabRefs } from "~/features/formulas/refs";
+import { formatOf, isPlain } from "~/features/workbooks/format";
 import { cell, tab, workbook } from "~/features/workbooks/server/schema";
 
 export type Actor = { userId: string; workspaceId: string };
@@ -11,20 +14,20 @@ export type CellInput = {
   row: number;
   col: number;
   input: string;
-  bold?: boolean;
-};
+} & Partial<CellFormat>;
 
 export type TabData = {
   id: string;
   name: string;
   position: number;
   colWidths: Record<string, number>;
-  cells: { row: number; col: number; input: string; bold: boolean }[];
+  cells: ({ row: number; col: number; input: string } & CellFormat)[];
 };
 
 export type WorkbookData = {
   id: string;
   title: string;
+  shareId: string | null;
   updatedAt: Date;
   tabs: TabData[];
 };
@@ -75,6 +78,7 @@ export function listWorkbooks(db: DbOrTx, actor: Actor) {
     .select({
       id: workbook.id,
       title: workbook.title,
+      shared: sql<boolean>`${workbook.shareId} is not null`,
       updatedAt: workbook.updatedAt,
     })
     .from(workbook)
@@ -87,7 +91,14 @@ export async function getWorkbook(
   actor: Actor,
   workbookId: string,
 ): Promise<WorkbookData> {
-  const book = await requireWorkbook(db, actor, workbookId);
+  return workbookData(db, await requireWorkbook(db, actor, workbookId));
+}
+
+async function workbookData(
+  db: DbOrTx,
+  book: typeof workbook.$inferSelect,
+): Promise<WorkbookData> {
+  const workbookId = book.id;
   const tabs = await db
     .select()
     .from(tab)
@@ -101,6 +112,10 @@ export async function getWorkbook(
           col: cell.col,
           input: cell.input,
           bold: cell.bold,
+          italic: cell.italic,
+          align: cell.align,
+          numberFormat: cell.numberFormat,
+          fill: cell.fill,
         })
         .from(cell)
         .where(
@@ -114,6 +129,7 @@ export async function getWorkbook(
   return {
     id: book.id,
     title: book.title,
+    shareId: book.shareId,
     updatedAt: book.updatedAt,
     tabs: tabs.map((row) => ({
       id: row.id,
@@ -122,7 +138,7 @@ export async function getWorkbook(
       colWidths: row.colWidths,
       cells: cells
         .filter((item) => item.tabId === row.id)
-        .map(({ row: r, col, input, bold }) => ({ row: r, col, input, bold })),
+        .map(({ tabId: _tabId, ...rest }) => rest),
     })),
   };
 }
@@ -137,10 +153,10 @@ async function writeCells(
   const latest = new Map<string, CellInput>();
   for (const item of cells) latest.set(`${item.row}:${item.col}`, item);
   const keep = [...latest.values()].filter(
-    (item) => item.input !== "" || item.bold,
+    (item) => item.input !== "" || !isPlain(item),
   );
   const drop = [...latest.values()].filter(
-    (item) => item.input === "" && !item.bold,
+    (item) => item.input === "" && isPlain(item),
   );
   const now = new Date();
   for (let at = 0; at < keep.length; at += 1000) {
@@ -152,7 +168,7 @@ async function writeCells(
           row: item.row,
           col: item.col,
           input: item.input,
-          bold: item.bold ?? false,
+          ...formatOf(item),
           updatedBy: actor.userId,
           updatedAt: now,
         })),
@@ -162,6 +178,10 @@ async function writeCells(
         set: {
           input: sql`excluded.input`,
           bold: sql`excluded.bold`,
+          italic: sql`excluded.italic`,
+          align: sql`excluded.align`,
+          numberFormat: sql`excluded.number_format`,
+          fill: sql`excluded.fill`,
           updatedBy: sql`excluded.updated_by`,
           updatedAt: sql`excluded.updated_at`,
         },
@@ -284,7 +304,10 @@ export async function putWorkbook(
     if (gone.length) await tx.delete(tab).where(inArray(tab.id, gone));
     const names: string[] = [];
     for (const [position, item] of input.tabs.entries()) {
-      const name = uniqueName(item.name.trim() || `Sheet${position + 1}`, names);
+      const name = uniqueName(
+        item.name.trim() || `Sheet${position + 1}`,
+        names,
+      );
       names.push(name);
       await tx
         .insert(tab)
@@ -555,4 +578,33 @@ export async function editLines(
     );
     await touch(tx, actor, found.workbookId);
   });
+}
+
+/** Turns the public read-only link on or off. A new link every time, so off kills the old one for good. */
+export async function setShared(
+  db: DbOrTx,
+  actor: Actor,
+  workbookId: string,
+  shared: boolean,
+) {
+  const found = await requireWorkbook(db, actor, workbookId);
+  if (shared === (found.shareId !== null)) return found.shareId;
+  const shareId = shared ? randomBytes(18).toString("base64url") : null;
+  await db.update(workbook).set({ shareId }).where(eq(workbook.id, found.id));
+  return shareId;
+}
+
+/** The sheet behind a public link, for anyone who has the link. */
+export async function getSharedWorkbook(db: DbOrTx, shareId: string) {
+  const [found] = await db
+    .select()
+    .from(workbook)
+    .where(eq(workbook.shareId, shareId));
+  if (!found) throw notFound("Sheet");
+  const data = await workbookData(db, found);
+  return {
+    title: data.title,
+    updatedAt: data.updatedAt,
+    tabs: data.tabs.map(({ id: _id, position: _position, ...rest }) => rest),
+  };
 }

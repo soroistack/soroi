@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import "@soroi/ui/theme.css";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* The Soroi theme comes from @soroi/ui. Sign adds a lilac accent. */
+:root {
+  --accent: oklch(0.55 0.17 300);
+  --accent-ink: oklch(0.98 0.02 300);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: oklch(0.8 0.11 300);
+    --accent-ink: oklch(0.2 0.05 300);
+  }
+}

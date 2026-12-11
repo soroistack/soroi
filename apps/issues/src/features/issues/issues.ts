@@ -33,6 +33,38 @@ export function parseIdentifier(ref: string) {
   return { key: match[1].toUpperCase(), number: Number(match[2]) };
 }
 
+// "WEB-12: Fix login", for commit messages and PR titles.
+export const issueTitleLine = (identifier: string, title: string) =>
+  `${identifier}: ${title}`;
+
+// "Õhtune [Product] töö" -> "ohtune-product-too". Drops accents, keeps a-z and digits.
+function slug(text: string) {
+  return text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+const MAX_BRANCH_TITLE = 60;
+
+// Linear's branch format: "<user>/<id>-<title>", e.g. "kaareloun/web-12-fix-login".
+// The user part is the e-mail name. A long title is cut at a word.
+export function branchName(email: string, identifier: string, title: string) {
+  const owner = slug(email.split("@")[0] ?? "");
+  let titlePart = slug(title);
+  if (titlePart.length > MAX_BRANCH_TITLE) {
+    const cut = titlePart.slice(0, MAX_BRANCH_TITLE + 1);
+    const lastDash = cut.lastIndexOf("-");
+    titlePart = lastDash > 0 ? cut.slice(0, lastDash) : cut.slice(0, -1);
+  }
+  const branch = [identifier.toLowerCase(), titlePart]
+    .filter(Boolean)
+    .join("-");
+  return owner ? `${owner}/${branch}` : branch;
+}
+
 export const SORT_STEP = 1024;
 
 // The sort order for a card dropped between two neighbours. Cards sort ascending.

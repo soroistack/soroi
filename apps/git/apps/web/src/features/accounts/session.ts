@@ -7,10 +7,15 @@ import { z } from "zod/v4";
 import { loginProviders } from "~/features/accounts/server/oidc";
 import {
   countUsers,
+  sessionFromHeaders,
   signupAllowed,
   viewerFromHeaders,
 } from "~/features/accounts/server/service";
-import { accountUrl } from "~/features/accounts/server/soroi";
+import {
+  accountUrl,
+  soroi,
+  soroiWorkspaceIdOf,
+} from "~/features/accounts/server/soroi";
 import { accountHref, accountLoginHref } from "~/features/accounts/suite-links";
 import { listWorkspaces } from "~/features/workspaces/server/service";
 import { env, suiteMode } from "~/platform/env";
@@ -28,11 +33,13 @@ const suiteLinks = (): SuiteLinks | null =>
 
 // What the shell needs on every page: who is logged in, their workspaces and the instance name.
 export const getShell = createServerFn({ method: "GET" }).handler(async () => {
-  const viewer = await viewerFromHeaders(getRequestHeaders());
+  const { viewer, activeWorkspace } =
+    await sessionFromHeaders(getRequestHeaders());
   const workspaces = viewer ? await listWorkspaces(viewer) : [];
   return {
     viewer,
     workspaces,
+    activeWorkspace,
     instanceName: env.PLAINGIT_NAME,
     baseUrl: env.PLAINGIT_URL,
     suite: suiteLinks(),
@@ -66,3 +73,14 @@ export const getSignupState = createServerFn({ method: "GET" }).handler(
     };
   },
 );
+
+// Suite mode: makes a workspace picked in Git the active one in Soroi Account too, so the other
+// suite apps open it next.
+export const activateWorkspace = createServerFn({ method: "POST" })
+  .validator(z.object({ slug: z.string() }))
+  .handler(async ({ data }) => {
+    if (!suiteMode) return { ok: true };
+    const workspaceId = await soroiWorkspaceIdOf(data.slug);
+    if (workspaceId) await soroi().auth.workspaces.switch({ workspaceId });
+    return { ok: true };
+  });

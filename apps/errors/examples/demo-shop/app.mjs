@@ -1,9 +1,9 @@
-// Demo Shop: a tiny shop with bugs on purpose. The server uses @hibi/js like any Node app.
+// Demo Shop: a tiny shop with bugs on purpose. The server uses @soroi/sdk/errors like any Node app.
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
 
-import * as Hibi from "../../sdk/js/dist/node.js";
+import * as Hibi from "../../../../packages/sdk/dist/server/errors.js";
 
 Hibi.init({
   dsn: process.env.HIBI_DSN ?? "http://shopapi_pk_demo@localhost:3060/shop-api",

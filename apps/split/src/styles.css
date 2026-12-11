@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "@soroi/ui/theme.css";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* The Soroi theme comes from @soroi/ui. Split adds a cyan accent. Green and red stay for balances. */
+:root {
+  --accent: oklch(0.52 0.11 205);
+  --accent-ink: oklch(0.98 0.02 205);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: oklch(0.8 0.12 205);
+    --accent-ink: oklch(0.2 0.04 205);
+  }
+}
+
+/* Native option lists take the page colours, so text never sits on a background of the same colour. */
+select option {
+  background-color: var(--surface);
+  color: var(--fg);
+}

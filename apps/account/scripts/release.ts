@@ -1,6 +1,8 @@
 import { createAuth, password, pg } from "@soroi/auth";
 import { Pool } from "pg";
 
+import { grantAppAccess } from "../src/features/app-access/server/grants";
+import { migrateKeys } from "../src/features/keys/server/migrations";
 import { migrateMcp } from "../src/features/mcp/server/migrations";
 
 // The release command of the image. Account owns the "auth" schema that every Soroi app reads.
@@ -20,6 +22,8 @@ async function release() {
   });
   await auth.migrate();
   await migrateMcp(pool);
+  await migrateKeys(pool);
+  await grantAppAccess(pool);
   await pool.end();
   console.info("Migrated.");
 }

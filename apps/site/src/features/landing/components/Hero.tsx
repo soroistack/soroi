@@ -10,11 +10,11 @@ export function Hero() {
     <section className="grid items-center gap-12 pt-8 sm:pt-16 lg:grid-cols-[1fr_minmax(0,28rem)] lg:gap-16">
       <div className="flex max-w-2xl flex-col gap-6">
         <h1 className="font-display text-4xl leading-tight font-medium tracking-tight sm:text-6xl">
-          All your dev tools, in one place
+          All your apps, one login
         </h1>
         <p className="text-fg-muted text-lg leading-8">
-          Notes, issues, git hosting, translations, team secrets, analytics,
-          error tracking and screen design today. Deploys are on the way. Every
+          Notes, docs, passwords, photos, chat, git and {readyApps.length - 6}{" "}
+          more. Use them on your own, with family or with your whole team. Every
           app has the same people and the same workspaces, and{" "}
           <span className="inline-flex translate-y-0.5 gap-1">
             <Kbd>⌘</Kbd>

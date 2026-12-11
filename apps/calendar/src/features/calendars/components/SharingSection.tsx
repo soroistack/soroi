@@ -1,17 +1,10 @@
-import type { AccessLevel } from "~/features/calendars/access";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AccessSelect } from "~/features/calendars/components/AccessSelect";
 import { useTRPC } from "~/platform/trpc-client";
 
-// Who sees the calendar. Every change saves at once; a person gets the stronger of both levels.
-export function SharingSection({
-  calendarId,
-  workspaceName,
-}: {
-  calendarId: string;
-  workspaceName: string;
-}) {
+// Who else sees this one calendar. Every change saves at once.
+export function SharingSection({ calendarId }: { calendarId: string }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const key = trpc.calendars.sharing.queryKey({ calendarId });
@@ -26,16 +19,6 @@ export function SharingSection({
       });
     },
   };
-  const setWorkspace = useMutation(
-    trpc.calendars.update.mutationOptions({
-      ...settled,
-      onMutate: ({ workspaceAccess }) =>
-        queryClient.setQueryData(
-          key,
-          (old) => old && { ...old, workspaceAccess: workspaceAccess! },
-        ),
-    }),
-  );
   const setPerson = useMutation(
     trpc.calendars.setShare.mutationOptions({
       ...settled,
@@ -62,23 +45,6 @@ export function SharingSection({
         <p className="text-danger text-sm">{sharing.error.message}</p>
       ) : (
         <ul className="border-line divide-line rounded-control flex flex-col divide-y border">
-          <li className="flex items-center gap-3 px-3 py-2">
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-sm font-medium">
-                Everyone in {workspaceName}
-              </span>
-              <span className="text-fg-subtle text-2xs">
-                Also people who join later
-              </span>
-            </span>
-            <AccessSelect
-              label={`Access for everyone in ${workspaceName}`}
-              value={sharing.data.workspaceAccess}
-              onChange={(level: AccessLevel) =>
-                setWorkspace.mutate({ calendarId, workspaceAccess: level })
-              }
-            />
-          </li>
           {sharing.data.people.map((person) => (
             <li
               key={person.userId}
@@ -103,7 +69,8 @@ export function SharingSection({
       )}
       {sharing.data && sharing.data.people.length === 0 ? (
         <p className="text-fg-subtle text-caption">
-          Nobody else is in this workspace yet. Invite people in Soroi Account.
+          Nobody shares a workspace with you yet. Invite people in Soroi
+          Account.
         </p>
       ) : null}
     </section>

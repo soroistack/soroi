@@ -8,6 +8,7 @@ import type {
   Pos,
   Selection,
 } from "~/features/grid/selection";
+import type { CellFormat } from "~/features/workbooks/format";
 import { useRef, useState } from "react";
 import { parseDelimited, writeDelimited } from "~/features/csv/delimited";
 import { cellKey, keyCol, keyRow } from "~/features/formulas/address";
@@ -24,6 +25,7 @@ import {
   pickCell,
   START,
 } from "~/features/grid/selection";
+import { formatOf, isPlain, PLAIN } from "~/features/workbooks/format";
 
 export type EditState = {
   text: string;
@@ -37,7 +39,11 @@ export type EditState = {
 
 const PAGE_ROWS = 20;
 
-export function useSheetCommands(wb: WorkbookState, focusGrid: () => void) {
+export function useSheetCommands(
+  wb: WorkbookState,
+  focusGrid: () => void,
+  onNewTab: () => void,
+) {
   const [selection, setSelection] = useState<Selection>(START);
   const [edit, setEdit] = useState<EditState | null>(null);
   const copied = useRef<Copied | null>(null);
@@ -82,9 +88,7 @@ export function useSheetCommands(wb: WorkbookState, focusGrid: () => void) {
     if (edit) {
       const old = cellAt(active.row, active.col);
       if ((old?.input ?? "") !== edit.text) {
-        wb.writeCells([
-          { ...active, input: edit.text, bold: old?.bold ?? false },
-        ]);
+        wb.writeCells([{ ...active, input: edit.text, ...formatOf(old) }]);
       }
       setEdit(null);
     }
@@ -112,20 +116,38 @@ export function useSheetCommands(wb: WorkbookState, focusGrid: () => void) {
     const changes = cellsIn(area)
       .map((pos) => ({ pos, cell: cellAt(pos.row, pos.col) }))
       .filter(({ cell }) => cell && cell.input !== "")
-      .map(({ pos, cell }) => ({ ...pos, input: "", bold: cell!.bold }));
+      .map(({ pos, cell }) => ({ ...pos, ...cell!, input: "" }));
     wb.writeCells(changes);
   }
 
-  function toggleBold() {
-    const positions = cellsIn(area);
-    const bold = !positions.every((pos) => cellAt(pos.row, pos.col)?.bold);
+  // Applies a format to every cell of the selection and keeps what the cells hold.
+  function setFormat(patch: Partial<CellFormat>) {
     wb.writeCells(
-      positions.map((pos) => ({
-        ...pos,
-        input: cellAt(pos.row, pos.col)?.input ?? "",
-        bold,
-      })),
+      cellsIn(area).map((pos) => {
+        const cell = cellAt(pos.row, pos.col);
+        return {
+          ...pos,
+          input: cell?.input ?? "",
+          ...formatOf(cell),
+          ...patch,
+        };
+      }),
     );
+    focusGrid();
+  }
+
+  function toggle(key: "bold" | "italic") {
+    const on = cellsIn(area).every((pos) => cellAt(pos.row, pos.col)?.[key]);
+    setFormat({ [key]: !on });
+  }
+
+  function clearFormat() {
+    const changes = cellsIn(area)
+      .map((pos) => ({ pos, cell: cellAt(pos.row, pos.col) }))
+      .filter(({ cell }) => cell && !isPlain(cell))
+      .map(({ pos, cell }) => ({ ...pos, input: cell!.input, ...PLAIN }));
+    wb.writeCells(changes);
+    focusGrid();
   }
 
   function undoRedo(step: ReturnType<WorkbookState["undo"]>) {
@@ -171,7 +193,8 @@ export function useSheetCommands(wb: WorkbookState, focusGrid: () => void) {
     if (mod) {
       const lower = key.toLowerCase();
       const run: Record<string, () => void> = {
-        b: toggleBold,
+        b: () => toggle("bold"),
+        i: () => toggle("italic"),
         z: () => undoRedo(event.shiftKey ? wb.redo() : wb.undo()),
         y: () => undoRedo(wb.redo()),
         d: () => writeChanges(fill(area, "down", cellAt)),
@@ -181,12 +204,19 @@ export function useSheetCommands(wb: WorkbookState, focusGrid: () => void) {
           setSelection({ anchor: { row: 0, col: 0 }, focus: last });
         },
         home: () => select({ row: 0, col: 0 }),
+        // Browsers keep Ctrl+T, so this works only where the page gets it, as in the Mac app.
+        t: onNewTab,
       };
       const action = run[lower];
       if (action) {
         event.preventDefault();
         action();
       }
+      return;
+    }
+    if (key === "F11" && event.shiftKey) {
+      event.preventDefault();
+      onNewTab();
       return;
     }
     switch (key) {
@@ -306,7 +336,7 @@ export function useSheetCommands(wb: WorkbookState, focusGrid: () => void) {
     const rows = own
       ? own.cells
       : parseDelimited(text, "\t").map((line) =>
-          line.map((input) => ({ input, bold: false })),
+          line.map((input) => ({ input, ...PLAIN })),
         );
     const changes = pasteChanges(area, rows, own?.origin ?? null);
     if (changes.length > 100_000) return;
@@ -325,7 +355,9 @@ export function useSheetCommands(wb: WorkbookState, focusGrid: () => void) {
     commit,
     cancel,
     pickRef,
-    toggleBold,
+    setFormat,
+    toggle,
+    clearFormat,
     clearArea,
     onGridKey,
     onEditorKey,

@@ -59,13 +59,8 @@ export const translationsRouter = createTRPCRouter({
         await overlayFor(ctx.db, ctx.project.id, input.branch),
       );
       if (!detail) return null;
-      return {
-        ...detail,
-        comments: detail.comments.map((comment) => ({
-          ...comment,
-          mine: comment.authorId === ctx.user.id,
-        })),
-      };
+      const { locations: _locations, ...rest } = detail;
+      return rest;
     }),
 
   save: projectProcedure

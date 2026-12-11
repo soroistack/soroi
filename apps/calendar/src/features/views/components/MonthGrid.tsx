@@ -5,10 +5,11 @@ import type { DayKey } from "~/features/views/days";
 import type { ShownEvent } from "~/features/views/layout";
 import { cn } from "@soroi/ui";
 import { HolidayChip } from "~/features/holidays/components/HolidayChip";
+import { useHour12 } from "~/features/session/use-hour12";
 import { EventChip } from "~/features/views/components/EventChip";
 import { TaskChip } from "~/features/views/components/TaskChip";
 import { keyIn } from "~/features/views/days";
-import { clock, dayLabel } from "~/features/views/format";
+import { dayLabel, timeLabel } from "~/features/views/format";
 import { coversDay } from "~/features/views/layout";
 
 const SHOWN = 3;
@@ -41,6 +42,7 @@ export function MonthGrid({
   onNew: (day: DayKey, minutes: number | null) => void;
   onShowDay: (day: DayKey) => void;
 }) {
+  const hour12 = useHour12();
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="border-line grid grid-cols-7 border-b">
@@ -117,7 +119,7 @@ export function MonthGrid({
                       time={
                         item.event.allDay
                           ? undefined
-                          : clock(item.event.start, timeZone)
+                          : timeLabel(item.event.start, timeZone, hour12)
                       }
                       hue={hueOf(item.event.calendarId)}
                       onOpen={() => onOpen(item.event)}

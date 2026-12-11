@@ -4,7 +4,7 @@
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/jetbrains-mono";
 
-/* The Soroi theme comes from @soroi/ui. Sheets adds a lime accent and the grid colours. */
+/* The Soroi theme comes from @soroi/ui. Sheets adds a lime accent, the grid colours and the cell fills. */
 :root {
   --accent: oklch(0.5 0.13 130);
   --accent-ink: oklch(0.98 0.02 130);
@@ -15,6 +15,12 @@
   --ref-3: oklch(0.55 0.18 310);
   --ref-4: oklch(0.55 0.11 190);
   --ref-5: oklch(0.58 0.19 10);
+  --fill-yellow: oklch(0.95 0.08 95);
+  --fill-green: oklch(0.93 0.06 145);
+  --fill-blue: oklch(0.93 0.04 245);
+  --fill-red: oklch(0.92 0.05 20);
+  --fill-purple: oklch(0.92 0.05 305);
+  --fill-gray: oklch(0.93 0.005 245);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -28,6 +34,12 @@
     --ref-3: oklch(0.75 0.15 310);
     --ref-4: oklch(0.78 0.11 190);
     --ref-5: oklch(0.75 0.16 10);
+    --fill-yellow: oklch(0.38 0.07 95);
+    --fill-green: oklch(0.36 0.06 145);
+    --fill-blue: oklch(0.35 0.06 245);
+    --fill-red: oklch(0.36 0.07 20);
+    --fill-purple: oklch(0.35 0.07 305);
+    --fill-gray: oklch(0.33 0.01 262);
   }
 }
 
@@ -40,6 +52,12 @@
   --color-ref-3: var(--ref-3);
   --color-ref-4: var(--ref-4);
   --color-ref-5: var(--ref-5);
+  --color-fill-yellow: var(--fill-yellow);
+  --color-fill-green: var(--fill-green);
+  --color-fill-blue: var(--fill-blue);
+  --color-fill-red: var(--fill-red);
+  --color-fill-purple: var(--fill-purple);
+  --color-fill-gray: var(--fill-gray);
 }
 
 /* Native option lists take the page colours, so text never sits on a background of the same colour. */

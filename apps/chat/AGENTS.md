@@ -1,0 +1,75 @@
+# AGENTS.md
+
+Rules the code does not show. The stack follows the other Soroi apps: TanStack Start, tRPC, Drizzle on Postgres, oxlint/oxfmt, vitest. Login and workspaces come from `@soroi/auth`.
+
+## Before you finish
+
+Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must pass.
+
+## Scope
+
+Chat is team chat in one workspace (KAA-58): channels, direct messages between two people (or a note to yourself), threads, mentions, unread state, files and images, live updates, MCP tools, webhooks (KAA-75), and workspace emojis and reactions (KAA-74). The desktop app is KAA-59 and the phone app KAA-60. Do not add private channels, group direct messages, search, presence, typing dots or browser notifications without a decision in KAA-58.
+
+## Structure
+
+- Feature folders: `src/features/<name>/{components,server}`. No `lib`, `utils` or `helpers`.
+- One React component per `.tsx` file, routes included. Plain functions, no classes.
+- UI code imports only types from `server/`.
+- Page data comes from route loaders (`ensureQueryData`, `ensureInfiniteQueryData`) and suspense queries. No data fetching in effects.
+- `features/messages/mentions.ts` and `message-text.ts` are pure and shared by the browser, the server and the MCP tools.
+
+## Data rules
+
+- Tables live in the Postgres schema `chat` of the shared `soroi` database. Migrations go to `drizzle.__chat_migrations`.
+- Every channel of a workspace is public in it: anyone can read and join it. A direct message is readable only by its members (`channel.direct_key`, the sorted user ids).
+- `#general` (`channel.is_default`) is made on first use. Everyone is in it; nobody can leave or archive it.
+- Sending to a channel joins it. Archived channels take no new messages or files.
+- `message.seq` is one sequence for all channels. Unread: top-level messages after `channel_member.last_read_seq` by someone else. `markRead` never moves the line back.
+- A mention is stored as `<@user-id>` in the body. `encodeMentions` turns `@Name`, `@e-mail` and `@e-mail-name` of members into tokens on send and edit. In a direct message only its members can be mentioned.
+- `message.notify` holds who gets a notice: mentions, the other side of a direct message and the people already in the thread, never the author. It drives the sidebar count and Activity.
+- Thread replies do not show in the channel. The root keeps `reply_count`, `last_reply_seq` and `last_reply_at`.
+- Deleting a message sets `deleted_at`, clears the body and deletes its files. A deleted root with replies stays as a placeholder.
+- `messages.send` takes an id the client makes. A resent id returns the stored message and changes nothing.
+- Changes over MCP keep the agent's client name in `message.via`.
+
+## Files
+
+- `POST /api/files` takes one file as the raw body (`x-file-name`, `x-channel-id`, and `x-width`/`x-height` for images, measured in the browser). Up to 50 MB. Files live at `FILES_DIR/<2 chars>/<id>`; production mounts `/data`.
+- Only PNG, JPEG, GIF and WebP whose bytes match show inline. Every other file downloads (`Content-Disposition: attachment`, sandbox CSP).
+- `GET /api/files/:id` is a plain Nitro handler (`nitro.config.ts`): in dev, TanStack routes do not get image requests. The path has no file name for the same reason.
+- An upload that is never sent is deleted after a day.
+
+## Webhooks
+
+KAA-75. Set up in channel settings by the channel's maker, owners and admins. Channels only, not direct messages. Up to 10 per channel.
+
+- Incoming: `POST /api/hooks/<secret>` posts to the channel. Slack-compatible: JSON or a form with `payload`, fields `text`, `username`, `icon_url` (https only); `blocks` and `attachments` give text only when `text` is missing. Slack markup (`<url|label>`, `<!here>`, entities) turns into plain text. `@Name` of a member becomes a mention. Answers like Slack: `ok`, `no_text`, `invalid_payload`, `no_service`, `channel_is_archived`, `msg_too_long`, `rate_limited` (20 burst, 1 a second, in-process).
+- A webhook post has `message.author_id` = the webhook id and `bot_name`/`bot_icon_url` set. The UI shows a Bot mark. Deleting the webhook keeps its messages.
+- Outgoing: every new message in the channel (replies too) queues a `message.created` event in `webhook_delivery` in the send's transaction. Posts from incoming webhooks queue none, so a receiver that posts back cannot loop. Edits and deletes send nothing.
+- Events are signed like Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature: v1,<base64 HMAC>`, key `whsec_...`). The id stays the same on retries.
+- The worker (`server-plugins/webhook-worker.ts`) polls every 15 seconds. 7 attempts: now, then 10 s, 1 min, 5 min, 30 min, 2 h, 6 h. Only 2xx counts; redirects fail. Finished rows go after 7 days.
+- Production refuses http and private, loopback and link-local receivers, also when DNS points there at send time. Development and test allow them.
+
+## Emojis and reactions
+
+- A workspace emoji (`chat.emoji`) is a PNG, GIF or WebP (by its bytes) up to 256 KB with a unique `:name:` per workspace. Any member adds one; its uploader, owners and admins delete it. The image lives at `FILES_DIR` under the emoji id and is served by `GET /api/emojis/:id` (a Nitro handler, like files) to people of its workspace.
+- `POST /api/emojis` takes one image as the raw body and the name in `x-emoji-name`. The zip import unpacks in the browser (`fflate`) and sends each image this way; the file name becomes the name.
+- Messages keep `:name:` as plain text. It shows as the image while the emoji exists, else as text. Standard emojis are stored as characters.
+- Reactions live in `message.reactions` (jsonb, `[{ emoji, userIds }]`), not in a table: a reaction updates the row, so its `xid` changes and sync brings it. `setReaction` locks the row. A reaction is one standard emoji (`\p{RGI_Emoji}`) or an existing `:name:`, up to 20 different per message. Reading the channel is enough to react; reacting does not join it and sends no notice. Archived channels and deleted messages take none.
+- The standard emoji list (`features/emojis/unicode-emojis.json`) comes from `emojibase-data` via `pnpm emoji:data` and loads on first use as its own chunk. Skin tones are left out. Recently used emojis are kept per browser in `localStorage`.
+- Standard emojis show as Google Noto Emoji images from `public/emoji/noto-17` (`s/` static 64 px, `a/` animated 48 px, WebP; see its README). Text keeps the character; `NotoEmoji` draws the image with the character hidden beside it for copy and screen readers, and falls back to the character when there is no image. An emoji moves only on hover and never with reduced motion. The folder is cached as immutable, so a new Noto version gets a new folder. The Emojis page credits Noto (Apache 2.0 images, CC BY 4.0 animations).
+
+## Live updates
+
+- `GET /api/events` is a server-sent event stream per person and workspace. Every change publishes an event after its transaction (`features/live/server/live-bus.ts`); the browser invalidates the matching queries.
+- The bus is in-process. Running more than one process needs Postgres LISTEN/NOTIFY in its place.
+- Message lists scroll bottom-up (`flex-col-reverse`), so the server-rendered page opens at the newest message.
+
+## Sync
+
+For the desktop and phone apps. `channel`, `channel_member`, `message` and `attachment` have `xid`: the transaction that wrote the row last (insert default, `chat.stamp_xid` trigger on update). Nothing is hard-deleted, so there is no removed table.
+
+- `sync.pull({ cursor })` returns, in one repeatable-read transaction, the workspace's channels and the person's direct messages, their own memberships with `lastReadSeq`, and messages and files of the channels they are in, changed from the cursor on. The next cursor is the oldest transaction still open, so a row can come twice but never gets lost.
+- No cursor, a broken one, or one of another person or workspace gives `full: true` with the newest 200 messages per joined channel.
+- Writes go through the normal mutations. Apps send `messages.send` with their own id, so a retried send is stored once.
+- The apps need an API token (`@soroi/auth` tokens) and Account's `API_TOKENS` grant for `chat` before they can call this without a session.

@@ -1,6 +1,7 @@
 import { viewerColor } from "@soroi/suite";
 // Server functions. Pages import them. In the browser, the TanStack Start compiler turns each body into an RPC call.
 import { createServerFn } from "@tanstack/react-start";
+import { sheetCounts } from "~/features/workbooks/server/workspace-counts";
 import { auth } from "~/platform/auth";
 
 // The guard of every signed-in page. Null means signed out.
@@ -11,20 +12,32 @@ export const getSession = createServerFn().handler(async () => {
     auth.workspaces.current(),
     auth.workspaces.list(),
   ]);
-  const color = await viewerColor(
-    auth.workspaces,
-    current?.workspace.id,
-    user.id,
-  );
+  const [color, counts] = await Promise.all([
+    viewerColor(auth.workspaces, current?.workspace.id, user.id),
+    sheetCounts(workspaces.map((row) => row.workspace.id)),
+  ]);
   return {
     user: { id: user.id, email: user.email, name: user.name, color },
     workspace: current?.workspace ?? null,
     role: current?.role ?? null,
-    workspaces: workspaces.map((row) => ({ ...row.workspace, role: row.role })),
+    workspaces: workspaces.map((row) => ({
+      ...row.workspace,
+      role: row.role,
+      itemCount: counts.get(row.workspace.id) ?? 0,
+    })),
   };
 });
 
 export type SessionData = NonNullable<Awaited<ReturnType<typeof getSession>>>;
+
+// The browser asks for the session once per visit. The server render puts it in the query cache,
+// so a click to another page waits for no request. A workspace switch reloads the page.
+export const sessionQuery = {
+  queryKey: ["session"],
+  queryFn: () => getSession(),
+  staleTime: Infinity,
+  gcTime: Infinity,
+};
 
 export const signOut = createServerFn({ method: "POST" }).handler(() =>
   auth.signOut(),

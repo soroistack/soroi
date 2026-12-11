@@ -47,6 +47,8 @@ export const auth = createAuth({
   },
   twoFactor: { issuer: "Soroi" },
   workspaces: { roles: ROLES },
+  // Account makes no tokens. The module lets Security list and revoke the tokens of every app's phone and desktop apps.
+  tokens: { prefix: "sa" },
   rateLimit: env.APP_ENV !== "test",
   devLogin: env.DEV_LOGIN,
 });

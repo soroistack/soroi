@@ -12,6 +12,12 @@ export function accountLoginUrl(href: string) {
   return accountUrl(`/login?next=${encodeURIComponent(back)}`);
 }
 
+// The Account sign-up page. A new person lands on `href` afterwards, like after a login.
+export function accountSignupUrl(href: string) {
+  const back = new URL(href, appUrl("deploy", SOROI_DOMAIN)).toString();
+  return accountUrl(`/signup?next=${encodeURIComponent(back)}`);
+}
+
 // Where Soroi Account confirms it is still the same person, before a sensitive action.
 export function accountReauthUrl(href: string) {
   const back = new URL(href, appUrl("deploy", SOROI_DOMAIN)).toString();

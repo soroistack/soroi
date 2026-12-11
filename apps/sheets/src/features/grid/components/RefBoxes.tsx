@@ -42,10 +42,17 @@ export function RefBoxes({
   for (const token of tokens) {
     if (token.kind !== "ref") continue;
     const color = COLORS[index++ % COLORS.length]!;
-    if (token.sheet !== null && token.sheet.toLowerCase() !== tabName.toLowerCase()) continue;
+    if (
+      token.sheet !== null &&
+      token.sheet.toLowerCase() !== tabName.toLowerCase()
+    )
+      continue;
     const end = token.end ?? token.start;
     const top = Math.min(token.start.row ?? 0, end.row ?? rowCount - 1);
-    const bottom = Math.min(Math.max(token.start.row ?? 0, end.row ?? rowCount - 1), rowCount - 1);
+    const bottom = Math.min(
+      Math.max(token.start.row ?? 0, end.row ?? rowCount - 1),
+      rowCount - 1,
+    );
     const left = Math.min(token.start.col, end.col);
     const right = Math.min(Math.max(token.start.col, end.col), colCount - 1);
     if (top >= rowCount || left >= colCount) continue;

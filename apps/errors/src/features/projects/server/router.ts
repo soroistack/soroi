@@ -1,27 +1,20 @@
-import { randomBytes } from "node:crypto";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod/v4";
 import { PLATFORM_IDS } from "~/features/docs/platform-ids";
 import { issueCounts } from "~/features/issues/server/queries";
+import {
+  createProject,
+  projectDsn,
+} from "~/features/projects/server/create-project";
 import { projectSummaries } from "~/features/projects/server/summaries";
-import { getBaseUrl } from "~/platform/base-url";
-import { event, project } from "~/platform/schema";
+import { reportCount } from "~/features/reports/server/reports";
+import { env } from "~/platform/env";
+import { event } from "~/platform/schema";
 import {
   createTRPCRouter,
   memberProcedure,
   projectProcedure,
 } from "~/platform/trpc";
-
-function slugify(name: string) {
-  return (
-    name
-      .toLowerCase()
-      .normalize("NFKD")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "")
-      .slice(0, 40) || "project"
-  );
-}
 
 export const projectsRouter = createTRPCRouter({
   list: memberProcedure.query(({ ctx }) =>
@@ -29,7 +22,8 @@ export const projectsRouter = createTRPCRouter({
   ),
 
   get: projectProcedure.query(({ ctx }) => {
-    const base = new URL(getBaseUrl());
+    // The DSN must show the public URL. getBaseUrl() is the internal one inside the image.
+    const base = new URL(env.BASE_URL);
     const latest = ctx.db
       .select({ issueId: event.issueId, timestamp: event.timestamp })
       .from(event)
@@ -43,8 +37,9 @@ export const projectsRouter = createTRPCRouter({
       platform: ctx.project.platform,
       publicKey: ctx.project.publicKey,
       baseUrl: base.origin,
-      dsn: `${base.protocol}//${ctx.project.publicKey}@${base.host}/${ctx.project.id}`,
-      counts: issueCounts(ctx.db, ctx.project.id),
+      dsn: projectDsn(base.origin, ctx.project),
+      counts: issueCounts(ctx.db, { projectId: ctx.project.id }),
+      reportCount: reportCount(ctx.db, ctx.project.id),
       latestEvent: latest ?? null,
       now: new Date(),
     };
@@ -58,25 +53,10 @@ export const projectsRouter = createTRPCRouter({
       }),
     )
     .mutation(({ ctx, input }) => {
-      const base = slugify(input.name);
-      const exists = (candidate: string) =>
-        ctx.db
-          .select({ id: project.id })
-          .from(project)
-          .where(eq(project.id, candidate))
-          .get();
-      let id = base;
-      for (let suffix = 2; exists(id); suffix++) id = `${base}-${suffix}`;
-      ctx.db
-        .insert(project)
-        .values({
-          id,
-          workspaceId: ctx.workspaceId,
-          name: input.name,
-          platform: input.platform,
-          publicKey: randomBytes(16).toString("hex"),
-        })
-        .run();
+      const { id } = createProject(ctx.db, {
+        workspaceId: ctx.workspaceId,
+        ...input,
+      });
       return { id };
     }),
 });

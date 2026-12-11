@@ -2,6 +2,7 @@ import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod/v4";
+import { projectCounts } from "~/features/projects/server/workspace-counts";
 import { accountLoginUrl, accountUrl } from "~/platform/account-links";
 import {
   auth,
@@ -28,12 +29,25 @@ export const getSignedInUser = createServerFn({ method: "GET" })
       workspacesFromHeaders(headers),
       colorFromHeaders(headers, user),
     ]);
-    return { user: { ...user, color }, workspaces };
+    const counts = await projectCounts(
+      workspaces.map((workspace) => workspace.id),
+    );
+    return {
+      user: { ...user, color },
+      workspaces: workspaces.map((workspace) => ({
+        ...workspace,
+        itemCount: counts.get(workspace.id) ?? 0,
+      })),
+    };
   });
 
 export type SignedInUser = NonNullable<
   Awaited<ReturnType<typeof getSignedInUser>>
 >;
+
+// A signed-in user stays in the query cache for the visit. The server render puts it there, so a
+// click to another page waits for no request. A workspace switch reloads the page.
+export const signedInUserKey = ["signed-in-user"];
 
 // The guard of every page but "/".
 export async function requireUser({ data }: { data: { redirect: string } }) {

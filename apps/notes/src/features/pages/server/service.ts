@@ -13,6 +13,9 @@ const summary = {
   title: page.title,
   excerpt: sql<string>`left(${page.text}, 160)`,
   shared: sql<boolean>`${page.shareId} is not null`,
+  // The task list reads the due date and the done state from it.
+  plan: page.plan,
+  createdAt: page.createdAt,
   updatedAt: page.updatedAt,
 };
 
@@ -59,15 +62,18 @@ export function listPages(db: DbOrTx, workspaceId: string) {
     .orderBy(desc(page.updatedAt));
 }
 
-export async function getPage(db: DbOrTx, workspaceId: string, pageId: string) {
-  const found = await findPage(db, workspaceId, pageId);
-  const backlinks = await db
+export function backlinksOf(db: DbOrTx, pageId: string) {
+  return db
     .select(summary)
     .from(pageLink)
     .innerJoin(page, eq(page.id, pageLink.fromId))
-    .where(eq(pageLink.toId, found.id))
+    .where(eq(pageLink.toId, pageId))
     .orderBy(desc(page.updatedAt));
-  return { page: found, backlinks };
+}
+
+export async function getPage(db: DbOrTx, workspaceId: string, pageId: string) {
+  const found = await findPage(db, workspaceId, pageId);
+  return { page: found, backlinks: await backlinksOf(db, found.id) };
 }
 
 export async function createPage(
@@ -75,12 +81,16 @@ export async function createPage(
   workspaceId: string,
   userId: string,
   title: string,
+  plan: PagePlan | null = null,
+  id?: string,
 ) {
   const [created] = await db
     .insert(page)
     .values({
+      id,
       workspaceId,
       title,
+      plan: plan ? tidyPlan(plan) : null,
       doc: emptyDoc,
       createdBy: userId,
       updatedBy: userId,

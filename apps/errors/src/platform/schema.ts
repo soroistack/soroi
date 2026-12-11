@@ -22,6 +22,9 @@ export const project = sqliteTable("project", {
   workspaceId: text().notNull().default(""),
   // The key in the DSN. It is public by design: browsers send it.
   publicKey: text().notNull().unique(),
+  // The Soroi project key (keys.project_keys in the identity database) whose events land here
+  // when the SDK names no project. The first event with a new key makes the project.
+  soroiKeyId: text().unique(),
   createdAt: integer({ mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -87,4 +90,29 @@ export const event = sqliteTable(
   ],
 );
 
-export const schema = { project, issue, event };
+// A bug report that a person wrote in the app. It is not grouped into issues.
+export const report = sqliteTable(
+  "report",
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    projectId: text()
+      .notNull()
+      .references(() => project.id, { onDelete: "cascade" }),
+    message: text().notNull(),
+    email: text(),
+    release: text(),
+    environment: text(),
+    platform: text().notNull(),
+    sdk: text(),
+    tags: text({ mode: "json" }).$type<Record<string, string>>().notNull(),
+    breadcrumbs: text({ mode: "json" }).$type<Breadcrumb[]>().notNull(),
+    // The app's last error event before the report. It may not exist here, e.g. when it was rate limited.
+    lastEventId: text(),
+    createdAt: integer({ mode: "timestamp_ms" }).notNull(),
+  },
+  (table) => [
+    index("report_project_created").on(table.projectId, table.createdAt),
+  ],
+);
+
+export const schema = { project, issue, event, report };

@@ -28,3 +28,5 @@ pnpm dev                      # http://issues.soroi.localhost:3017
 ```
 
 Sign in as `mari@soroi.test` with the password `soroi-demo-2026`.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

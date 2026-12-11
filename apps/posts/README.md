@@ -29,3 +29,5 @@ Soroi Posts calls no model and has no AI buttons. Agents connect to the Soroi MC
 - Start a design: a blank canvas or one of the brand's post types (designs saved as starting points), no AI needed.
 - Design languages hold a brand's colors, fonts, corners, footer, voice, rules and post types. A post picks one and every design renders in it.
 - Sizes and export renders the picked design and copy in 10 sizes as PNG files or a zip, with UTM links per channel.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

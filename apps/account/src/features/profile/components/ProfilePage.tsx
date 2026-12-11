@@ -2,6 +2,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import { DeleteAccountRow } from "~/features/profile/components/DeleteAccountRow";
 import { EmailRow } from "~/features/profile/components/EmailRow";
 import { NameRow } from "~/features/profile/components/NameRow";
+import { TimeFormatRow } from "~/features/profile/components/TimeFormatRow";
 import { formatDate } from "~/ui/format-date";
 import { Page } from "~/ui/Page";
 import { PageHeader } from "~/ui/PageHeader";
@@ -29,6 +30,9 @@ export function ProfilePage() {
           label="Member since"
           value={formatDate(profile.user.createdAt)}
         />
+      </Section>
+      <Section title="Preferences">
+        <TimeFormatRow timeFormat={profile.timeFormat} />
       </Section>
       <Section title="Delete account" tone="danger">
         <DeleteAccountRow

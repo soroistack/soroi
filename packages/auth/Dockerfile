@@ -1,4 +1,4 @@
-# Builds the auth.kaarel.dev docs site. The context is packages/auth:
+# Builds the auth.soroi.dev docs site. The context is packages/auth:
 # docker build -f packages/auth/Dockerfile packages/auth
 # The runtime bundles the SSR server into one file, so the image ships no node_modules.
 FROM oven/bun:1.4.4 AS build

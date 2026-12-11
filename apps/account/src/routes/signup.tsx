@@ -7,6 +7,7 @@ import { safeNext } from "~/features/session/safe-next";
 export const Route = createFileRoute("/signup")({
   validateSearch: z.object({
     next: z.string().optional().transform(safeNext),
+    email: z.string().max(254).optional().catch(undefined),
   }),
   beforeLoad: async ({ search }) => {
     if (await getSession()) throw redirect({ href: search.next ?? "/" });

@@ -17,6 +17,12 @@ const targets = {
   notes: "apps/notes/public/favicon.svg",
   issues: "apps/issues/public/favicon.svg",
   posts: "apps/posts/public/favicon.svg",
+  map: "apps/map/public/favicon.svg",
+  chat: "apps/chat/public/favicon.svg",
+  support: "apps/support/public/favicon.svg",
+  files: "apps/files/public/favicon.svg",
+  pdf: "apps/pdf/public/favicon.svg",
+  sign: "apps/sign/public/favicon.svg",
 };
 
 for (const [logo, target] of Object.entries(targets)) {

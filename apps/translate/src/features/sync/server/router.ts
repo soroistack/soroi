@@ -1,5 +1,6 @@
 import type { UpsertKey } from "~/features/sync/sync-format";
 import { z } from "zod/v4";
+import { branchOrNull } from "~/features/branches/branches";
 import { planUpsert, upsertTexts } from "~/features/sync/server/upsert-texts";
 import { createTRPCRouter, projectProcedure, trpcError } from "~/platform/trpc";
 
@@ -17,6 +18,8 @@ const importInput = z.object({
     .min(1)
     .max(20),
   overwrite: z.boolean(),
+  // "main", "" and undefined all mean main.
+  branch: z.string().max(60).optional(),
 });
 
 // Empty texts in a file mean "not translated yet", so they never clear a cell.
@@ -54,6 +57,7 @@ export const syncRouter = createTRPCRouter({
         projectId: ctx.project.id,
         keys,
         overwrite: input.overwrite,
+        branch: branchOrNull(input.branch),
       });
       return {
         keys: keys.length,
@@ -79,6 +83,7 @@ export const syncRouter = createTRPCRouter({
           ctx.project.locales.map((locale) => locale.code),
         ),
         overwrite: input.overwrite,
+        branch: branchOrNull(input.branch),
       });
       if (!result.ok) throw trpcError("BAD_REQUEST", result.message);
       return result.response;

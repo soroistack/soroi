@@ -2,7 +2,7 @@ import type { IssueTab } from "~/features/issues/issue-tabs";
 import type { Db } from "~/platform/db";
 import type { IssueStatus } from "~/platform/schema";
 import { and, desc, eq, gt, inArray, lt, sql } from "drizzle-orm";
-import { event, issue } from "~/platform/schema";
+import { event, issue, project } from "~/platform/schema";
 
 const HOUR = 3_600_000;
 
@@ -66,14 +66,27 @@ export function userCounts(db: Db, issueIds: number[]) {
   return new Map(rows.map((row) => [row.issueId, row.users]));
 }
 
+export type IssueScope = { projectId: string } | { workspaceId: string };
+
+function scopeCondition(db: Db, scope: IssueScope) {
+  if ("projectId" in scope) return eq(issue.projectId, scope.projectId);
+  return inArray(
+    issue.projectId,
+    db
+      .select({ id: project.id })
+      .from(project)
+      .where(eq(project.workspaceId, scope.workspaceId)),
+  );
+}
+
 export function listIssues(
   db: Db,
-  projectId: string,
+  scope: IssueScope,
   filter: { tab: IssueTab; query?: string },
   now: Date,
 ) {
   const conditions = [
-    eq(issue.projectId, projectId),
+    scopeCondition(db, scope),
     inArray(issue.status, TAB_STATUSES[filter.tab]),
   ];
   if (filter.query) {
@@ -82,22 +95,29 @@ export function listIssues(
       sql`lower(${issue.title} || ' ' || ${issue.subtitle} || ' ' || coalesce(${issue.culprit}, '')) like ${like}`,
     );
   }
+  const order =
+    "projectId" in scope
+      ? [
+          // Regressions first: someone thought they were fixed.
+          sql`case ${issue.status} when 'regressed' then 0 else 1 end`,
+          desc(issue.lastSeen),
+        ]
+      : [desc(issue.lastSeen)];
   const rows = db
-    .select()
+    .select({ issue, projectName: project.name })
     .from(issue)
+    .innerJoin(project, eq(project.id, issue.projectId))
     .where(and(...conditions))
-    .orderBy(
-      // Regressions first: someone thought they were fixed.
-      sql`case ${issue.status} when 'regressed' then 0 else 1 end`,
-      desc(issue.lastSeen),
-    )
+    .orderBy(...order)
     .limit(200)
     .all();
-  const ids = rows.map((row) => row.id);
+  const ids = rows.map((row) => row.issue.id);
   const counts = hourlyCounts(db, ids, 24, now);
   const users = userCounts(db, ids);
-  return rows.map((row) => ({
+  return rows.map(({ issue: row, projectName }) => ({
     id: row.id,
+    projectId: row.projectId,
+    projectName,
     title: row.title,
     subtitle: row.subtitle,
     culprit: row.culprit,
@@ -112,11 +132,11 @@ export function listIssues(
   }));
 }
 
-export function issueCounts(db: Db, projectId: string) {
+export function issueCounts(db: Db, scope: IssueScope) {
   const rows = db
     .select({ status: issue.status, count: sql<number>`count(*)` })
     .from(issue)
-    .where(eq(issue.projectId, projectId))
+    .where(scopeCondition(db, scope))
     .groupBy(issue.status)
     .all();
   const byStatus = Object.fromEntries(

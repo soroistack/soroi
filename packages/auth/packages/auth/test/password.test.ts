@@ -30,6 +30,23 @@ describe("sign-up with e-mail verification", () => {
     expect(signIn).toEqual({ ok: true, next: "signed_in", redirectTo: "/app" });
   });
 
+  test("next from sign-up comes back after the link, and a foreign next is dropped", async () => {
+    const browser = new Browser(auth);
+    await browser.call((a) => a.password.signUp({ email: "invited@example.com", password: "long enough pw", next: "/invite?token=abc" }));
+    const { url } = lastLink();
+    expect(new URL(url).searchParams.get("next")).toBe("/invite?token=abc");
+    const response = await browser.get(new URL(url).pathname + new URL(url).search);
+    expect(response.headers.get("location")).toBe("/invite?token=abc");
+
+    const other = new Browser(auth);
+    await other.call((a) => a.password.signUp({ email: "foreign@example.com", password: "long enough pw", next: "https://evil.example/x" }));
+    expect(new URL(lastLink().url).searchParams.get("next")).toBeNull();
+    const forged = new URL(lastLink().url);
+    forged.searchParams.set("next", "https://evil.example/x");
+    const landed = await other.get(forged.pathname + forged.search);
+    expect(landed.headers.get("location")).toBe("/");
+  });
+
   test("a verification link opened in another browser verifies but does not sign in", async () => {
     const signup = new Browser(auth);
     await signup.call((a) => a.password.signUp({ email: "elsewhere@example.com", password: "long enough pw" }));

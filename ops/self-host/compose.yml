@@ -1,0 +1,322 @@
+# Self-hosted Soroi: Postgres, Account and the apps you pick, behind Caddy with automatic HTTPS.
+# Guide: README.md next to this file.
+#
+#   cp .env.example .env   # set the domain, the apps and the secrets
+#   docker compose up -d
+#   docker compose exec account node .output/create-user.cjs you@example.com
+#
+# COMPOSE_PROFILES in .env picks the apps. Soroi Git and Soroi Deploy are not here: Git runs as its own
+# binary, and Deploy runs only on soroi.dev for now.
+
+x-app: &app
+  restart: unless-stopped
+  depends_on:
+    account-release:
+      condition: service_completed_successfully
+  command: ["sh", "-c", "node .output/release.cjs && exec node .output/server/index.mjs"]
+
+x-env: &env
+  SOROI_DOMAIN: ${SOROI_DOMAIN:?Set SOROI_DOMAIN in .env}
+  SOROI_APPS: ${COMPOSE_PROFILES:-}
+  AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env}
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      SOROI_DB_PASSWORD: ${SOROI_DB_PASSWORD:?Set SOROI_DB_PASSWORD in .env}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./postgres-init.sh:/docker-entrypoint-initdb.d/soroi.sh:ro
+      - ../launch/roles.sql:/soroi/roles.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "soroi"]
+      interval: 5s
+      retries: 20
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SOROI_DOMAIN: ${SOROI_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+  # Account owns the login and the "auth" schema. Its release must run before the apps' releases.
+  account-release:
+    image: ghcr.io/soroistack/account:${SOROI_VERSION:-main}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: &account-env
+      <<: *env
+      BASE_URL: https://account.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_account:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-Soroi <no-reply@soroi.dev>}
+    command: ["node", ".output/release.cjs"]
+
+  account:
+    image: ghcr.io/soroistack/account:${SOROI_VERSION:-main}
+    restart: unless-stopped
+    depends_on:
+      account-release:
+        condition: service_completed_successfully
+    environment: *account-env
+
+  notes:
+    <<: *app
+    image: ghcr.io/soroistack/notes:${SOROI_VERSION:-main}
+    # Calendar shows the dated pages of Notes, so it starts Notes too.
+    profiles: [notes, calendar]
+    environment:
+      <<: *env
+      BASE_URL: https://notes.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_notes:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
+  issues:
+    <<: *app
+    image: ghcr.io/soroistack/issues:${SOROI_VERSION:-main}
+    profiles: [issues]
+    environment:
+      <<: *env
+      BASE_URL: https://issues.${SOROI_DOMAIN}
+      DATABASE_URL: postgres://soroi_issues:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
+  translate:
+    <<: *app
+    image: ghcr.io/soroistack/translate:${SOROI_VERSION:-main}
+    profiles: [translate]
+    environment:
+      <<: *env
+      BASE_URL: https://translate.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_translate:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
+  secrets:
+    <<: *app
+    image: ghcr.io/soroistack/secrets:${SOROI_VERSION:-main}
+    profiles: [secrets]
+    environment:
+      <<: *env
+      BASE_URL: https://secrets.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_secrets:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
+  design:
+    <<: *app
+    image: ghcr.io/soroistack/design:${SOROI_VERSION:-main}
+    profiles: [design]
+    environment:
+      <<: *env
+      BASE_URL: https://design.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_design:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
+  posts:
+    <<: *app
+    image: ghcr.io/soroistack/posts:${SOROI_VERSION:-main}
+    profiles: [posts]
+    environment:
+      <<: *env
+      BASE_URL: https://posts.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_posts:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
+  calendar:
+    <<: *app
+    image: ghcr.io/soroistack/calendar:${SOROI_VERSION:-main}
+    profiles: [calendar]
+    environment:
+      <<: *env
+      BASE_URL: https://calendar.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_calendar:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
+  docs:
+    <<: *app
+    image: ghcr.io/soroistack/docs:${SOROI_VERSION:-main}
+    profiles: [docs]
+    environment:
+      <<: *env
+      BASE_URL: https://docs.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_docs:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
+  files:
+    <<: *app
+    image: ghcr.io/soroistack/files:${SOROI_VERSION:-main}
+    profiles: [files]
+    environment:
+      <<: *env
+      BASE_URL: https://files.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_files:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      FILES_DIR: /data/files
+    volumes:
+      - files:/data
+
+  pdf:
+    <<: *app
+    image: ghcr.io/soroistack/pdf:${SOROI_VERSION:-main}
+    profiles: [pdf]
+    environment:
+      <<: *env
+      BASE_URL: https://pdf.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_pdf:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      PDF_DIR: /data/pdf
+    volumes:
+      - pdf:/data
+
+  slides:
+    <<: *app
+    image: ghcr.io/soroistack/slides:${SOROI_VERSION:-main}
+    profiles: [slides]
+    environment:
+      <<: *env
+      BASE_URL: https://slides.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_slides:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
+  sheets:
+    <<: *app
+    image: ghcr.io/soroistack/sheets:${SOROI_VERSION:-main}
+    profiles: [sheets]
+    environment:
+      <<: *env
+      BASE_URL: https://sheets.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_sheets:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
+  photos:
+    <<: *app
+    image: ghcr.io/soroistack/photos:${SOROI_VERSION:-main}
+    profiles: [photos]
+    environment:
+      <<: *env
+      BASE_URL: https://photos.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_photos:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+    volumes:
+      - photos:/data
+
+  split:
+    <<: *app
+    image: ghcr.io/soroistack/split:${SOROI_VERSION:-main}
+    profiles: [split]
+    environment:
+      <<: *env
+      BASE_URL: https://split.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_split:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
+  map:
+    <<: *app
+    image: ghcr.io/soroistack/map:${SOROI_VERSION:-main}
+    profiles: [map]
+    environment:
+      <<: *env
+      BASE_URL: https://map.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_map:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
+  time:
+    <<: *app
+    image: ghcr.io/soroistack/time:${SOROI_VERSION:-main}
+    profiles: [time]
+    environment:
+      <<: *env
+      BASE_URL: https://time.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_time:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
+  status:
+    <<: *app
+    image: ghcr.io/soroistack/status:${SOROI_VERSION:-main}
+    profiles: [status]
+    environment:
+      <<: *env
+      BASE_URL: https://status.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_status:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
+  meet:
+    <<: *app
+    image: ghcr.io/soroistack/meet:${SOROI_VERSION:-main}
+    profiles: [meet]
+    environment:
+      <<: *env
+      BASE_URL: https://meet.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_meet:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      LIVEKIT_URL: wss://livekit.${SOROI_DOMAIN}
+      LIVEKIT_API_URL: http://livekit:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-soroi}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+
+  # The media server (SFU) of Soroi Meet. Signalling goes through Caddy; audio and video use
+  # 7881/tcp and 7882/udp, which must be open on the server's firewall.
+  livekit:
+    image: livekit/livekit-server:v1.13
+    restart: unless-stopped
+    profiles: [meet]
+    command: ["--config", "/etc/livekit.yaml"]
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:-soroi}: ${LIVEKIT_API_SECRET:-}"
+    ports:
+      - "7881:7881"
+      - "7882:7882/udp"
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+
+  chat:
+    <<: *app
+    image: ghcr.io/soroistack/chat:${SOROI_VERSION:-main}
+    profiles: [chat]
+    environment:
+      <<: *env
+      BASE_URL: https://chat.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_chat:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+    volumes:
+      - chat:/data
+
+  support:
+    <<: *app
+    image: ghcr.io/soroistack/support:${SOROI_VERSION:-main}
+    profiles: [support]
+    environment:
+      <<: *env
+      BASE_URL: https://support.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_support:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-Soroi <no-reply@soroi.dev>}
+      INBOUND_EMAIL_DOMAIN: support.${SOROI_DOMAIN}
+      RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
+
+  # Analytics keeps the visits in its own database and reads only who is signed in from Account's.
+  analytics:
+    <<: *app
+    image: ghcr.io/soroistack/analytics:${SOROI_VERSION:-main}
+    profiles: [analytics]
+    command: ["sh", "-c", "node .output/release.mjs && exec node .output/server/index.mjs"]
+    environment:
+      <<: *env
+      BASE_URL: https://analytics.${SOROI_DOMAIN}
+      DATABASE_URL: postgres://soroi_analytics:${SOROI_DB_PASSWORD}@postgres:5432/analytics
+      IDENTITY_DATABASE_URL: postgres://soroi_analytics:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
+  # Errors keeps its issues in SQLite and migrates when it starts.
+  errors:
+    <<: *app
+    image: ghcr.io/soroistack/errors:${SOROI_VERSION:-main}
+    profiles: [errors]
+    command: ["node", ".output/server/index.mjs"]
+    environment:
+      <<: *env
+      BASE_URL: https://errors.${SOROI_DOMAIN}
+      IDENTITY_DATABASE_URL: postgres://soroi_errors:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+    volumes:
+      - errors:/data
+
+volumes:
+  postgres:
+  caddy:
+  photos:
+  files:
+  pdf:
+  chat:
+  errors:

@@ -7,8 +7,8 @@ stay at your registrar (veebimajutus today). No billing, no sign-up, no domain b
 People sign in through Soroi Account (the suite's central login, cookie `soroi` on the suite domain). Deploy
 has no login pages of its own and reads users, workspaces and roles from Account's database
 (`IDENTITY_DATABASE_URL`). Deploy works only in workspaces enabled with `pnpm workspace:enable` (1.7).
-Production still runs the old better-auth build from `/root/dokkr` until the switch in
-`docs/plans/deploy-central-login.md` (repo root); the steps below describe this code.
+Production runs this code at https://deploy.soroi.dev since the switch on 2026-12-08
+(`docs/plans/deploy-central-login.md`, repo root).
 
 ## How it fits together
 
@@ -19,7 +19,7 @@ Production still runs the old better-auth build from `/root/dokkr` until the swi
         ▼                                             ▼
  Old pm2 box (nginx + certbot + pm2)          App server 135.181.27.165 (CX23)
   └─ the old apps, until each one moves        Caddy (automatic HTTPS) + Docker + Soroi Deploy agent
-                                               ├─ dokkr.kaarel.dev → Soroi Deploy (pm2, host Postgres)
+                                               ├─ deploy.soroi.dev → Soroi Deploy (pm2, host Postgres)
                                                ├─ models, kaarel.dev, disc, home, planner …
                                                └─ dokkr-postgres (one database per app)
 
@@ -29,21 +29,23 @@ Production still runs the old better-auth build from `/root/dokkr` until the swi
 - Soroi Deploy runs on its own app server, outside Docker, behind the agent's Caddy (section 1).
 - Apps move from the old pm2 box to the app server one at a time. When the old box runs nothing, delete it.
 
-Moving to `dokkr.dev` later (not bought yet): buy it, add its A record, then change `BASE_URL`, add it to
-`/etc/dokkr/local-sites.json` (1.5), and update the four GitHub App URLs. App servers keep the address they were
-set up with (`/etc/dokkr/agent.json`), so keep `dokkr.kaarel.dev` in that file as well.
+To move Deploy to another address: add its A record, change `BASE_URL`, add it to
+`/etc/dokkr/local-sites.json` (1.5), update the four GitHub App URLs (section 2) and set `baseUrl` in
+`/etc/dokkr/agent.json` on every app server, then `systemctl restart dokkr-agent`.
 
 ## What was cut
 
-| Kept                                                                      | Cut                                                                 |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Home (server cards, recent deploys), Apps, Servers, Databases, Domains    | Billing, Stripe, spend caps, card checks, the unpaid power-off job  |
-| SSH keys, Firewalls (under Advanced), Audit log, Settings, MCP, Approvals | Sign-up, superadmin UI                                              |
-| GitHub App deploys, env vars, release command, rollbacks, deploy logs     | Domain buying (Porkbun, INWX), Hetzner DNS zones UI, GitLab         |
-| Shared Postgres per app server, one database and `DATABASE_URL` per app   | Managed database servers, load balancers, certificates, volumes UI, |
-| Persistent folder per app (new)                                           | networks, IPs, placement groups, snapshots, Storage Boxes UI        |
-| Paste a `.env` file into an app (new)                                     |                                                                     |
-| Landing page at `/` for signed-out visitors                               |                                                                     |
+| Kept                                                                      | Cut                                                                |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Home (server cards, recent deploys), Apps, Servers, Databases, Domains    | Billing, Stripe, spend caps, card checks, the unpaid power-off job |
+| SSH keys, Firewalls (under Advanced), Audit log, Settings, MCP, Approvals | Sign-up, superadmin UI                                             |
+| GitHub App deploys, env vars, release command, rollbacks, deploy logs     | Domain buying (Porkbun, INWX), Hetzner DNS zones UI, GitLab        |
+| Shared Postgres per app server, one database and `DATABASE_URL` per app   | Load balancers, certificates, volumes UI,                          |
+| Persistent folder per app (new)                                           | networks, IPs, placement groups, snapshots, Storage Boxes UI       |
+| Paste a `.env` file into an app (new)                                     |                                                                    |
+| Landing page at `/` for signed-out visitors                               |                                                                    |
+| Managed databases: create, connect, backups, restore (back since KAA-14)  |                                                                    |
+| Database hosting page at `/database-hosting` (KAA-14)                     |                                                                    |
 
 The cut features' server code is still in the repository. Only their pages, menu items and background jobs
 are gone, so they are easy to bring back.
@@ -51,7 +53,7 @@ are gone, so they are easy to bring back.
 ## 1. Soroi Deploy on its app server
 
 Soroi Deploy runs on one of its own app servers, `ubuntu-4gb-hel1-1` (CX23, hel1, `135.181.27.165`), next to the
-apps. It runs outside Docker: a clone in `/root/dokkr`, pm2 app `dokkr` on 127.0.0.1:3009, and its own
+apps. It runs outside Docker: the monorepo clone in `/root/soroi` (app in `apps/deploy`), pm2 app `dokkr` on 127.0.0.1:3009, and its own
 Postgres 16 on the host. It needs Node 24 (nvm), pm2 (`pm2 startup systemd`) and bun.
 
 Never delete this server from Soroi Deploy: Soroi Deploy runs on it.
@@ -84,7 +86,7 @@ Postgres listens on localhost only. The nightly copy of Soroi Deploy's database 
 
 ### 1.4 `.env`
 
-Create `/root/dokkr/.env` (mode 600, never commit it):
+Create `/root/soroi/apps/deploy/.env` (mode 600, never commit it):
 
 ```bash
 APP_ENV=production
@@ -123,7 +125,7 @@ The agent owns Caddy on ports 80 and 443 and rewrites its whole config on every 
 never sends it, and an app cannot take its domain.
 
 ```bash
-echo '[{ "domain": "dokkr.kaarel.dev", "upstream": "127.0.0.1:3009" }]' > /etc/dokkr/local-sites.json
+echo '[{ "domain": "deploy.soroi.dev", "upstream": "127.0.0.1:3009" }]' > /etc/dokkr/local-sites.json
 systemctl restart dokkr-agent    # loads Caddy at start
 ```
 
@@ -132,10 +134,10 @@ Caddy keeps no access log: URLs carry one-time tokens (OAuth codes, GitHub setup
 ### 1.6 Deploy
 
 ```bash
-cd /root/dokkr
+cd /root/soroi/apps/deploy
 bash ops/mvp/deploy.sh     # nvm Node 24, pnpm via corepack, build, agent, migrate, pm2 start, health check
 pm2 save
-curl -s https://dokkr.kaarel.dev/api/health    # {"status":"ok",...}
+curl -s https://deploy.soroi.dev/api/health    # {"status":"ok",...}
 ```
 
 If a deploy breaks Soroi Deploy, `.output-prev` holds the last build: `mv .output .output-bad && mv .output-prev .output && pm2 reload dokkr`.
@@ -145,7 +147,7 @@ If a deploy breaks Soroi Deploy, `.output-prev` holds the last build: `mv .outpu
 Sign up in Soroi Account and make a workspace there. Then enable Deploy for it and give Deploy the token:
 
 ```bash
-cd /root/dokkr
+cd /root/soroi/apps/deploy
 corepack pnpm workspace:enable kaareloun@gmail.com    # or the exact workspace name, or its id
 corepack pnpm hetzner:add-project apps                 # asks for a Hetzner API token
 ```
@@ -158,12 +160,14 @@ Make the token in the Hetzner Console → your project → Security → API toke
 empty project (for example "apps"), so Soroi Deploy sees only its own servers. Then open https://deploy.soroi.dev:
 it sends you to the Account login and back.
 
-### 1.8 Automatic deploys of Soroi Deploy
+### 1.8 Releasing Soroi Deploy
 
-The GitHub secrets `HOST` (`135.181.27.165`), `USER` (`root`), `SSH_KEY` (`~/.ssh/hetzner`) and
+A push deploys nothing. To release: GitHub → Actions → `deploy-release` (repo root workflow) → Run workflow with
+`release` on. It builds `.output-next` and the agent on GitHub (the 4 GB server cannot spare the memory), uploads the
+tar, checks out the commit in `/root/soroi` and runs `ops/mvp/deploy.sh` with `DOKKR_PREBUILT`. With it the script
+only installs, migrates and swaps. The repo secrets `HOST` (`135.181.27.165`), `USER` (`root`), `SSH_KEY` and
 `HOST_FINGERPRINT` (the server's ECDSA key: `ssh-keygen -l -f /etc/ssh/ssh_host_ecdsa_key.pub | cut -d' ' -f2`)
-are set. Every push to `main` runs `.github/workflows/deploy.yml`, which runs `ops/mvp/deploy.sh` on the server.
-With `DOKKR_PREBUILT` (a tar of `.output-next` and `agent/dist` built elsewhere) the script only installs, migrates and swaps.
+are set in `soroistack/soroi`.
 
 ### 1.9 Locked backup bucket (before any database)
 
@@ -190,7 +194,7 @@ aws --endpoint-url $E s3api get-object-lock-configuration --bucket $B   # must s
 
 COMPLIANCE cannot be shortened or turned off later. Every copy is billed for its 30 days.
 
-4. Add to `/root/dokkr/.env` on the Soroi Deploy server, then deploy again (`bash ops/mvp/deploy.sh`):
+4. Add to `/root/soroi/apps/deploy/.env` on the Soroi Deploy server, then deploy again (`bash ops/mvp/deploy.sh`):
 
 ```bash
 OFFSITE_S3_ENDPOINT=https://fsn1.your-objectstorage.com
@@ -220,19 +224,19 @@ github.com → Settings → Developer settings → GitHub Apps → New GitHub Ap
 
 | Field                                          | Value                                                                                        |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Name                                           | e.g. `Kaarel Dokkr` (its slug goes to `GITHUB_APP_SLUG`)                                     |
-| Homepage URL                                   | `https://dokkr.kaarel.dev`                                                                   |
-| Callback URL                                   | `https://dokkr.kaarel.dev/api/git/github/setup`                                              |
+| Name                                           | `Soroi Deploy` (slug `soroi-deploy`, goes to `GITHUB_APP_SLUG`)                              |
+| Homepage URL                                   | `https://deploy.soroi.dev`                                                                   |
+| Callback URL                                   | `https://deploy.soroi.dev/api/git/github/setup`                                              |
 | Request user authorization during installation | on                                                                                           |
-| Setup URL                                      | `https://dokkr.kaarel.dev/api/git/github/setup`, "Redirect on update" on                     |
-| Webhook                                        | active, URL `https://dokkr.kaarel.dev/api/webhooks/github`, secret = `GITHUB_WEBHOOK_SECRET` |
+| Setup URL                                      | `https://deploy.soroi.dev/api/git/github/setup`, "Redirect on update" on                     |
+| Webhook                                        | active, URL `https://deploy.soroi.dev/api/webhooks/github`, secret = `GITHUB_WEBHOOK_SECRET` |
 | Repository permissions                         | Contents: Read-only. Metadata: Read-only. Commit statuses: Read and write.                   |
 | Subscribe to events                            | Push                                                                                         |
 | Where can it be installed                      | Only on this account                                                                         |
 
 Then copy: App ID → `GITHUB_APP_ID`, Client ID → `GITHUB_APP_CLIENT_ID`, a new client secret →
 `GITHUB_APP_CLIENT_SECRET`, a new private key → `GITHUB_APP_PRIVATE_KEY` (one line, `\n` for line breaks, in
-double quotes). Run `bash ops/mvp/deploy.sh` again (or push) so Soroi Deploy reads the new `.env`.
+double quotes). Restart Soroi Deploy (`pm2 restart dokkr`) so it reads the new `.env`.
 
 In Soroi Deploy: Apps → New app → Connect GitHub. Install the app on the repositories you want to deploy.
 
@@ -332,7 +336,7 @@ A persistent folder comes back into a new folder only, never over the live one. 
 so the files keep their owners (the key is on the app's Settings tab, or ask an agent for `list_app_data_copies`):
 
 ```bash
-cd /root/dokkr && pnpm data-copy:fetch data/<server>/<app>/<date>.tar.gpg /root/restore/<app>-<date>
+cd /root/soroi/apps/deploy && pnpm data-copy:fetch data/<server>/<app>/<date>.tar.gpg /root/restore/<app>-<date>
 ls -ln /root/restore/<app>-<date>                                    # look before you put anything back
 ```
 

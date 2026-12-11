@@ -1,0 +1,70 @@
+{
+  "name": "@soroi/sdk",
+  "version": "0.1.0",
+  "description": "One SDK for Soroi: Errors, Analytics, Email and Issues.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://soroi.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/soroistack/soroi.git",
+    "directory": "packages/sdk"
+  },
+  "packageManager": "pnpm@10.19.0",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    "./server": {
+      "types": "./dist/types/server.d.ts",
+      "browser": "./dist/browser/server-browser.js",
+      "default": "./dist/server/server.js"
+    },
+    "./client": {
+      "types": "./dist/types/client.d.ts",
+      "default": "./dist/browser/client.js"
+    },
+    "./errors": {
+      "types": "./dist/types/errors/browser.d.ts",
+      "browser": "./dist/browser/errors.js",
+      "node": "./dist/server/errors.js",
+      "bun": "./dist/server/errors.js",
+      "deno": "./dist/server/errors.js",
+      "default": "./dist/browser/errors.js"
+    },
+    "./analytics": {
+      "types": "./dist/types/analytics/index.d.ts",
+      "default": "./dist/browser/analytics.js"
+    },
+    "./email": {
+      "types": "./dist/types/email/index.d.ts",
+      "browser": "./dist/browser/server-only.js",
+      "default": "./dist/server/email.js"
+    },
+    "./issues": {
+      "types": "./dist/types/issues/index.d.ts",
+      "browser": "./dist/browser/server-only.js",
+      "default": "./dist/server/issues.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "node build.mjs && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm build && pnpm test:node && pnpm test:browser && pnpm test:types",
+    "test:node": "node --test test/node.test.ts",
+    "test:browser": "node --conditions=browser --test test/browser.test.ts",
+    "test:types": "tsc -p test/types/tsconfig.json && tsc -p test/types/tsconfig.nodenext.json",
+    "prepublishOnly": "pnpm test"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^20.0.0",
+    "@types/node": "22.20.5",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.3"
+  }
+}

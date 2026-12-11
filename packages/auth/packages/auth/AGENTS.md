@@ -1,6 +1,6 @@
 # @soroi/auth — notes for coding agents
 
-Server-only, framework-agnostic auth. No UI, no client SDK, no runtime dependencies. Full docs: https://auth.kaarel.dev/llms-full.txt
+Server-only, framework-agnostic auth. No UI, no client SDK, no runtime dependencies. Full docs: https://auth.soroi.dev/llms-full.txt
 
 ## Rules
 
@@ -121,6 +121,7 @@ auth.tokens.list() / revoke({ id })
 auth.handler(request) / auth.routes / auth.withRequest(request) // + .headers with Set-Cookie, also after reads
 sendCookies(api.headers)                          // @soroi/auth/tanstack: adds them to the current response
 auth.users.create({ email, password?, name?, emailVerified? }) / get(id) / byEmail(email) / setPassword(id, pw) / delete(id)
+auth.invites.send({ workspaceId, invitedBy, email, role, next? }) // no request: you check invitedBy first
 auth.migrate() / auth.doctor() / auth.settled()   // settled: wait for background e-mails (tests)
 ```
 

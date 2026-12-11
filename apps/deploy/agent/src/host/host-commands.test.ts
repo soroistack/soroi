@@ -4,6 +4,7 @@ import type {
   PollResponse,
 } from "~/features/databases/agent-protocol";
 import { describe, expect, it, vi } from "vitest";
+import { HOST_STATE_PATH } from "~/features/apps/engine/host-runtime";
 import {
   pollRequestSchema,
   pollResponseSchema,
@@ -13,7 +14,7 @@ import { SETUP_STATE_PATH } from "~/features/databases/engines/postgres/cloud-in
 import type { DokkrClient } from "../dokkr-client";
 import { createCommandQueue, pollOnce } from "../agent-loop";
 import { createTestContext } from "../test-context";
-import { parseDockerTime, pruneImages } from "./app-lifecycle";
+import { imagesToRemove, parseDockerTime, pruneImages } from "./app-lifecycle";
 import { hostLaneOf, isHostCommand } from "./host-commands";
 import { createHostTestContext } from "./host-test-context";
 
@@ -151,38 +152,121 @@ describe("host commands in the agent loop", () => {
   });
 });
 
+describe("imagesToRemove", () => {
+  const image = (repository: string, tag: string, day: number) => ({
+    repository,
+    image: `${repository}:${tag}`,
+    created: Date.UTC(2026, 9, day),
+  });
+
+  it("keeps the live image and the newest earlier one of every app", () => {
+    const images = [
+      image("dokkr/web", "c", 29),
+      image("dokkr/web", "a", 27),
+      image("dokkr/web", "b", 28),
+      image("dokkr/api", "x", 20),
+    ];
+    expect(imagesToRemove(images, new Set(["dokkr/web:c"]), 2)).toEqual([
+      "dokkr/web:a",
+    ]);
+  });
+
+  it("keeps the newer image after a rollback to an older one", () => {
+    const images = [
+      image("dokkr/web", "c", 29),
+      image("dokkr/web", "b", 28),
+      image("dokkr/web", "a", 27),
+    ];
+    expect(imagesToRemove(images, new Set(["dokkr/web:b"]), 2)).toEqual([
+      "dokkr/web:a",
+    ]);
+  });
+
+  it("never removes an image a container uses, even past the count", () => {
+    const images = [
+      image("dokkr/web", "c", 29),
+      image("dokkr/web", "b", 28),
+      image("dokkr/web", "a", 27),
+    ];
+    const used = new Set(["dokkr/web:a", "dokkr/web:b", "dokkr/web:c"]);
+    expect(imagesToRemove(images, used, 2)).toEqual([]);
+  });
+
+  it("keeps the two newest images of an app without a container", () => {
+    const images = [
+      image("dokkr/web", "a", 27),
+      image("dokkr/web", "c", 29),
+      image("dokkr/web", "b", 28),
+    ];
+    expect(imagesToRemove(images, new Set(), 2)).toEqual(["dokkr/web:a"]);
+  });
+});
+
 describe("pruneImages", () => {
-  it("keeps the newest images per app and every image a container uses", async () => {
+  const listing = [
+    "dokkr/web\tc\t2026-10-29 12:00:00 +0000 UTC",
+    "dokkr/web\ta\t2026-10-27 12:00:00 +0000 UTC",
+    "dokkr/web\tb\t2026-10-28 12:00:00 +0000 UTC",
+    "dokkr/web\told\t2026-10-01 12:00:00 +0000 UTC",
+    "dokkr/api\tx\t2026-10-20 12:00:00 +0000 UTC",
+    "dokkr/web\t<none>\t2026-10-01 12:00:00 +0000 UTC",
+  ].join("\n");
+
+  it("removes old images one by one and caps the build cache", async () => {
     const host = createHostTestContext({
       respond: (call) => {
         if (call.args[0] === "image" && call.args[1] === "ls") {
-          return {
-            stdout: [
-              "dokkr/web\tc\t2026-10-29 12:00:00 +0000 UTC",
-              "dokkr/web\ta\t2026-10-27 12:00:00 +0000 UTC",
-              "dokkr/web\tb\t2026-10-28 12:00:00 +0000 UTC",
-              "dokkr/web\told\t2026-10-01 12:00:00 +0000 UTC",
-              "dokkr/api\tx\t2026-10-20 12:00:00 +0000 UTC",
-              "dokkr/web\t<none>\t2026-10-01 12:00:00 +0000 UTC",
-            ].join("\n"),
-          };
+          return { stdout: listing };
         }
         if (call.args[0] === "ps") return { stdout: "dokkr/web:old\n" };
         return undefined;
       },
     });
     const removed = await pruneImages(host.runtime, 2);
-    expect(removed).toEqual(["dokkr/web:a"]);
+    expect(removed).toEqual(["dokkr/web:b", "dokkr/web:a"]);
     expect(host.lines()).toEqual([
       "docker image ls --filter reference=dokkr/* --format {{.Repository}}\t{{.Tag}}\t{{.CreatedAt}}",
       "docker ps --all --format {{.Image}}",
+      "docker image rm dokkr/web:b",
       "docker image rm dokkr/web:a",
       "docker image prune --force",
-      "docker buildx prune --builder dokkr-builder --force --filter until=72h",
-      "docker buildx prune --builder dokkr-builder --force --max-used-space 3gb",
+      "docker buildx prune --builder dokkr-builder --all --force --filter until=72h",
+      "docker buildx prune --builder dokkr-builder --all --force --max-used-space 2gb",
     ]);
     expect(parseDockerTime("2026-10-29 12:00:00 +0200 EET")).toBe(
       Date.parse("2026-10-29T10:00:00Z"),
     );
+  });
+
+  it("goes on after Docker refuses one image and keeps its start command", async () => {
+    const host = createHostTestContext({
+      files: {
+        [HOST_STATE_PATH]: JSON.stringify({
+          routes: [],
+          apps: {},
+          startCommands: { "dokkr/web:a": "a", "dokkr/web:b": "b" },
+        }),
+      },
+      respond: (call) => {
+        if (call.args[0] === "image" && call.args[1] === "ls") {
+          return { stdout: listing };
+        }
+        if (call.args[0] === "ps") return { stdout: "dokkr/web:old\n" };
+        if (call.args[1] === "rm" && call.args[2] === "dokkr/web:b") {
+          return { code: 1, stderr: "image is being used" };
+        }
+        return undefined;
+      },
+    });
+    const removed = await pruneImages(host.runtime, 2, { cache: "all" });
+    expect(removed).toEqual(["dokkr/web:a"]);
+    expect(host.lines().slice(-2)).toEqual([
+      "docker image prune --force",
+      "docker buildx prune --builder dokkr-builder --all --force",
+    ]);
+    const saved = JSON.parse(host.files.get(HOST_STATE_PATH) ?? "{}") as {
+      startCommands: Record<string, string>;
+    };
+    expect(saved.startCommands).toEqual({ "dokkr/web:b": "b" });
   });
 });

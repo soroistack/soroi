@@ -9,11 +9,21 @@ const pool = new pg.Pool({
 });
 
 async function release() {
-  await migrate(drizzle({ client: pool }), {
-    migrationsFolder: "drizzle",
-    migrationsSchema: "drizzle",
-    migrationsTable: "__secrets_migrations",
-  });
+  const client = await pool.connect();
+  try {
+    await client.query("begin");
+    await migrate(drizzle({ client }), {
+      migrationsFolder: "drizzle",
+      migrationsSchema: "drizzle",
+      migrationsTable: "__secrets_migrations",
+    });
+    await client.query("commit");
+  } catch (error) {
+    await client.query("rollback").catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
   await pool.end();
   console.info("Migrated.");
 }

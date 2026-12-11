@@ -2,8 +2,7 @@ import type { MemberColorId } from "@soroi/suite";
 import type { AccessLevel } from "~/features/calendars/access";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, eq, ne, or, sql } from "drizzle-orm";
-import { strongest } from "~/features/calendars/access";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 import {
   calendar,
   share,
@@ -14,12 +13,13 @@ import { countryName } from "~/features/holidays/server/holidays";
 import { authUser } from "~/features/members/server/auth-tables";
 import {
   displayName,
-  isMember,
-  workspaceMembers,
+  knowsPerson,
+  peopleKnownTo,
 } from "~/features/members/server/members";
 
-// The person and workspace behind a call, from the session or from Account's MCP relay token.
-export type Actor = { userId: string; workspaceId: string };
+// The person behind a call, from the session, a desktop token or Account's MCP relay token.
+// Calendar ignores workspaces: every calendar belongs to one person.
+export type Actor = { userId: string };
 
 export type CalendarRole = "owner" | "view" | "edit";
 
@@ -30,27 +30,30 @@ export type VisibleCalendar = {
   ownerId: string;
   ownerName: string;
   role: CalendarRole;
-  workspaceAccess: AccessLevel;
   // People with their own share. Zero for calendars of others, whose shares the person does not see.
   sharedWith: number;
   // In the person's list. Own calendars always are.
   listed: boolean;
   active: boolean;
+  // From an iCal link: read-only events, refreshed by the server. Only the owner sees the link.
+  feed: boolean;
+  feedUrl: string | null;
+  feedSyncedAt: Date | null;
+  feedError: string | null;
 };
 
 export const DEFAULT_CALENDAR_NAME = "Personal";
 
 function roleOf(
   actor: Actor,
-  row: { ownerId: string; workspaceAccess: AccessLevel },
-  shared: AccessLevel | null,
+  row: { ownerId: string },
+  shared: Exclude<AccessLevel, "none"> | null,
 ): CalendarRole | null {
   if (row.ownerId === actor.userId) return "owner";
-  const level = strongest(row.workspaceAccess, shared);
-  return level === "none" ? null : level;
+  return shared;
 }
 
-// Every calendar of the workspace the person may see, with their own list state.
+// The person's own calendars and the ones others shared with them, with their own list state.
 export async function visibleCalendars(
   db: DbOrTx,
   actor: Actor,
@@ -63,7 +66,9 @@ export async function visibleCalendars(
       ownerId: calendar.ownerId,
       ownerName: authUser.name,
       ownerEmail: authUser.email,
-      workspaceAccess: calendar.workspaceAccess,
+      feedUrl: calendar.feedUrl,
+      feedSyncedAt: calendar.feedSyncedAt,
+      feedError: calendar.feedError,
       shared: share.level,
       sharedWith: sql<number>`(select count(*)::int from ${share} s where s.calendar_id = ${calendar.id})`,
       subscribed: sql<boolean>`${subscription.userId} is not null`,
@@ -83,14 +88,7 @@ export async function visibleCalendars(
       ),
     )
     .where(
-      and(
-        eq(calendar.workspaceId, actor.workspaceId),
-        or(
-          eq(calendar.ownerId, actor.userId),
-          ne(calendar.workspaceAccess, "none"),
-          sql`${share.userId} is not null`,
-        ),
-      ),
+      or(eq(calendar.ownerId, actor.userId), sql`${share.userId} is not null`),
     )
     .orderBy(calendar.createdAt);
   return rows.flatMap((row) => {
@@ -107,10 +105,13 @@ export async function visibleCalendars(
           email: row.ownerEmail ?? "Someone",
         }),
         role,
-        workspaceAccess: row.workspaceAccess,
         sharedWith: role === "owner" ? row.sharedWith : 0,
         listed: role === "owner" || row.subscribed,
         active: row.active ?? true,
+        feed: row.feedUrl !== null,
+        feedUrl: role === "owner" ? row.feedUrl : null,
+        feedSyncedAt: row.feedSyncedAt,
+        feedError: row.feedError,
       },
     ];
   });
@@ -120,17 +121,12 @@ export async function visibleCalendars(
 export async function ensureOwnCalendar(db: DbOrTx, actor: Actor) {
   await db.transaction(async (tx) => {
     await tx.execute(
-      sql`select pg_advisory_xact_lock(hashtext(${`calendar:${actor.workspaceId}:${actor.userId}`}))`,
+      sql`select pg_advisory_xact_lock(hashtext(${`calendar:${actor.userId}`}))`,
     );
     const [own] = await tx
       .select({ id: calendar.id })
       .from(calendar)
-      .where(
-        and(
-          eq(calendar.workspaceId, actor.workspaceId),
-          eq(calendar.ownerId, actor.userId),
-        ),
-      )
+      .where(and(eq(calendar.ownerId, actor.userId), isNull(calendar.feedUrl)))
       .limit(1);
     if (!own) {
       await createCalendar(tx, actor, {
@@ -150,12 +146,7 @@ export async function viewerSettings(db: DbOrTx, actor: Actor) {
       holidaysActive: viewer.holidaysActive,
     })
     .from(viewer)
-    .where(
-      and(
-        eq(viewer.userId, actor.userId),
-        eq(viewer.workspaceId, actor.workspaceId),
-      ),
-    );
+    .where(eq(viewer.userId, actor.userId));
   return {
     notesActive: row?.notesActive ?? true,
     holidayCountry: row?.holidayCountry ?? null,
@@ -206,6 +197,13 @@ export async function requireCalendar(
           : "You can only see the events of this calendar.",
     });
   }
+  if (need === "edit" && found.feed) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message:
+        "This calendar comes from a link. Change its events at the source.",
+    });
+  }
   return found;
 }
 
@@ -217,7 +215,6 @@ export async function createCalendar(
   const [created] = await db
     .insert(calendar)
     .values({
-      workspaceId: actor.workspaceId,
       ownerId: actor.userId,
       name: input.name,
       color: input.color,
@@ -233,11 +230,7 @@ export async function updateCalendar(
   db: DbOrTx,
   actor: Actor,
   calendarId: string,
-  input: {
-    name?: string;
-    color?: MemberColorId;
-    workspaceAccess?: AccessLevel;
-  },
+  input: { name?: string; color?: MemberColorId },
 ) {
   await requireCalendar(db, actor, calendarId, "owner");
   await db.update(calendar).set(input).where(eq(calendar.id, calendarId));
@@ -250,9 +243,10 @@ export async function deleteCalendar(
 ) {
   await requireCalendar(db, actor, calendarId, "owner");
   const own = (await visibleCalendars(db, actor)).filter(
-    (row) => row.role === "owner",
+    (row) => row.role === "owner" && !row.feed,
   );
-  if (own.length <= 1) {
+  const found = own.find((row) => row.id === calendarId);
+  if (found && own.length <= 1) {
     throw new TRPCError({
       code: "BAD_REQUEST",
       message: "This is your only calendar. Make another one first.",
@@ -267,8 +261,8 @@ export async function calendarSharing(
   calendarId: string,
 ) {
   const found = await requireCalendar(db, actor, calendarId, "owner");
-  const [members, shares] = await Promise.all([
-    workspaceMembers(db, actor.workspaceId),
+  const [people, shares] = await Promise.all([
+    peopleKnownTo(db, actor.userId),
     db
       .select({ userId: share.userId, level: share.level })
       .from(share)
@@ -276,9 +270,8 @@ export async function calendarSharing(
   ]);
   const levels = new Map(shares.map((row) => [row.userId, row.level]));
   return {
-    workspaceAccess: found.workspaceAccess,
-    // Everyone but the owner, with the level of their own share ("none" without one).
-    people: members
+    // People who share a workspace with the owner, with the level of their share ("none" without one).
+    people: people
       .filter((member) => member.userId !== found.ownerId)
       .map((member) => ({
         userId: member.userId,
@@ -309,10 +302,10 @@ export async function setShare(
       .where(and(eq(share.calendarId, calendarId), eq(share.userId, userId)));
     return;
   }
-  if (!(await isMember(db, actor.workspaceId, userId))) {
+  if (!(await knowsPerson(db, actor.userId, userId))) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: "That person is not in this workspace.",
+      message: "You can share only with people in one of your workspaces.",
     });
   }
   await db
@@ -366,9 +359,9 @@ export async function setNotesActive(
 ) {
   await db
     .insert(viewer)
-    .values({ ...actor, notesActive })
+    .values({ userId: actor.userId, notesActive })
     .onConflictDoUpdate({
-      target: [viewer.userId, viewer.workspaceId],
+      target: viewer.userId,
       set: { notesActive },
     });
 }
@@ -384,9 +377,9 @@ export async function setHolidays(
   };
   await db
     .insert(viewer)
-    .values({ ...actor, ...set })
+    .values({ userId: actor.userId, ...set })
     .onConflictDoUpdate({
-      target: [viewer.userId, viewer.workspaceId],
+      target: viewer.userId,
       set,
     });
 }

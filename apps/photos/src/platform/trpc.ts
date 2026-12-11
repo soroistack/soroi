@@ -41,20 +41,7 @@ export const userProcedure = publicProcedure.use(async ({ next }) => {
   return next({ ctx: { user } });
 });
 
-// Photos belong to a person in a workspace. The service checks access to each photo and album.
-export const memberProcedure = userProcedure.use(async ({ ctx, next }) => {
-  const current = await auth.workspaces.current();
-  if (!current) {
-    throw new TRPCError({
-      code: "FORBIDDEN",
-      message: "Pick a workspace first.",
-    });
-  }
-  return next({
-    ctx: {
-      workspace: current.workspace,
-      role: current.role,
-      actor: { userId: ctx.user.id, workspaceId: current.workspace.id },
-    },
-  });
-});
+// Photos belong to a person, whatever workspace is active. The service checks access to each photo and album.
+export const personProcedure = userProcedure.use(({ ctx, next }) =>
+  next({ ctx: { actor: { userId: ctx.user.id } } }),
+);

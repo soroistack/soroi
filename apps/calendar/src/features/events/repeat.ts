@@ -1,5 +1,5 @@
 import { TZDate } from "@date-fns/tz";
-import { addDays, addMonths, addWeeks, addYears } from "date-fns";
+import { addDays, addMonths, addWeeks, addYears, getISODay } from "date-fns";
 import { keyIn } from "~/features/views/days";
 
 export const REPEATS = [
@@ -12,13 +12,8 @@ export const REPEATS = [
 
 export type Repeat = (typeof REPEATS)[number];
 
-export const repeatLabels: Record<Repeat, string> = {
-  none: "Does not repeat",
-  daily: "Every day",
-  weekly: "Every week",
-  monthly: "Every month",
-  yearly: "Every year",
-};
+export const MAX_REPEAT_EVERY = 99;
+export const MAX_REPEAT_COUNT = 999;
 
 export type Repeating = {
   startsAt: Date;
@@ -26,6 +21,12 @@ export type Repeating = {
   allDay: boolean;
   repeat: Repeat;
   repeatUntil: string | null;
+  // Every n days, weeks, months or years. 1 when left out.
+  repeatEvery?: number;
+  // Weekly only: ISO weekdays, 1 is Monday. Empty means the weekday of the first start.
+  repeatWeekdays?: number[];
+  // The series ends after this many times. Null for no limit.
+  repeatCount?: number | null;
 };
 
 // Safety stops for very old daily events and for long ranges.
@@ -43,6 +44,13 @@ const shift: Record<
 };
 
 const periodDays: Partial<Record<Repeat, number>> = { daily: 1, weekly: 7 };
+
+// The weekdays a weekly series falls on, sorted. Other repeats return the weekday of the first start.
+export function weekdaysOf(event: Repeating, zone: string) {
+  const own = getISODay(new TZDate(event.startsAt, zone));
+  const days = event.repeat === "weekly" ? (event.repeatWeekdays ?? []) : [];
+  return days.length ? [...new Set(days)].sort((a, b) => a - b) : [own];
+}
 
 /**
  * The start of every occurrence that overlaps [from, to). Timed events repeat on the same wall-clock
@@ -64,26 +72,48 @@ export function occurrenceStarts(
 
   const zone = event.allDay ? "UTC" : timeZone;
   const first = new TZDate(event.startsAt, zone);
-  const next = shift[event.repeat];
-  // Daily and weekly events jump close to the range at once instead of walking from the first start.
+  const every = Math.max(1, event.repeatEvery ?? 1);
+  const count = event.repeatCount ?? null;
+  const weekdays = weekdaysOf(event, zone);
+  // Each period holds one time, or one per weekday for a weekly series. Weeks start on Monday.
+  const base =
+    event.repeat === "weekly"
+      ? addDays(first, 1 - getISODay(first))
+      : (first as Date);
+  const timesIn = (period: number) =>
+    event.repeat === "weekly"
+      ? weekdays.map((day) =>
+          addDays(shift.weekly(base, period * every), day - 1),
+        )
+      : [shift[event.repeat as Exclude<Repeat, "none">](base, period * every)];
+
+  // Daily and weekly series without a count jump close to the range at once instead of walking from the first start.
   const days = periodDays[event.repeat];
-  let n = days
-    ? Math.max(
-        0,
-        Math.floor(
-          (from.getTime() - duration - event.startsAt.getTime()) /
-            (days * 86_400_000),
-        ) - 1,
-      )
-    : 0;
+  let period =
+    days && count === null
+      ? Math.max(
+          0,
+          Math.floor(
+            (from.getTime() - duration - event.startsAt.getTime()) /
+              (days * every * 86_400_000),
+          ) - 1,
+        )
+      : 0;
   const starts: Date[] = [];
-  for (let steps = 0; steps < MAX_STEPS; steps++, n++) {
-    const start = new Date(next(first, n).getTime());
-    if (start >= to) break;
-    if (event.repeatUntil && keyIn(start, zone) > event.repeatUntil) break;
-    if (overlaps(start)) {
-      starts.push(start);
-      if (starts.length >= MAX_OCCURRENCES) break;
+  let seen = 0;
+  for (let steps = 0; steps < MAX_STEPS; steps++, period++) {
+    for (const time of timesIn(period)) {
+      const start = new Date(time.getTime());
+      if (start < event.startsAt) continue;
+      if (start >= to) return starts;
+      if (event.repeatUntil && keyIn(start, zone) > event.repeatUntil)
+        return starts;
+      if (count !== null && seen >= count) return starts;
+      seen++;
+      if (overlaps(start)) {
+        starts.push(start);
+        if (starts.length >= MAX_OCCURRENCES) return starts;
+      }
     }
   }
   return starts;

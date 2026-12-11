@@ -12,8 +12,19 @@ export type SuiteAppId =
   | "posts"
   | "calendar"
   | "docs"
+  | "files"
+  | "pdf"
+  | "sign"
+  | "slides"
   | "sheets"
-  | "photos";
+  | "photos"
+  | "split"
+  | "map"
+  | "time"
+  | "chat"
+  | "support"
+  | "status"
+  | "meet";
 
 export type SuiteApp = {
   id: SuiteAppId;
@@ -22,10 +33,14 @@ export type SuiteApp = {
   subdomain: string;
   // Local dev server port. Production serves every app on 443.
   devPort: number;
+  // How the app uses Account's database with role soroi_<id>. "tenant": its own schema there.
+  // "reader": it only reads who is signed in. Account's release grants the rights.
+  accountDatabase?: "tenant" | "reader";
 };
 
 // The apps that run on soroi.dev. Local dev shows every app.
 export const liveApps: ReadonlySet<SuiteAppId> = new Set([
+  "deploy",
   "notes",
   "issues",
   "translate",
@@ -38,25 +53,50 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
   "calendar",
   "docs",
   "photos",
+  "split",
+  "sheets",
+  "map",
+  "time",
+  "chat",
+  "slides",
+  "status",
 ]);
 
+// The web apps with a Soroi Desktop version under the same id (desktop.soroi.dev/<id>).
+export const desktopApps: ReadonlySet<SuiteAppId> = new Set(["notes", "sheets", "docs", "pdf", "secrets", "time"]);
+
 export const suiteApps: SuiteApp[] = [
-  { id: "git", name: "Git", job: "Repositories and merge requests", subdomain: "git", devPort: 3005 },
-  { id: "deploy", name: "Deploy", job: "Servers and deploys", subdomain: "deploy", devPort: 3010 },
-  { id: "errors", name: "Errors", job: "Error tracking", subdomain: "errors", devPort: 3060 },
-  { id: "analytics", name: "Analytics", job: "Website traffic", subdomain: "analytics", devPort: 3014 },
-  { id: "translate", name: "Translate", job: "App texts in every language", subdomain: "translate", devPort: 3055 },
-  { id: "secrets", name: "Secrets", job: "Team secrets", subdomain: "secrets", devPort: 3086 },
-  { id: "design", name: "Design", job: "Screen design", subdomain: "design", devPort: 3095 },
-  { id: "notes", name: "Notes", job: "Notes and linked pages", subdomain: "notes", devPort: 3070 },
-  { id: "issues", name: "Issues", job: "Issues and boards", subdomain: "issues", devPort: 3017 },
-  { id: "posts", name: "Posts", job: "Social posts and ads", subdomain: "posts", devPort: 3120 },
-  { id: "calendar", name: "Calendar", job: "Calendars and shared events", subdomain: "calendar", devPort: 3130 },
-  { id: "docs", name: "Docs", job: "Documents on real pages", subdomain: "docs", devPort: 3145 },
-  { id: "sheets", name: "Sheets", job: "Spreadsheets", subdomain: "sheets", devPort: 3150 },
-  { id: "photos", name: "Photos", job: "Photos and videos", subdomain: "photos", devPort: 3140 },
+  { id: "git", name: "Git", job: "Repositories and merge requests", subdomain: "git", devPort: 3005, accountDatabase: "reader" },
+  { id: "deploy", name: "Deploy", job: "Servers and deploys", subdomain: "deploy", devPort: 3010, accountDatabase: "reader" },
+  { id: "errors", name: "Errors", job: "Error tracking", subdomain: "errors", devPort: 3060, accountDatabase: "reader" },
+  { id: "analytics", name: "Analytics", job: "Website traffic", subdomain: "analytics", devPort: 3014, accountDatabase: "reader" },
+  { id: "translate", name: "Translate", job: "App texts in every language", subdomain: "translate", devPort: 3055, accountDatabase: "tenant" },
+  { id: "secrets", name: "Secrets", job: "Team secrets", subdomain: "secrets", devPort: 3086, accountDatabase: "tenant" },
+  { id: "design", name: "Design", job: "Design boards", subdomain: "design", devPort: 3095, accountDatabase: "tenant" },
+  { id: "notes", name: "Notes", job: "Notes and linked pages", subdomain: "notes", devPort: 3070, accountDatabase: "tenant" },
+  { id: "issues", name: "Issues", job: "Issues and boards", subdomain: "issues", devPort: 3017, accountDatabase: "tenant" },
+  { id: "posts", name: "Posts", job: "Social posts and ads", subdomain: "posts", devPort: 3120, accountDatabase: "tenant" },
+  { id: "calendar", name: "Calendar", job: "Calendars and shared events", subdomain: "calendar", devPort: 3130, accountDatabase: "tenant" },
+  { id: "docs", name: "Docs", job: "Documents on real pages", subdomain: "docs", devPort: 3145, accountDatabase: "tenant" },
+  { id: "files", name: "Files", job: "Files and folders you share", subdomain: "files", devPort: 3225, accountDatabase: "tenant" },
+  { id: "pdf", name: "PDF", job: "Read, mark up and fill in PDFs", subdomain: "pdf", devPort: 3245, accountDatabase: "tenant" },
+  { id: "sign", name: "Sign", job: "Documents signed with Smart-ID", subdomain: "sign", devPort: 3255, accountDatabase: "tenant" },
+  { id: "slides", name: "Slides", job: "Slide decks", subdomain: "slides", devPort: 3185, accountDatabase: "tenant" },
+  { id: "sheets", name: "Sheets", job: "Spreadsheets", subdomain: "sheets", devPort: 3150, accountDatabase: "tenant" },
+  { id: "photos", name: "Photos", job: "Photos and videos", subdomain: "photos", devPort: 3140, accountDatabase: "tenant" },
+  { id: "split", name: "Split", job: "Shared expenses", subdomain: "split", devPort: 3160, accountDatabase: "tenant" },
+  { id: "map", name: "Map", job: "Maps, routes and live traffic", subdomain: "map", devPort: 3175, accountDatabase: "tenant" },
+  { id: "time", name: "Time", job: "Time tracking", subdomain: "time", devPort: 3165, accountDatabase: "tenant" },
+  { id: "chat", name: "Chat", job: "Team chat", subdomain: "chat", devPort: 3205, accountDatabase: "tenant" },
+  { id: "support", name: "Support", job: "Customer questions", subdomain: "support", devPort: 3220, accountDatabase: "tenant" },
+  { id: "status", name: "Status", job: "Uptime checks and status pages", subdomain: "status", devPort: 3185, accountDatabase: "tenant" },
+  { id: "meet", name: "Meet", job: "Video meetings", subdomain: "meet", devPort: 3235, accountDatabase: "tenant" },
   { id: "account", name: "Account", job: "Profile, workspaces and sessions", subdomain: "account", devPort: 3075 },
 ];
+
+export function accountDatabaseRole(id: SuiteAppId) {
+  return `soroi_${id}`;
+}
 
 export function suiteApp(id: SuiteAppId): SuiteApp {
   return suiteApps.find((app) => app.id === id)!;

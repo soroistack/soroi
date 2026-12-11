@@ -8,7 +8,7 @@ type MapRef = (
   ref: RefToken,
 ) => { sheet: string | null; start: RefPoint; end: RefPoint | null } | null;
 
-function pointText(point: RefPoint) {
+export function pointText(point: RefPoint) {
   const col = `${point.colAbs ? "$" : ""}${colName(point.col)}`;
   if (point.row === null) return col;
   return `${col}${point.rowAbs ? "$" : ""}${point.row + 1}`;

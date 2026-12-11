@@ -25,3 +25,5 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 - Holidays: the public holidays of one country, from the free Nager.Date service.
 - Repeating events and birthdays (`r`): every series in one list with its next time. A birthday needs only a name and a date.
 - MCP tools for the user's own agent: list, create, change and delete events and birthdays, list and create calendars, share a calendar.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

@@ -42,3 +42,8 @@ export function tidyPlan(plan: NotesPlan): NotesPlan | null {
   const when = plan.when ? tidyWhen(plan.when) : null;
   return when === null && plan.done === null ? null : { when, done: plan.done };
 }
+
+// An open task with no edit and no due date for this many days moves to the backlog: Notes hides
+// it from the task list and Calendar stops showing it on today. Each person can change it in Notes
+// (`notes.task_setting.backlog_days`, 0 = never).
+export const DEFAULT_BACKLOG_DAYS = 30;

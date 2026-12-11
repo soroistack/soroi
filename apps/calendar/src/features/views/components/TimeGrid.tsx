@@ -6,11 +6,12 @@ import type { ShownEvent } from "~/features/views/layout";
 import { useRef } from "react";
 import { cn } from "@soroi/ui";
 import { HolidayChip } from "~/features/holidays/components/HolidayChip";
+import { useHour12 } from "~/features/session/use-hour12";
 import { EventChip } from "~/features/views/components/EventChip";
 import { TaskChip } from "~/features/views/components/TaskChip";
 import { TimedBlock } from "~/features/views/components/TimedBlock";
 import { keyIn } from "~/features/views/days";
-import { clock, dayLabel } from "~/features/views/format";
+import { clock, dayLabel, hourLabel, timeLabel } from "~/features/views/format";
 import {
   coversDay,
   dayTasks,
@@ -20,7 +21,6 @@ import {
 } from "~/features/views/layout";
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
-const pad = (n: number) => String(n).padStart(2, "0");
 
 // The day and week views: a whole-day row on top and one column per day with the hours.
 export function TimeGrid({
@@ -51,6 +51,7 @@ export function TimeGrid({
   onShowDay: (day: DayKey) => void;
 }) {
   const scrolled = useRef(false);
+  const hour12 = useHour12();
   const columns = {
     gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(0, 1fr))`,
   };
@@ -61,7 +62,10 @@ export function TimeGrid({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="border-line grid border-b" style={columns}>
+      <div
+        className="border-line grid [scrollbar-gutter:stable] overflow-y-hidden border-b"
+        style={columns}
+      >
         <span />
         {days.map((day) => (
           <button
@@ -82,9 +86,12 @@ export function TimeGrid({
           </button>
         ))}
       </div>
-      <div className="border-line grid border-b" style={columns}>
+      <div
+        className="border-line grid [scrollbar-gutter:stable] overflow-y-hidden border-b"
+        style={columns}
+      >
         <span className="text-fg-subtle text-2xs self-center pr-2 text-right">
-          All day
+          Any time
         </span>
         {days.map((day) => (
           <div
@@ -122,7 +129,7 @@ export function TimeGrid({
             scrolled.current = true;
           }
         }}
-        className="min-h-0 flex-1 overflow-y-auto"
+        className="min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto"
       >
         <div
           className="relative grid"
@@ -135,7 +142,7 @@ export function TimeGrid({
                 className="text-fg-subtle text-2xs absolute right-2 -translate-y-1/2 tabular-nums"
                 style={{ top: `calc(var(--hour) * ${hour})` }}
               >
-                {pad(hour)}:00
+                {hourLabel(hour, hour12)}
               </span>
             ))}
           </div>
@@ -185,8 +192,8 @@ export function TimeGrid({
                         {row.item.event.title}
                       </span>
                       <span className="truncate tabular-nums opacity-75">
-                        {clock(row.item.event.start, timeZone)}–
-                        {clock(row.item.event.end, timeZone)}
+                        {timeLabel(row.item.event.start, timeZone, hour12)}–
+                        {timeLabel(row.item.event.end, timeZone, hour12)}
                         {row.item.event.location
                           ? ` · ${row.item.event.location}`
                           : ""}

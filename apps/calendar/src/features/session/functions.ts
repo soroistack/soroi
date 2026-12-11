@@ -1,10 +1,25 @@
-import { viewerColor } from "@soroi/suite";
+import { timeFormatOf, viewerColor } from "@soroi/suite";
 // Server functions. Pages import them. In the browser, the TanStack Start compiler turns each body into an RPC call.
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
 import { TIME_ZONE_COOKIE } from "~/features/session/time-zone";
+import { SIDE_AREA_COOKIE } from "~/features/shell/side-area";
 import { isValidTimeZone } from "~/features/views/days";
 import { auth } from "~/platform/auth";
+import { pool } from "~/platform/db";
+
+// The person's clock from Soroi Account. 24-hour when Account has not added the column yet.
+async function timeFormatFor(userId: string) {
+  try {
+    const result = await pool.query<{ time_format: string | null }>(
+      "select time_format from auth.users where id = $1::uuid",
+      [userId],
+    );
+    return timeFormatOf(result.rows[0]?.time_format);
+  } catch {
+    return timeFormatOf(null);
+  }
+}
 
 // The guard of every signed-in page. Null means signed out.
 export const getSession = createServerFn().handler(async () => {
@@ -16,31 +31,35 @@ export const getSession = createServerFn().handler(async () => {
   ]);
   // UTC until the first page load has set the cookie.
   const zone = getCookie(TIME_ZONE_COOKIE);
-  const color = await viewerColor(
-    auth.workspaces,
-    current?.workspace.id,
-    user.id,
-  );
+  const [color, timeFormat] = await Promise.all([
+    viewerColor(auth.workspaces, current?.workspace.id, user.id),
+    timeFormatFor(user.id),
+  ]);
   return {
     user: { id: user.id, email: user.email, name: user.name, color },
     workspace: current?.workspace ?? null,
-    role: current?.role ?? null,
-    workspaces: workspaces.map((row) => ({ ...row.workspace, role: row.role })),
+    // New Notes tasks go to one of these. Calendar itself ignores workspaces.
+    workspaces: workspaces.map((row) => ({
+      id: row.workspace.id,
+      name: row.workspace.name,
+    })),
     timeZone: zone && isValidTimeZone(zone) ? zone : "UTC",
+    timeFormat,
+    sideHidden: getCookie(SIDE_AREA_COOKIE) === "hidden",
   };
 });
 
 export type SessionData = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 
+// The browser asks for the session once per visit. The server render puts it in the query cache,
+// so a click to another page waits for no request. A workspace switch reloads the page.
+export const sessionQuery = {
+  queryKey: ["session"],
+  queryFn: () => getSession(),
+  staleTime: Infinity,
+  gcTime: Infinity,
+};
+
 export const signOut = createServerFn({ method: "POST" }).handler(() =>
   auth.signOut(),
 );
-
-export const switchWorkspace = createServerFn({ method: "POST" })
-  .validator((data: { workspaceId: string }) => data)
-  .handler(({ data }) => auth.workspaces.switch(data));
-
-// The switcher opens the home page afterwards: calendars of the old workspace do not exist in the new one.
-export function openWorkspace(workspaceId: string) {
-  return switchWorkspace({ data: { workspaceId } });
-}

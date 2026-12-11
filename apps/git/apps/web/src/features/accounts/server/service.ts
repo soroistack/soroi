@@ -8,7 +8,8 @@ import {
 import { auth } from "~/features/accounts/server/auth";
 import { account, user } from "~/features/accounts/server/auth-schema";
 import {
-  soroiSessionUserId,
+  soroiSession,
+  soroiWorkspaceSlug,
   syncSoroiUser,
 } from "~/features/accounts/server/soroi";
 import { namespaces } from "~/features/repos/server/schema";
@@ -150,15 +151,23 @@ export async function checkPassword(login: string, password: string) {
 }
 
 export async function viewerFromHeaders(headers: Headers) {
+  return (await sessionFromHeaders(headers)).viewer;
+}
+
+// The viewer and, in suite mode, the Git slug of the workspace that is active in Soroi Account.
+export async function sessionFromHeaders(headers: Headers) {
   if (suiteMode) {
-    const id = await soroiSessionUserId(headers);
-    if (!id) return null;
-    await syncSoroiUser(id, 30_000);
-    return userById(id);
+    const session = await soroiSession(headers);
+    if (!session) return { viewer: null, activeWorkspace: null };
+    await syncSoroiUser(session.userId, 30_000);
+    const activeWorkspace = session.workspaceId
+      ? await soroiWorkspaceSlug(session.userId, session.workspaceId)
+      : null;
+    return { viewer: await userById(session.userId), activeWorkspace };
   }
   const session = await auth.api.getSession({ headers });
-  if (!session) return null;
-  return userById(session.user.id);
+  if (!session) return { viewer: null, activeWorkspace: null };
+  return { viewer: await userById(session.user.id), activeWorkspace: null };
 }
 
 // The owner of an access token or SSH key. Suite mode first copies their workspaces from Soroi

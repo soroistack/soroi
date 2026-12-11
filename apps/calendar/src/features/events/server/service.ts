@@ -11,15 +11,23 @@ import {
   visibleCalendars,
 } from "~/features/calendars/server/service";
 import { BIRTHDAY_BASE_YEAR } from "~/features/events/kind";
-import { occurrenceStarts } from "~/features/events/repeat";
+import {
+  MAX_REPEAT_COUNT,
+  MAX_REPEAT_EVERY,
+  occurrenceStarts,
+} from "~/features/events/repeat";
 import { event } from "~/features/events/server/schema";
 import { holidaysBetween } from "~/features/holidays/server/holidays";
-import { notesTasks } from "~/features/tasks/server/notes-tasks";
+import {
+  notesTasks,
+  overdueNotesTasks,
+} from "~/features/tasks/server/notes-tasks";
 import {
   addDays,
   dayStart,
   isDayKey,
   keyIn,
+  todayIn,
   utcOfKey,
 } from "~/features/views/days";
 
@@ -33,9 +41,19 @@ export type EventFields = {
   allDay: boolean;
   repeat: Repeat;
   repeatUntil: string | null;
+  repeatEvery: number;
+  repeatWeekdays: number[];
+  repeatCount: number | null;
   location: string;
   notes: string;
 };
+
+// What callers send. Repeat details they leave out get the plain defaults.
+export type EventInput = Omit<
+  EventFields,
+  "repeatEvery" | "repeatWeekdays" | "repeatCount"
+> &
+  Partial<Pick<EventFields, "repeatEvery" | "repeatWeekdays" | "repeatCount">>;
 
 export type Occurrence = Omit<EventFields, "startsAt" | "endsAt"> & {
   id: string;
@@ -74,11 +92,34 @@ export function checkFields(fields: EventFields) {
     if (fields.repeat === "none" && fields.repeatUntil !== null)
       return "Repeat until needs a repeat.";
     if (
+      !Number.isInteger(fields.repeatEvery) ||
+      fields.repeatEvery < 1 ||
+      fields.repeatEvery > MAX_REPEAT_EVERY
+    )
+      return `Repeat every must be a whole number from 1 to ${MAX_REPEAT_EVERY}.`;
+    if (
+      fields.repeatWeekdays.some(
+        (day) => !Number.isInteger(day) || day < 1 || day > 7,
+      )
+    )
+      return "Weekdays are numbers from 1 (Monday) to 7 (Sunday).";
+    if (
+      fields.repeatCount !== null &&
+      (!Number.isInteger(fields.repeatCount) ||
+        fields.repeatCount < 1 ||
+        fields.repeatCount > MAX_REPEAT_COUNT)
+    )
+      return `The number of times must be from 1 to ${MAX_REPEAT_COUNT}.`;
+    if (fields.repeatCount !== null && fields.repeatUntil !== null)
+      return "Give an end date or a number of times, not both.";
+    if (
       fields.kind === "birthday" &&
       !(
         fields.allDay &&
         fields.repeat === "yearly" &&
         fields.repeatUntil === null &&
+        fields.repeatEvery === 1 &&
+        fields.repeatCount === null &&
         fields.endsAt.getTime() - fields.startsAt.getTime() === 86_400_000
       )
     )
@@ -94,8 +135,16 @@ export function checkFields(fields: EventFields) {
     return null;
   })();
   if (problem) throw new TRPCError({ code: "BAD_REQUEST", message: problem });
+  const repeats = fields.repeat !== "none";
   return {
     ...fields,
+    // A single event keeps no repeat details, and only a weekly series keeps weekdays.
+    repeatEvery: repeats ? fields.repeatEvery : 1,
+    repeatWeekdays:
+      fields.repeat === "weekly"
+        ? [...new Set(fields.repeatWeekdays)].sort((a, b) => a - b)
+        : [],
+    repeatCount: repeats ? fields.repeatCount : null,
     title: fields.title.trim(),
     // A birthday has only a name and a day.
     location: fields.kind === "birthday" ? "" : fields.location.trim(),
@@ -122,9 +171,14 @@ export async function getEvent(db: DbOrTx, actor: Actor, eventId: string) {
 export async function createEvent(
   db: DbOrTx,
   actor: Actor,
-  fields: EventFields,
+  fields: EventInput,
 ) {
-  const checked = checkFields(fields);
+  const checked = checkFields({
+    ...fields,
+    repeatEvery: fields.repeatEvery ?? 1,
+    repeatWeekdays: fields.repeatWeekdays ?? [],
+    repeatCount: fields.repeatCount ?? null,
+  });
   await requireCalendar(db, actor, checked.calendarId, "edit");
   const [created] = await db
     .insert(event)
@@ -215,6 +269,9 @@ export async function listOccurrences(
         allDay: row.allDay,
         repeat: row.repeat,
         repeatUntil: row.repeatUntil,
+        repeatEvery: row.repeatEvery,
+        repeatWeekdays: row.repeatWeekdays,
+        repeatCount: row.repeatCount,
         location: row.location,
         notes: row.notes,
         start,
@@ -236,14 +293,56 @@ export async function agenda(
 ) {
   const settings = await viewerSettings(db, actor);
   // Like inactive calendars, hidden holidays still come along, so the toggle needs no new request.
-  const [occurrences, tasks, holidays] = await Promise.all([
+  const today = todayIn(range.timeZone);
+  const showsToday = range.start <= today && today < range.end;
+  const [occurrences, tasks, overdue, holidays] = await Promise.all([
     listOccurrences(db, actor, range),
-    notesTasks(db, actor.workspaceId, range.start, range.end),
+    notesTasks(db, actor.userId, range.start, range.end),
+    showsToday
+      ? overdueNotesTasks(db, actor.userId, today, range.timeZone)
+      : [],
     settings.holidayCountry
       ? holidaysBetween(db, settings.holidayCountry, range.start, range.end)
       : [],
   ]);
-  return { occurrences, tasks, holidays };
+  return { occurrences, tasks, overdue, today, holidays };
+}
+
+/**
+ * The stored events of the person's list, not expanded: every series, and single events that end
+ * after `since`. The desktop app keeps this copy and expands the repeats itself.
+ */
+export async function listEvents(db: DbOrTx, actor: Actor, since: Date) {
+  const ids = (await visibleCalendars(db, actor))
+    .filter((row) => row.listed)
+    .map((row) => row.id);
+  if (ids.length === 0) return [];
+  const rows = await db
+    .select()
+    .from(event)
+    .where(
+      and(
+        inArray(event.calendarId, ids),
+        or(ne(event.repeat, "none"), gt(event.endsAt, since)),
+      ),
+    );
+  return rows.map((row) => ({
+    id: row.id,
+    calendarId: row.calendarId,
+    kind: row.kind,
+    birthYearKnown: row.birthYearKnown,
+    title: row.title,
+    startsAt: row.startsAt,
+    endsAt: row.endsAt,
+    allDay: row.allDay,
+    repeat: row.repeat,
+    repeatUntil: row.repeatUntil,
+    repeatEvery: row.repeatEvery,
+    repeatWeekdays: row.repeatWeekdays,
+    repeatCount: row.repeatCount,
+    location: row.location,
+    notes: row.notes,
+  }));
 }
 
 const SERIES_HORIZON_DAYS = 400;
@@ -284,6 +383,9 @@ export async function listSeries(
         allDay: row.allDay,
         repeat: row.repeat,
         repeatUntil: row.repeatUntil,
+        repeatEvery: row.repeatEvery,
+        repeatWeekdays: row.repeatWeekdays,
+        repeatCount: row.repeatCount,
         location: row.location,
         notes: row.notes,
         seriesStart: row.startsAt,

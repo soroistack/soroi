@@ -4,6 +4,7 @@ import { signRelayToken } from "@soroi/mcp";
 import { beforeAll, describe, expect, it } from "vitest";
 import { ingestEvent } from "~/features/events/server/ingest";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
+import { saveReport } from "~/features/reports/server/reports";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 import { project } from "~/platform/schema";
@@ -26,6 +27,7 @@ function rpc(method: string, params: Record<string, unknown>, token?: string) {
 
 const workspaceId = randomUUID();
 const projectId = randomUUID();
+const lastEventId = randomUUID().replaceAll("-", "");
 
 function claims(
   access: "read" | "write",
@@ -80,7 +82,7 @@ beforeAll(() => {
     })
     .run();
   ingestEvent(db, projectId, {
-    eventId: randomUUID().replaceAll("-", ""),
+    eventId: lastEventId,
     platform: "node",
     sdk: null,
     level: "error",
@@ -128,6 +130,85 @@ describe("MCP over the Soroi relay", () => {
     expect(resolved.text).toContain("is resolved");
     expect((await call("list_issues", { project: "Shop" })).text).toBe(
       "No inbox issues in Shop.",
+    );
+  });
+
+  it("lists bug reports with the last error's issue", async () => {
+    saveReport(db, projectId, {
+      message: "The cart button does nothing",
+      email: "ann@example.com",
+      release: "shop@1.2.0",
+      environment: "production",
+      platform: "rust",
+      sdk: "soroi-errors/0.1.0",
+      tags: { os: "linux" },
+      breadcrumbs: [],
+      lastEventId,
+      createdAt: new Date(),
+    });
+    const listed = await call("list_reports", { project: "Shop" });
+    expect(listed.text).toContain("1 bug report in Shop");
+    expect(listed.text).toContain("The cart button does nothing");
+    expect(listed.text).toContain('"title": "TypeError"');
+  });
+
+  it("creates a project once and returns its DSN", async () => {
+    const created = await call("create_project", {
+      name: "Billing",
+      platform: "tanstack-start",
+    });
+    expect(created.text).toContain("Created project Billing");
+    const dsn = /"dsn": "([^"]+)"/.exec(created.text)?.[1];
+    expect(dsn).toMatch(/^https?:\/\/[0-9a-f]{32}@[^/]+\/billing(-\d+)?$/);
+    const again = await call("create_project", {
+      name: "billing",
+      platform: "node",
+    });
+    expect(again.text).toContain("Found project");
+    expect(again.text).toContain(dsn);
+  });
+
+  it("lists the latest issues of all projects, newest first", async () => {
+    const workspace = randomUUID();
+    const now = Date.now();
+    for (const [name, type, age] of [
+      ["Web", "OldError", 60_000],
+      ["Api", "NewError", 0],
+    ] as const) {
+      const id = randomUUID();
+      db.insert(project)
+        .values({
+          id,
+          name,
+          platform: "node",
+          workspaceId: workspace,
+          publicKey: randomUUID(),
+        })
+        .run();
+      ingestEvent(db, id, {
+        eventId: randomUUID().replaceAll("-", ""),
+        platform: "node",
+        sdk: null,
+        level: "error",
+        timestamp: new Date(now - age),
+        release: null,
+        environment: "production",
+        message: null,
+        exception: { type, message: "boom", frames: [] },
+        request: null,
+        user: null,
+        tags: {},
+        breadcrumbs: [],
+      });
+    }
+    const listed = await call("list_issues", {}, workspace);
+    expect(listed.text).toContain("2 issues in all projects");
+    expect(listed.text.indexOf("NewError")).toBeLessThan(
+      listed.text.indexOf("OldError"),
+    );
+    expect(listed.text).not.toContain("cart is undefined");
+    expect((await call("list_issues", {}, randomUUID())).text).toBe(
+      "No inbox issues in all projects.",
     );
   });
 

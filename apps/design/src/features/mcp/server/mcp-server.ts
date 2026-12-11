@@ -8,7 +8,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Kata is the team's design tool: frames, layers, components and tokens, like Figma. Start with list_projects and get_project, then call get_design_rules before you design: every write follows those rules, and the checks stop writes that break them. Reuse color tokens and components. Build repeated parts as components. Use auto layout for stacks. get_code turns any layer into React with Tailwind v4 classes. Every write needs a message that says why. People watch the editor while you work, so changes show up live.";
+  "Soroi Design shows boards of screens, like a Figma board: React + Tailwind screens next to each other that people look at and share. People do not edit them in the app; you make and change them. Call get_design_rules once. Build the board in a local folder and check it with get_preview_harness. Push it with push_board in one call when it is done, not after every change: pushes are rate limited. To change a board, get_board once, edit the local files, push once. Give the person the board URL.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =
@@ -23,7 +23,7 @@ function toCallToolResult(output: ToolOutput) {
 
 function createServer(ctx: ToolContext) {
   const server = new McpServer(
-    { name: "kata", title: "Soroi Design", version: "0.1.0" },
+    { name: "design", title: "Soroi Design", version: "0.3.0" },
     { instructions: INSTRUCTIONS },
   );
   // With read access the write tools are not registered, so they are not listed and a call fails.
@@ -46,7 +46,7 @@ function createServer(ctx: ToolContext) {
           console.error(`MCP tool ${tool.name} failed`, error);
           return toCallToolResult({
             isError: true,
-            text: "The tool failed. Kata logged the error.",
+            text: "The tool failed. Soroi Design logged the error.",
           });
         }
       },

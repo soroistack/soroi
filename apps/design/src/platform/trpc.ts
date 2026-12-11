@@ -1,7 +1,6 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { z, ZodError } from "zod/v4";
-import { getProjectBySlug } from "~/features/projects/server/service";
 import { viewerFromHeaders } from "~/platform/auth";
 import { db } from "~/platform/db";
 
@@ -53,19 +52,21 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
   });
 });
 
-// Every member of the active Soroi workspace can read and edit its projects.
-export const projectProcedure = protectedProcedure
-  .input(z.object({ project: z.string() }))
-  .use(async ({ ctx, input, next }) => {
-    const found = await getProjectBySlug(
-      ctx.db,
-      input.project,
-      ctx.workspaceId,
-    );
-    if (!found)
-      throw new TRPCError({ code: "NOT_FOUND", message: "Project not found." });
-    return next({ ctx: { project: found } });
+// A signed-in person, also without a workspace: guests of a share link may have none here.
+export const signedInProcedure = t.procedure.use(({ ctx, next }) => {
+  if (!ctx.viewer) {
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "Sign in to continue.",
+    });
+  }
+  return next({
+    ctx: {
+      user: ctx.viewer,
+      who: { userId: ctx.viewer.id, workspaceId: ctx.viewer.workspaceId },
+    },
   });
+});
 
 export function trpcError(code: TRPCError["code"], message: string) {
   return new TRPCError({ code, message });

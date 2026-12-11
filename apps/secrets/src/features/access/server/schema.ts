@@ -8,7 +8,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { project } from "~/features/projects/server/schema";
-import { secret } from "~/features/secrets/server/schema";
+import { item } from "~/features/e2e/server/schema";
 import { secretsSchema } from "~/platform/pg-schema";
 
 // One row per period of access. A revoke sets revokedAt and keeps the row,
@@ -35,18 +35,18 @@ export const projectAccess = secretsSchema.table(
   ],
 );
 
-// A person said a secret needs no rotation after this revoke.
+// A person said an item needs no rotation after this revoke.
 export const rotationDismissal = secretsSchema.table(
   "rotation_dismissal",
   {
     accessId: uuid()
       .notNull()
       .references(() => projectAccess.id, { onDelete: "cascade" }),
-    secretId: uuid()
+    itemId: uuid()
       .notNull()
-      .references(() => secret.id, { onDelete: "cascade" }),
+      .references(() => item.id, { onDelete: "cascade" }),
     dismissedBy: uuid().notNull(),
     dismissedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.accessId, t.secretId] })],
+  (t) => [primaryKey({ columns: [t.accessId, t.itemId] })],
 );

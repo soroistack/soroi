@@ -3,50 +3,68 @@ import type { MediaItem } from "~/features/media/media-item";
 import type { Actor } from "~/features/media/server/service";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
-import { album, albumItem } from "~/features/albums/server/schema";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { album, albumItem, albumShare } from "~/features/albums/server/schema";
 import { media } from "~/features/media/server/schema";
-import { itemColumns, ownLibrary } from "~/features/media/server/service";
+import {
+  albumOpenTo,
+  itemColumns,
+  ownLibrary,
+} from "~/features/media/server/service";
 import {
   displayName,
-  workspaceMembers,
+  knowsPerson,
+  namesOf,
+  peopleKnownTo,
 } from "~/features/members/server/members";
 
-export const ALBUM_ACCESS = ["none", "view", "add"] as const;
-export type AlbumAccess = (typeof ALBUM_ACCESS)[number];
+export const SHARE_LEVELS = ["none", "view", "add"] as const;
+export type ShareLevel = (typeof SHARE_LEVELS)[number];
+// What the person may do with an album: everything as its owner, or what their share allows.
+export type AlbumRole = "owner" | "view" | "add";
 
 export type AlbumCard = {
   id: string;
   title: string;
   count: number;
   coverId: string | null;
-  workspaceAccess: AlbumAccess;
+  role: AlbumRole;
+  sharedWith: number;
   hasLink: boolean;
   ownerName: string | null;
   firstDay: string | null;
   lastDay: string | null;
 };
 
-function canSee(actor: Actor) {
-  return and(
-    eq(album.workspaceId, actor.workspaceId),
-    or(eq(album.ownerId, actor.userId), ne(album.workspaceAccess, "none")),
-  );
+const FORMER = "A former member";
+
+function shareOf(actor: Actor) {
+  return sql<
+    "view" | "add" | null
+  >`(select ${albumShare.level} from ${albumShare} where ${albumShare.albumId} = ${album.id} and ${albumShare.userId} = ${actor.userId})`;
 }
+
+const shareCount = sql<number>`(select count(*)::int from ${albumShare} where ${albumShare.albumId} = ${album.id})`;
 
 async function findAlbum(db: DbOrTx, actor: Actor, id: string) {
   const [row] = await db
-    .select()
+    .select({
+      album,
+      share: shareOf(actor),
+      sharedWith: shareCount,
+    })
     .from(album)
-    .where(and(eq(album.id, id), canSee(actor)));
+    .where(and(eq(album.id, id), albumOpenTo(actor)));
   if (!row)
     throw new TRPCError({ code: "NOT_FOUND", message: "No such album." });
-  return row;
+  const role: AlbumRole =
+    row.album.ownerId === actor.userId ? "owner" : (row.share ?? "view");
+  return { ...row.album, role, sharedWith: row.sharedWith };
 }
 
 async function ownAlbum(db: DbOrTx, actor: Actor, id: string) {
   const row = await findAlbum(db, actor, id);
-  if (row.ownerId !== actor.userId)
+  if (row.role !== "owner")
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "Only the owner of the album can do that.",
@@ -61,7 +79,8 @@ export async function listAlbums(db: DbOrTx, actor: Actor) {
       id: album.id,
       title: album.title,
       ownerId: album.ownerId,
-      workspaceAccess: album.workspaceAccess,
+      share: shareOf(actor),
+      sharedWith: shareCount,
       shareToken: album.shareToken,
       coverId: album.coverId,
       updatedAt: album.updatedAt,
@@ -82,22 +101,25 @@ export async function listAlbums(db: DbOrTx, actor: Actor) {
         eq(media.locked, false),
       ),
     )
-    .where(canSee(actor))
+    .where(albumOpenTo(actor))
     .groupBy(album.id)
     .orderBy(desc(album.updatedAt));
-  const members = await workspaceMembers(db, actor.workspaceId);
-  const nameOf = (userId: string) => {
-    const member = members.find((row) => row.userId === userId);
-    return member ? displayName(member) : "A former member";
-  };
+  const names = await namesOf(
+    db,
+    rows
+      .filter((row) => row.ownerId !== actor.userId)
+      .map((row) => row.ownerId),
+  );
   const card = (row: (typeof rows)[number]): AlbumCard => ({
     id: row.id,
     title: row.title,
     count: row.count,
     coverId: row.coverId ?? row.newestId,
-    workspaceAccess: row.workspaceAccess,
+    role: row.ownerId === actor.userId ? "owner" : (row.share ?? "view"),
+    sharedWith: row.ownerId === actor.userId ? row.sharedWith : 0,
     hasLink: row.shareToken !== null,
-    ownerName: row.ownerId === actor.userId ? null : nameOf(row.ownerId),
+    ownerName:
+      row.ownerId === actor.userId ? null : (names.get(row.ownerId) ?? FORMER),
     firstDay: row.firstDay,
     lastDay: row.lastDay,
   });
@@ -124,18 +146,18 @@ function albumItems(db: DbOrTx, albumId: string): Promise<MediaItem[]> {
 
 export async function getAlbum(db: DbOrTx, actor: Actor, id: string) {
   const row = await findAlbum(db, actor, id);
-  const own = row.ownerId === actor.userId;
-  const members = own ? [] : await workspaceMembers(db, actor.workspaceId);
-  const owner = members.find((member) => member.userId === row.ownerId);
+  const own = row.role === "owner";
+  const names = own ? null : await namesOf(db, [row.ownerId]);
   return {
     id: row.id,
     title: row.title,
     coverId: row.coverId,
-    workspaceAccess: row.workspaceAccess,
+    role: row.role,
+    sharedWith: own ? row.sharedWith : 0,
     shareToken: own ? row.shareToken : null,
     canEdit: own,
-    canAdd: own || row.workspaceAccess === "add",
-    ownerName: own ? null : owner ? displayName(owner) : "A former member",
+    canAdd: row.role !== "view",
+    ownerName: names ? (names.get(row.ownerId) ?? FORMER) : null,
     items: await albumItems(db, id),
   };
 }
@@ -178,7 +200,6 @@ export async function createAlbum(
   const [row] = await db
     .insert(album)
     .values({
-      workspaceId: actor.workspaceId,
       ownerId: actor.userId,
       title: title.trim() || "Untitled album",
     })
@@ -194,7 +215,7 @@ export async function addToAlbum(
   mediaIds: string[],
 ) {
   const row = await findAlbum(db, actor, albumId);
-  if (row.ownerId !== actor.userId && row.workspaceAccess !== "add")
+  if (row.role === "view")
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "You may look at this album, but not add to it.",
@@ -216,9 +237,7 @@ export async function removeFromAlbum(
       and(
         eq(albumItem.albumId, albumId),
         inArray(albumItem.mediaId, mediaIds),
-        row.ownerId === actor.userId
-          ? undefined
-          : eq(albumItem.addedBy, actor.userId),
+        row.role === "owner" ? undefined : eq(albumItem.addedBy, actor.userId),
       ),
     );
 }
@@ -242,27 +261,72 @@ export async function updateAlbum(
     .where(eq(album.id, id));
 }
 
-export async function setSharing(
+export async function setLink(
   db: DbOrTx,
   actor: Actor,
   id: string,
-  change: { workspaceAccess?: AlbumAccess; link?: boolean },
+  link: boolean,
 ) {
   const row = await ownAlbum(db, actor, id);
-  const shareToken =
-    change.link === undefined
-      ? row.shareToken
-      : change.link
-        ? (row.shareToken ?? randomBytes(18).toString("base64url"))
-        : null;
-  await db
-    .update(album)
-    .set({
-      workspaceAccess: change.workspaceAccess ?? row.workspaceAccess,
-      shareToken,
-    })
-    .where(eq(album.id, id));
+  const shareToken = link
+    ? (row.shareToken ?? randomBytes(18).toString("base64url"))
+    : null;
+  await db.update(album).set({ shareToken }).where(eq(album.id, id));
   return { shareToken };
+}
+
+// People who share a workspace with the owner, with their level on this album ("none" without a share).
+export async function albumSharing(db: DbOrTx, actor: Actor, id: string) {
+  const row = await ownAlbum(db, actor, id);
+  const [people, shares] = await Promise.all([
+    peopleKnownTo(db, actor.userId),
+    db
+      .select({ userId: albumShare.userId, level: albumShare.level })
+      .from(albumShare)
+      .where(eq(albumShare.albumId, id)),
+  ]);
+  const levels = new Map(shares.map((share) => [share.userId, share.level]));
+  return people
+    .filter((person) => person.userId !== row.ownerId)
+    .map((person) => ({
+      userId: person.userId,
+      name: displayName(person),
+      email: person.email,
+      level: (levels.get(person.userId) ?? "none") as ShareLevel,
+    }));
+}
+
+export async function setShare(
+  db: DbOrTx,
+  actor: Actor,
+  id: string,
+  userId: string,
+  level: ShareLevel,
+) {
+  const row = await ownAlbum(db, actor, id);
+  if (userId === row.ownerId)
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "The owner always has full access.",
+    });
+  if (level === "none") {
+    await db
+      .delete(albumShare)
+      .where(and(eq(albumShare.albumId, id), eq(albumShare.userId, userId)));
+    return;
+  }
+  if (!(await knowsPerson(db, actor.userId, userId)))
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "You can share only with people in one of your workspaces.",
+    });
+  await db
+    .insert(albumShare)
+    .values({ albumId: id, userId, level })
+    .onConflictDoUpdate({
+      target: [albumShare.albumId, albumShare.userId],
+      set: { level },
+    });
 }
 
 // Deleting an album keeps its photos in the owners' libraries.
@@ -282,11 +346,10 @@ export async function sharedAlbum(db: DbOrTx, token: string) {
       code: "NOT_FOUND",
       message: "This link no longer works.",
     });
-  const members = await workspaceMembers(db, row.workspaceId);
-  const owner = members.find((member) => member.userId === row.ownerId);
+  const names = await namesOf(db, [row.ownerId]);
   return {
     title: row.title,
-    ownerName: owner ? displayName(owner) : null,
+    ownerName: names.get(row.ownerId) ?? null,
     items: await albumItems(db, row.id),
   };
 }

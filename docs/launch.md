@@ -6,7 +6,7 @@ Nothing here is automatic. Every step that changes production needs the owner's 
 
 - All four apps run on the same Dokkr server (`dokkr-server`), because Dokkr's shared Postgres listens only there.
 - One database, owned by Account. Account's schema is `auth`. Notes and Issues own `notes` and `issues`.
-- Each app has its own role (`ops/launch/roles.sql`). Notes and Issues see who is signed in, and nothing secret.
+- Each app has its own role `soroi_<id>`. Account's release grants what it may read (`apps/account/src/features/app-access/server/grants.ts`): who is signed in, and nothing secret.
 - Only Account migrates `auth`. Each image migrates its own schema with its release command.
 - E-mail stays off until `RESEND_API_KEY` is set. Until then sign-up is closed.
 
@@ -31,10 +31,15 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 | `design` | `apps/design/Dockerfile` | `/api/health` | `node .output/release.cjs` | design.soroi.dev | Account's, role `soroi_design` |
 | `secrets` | `apps/secrets/Dockerfile` | `/api/health` | `node .output/release.cjs` | secrets.soroi.dev | Account's, role `soroi_secrets` |
 | `posts` (added 2026-12-02) | `apps/posts/Dockerfile` | `/api/health` | `node .output/release.cjs` | posts.soroi.dev | Account's, role `soroi_posts` |
-| `calendar` (added 2026-12-03) | `apps/calendar/Dockerfile` | `/api/health` | `node .output/release.cjs` | calendar.soroi.dev | Account's, role `soroi_calendar`; run `roles.sql` after Notes' `plan` migration |
+| `calendar` (added 2026-12-03) | `apps/calendar/Dockerfile` | `/api/health` | `node .output/release.cjs` | calendar.soroi.dev | Account's, role `soroi_calendar`; Notes' release grants it `notes.page` |
 | `docs` (added 2026-12-03) | `apps/docs/Dockerfile` | `/api/health` | `node .output/release.cjs` | docs.soroi.dev | Account's, role `soroi_docs` |
 | `sheets` (added 2026-12-03) | `apps/sheets/Dockerfile` | `/api/health` | `node .output/release.cjs` | sheets.soroi.dev | Account's, role `soroi_sheets` |
+| `split` (added 2026-12-04) | `apps/split/Dockerfile` | `/api/health` | `node .output/release.cjs` | split.soroi.dev | Account's, role `soroi_split` |
 | `photos` (added 2026-12-04) | `apps/photos/Dockerfile` | `/api/health` | `node .output/release.cjs` | photos.soroi.dev | Account's, role `soroi_photos`; persistent folder `/data` (originals) |
+| `time` (added 2026-12-04) | `apps/time/Dockerfile` | `/api/health` | `node .output/release.cjs` | time.soroi.dev | Account's, role `soroi_time` |
+| `chat` (added 2026-12-08) | `apps/chat/Dockerfile` | `/api/health` | `node .output/release.cjs` | chat.soroi.dev | Account's, role `soroi_chat`; persistent folder `/data` (files) |
+| `support` (added 2026-12-09) | `apps/support/Dockerfile` | `/api/health` | `node .output/release.cjs` | support.soroi.dev | Account's, role `soroi_support`; MX of support.soroi.dev to Resend Receiving |
+| `pdf` (added 2026-12-10) | `apps/pdf/Dockerfile` | `/api/health` | `node .output/release.cjs` | pdf.soroi.dev | Account's, role `soroi_pdf`; persistent folder `/data` (`PDF_DIR`) or an attached bucket |
 | `analytics` | `apps/analytics/Dockerfile` | `/api/health` | `node .output/release.mjs` | analytics.soroi.dev | its own, plus role `soroi_analytics` |
 | `errors` | `apps/errors/Dockerfile` | `/api/health` | none | errors.soroi.dev | SQLite in `/data`, plus role `soroi_errors` |
 | `git` | `apps/git/suite.Dockerfile` | `/health` | none | git.soroi.dev | its own, repos in `/data`, plus role `soroi_git` |
@@ -53,7 +58,7 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 
 Second wave, next to `SOROI_DOMAIN` and the shared `AUTH_SECRET`:
 
-- translate, design, secrets, posts, calendar, docs, sheets, photos: `BASE_URL`, `POSTGRES_URL` with their role. Calendar fetches public holidays from https://date.nager.at, so it needs outbound HTTPS. Secrets also needs `VAULT_KEY` (`openssl rand -base64 32`). It opens every secret, so it goes into the password manager first.
+- translate, design, secrets, posts, calendar, docs, sheets, photos, split, time, chat, support: `BASE_URL`, `POSTGRES_URL` with their role. Calendar fetches public holidays from https://date.nager.at, so it needs outbound HTTPS.
 - analytics: `BASE_URL`, `IDENTITY_DATABASE_URL` with its role. Dokkr sets `DATABASE_URL`.
 - errors: `BASE_URL`, `IDENTITY_DATABASE_URL` with its role. Persistent folder `/data`.
 - git: `PLAINGIT_URL`, `SOROI_AUTH_DATABASE_URL` with its role, `SOROI_AUTH_SECRET`, `SOROI_GIT_ADMINS`. Dokkr sets `DATABASE_URL`. Persistent folder `/data`. HTTPS only, no SSH.
@@ -65,7 +70,7 @@ The image sets `APP_ENV`, `NODE_ENV` and `PORT`. The domain is baked in at build
 1. **Backups.** Open the shared Postgres page in Dokkr and check that last night's locked copies are there. Do one restore of any copy (Dokkr docs, `docs/mvp.md`). Put `OFFSITE_BACKUP_PASSPHRASE` and `AUTH_SECRET` in the password manager.
 2. **DNS.** A records for `account`, `notes` and `issues` to 135.181.27.165. Change `@` and `www` in step 8.
 3. **Account.** Create the app with a shared database and set its env. Dokkr sets `DATABASE_URL`, and Account reads it. Deploy. Its release makes the `auth` schema.
-4. **Roles.** On the server, as the Postgres superuser, run `ops/launch/roles.sql` in Account's database with two new random passwords.
+4. **Roles.** On the server, as the Postgres superuser, run `ops/launch/roles.sql` in Account's database with two new random passwords. Deploy Account again: its release grants the new roles.
 5. **Notes and Issues.** Create the apps without a database, set their env with the roles from step 4, and deploy.
 6. **Owner.** Create the owner's user: `pnpm user:create <email>` against the production database, or Google sign-in for an existing user. Turn on two-factor.
 7. **Check.** Sign in at Account, open Notes and Issues, make a page and an issue, switch between them, sign out in one and see that the others are signed out.
@@ -88,21 +93,32 @@ Soroi Deploy (deploy.soroi.dev) gives each app its own Docker network. Postgres 
 | `docs` | `soroi_docs` | `POSTGRES_URL` |
 | `sheets` | `soroi_sheets` | `POSTGRES_URL` |
 | `photos` | `soroi_photos` | `POSTGRES_URL` |
+| `split` | `soroi_split` | `POSTGRES_URL` |
+| `time` | `soroi_time` | `POSTGRES_URL` |
+| `chat` | `soroi_chat` | `POSTGRES_URL` |
+| `support` | `soroi_support` | `POSTGRES_URL` |
+| `map` | `soroi_map` | `POSTGRES_URL` |
 | `analytics` | `soroi_analytics` | `IDENTITY_DATABASE_URL` |
 | `errors` | `soroi_errors` | `IDENTITY_DATABASE_URL` |
 | `git` | `soroi_git` | `SOROI_AUTH_DATABASE_URL` |
 
-Deploy gives the role a new password, writes the URL into `envKey` and restarts the app. The role keeps its schema and its grants from `roles.sql`. `soroi_deploy` is not an app on Dokkr and stays as it is.
+Deploy gives the role a new password, writes the URL into `envKey` and restarts the app. The role keeps its schema. Account's release grants its rights again on every deploy. `soroi_deploy` is not an app on Dokkr and stays as it is.
 
-A new app after the switch: run `share_app_database` first (it makes the role), then `roles.sql` for its schema and grants, without a password variable for that role.
+Before the first adoption, run `roles.sql` once more without passwords. It gives the `drizzle` schema to Account's role, so Account's release can grant it.
+
+A new app after the switch needs no SSH:
+
+1. Set `accountDatabase` (`"tenant"` or `"reader"`) on the app in `packages/suite/src/apps.ts`.
+2. `share_app_database` with `fromAppId` = Account, `role` = `soroi_<id>`, `envKey` = `POSTGRES_URL`, and `allowCreate: true` for a tenant.
+3. Deploy Account, then the new app, then every other live app (the app switcher is built in).
 
 ## Restore
 
-A nightly copy is a full dump of Account's database, with all schemas. Roles are not in it. Restore with `pg_restore --no-owner`, then run `ops/launch/roles.sql` again and make each schema's owner its app role.
+A nightly copy is a full dump of Account's database, with all schemas. Roles are not in it. Restore with `pg_restore --no-owner`, then run `ops/launch/roles.sql` again, make each schema's owner its app role and deploy Account and Notes again for the grants.
 
 ## Adding an app later
 
-Add its role to `roles.sql`, its checks to `test-roles.sh`, a Dockerfile, `migrate: "manual"` in production, a server-side base URL on its own port, and its id to `liveApps` in `packages/suite/src/apps.ts`. Deploy every live app again, because the app switcher is built in.
+Set `accountDatabase` in `packages/suite/src/apps.ts` (role `soroi_<id>`), add its checks to `test-roles.sh`, and before Soroi Deploy also its role to `roles.sql`. Give it a Dockerfile, `migrate: "manual"` in production and a server-side base URL on its own port, and add its id to `liveApps` in `packages/suite/src/apps.ts`. Deploy every live app again, because the app switcher is built in.
 
 Deploy still calls its public URL from the server (`platform/base-url.ts`).
 

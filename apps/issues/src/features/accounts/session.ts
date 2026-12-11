@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod/v4";
 import { auth } from "~/features/accounts/server/auth";
+import { openIssueCounts } from "~/features/issues/server/service";
 import { workspaceMembers } from "~/features/workspaces/server/service";
 import { env } from "~/platform/env";
 
@@ -21,7 +22,10 @@ export const getShell = createServerFn({ method: "GET" }).handler(async () => {
     auth.workspaces.current(),
     auth.workspaces.list(),
   ]);
-  const members = current ? await workspaceMembers(current.workspace.id) : [];
+  const [members, openIssues] = await Promise.all([
+    current ? workspaceMembers(current.workspace.id) : [],
+    openIssueCounts(all.map((w) => w.workspace.id)),
+  ]);
   return {
     viewer: {
       id: user.id,
@@ -41,6 +45,7 @@ export const getShell = createServerFn({ method: "GET" }).handler(async () => {
       id: w.workspace.id,
       name: w.workspace.name,
       role: w.role,
+      itemCount: openIssues.get(w.workspace.id) ?? 0,
     })),
     baseUrl: env.BASE_URL,
   };
@@ -48,10 +53,13 @@ export const getShell = createServerFn({ method: "GET" }).handler(async () => {
 
 // The root beforeLoad runs on every navigation, also when only a search param changes.
 // The cache stops a server call for each typed letter in the board search.
+// It stays for the whole visit: Settings invalidates it after a change, and a workspace switch
+// reloads the page.
 export const shellQuery = {
   queryKey: ["shell"],
   queryFn: () => getShell(),
-  staleTime: 30_000,
+  staleTime: Infinity,
+  gcTime: Infinity,
 };
 
 type Shell = Awaited<ReturnType<typeof getShell>>;

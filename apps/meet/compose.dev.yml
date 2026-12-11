@@ -1,0 +1,9 @@
+# The LiveKit media server for local dev and the two-tab test: `pnpm sfu`.
+# Keys match .env.example. Never use them on a server.
+services:
+  livekit:
+    image: livekit/livekit-server:v1.13
+    command: ["--config", "/etc/livekit.yaml"]
+    network_mode: host
+    volumes:
+      - ./livekit.dev.yaml:/etc/livekit.yaml:ro
