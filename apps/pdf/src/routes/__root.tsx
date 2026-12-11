@@ -36,7 +36,7 @@ export const Route = createRootRouteWithContext<{
       { title: "Soroi PDF" },
       {
         name: "description",
-        content: "Read, mark up, fill in and sign PDFs in the browser.",
+        content: "Read, mark up, fill in and rearrange PDFs in the browser.",
       },
     ],
   }),

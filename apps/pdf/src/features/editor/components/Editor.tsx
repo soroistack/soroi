@@ -1,7 +1,6 @@
 import type { EditPlan, PageRef } from "~/features/editing/edit-plan";
 import type {
   EditorValue,
-  Signature,
   Source,
   Tool,
 } from "~/features/editor/editor-context";
@@ -21,7 +20,6 @@ import { AddPagesDialog } from "~/features/editor/components/AddPagesDialog";
 import { EditorToolbar } from "~/features/editor/components/EditorToolbar";
 import { PageView } from "~/features/editor/components/PageView";
 import { SearchPanel } from "~/features/editor/components/SearchPanel";
-import { SignatureDialog } from "~/features/editor/components/SignatureDialog";
 import { ThumbnailRail } from "~/features/editor/components/ThumbnailRail";
 import { EditorContext, updateMarkup } from "~/features/editor/editor-context";
 import {
@@ -30,6 +28,7 @@ import {
   printBytes,
   uploadPdf,
 } from "~/features/editor/save-pdf";
+import { sendToSign } from "~/features/editor/send-to-sign";
 import { useEditHistory } from "~/features/editor/use-edit-history";
 import { useSearch } from "~/features/editor/use-search";
 import { pdfName, pdfTitle, splitName } from "~/features/pdfs/pdf-names";
@@ -86,8 +85,7 @@ export function Editor({
   const [fitScale, setFitScale] = useState(1);
   const [selectedMarkup, setSelectedMarkup] = useState<string | null>(null);
   const [editingMarkup, setEditingMarkup] = useState<string | null>(null);
-  const [signature, setSignature] = useState<Signature | null>(null);
-  const [dialog, setDialog] = useState<"sign" | "add" | "save-as" | null>(null);
+  const [dialog, setDialog] = useState<"add" | "save-as" | null>(null);
   const [selectedPages, setSelectedPages] = useState<number[]>([]);
   const [current, setCurrent] = useState(0);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -205,7 +203,6 @@ export function Editor({
     setToolState(next);
     setEditingMarkup(null);
     if (next !== "select") setSelectedMarkup(null);
-    if (next !== "signature") setSignature(null);
   }
 
   // The selected pages, or the page in view when none is selected.
@@ -384,7 +381,6 @@ export function Editor({
       setTool("select");
       setSelectedMarkup(null);
     } else if (!mod && !event.altKey && KEYS[key]) setTool(KEYS[key]);
-    else if (!mod && !event.altKey && key === "s") setDialog("sign");
   };
   useEffect(() => {
     const listener = (event: KeyboardEvent) => keys.current(event);
@@ -405,11 +401,7 @@ export function Editor({
     setSelectedMarkup,
     editingMarkup,
     setEditingMarkup,
-    signature,
-    placed: () => {
-      setToolState("select");
-      setSignature(null);
-    },
+    placed: () => setToolState("select"),
     searchHits: searchOpen ? results : [],
     activeHit,
   };
@@ -421,7 +413,8 @@ export function Editor({
           name={pdf.name}
           actions={{
             onTool: setTool,
-            onSign: () => setDialog("sign"),
+            onSendToSign: () =>
+              void run(() => sendToSign(() => bytesNow(), pdf.name)),
             onHighlightColor: setHighlightColor,
             onInkColor: setInkColor,
             onUndo: history.undo,
@@ -493,17 +486,6 @@ export function Editor({
           ) : null}
         </div>
       </div>
-      {dialog === "sign" ? (
-        <SignatureDialog
-          onClose={() => setDialog(null)}
-          onDone={(value) => {
-            setDialog(null);
-            setTool("signature");
-            setSignature(value);
-            toast("Click where the signature goes.");
-          }}
-        />
-      ) : null}
       {dialog === "add" ? (
         <AddPagesDialog
           currentId={pdf.id}

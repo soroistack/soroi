@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-PDF reads, marks up, fills, signs and rearranges PDFs of a workspace. KAA-110 has the decisions. The desktop app (`apps/soroi-pdf` in soroi-desktop) does the same work locally. Docs PDF export is a different job and shares no code with this app.
+PDF reads, marks up, fills and rearranges PDFs of a workspace. Signing lives in Soroi Sign: "Send to Sign" posts the current bytes to its `/api/import`. KAA-110 has the decisions. The desktop app (`apps/soroi-pdf` in soroi-desktop) does the same work locally. Docs PDF export is a different job and shares no code with this app.
 
 ## Engines
 
@@ -26,7 +26,7 @@ PDF reads, marks up, fills, signs and rearranges PDFs of a workspace. KAA-110 ha
 ## Editing
 
 - The editor keeps an `EditPlan` (pages, markups, form values) with undo and redo. Nothing is written until the person saves. Save runs `applyEdits` in the browser and uploads the new bytes, over the file or as a new one.
-- Markup positions are in PDF user space of the source page, before the page's own rotation. Highlights, ink, text and signatures are drawn into the page content. Notes become real `/Text` annotations, so other readers show them.
+- Markup positions are in PDF user space of the source page, before the page's own rotation. Highlights, ink, text and images are drawn into the page content. Notes become real `/Text` annotations, so other readers show them.
 - Uploads that need a password to open are refused. Encrypted PDFs without an open password show, but edits fail with `EncryptedPdfError`, because pdf-lib would write them back broken. Do not try to remove the encryption.
 - MCP edit tools use the same `applyEdits`. They replace the file unless the agent passes `saveAs`.
 

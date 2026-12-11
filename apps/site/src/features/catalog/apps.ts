@@ -104,9 +104,9 @@ export const apps: SuiteApp[] = [
     id: "pdf",
     status: statusOf("pdf"),
     name: "PDF",
-    job: "Read, mark up and sign PDFs",
+    job: "Read, mark up and fill in PDFs",
     summary:
-      "Read, highlight, fill in and sign PDFs in the browser. Rotate, reorder, merge and split pages.",
+      "Read, highlight and fill in PDFs in the browser. Rotate, reorder, merge and split pages, then send them to Sign.",
     logo: appLogos.pdf,
     accent: "oklch(0.7 0.16 22)",
   },

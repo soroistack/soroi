@@ -29,8 +29,6 @@ import { TextLayer } from "~/features/viewer/components/TextLayer";
 import { viewportOf } from "~/features/viewer/pdfjs";
 import { useNearViewport } from "~/features/viewer/use-near-viewport";
 
-const SIGNATURE_WIDTH = 170;
-
 type Drag =
   | { kind: "ink"; points: Point[] }
   | { kind: "box"; from: Point; to: Point }
@@ -163,25 +161,6 @@ export function PageView({
       setSelectedMarkup(id);
       setEditingMarkup(id);
       editor.placed();
-    } else if (tool === "signature" && editor.signature) {
-      const boxHeight = SIGNATURE_WIDTH * editor.signature.ratio;
-      const [x, y] = anchorFor(point, boxHeight);
-      const id = crypto.randomUUID();
-      change(
-        addMarkup({
-          id,
-          kind: "image",
-          page: key,
-          x,
-          y,
-          width: SIGNATURE_WIDTH,
-          height: boxHeight,
-          png: editor.signature.png,
-          rotate: turned,
-        }),
-      );
-      setSelectedMarkup(id);
-      editor.placed();
     }
   }
 
@@ -290,11 +269,7 @@ export function PageView({
 
   const moving = drag?.kind === "move" ? drag : null;
   const hits = editor.searchHits.filter((hit) => hit.page === key);
-  const drawing =
-    tool === "ink" ||
-    tool === "text" ||
-    tool === "note" ||
-    tool === "signature";
+  const drawing = tool === "ink" || tool === "text" || tool === "note";
 
   return (
     <div

@@ -121,23 +121,23 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   pdf: {
-    title: "PDFs you can read, mark up and sign",
-    lead: "Open a PDF in the browser, highlight it, fill in its form, sign it and save it again. Your agent reads it too.",
+    title: "PDFs you can read, mark up and fill in",
+    lead: "Open a PDF in the browser, highlight it, fill in its form and save it again. Your agent reads it too.",
     description:
-      "Soroi PDF keeps your team's PDFs: read them, change their pages, mark them up, fill in forms and sign them in the browser.",
+      "Soroi PDF keeps your team's PDFs: read them, change their pages, mark them up and fill in forms in the browser.",
     mainAlt: "A contract in Soroi PDF with page thumbnails on the left and a highlighted paragraph",
     features: [
       ["Read", "Zoom, fit to width, thumbnails, jump to a page, search and copy text."],
       ["Pages", "Rotate, delete and reorder pages, merge PDFs, or split pages out into a new PDF."],
       ["Mark up", "Highlight, draw, add text and leave notes."],
       ["Forms", "Fill in the form fields of a PDF."],
-      ["Sign", "Draw your signature or type it, and place it on the page."],
+      ["Send to Sign", "Send a PDF to Soroi Sign to collect signatures with Smart-ID or an e-mail code."],
       ["Agents", "Your own AI agent reads the text of each page and changes PDFs over MCP."],
     ],
     detail: {
-      title: "Sign without printing",
-      text: "Fill in the form, draw or type your signature, and save the signed PDF as a new file or over the old one.",
-      alt: "The signature dialog of Soroi PDF with a drawn signature",
+      title: "Fill in without printing",
+      text: "Type into the form fields, mark what matters, and save the PDF as a new file or over the old one.",
+      alt: "A PDF form in Soroi PDF with filled-in fields",
     },
   },
   sign: {

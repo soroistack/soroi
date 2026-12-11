@@ -7,13 +7,7 @@ import type {
 import type { PDFDocumentProxy } from "~/features/viewer/pdfjs";
 import { createContext, useContext } from "react";
 
-export type Tool =
-  | "select"
-  | "highlight"
-  | "ink"
-  | "text"
-  | "note"
-  | "signature";
+export type Tool = "select" | "highlight" | "ink" | "text" | "note";
 
 /** A PDF whose pages are in the editor: the open one ("base") or one added to it. */
 export type Source = {
@@ -25,9 +19,6 @@ export type Source = {
   // The whole file, for saving. A PDF opened by URL fetches the bytes it does not have yet.
   load: () => Promise<ArrayBuffer>;
 };
-
-/** A drawn or typed signature, waiting to be placed. `ratio` is height / width. */
-export type Signature = { png: string; ratio: number };
 
 export type SearchHit = { page: PageKey; rects: Rect[]; position: number };
 
@@ -44,8 +35,7 @@ export type EditorValue = {
   setSelectedMarkup: (id: string | null) => void;
   editingMarkup: string | null;
   setEditingMarkup: (id: string | null) => void;
-  signature: Signature | null;
-  // After one note, text or signature, the editor goes back to the select tool.
+  // After one note or text, the editor goes back to the select tool.
   placed: () => void;
   searchHits: SearchHit[];
   activeHit: number | null;

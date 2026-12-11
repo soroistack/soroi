@@ -66,8 +66,9 @@ export function PdfListPage() {
             <p className="font-medium">Add your first PDF</p>
             <p className="text-fg-muted text-sm">
               Drop PDFs here or upload them. Read them, highlight and draw on
-              them, fill in their forms, sign them and change their pages. Your
-              own agent reads and changes them over MCP.
+              them, fill in their forms and change their pages. Send one to
+              Soroi Sign to collect signatures. Your own agent reads and changes
+              them over MCP.
             </p>
           </div>
         ) : (

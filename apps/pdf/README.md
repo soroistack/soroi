@@ -1,6 +1,6 @@
 # Soroi PDF
 
-Read, mark up, fill in and sign PDFs in the browser, and let your agent read and edit them over MCP. Issue: KAA-110.
+Read, mark up and fill in PDFs in the browser, and let your agent read and edit them over MCP. Issue: KAA-110.
 
 ## Run it
 
@@ -20,7 +20,8 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 - Upload with the button or drop PDFs on the list. Rename, download and delete from the list.
 - The viewer has thumbnails, zoom, fit width, page jump, text search (⌘F) and text you can select and copy.
 - Pages: rotate, delete, drag to reorder, add pages from another PDF, and split selected pages out to a new PDF.
-- Mark up: highlight text, draw, add text and notes. Fill in form fields. Sign with a drawn or typed signature; the last one is kept in the browser.
+- Mark up: highlight text, draw, add text and notes. Fill in form fields.
+- Send to Sign: sends the PDF as it looks now to Soroi Sign, which collects signatures with Smart-ID or an e-mail code.
 - Undo and redo every change. Save over the file or as a new one, download, or print.
 - Agents list, read and search PDFs, fill forms, rotate, delete, reorder, extract, merge, mark up and upload over MCP.
 

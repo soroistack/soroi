@@ -65,7 +65,7 @@ export type Markup =
       y: number;
       width: number;
       height: number;
-      // A PNG data URL: a drawn or typed signature.
+      // A PNG data URL.
       png: string;
       rotate: number;
     };
