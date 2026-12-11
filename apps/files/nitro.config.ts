@@ -27,6 +27,14 @@ export default defineConfig({
       handler: "./src/features/uploads/server/content-route.ts",
     },
     {
+      route: "/dav",
+      handler: "./src/features/dav/server/dav-route.ts",
+    },
+    {
+      route: "/dav/**",
+      handler: "./src/features/dav/server/dav-route.ts",
+    },
+    {
       route: "/api/zip",
       handler: "./src/features/downloads/server/zip-route.ts",
     },

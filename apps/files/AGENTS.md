@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Files is a Drive for a workspace: folders, uploads, previews, trash, sharing, and MCP tools. KAA-84 has the decisions. "Send to Sign" in the file menu copies a file to Soroi Sign (`POST /api/import` there). Moving other apps' uploads into Files, the "Attach from Files" picker and the Burrow network share are follow-up issues. Do not add them without a decision there.
+Files is a Drive for a workspace: folders, uploads, previews, trash, sharing, and MCP tools. KAA-84 has the decisions. "Send to Sign" in the file menu copies a file to Soroi Sign (`POST /api/import` there). Moving other apps' uploads into Files and the "Attach from Files" picker are follow-up issues. Do not add them without a decision there.
 
 ## Structure
 
@@ -42,6 +42,15 @@ Files is a Drive for a workspace: folders, uploads, previews, trash, sharing, an
 - `/api/zip` (KAA-102) zips folders and selections while the client reads: one chunk of one file at a time, never a whole file or zip in memory. Already compressed types are stored, the rest is deflated. ZIP64 starts past 4 GB.
 - The zip checks `accessTo` for each picked id and leaves out what the actor cannot see. Everything under a visible folder is in, except the trash. A missing blob skips that file, not the whole zip.
 - Long selections come as a POST form with `id` fields, because they do not fit in a URL.
+
+## WebDAV for desktop apps
+
+- `/dav/` serves Files over WebDAV class 1 (KAA-101), so Burrow opens it like a network share through GVfs. It is a plain Nitro route, because TanStack routes do not take PROPFIND or MKCOL.
+- Login is HTTP Basic with a `fi_` API token as the password. Desktop apps get one from `/desktop` (the same browser flow as Photos). The route never reads the session cookie, so a web page cannot act through it.
+- The root holds two folders that are not in the database: `My files` and `Shared with me`. The top of `Shared with me` only lists shares; new items go inside a shared folder.
+- WebDAV paths need unique names. A sibling with the same name gets a number (`a (2).txt`), oldest first. Writes still go through the services and `requireAccess`.
+- DELETE puts the item in the Files trash. A full workspace answers 507, so the desktop shows "No space left".
+- GET always downloads (`application/octet-stream`, `sandbox` CSP), so a browser never renders a file from this origin.
 
 ## Docs and Sheets
 
