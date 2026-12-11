@@ -34,6 +34,7 @@ jobs:
           - { image: docs, dockerfile: apps/docs/Dockerfile, context: . }
           - { image: files, dockerfile: apps/files/Dockerfile, context: . }
           - { image: pdf, dockerfile: apps/pdf/Dockerfile, context: . }
+          - { image: sign, dockerfile: apps/sign/Dockerfile, context: . }
           - { image: slides, dockerfile: apps/slides/Dockerfile, context: . }
           - { image: sheets, dockerfile: apps/sheets/Dockerfile, context: . }
           - { image: photos, dockerfile: apps/photos/Dockerfile, context: . }

@@ -140,6 +140,26 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The signature dialog of Soroi PDF with a drawn signature",
     },
   },
+  sign: {
+    title: "Signatures without printing",
+    lead: "Upload any document, ask people to sign it with Smart-ID or an e-mail code, and send everyone the signed copy.",
+    description:
+      "Soroi Sign collects signatures on any file: qualified ones with Smart-ID, simple ones with an e-mail code, and sends the signed copy to everyone.",
+    mainAlt: "A contract in Soroi Sign with two of three signatures done",
+    features: [
+      ["Any file", "PDF, Word, a scan or anything else. Send it here from Soroi Docs and PDF too."],
+      ["Smart-ID", "A qualified electronic signature from Estonia, Latvia, Lithuania and Belgium, in a .asice file DigiDoc opens."],
+      ["E-mail code", "People without Smart-ID sign with a code sent to their e-mail."],
+      ["Invites", "Each person gets their own link by e-mail. No account needed to sign."],
+      ["Everyone gets a copy", "When the last person signs, send the signed files to all of them at once."],
+      ["Agents", "Your own AI agent adds documents and invites people over MCP."],
+    ],
+    detail: {
+      title: "No forwarding of attachments",
+      text: "Every party sees who has signed. When everyone has, one click e-mails the .asice and the signature report to all of them.",
+      alt: "The signing page of Soroi Sign with a Smart-ID verification code",
+    },
+  },
   slides: {
     title: "Slides you draw",
     lead: "Sketch your talk on one open canvas. Each frame is a slide, and presenting glides from one to the next.",

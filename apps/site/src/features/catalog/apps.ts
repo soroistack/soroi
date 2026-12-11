@@ -111,6 +111,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.7 0.16 22)",
   },
   {
+    id: "sign",
+    status: statusOf("sign"),
+    name: "Sign",
+    job: "Signatures",
+    summary:
+      "Ask people to sign any file with Smart-ID or an e-mail code. Everyone gets the signed copy at the end.",
+    logo: appLogos.sign,
+    accent: "oklch(0.72 0.13 300)",
+  },
+  {
     id: "slides",
     status: statusOf("slides"),
     name: "Slides",
