@@ -1,0 +1,8 @@
+out/
+corpus/
+data/train.jsonl
+data/eval.jsonl
+harness/node_modules/
+harness/package*.json
+*.tmp
+*.err

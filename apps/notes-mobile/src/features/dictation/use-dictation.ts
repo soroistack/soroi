@@ -5,13 +5,15 @@ import {
 } from "expo-speech-recognition";
 import { Alert, Platform } from "react-native";
 
+import { cleanDictation, prepareCleanup } from "./cleanup/model";
+
 // Speech to text with the phone's own recognizer (Google on Android, Apple on iOS). It needs the
 // app build: Expo Go has no speech module, so only the rich editor loads this file.
 
 const available = ExpoSpeechRecognitionModule.isRecognitionAvailable();
 const lang = Intl.DateTimeFormat().resolvedOptions().locale;
 
-/** Listens until stop and gives the heard text to `onText` once, at the end. */
+/** Listens until stop and gives the cleaned-up text to `onText` once, at the end. */
 export function useDictation(onText: (text: string) => void) {
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState("");
@@ -36,7 +38,7 @@ export function useDictation(onText: (text: string) => void) {
     interim.current = "";
     setListening(false);
     setHeard("");
-    if (text) onText(text);
+    if (text) void cleanDictation(text).then(onText);
   });
   useSpeechRecognitionEvent("error", (event) => {
     if (event.error === "no-speech" || event.error === "aborted") return;
@@ -62,6 +64,8 @@ export function useDictation(onText: (text: string) => void) {
     }
     finals.current = [];
     interim.current = "";
+    // Without the model the text goes in as heard, so a failed download only waits for the next try.
+    prepareCleanup().catch(() => undefined);
     ExpoSpeechRecognitionModule.start({
       lang,
       interimResults: true,

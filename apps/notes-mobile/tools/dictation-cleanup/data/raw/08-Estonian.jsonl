@@ -1,0 +1,61 @@
+{"spoken": "Täna tuleb lõpetada API dokumentatsioon ja saata see kliendile.", "clean": "Täna tuleb lõpetada API dokumentatsioon ja saata see kliendile."}
+{"spoken": "Öö, me peame uuendama serveri tarkvara enne reedet.", "clean": "Me peame uuendama serveri tarkvara enne reedet."}
+{"spoken": "Retro toimub neljapäeval, ei, kolmapäeval kell kümme.", "clean": "Retro toimub kolmapäeval kell kümme."}
+{"spoken": "Noh, ütleme, et release läheb live'i järgmisel nädalal.", "clean": "Et release läheb live'i järgmisel nädalal."}
+{"spoken": "Ma tahan, ma tahaksin, et Marten vaataks selle pull requesti üle.", "clean": "Ma tahaksin, et Marten vaataks selle pull requesti üle."}
+{"spoken": "Ei, ma ei taha seda funktsiooni enne testimist production'i panna.", "clean": "Ei, ma ei taha seda funktsiooni enne testimist production'i panna."}
+{"spoken": "Saada raport aadressile mari@firma.ee, ei, aadressile jaan@firma.ee.", "clean": "Saada raport aadressile jaan@firma.ee."}
+{"spoken": "Backlogis on nagu kakskümmend ülesannet, mida tuleb prioriseerida.", "clean": "Backlogis on nagu kakskümmend ülesannet, mida tuleb prioriseerida."}
+{"spoken": "Tähendab, login leht on katki ja kasutajad ei saa sisse.", "clean": "Login leht on katki ja kasutajad ei saa sisse."}
+{"spoken": "Deploy'me kell neli, õigemini kell viis, et kõik jõuaksid kohale.", "clean": "Deploy'me kell viis, et kõik jõuaksid kohale."}
+{"spoken": "Selle vea parandamine on väga-väga tähtis.", "clean": "Selle vea parandamine on väga-väga tähtis."}
+{"spoken": "Mm, vaatame, kas andmebaasi migratsioon on juba tehtud.", "clean": "Vaatame, kas andmebaasi migratsioon on juba tehtud."}
+{"spoken": "Meil on vaja, meil on vaja lisada uus filter tellimuste lehele.", "clean": "Meil on vaja lisada uus filter tellimuste lehele."}
+{"spoken": "Helista Kristjanile numbril 5551234, vabandust, 5554321 ja küsi staatust.", "clean": "Helista Kristjanile numbril 5554321 ja küsi staatust."}
+{"spoken": "Tegelikult ma arvan, et see lahendus on üsna hea.", "clean": "Tegelikult ma arvan, et see lahendus on üsna hea."}
+{"spoken": "Onju, testid peavad enne mergeimist roheliseks minema.", "clean": "Testid peavad enne mergeimist roheliseks minema."}
+{"spoken": "Tee uus branch, ei-ei, kustuta vana branch ära.", "clean": "Kustuta vana branch ära."}
+{"spoken": "Sprindi planeerimine on esmaspäeval kell üheksa, ei tähendab, kell kümme.", "clean": "Sprindi planeerimine on esmaspäeval kell kümme."}
+{"spoken": "Ee, kas keegi on juba teinud selle koodi ülevaatuse?", "clean": "Kas keegi on juba teinud selle koodi ülevaatuse?"}
+{"spoken": "See nupp peaks välja nägema nagu teine nupp samal lehel.", "clean": "See nupp peaks välja nägema nagu teine nupp samal lehel."}
+{"spoken": "Ma arvan, et meie, et meie peaksime vahetama andmebaasi.", "clean": "Ma arvan, et meie peaksime vahetama andmebaasi."}
+{"spoken": "Ei, seda ei tohi nüüd ära kustutada.", "clean": "Ei, seda ei tohi nüüd ära kustutada."}
+{"spoken": "Noh, et noh, mul on vaja puhkust järgmisel nädalal.", "clean": "Mul on vaja puhkust järgmisel nädalal."}
+{"spoken": "Tellime serverile kaheksa gigabaiti mälu, õigemini kuusteist gigabaiti.", "clean": "Tellime serverile kuusteist gigabaiti mälu."}
+{"spoken": "Õigemini peab see olema täpselt nii nagu kliendi nõue ütleb.", "clean": "Õigemini peab see olema täpselt nii nagu kliendi nõue ütleb."}
+{"spoken": "Ütleme, et frontend on valmis, aga backend vajab veel tööd.", "clean": "Et frontend on valmis, aga backend vajab veel tööd."}
+{"spoken": "Anna Liisale teada, et ma kirjutan, et ma kirjutan talle homme.", "clean": "Anna Liisale teada, et ma kirjutan talle homme."}
+{"spoken": "Kohtume Tartus, ei, Tallinnas ja arutame arendusplaani.", "clean": "Kohtume Tallinnas ja arutame arendusplaani."}
+{"spoken": "Um, I think we should move the standup to ten o'clock.", "clean": "I think we should move the standup to ten o'clock."}
+{"spoken": "Täna on vaja parandada kolm viga, ei, neli viga.", "clean": "Täna on vaja parandada neli viga."}
+{"spoken": "Mitte esmaspäeval, vaid teisipäeval pannakse uus versioon üles.", "clean": "Teisipäeval pannakse uus versioon üles."}
+{"spoken": "Öö, ee, kas me saaksime selle ülesande homseks valmis?", "clean": "Kas me saaksime selle ülesande homseks valmis?"}
+{"spoken": "Tegelikult ei, ma ei saa täna koosolekul osaleda.", "clean": "Tegelikult ei, ma ei saa täna koosolekul osaleda."}
+{"spoken": "Kirjuta Jaanile, no wait, Mariale, et ta vaataks tabeli üle.", "clean": "Kirjuta Mariale, et ta vaataks tabeli üle."}
+{"spoken": "Nagu ma ütlesin, see tähtaeg on reedel.", "clean": "Nagu ma ütlesin, see tähtaeg on reedel."}
+{"spoken": "Vaja on testida, vaja on testida mobiilset vaadet.", "clean": "Vaja on testida mobiilset vaadet."}
+{"spoken": "Well, the build is failing again, you know, on the CI server.", "clean": "The build is failing again, on the CI server."}
+{"spoken": "Ma ei tea, kas see on õige lähenemine, aga proovime.", "clean": "Ma ei tea, kas see on õige lähenemine, aga proovime."}
+{"spoken": "Maksa arve kolmesaja euro eest, ei, nelja saja euro eest.", "clean": "Maksa arve nelja saja euro eest."}
+{"spoken": "Mm, noh, uus disain on tegelikult päris hea.", "clean": "Uus disain on tegelikult päris hea."}
+{"spoken": "Sorry, I mean, the meeting is on Friday, not Thursday.", "clean": "The meeting is on Friday, not Thursday."}
+{"spoken": "Saada kutse kõigile, tegelikult ainult arendajatele.", "clean": "Saada kutse ainult arendajatele."}
+{"spoken": "Ma lähen, ma lähen homme kontorisse ja vaatan serveri üle.", "clean": "Ma lähen homme kontorisse ja vaatan serveri üle."}
+{"spoken": "Let's send it to anna@test.ee, no actually to peeter@test.ee.", "clean": "Let's send it to peeter@test.ee."}
+{"spoken": "Tähendab, et ma arvan, et see on nagu liiga keeruline.", "clean": "Ma arvan, et see on nagu liiga keeruline."}
+{"spoken": "Mul on kaks ülesannet, ei tähendab, kolm ülesannet jäänud.", "clean": "Mul on kolm ülesannet jäänud."}
+{"spoken": "I actually think the new logo looks great.", "clean": "I actually think the new logo looks great."}
+{"spoken": "Ee, noh, pane see ülesanne Trellosse, ei, Jirasse.", "clean": "Pane see ülesanne Jirasse."}
+{"spoken": "Selle API vastus on väga väga aeglane.", "clean": "Selle API vastus on väga väga aeglane."}
+{"spoken": "Uh, we need to, we need to fix the login bug first.", "clean": "We need to fix the login bug first."}
+{"spoken": "Hakkame kell kaheksa pihta, ah ei, kell üheksa pihta.", "clean": "Hakkame kell üheksa pihta."}
+{"spoken": "Ütleme nii, et ma teen selle ära enne lõunat.", "clean": "Ütleme nii, et ma teen selle ära enne lõunat."}
+{"spoken": "Võta ühendust Sanderiga, või ei, Kertuga ja küsi lepingu kohta.", "clean": "Võta ühendust Kertuga ja küsi lepingu kohta."}
+{"spoken": "No, I don't want to merge it before the review.", "clean": "No, I don't want to merge it before the review."}
+{"spoken": "Onju, et see funktsioon peab töötama ka telefonis.", "clean": "Et see funktsioon peab töötama ka telefonis."}
+{"spoken": "Vaja on uuendada Reacti versioon, ei, Node'i versioon.", "clean": "Vaja on uuendada Node'i versioon."}
+{"spoken": "Like, the whole team is working on the new dashboard, you know.", "clean": "The whole team is working on the new dashboard."}
+{"spoken": "Laeme faili üles kausta Projektid, õigemini kausta Arhiiv.", "clean": "Laeme faili üles kausta Arhiiv."}
+{"spoken": "Ma pean, ma pean enne kõike oma koodi üle vaatama.", "clean": "Ma pean enne kõike oma koodi üle vaatama."}
+{"spoken": "Mm, kas sa saaksid, noh, kontrollida testikeskkonda?", "clean": "Kas sa saaksid kontrollida testikeskkonda?"}
+{"spoken": "Nad ütlesid, et see ei tööta, aga tegelikult töötab küll.", "clean": "Nad ütlesid, et see ei tööta, aga tegelikult töötab küll."}

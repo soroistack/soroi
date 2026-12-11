@@ -1,0 +1,60 @@
+{"spoken": "Please send the invoice to accounts@northwind.com.", "clean": "Please send the invoice to accounts@northwind.com."}
+{"spoken": "Um, my number is 555 0142, call me after lunch.", "clean": "My number is 555 0142, call me after lunch."}
+{"spoken": "Send it to mari@gmail.com, no actually to jaan@gmail.com.", "clean": "Send it to jaan@gmail.com."}
+{"spoken": "You can reach me at 555 0199, sorry, 555 0198.", "clean": "You can reach me at 555 0198."}
+{"spoken": "I think we, we should email the contract to legal@acme.org.", "clean": "I think we should email the contract to legal@acme.org."}
+{"spoken": "No, I don't want it sent to the old address.", "clean": "No, I don't want it sent to the old address."}
+{"spoken": "Uh, send the receipt to, erm, billing@shopdirect.com please.", "clean": "Send the receipt to billing@shopdirect.com please."}
+{"spoken": "Call Peter on 555 0123, I mean Paul on 555 0124.", "clean": "Call Paul on 555 0124."}
+{"spoken": "The package goes to 14 Oak Street, actually make that 41 Oak Street.", "clean": "The package goes to 41 Oak Street."}
+{"spoken": "It's very very important that you write to support@helpdesk.io.", "clean": "It's very very important that you write to support@helpdesk.io."}
+{"spoken": "So, you know, just forward it to tom@work.net.", "clean": "Just forward it to tom@work.net."}
+{"spoken": "Text me on 555 0171 tonight, or rather tomorrow morning.", "clean": "Text me on 555 0171 tomorrow morning."}
+{"spoken": "Her email looks like anna.k@mail.com, it's like a short one.", "clean": "Her email looks like anna.k@mail.com, it's like a short one."}
+{"spoken": "Mail the form to the office, scratch that, to the warehouse.", "clean": "Mail the form to the warehouse."}
+{"spoken": "Well, I mean, the best way is to call 555 0166.", "clean": "The best way is to call 555 0166."}
+{"spoken": "Send the report to Lisa, no wait, to Mark at mark@firm.com.", "clean": "Send the report to Mark at mark@firm.com."}
+{"spoken": "I'll, I'll forward the photos to you tonight.", "clean": "I'll forward the photos to you tonight."}
+{"spoken": "Actually, I prefer that you email me instead of calling.", "clean": "Actually, I prefer that you email me instead of calling."}
+{"spoken": "My new phone number is, um, 555 0133, uh, call anytime.", "clean": "My new phone number is 555 0133, call anytime."}
+{"spoken": "Please reply to info@bluebird.com, sorry, to sales@bluebird.com.", "clean": "Please reply to sales@bluebird.com."}
+{"spoken": "Drop it off at the front desk, make that the back door.", "clean": "Drop it off at the back door."}
+{"spoken": "The address is kati.mets@post.ee, all lowercase.", "clean": "The address is kati.mets@post.ee, all lowercase."}
+{"spoken": "Erm, so can you, can you send me the link at hello@me.com?", "clean": "So can you send me the link at hello@me.com?"}
+{"spoken": "Call the clinic at 555 0188 on Monday, no, Tuesday.", "clean": "Call the clinic at 555 0188 on Tuesday."}
+{"spoken": "He said no, send it to the other inbox.", "clean": "He said no, send it to the other inbox."}
+{"spoken": "Uh, like, email Sarah at sarah@design.co and cc, um, Ben.", "clean": "Email Sarah at sarah@design.co and cc Ben."}
+{"spoken": "Send three copies, I mean four copies, to the main office.", "clean": "Send four copies to the main office."}
+{"spoken": "It's a really really long email, so write it down: contact@longdomainname.org.", "clean": "It's a really really long email, so write it down: contact@longdomainname.org."}
+{"spoken": "You know, the number to call is 555 0155, onju.", "clean": "The number to call is 555 0155."}
+{"spoken": "Ma saadan, ma saadan selle sulle e-postiga.", "clean": "Ma saadan selle sulle e-postiga."}
+{"spoken": "Helista mulle numbril 555 0177, ei, 555 0178.", "clean": "Helista mulle numbril 555 0178."}
+{"spoken": "Öö, saada see aadressile mart@posti.ee, noh, palun.", "clean": "Saada see aadressile mart@posti.ee, palun."}
+{"spoken": "Kirjuta mulle teisipäeval, õigemini kolmapäeval, aadressil liis@firma.ee.", "clean": "Kirjuta mulle kolmapäeval, aadressil liis@firma.ee."}
+{"spoken": "Ei, ma ei taha seda vanale aadressile saata.", "clean": "Ei, ma ei taha seda vanale aadressile saata."}
+{"spoken": "Tegelikult on mu number 555 0121, mitte 555 0112.", "clean": "Tegelikult on mu number 555 0121."}
+{"spoken": "See on väga-väga oluline, saada kiri aadressile info@ettevõte.ee.", "clean": "See on väga-väga oluline, saada kiri aadressile info@ettevõte.ee."}
+{"spoken": "Mm, ütleme, et saada arve aadressile arved@kauplus.ee.", "clean": "Saada arve aadressile arved@kauplus.ee."}
+{"spoken": "Pakk läheb Tartusse, vabandust, Pärnusse.", "clean": "Pakk läheb Pärnusse."}
+{"spoken": "Tema e-post on nagu jaan.tamm@mail.ee, eks ole.", "clean": "Tema e-post on nagu jaan.tamm@mail.ee, eks ole."}
+{"spoken": "Noh, tähendab, helista mulle pärast tööd.", "clean": "Helista mulle pärast tööd."}
+{"spoken": "Saada see Marile, ei-ei, Kristinale aadressil kristina@post.ee.", "clean": "Saada see Kristinale aadressil kristina@post.ee."}
+{"spoken": "Ee, mu telefon on, ää, 555 0145.", "clean": "Mu telefon on 555 0145."}
+{"spoken": "Ma tahan, ma tahaksin saata dokumendi aadressile docs@amet.ee.", "clean": "Ma tahaksin saata dokumendi aadressile docs@amet.ee."}
+{"spoken": "Saada kolm eksemplari, ah ei, viis eksemplari kontorisse.", "clean": "Saada viis eksemplari kontorisse."}
+{"spoken": "Ma ei tea, kas ta vastab, aga proovi numbrit 555 0190.", "clean": "Ma ei tea, kas ta vastab, aga proovi numbrit 555 0190."}
+{"spoken": "Kiri läheb aadressile ats@mail.ee või ei, aadressile peeter@mail.ee.", "clean": "Kiri läheb aadressile peeter@mail.ee."}
+{"spoken": "Et noh, saada see e-kiri ikka täna.", "clean": "Saada see e-kiri ikka täna."}
+{"spoken": "Well, um, the email is, uh, ben@startup.io, I think.", "clean": "The email is ben@startup.io, I think."}
+{"spoken": "Please call 555 0102 at nine, make that ten in the morning.", "clean": "Please call 555 0102 at ten in the morning."}
+{"spoken": "I need to, I need to send this to hr@company.com today.", "clean": "I need to send this to hr@company.com today."}
+{"spoken": "It's like the one you gave me, but with a dash: j-smith@mail.com.", "clean": "It's like the one you gave me, but with a dash: j-smith@mail.com."}
+{"spoken": "Ship it to Boston, no, to Chicago, by Friday.", "clean": "Ship it to Chicago, by Friday."}
+{"spoken": "Erm, you know, I'd rather you text than call.", "clean": "I'd rather you text than call."}
+{"spoken": "Send the files to dev@team.com, actually to ops@team.com instead.", "clean": "Send the files to ops@team.com instead."}
+{"spoken": "Uh, so the fax number is, um, 555 0111.", "clean": "The fax number is 555 0111."}
+{"spoken": "No, don't give her my number.", "clean": "No, don't give her my number."}
+{"spoken": "I mean, just email it to, to me at kai@home.net.", "clean": "Just email it to me at kai@home.net."}
+{"spoken": "Mail it to the Helsinki office, I mean the Tallinn office, with the cover letter.", "clean": "Mail it to the Tallinn office, with the cover letter."}
+{"spoken": "Saada see mulle e-postile, noh, või ei, helista pigem.", "clean": "Helista pigem."}
+{"spoken": "Ütleme, et kirjuta mulle aadressil tiina@kodu.ee.", "clean": "Kirjuta mulle aadressil tiina@kodu.ee."}

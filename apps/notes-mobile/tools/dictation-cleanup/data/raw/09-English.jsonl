@@ -1,0 +1,60 @@
+{"spoken": "Hi, so I found a bug in the app. When I tap the save button, nothing happens.", "clean": "Hi, I found a bug in the app. When I tap the save button, nothing happens."}
+{"spoken": "Um, the app crashes every time I open the settings page.", "clean": "The app crashes every time I open the settings page."}
+{"spoken": "The login screen freezes, uh, after I enter my password.", "clean": "The login screen freezes after I enter my password."}
+{"spoken": "I'm running version 2.4.1, no wait, 2.4.2 on my iPhone.", "clean": "I'm running version 2.4.2 on my iPhone."}
+{"spoken": "The notification badge shows five unread messages, actually three, but I have none.", "clean": "The notification badge shows three unread messages, but I have none."}
+{"spoken": "Well, you know, the dark mode toggle doesn't stay on.", "clean": "Well, the dark mode toggle doesn't stay on."}
+{"spoken": "It happens on my Pixel 7, sorry, my Pixel 8.", "clean": "It happens on my Pixel 8."}
+{"spoken": "When I, when I scroll down the list, the images flicker.", "clean": "When I scroll down the list, the images flicker."}
+{"spoken": "No, I don't want to update, I just want the crash fixed.", "clean": "No, I don't want to update, I just want the crash fixed."}
+{"spoken": "The app is very very slow after the last update.", "clean": "The app is very very slow after the last update."}
+{"spoken": "Erm, I tried reinstalling it and the problem is still there.", "clean": "I tried reinstalling it and the problem is still there."}
+{"spoken": "Please email the logs to anna@example.com, no actually to mark@example.com.", "clean": "Please email the logs to mark@example.com."}
+{"spoken": "The search bar, like, doesn't return any results for short words.", "clean": "The search bar doesn't return any results for short words."}
+{"spoken": "It looks like a bug with the sync, because my notes disappear.", "clean": "It looks like a bug with the sync, because my notes disappear."}
+{"spoken": "I think the, I think the problem is in the export feature.", "clean": "I think the problem is in the export feature."}
+{"spoken": "It crashed on Tuesday, I mean Wednesday, around three in the afternoon.", "clean": "It crashed on Wednesday, around three in the afternoon."}
+{"spoken": "So, uh, the keyboard covers the text field when I try to type.", "clean": "The keyboard covers the text field when I try to type."}
+{"spoken": "The profile picture upload fails, scratch that, the profile picture doesn't even load.", "clean": "The profile picture doesn't even load."}
+{"spoken": "Actually, the button works fine, the issue is with the label.", "clean": "Actually, the button works fine, the issue is with the label."}
+{"spoken": "I have about 200, no wait, 2,000 notes and the app lags.", "clean": "I have about 2,000 notes and the app lags."}
+{"spoken": "You know, I mean, it's just really annoying when it logs me out.", "clean": "It's just really annoying when it logs me out."}
+{"spoken": "The calendar view shows the wrong date, it's off by one day.", "clean": "The calendar view shows the wrong date, it's off by one day."}
+{"spoken": "Tapping the back arrow closes the app, make that goes back to the home screen, every time.", "clean": "Tapping the back arrow goes back to the home screen, every time."}
+{"spoken": "Um, I can't, I can't attach files bigger than ten megabytes.", "clean": "I can't attach files bigger than ten megabytes."}
+{"spoken": "It's like the app forgets my settings after each restart.", "clean": "It's like the app forgets my settings after each restart."}
+{"spoken": "My phone number is 555 0142, sorry, 555 0124, in case you need to call me.", "clean": "My phone number is 555 0124, in case you need to call me."}
+{"spoken": "Well, uh, the payment page shows an error, an error code 500.", "clean": "Well, the payment page shows an error, an error code 500."}
+{"spoken": "I'm using Android 13, or rather Android 14.", "clean": "I'm using Android 14."}
+{"spoken": "The text is cut off on the right side, no it's not cut off, it overlaps the icon.", "clean": "The text overlaps the icon."}
+{"spoken": "No, I haven't tried the web version yet.", "clean": "No, I haven't tried the web version yet."}
+{"spoken": "So, so the thing is, the app won't open at all.", "clean": "So the thing is, the app won't open at all."}
+{"spoken": "Erm, I tapped on the menu, um, and the whole screen went white.", "clean": "I tapped on the menu, and the whole screen went white."}
+{"spoken": "The video plays, but there's no sound, like, at all.", "clean": "The video plays, but there's no sound at all."}
+{"spoken": "It started on December 5th, I mean December 6th, right after the update.", "clean": "It started on December 6th, right after the update."}
+{"spoken": "I get this weird message that says, quote, something went wrong, end quote.", "clean": "I get this weird message that says, quote, something went wrong, end quote."}
+{"spoken": "Actually, I think it only happens when I'm on Wi-Fi.", "clean": "Actually, I think it only happens when I'm on Wi-Fi."}
+{"spoken": "The drag and drop doesn't work, um, on the tablet.", "clean": "The drag and drop doesn't work on the tablet."}
+{"spoken": "I, I tried clearing the cache and it didn't help.", "clean": "I tried clearing the cache and it didn't help."}
+{"spoken": "Please contact me at lisa.k@gmail.com, no, lisa.m@gmail.com if you need more details.", "clean": "Please contact me at lisa.m@gmail.com if you need more details."}
+{"spoken": "The font size is way too small, uh, on the settings screen.", "clean": "The font size is way too small on the settings screen."}
+{"spoken": "It crashes when I rotate the phone to landscape, or no, to portrait.", "clean": "It crashes when I rotate the phone to portrait."}
+{"spoken": "Well, I mean, I don't think it's my internet because other apps work.", "clean": "Well, I don't think it's my internet because other apps work."}
+{"spoken": "The progress bar gets stuck at, um, ninety percent.", "clean": "The progress bar gets stuck at ninety percent."}
+{"spoken": "I pressed the share button and it just, you know, did nothing.", "clean": "I pressed the share button and it just did nothing."}
+{"spoken": "The new feature looks like a mess on small screens.", "clean": "The new feature looks like a mess on small screens."}
+{"spoken": "It shows three items in my cart, actually four items, but I only added two.", "clean": "It shows four items in my cart, but I only added two."}
+{"spoken": "Uh, steps to reproduce, first open the app, then tap on profile.", "clean": "Steps to reproduce, first open the app, then tap on profile."}
+{"spoken": "No, no, I definitely didn't change any settings before it broke.", "clean": "No, no, I definitely didn't change any settings before it broke."}
+{"spoken": "The app takes about ten seconds, make that fifteen seconds, to load the home screen.", "clean": "The app takes about fifteen seconds to load the home screen."}
+{"spoken": "So, um, the thing is that the password reset email never arrives.", "clean": "The thing is that the password reset email never arrives."}
+{"spoken": "It only happens with the, with the premium account.", "clean": "It only happens with the premium account."}
+{"spoken": "My username is jaan_k, sorry, jaan_t, and I can't log in.", "clean": "My username is jaan_t, and I can't log in."}
+{"spoken": "The map pin is placed in the wrong city, it's like fifty kilometers away.", "clean": "The map pin is placed in the wrong city, it's like fifty kilometers away."}
+{"spoken": "Erm, so basically the, uh, app drains my battery really fast.", "clean": "So basically the app drains my battery really fast."}
+{"spoken": "I tapped the heart icon, no wait, the star icon, and it removed my favorite.", "clean": "I tapped the star icon, and it removed my favorite."}
+{"spoken": "It's a really really annoying bug, please fix it soon.", "clean": "It's a really really annoying bug, please fix it soon."}
+{"spoken": "The screenshot is attached, well, I'll attach it in a minute.", "clean": "The screenshot is attached, well, I'll attach it in a minute."}
+{"spoken": "Every time I try to delete a note, it, it comes back after I refresh.", "clean": "Every time I try to delete a note, it comes back after I refresh."}
+{"spoken": "Um, I'm on build number 1182, no, 1128, if that helps.", "clean": "I'm on build number 1128, if that helps."}
+{"spoken": "Actually, I forgot to say that the problem also happens on my work phone.", "clean": "Actually, I forgot to say that the problem also happens on my work phone."}

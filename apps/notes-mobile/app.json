@@ -70,7 +70,8 @@
           "icon": "./assets/android-icon-monochrome.png",
           "color": "#1e7546"
         }
-      ]
+      ],
+      "onnxruntime-react-native"
     ],
     "experiments": {
       "typedRoutes": true

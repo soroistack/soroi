@@ -1,0 +1,60 @@
+{"spoken": "Um, so when you get to the office, please check the printer first.", "clean": "So when you get to the office, please check the printer first."}
+{"spoken": "Send the report to anna@company.com, no actually to peter@company.com.", "clean": "Send the report to peter@company.com."}
+{"spoken": "I think we, we should back up the database before the update.", "clean": "I think we should back up the database before the update."}
+{"spoken": "No, I don't want you to delete that folder.", "clean": "No, I don't want you to delete that folder."}
+{"spoken": "Uh, you know, the password is stored in the shared vault.", "clean": "The password is stored in the shared vault."}
+{"spoken": "Call the supplier on Tuesday, no wait, on Thursday.", "clean": "Call the supplier on Thursday."}
+{"spoken": "Please order 20 boxes, I mean 25 boxes of paper.", "clean": "Please order 25 boxes of paper."}
+{"spoken": "The meeting room looks like a mess, so please tidy it up.", "clean": "The meeting room looks like a mess, so please tidy it up."}
+{"spoken": "Well, I mean, just copy the files to the new server.", "clean": "Just copy the files to the new server."}
+{"spoken": "Start the build at 3 p.m., sorry, at 4 p.m.", "clean": "Start the build at 4 p.m."}
+{"spoken": "Make sure the the invoice is signed before you send it.", "clean": "Make sure the invoice is signed before you send it."}
+{"spoken": "Actually, I need you to finish that today, not tomorrow.", "clean": "Actually, I need you to finish that today, not tomorrow."}
+{"spoken": "Please, erm, update the spreadsheet with the new prices.", "clean": "Please update the spreadsheet with the new prices."}
+{"spoken": "Meet the client in the lobby, scratch that, in the cafe on the ground floor.", "clean": "Meet the client in the cafe on the ground floor."}
+{"spoken": "It's a very very important deadline, so don't miss it.", "clean": "It's a very very important deadline, so don't miss it."}
+{"spoken": "Like, you know, just reply to the email and say we got it.", "clean": "Just reply to the email and say we got it."}
+{"spoken": "Call him on 555 1234, no, 555 1243.", "clean": "Call him on 555 1243."}
+{"spoken": "I want you to, I want you to double-check the totals.", "clean": "I want you to double-check the totals."}
+{"spoken": "Don't forget to lock the door, it should work like a charm.", "clean": "Don't forget to lock the door, it should work like a charm."}
+{"spoken": "Uh, so, first open the admin panel, then, um, click on settings.", "clean": "First open the admin panel, then click on settings."}
+{"spoken": "Please book the room for Monday, actually Wednesday morning.", "clean": "Please book the room for Wednesday morning."}
+{"spoken": "Tell Maria to bring the laptop, or rather the tablet.", "clean": "Tell Maria to bring the tablet."}
+{"spoken": "No, no one should touch the settings until I'm back.", "clean": "No, no one should touch the settings until I'm back."}
+{"spoken": "Well, you know, the code review needs to be done by Friday.", "clean": "The code review needs to be done by Friday."}
+{"spoken": "Schedule the call in Tallinn, sorry, in Tartu office.", "clean": "Schedule the call in Tartu office."}
+{"spoken": "We need to, we need to ship it before the holidays.", "clean": "We need to ship it before the holidays."}
+{"spoken": "Order 3 monitors, make that 4 monitors for the new team.", "clean": "Order 4 monitors for the new team."}
+{"spoken": "Erm, I mean, just make sure the door is locked.", "clean": "Just make sure the door is locked."}
+{"spoken": "Actually, that sounds like a good plan, go ahead with it.", "clean": "Actually, that sounds like a good plan, go ahead with it."}
+{"spoken": "Please restart the server, uh, after the backup is done.", "clean": "Please restart the server after the backup is done."}
+{"spoken": "Send the invoice to the client, scratch that, send it to accounting first.", "clean": "Send it to accounting first."}
+{"spoken": "The new intern is like a sponge, so teach her everything.", "clean": "The new intern is like a sponge, so teach her everything."}
+{"spoken": "So, um, the thing is, the login page needs a fix.", "clean": "The thing is, the login page needs a fix."}
+{"spoken": "Use the blue folder, no wait, the green folder for the contracts.", "clean": "Use the green folder for the contracts."}
+{"spoken": "I think you should, you should talk to Mark about it.", "clean": "I think you should talk to Mark about it."}
+{"spoken": "Email the draft to jane@firm.org, I mean jane.doe@firm.org.", "clean": "Email the draft to jane.doe@firm.org."}
+{"spoken": "No, I haven't seen the file, so please resend it.", "clean": "No, I haven't seen the file, so please resend it."}
+{"spoken": "Well, uh, you can leave the keys at the front desk.", "clean": "You can leave the keys at the front desk."}
+{"spoken": "Deploy it on Friday, sorry, on Monday, after the freeze ends.", "clean": "Deploy it on Monday, after the freeze ends."}
+{"spoken": "The report is due, is due at noon, so hurry up.", "clean": "The report is due at noon, so hurry up."}
+{"spoken": "Please like, you know, check the logs for any errors.", "clean": "Please check the logs for any errors."}
+{"spoken": "We have, I mean we need 10 licenses, actually 12.", "clean": "We need 12 licenses."}
+{"spoken": "Actually, I did mean the second option, so go with that.", "clean": "Actually, I did mean the second option, so go with that."}
+{"spoken": "Take the train to Riga, no, to Vilnius, and bring the samples.", "clean": "Take the train to Vilnius, and bring the samples."}
+{"spoken": "Um, can you, uh, make sure the slides are ready by nine?", "clean": "Can you make sure the slides are ready by nine?"}
+{"spoken": "Keep the budget under 5000 euros, or rather 4000 euros.", "clean": "Keep the budget under 4000 euros."}
+{"spoken": "It's a real real pain to set up, so read the guide first.", "clean": "It's a real real pain to set up, so read the guide first."}
+{"spoken": "So, well, ask Tom to join the stand-up at ten.", "clean": "Ask Tom to join the stand-up at ten."}
+{"spoken": "Pick up the package from the post office, no, from the warehouse.", "clean": "Pick up the package from the warehouse."}
+{"spoken": "I want, I want it done by the end of the week, not later.", "clean": "I want it done by the end of the week, not later."}
+{"spoken": "No, that won't work, we need a different approach.", "clean": "No, that won't work, we need a different approach."}
+{"spoken": "Hmm, you know, rename the branch before you push.", "clean": "Rename the branch before you push."}
+{"spoken": "Change the font to Arial, sorry, to Helvetica in the header.", "clean": "Change the font to Helvetica in the header."}
+{"spoken": "Please send me the files tomorrow, I mean on Thursday, with the updated numbers.", "clean": "Please send me the files on Thursday, with the updated numbers."}
+{"spoken": "He works like a machine, so give him the harder tasks.", "clean": "He works like a machine, so give him the harder tasks."}
+{"spoken": "Uh, I mean, just run the script and, um, see what happens.", "clean": "Just run the script and see what happens."}
+{"spoken": "Add Laura to the thread, or rather add Kati, she knows the details.", "clean": "Add Kati, she knows the details."}
+{"spoken": "Actually, wait, I think you're right, keep the old version.", "clean": "Actually, wait, I think you're right, keep the old version."}
+{"spoken": "Tell the driver to arrive at 8, sorry, 9 and call me on arrival.", "clean": "Tell the driver to arrive at 9 and call me on arrival."}
+{"spoken": "Please, please, double-check the address before you ship it.", "clean": "Please, please, double-check the address before you ship it."}
