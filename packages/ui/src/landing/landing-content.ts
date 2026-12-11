@@ -139,6 +139,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "Type into the form fields, mark what matters, and save the PDF as a new file or over the old one.",
       alt: "A PDF form in Soroi PDF with filled-in fields",
     },
+    desktop:
+      "It opens any PDF on your computer to read, mark up and fill in, with no account. Connect it to Soroi to see the same PDFs here.",
   },
   sign: {
     title: "Signatures without printing",

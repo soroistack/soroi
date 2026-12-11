@@ -63,7 +63,7 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
 ]);
 
 // The web apps with a Soroi Desktop version under the same id (desktop.soroi.dev/<id>).
-export const desktopApps: ReadonlySet<SuiteAppId> = new Set(["notes", "sheets", "docs", "secrets", "time"]);
+export const desktopApps: ReadonlySet<SuiteAppId> = new Set(["notes", "sheets", "docs", "pdf", "secrets", "time"]);
 
 export const suiteApps: SuiteApp[] = [
   { id: "git", name: "Git", job: "Repositories and merge requests", subdomain: "git", devPort: 3005, accountDatabase: "reader" },
