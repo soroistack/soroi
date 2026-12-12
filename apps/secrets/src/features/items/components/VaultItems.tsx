@@ -1,6 +1,7 @@
 import type { ItemData } from "@soroi/secrets-crypto";
 import type { Unlocked } from "~/features/keys/keys-store";
 import { useEffect, useMemo, useState } from "react";
+import { passkeysOf } from "@soroi/secrets-crypto";
 import { Button, cn } from "@soroi/ui";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { KeyRound, Lock, Plus, Search, TimerReset } from "lucide-react";
@@ -15,8 +16,8 @@ import {
   saveItem,
 } from "~/features/items/items-client";
 import { lock } from "~/features/keys/keys-store";
-import { ImportCodes } from "~/features/otp/components/ImportCodes";
 import { openVault } from "~/features/keys/vault-keys";
+import { ImportCodes } from "~/features/otp/components/ImportCodes";
 import { ShareDialog } from "~/features/shares/components/ShareDialog";
 import { SharesList } from "~/features/shares/components/SharesList";
 import { useTRPC } from "~/platform/trpc-client";
@@ -229,6 +230,25 @@ export function VaultItems({
               onHistory={() => setHistory(item.row.id)}
               onShare={(itemData) =>
                 setSharing({ id: item.row.id, data: itemData })
+              }
+              onDeletePasskey={(itemData, passkey) =>
+                void write({
+                  id: item.row.id,
+                  version: item.row.version,
+                  before: itemData,
+                  data: {
+                    ...itemData,
+                    passkeys: passkeysOf(itemData).filter(
+                      (other) => other.credentialId !== passkey.credentialId,
+                    ),
+                  },
+                })
+                  .then(() =>
+                    toast.success(
+                      `Deleted the passkey for ${passkey.rpId}. History keeps the old version.`,
+                    ),
+                  )
+                  .catch((error: Error) => toast.error(error.message))
               }
             />
           ))}
