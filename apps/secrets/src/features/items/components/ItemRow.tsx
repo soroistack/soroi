@@ -1,7 +1,7 @@
-import type { ItemData } from "@soroi/secrets-crypto";
-import { otpField } from "@soroi/secrets-crypto";
+import type { ItemData, Passkey } from "@soroi/secrets-crypto";
 import type { DecryptedItem } from "~/features/items/items-client";
 import { useState } from "react";
+import { otpField, passkeysOf } from "@soroi/secrets-crypto";
 import {
   Copy,
   Eye,
@@ -14,8 +14,9 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { toast } from "sonner";
-import { primaryValue } from "~/features/items/item-kinds";
 import { KindIcon } from "~/features/items/components/KindIcon";
+import { PasskeyList } from "~/features/items/components/PasskeyList";
+import { primaryValue } from "~/features/items/item-kinds";
 import { OtpCode } from "~/features/otp/components/OtpCode";
 import { trpcClient } from "~/platform/trpc-client";
 import { copySecret } from "~/ui/copy-secret";
@@ -36,6 +37,7 @@ export function ItemRow({
   onRestore,
   onHistory,
   onShare,
+  onDeletePasskey,
 }: {
   item: DecryptedItem;
   canEdit: boolean;
@@ -44,6 +46,7 @@ export function ItemRow({
   onRestore: (data: ItemData) => void;
   onHistory: () => void;
   onShare: (data: ItemData) => void;
+  onDeletePasskey: (data: ItemData, passkey: Passkey) => void;
 }) {
   const [shown, setShown] = useState(false);
   const { data, row } = item;
@@ -64,6 +67,7 @@ export function ItemRow({
     .join(" · ");
   const trashed = row.deletedAt !== null;
   const otp = otpField(data)?.value;
+  const passkeys = passkeysOf(data);
 
   return (
     <li id={`item-${row.id}`} className="flex flex-col gap-2 py-2.5">
@@ -152,6 +156,13 @@ export function ItemRow({
           </button>
         ) : null}
       </div>
+      {passkeys.length > 0 ? (
+        <PasskeyList
+          passkeys={passkeys}
+          canDelete={canEdit && !trashed}
+          onDelete={(passkey) => onDeletePasskey(data, passkey)}
+        />
+      ) : null}
       {shown ? (
         <pre className="bg-raised rounded-control ml-11 overflow-x-auto px-3 py-2 font-mono text-sm break-all whitespace-pre-wrap">
           {value}

@@ -159,6 +159,40 @@ json:
 - A `totp` field holds an `otpauth://totp/...` link (RFC 6238: `secret` in base32, `algorithm` SHA1/SHA256/SHA512, `digits` 6-10, `period`) or a bare base32 key. Clients write links. The code is made from the value on each device (`src/totp.ts`, `soroi-secrets/src/totp.rs`).
 - `env` items keep the file as one field `{"id": "env", "type": "secret"}` in dotenv format.
 - Unknown keys are kept on rewrite, so an older client does not drop a newer client's data.
+- `passkeys`: optional, login items only. See Passkeys.
+
+### Passkeys
+
+A login item keeps its WebAuthn passkeys in `passkeys`, next to the password and the 2FA code:
+
+```json
+"passkeys": [{
+  "credentialId": "<b64url>",
+  "rpId": "webauthn.io",
+  "rpName": "WebAuthn.io",
+  "userHandle": "<b64url>",
+  "userName": "kaarel",
+  "userDisplayName": "Kaarel",
+  "privateKey": "<b64url PKCS#8>",
+  "algorithm": -7,
+  "signCount": 0,
+  "createdAt": "2026-12-11T10:00:00.000Z"
+}]
+```
+
+- Algorithm ES256 (`-7`) only: a P-256 key. `privateKey` is PKCS#8 DER as WebCrypto exports it, with the public point (138 bytes). Readers also take the form without the public point (67 bytes). This is the CXF key format, so CXP import and export need no conversion.
+- `rpName` and `userDisplayName` are optional. Unknown keys in a passkey are kept on rewrite.
+- `signCount` stays 0. Every device signs, so a counter would go back after a sync and the site would refuse it. Sites treat 0 as "no counter".
+- One passkey per `rpId` + `userHandle` in a vault: a new passkey for the same account replaces the old one.
+- AAGUID `a3c0bed8-ea11-4e0b-9b34-96abd881a531` for every Soroi Secrets client. Attestation is `none`.
+- Flags: user present, user verified, backup eligible, backed up (`0x1d`). On create also attested credential data (`0x5d`). A client sets "user verified" only after the person unlocked the vault and approved the request.
+- `authenticatorData` = SHA-256(rpId) ‖ flags ‖ signCount (4 bytes, big-endian) ‖ on create: AAGUID ‖ credential id length (2 bytes) ‖ credential id ‖ COSE key (`{1: 2, 3: -7, -1: 1, -2: x, -3: y}`, canonical CBOR).
+- Signature: ECDSA P-256 over `authenticatorData ‖ clientDataHash`, SHA-256, RFC 6979 nonce, low S, DER. The same input gives the same bytes in every implementation.
+- The web app shows passkeys and deletes them. It never signs. Trash keeps them until the item is purged, but clients use passkeys only from items that are not in trash.
+- Merge: like `fields`, per passkey by `credentialId`.
+- A passkey is a secret value: adding, changing or removing one sets `valueChanged`.
+
+The browser extension and the desktop app share the request format in soroi-desktop `apps/soroi-secrets/extension/PROTOCOL.md`.
 
 ### Agent writes (write-only)
 
@@ -313,4 +347,4 @@ A share link gives one item to a person without an account. The sharing client:
 
 ## Test vectors
 
-`test-vectors.json` has fixed inputs (keys, nonces, ephemeral keys) and expected outputs for: `kdf`, `auk`, `rk`, `sealSym`, `sealTo`, key bundle signature, secret key and recovery code text format. Implementations take the random parts as parameters in their test builds.
+`test-vectors.json` has fixed inputs (keys, nonces, ephemeral keys) and expected outputs for: `kdf`, `auk`, `rk`, `sealSym`, `sealTo`, key bundle signature, secret key and recovery code text format, and `passkey` (PKCS#8, COSE key, authenticator data, attestation object, signature, and an item box with a passkey). Implementations take the random parts as parameters in their test builds.

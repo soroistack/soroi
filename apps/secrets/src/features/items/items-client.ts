@@ -4,6 +4,7 @@ import type { OpenVault } from "~/features/keys/vault-keys";
 import {
   fromB64url,
   newKey,
+  passkeysOf,
   newKeypair,
   openItem,
   sealInboxPrivate,
@@ -38,11 +39,15 @@ export function decryptItems(vault: PulledVault, open: OpenVault) {
 }
 
 const secretValues = (data: ItemData | null) =>
-  JSON.stringify(
+  JSON.stringify([
     (data?.fields ?? [])
       .filter((field) => field.type !== "text")
       .map((field) => [field.id, field.value]),
-  );
+    (data ? passkeysOf(data) : []).map((key) => [
+      key.credentialId,
+      key.privateKey,
+    ]),
+  ]);
 
 // Writes one new version on top of the version this tab saw. A conflict means another
 // device wrote first: the caller reloads and the person tries again.
@@ -185,4 +190,3 @@ export async function rotateVault(input: {
     })),
   });
 }
-
