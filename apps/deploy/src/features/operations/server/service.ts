@@ -215,6 +215,7 @@ export async function planOperation(
     }
     const decision = decideApproval({
       actor,
+      level: workspace.approvalLevel,
       plan: { ...draft, checks },
       autoApprovedThisMonthCents,
     });

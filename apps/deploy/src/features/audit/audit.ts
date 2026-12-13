@@ -19,6 +19,7 @@ export const AUDIT_EVENT_TYPES = [
   "workspace.suspended",
   "workspace.reactivated",
   "workspace.servers_powered_off",
+  "workspace.approval_level_changed",
   "project.added",
   "project.updated",
   "project.token_replaced",

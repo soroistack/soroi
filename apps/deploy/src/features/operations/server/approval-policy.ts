@@ -3,11 +3,14 @@ import type {
   ApprovalDecision,
   PlanChecks,
 } from "~/features/operations/operations";
+import type { ApprovalLevel } from "~/features/workspaces/workspaces";
 import { capCentsOf } from "~/features/operations/operations";
 import { blockedReason } from "~/features/operations/server/guards";
 
 export interface ApprovalRequest {
   actor: Actor;
+  // The workspace's approval level. It decides which agent plans wait for a person.
+  level: ApprovalLevel;
   plan: {
     destructive: boolean;
     paid: boolean;
@@ -19,9 +22,10 @@ export interface ApprovalRequest {
   autoApprovedThisMonthCents: number;
 }
 
-// Decides how a plan proceeds for an actor. Destructive plans from MCP always wait for a person.
+// Decides how a plan proceeds for an actor. A person's own paid or destructive change always
+// gets a confirm. The approval level decides which agent plans wait for a person.
 export function decideApproval(request: ApprovalRequest): ApprovalDecision {
-  const { actor, plan } = request;
+  const { actor, plan, level } = request;
 
   if (actor.type === "mcp" && actor.scope === "read") {
     return {
@@ -42,6 +46,8 @@ export function decideApproval(request: ApprovalRequest): ApprovalDecision {
         ? { outcome: "confirm" }
         : { outcome: "auto" };
     case "mcp": {
+      if (level === "off") return { outcome: "auto" };
+      if (level === "paid" && !plan.paid) return { outcome: "auto" };
       if (plan.destructive) {
         return {
           outcome: "await_approval",

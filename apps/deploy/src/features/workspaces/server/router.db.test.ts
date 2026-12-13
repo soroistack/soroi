@@ -16,9 +16,22 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
       await import("~/features/workspaces/server/router");
     const service = await import("~/features/workspaces/server/service");
     const { Workspace } = await import("~/features/workspaces/server/schema");
+    const { ApprovalStepUp } =
+      await import("~/features/operations/server/schema");
+    const { AuditEvent } = await import("~/features/audit/server/schema");
     const drizzle = await import("drizzle-orm");
     const createCaller = trpc.createCallerFactory(workspacesRouter);
-    return { db, pool, trpc, createCaller, service, Workspace, drizzle };
+    return {
+      db,
+      pool,
+      trpc,
+      createCaller,
+      service,
+      Workspace,
+      ApprovalStepUp,
+      AuditEvent,
+      drizzle,
+    };
   }
 
   async function createUser(name: string) {
@@ -39,6 +52,8 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
       active?: string | null;
       header?: string;
       connectionParams?: TRPCContext["connectionParams"];
+      sessionId?: string;
+      reauthAt?: Date | null;
     } = {},
   ): TRPCContext {
     const headers = new Headers();
@@ -50,10 +65,11 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
       session: {
         user: { ...account, emailVerified: true },
         session: {
-          id: "session",
+          id: options.sessionId ?? "session",
           method: "password",
           workspaceId: options.active ?? null,
-          reauthAt: new Date(),
+          reauthAt:
+            options.reauthAt === undefined ? new Date() : options.reauthAt,
           providerEmail: null,
         },
       },
@@ -73,11 +89,19 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
   });
 
   afterAll(async () => {
-    const { db, Workspace, drizzle, pool } = modules;
-    if (workspaceIds.length > 0)
+    const { db, Workspace, ApprovalStepUp, AuditEvent, drizzle, pool } =
+      modules;
+    await db
+      .delete(ApprovalStepUp)
+      .where(drizzle.like(ApprovalStepUp.sessionId, "approval-test-%"));
+    if (workspaceIds.length > 0) {
+      await db
+        .delete(AuditEvent)
+        .where(drizzle.inArray(AuditEvent.workspaceId, workspaceIds));
       await db
         .delete(Workspace)
         .where(drizzle.inArray(Workspace.id, workspaceIds));
+    }
     await identityPeople.deleteTestIdentity({ userIds, workspaceIds });
     await identityPeople.closeTestIdentity();
     await pool.end();
@@ -240,5 +264,71 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
       headers: new Headers({ authorization: "Bearer soroi_not_a_cookie" }),
     });
     expect(context.session).toBeNull();
+  });
+
+  it("lets only the owner change the approval level and logs it", async () => {
+    const owner = await createUser("Gus");
+    const admin = await identityPeople.createTestPerson({ name: "Hana" });
+    userIds.push(admin.id);
+    await identityPeople.addTestMember(owner.workspaceId, admin.id, "admin");
+
+    const asOwner = modules.createCaller(
+      contextFor(owner, { active: owner.workspaceId }),
+    );
+    expect((await asOwner.me()).current.approvalLevel).toBe("all");
+
+    await expect(
+      modules
+        .createCaller(contextFor(admin, { active: owner.workspaceId }))
+        .setApprovalLevel({ level: "off" }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    await asOwner.setApprovalLevel({ level: "paid" });
+    expect((await asOwner.me()).current.approvalLevel).toBe("paid");
+    const events = await modules.db
+      .select()
+      .from(modules.AuditEvent)
+      .where(
+        modules.drizzle.eq(modules.AuditEvent.workspaceId, owner.workspaceId),
+      );
+    expect(events).toEqual([
+      expect.objectContaining({
+        type: "workspace.approval_level_changed",
+        details: { from: "all", to: "paid" },
+      }),
+    ]);
+  });
+
+  it("asks for a new Account check on each approval only on all + 2FA", async () => {
+    const owner = await createUser("Ivo");
+    const { createTRPCRouter, workspaceProcedure, createCallerFactory } =
+      modules.trpc;
+    const probe = createCallerFactory(
+      createTRPCRouter({
+        things: createTRPCRouter({
+          confirm: workspaceProcedure.mutation(() => "done"),
+        }),
+      }),
+    );
+    const sessionId = `approval-test-${owner.workspaceId}`;
+    const confirmAs = (reauthAt: Date | null) =>
+      probe(
+        contextFor(owner, { active: owner.workspaceId, sessionId, reauthAt }),
+      ).things.confirm();
+
+    expect(await confirmAs(null)).toBe("done");
+
+    await modules
+      .createCaller(contextFor(owner, { active: owner.workspaceId }))
+      .setApprovalLevel({ level: "all_2fa" });
+    await expect(confirmAs(null)).rejects.toMatchObject({
+      code: "PRECONDITION_FAILED",
+    });
+    const checked = new Date(Date.now() - 60_000);
+    expect(await confirmAs(checked)).toBe("done");
+    await expect(confirmAs(checked)).rejects.toMatchObject({
+      code: "PRECONDITION_FAILED",
+    });
+    expect(await confirmAs(new Date())).toBe("done");
   });
 });
