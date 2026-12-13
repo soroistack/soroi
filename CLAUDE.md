@@ -25,7 +25,7 @@ When you deploy:
 
 - Deploy one app at a time. All builds on a server share one builder with half of its memory (2 GB on `dokkr-server`). Parallel builds run out of memory.
 - Before you change a build, check its peak memory locally. It must stay well under 2 GB.
-- After the deploy, check the app's health URL and that Rehviekspress (on the other server) still answers.
+- After the deploy, check the app's health URL.
 - Never put a secret value in a tool call. The owner pastes secrets into Dokkr.
 
 ## AI only through MCP
