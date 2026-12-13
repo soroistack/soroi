@@ -18,7 +18,6 @@ import {
   settingsPatch,
   validateSettings,
 } from "~/features/apps/components/settings-form";
-import { SourceCard } from "~/features/apps/components/SourceCard";
 import { AppBucketCard } from "~/features/buckets/components/AppBucketCard";
 import { DataCopiesCard } from "~/features/offsite-backups/components/DataCopiesCard";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
@@ -365,7 +364,6 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
         </div>
         <PlanConfirmDialog change={change} confirmLabel="Save settings" />
       </form>
-      <SourceCard app={app} />
       {app.settings.dataPath ? <DataCopiesCard appId={app.id} /> : null}
       <AppBucketCard
         appId={app.id}

@@ -1189,7 +1189,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       "Run the images your CI builds and sends to Soroi Deploy's deploy hook",
       "Stop using the build settings, because CI builds the images: build mode auto (Dockerfile, else detect the language). Soroi Deploy keeps them for a switch back to git",
       "Deploy each image CI sends at once",
-      "The app has no deploy token yet: create one on its CI tab. Soroi Deploy shows it once.",
+      "The app has no deploy token yet: create one on its Deploy method tab. Soroi Deploy shows it once.",
       "Keep the link to acme/web, so switching back is one step",
       "Nothing restarts: the running version keeps serving. Env vars, databases, domains and deploy history stay, and rollbacks still run earlier deployments.",
     ]);
