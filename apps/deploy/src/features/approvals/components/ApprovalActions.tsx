@@ -99,24 +99,29 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
             ? "Approve a destructive change?"
             : "Approve this change?"
         }
-        description="Soroi Deploy runs the plan right after you approve it."
+        description={plan.summary}
         tone={plan.destructive ? "danger" : "primary"}
         confirmLabel="Approve and run"
         onConfirm={approveAndRun}
       >
-        <div className="border-line bg-raised/50 rounded-control flex flex-col gap-2 border p-3 text-sm">
-          <ul className="text-fg flex list-disc flex-col gap-1 pl-4">
-            {plan.effects.map((effect) => (
-              <li key={effect}>{effect}</li>
-            ))}
-          </ul>
-          <p className="text-fg-muted">
+        {plan.paid ? (
+          <p className="text-fg-muted text-sm">
             Cost:{" "}
             <span className="text-fg font-mono tabular-nums">
               {formatPlanCost(plan.cost)}
             </span>
           </p>
-        </div>
+        ) : null}
+        <details className="group text-sm">
+          <summary className="text-fg-muted hover:text-fg cursor-pointer">
+            Show details
+          </summary>
+          <ul className="text-fg-muted mt-2 flex list-disc flex-col gap-1 pl-4">
+            {plan.effects.map((effect) => (
+              <li key={effect}>{effect}</li>
+            ))}
+          </ul>
+        </details>
       </ConfirmDialog>
     </div>
   );

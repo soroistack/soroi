@@ -144,7 +144,7 @@ export function ApprovalBatchBar({
             {approvable.map((plan) => (
               <li
                 key={plan.id}
-                className="border-line bg-raised/50 rounded-control flex flex-col gap-1.5 border p-3"
+                className="bg-raised/50 rounded-control flex flex-col gap-1.5 p-3"
               >
                 <div className="flex justify-between gap-3">
                   <span className="text-fg font-medium">{plan.summary}</span>
@@ -152,11 +152,16 @@ export function ApprovalBatchBar({
                     {formatPlanCost(plan.cost)}
                   </span>
                 </div>
-                <ul className="text-fg-muted flex list-disc flex-col gap-1 pl-4">
-                  {plan.effects.map((effect) => (
-                    <li key={effect}>{effect}</li>
-                  ))}
-                </ul>
+                <details className="group">
+                  <summary className="text-fg-muted hover:text-fg cursor-pointer">
+                    Show details
+                  </summary>
+                  <ul className="text-fg-muted mt-2 flex list-disc flex-col gap-1 pl-4">
+                    {plan.effects.map((effect) => (
+                      <li key={effect}>{effect}</li>
+                    ))}
+                  </ul>
+                </details>
               </li>
             ))}
           </ol>
