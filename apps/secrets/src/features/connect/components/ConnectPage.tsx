@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { messages } from "@soroi/auth/errors";
+import { rememberForReauth, takeAfterReauth } from "@soroi/suite/reauth-resume";
 import { Button } from "@soroi/ui";
 import { connectDesktop, connectMobile } from "~/features/connect/functions";
 import { Logo } from "~/features/shell/components/Logo";
@@ -38,8 +39,7 @@ export function ConnectPage({
   const [error, setError] = useState<string | null>(null);
   const copy = COPY[target?.kind ?? "desktop"];
 
-  async function connect(event: FormEvent) {
-    event.preventDefault();
+  async function run(resumed: boolean) {
     if (!target) return;
     setStep("busy");
     setError(null);
@@ -48,10 +48,19 @@ export function ConnectPage({
         ? await connectDesktop()
         : await connectMobile({ data: { challenge: target.challenge } });
     if (!result.ok) {
-      // Only Account may check a password. It sends the person back here to press Connect again.
+      // Only Account may check a password. It sends the person back here, and the page connects
+      // again by itself, once.
       if (result.error === "reauth_required") {
+        if (resumed) {
+          setError(messages.en.reauth_required);
+          setStep("ask");
+          return;
+        }
+        rememberForReauth("connect");
         window.location.assign(
-          accountUrl(`/reauth?next=${encodeURIComponent(window.location.href)}`),
+          accountUrl(
+            `/reauth?next=${encodeURIComponent(window.location.href)}`,
+          ),
         );
         return;
       }
@@ -76,6 +85,16 @@ export function ConnectPage({
     }
     window.location.replace(back.toString());
   }
+
+  function connect(event: FormEvent) {
+    event.preventDefault();
+    void run(false);
+  }
+
+  // effect: sessionStorage is read once, after the person comes back from Account's /reauth.
+  useEffect(() => {
+    if (target && takeAfterReauth("connect")) void run(true);
+  }, []);
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-16">
@@ -102,11 +121,7 @@ export function ConnectPage({
       {target && step !== "done" ? (
         <form onSubmit={connect} className="flex flex-col gap-4">
           {error ? <p className="text-danger text-sm">{error}</p> : null}
-          <Button
-            type="submit"
-            variant="primary"
-            disabled={step === "busy"}
-          >
+          <Button type="submit" variant="primary" disabled={step === "busy"}>
             {step === "busy" ? "Connecting…" : "Connect"}
           </Button>
         </form>

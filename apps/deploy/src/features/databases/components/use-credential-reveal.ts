@@ -6,6 +6,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
 import { useTRPC } from "~/platform/trpc-client";
 
 // The newest one-time password waiting for this person, and the password once revealed.
@@ -29,6 +30,11 @@ export function useCredentialReveal(databaseId: string) {
     }),
   );
   const next = pending[0] ?? null;
+  useResumeAfterReauth<{ revealId: string }>(
+    trpc.databases.revealCredentials.mutationKey(),
+    mutation.mutate,
+    (input) => input.revealId === next?.id,
+  );
 
   return {
     pending: next,

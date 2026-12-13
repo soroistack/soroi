@@ -1,3 +1,4 @@
+import type { ApprovalLevel } from "~/features/workspaces/workspaces";
 import {
   useMutation,
   useQueryClient,
@@ -5,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { accountUrl } from "~/features/accounts/accounts";
+import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
 import { OptionTile } from "~/features/servers/components/OptionTile";
 import {
   APPROVAL_LEVEL_TEXT,
@@ -31,6 +33,10 @@ export function ApprovalLevelCard() {
       },
       onError: (error) => toast.error(error.message),
     }),
+  );
+  useResumeAfterReauth<{ level: ApprovalLevel }>(
+    trpc.workspaces.setApprovalLevel.mutationKey(),
+    save.mutate,
   );
   const selected = save.isPending
     ? save.variables.level

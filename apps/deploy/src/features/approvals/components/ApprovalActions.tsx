@@ -2,6 +2,7 @@ import type { Plan } from "~/features/operations/operations";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
 import { formatPlanCost } from "~/features/approvals/approvals";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
@@ -51,6 +52,12 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
     await refresh();
     await navigate({ to: "/approvals" });
   }
+
+  useResumeAfterReauth<{ planId: string }>(
+    trpc.operations.approve.mutationKey(),
+    () => void approveAndRun(),
+    (input) => input.planId === plan.id && plan.status === "pending",
+  );
 
   async function rejectPlan() {
     try {

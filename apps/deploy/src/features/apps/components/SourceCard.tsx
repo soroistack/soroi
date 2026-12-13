@@ -9,6 +9,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import { Container, GitBranch } from "lucide-react";
 import { toast } from "sonner";
+import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
 import { startCommandFitsImages } from "~/features/apps/apps";
 import { DeployTokenReveal } from "~/features/apps/components/DeployTokenReveal";
 import { RepoPicker } from "~/features/apps/components/RepoPicker";
@@ -58,6 +59,11 @@ export function SourceCard({ app }: { app: AppDetailData }) {
       onSuccess: (data) => setToken(data.token),
       onError: (error) => toast.error(error.message),
     }),
+  );
+  useResumeAfterReauth<{ appId: string }>(
+    trpc.apps.createDeployToken.mutationKey(),
+    createToken.mutate,
+    (input) => input.appId === app.id,
   );
   const change = usePlannedChange(trpc.apps, {
     onExecuted: async ({ result }) => {

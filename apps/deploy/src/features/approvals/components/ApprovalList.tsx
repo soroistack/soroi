@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
 import {
   describePlanActor,
   groupPendingPlans,
@@ -9,6 +10,7 @@ import {
 } from "~/features/approvals/approvals";
 import { ApprovalBatchBar } from "~/features/approvals/components/ApprovalBatchBar";
 import { ApprovalRow } from "~/features/approvals/components/ApprovalRow";
+import { useBatchApprove } from "~/features/approvals/components/use-batch-approve";
 import { useTRPC } from "~/platform/trpc-client";
 import { Checkbox } from "~/ui/Checkbox";
 import { EmptyState } from "~/ui/EmptyState";
@@ -30,6 +32,11 @@ export function ApprovalList() {
   // Plans that left the list (approved elsewhere, expired) drop out of the selection.
   const selected = plans.filter((plan) => checked.has(plan.id));
   const groups = groupPendingPlans(plans);
+  const approve = useBatchApprove();
+  useResumeAfterReauth<{ planIds: string[] }>(
+    trpc.operations.approveMany.mutationKey(),
+    (input) => void approve(input.planIds).catch(() => undefined),
+  );
 
   function toggle(ids: string[], on: boolean) {
     setChecked((current) => {
@@ -64,6 +71,7 @@ export function ApprovalList() {
             {selected.length > 0 ? (
               <ApprovalBatchBar
                 plans={selected}
+                approve={approve}
                 onDone={() => setChecked(new Set())}
               />
             ) : null}

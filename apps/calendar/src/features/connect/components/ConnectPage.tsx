@@ -1,7 +1,8 @@
 import type { FormEvent } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { messages } from "@soroi/auth/errors";
 import { appLogos } from "@soroi/suite";
+import { rememberForReauth, takeAfterReauth } from "@soroi/suite/reauth-resume";
 import { Button } from "@soroi/ui";
 import { connectPhone } from "~/features/connect/functions";
 import { accountUrl } from "~/platform/account-links";
@@ -23,14 +24,20 @@ export function ConnectPage({
   const [step, setStep] = useState<Step>("ask");
   const [error, setError] = useState<string | null>(null);
 
-  async function connect(event: FormEvent) {
-    event.preventDefault();
+  async function run(resumed: boolean) {
     setStep("busy");
     setError(null);
     const result = await connectPhone({ data: { challenge } });
     if (!result.ok) {
-      // Only Account may check a password. It sends the person back here to press Connect again.
+      // Only Account may check a password. It sends the person back here, and the page connects
+      // again by itself, once.
       if (result.error === "reauth_required") {
+        if (resumed) {
+          setError(messages.en.reauth_required);
+          setStep("ask");
+          return;
+        }
+        rememberForReauth("connect");
         window.location.assign(
           accountUrl(
             `/reauth?next=${encodeURIComponent(window.location.href)}`,
@@ -50,6 +57,16 @@ export function ConnectPage({
   }
 
   const broken = !challenge || !state || !redirect;
+
+  function connect(event: FormEvent) {
+    event.preventDefault();
+    void run(false);
+  }
+
+  // effect: sessionStorage is read once, after the person comes back from Account's /reauth.
+  useEffect(() => {
+    if (!broken && takeAfterReauth("connect")) void run(true);
+  }, []);
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-16">

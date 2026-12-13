@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-query";
 import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
+import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
 import { DEFAULT_REGISTRY_HOST } from "~/features/apps/apps";
 import { DeployTokenReveal } from "~/features/apps/components/DeployTokenReveal";
 import { useTRPC } from "~/platform/trpc-client";
@@ -40,6 +41,11 @@ export function CiTab({ app }: { app: AppDetailData }) {
       },
       onError: (error) => toast.error(error.message),
     }),
+  );
+  useResumeAfterReauth<{ appId: string }>(
+    trpc.apps.createDeployToken.mutationKey(),
+    createToken.mutate,
+    (input) => input.appId === app.id,
   );
   const registry = useMutation(
     trpc.apps.setRegistryCredentials.mutationOptions({
