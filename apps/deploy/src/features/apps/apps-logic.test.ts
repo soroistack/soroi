@@ -413,6 +413,47 @@ describe("CI snippets", () => {
     expect(appGithub?.content).not.toContain("$app");
   });
 
+  it("pushes to Docker Hub with the Docker Hub login from CI settings", () => {
+    const [github, gitlab] = ciSnippets(
+      shop,
+      "https://dokkr.test",
+      "app",
+      "dockerhub",
+    );
+    if (!github || !gitlab) throw new Error("Missing snippets.");
+    expect(github.registry).toBe("dockerhub");
+    expect(github.content).toContain(
+      'echo "ref=docker.io/${{ vars.DOCKERHUB_USERNAME }}/shop:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"',
+    );
+    expect(github.content).toContain(
+      "password: ${{ secrets.DOCKERHUB_TOKEN }}",
+    );
+    expect(github.content).not.toContain("ghcr.io");
+    expect(github.content).not.toContain("packages: write");
+    expect(github.secrets.map(({ name, kind }) => [name, kind])).toEqual([
+      ["SOROI_DEPLOY_TOKEN", "secret"],
+      ["DOCKERHUB_USERNAME", "variable"],
+      ["DOCKERHUB_TOKEN", "secret"],
+    ]);
+    expect(gitlab.content).toContain(
+      "IMAGE: docker.io/$DOCKERHUB_USERNAME/shop:$CI_COMMIT_SHA",
+    );
+    expect(gitlab.content).toContain(
+      '- echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin',
+    );
+    expect(gitlab.content).not.toContain("CI_REGISTRY");
+    // Only secrets get the masked advice; the username stays readable.
+    expect(
+      gitlab.secrets
+        .filter((secret) => secret.description.includes("masked"))
+        .map((secret) => secret.name),
+    ).toEqual(["SOROI_DEPLOY_TOKEN", "DOCKERHUB_TOKEN"]);
+    for (const snippet of [github, gitlab]) {
+      expect(snippet.content).toContain("--data @-");
+      expect(snippet.content).not.toContain("undefined");
+    }
+  });
+
   it("builds from the root with the default Dockerfile", () => {
     const [github, gitlab] = ciSnippets(shop, "https://dokkr.test");
     expect(github?.content).toContain('context: "."');

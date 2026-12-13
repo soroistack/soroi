@@ -645,7 +645,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const changeSource = defineOperation({
     name: "app.change_source",
     description:
-      'Switches an existing app between building its git repository on the server (source kind "git") and running images that the user\'s own CI builds and sends to the deploy hook (kind "image"). Use "image" when the server is too small to build the app. Env vars, databases, domains, deploy history and the running container stay; nothing restarts until the next deploy, and rollback_app still runs earlier deployments. Switching to image keeps the repository link, so switching back needs only {kind: "git"}. After a switch to image, the person creates a deploy token on the app\'s CI tab in Soroi Deploy (shown once) and commits a workflow from that tab. CI images ignore the build mode, root directory, Dockerfile path and build command; Soroi Deploy keeps them for switching back. The start command would replace each image\'s CMD: source.startCommand keep or clear decides, and the plan says which. Needs approval. Free.',
+      'Switches an existing app between building its git repository on the server (source kind "git") and running images that the user\'s own CI builds and sends to the deploy hook (kind "image"). Use "image" when the server is too small to build the app. Env vars, databases, domains, deploy history and the running container stay; nothing restarts until the next deploy, and rollback_app still runs earlier deployments. Switching to image keeps the repository link, so switching back needs only {kind: "git"}. After a switch to image, the person creates a deploy token on the app\'s Deploy method tab in Soroi Deploy (shown once) and commits a workflow from that tab. CI images ignore the build mode, root directory, Dockerfile path and build command; Soroi Deploy keeps them for switching back. The start command would replace each image\'s CMD: source.startCommand keep or clear decides, and the plan says which. Needs approval. Free.',
     input: changeSourceInput,
     plan: async (ctx, input) => {
       const { app, git } = await resolveSourceChange(ctx, input);
@@ -670,7 +670,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
               : "Keep each image CI sends waiting until you deploy it (deploy on push is off)",
             app.deployTokenHash
               ? "The app's deploy token stays valid"
-              : "The app has no deploy token yet: create one on its CI tab. Soroi Deploy shows it once.",
+              : "The app has no deploy token yet: create one on its Deploy method tab. Soroi Deploy shows it once.",
             ...(app.repoFullName
               ? [
                   `Keep the link to ${app.repoFullName}, so switching back is one step`,

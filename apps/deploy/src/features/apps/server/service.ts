@@ -703,10 +703,15 @@ export async function getCiSnippets(
     sourceMode: app.sourceMode,
     build: app.build,
   };
+  const tokens = ["app", "workspace"] as const;
+  const registries = ["own", "dockerhub"] as const;
   return {
     deployTokenSet: app.deployTokenHash !== null,
-    snippets: ciSnippets(source, baseUrl, "app"),
-    workspaceSnippets: ciSnippets(source, baseUrl, "workspace"),
+    snippets: tokens.flatMap((token) =>
+      registries.flatMap((registry) =>
+        ciSnippets(source, baseUrl, token, registry),
+      ),
+    ),
   };
 }
 

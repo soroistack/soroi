@@ -18,8 +18,8 @@ import {
   repoUrl,
 } from "~/features/apps/components/app-status";
 import { AppActions } from "~/features/apps/components/AppActions";
-import { CiTab } from "~/features/apps/components/CiTab";
 import { DeploymentPanel } from "~/features/apps/components/DeploymentPanel";
+import { DeployMethodTab } from "~/features/apps/components/DeployMethodTab";
 import { DeploysTab } from "~/features/apps/components/DeploysTab";
 import { DomainsTab } from "~/features/apps/components/DomainsTab";
 import { EnvTab } from "~/features/apps/components/EnvTab";
@@ -205,7 +205,11 @@ export function AppDetail({
             label: "Domains",
             content: <DomainsTab app={app} />,
           },
-          { value: "ci", label: "CI", content: <CiTab app={app} /> },
+          {
+            value: "ci",
+            label: "Deploy method",
+            content: <DeployMethodTab app={app} />,
+          },
           {
             value: "metrics",
             label: "Metrics",
