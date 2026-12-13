@@ -2,31 +2,16 @@
 
 ## Commits and pushes
 
-You may commit and push to `origin` (GitHub `soroistack/soroi`) without asking first. This rule replaces "ask before every commit and push" for this repo. It covers the main checkout and every worktree in `.claude/worktrees/`.
-
 - Push the branch you work on. Before you push, rebase on its remote branch. Never force-push.
 - Commit only files that belong to your task. Never commit `.env` files or secrets.
-- A push deploys nothing. A push to `main` builds the app images (`images` workflow), but deploy-on-push is off for every Dokkr app. The `apps/*/.github` workflows do not run.
+- A push deploys nothing. A push to `main` builds the app images (`images` workflow). The `apps/*/.github` workflows do not run.
 
 ## Deploys
 
-The soroi.dev apps run in production on Dokkr (server `dokkr-server`) and build from `main` of this repo. Soroi Deploy itself runs from this repo (`apps/deploy`) at deploy.soroi.dev. Release it with the `deploy-release` workflow (`release` on).
-
-You may release without asking first. A release is: push the finished work to `main`, wait for the `images` workflow, then `deploy_app` each changed Soroi app on Dokkr. This covers every Soroi app (the soroi.dev apps, `soroi-site`, `soroi-desktop`, `auth`).
-
-Ask the owner before each of these. Approval for one does not cover the next one.
-
-- Dokkr changes other than a deploy or rollback of a Soroi app: `create_app`, `set_app_env`, domains, databases, deletes, servers.
-- The prod switch steps (`pnpm identity:import`, `pnpm workspace:enable` on prod) and DNS changes.
-- Publishing npm packages (`@soroi/auth` needs the owner's OTP anyway).
-- SSH to a server.
-
-When you deploy:
-
-- Deploy one app at a time. All builds on a server share one builder with half of its memory (2 GB on `dokkr-server`). Parallel builds run out of memory.
+- Deploy one app at a time. All builds on a server share one builder with half of its memory. Parallel builds run out of memory.
 - Before you change a build, check its peak memory locally. It must stay well under 2 GB.
 - After the deploy, check the app's health URL.
-- Never put a secret value in a tool call. The owner pastes secrets into Dokkr.
+- Never put a secret value in a tool call.
 
 ## AI only through MCP
 
