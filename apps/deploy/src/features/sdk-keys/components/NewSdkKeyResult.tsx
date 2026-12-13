@@ -1,8 +1,8 @@
 import { Button } from "~/ui/Button";
-import { CodeBlock } from "~/ui/CodeBlock";
+import { CommandSnippet } from "~/ui/CommandSnippet";
 
-// The only time the secret key is shown. Account keeps its hash.
-export function NewKeyResult({
+// The only time the secret key is shown. The database keeps its hash.
+export function NewSdkKeyResult({
   created,
   onDone,
 }: {
@@ -11,24 +11,20 @@ export function NewKeyResult({
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm">
+      <p className="text-fg text-sm">
         <span className="font-medium">{created.name}</span> is ready. Copy the
         secret key now: it is shown only once.
       </p>
-      <CodeBlock
-        label="public key"
-        file="Public key: safe in browser code"
+      <CommandSnippet
+        label="Public key: safe in browser code"
         code={created.publicKey}
       />
-      <CodeBlock
-        label="secret key"
-        file="Secret key: server only, e.g. SOROI_SECRET_KEY"
+      <CommandSnippet
+        label="Secret key: server only, e.g. SOROI_SECRET_KEY"
         code={created.secretKey}
       />
       <div>
-        <Button variant="secondary" onClick={onDone}>
-          Done
-        </Button>
+        <Button onClick={onDone}>Done</Button>
       </div>
     </div>
   );

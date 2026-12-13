@@ -34,6 +34,13 @@ const PROJECT_KEYS = [
   "grant update (last_used_at) on keys.project_keys to {role}",
 ];
 
+// Deploy shows the SDK keys page: it makes and revokes keys. Account keeps the migrations and the e-mail sends.
+const MANAGE_PROJECT_KEYS = [
+  "grant usage on schema keys to {role}",
+  "grant select, insert on keys.project_keys to {role}",
+  "grant update (revoked_at, last_used_at) on keys.project_keys to {role}",
+];
+
 const EXTRA: Partial<Record<string, string[]>> = {
   // Deleting a workspace deletes its secrets.
   secrets: [
@@ -48,6 +55,7 @@ const EXTRA: Partial<Record<string, string[]>> = {
   errors: PROJECT_KEYS,
   analytics: PROJECT_KEYS,
   issues: PROJECT_KEYS,
+  deploy: MANAGE_PROJECT_KEYS,
 };
 
 export async function grantAppAccess(pool: pg.Pool) {

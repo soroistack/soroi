@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as InviteRouteImport } from './routes/invite'
+import { Route as KeysRouteImport } from './routes/keys'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as ReauthRouteImport } from './routes/reauth'
@@ -30,7 +31,6 @@ import { Route as OauthRegisterRouteImport } from './routes/oauth.register'
 import { Route as OauthRevokeRouteImport } from './routes/oauth.revoke'
 import { Route as OauthTokenRouteImport } from './routes/oauth.token'
 import { Route as AppAgentsIndexRouteImport } from './routes/_app.agents.index'
-import { Route as AppKeysIndexRouteImport } from './routes/_app.keys.index'
 import { Route as AppPeopleIndexRouteImport } from './routes/_app.people.index'
 import { Route as AppProfileIndexRouteImport } from './routes/_app.profile.index'
 import { Route as AppSecurityIndexRouteImport } from './routes/_app.security.index'
@@ -55,6 +55,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const InviteRoute = InviteRouteImport.update({
   id: '/invite',
   path: '/invite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KeysRoute = KeysRouteImport.update({
+  id: '/keys',
+  path: '/keys',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -144,11 +149,6 @@ const AppAgentsIndexRoute = AppAgentsIndexRouteImport.update({
   path: '/agents/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppKeysIndexRoute = AppKeysIndexRouteImport.update({
-  id: '/keys/',
-  path: '/keys/',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppPeopleIndexRoute = AppPeopleIndexRouteImport.update({
   id: '/people/',
   path: '/people/',
@@ -185,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/connect': typeof ConnectRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/invite': typeof InviteRoute
+  '/keys': typeof KeysRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/reauth': typeof ReauthRoute
@@ -203,7 +204,6 @@ export interface FileRoutesByFullPath {
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents/': typeof AppAgentsIndexRoute
-  '/keys/': typeof AppKeysIndexRoute
   '/people/': typeof AppPeopleIndexRoute
   '/profile/': typeof AppProfileIndexRoute
   '/security/': typeof AppSecurityIndexRoute
@@ -213,6 +213,7 @@ export interface FileRoutesByTo {
   '/connect': typeof ConnectRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/invite': typeof InviteRoute
+  '/keys': typeof KeysRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/reauth': typeof ReauthRoute
@@ -232,7 +233,6 @@ export interface FileRoutesByTo {
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents': typeof AppAgentsIndexRoute
-  '/keys': typeof AppKeysIndexRoute
   '/people': typeof AppPeopleIndexRoute
   '/profile': typeof AppProfileIndexRoute
   '/security': typeof AppSecurityIndexRoute
@@ -244,6 +244,7 @@ export interface FileRoutesById {
   '/connect': typeof ConnectRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/invite': typeof InviteRoute
+  '/keys': typeof KeysRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/reauth': typeof ReauthRoute
@@ -263,7 +264,6 @@ export interface FileRoutesById {
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/agents/': typeof AppAgentsIndexRoute
-  '/_app/keys/': typeof AppKeysIndexRoute
   '/_app/people/': typeof AppPeopleIndexRoute
   '/_app/profile/': typeof AppProfileIndexRoute
   '/_app/security/': typeof AppSecurityIndexRoute
@@ -276,6 +276,7 @@ export interface FileRouteTypes {
     | '/connect'
     | '/forgot-password'
     | '/invite'
+    | '/keys'
     | '/login'
     | '/mcp'
     | '/reauth'
@@ -294,7 +295,6 @@ export interface FileRouteTypes {
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents/'
-    | '/keys/'
     | '/people/'
     | '/profile/'
     | '/security/'
@@ -304,6 +304,7 @@ export interface FileRouteTypes {
     | '/connect'
     | '/forgot-password'
     | '/invite'
+    | '/keys'
     | '/login'
     | '/mcp'
     | '/reauth'
@@ -323,7 +324,6 @@ export interface FileRouteTypes {
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents'
-    | '/keys'
     | '/people'
     | '/profile'
     | '/security'
@@ -334,6 +334,7 @@ export interface FileRouteTypes {
     | '/connect'
     | '/forgot-password'
     | '/invite'
+    | '/keys'
     | '/login'
     | '/mcp'
     | '/reauth'
@@ -353,7 +354,6 @@ export interface FileRouteTypes {
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/_app/agents/'
-    | '/_app/keys/'
     | '/_app/people/'
     | '/_app/profile/'
     | '/_app/security/'
@@ -365,6 +365,7 @@ export interface RootRouteChildren {
   ConnectRoute: typeof ConnectRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   InviteRoute: typeof InviteRoute
+  KeysRoute: typeof KeysRoute
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
   ReauthRoute: typeof ReauthRoute
@@ -412,6 +413,13 @@ declare module '@tanstack/react-router' {
       path: '/invite'
       fullPath: '/invite'
       preLoaderRoute: typeof InviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/keys': {
+      id: '/keys'
+      path: '/keys'
+      fullPath: '/keys'
+      preLoaderRoute: typeof KeysRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -533,13 +541,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAgentsIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/keys/': {
-      id: '/_app/keys/'
-      path: '/keys'
-      fullPath: '/keys/'
-      preLoaderRoute: typeof AppKeysIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/people/': {
       id: '/_app/people/'
       path: '/people'
@@ -588,7 +589,6 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppAgentsIndexRoute: typeof AppAgentsIndexRoute
-  AppKeysIndexRoute: typeof AppKeysIndexRoute
   AppPeopleIndexRoute: typeof AppPeopleIndexRoute
   AppProfileIndexRoute: typeof AppProfileIndexRoute
   AppSecurityIndexRoute: typeof AppSecurityIndexRoute
@@ -598,7 +598,6 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppAgentsIndexRoute: AppAgentsIndexRoute,
-  AppKeysIndexRoute: AppKeysIndexRoute,
   AppPeopleIndexRoute: AppPeopleIndexRoute,
   AppProfileIndexRoute: AppProfileIndexRoute,
   AppSecurityIndexRoute: AppSecurityIndexRoute,
@@ -612,6 +611,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConnectRoute: ConnectRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   InviteRoute: InviteRoute,
+  KeysRoute: KeysRoute,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
   ReauthRoute: ReauthRoute,
