@@ -35,8 +35,20 @@ describe.skipIf(!databaseUrl)("SDK keys router (database)", () => {
     const { sdkKeysRouter } = await import("~/features/sdk-keys/server/router");
     const { identityQuery } =
       await import("~/features/accounts/server/service");
+    const { Workspace } = await import("~/features/workspaces/server/schema");
+    const { AuditEvent } = await import("~/features/audit/server/schema");
+    const drizzle = await import("drizzle-orm");
     const createCaller = trpc.createCallerFactory(sdkKeysRouter);
-    return { db, pool, trpc, createCaller, identityQuery };
+    return {
+      db,
+      pool,
+      trpc,
+      createCaller,
+      identityQuery,
+      Workspace,
+      AuditEvent,
+      drizzle,
+    };
   }
 
   async function createPerson(name: string) {
@@ -45,11 +57,24 @@ describe.skipIf(!databaseUrl)("SDK keys router (database)", () => {
     return person;
   }
 
-  // A Soroi workspace without Deploy: SDK keys must work there too.
+  // SDK keys work only in workspaces with Deploy enabled.
   async function createWorkspace(owner: { id: string; name: string }) {
-    const workspace = await identityPeople.createSoroiWorkspace(owner);
+    const workspace = await identityPeople.createTestWorkspace(
+      modules.db,
+      owner,
+    );
     workspaceIds.push(workspace.id);
     return workspace;
+  }
+
+  async function auditTypes(workspaceId: string) {
+    const { db, AuditEvent, drizzle } = modules;
+    const rows = await db
+      .select({ type: AuditEvent.type, label: AuditEvent.subjectLabel })
+      .from(AuditEvent)
+      .where(drizzle.eq(AuditEvent.workspaceId, workspaceId))
+      .orderBy(AuditEvent.createdAt);
+    return rows;
   }
 
   function callerFor(
@@ -91,13 +116,19 @@ describe.skipIf(!databaseUrl)("SDK keys router (database)", () => {
   });
 
   afterAll(async () => {
+    const { db, Workspace, drizzle } = modules;
+    if (workspaceIds.length > 0) {
+      await db
+        .delete(Workspace)
+        .where(drizzle.inArray(Workspace.id, workspaceIds));
+    }
     await identityPeople.deleteTestIdentity({ userIds, workspaceIds });
     await identityPeople.closeTestIdentity();
     await modules.pool.end();
     vi.unstubAllEnvs();
   });
 
-  it("makes, lists and revokes keys in a workspace without Deploy", async () => {
+  it("makes, lists and revokes keys and records both in the audit log", async () => {
     const ada = await createPerson("Ada");
     const workspace = await createWorkspace(ada);
     const caller = callerFor(ada, workspace.id);
@@ -136,6 +167,10 @@ describe.skipIf(!databaseUrl)("SDK keys router (database)", () => {
 
     await caller.revoke({ id: created.id });
     expect((await caller.list()).keys).toEqual([]);
+    expect(await auditTypes(workspace.id)).toEqual([
+      { type: "sdk_key.created", label: "Shop" },
+      { type: "sdk_key.revoked", label: "Shop" },
+    ]);
     await expect(caller.revoke({ id: created.id })).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
@@ -184,5 +219,16 @@ describe.skipIf(!databaseUrl)("SDK keys router (database)", () => {
     await expect(asEve.revoke({ id: key.id })).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
+  });
+
+  it("refuses a Soroi workspace without Deploy", async () => {
+    const fay = await createPerson("Fay");
+    const side = await identityPeople.createSoroiWorkspace(fay, "Side");
+    workspaceIds.push(side.id);
+    const caller = callerFor(fay, side.id);
+    await expect(caller.list()).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(
+      caller.create({ name: "Side site", products: ["errors"] }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });

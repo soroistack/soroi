@@ -1,9 +1,13 @@
 import type { KeyProduct } from "@soroi/suite/project-keys";
+import type { AuditActor } from "~/features/audit/server/service";
+import type { DbOrTx } from "~/platform/db";
 import { newKeyPair } from "@soroi/suite/project-keys";
 import { identityQuery } from "~/features/accounts/server/service";
+import { recordEvent } from "~/features/audit/server/service";
 
 // SDK keys live in schema "keys" of Account's database. Account runs the migrations and grants
 // Deploy its rights; Errors, Analytics and Issues check the keys that the SDK sends.
+// The audit events go to Deploy's own database, so they are not in one transaction with the key.
 
 interface KeyRow {
   id: string;
@@ -34,12 +38,16 @@ export async function listSdkKeys(workspaceId: string) {
 }
 
 // The secret key leaves the server only in this answer. The database keeps its hash.
-export async function createSdkKey(input: {
-  workspaceId: string;
-  userId: string;
-  name: string;
-  products: KeyProduct[];
-}) {
+export async function createSdkKey(
+  db: DbOrTx,
+  input: {
+    workspaceId: string;
+    actor: AuditActor;
+    name: string;
+    products: KeyProduct[];
+  },
+) {
+  const products = [...new Set(input.products)];
   const pair = newKeyPair();
   const { rows } = await identityQuery<{ id: string }>(
     `insert into keys.project_keys
@@ -51,12 +59,21 @@ export async function createSdkKey(input: {
       pair.publicKey,
       pair.secretHash,
       pair.secretHint,
-      [...new Set(input.products)],
-      input.userId,
+      products,
+      input.actor.id,
     ],
   );
+  const id = rows[0]?.id;
+  if (!id) throw new Error("SDK key insert returned no row.");
+  await recordEvent(db, {
+    workspaceId: input.workspaceId,
+    actor: input.actor,
+    type: "sdk_key.created",
+    subject: { type: "sdk_key", id, label: input.name },
+    details: { products },
+  });
   return {
-    id: rows[0]?.id ?? "",
+    id,
     name: input.name,
     publicKey: pair.publicKey,
     secretKey: pair.secretKey,
@@ -64,11 +81,23 @@ export async function createSdkKey(input: {
 }
 
 // Apps cache a key for up to a minute, so a revoked key stops working within that time.
-export async function revokeSdkKey(workspaceId: string, id: string) {
-  const { rowCount } = await identityQuery(
+export async function revokeSdkKey(
+  db: DbOrTx,
+  args: { workspaceId: string; actor: AuditActor; id: string },
+) {
+  const { rows } = await identityQuery<{ name: string }>(
     `update keys.project_keys set revoked_at = now()
-     where id = $1 and workspace_id = $2 and revoked_at is null`,
-    [id, workspaceId],
+     where id = $1 and workspace_id = $2 and revoked_at is null
+     returning name`,
+    [args.id, args.workspaceId],
   );
-  return (rowCount ?? 0) > 0;
+  const row = rows[0];
+  if (!row) return false;
+  await recordEvent(db, {
+    workspaceId: args.workspaceId,
+    actor: args.actor,
+    type: "sdk_key.revoked",
+    subject: { type: "sdk_key", id: args.id, label: row.name },
+  });
+  return true;
 }

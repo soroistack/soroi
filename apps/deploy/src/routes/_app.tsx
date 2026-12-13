@@ -8,13 +8,11 @@ export const Route = createFileRoute("/_app")({
     cachedUser(context.queryClient, {
       redirect: location.href,
       allowSignedOut: location.pathname === "/",
-      allowNotEnabled: location.pathname === "/sdk-keys",
     }),
   loader: async ({ context }) => {
     // "2 min ago" labels render from this time on the server and in hydration (useNow).
     const renderedAt = Date.now();
-    // SDK keys open in workspaces without Deploy too. They get the page without the Deploy shell.
-    if (!context.user || !context.deployEnabled) return { renderedAt };
+    if (!context.user) return { renderedAt };
     const { queryClient, trpc } = context;
     await Promise.all([
       queryClient.ensureQueryData(trpc.workspaces.me.queryOptions()),

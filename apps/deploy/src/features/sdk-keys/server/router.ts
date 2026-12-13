@@ -1,47 +1,21 @@
 import { KEY_PRODUCTS } from "@soroi/suite/project-keys";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
-import { membershipOf } from "~/features/accounts/server/service";
 import {
   createSdkKey,
   listSdkKeys,
   revokeSdkKey,
 } from "~/features/sdk-keys/server/service";
-import {
-  canManageWorkspace,
-  toWorkspaceRole,
-} from "~/features/workspaces/workspaces";
-import {
-  createTRPCRouter,
-  protectedProcedure,
-  WORKSPACE_HEADER,
-} from "~/platform/trpc";
+import { activeWorkspaceProcedure } from "~/features/workspaces/server/active-workspace-procedure";
+import { canManageWorkspace } from "~/features/workspaces/workspaces";
+import { createTRPCRouter, workspaceProcedure } from "~/platform/trpc";
 
-// SDK keys belong to the Soroi workspace, not to Deploy. A workspace without Deploy enabled
-// still makes keys, so this checks the membership only.
-const memberProcedure = protectedProcedure.use(async ({ ctx, next }) => {
-  const workspaceId =
-    ctx.headers.get(WORKSPACE_HEADER) ?? ctx.session.session.workspaceId;
-  const membership = workspaceId
-    ? await membershipOf(ctx.user.id, workspaceId)
-    : null;
-  if (!workspaceId || !membership) {
-    throw new TRPCError({
-      code: "FORBIDDEN",
-      message: "Pick a workspace in Soroi Account first.",
-    });
-  }
-  return next({
-    ctx: {
-      workspaceId,
-      workspaceName: membership.workspaceName,
-      canManage: canManageWorkspace(toWorkspaceRole(membership.role)),
-    },
-  });
-});
+function userActor(user: { id: string; name?: string | null }) {
+  return { type: "user" as const, id: user.id, label: user.name ?? null };
+}
 
-const managerProcedure = memberProcedure.use(({ ctx, next }) => {
-  if (!ctx.canManage) {
+const managerProcedure = activeWorkspaceProcedure.use(({ ctx, next }) => {
+  if (!canManageWorkspace(ctx.workspaceRole)) {
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "Owners and admins make and revoke keys.",
@@ -51,10 +25,10 @@ const managerProcedure = memberProcedure.use(({ ctx, next }) => {
 });
 
 export const sdkKeysRouter = createTRPCRouter({
-  list: memberProcedure.query(async ({ ctx }) => ({
-    workspaceName: ctx.workspaceName,
-    canManage: ctx.canManage,
-    keys: await listSdkKeys(ctx.workspaceId),
+  list: workspaceProcedure.query(async ({ ctx }) => ({
+    workspaceName: ctx.workspace.name,
+    canManage: canManageWorkspace(ctx.workspaceRole),
+    keys: await listSdkKeys(ctx.workspace.id),
   })),
 
   create: managerProcedure
@@ -67,9 +41,9 @@ export const sdkKeysRouter = createTRPCRouter({
       }),
     )
     .mutation(({ ctx, input }) =>
-      createSdkKey({
-        workspaceId: ctx.workspaceId,
-        userId: ctx.user.id,
+      createSdkKey(ctx.db, {
+        workspaceId: ctx.workspace.id,
+        actor: userActor(ctx.user),
         name: input.name,
         products: input.products,
       }),
@@ -78,7 +52,12 @@ export const sdkKeysRouter = createTRPCRouter({
   revoke: managerProcedure
     .input(z.object({ id: z.uuid() }))
     .mutation(async ({ ctx, input }) => {
-      if (!(await revokeSdkKey(ctx.workspaceId, input.id))) {
+      const revoked = await revokeSdkKey(ctx.db, {
+        workspaceId: ctx.workspace.id,
+        actor: userActor(ctx.user),
+        id: input.id,
+      });
+      if (!revoked) {
         throw new TRPCError({ code: "NOT_FOUND", message: "No such key." });
       }
       return { ok: true as const };

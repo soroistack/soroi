@@ -20,15 +20,11 @@ import { db } from "~/platform/db";
 // The Start compiler replaces the handlers with RPC calls in the client bundle.
 
 // Sends signed-out visitors to the Soroi Account login and brings them back to `redirect` afterwards.
-// A workspace without Deploy goes to /not-enabled, except on pages with `allowNotEnabled`
-// (SDK keys). With `allowSignedOut` ("/" and its landing page) a signed-out visitor gets `user: null`.
+// A workspace without Deploy goes to /not-enabled. With `allowSignedOut` ("/" and its landing page)
+// a signed-out visitor gets `user: null`.
 export const requireUser = createServerFn({ method: "GET" })
   .validator(
-    z.object({
-      redirect: z.string(),
-      allowSignedOut: z.boolean().optional(),
-      allowNotEnabled: z.boolean().optional(),
-    }),
+    z.object({ redirect: z.string(), allowSignedOut: z.boolean().optional() }),
   )
   .handler(async ({ data }) => {
     const viewer = await viewerFromHeaders(getRequestHeaders());
@@ -41,9 +37,9 @@ export const requireUser = createServerFn({ method: "GET" })
       viewer.user.id,
       viewer.session.workspaceId,
     );
-    const notEnabled = !access.ok && access.reason === "not_enabled";
-    if (!access.ok && !(notEnabled && data.allowNotEnabled)) {
-      if (notEnabled) throw redirect({ to: "/not-enabled" });
+    if (!access.ok) {
+      if (access.reason === "not_enabled")
+        throw redirect({ to: "/not-enabled" });
       throw redirect({ href: accountUrl("/welcome") });
     }
     const { id, name, email } = viewer.user;
@@ -52,7 +48,7 @@ export const requireUser = createServerFn({ method: "GET" })
       viewer.session.workspaceId,
       id,
     );
-    return { user: { id, name, email, color }, deployEnabled: access.ok };
+    return { user: { id, name, email, color } };
   });
 
 type SignedIn = Awaited<ReturnType<typeof requireUser>>;
@@ -61,18 +57,11 @@ type SignedIn = Awaited<ReturnType<typeof requireUser>>;
 // click to another page waits for no request. A workspace switch reloads the page.
 export async function cachedUser(
   queryClient: QueryClient,
-  data: {
-    redirect: string;
-    allowSignedOut?: boolean;
-    allowNotEnabled?: boolean;
-  },
+  data: { redirect: string; allowSignedOut?: boolean },
 ): Promise<SignedIn> {
   const key = ["signed-in-user"];
   const cached = queryClient.getQueryData<SignedIn>(key);
-  if (cached?.user && (cached.deployEnabled || data.allowNotEnabled)) {
-    return cached;
-  }
-  if (cached?.user) throw redirect({ to: "/not-enabled" });
+  if (cached?.user) return cached;
   const signedIn = await requireUser({ data });
   if (signedIn.user) {
     await queryClient.ensureQueryData({

@@ -12,13 +12,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       matches.some((match) => match.staticData.shell === false),
   });
   // The shell needs the `_app` loader's data. A signed-out visitor at "/" sees the landing
-  // page, and a URL outside every route shows a bare "not found". A workspace without Deploy
-  // reaches only SDK keys, without the Deploy shell.
+  // page, and a URL outside every route shows a bare "not found".
   const signedIn = useMatch({
     from: "/_app",
     shouldThrow: false,
-    select: (match) =>
-      match.context.user !== null && match.context.deployEnabled === true,
+    select: (match) => match.context.user !== null,
   });
 
   if (bare || !signedIn) return <RouteTransition>{children}</RouteTransition>;
