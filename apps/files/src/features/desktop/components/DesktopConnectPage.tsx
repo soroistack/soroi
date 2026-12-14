@@ -68,9 +68,8 @@ export function DesktopConnectPage() {
             A desktop app on this computer, like Burrow, may open, add and
             delete your files in{" "}
             <strong className="text-fg">{session.workspace?.name}</strong> as{" "}
-            <strong className="text-fg">{session.user.email}</strong>, and send
-            files to Soroi Sign. Connect only if you just started sign-in in the
-            app.
+            <strong className="text-fg">{session.user.email}</strong>. Connect
+            only if you just started sign-in in the app.
           </p>
         )}
       </div>

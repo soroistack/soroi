@@ -3,7 +3,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { auth } from "~/platform/auth";
 
 // Makes an API token for a desktop app, like Burrow. The token works in the current workspace only.
-// "sign" lets Burrow send files to Soroi Sign (its import route only).
 // Needs a sign-in in the last 15 minutes. Else it returns reauth_required, and the page sends
 // the person to Account's /reauth.
 export const connectDesktop = createServerFn({ method: "POST" }).handler(
@@ -13,7 +12,7 @@ export const connectDesktop = createServerFn({ method: "POST" }).handler(
     const result = await auth.tokens.create({
       name: "Files desktop",
       workspaceId: current.workspace.id,
-      scopes: ["files", "sign"],
+      scopes: ["files"],
       expiresInDays: 365,
     });
     if (!result.ok) return result;
