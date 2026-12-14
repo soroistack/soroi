@@ -1,4 +1,6 @@
 import type { IssueTab } from "~/features/issues/issue-tabs";
+import { useRef } from "react";
+import { focusFindField, useFindShortcut } from "@soroi/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { cn } from "~/ui/class-names";
@@ -18,6 +20,8 @@ export function InboxToolbar({
   query?: string;
 }) {
   const navigate = useNavigate();
+  const searchBox = useRef<HTMLInputElement>(null);
+  useFindShortcut(() => focusFindField(searchBox.current));
   const tabs = [
     {
       id: "inbox" as const,
@@ -64,6 +68,7 @@ export function InboxToolbar({
       >
         <Search className="text-fg-subtle pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
         <input
+          ref={searchBox}
           name="q"
           defaultValue={query}
           placeholder="Search errors"
