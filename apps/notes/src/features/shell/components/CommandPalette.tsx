@@ -1,10 +1,14 @@
 import type { PagePlan } from "~/features/pages/plan";
 import { useEffect, useRef, useState } from "react";
 import { suiteLinks } from "@soroi/suite";
-import { onOpenSuiteSwitcher } from "@soroi/ui";
+import { onOpenSuiteSwitcher, useFindShortcut } from "@soroi/ui";
 import { Kbd, Modal, cn } from "@soroi/ui";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useNavigate, useRouteContext } from "@tanstack/react-router";
+import {
+  useNavigate,
+  useRouteContext,
+  useRouterState,
+} from "@tanstack/react-router";
 import {
   Circle,
   CircleCheck,
@@ -46,6 +50,14 @@ export function CommandPalette() {
   const navigate = useNavigate();
   const { session } = useRouteContext({ from: "/_app" });
   const [open, setOpen] = useState(false);
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  // Ctrl+F on a list of pages opens this search in place of the browser find bar.
+  useFindShortcut(
+    () => setOpen(true),
+    pathname === "/" || pathname === "/tasks" || pathname === "/backlog",
+  );
   const [text, setText] = useState("");
   const [index, setIndex] = useState(0);
   // Chrome sends hover events when rows move under a still pointer. Only a real move picks a row.
