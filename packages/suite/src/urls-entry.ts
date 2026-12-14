@@ -2,4 +2,4 @@
 export type { SuiteApp, SuiteAppId } from "./apps";
 export { desktopApps, liveApps, suiteApp, suiteApps } from "./apps";
 export { appRuns, suiteRuntime } from "./runtime";
-export { appUrl, DESKTOP_URL, desktopAppUrl, isLocal, siteUrl, suiteOrigins } from "./urls";
+export { appUrl, DESKTOP_URL, desktopAppUrl, isLocal, siteUrl, STATUS_URL, suiteOrigins } from "./urls";

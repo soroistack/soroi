@@ -1,4 +1,4 @@
-import { DESKTOP_URL } from "@soroi/suite";
+import { DESKTOP_URL, STATUS_URL } from "@soroi/suite";
 import { brand } from "~/features/brand/brand";
 import { BrandMark } from "~/features/brand/components/BrandMark";
 
@@ -15,6 +15,9 @@ export function SiteFooter() {
         </a>
         <a href={DESKTOP_URL} className="hover:text-fg">
           Desktop apps
+        </a>
+        <a href={STATUS_URL} className="hover:text-fg">
+          Status
         </a>
         <a href={brand.signInHref} className="hover:text-fg">
           Log in

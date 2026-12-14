@@ -6,6 +6,9 @@ export const SITE_DEV_PORT = 3080;
 // The other half of Soroi: apps for the desktop.
 export const DESKTOP_URL = "https://desktop.soroi.dev";
 
+// Soroi's own public status page in Soroi Monitor.
+export const STATUS_URL = "https://status.soroi.dev/soroi";
+
 /** The page of an app's desktop version on the Soroi Desktop site. */
 export function desktopAppUrl(id: SuiteAppId): string {
   return `${DESKTOP_URL}/${id}`;
