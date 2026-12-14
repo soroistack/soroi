@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
-import { Route as SignRouteImport } from './routes/sign'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppDocumentsRouteImport } from './routes/_app.documents'
 import { Route as AppSharedRouteImport } from './routes/_app.shared'
@@ -37,11 +36,6 @@ const DesktopRoute = DesktopRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignRoute = SignRouteImport.update({
-  id: '/sign',
-  path: '/sign',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -104,7 +98,6 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
-  '/sign': typeof SignRoute
   '/documents': typeof AppDocumentsRoute
   '/shared': typeof AppSharedRoute
   '/trash': typeof AppTrashRoute
@@ -119,7 +112,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
-  '/sign': typeof SignRoute
   '/documents': typeof AppDocumentsRoute
   '/shared': typeof AppSharedRoute
   '/trash': typeof AppTrashRoute
@@ -137,7 +129,6 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
-  '/sign': typeof SignRoute
   '/_app/documents': typeof AppDocumentsRoute
   '/_app/shared': typeof AppSharedRoute
   '/_app/trash': typeof AppTrashRoute
@@ -156,7 +147,6 @@ export interface FileRouteTypes {
     | '/'
     | '/desktop'
     | '/mcp'
-    | '/sign'
     | '/documents'
     | '/shared'
     | '/trash'
@@ -171,7 +161,6 @@ export interface FileRouteTypes {
   to:
     | '/desktop'
     | '/mcp'
-    | '/sign'
     | '/documents'
     | '/shared'
     | '/trash'
@@ -188,7 +177,6 @@ export interface FileRouteTypes {
     | '/_app'
     | '/desktop'
     | '/mcp'
-    | '/sign'
     | '/_app/documents'
     | '/_app/shared'
     | '/_app/trash'
@@ -206,7 +194,6 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   DesktopRoute: typeof DesktopRoute
   McpRoute: typeof McpRoute
-  SignRoute: typeof SignRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiUploadRoute: typeof ApiUploadRoute
   AuthSplatRoute: typeof AuthSplatRoute
@@ -235,13 +222,6 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sign': {
-      id: '/sign'
-      path: '/sign'
-      fullPath: '/sign'
-      preLoaderRoute: typeof SignRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -348,7 +328,6 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   DesktopRoute: DesktopRoute,
   McpRoute: McpRoute,
-  SignRoute: SignRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiUploadRoute: ApiUploadRoute,
   AuthSplatRoute: AuthSplatRoute,

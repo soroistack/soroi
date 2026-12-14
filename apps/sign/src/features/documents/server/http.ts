@@ -18,7 +18,7 @@ import {
   ownDocument,
 } from "~/features/documents/server/service";
 import { readBlob } from "~/features/storage/server/blob-store";
-import { auth } from "~/platform/auth";
+import { auth, desktopAuth } from "~/platform/auth";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
@@ -62,6 +62,35 @@ async function requestOwner(
     workspaceId: current.workspace.id,
     name: user.name ?? "",
     email: user.email,
+  };
+}
+
+/**
+ * The owner behind a desktop app's `Authorization: Bearer fi_…` token. "missing-scope": a token
+ * made before Files added "sign". The person connects the app again.
+ */
+async function tokenOwner(
+  request: Request,
+): Promise<Owner | "missing-scope" | null> {
+  // Only the token goes to the auth check. Cookies of the request stay out.
+  const api = desktopAuth.withRequest(
+    new Request(request.url, {
+      headers: {
+        authorization: request.headers.get("authorization") ?? "",
+        "user-agent": request.headers.get("user-agent") ?? "",
+      },
+    }),
+  );
+  const current = await api.session();
+  if (!current) return null;
+  if (!current.scopes?.includes("sign")) return "missing-scope";
+  const workspace = await api.workspaces.current().catch(() => null);
+  if (!workspace) return null;
+  return {
+    userId: current.user.id,
+    workspaceId: workspace.workspace.id,
+    name: current.user.name ?? "",
+    email: current.user.email,
   };
 }
 
@@ -113,7 +142,8 @@ export const importPreflight = (request: Request) =>
 
 /**
  * POST /api/import from another Soroi app ("Send to Sign"): a form with `file`, and optional
- * `title` and `source`. The browser sends the shared session cookie. Answers with the page to open.
+ * `title` and `source`. A browser sends the shared session cookie, Burrow its `fi_` token.
+ * Answers with the page to open.
  */
 export async function handleImport(request: Request) {
   const headers = corsHeaders(request);
@@ -122,7 +152,17 @@ export async function handleImport(request: Request) {
   if (origin && !suiteOrigins(env.SOROI_DOMAIN).includes(origin))
     return Response.json({ message: "Not allowed." }, { status: 403 });
   try {
-    const owner = await requestOwner(request, headers);
+    const owner = request.headers.has("authorization")
+      ? await tokenOwner(request)
+      : await requestOwner(request, headers);
+    if (owner === "missing-scope")
+      return Response.json(
+        {
+          message:
+            "This app may not send files to Sign yet. Disconnect Soroi in its settings and connect again.",
+        },
+        { status: 403, headers },
+      );
     if (!owner) return unauthorized(headers);
     await readBody(request.clone());
     const form = await request.formData();

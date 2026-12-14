@@ -1,6 +1,4 @@
-import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
-import { resolve } from "~/features/dav/server/tree";
 import { linkedFiles } from "~/features/linked/server/linked";
 import {
   createFolder,
@@ -42,22 +40,6 @@ export const nodesRouter = createTRPCRouter({
       ...(await getNode(ctx.db, ctx.actor, input.id)),
       now: new Date(),
     })),
-  // A file by its WebDAV path, like `My files/Signing/a.pdf`. Burrow opens pages by path.
-  byPath: memberProcedure
-    .input(z.object({ path: z.string().min(1).max(4000) }))
-    .query(async ({ ctx, input }) => {
-      const target = await resolve(
-        ctx.db,
-        ctx.actor,
-        input.path.split("/").filter(Boolean),
-      );
-      if (target?.kind !== "node" || target.entry.kind !== "file")
-        throw new TRPCError({ code: "NOT_FOUND", message: "No such file." });
-      return {
-        ...(await getNode(ctx.db, ctx.actor, target.entry.id)),
-        now: new Date(),
-      };
-    }),
   shared: memberProcedure.query(async ({ ctx }) => ({
     items: await listSharedWithMe(ctx.db, ctx.actor),
     now: new Date(),

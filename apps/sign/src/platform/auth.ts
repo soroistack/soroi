@@ -1,3 +1,4 @@
+import type { AuthConfig } from "@soroi/auth";
 import { createAuth, password, pg } from "@soroi/auth";
 import { tanstackStart } from "@soroi/auth/tanstack";
 import { suiteOrigins } from "@soroi/suite/urls";
@@ -10,7 +11,7 @@ export type Role = (typeof ROLES)[number];
 
 // Soroi Account signs people in. Files reads the shared session cookie and the same
 // users and workspaces from the suite's identity database.
-export const auth = createAuth({
+const config = {
   url: env.BASE_URL,
   secret: env.AUTH_SECRET,
   db: pg(pool),
@@ -34,4 +35,15 @@ export const auth = createAuth({
   workspaces: { roles: ROLES },
   rateLimit: env.APP_ENV !== "test",
   devLogin: env.DEV_LOGIN,
+} satisfies AuthConfig;
+
+export const auth = createAuth(config);
+
+// Burrow sends files with the API token it got from Files (`fi_`, scope "sign"). Only
+// POST /api/import reads this one. The main `auth` never accepts tokens, so a token cannot
+// open documents or anything else in Sign.
+export const desktopAuth = createAuth({
+  ...config,
+  migrate: "manual",
+  tokens: { prefix: "fi" },
 });
