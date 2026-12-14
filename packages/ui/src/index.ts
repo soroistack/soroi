@@ -33,3 +33,5 @@ export { UserMenu } from "./shell/UserMenu";
 export type { UserMenuItem } from "./shell/user-menu-item";
 export { WorkspaceSwitcher } from "./shell/WorkspaceSwitcher";
 export type { WorkspaceItemNoun } from "./shell/workspace-items";
+export { focusFindField, isFindShortcut } from "./shortcuts/find-shortcut";
+export { useFindShortcut } from "./shortcuts/use-find-shortcut";
