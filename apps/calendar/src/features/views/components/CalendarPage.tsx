@@ -1,8 +1,8 @@
 import type { EventForm } from "~/features/events/event-form";
 import type { NotesTask, TaskDraft } from "~/features/tasks/plan";
-import type { DayKey, View } from "~/features/views/days";
+import type { DayKey, PointedSlot, View } from "~/features/views/days";
 import type { ShownEvent } from "~/features/views/layout";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Modal } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
@@ -115,6 +115,7 @@ export function CalendarPage() {
     ) ?? list.listed.find((row) => row.role === "owner" && !row.feed)!;
 
   const [dialog, setDialog] = useState<Dialog>(null);
+  const pointed = useRef<PointedSlot | null>(null);
   // A link with a new event opens the dialog filled in. The Modal portals into document.body,
   // so it opens after the first render, not in the server render.
   useEffect(() => {
@@ -154,6 +155,13 @@ export function CalendarPage() {
       eventId: null,
       form: newEventForm({ calendarId: defaultCalendar.id, day, minutes }),
     });
+  }
+  // C and N open the new event at the spot under the pointer. Off the grid it is 09:00 on the shown day.
+  function openAtPointer() {
+    const slot = pointed.current;
+    const day = slot ? days[slot.dayIndex] : undefined;
+    if (slot && day) openNew(day, slot.minutes);
+    else openNew(anchor, 9 * 60);
   }
   // The other kind keeps the title, the day and the time that are filled in.
   function switchToEvent(draft: TaskDraft) {
@@ -204,7 +212,7 @@ export function CalendarPage() {
         return;
       const key = event.key.toLowerCase();
       if (key === "t") go({ date: today });
-      else if (key === "c" || key === "n") openNew(anchor, 9 * 60);
+      else if (key === "c" || key === "n") openAtPointer();
       else if (shortcutViews[key]) go({ view: shortcutViews[key] });
       else if (key === "r") void navigate({ to: "/repeating" });
       else if (key === "arrowleft" || key === "j")
@@ -234,6 +242,9 @@ export function CalendarPage() {
       }),
     onNew: openNew,
     onShowDay: (day: DayKey) => go({ view: "day", date: day }),
+    onPoint: (slot: PointedSlot | null) => {
+      pointed.current = slot;
+    },
   };
 
   return (

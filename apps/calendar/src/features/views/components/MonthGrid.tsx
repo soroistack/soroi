@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Holiday } from "~/features/holidays/holiday";
 import type { NotesTask } from "~/features/tasks/plan";
-import type { DayKey } from "~/features/views/days";
+import type { DayKey, PointedSlot } from "~/features/views/days";
 import type { ShownEvent } from "~/features/views/layout";
 import { cn } from "@soroi/ui";
 import { HolidayChip } from "~/features/holidays/components/HolidayChip";
@@ -27,6 +27,7 @@ export function MonthGrid({
   onOpenTask,
   onNew,
   onShowDay,
+  onPoint,
 }: {
   days: DayKey[];
   // "YYYY-MM" of the month in view. Days of other months are dimmed.
@@ -41,6 +42,7 @@ export function MonthGrid({
   onOpenTask: (task: NotesTask) => void;
   onNew: (day: DayKey, minutes: number | null) => void;
   onShowDay: (day: DayKey) => void;
+  onPoint: (slot: PointedSlot | null) => void;
 }) {
   const hour12 = useHour12();
   return (
@@ -56,7 +58,7 @@ export function MonthGrid({
         className="grid min-h-0 flex-1 grid-cols-7 overflow-y-auto"
         style={{ gridAutoRows: "minmax(7rem, 1fr)" }}
       >
-        {days.map((day) => {
+        {days.map((day, dayIndex) => {
           const items = [
             ...holidays
               .filter((holiday) => holiday.date === day)
@@ -81,8 +83,10 @@ export function MonthGrid({
             <div
               key={day}
               onClick={() => onNew(day, null)}
+              onMouseEnter={() => onPoint({ dayIndex, minutes: null })}
+              onMouseLeave={() => onPoint(null)}
               className={cn(
-                "border-line flex min-w-0 cursor-pointer flex-col gap-0.5 border-r border-b p-1",
+                "border-line hover:bg-accent/8 flex min-w-0 cursor-pointer flex-col gap-0.5 border-r border-b p-1 transition-colors duration-150",
                 day.slice(0, 7) !== month && "bg-raised/40",
               )}
             >

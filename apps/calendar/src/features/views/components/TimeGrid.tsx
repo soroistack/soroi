@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
 import type { Holiday } from "~/features/holidays/holiday";
 import type { NotesTask } from "~/features/tasks/plan";
-import type { DayKey } from "~/features/views/days";
+import type { DayKey, PointedSlot } from "~/features/views/days";
 import type { ShownEvent } from "~/features/views/layout";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { cn } from "@soroi/ui";
 import { HolidayChip } from "~/features/holidays/components/HolidayChip";
 import { useHour12 } from "~/features/session/use-hour12";
@@ -36,6 +36,7 @@ export function TimeGrid({
   onOpenTask,
   onNew,
   onShowDay,
+  onPoint,
 }: {
   days: DayKey[];
   today: DayKey;
@@ -49,8 +50,17 @@ export function TimeGrid({
   onOpenTask: (task: NotesTask) => void;
   onNew: (day: DayKey, minutes: number | null) => void;
   onShowDay: (day: DayKey) => void;
+  onPoint: (slot: PointedSlot | null) => void;
 }) {
   const scrolled = useRef(false);
+  const hoursGrid = useRef<HTMLDivElement>(null);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const [mark, setMark] = useState({
+    dayIndex: 0,
+    minutes: 0,
+    shown: false,
+    glide: false,
+  });
   const hour12 = useHour12();
   const columns = {
     gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(0, 1fr))`,
@@ -59,6 +69,37 @@ export function TimeGrid({
   const nowMinutes = nowLocal
     ? Number(nowLocal.slice(0, 2)) * 60 + Number(nowLocal.slice(3))
     : 0;
+
+  function hideMark() {
+    pointer.current = null;
+    setMark((current) => ({ ...current, shown: false }));
+    onPoint(null);
+  }
+  // Finds the half hour under the pointer. Scrolling calls it too, because the grid moves under a still pointer.
+  function pointAt(x: number, y: number) {
+    const grid = hoursGrid.current;
+    if (!grid) return;
+    const box = grid.getBoundingClientRect();
+    const gutter = (grid.firstElementChild as HTMLElement).offsetWidth;
+    const dayIndex = Math.floor(
+      ((x - box.left - gutter) / (box.width - gutter)) * days.length,
+    );
+    const minutes =
+      Math.floor((((y - box.top) / box.height) * 1440) / 30) * 30;
+    if (dayIndex < 0 || dayIndex >= days.length || minutes < 0 || minutes >= 1440) {
+      hideMark();
+      return;
+    }
+    pointer.current = { x, y };
+    setMark((current) =>
+      current.shown &&
+      current.dayIndex === dayIndex &&
+      current.minutes === minutes
+        ? current
+        : { dayIndex, minutes, shown: true, glide: current.shown },
+    );
+    onPoint({ dayIndex, minutes });
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -93,11 +134,13 @@ export function TimeGrid({
         <span className="text-fg-subtle text-2xs self-center pr-2 text-right">
           Any time
         </span>
-        {days.map((day) => (
+        {days.map((day, dayIndex) => (
           <div
             key={day}
             onClick={() => onNew(day, null)}
-            className="border-line flex min-h-8 cursor-pointer flex-col gap-0.5 border-l p-1"
+            onMouseEnter={() => onPoint({ dayIndex, minutes: null })}
+            onMouseLeave={() => onPoint(null)}
+            className="border-line hover:bg-accent/8 flex min-h-8 cursor-pointer flex-col gap-0.5 border-l p-1 transition-colors duration-150"
           >
             {holidays
               .filter((holiday) => holiday.date === day)
@@ -129,9 +172,15 @@ export function TimeGrid({
             scrolled.current = true;
           }
         }}
+        onScroll={() => {
+          if (pointer.current) pointAt(pointer.current.x, pointer.current.y);
+        }}
         className="min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto"
       >
         <div
+          ref={hoursGrid}
+          onMouseMove={(event) => pointAt(event.clientX, event.clientY)}
+          onMouseLeave={hideMark}
           className="relative grid"
           style={{ ...columns, height: "calc(var(--hour) * 24)" }}
         >
@@ -146,6 +195,20 @@ export function TimeGrid({
               </span>
             ))}
           </div>
+          <div
+            aria-hidden
+            className={cn(
+              "bg-accent/8 pointer-events-none absolute rounded-sm duration-150 ease-out",
+              mark.glide ? "transition-[top,left,opacity]" : "transition-opacity",
+              !mark.shown && "opacity-0",
+            )}
+            style={{
+              top: `calc(var(--hour) * ${mark.minutes / 60})`,
+              height: "calc(var(--hour) / 2)",
+              left: `calc(3.5rem + (100% - 3.5rem) * ${mark.dayIndex} / ${days.length})`,
+              width: `calc((100% - 3.5rem) / ${days.length})`,
+            }}
+          />
           {days.map((day) => {
             const placed = placeColumns<
               | { kind: "event"; event: ShownEvent }
