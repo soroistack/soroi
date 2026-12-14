@@ -32,8 +32,8 @@ export const agentElement = z.object({
   type: z.enum(["rectangle", "ellipse", "diamond", "text", "arrow", "line"]),
   x: z.number().describe("Left edge inside the slide, 0 to 1920."),
   y: z.number().describe("Top edge inside the slide, 0 to 1080."),
-  width: z.number().positive().max(20_000).optional(),
-  height: z.number().positive().max(20_000).optional(),
+  width: z.number().min(0).max(20_000).optional(),
+  height: z.number().min(0).max(20_000).optional(),
   text: z
     .string()
     .max(5000)

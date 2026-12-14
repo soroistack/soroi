@@ -133,10 +133,8 @@ describe("MCP over the Soroi relay", () => {
               type: "arrow",
               x: 520,
               y: 400,
-              points: [
-                [0, 0],
-                [380, 0],
-              ],
+              width: 380,
+              height: 0,
               start: "a",
               end: "b",
             },
