@@ -825,6 +825,25 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     expect(await statusOf("app.deploy", {})).toBe("approved");
   });
 
+  it("keeps the first image of an image app created without a deploy, so deploy_app runs it", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server } = await appServerMember();
+    const { App } = mods().schema;
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "held",
+      source: { kind: "image", image: "ghcr.io/acme/held:1" },
+      deployNow: false,
+      deployOnPush: false,
+    });
+    expect(created.deployment).toBeNull();
+    const [row] = await db
+      .select({ pendingImage: App.pendingImage })
+      .from(App)
+      .where(drizzle.eq(App.id, String(created.id)));
+    expect(row?.pendingImage).toMatchObject({ image: "ghcr.io/acme/held:1" });
+  });
+
   it("sends registry credentials only to their own registry", async () => {
     const { db, drizzle } = t.get();
     const { member, server, agentToken } = await appServerMember();

@@ -285,6 +285,8 @@ src/
 - The `bucket` table decides which workspace owns a bucket, never the S3 listing.
 - The deploy builds the S3 env from the attachment at dispatch (`appBucketEnv` in `buildCommand`), so new keys apply on the next deploy. The app's own env vars with the same names win.
 - `pnpm s3:fake` serves a fake Object Storage on port 4020 for development (`APP_BUCKETS_S3_DEV_ENDPOINT`). Production refuses that variable.
+- Object Storage has no price in `/pricing`, so Soroi Deploy cannot quote it. The first bucket starts the project's base fee: its plan sets `cost.billedSeparately` and shows "Billed separately", never "Free". Later buckets add no base fee and say so.
+- A full location answers 507 `InsufficientCapacity`. `bucket.create` turns it into a refusal that names the location.
 
 ## App logs
 

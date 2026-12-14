@@ -403,7 +403,9 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
               : input.source.kind === "image" && input.source.image
                 ? [`Deploy ${input.source.image} now`]
                 : []
-            : []),
+            : input.source.kind === "image" && input.source.image
+              ? [`Keep ${input.source.image} waiting until you deploy it`]
+              : []),
           "Free. The app shares the server with its other apps.",
         ],
         destructive: false,
@@ -444,6 +446,18 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           cpus: input.cpus,
           releaseCommand: input.releaseCommand,
           dataPath: input.dataPath,
+          // Without a deploy now, the given image waits like one from CI, so deploy_app can run it.
+          pendingImage:
+            !input.deployNow &&
+            input.source.kind === "image" &&
+            input.source.image
+              ? {
+                  image: input.source.image,
+                  commitSha: null,
+                  message: null,
+                  receivedAt: loaded.now().toISOString(),
+                }
+              : null,
         })
         .returning();
       if (!app) throw new Error("App insert returned no row.");

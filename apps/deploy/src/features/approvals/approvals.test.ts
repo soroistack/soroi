@@ -2,6 +2,7 @@ import type { Actor, StoredActor } from "~/features/operations/operations";
 import { describe, expect, it } from "vitest";
 import {
   describePlanActor,
+  formatPlanCost,
   groupPendingPlans,
   isAgentActor,
   splitForBatchApprove,
@@ -78,5 +79,17 @@ describe("old assistant plans", () => {
       plan("2", "app.deploy", person),
     ]);
     expect(groups).toHaveLength(2);
+  });
+});
+
+describe("formatPlanCost", () => {
+  it("never calls a price Soroi Deploy cannot quote free", () => {
+    expect(formatPlanCost({ monthlyCents: 0 })).toBe("Free");
+    expect(formatPlanCost({ monthlyCents: 0, billedSeparately: true })).toBe(
+      "Billed separately",
+    );
+    expect(
+      formatPlanCost({ monthlyCents: 500, billedSeparately: true }),
+    ).toMatch(/\/month \+ billed separately$/);
   });
 });

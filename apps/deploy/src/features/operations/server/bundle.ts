@@ -176,6 +176,7 @@ export async function planBundle(
         ...(stepDraft.cost.oneOffCents
           ? { oneOffCents: stepDraft.cost.oneOffCents }
           : {}),
+        ...(stepDraft.cost.billedSeparately ? { billedSeparately: true } : {}),
       },
       waitsFor,
       input,
