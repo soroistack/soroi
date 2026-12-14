@@ -1,9 +1,15 @@
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { suiteLinks } from "@soroi/suite";
-import { cn, Kbd, Modal, onOpenSuiteSwitcher } from "@soroi/ui";
+import {
+  cn,
+  Kbd,
+  Modal,
+  onOpenSuiteSwitcher,
+  useFindShortcut,
+} from "@soroi/ui";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { CornerDownLeft, Search, Video } from "lucide-react";
 import { meetingTitle } from "~/features/meetings/meeting-input";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
@@ -36,6 +42,11 @@ export function CommandPalette() {
   const trpc = useTRPC();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  // Ctrl+F on the list of meetings opens this search in place of the browser find bar.
+  useFindShortcut(() => setOpen(true), pathname === "/");
   const [text, setText] = useState("");
   const [index, setIndex] = useState(0);
   // Chrome sends hover events when rows move under a still pointer. Only a real move picks a row.
