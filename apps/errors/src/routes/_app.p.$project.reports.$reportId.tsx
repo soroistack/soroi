@@ -9,6 +9,6 @@ export const Route = createFileRoute("/_app/p/$project/reports/$reportId")({
         reportId: Number(params.reportId),
       }),
     ),
-  head: () => ({ meta: [{ title: "Bug report · Soroi Errors" }] }),
+  head: () => ({ meta: [{ title: "Bug report · Soroi Monitor" }] }),
   component: ReportPage,
 });

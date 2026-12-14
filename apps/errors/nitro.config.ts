@@ -7,6 +7,14 @@ export default defineConfig({
   plugins: [
     "./server-plugins/security-headers.ts",
     "./server-plugins/errors.ts",
+    "./server-plugins/checks.ts",
   ],
   routeRules: { "/**": { headers: SECURITY_HEADERS } },
+  handlers: [
+    {
+      route: "/badge/:slug",
+      method: "GET",
+      handler: "./src/features/public/server/badge-route.ts",
+    },
+  ],
 });

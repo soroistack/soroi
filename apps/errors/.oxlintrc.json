@@ -24,7 +24,12 @@
           {
             "patterns": [
               {
-                "group": ["**/server/**", "~/platform/db"],
+                "group": [
+                  "**/server/**",
+                  "~/platform/db",
+                  "~/platform/postgres"
+                ],
+                "allowTypeImports": true,
                 "message": "UI code must not import server-only modules. Use `import type` or go through tRPC."
               }
             ]

@@ -9,11 +9,11 @@ begin;
 
 -- These apps keep their tables in this database, each in its own schema.
 create temp table tenant (role text primary key);
-insert into tenant values ('soroi_notes'), ('soroi_issues'), ('soroi_translate'), ('soroi_design'), ('soroi_secrets'), ('soroi_posts'), ('soroi_calendar'), ('soroi_docs'), ('soroi_files'), ('soroi_pdf'), ('soroi_slides'), ('soroi_sheets'), ('soroi_photos'), ('soroi_split'), ('soroi_map'), ('soroi_time'), ('soroi_chat'), ('soroi_support'), ('soroi_status'), ('soroi_meet');
+insert into tenant values ('soroi_notes'), ('soroi_issues'), ('soroi_translate'), ('soroi_design'), ('soroi_secrets'), ('soroi_posts'), ('soroi_calendar'), ('soroi_docs'), ('soroi_files'), ('soroi_pdf'), ('soroi_slides'), ('soroi_sheets'), ('soroi_photos'), ('soroi_split'), ('soroi_map'), ('soroi_time'), ('soroi_chat'), ('soroi_support'), ('soroi_meet'), ('soroi_errors');
 -- These apps have their own database and only read who is signed in.
 -- Deploy runs outside Docker on the same server and reads this database through 127.0.0.1:15432.
 create temp table reader (role text primary key);
-insert into reader values ('soroi_analytics'), ('soroi_errors'), ('soroi_git'), ('soroi_deploy');
+insert into reader values ('soroi_analytics'), ('soroi_git'), ('soroi_deploy');
 
 select format('create role %I login', role) from (table tenant union table reader) r
 where not exists (select from pg_roles where rolname = role) \gexec
@@ -73,9 +73,6 @@ alter role soroi_chat password :'chat_password';
 \endif
 \if :{?support_password}
 alter role soroi_support password :'support_password';
-\endif
-\if :{?status_password}
-alter role soroi_status password :'status_password';
 \endif
 \if :{?meet_password}
 alter role soroi_meet password :'meet_password';

@@ -18,7 +18,6 @@ export const MCP_APPS = [
   "chat",
   "support",
   "meet",
-  "status",
   "design",
   "translate",
   "analytics",

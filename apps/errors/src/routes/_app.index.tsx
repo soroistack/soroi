@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_app/")({
         ),
   head: ({ match }) =>
     match.context.viewer
-      ? { meta: [{ title: "Latest errors · Soroi Errors" }] }
+      ? { meta: [{ title: "Latest errors · Soroi Monitor" }] }
       : landingHead("errors", SOROI_DOMAIN, landingShots),
   component: AllIssuesPage,
 });

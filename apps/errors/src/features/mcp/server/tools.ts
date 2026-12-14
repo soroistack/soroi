@@ -1,4 +1,5 @@
 import type { Db } from "~/platform/db";
+import type { StatusDbOrTx } from "~/platform/postgres";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod/v4";
 import { PLATFORM_IDS } from "~/features/docs/platform-ids";
@@ -22,6 +23,7 @@ export interface McpActor {
 
 export interface ToolContext {
   db: Db;
+  statusDb: StatusDbOrTx;
   actor: McpActor;
   baseUrl: string;
 }
@@ -42,11 +44,11 @@ export interface McpTool<TInput = unknown> {
   run(ctx: ToolContext, input: TInput): Promise<ToolOutput>;
 }
 
-function defineTool<TInput>(tool: McpTool<TInput>) {
+export function defineTool<TInput>(tool: McpTool<TInput>) {
   return tool as McpTool;
 }
 
-const fail = (text: string): ToolOutput => ({ isError: true, text });
+export const fail = (text: string): ToolOutput => ({ isError: true, text });
 
 const issueUrl = (ctx: ToolContext, projectId: string, issueId: number) =>
   `${ctx.baseUrl}/p/${projectId}/issues/${issueId}`;

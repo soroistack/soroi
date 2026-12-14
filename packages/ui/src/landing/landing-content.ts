@@ -226,26 +226,6 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     desktop:
       "A small window and a timer in the tray or menu bar, with no account. Connect it to Soroi to use the same timer here.",
   },
-  status: {
-    title: "Uptime checks and a status page in one place",
-    lead: "Soroi Status checks your apps and sites every few minutes. A public status page tells your customers what works and what you are fixing.",
-    description:
-      "Soroi Status checks your apps and sites on an interval, keeps 90 days of uptime, and shows public status pages with incidents, maintenance and postmortems.",
-    mainAlt: "Monitors in Soroi Status with their state and 90 days of uptime",
-    features: [
-      ["Uptime checks", "HTTP status, response time and an optional text on the page. Down after two failed checks in a row."],
-      ["90 days of history", "Uptime per monitor, a bar for each day and a response time chart."],
-      ["Status pages", "Pick the monitors, their order and their names. Share the link or embed a badge."],
-      ["Incidents", "Post updates as you go: Investigating, Identified, Monitoring, Resolved."],
-      ["Maintenance", "Plan a window ahead. Its checks do not count as downtime."],
-      ["Postmortems", "Write what happened in Markdown. Your own agent can draft it over MCP."],
-    ],
-    detail: {
-      title: "The answer first, the details below",
-      text: "A status page opens with one line: all systems operational, or what is wrong. Open incidents and their updates follow, then each monitor's last 90 days.",
-      alt: "A public status page of Soroi Status with an open incident above the monitors",
-    },
-  },
   meet: {
     title: "Video meetings from a link",
     lead: "Start a meeting and send the link. People in your workspace join with their account, guests with just a name.",
@@ -369,23 +349,23 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   errors: {
-    title: "Your app's errors, in one inbox",
-    lead: "Errors come in from your apps, turn into issues, and stay until you resolve them.",
+    title: "What breaks in your apps, in one place",
+    lead: "Errors from inside your code, uptime checks from outside, and a public status page that tells your customers what you are fixing.",
     description:
-      "Soroi Errors collects errors from your apps, groups them into issues and shows what to fix first.",
-    mainAlt: "The Soroi Errors inbox of a project with its issues",
+      "Soroi Monitor collects errors from your apps, checks your sites on an interval, and shows public status pages with incidents and postmortems.",
+    mainAlt: "The Soroi Monitor inbox of a project with its issues",
     features: [
       ["Issues", "The same error arrives once, with a count and the last time it happened."],
-      ["Details", "Stack trace, request and release of each event."],
-      ["JavaScript", "Browsers, Node, Bun and Deno."],
-      ["PHP", "PHP 8.1 and up, Laravel and Symfony."],
-      ["Python", "Django, Flask and FastAPI."],
-      ["HTTP", "Any other language can send one JSON request."],
+      ["SDKs", "JavaScript, PHP and Python. Any other language sends one JSON request."],
+      ["Uptime checks", "HTTP status, response time and an optional text on the page. Down after two failed checks in a row."],
+      ["Status pages", "Pick the monitors, their order and their names. Share the link or embed a badge."],
+      ["Incidents", "Post updates as you go: Investigating, Identified, Monitoring, Resolved. Plan maintenance ahead."],
+      ["Postmortems", "Write what happened in Markdown. Your own agent can draft it over MCP."],
     ],
     detail: {
       title: "From the error to the line",
       text: "An issue shows the stack trace with your code first, and the request that caused it.",
-      alt: "An issue in Soroi Errors with its stack trace",
+      alt: "An issue in Soroi Monitor with its stack trace",
     },
   },
   analytics: {

@@ -192,10 +192,10 @@ export const apps: SuiteApp[] = [
   {
     id: "errors",
     status: statusOf("errors"),
-    name: "Errors",
-    job: "Error tracking",
+    name: "Monitor",
+    job: "Errors, uptime and status pages",
     summary:
-      "Errors from all your apps in one inbox. Setup guides for Laravel, Next.js, Django and more.",
+      "Errors from all your apps in one inbox, uptime checks for your sites, and public status pages for your customers.",
     logo: appLogos.errors,
     accent: "oklch(0.72 0.13 75)",
   },
@@ -248,16 +248,6 @@ export const apps: SuiteApp[] = [
       "A chat widget for your site and an e-mail address, answered from one team inbox. Your own agent can answer over MCP.",
     logo: appLogos.support,
     accent: "oklch(0.72 0.14 20)",
-  },
-  {
-    id: "status",
-    status: statusOf("status"),
-    name: "Status",
-    job: "Uptime checks and status pages",
-    summary:
-      "Check your apps and sites every few minutes and keep 90 days of uptime. Public status pages show incidents, maintenance and postmortems.",
-    logo: appLogos.status,
-    accent: "oklch(0.7 0.13 255)",
   },
   {
     id: "meet",

@@ -10,8 +10,8 @@ import {
 import { ingestEvent } from "~/features/events/server/ingest";
 import { createProject } from "~/features/projects/server/create-project";
 import { saveReport } from "~/features/reports/server/reports";
-import { identityPool } from "~/platform/auth";
 import { db } from "~/platform/db";
+import { pool } from "~/platform/postgres";
 import { project } from "~/platform/schema";
 
 // Browsers send events from any origin. The key in the DSN and the Soroi public key are public by design.
@@ -69,7 +69,7 @@ function authorizeDsn(request: Request, projectId: string): Authorized {
 // Without it, events go to the key's own project, made on the first event.
 async function authorizeKey(request: Request): Promise<Authorized> {
   const check = await checkProjectKey(
-    (sql, params) => identityPool.query(sql, params),
+    (sql, params) => pool.query(sql, params),
     keyFromRequest(request),
     "errors",
   );
