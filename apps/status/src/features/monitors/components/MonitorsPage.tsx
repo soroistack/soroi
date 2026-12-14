@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, PageHeader } from "@soroi/ui";
+import { Button, ListFilter, matchesText, PageHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { MonitorDialog } from "~/features/monitors/components/MonitorDialog";
@@ -17,6 +17,10 @@ export function MonitorsPage() {
     refetchInterval: LIVE_MS,
   });
   const [adding, setAdding] = useState(false);
+  const [query, setQuery] = useState("");
+  const shown = monitors.filter((item) =>
+    matchesText(query, item.name, item.url),
+  );
   const running = monitors.filter((item) => !item.paused);
   const summary = summaryOf(running.map((item) => item.state));
   const down = running.filter((item) => item.state === "down").length;
@@ -41,10 +45,19 @@ export function MonitorsPage() {
           </span>
         }
         actions={
-          <Button variant="primary" onClick={() => setAdding(true)}>
-            <Plus />
-            Add monitor
-          </Button>
+          <>
+            {monitors.length > 0 ? (
+              <ListFilter
+                value={query}
+                onChange={setQuery}
+                placeholder="Filter monitors"
+              />
+            ) : null}
+            <Button variant="primary" onClick={() => setAdding(true)}>
+              <Plus />
+              Add monitor
+            </Button>
+          </>
         }
       />
       {monitors.length === 0 ? (
@@ -62,7 +75,12 @@ export function MonitorsPage() {
         </div>
       ) : (
         <ul className="rounded-panel bg-surface/70 flex flex-col p-1.5">
-          {monitors.map((item) => (
+          {shown.length === 0 ? (
+            <li className="text-fg-subtle px-4 py-6 text-center text-sm">
+              No monitor matches the filter.
+            </li>
+          ) : null}
+          {shown.map((item) => (
             <MonitorRow key={item.id} item={item} />
           ))}
         </ul>
