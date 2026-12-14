@@ -7,9 +7,9 @@ import { SOROI_DOMAIN } from "~/platform/suite-domain";
  * Copies a file to Soroi Sign and opens it there. The browser sends the shared session cookie,
  * so Sign files it under the same person and workspace.
  */
-export async function sendToSign(item: Item) {
+export async function sendToSign(item: Item, { newTab = true } = {}) {
   // Opened before the upload: a window opened after an await counts as a pop-up.
-  const tab = window.open("", "_blank");
+  const tab = newTab ? window.open("", "_blank") : null;
   try {
     const file = await fetch(contentUrl(item.id, { kind: "member" }, true));
     if (!file.ok) throw new Error("The file could not be read.");
