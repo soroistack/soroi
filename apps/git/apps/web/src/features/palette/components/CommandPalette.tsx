@@ -1,8 +1,22 @@
+import type { PaletteMode } from "~/features/palette/palette";
 import { useEffect, useMemo } from "react";
+import { useFindShortcut } from "@soroi/ui";
+import { useMatches } from "@tanstack/react-router";
 import { PaletteDialog } from "~/features/palette/components/PaletteDialog";
 import { openPalette, usePalette } from "~/features/palette/store";
 import { usePaletteActions } from "~/features/palette/use-palette-actions";
 import { usePaletteContext } from "~/features/palette/use-palette-context";
+
+// Ctrl+F on a list page opens the palette mode that searches that list.
+// Other pages, like a file or a commit, keep the browser find bar.
+const findModes: Record<string, PaletteMode> = {
+  "/": "commands",
+  "/$ns/": "commands",
+  "/$ns/$name/": "files",
+  "/$ns/$name/tree/$": "files",
+  "/$ns/$name/branches": "refs",
+  "/$ns/$name/tags": "refs",
+};
 
 // The ⌘K palette. ⌘K and Ctrl+K open it from anywhere.
 export function CommandPalette() {
@@ -10,6 +24,11 @@ export function CommandPalette() {
   const ctx = usePaletteContext();
   const actions = usePaletteActions(ctx);
   const { repos, files, matches } = palette;
+  const routeId = useMatches({ select: (m) => m.at(-1)?.routeId ?? "" });
+  const findMode = findModes[routeId];
+  useFindShortcut(() => {
+    if (findMode) openPalette(ctx, findMode);
+  }, Boolean(findMode));
   const data = useMemo(
     () => ({ repos, files, matches }),
     [repos, files, matches],
