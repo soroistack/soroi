@@ -35,3 +35,5 @@ export { WorkspaceSwitcher } from "./shell/WorkspaceSwitcher";
 export type { WorkspaceItemNoun } from "./shell/workspace-items";
 export { focusFindField, isFindShortcut } from "./shortcuts/find-shortcut";
 export { useFindShortcut } from "./shortcuts/use-find-shortcut";
+export { ListFilter } from "./forms/ListFilter";
+export { matchesText } from "./shortcuts/text-match";
