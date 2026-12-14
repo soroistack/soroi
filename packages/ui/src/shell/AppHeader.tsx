@@ -24,6 +24,9 @@ export type HeaderWorkspaces = {
   reloadTo?: string;
   // Names what `itemCount` counts in this app, like { one: "open issue", other: "open issues" }.
   itemNoun?: WorkspaceItemNoun;
+  // `itemCount` counts things that wait for the person, like unread chats. The header then
+  // points at other workspaces that have some, also when this one has some too.
+  alertElsewhere?: boolean;
 };
 
 // The top bar of every Soroi app: app switcher, app name, workspace, pages, then the person.
@@ -107,6 +110,7 @@ export function AppHeader({
               onSwitch={workspaces.onSwitch}
               reloadTo={workspaces.reloadTo}
               itemNoun={workspaces.itemNoun}
+              alertElsewhere={workspaces.alertElsewhere}
             />
           </>
         ) : null}
