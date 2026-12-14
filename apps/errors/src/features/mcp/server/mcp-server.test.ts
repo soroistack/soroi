@@ -3,7 +3,9 @@ import type { RelayClaims } from "@soroi/mcp";
 import { signRelayToken } from "@soroi/mcp";
 import { beforeAll, describe, expect, it } from "vitest";
 import { ingestEvent } from "~/features/events/server/ingest";
+import { listIssues } from "~/features/issues/server/queries";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
+import { projectSummaries } from "~/features/projects/server/summaries";
 import { saveReport } from "~/features/reports/server/reports";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
@@ -171,20 +173,31 @@ describe("MCP over the Soroi relay", () => {
   it("lists the latest issues of all projects, newest first", async () => {
     const workspace = randomUUID();
     const now = Date.now();
-    for (const [name, type, age] of [
-      ["Web", "OldError", 60_000],
-      ["Api", "NewError", 0],
+    const ids = new Map<string, string>();
+    for (const [name, type, age, environment, request] of [
+      ["Web", "OldError", 120_000, "staging", ["POST", "/cart"]],
+      [
+        "Web",
+        "OldError",
+        60_000,
+        "production",
+        ["GET", "https://shop.ee/orders/7?tab=1"],
+      ],
+      ["Api", "NewError", 0, "production", null],
     ] as const) {
-      const id = randomUUID();
-      db.insert(project)
-        .values({
-          id,
-          name,
-          platform: "node",
-          workspaceId: workspace,
-          publicKey: randomUUID(),
-        })
-        .run();
+      const id = ids.get(name) ?? randomUUID();
+      if (!ids.has(name)) {
+        ids.set(name, id);
+        db.insert(project)
+          .values({
+            id,
+            name,
+            platform: "node",
+            workspaceId: workspace,
+            publicKey: randomUUID(),
+          })
+          .run();
+      }
       ingestEvent(db, id, {
         eventId: randomUUID().replaceAll("-", ""),
         platform: "node",
@@ -192,15 +205,28 @@ describe("MCP over the Soroi relay", () => {
         level: "error",
         timestamp: new Date(now - age),
         release: null,
-        environment: "production",
+        environment,
         message: null,
         exception: { type, message: "boom", frames: [] },
-        request: null,
+        request: request
+          ? { method: request[0], url: request[1], headers: {} }
+          : null,
         user: null,
         tags: {},
         breadcrumbs: [],
       });
     }
+    const web = listIssues(
+      db,
+      { workspaceId: workspace },
+      { tab: "inbox" },
+      new Date(),
+    ).find((row) => row.projectName === "Web");
+    expect(web?.environments).toEqual(["production", "staging"]);
+    expect(web?.request).toBe("GET /orders/7");
+    expect(
+      projectSummaries(db, workspace, new Date()).map((row) => row.name),
+    ).toEqual(["Web", "Api"]);
     const listed = await call("list_issues", {}, workspace);
     expect(listed.text).toContain("2 issues in all projects");
     expect(listed.text.indexOf("NewError")).toBeLessThan(

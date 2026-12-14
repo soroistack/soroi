@@ -24,7 +24,9 @@ export function hourlyCounts(
   const rows = db
     .select({
       issueId: event.issueId,
-      hour: sql<number>`${event.timestamp} / ${HOUR}`.as("hour"),
+      hour: sql<number>`cast(${event.timestamp} / ${HOUR} as integer)`.as(
+        "hour",
+      ),
       count: sql<number>`count(*)`,
     })
     .from(event)
@@ -64,6 +66,53 @@ export function userCounts(db: Db, issueIds: number[]) {
     .groupBy(event.issueId)
     .all();
   return new Map(rows.map((row) => [row.issueId, row.users]));
+}
+
+function environments(db: Db, issueIds: number[]) {
+  if (issueIds.length === 0) return new Map<number, string[]>();
+  const rows = db
+    .selectDistinct({ issueId: event.issueId, environment: event.environment })
+    .from(event)
+    .where(inArray(event.issueId, issueIds))
+    .orderBy(event.environment)
+    .all();
+  const result = new Map<number, string[]>();
+  for (const row of rows) {
+    if (!row.environment) continue;
+    result.set(row.issueId, [
+      ...(result.get(row.issueId) ?? []),
+      row.environment,
+    ]);
+  }
+  return result;
+}
+
+function latestRequests(db: Db, issueIds: number[]) {
+  if (issueIds.length === 0) return new Map<number, string>();
+  const rows = db
+    .select({
+      issueId: event.issueId,
+      method: sql<string | null>`json_extract(${event.request}, '$.method')`,
+      url: sql<string | null>`json_extract(${event.request}, '$.url')`,
+      timestamp: sql<number>`max(${event.timestamp})`,
+    })
+    .from(event)
+    .where(
+      and(inArray(event.issueId, issueIds), sql`${event.request} is not null`),
+    )
+    .groupBy(event.issueId)
+    .all();
+  const result = new Map<number, string>();
+  for (const row of rows) {
+    if (!row.url) continue;
+    result.set(
+      row.issueId,
+      [row.method, URL.parse(row.url)?.pathname ?? row.url]
+        .filter(Boolean)
+        .join(" "),
+    );
+  }
+  return result;
 }
 
 export type IssueScope = { projectId: string } | { workspaceId: string };
@@ -114,6 +163,8 @@ export function listIssues(
   const ids = rows.map((row) => row.issue.id);
   const counts = hourlyCounts(db, ids, 24, now);
   const users = userCounts(db, ids);
+  const envs = environments(db, ids);
+  const requests = latestRequests(db, ids);
   return rows.map(({ issue: row, projectName }) => ({
     id: row.id,
     projectId: row.projectId,
@@ -121,6 +172,8 @@ export function listIssues(
     title: row.title,
     subtitle: row.subtitle,
     culprit: row.culprit,
+    environments: envs.get(row.id) ?? [],
+    request: requests.get(row.id) ?? null,
     level: row.level,
     status: row.status,
     eventCount: row.eventCount,
