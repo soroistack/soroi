@@ -9,6 +9,7 @@ import { registerBugReporter, telemetryConfig } from "./telemetry";
 
 // Without a project key the app keeps the script tags from telemetryScripts, so this does nothing.
 export function startTelemetry(app: TelemetryAppId, domain: string) {
+  reloadOnNewBuild();
   const config = telemetryConfig(app, domain);
   if (!config?.publicKey) return;
   const soroi = createSoroi({
@@ -20,4 +21,16 @@ export function startTelemetry(app: TelemetryAppId, domain: string) {
     ],
   });
   registerBugReporter(soroi.errors.sendReport);
+}
+
+// After a deploy, an open tab asks for code chunks that the new build no longer has. A reload loads the new build.
+// At most one reload in 10 seconds, so a broken build shows its error and does not reload forever.
+function reloadOnNewBuild() {
+  window.addEventListener("vite:preloadError", (event) => {
+    const last = Number(sessionStorage.getItem("soroi.reloadedForBuild"));
+    if (Date.now() - last < 10_000) return;
+    sessionStorage.setItem("soroi.reloadedForBuild", String(Date.now()));
+    event.preventDefault();
+    window.location.reload();
+  });
 }
