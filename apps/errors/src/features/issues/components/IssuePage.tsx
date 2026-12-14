@@ -2,7 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { BreadcrumbList } from "~/features/issues/components/BreadcrumbList";
 import { EventNav } from "~/features/issues/components/EventNav";
-import { HourlyChart } from "~/features/issues/components/HourlyChart";
+import { EventsChart } from "~/features/issues/components/EventsChart";
 import { IssueHeader } from "~/features/issues/components/IssueHeader";
 import { ReleaseInfo } from "~/features/issues/components/ReleaseInfo";
 import { RequestPanel } from "~/features/issues/components/RequestPanel";
@@ -35,6 +35,9 @@ export function IssuePage() {
       />
       <div className="grid gap-8 px-4 py-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <main className="flex min-w-0 flex-col gap-8">
+          {issue.eventCount > 1 ? (
+            <EventsChart timeline={issue.timeline} now={data.now} />
+          ) : null}
           <EventNav
             project={project}
             issueId={issue.id}
@@ -51,7 +54,6 @@ export function IssuePage() {
         </main>
         <aside className="flex flex-col gap-6">
           <ReleaseInfo issue={issue} />
-          <HourlyChart values={issue.hourly} />
           <TagList tags={issue.tags} />
         </aside>
       </div>

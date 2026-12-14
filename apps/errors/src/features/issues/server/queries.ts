@@ -52,6 +52,51 @@ export function hourlyCounts(
   return result;
 }
 
+const TIMELINE_SIZES = [
+  60_000,
+  300_000,
+  900_000,
+  1_800_000,
+  HOUR,
+  3 * HOUR,
+  6 * HOUR,
+  12 * HOUR,
+  24 * HOUR,
+  7 * 24 * HOUR,
+  30 * 24 * HOUR,
+];
+
+// Buckets end at `now` and cover the issue's whole life in at most 60 points.
+export function issueTimeline(
+  db: Db,
+  issueId: number,
+  firstSeen: Date,
+  now: Date,
+) {
+  const span = Math.max(0, now.getTime() - firstSeen.getTime());
+  const size =
+    TIMELINE_SIZES.find((candidate) => span / candidate < 60) ??
+    30 * 24 * HOUR;
+  const length = Math.max(12, Math.floor(span / size) + 1);
+  const rows = db
+    .select({
+      ago: sql<number>`cast((${now.getTime()} - ${event.timestamp}) / ${size} as integer)`.as(
+        "ago",
+      ),
+      count: sql<number>`count(*)`,
+    })
+    .from(event)
+    .where(eq(event.issueId, issueId))
+    .groupBy(sql`ago`)
+    .all();
+  const values = Array.from({ length }, () => 0);
+  for (const row of rows) {
+    const index = length - 1 - Math.max(0, row.ago);
+    if (index >= 0) values[index] = (values[index] ?? 0) + row.count;
+  }
+  return { size, values };
+}
+
 const userKey = sql`coalesce(json_extract(${event.user}, '$.id'), json_extract(${event.user}, '$.email'), json_extract(${event.user}, '$.ipAddress'))`;
 
 export function userCounts(db: Db, issueIds: number[]) {
@@ -310,7 +355,7 @@ export function getIssue(
       lastRelease: row.lastRelease,
       regressedAt: row.regressedAt,
       resolvedAt: row.resolvedAt,
-      hourly: hourlyCounts(db, [row.id], 72, now).get(row.id) ?? [],
+      timeline: issueTimeline(db, row.id, row.firstSeen, now),
       tags: tagSummary(db, row.id),
     },
     event: {
