@@ -104,7 +104,8 @@ export async function workspaceMembers(workspaceId: string) {
     picked_color: string | null;
     joined_at: Date;
   }>(
-    `select u.id::text, u.email, u.name, u.image, m.role, to_jsonb(m)->>'color' as picked_color,
+    `select u.id::text, u.email, coalesce(nullif(to_jsonb(m)->>'name', ''), u.name) as name, u.image, m.role,
+       to_jsonb(m)->>'color' as picked_color,
        m.created_at as joined_at
      from auth.members m join auth.users u on u.id = m.user_id
      where m.workspace_id = $1 order by m.created_at`,

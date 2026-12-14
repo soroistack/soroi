@@ -75,6 +75,13 @@ const migrations: Migration[] = [
       `alter table auth.users add column if not exists time_format text check (time_format in ('24h', '12h'))`,
     ],
   },
+  {
+    id: 5,
+    statements: [
+      // A member's own name in one workspace, null for the account name. Every app may read it.
+      `alter table auth.members add column if not exists name text`,
+    ],
+  },
 ];
 
 export function migrateMcp(pool: pg.Pool) {

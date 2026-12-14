@@ -17,7 +17,7 @@ export function ProfilePage() {
     <Page>
       <PageHeader
         title="Profile"
-        description="Your name and e-mail show to the people in your workspaces."
+        description="Your name and e-mail show to the people in your workspaces. You can set another name per workspace on the Workspace page."
       />
       <Section title="Your details">
         <NameRow name={profile.user.name} />

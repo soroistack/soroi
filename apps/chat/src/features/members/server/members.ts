@@ -22,7 +22,8 @@ export async function workspaceMembers(
   const rows = await db
     .select({
       userId: authMember.userId,
-      name: sql<string>`coalesce(${authUser.name}, '')`,
+      // A name set for this workspace in Account replaces the account name.
+      name: sql<string>`coalesce(nullif(to_jsonb(members.*)->>'name', ''), ${authUser.name}, '')`,
       email: authUser.email,
       role: authMember.role,
       joinedAt: authMember.createdAt,
@@ -32,7 +33,12 @@ export async function workspaceMembers(
     .from(authMember)
     .innerJoin(authUser, eq(authUser.id, authMember.userId))
     .where(eq(authMember.workspaceId, workspaceId))
-    .orderBy(asc(sql`lower(${authUser.name})`), asc(authUser.email));
+    .orderBy(
+      asc(
+        sql`lower(coalesce(nullif(to_jsonb(members.*)->>'name', ''), ${authUser.name}))`,
+      ),
+      asc(authUser.email),
+    );
   const colors = assignMemberColors(workspaceId, rows);
   return rows.map(({ joinedAt: _joinedAt, ...row }) => ({
     ...row,
