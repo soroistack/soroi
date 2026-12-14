@@ -84,18 +84,7 @@ export async function boardIssues(workspaceId: string) {
     })
     .from(issue)
     .innerJoin(team, eq(team.id, issue.teamId))
-    .where(
-      and(
-        eq(issue.workspaceId, workspaceId),
-        or(
-          isNull(issue.completedAt),
-          gt(
-            issue.completedAt,
-            sql`now() - make_interval(days => ${CLOSED_DAYS_ON_BOARD})`,
-          ),
-        ),
-      ),
-    )
+    .where(and(eq(issue.workspaceId, workspaceId), onBoard()))
     .orderBy(asc(issue.sortOrder));
   const labels = await labelIdsOf(rows.map((r) => r.id));
   return rows.map(({ teamKey, number, ...row }) => ({
@@ -106,6 +95,39 @@ export async function boardIssues(workspaceId: string) {
 }
 
 export type BoardIssue = Awaited<ReturnType<typeof boardIssues>>[number];
+
+function onBoard() {
+  return or(
+    isNull(issue.completedAt),
+    gt(
+      issue.completedAt,
+      sql`now() - make_interval(days => ${CLOSED_DAYS_ON_BOARD})`,
+    ),
+  );
+}
+
+// Ids of board issues whose title or description holds every word. The board matches titles
+// itself; this adds the descriptions, which the board does not load.
+export async function boardTextMatches(workspaceId: string, text: string) {
+  const words = text.trim().split(/\s+/).filter(Boolean).slice(0, 10);
+  if (words.length === 0) return [];
+  const rows = await db
+    .select({ id: issue.id })
+    .from(issue)
+    .where(
+      and(
+        eq(issue.workspaceId, workspaceId),
+        onBoard(),
+        ...words.map((word) =>
+          or(
+            ilike(issue.title, `%${escapeLike(word)}%`),
+            ilike(issue.description, `%${escapeLike(word)}%`),
+          ),
+        ),
+      ),
+    );
+  return rows.map((r) => r.id);
+}
 
 export async function findIssues(
   workspaceId: string,

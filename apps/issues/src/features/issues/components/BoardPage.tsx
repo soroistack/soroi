@@ -2,8 +2,10 @@ import type { ReactNode } from "react";
 import type { Columns } from "~/features/issues/board-order";
 import type { NewIssueDefaults } from "~/features/issues/components/NewIssueDialog";
 import type { BoardSearch } from "~/features/issues/issues";
-import { useEffect, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { DndContext, DragOverlay } from "@dnd-kit/core";
+import { focusFindField, useFindShortcut } from "@soroi/ui";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { BoardColumn } from "~/features/issues/components/BoardColumn";
 import { IssueCard } from "~/features/issues/components/IssueCard";
 import { NewIssueDialog } from "~/features/issues/components/NewIssueDialog";
@@ -14,6 +16,7 @@ import { useBoardDrag } from "~/features/issues/use-board-drag";
 import { useCardKeyMoves } from "~/features/issues/use-card-key-moves";
 import { useIssueMutations } from "~/features/issues/use-issue-mutations";
 import { useLiveBoard } from "~/features/live/use-live-board";
+import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Icon } from "~/ui/Icon";
 import { inputClasses } from "~/ui/input-classes";
@@ -37,13 +40,24 @@ export function BoardPage({
   const searchBox = useRef<HTMLInputElement>(null);
   // The box keeps its own text, so typing never waits for the router. The URL follows it.
   const [query, setQuery] = useState(search.q ?? "");
+  const trpc = useTRPC();
+  const text = useDeferredValue(query.trim());
+  // client-query: the results follow the search text as the person types.
+  const inText = useQuery({
+    ...trpc.issues.search.queryOptions({ text }),
+    enabled: text.length >= 2,
+    placeholderData: keepPreviousData,
+    select: (ids) => new Set(ids),
+  });
+  const textHits = text.length >= 2 ? inText.data : undefined;
+  useFindShortcut(() => focusFindField(searchBox.current));
 
   const team = overview.teams.find((t) => t.key === search.team);
   const visible = cards.filter(
     (c) =>
       (!team || c.teamId === team.id) &&
       (!search.mine || c.assigneeId === viewerId) &&
-      matchesQuery(c, query),
+      (matchesQuery(c, query) || Boolean(textHits?.has(c.id))),
   );
   const columns = overview.states.filter((s) => s.kind !== "canceled");
   const collapsed = (stateId: string) =>
@@ -144,7 +158,10 @@ export function BoardPage({
               setSearch({ q: e.target.value || undefined });
             }}
             onKeyDown={(e) => {
-              if (e.key === "Escape") e.currentTarget.blur();
+              if (e.key !== "Escape") return;
+              setQuery("");
+              setSearch({ q: undefined });
+              e.currentTarget.blur();
             }}
             placeholder="Search"
             className={`h-9 w-full pr-9 pl-8 [&::-webkit-search-cancel-button]:appearance-none ${inputClasses}`}
