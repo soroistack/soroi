@@ -22,6 +22,13 @@ export const CORS_HEADERS = {
   "Access-Control-Max-Age": "86400",
 };
 
+// Without it, a GET on a POST-only API route renders the app shell. The page then fails to hydrate.
+export const methodNotAllowed = () =>
+  new Response("Method Not Allowed", {
+    status: 405,
+    headers: { ...CORS_HEADERS, Allow: "POST, OPTIONS" },
+  });
+
 const MAX_BODY_BYTES = 512 * 1024;
 
 function json(body: unknown, status = 200) {
