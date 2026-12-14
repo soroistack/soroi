@@ -20,7 +20,7 @@ import { Presenter } from "~/features/canvas/components/Presenter";
 import { SlidesPanel } from "~/features/canvas/components/SlidesPanel";
 import { useColorScheme } from "~/features/canvas/components/use-color-scheme";
 import { useDeckSync } from "~/features/canvas/components/use-deck-sync";
-import { hydrateSkeletons } from "~/features/canvas/hydrate";
+import { hydrateSkeletons, remeasureText } from "~/features/canvas/hydrate";
 import { printSlides } from "~/features/canvas/print-slides";
 import { SLIDE_BACKGROUND, slidesOf } from "~/features/canvas/slide-svg";
 import {
@@ -219,6 +219,7 @@ export default function SlideEditor({
   function showFirstSlide(elements: readonly ExcalidrawElement[]) {
     if (!api || shown.current || elements.length === 0) return;
     shown.current = true;
+    void remeasureText(api);
     const first = slideFrames(
       elements as unknown as SceneElement[],
       orderRef.current,

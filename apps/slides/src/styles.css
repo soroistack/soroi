@@ -39,6 +39,16 @@
   }
 }
 
+.slides-canvas .excalidraw .excalidraw-wysiwyg::selection {
+  color: rgb(30 30 30);
+}
+
+.slides-canvas .excalidraw .default-sidebar-trigger,
+.slides-canvas .excalidraw .help-icon,
+.excalidraw .HelpDialog .HelpDialog__header {
+  display: none;
+}
+
 /* "Save slides as PDF": print-slides.ts adds .print-deck with one page per slide and its @page size. */
 .print-deck {
   display: none;

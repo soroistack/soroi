@@ -146,10 +146,10 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     title: "Slides you draw",
     lead: "Sketch your talk on one open canvas. Each frame is a slide, and presenting glides from one to the next.",
     description:
-      "Soroi Slides is an Excalidraw canvas where frames are slides. Draw, arrange, present full screen, share a link.",
+      "Soroi Slides is a hand-drawn canvas where frames are slides. Draw, arrange, present full screen, share a link.",
     mainAlt: "A deck in Soroi Slides: slide thumbnails on the left, a hand-drawn diagram on the canvas",
     features: [
-      ["Canvas", "Shapes, arrows, text, freehand and images, like Excalidraw."],
+      ["Canvas", "Shapes, arrows, text, freehand and images in a hand-drawn style."],
       ["Slides", "Frames on the canvas are the slides. Drag them into order."],
       ["Present", "Full screen, arrow keys, smooth moves between slides."],
       ["Share", "A public link opens the deck as a presentation."],

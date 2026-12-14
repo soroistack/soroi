@@ -1,8 +1,68 @@
 import type { ExcalidrawElementSkeleton } from "@excalidraw/excalidraw/data/transform";
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
+import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import type { SceneElement } from "~/features/decks/scene";
-import { convertToExcalidrawElements } from "@excalidraw/excalidraw";
+import {
+  CaptureUpdateAction,
+  convertToExcalidrawElements,
+  FONT_FAMILY,
+  newElementWith,
+  restoreElements,
+} from "@excalidraw/excalidraw";
 import { isSkeleton } from "~/features/decks/scene";
+
+const FONT_NAMES = new Map(
+  Object.entries(FONT_FAMILY).map(([name, id]) => [id, name]),
+);
+
+/**
+ * Text measured before its font loaded is too narrow, and the canvas cuts it off.
+ * Measures all text again once the fonts are in. A changed size gets a new version, so it is saved.
+ */
+export async function remeasureText(api: ExcalidrawImperativeAPI) {
+  const texts = api
+    .getSceneElements()
+    .filter((element) => element.type === "text");
+  await Promise.all(
+    texts.map((text) =>
+      document.fonts.load(
+        `20px "${FONT_NAMES.get(text.fontFamily) ?? "Excalifont"}"`,
+        text.text,
+      ),
+    ),
+  );
+  const elements = api.getSceneElementsIncludingDeleted();
+  const measured = new Map(
+    restoreElements(elements, null, {
+      refreshDimensions: true,
+      repairBindings: true,
+    }).map((element) => [element.id, element]),
+  );
+  let changed = false;
+  const next = elements.map((element) => {
+    const fresh = measured.get(element.id);
+    if (element.type !== "text" || element.isDeleted || fresh?.type !== "text")
+      return element;
+    if (
+      Math.abs(fresh.width - element.width) < 0.5 &&
+      Math.abs(fresh.height - element.height) < 0.5
+    )
+      return element;
+    changed = true;
+    return newElementWith(element, {
+      x: fresh.x,
+      y: fresh.y,
+      width: fresh.width,
+      height: fresh.height,
+      text: fresh.text,
+    });
+  });
+  if (changed)
+    api.updateScene({
+      elements: next,
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+}
 
 /**
  * Turns the skeletons an agent wrote over MCP into full Excalidraw elements. Only the browser

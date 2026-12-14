@@ -37,7 +37,7 @@ export const Route = createRootRouteWithContext<{
       {
         name: "description",
         content:
-          "Slide decks on an Excalidraw canvas: draw, present full screen, share a link.",
+          "Slide decks on a hand-drawn canvas: draw, present full screen, share a link.",
       },
     ],
   }),

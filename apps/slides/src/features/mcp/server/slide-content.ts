@@ -45,7 +45,7 @@ export const agentElement = z.object({
   font: z
     .enum(["hand", "normal", "code"])
     .optional()
-    .describe("hand is the Excalidraw hand-drawn font (default)."),
+    .describe("hand is the hand-drawn font (default)."),
   textAlign: z.enum(["left", "center", "right"]).optional(),
   strokeColor: color.optional(),
   backgroundColor: color.optional(),

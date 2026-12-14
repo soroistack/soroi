@@ -8,7 +8,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Soroi Slides holds the workspace's slide decks. A deck is an Excalidraw canvas; each slide is a 1920x1080 frame on it, and presenting steps through the frames in order. Every member reads and edits every deck. Read with list_decks, search_decks and get_deck. Write with create_deck, add_slides and update_slide: elements are rectangles, ellipses, diamonds, text, arrows and lines with x and y inside the slide, a text label inside a shape, and arrows that start and end at a shape's ref. Aim for clean, calm slides in the Excalidraw look, not office templates. Give the user the deck link; they present from there.";
+  "Soroi Slides holds the workspace's slide decks. A deck is one hand-drawn canvas; each slide is a 1920x1080 frame on it, and presenting steps through the frames in order. Every member reads and edits every deck. Read with list_decks, search_decks and get_deck. Write with create_deck, add_slides and update_slide: elements are rectangles, ellipses, diamonds, text, arrows and lines with x and y inside the slide, a text label inside a shape, and arrows that start and end at a shape's ref. Aim for clean, calm slides in the hand-drawn look, not office templates. Give the user the deck link; they present from there.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =
