@@ -1,4 +1,5 @@
-import { PageHeader } from "@soroi/ui";
+import { useState } from "react";
+import { ListFilter, matchesText, PageHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { FileSignature } from "lucide-react";
@@ -11,12 +12,32 @@ export function DocumentsPage() {
   const { data: documents } = useSuspenseQuery(
     trpc.documents.list.queryOptions(),
   );
+  const [query, setQuery] = useState("");
+  const shown = documents.filter((doc) =>
+    matchesText(
+      query,
+      doc.title,
+      doc.fileName,
+      ...doc.signers.map((row) => row.name),
+    ),
+  );
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-6 py-10">
       <PageHeader
         title="Documents"
         description="Upload a file, ask people to sign it with Smart-ID or an e-mail code, and send everyone the signed copy."
-        actions={<UploadButton />}
+        actions={
+          <>
+            {documents.length > 0 ? (
+              <ListFilter
+                value={query}
+                onChange={setQuery}
+                placeholder="Filter documents"
+              />
+            ) : null}
+            <UploadButton />
+          </>
+        }
       />
       {documents.length === 0 ? (
         <div className="bg-raised/60 rounded-panel text-fg-muted flex flex-col items-center gap-3 px-6 py-16 text-center">
@@ -28,7 +49,12 @@ export function DocumentsPage() {
         </div>
       ) : (
         <ul className="flex flex-col gap-1">
-          {documents.map((doc) => (
+          {shown.length === 0 ? (
+            <li className="text-fg-subtle px-4 py-6 text-center text-sm">
+              No document matches the filter.
+            </li>
+          ) : null}
+          {shown.map((doc) => (
             <li key={doc.id}>
               <Link
                 to="/d/$documentId"
