@@ -1,6 +1,7 @@
 import type { LevelFilter, LogFilters } from "~/features/app-logs/app-logs";
 import type { APP_LOG_STREAMS } from "~/features/apps/host-protocol";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { focusFindField, useFindShortcut } from "@soroi/ui";
 import { Search, X } from "lucide-react";
 import { ClearLogsButton } from "~/features/app-logs/components/ClearLogsButton";
 import { DownloadLogsButton } from "~/features/app-logs/components/DownloadLogsButton";
@@ -37,6 +38,8 @@ export function LogsTab({ app, filters, onFiltersChange }: LogsTabProps) {
   // A new number after a delete starts the view again without the lines it streamed.
   const [generation, setGeneration] = useState(0);
   const level = filters.level ?? "all";
+  const searchBox = useRef<HTMLInputElement>(null);
+  useFindShortcut(() => focusFindField(searchBox.current));
 
   function change(next: Partial<LogFilters>) {
     onFiltersChange(next);
@@ -61,6 +64,7 @@ export function LogsTab({ app, filters, onFiltersChange }: LogsTabProps) {
             className="text-fg-subtle pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
           />
           <Input
+            ref={searchBox}
             key={filters.q ?? ""}
             name="q"
             type="search"
