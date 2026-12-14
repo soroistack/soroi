@@ -14,6 +14,7 @@ WORKDIR /repo
 COPY packages/suite packages/suite
 COPY packages/ui packages/ui
 COPY packages/mcp packages/mcp
+COPY packages/sdk/src packages/sdk/src
 COPY --from=auth /repo/packages/auth/packages/auth packages/auth/packages/auth
 RUN cd packages/suite && pnpm install --frozen-lockfile
 RUN cd packages/ui && pnpm install --frozen-lockfile
