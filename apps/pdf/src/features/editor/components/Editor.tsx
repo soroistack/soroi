@@ -6,6 +6,7 @@ import type {
 } from "~/features/editor/editor-context";
 import type { PDFDocumentProxy } from "~/features/viewer/pdfjs";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { focusFindField } from "@soroi/ui";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -93,6 +94,7 @@ export function Editor({
   const [activeHit, setActiveHit] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const saved = useRef(false);
   const scale = fit ? fitScale : zoom;
   const dirty = hasChanges(plan);
@@ -346,7 +348,7 @@ export function Editor({
     const key = event.key.toLowerCase();
     if (mod && key === "f") {
       event.preventDefault();
-      setSearchOpen(true);
+      if (!focusFindField(searchInput.current)) setSearchOpen(true);
       return;
     }
     if (mod && key === "s") {
@@ -472,6 +474,7 @@ export function Editor({
           </div>
           {searchOpen ? (
             <SearchPanel
+              inputRef={searchInput}
               query={query}
               onQuery={(text) => {
                 setQuery(text);

@@ -1,9 +1,11 @@
+import type { RefObject } from "react";
 import type { SearchResult } from "~/features/editor/use-search";
-import { Button, cn } from "@soroi/ui";
+import { Button, cn, isFindShortcut } from "@soroi/ui";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 
 // Find in the text of every page. Enter goes to the next match, Shift+Enter to the one before.
 export function SearchPanel({
+  inputRef,
   query,
   onQuery,
   results,
@@ -12,6 +14,7 @@ export function SearchPanel({
   onPick,
   onClose,
 }: {
+  inputRef: RefObject<HTMLInputElement | null>;
   query: string;
   onQuery: (value: string) => void;
   results: SearchResult[];
@@ -31,11 +34,16 @@ export function SearchPanel({
     >
       <div className="flex items-center gap-1">
         <input
+          ref={inputRef}
           autoFocus
           value={query}
           onChange={(event) => onQuery(event.target.value)}
           onKeyDown={(event) => {
             event.stopPropagation();
+            if (isFindShortcut(event)) {
+              event.preventDefault();
+              event.currentTarget.select();
+            }
             if (event.key === "Enter") {
               event.preventDefault();
               step(event.shiftKey ? -1 : 1);
