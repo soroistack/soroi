@@ -1,8 +1,8 @@
 import type { ItemData } from "@soroi/secrets-crypto";
 import type { Unlocked } from "~/features/keys/keys-store";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { passkeysOf } from "@soroi/secrets-crypto";
-import { Button, cn } from "@soroi/ui";
+import { Button, cn, focusFindField, useFindShortcut } from "@soroi/ui";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { KeyRound, Lock, Plus, Search, TimerReset } from "lucide-react";
 import { toast } from "sonner";
@@ -43,6 +43,8 @@ export function VaultItems({
     [vault, open],
   );
   const [query, setQuery] = useState("");
+  const searchBox = useRef<HTMLInputElement>(null);
+  useFindShortcut(() => focusFindField(searchBox.current));
   const [showTrash, setShowTrash] = useState(false);
   const [editing, setEditing] = useState<{
     id?: string;
@@ -143,6 +145,7 @@ export function VaultItems({
         <label className="bg-surface rounded-control flex h-10 min-w-48 flex-1 items-center gap-2 px-3">
           <Search className="text-fg-subtle size-4" />
           <input
+            ref={searchBox}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search names, usernames and sites"
