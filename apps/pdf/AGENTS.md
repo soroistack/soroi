@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-PDF reads, marks up, fills and rearranges PDFs of a workspace. Signing lives in Soroi Sign: "Send to Sign" posts the current bytes to its `/api/import`. KAA-110 has the decisions. The desktop app (`apps/soroi-pdf` in soroi-desktop) does the same work locally. Docs PDF export is a different job and shares no code with this app.
+PDF reads, marks up, fills and rearranges PDFs of a workspace. KAA-110 has the decisions. The desktop app (`apps/soroi-pdf` in soroi-desktop) does the same work locally. Docs PDF export is a different job and shares no code with this app.
 
 ## Engines
 

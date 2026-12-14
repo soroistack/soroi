@@ -29,7 +29,6 @@ import {
   printBytes,
   uploadPdf,
 } from "~/features/editor/save-pdf";
-import { sendToSign } from "~/features/editor/send-to-sign";
 import { useEditHistory } from "~/features/editor/use-edit-history";
 import { useSearch } from "~/features/editor/use-search";
 import { pdfName, pdfTitle, splitName } from "~/features/pdfs/pdf-names";
@@ -415,8 +414,6 @@ export function Editor({
           name={pdf.name}
           actions={{
             onTool: setTool,
-            onSendToSign: () =>
-              void run(() => sendToSign(() => bytesNow(), pdf.name)),
             onHighlightColor: setHighlightColor,
             onInkColor: setInkColor,
             onUndo: history.undo,

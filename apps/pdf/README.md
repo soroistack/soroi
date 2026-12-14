@@ -21,7 +21,6 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 - The viewer has thumbnails, zoom, fit width, page jump, text search (⌘F) and text you can select and copy.
 - Pages: rotate, delete, drag to reorder, add pages from another PDF, and split selected pages out to a new PDF.
 - Mark up: highlight text, draw, add text and notes. Fill in form fields.
-- Send to Sign: sends the PDF as it looks now to Soroi Sign, which collects signatures with Smart-ID or an e-mail code.
 - Undo and redo every change. Save over the file or as a new one, download, or print.
 - Agents list, read and search PDFs, fill forms, rotate, delete, reorder, extract, merge, mark up and upload over MCP.
 

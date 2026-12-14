@@ -18,7 +18,6 @@ import {
   RotateCw,
   Scissors,
   Search,
-  Signature,
   StickyNote,
   Trash2,
   Type,
@@ -47,7 +46,6 @@ const TOOLS: { tool: Tool; label: string; icon: ReactNode; keys: string }[] = [
 
 export type ToolbarActions = {
   onTool: (tool: Tool) => void;
-  onSendToSign: () => void;
   onHighlightColor: (color: string) => void;
   onInkColor: (color: string) => void;
   onUndo: () => void;
@@ -247,13 +245,6 @@ export function EditorToolbar({
       </IconButton>
       <IconButton label="Download" onClick={a.onDownload} disabled={a.busy}>
         <Download />
-      </IconButton>
-      <IconButton
-        label="Send to Sign: collect signatures with Smart-ID or e-mail"
-        onClick={a.onSendToSign}
-        disabled={a.busy}
-      >
-        <Signature />
       </IconButton>
       <div className="flex shrink-0 items-center">
         <Button
