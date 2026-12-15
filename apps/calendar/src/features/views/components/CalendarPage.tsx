@@ -279,6 +279,7 @@ export function CalendarPage() {
               ? undefined
               : (draft) => setDialog({ newTask: draft })
           }
+          workspaceId={session.workspace?.id ?? session.workspaces[0]?.id}
           onClose={closeDialog}
         />
       ) : null}
@@ -307,6 +308,10 @@ export function CalendarPage() {
         <TaskDialog
           key={dialog.task.pageId}
           task={dialog.task}
+          calendarId={
+            list.calendars.find((row) => row.role === "owner" && !row.feed)?.id
+          }
+          timeZone={timeZone}
           onClose={closeDialog}
         />
       ) : null}

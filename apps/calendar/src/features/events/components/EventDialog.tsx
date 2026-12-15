@@ -33,13 +33,14 @@ import { useTRPC } from "~/platform/trpc-client";
 
 const field = cn(inputClasses, "h-10");
 
-// eventId is null for a new event. A new event can turn into a task with onTask. Without edit rights on the event's calendar the form is read-only.
+// eventId is null for a new event. A new event can turn into a task with onTask, a saved single event goes to Notes in workspaceId. Without edit rights on the event's calendar the form is read-only.
 export function EventDialog({
   eventId,
   initial,
   calendars,
   timeZone,
   onTask,
+  workspaceId,
   onClose,
 }: {
   eventId: string | null;
@@ -47,6 +48,7 @@ export function EventDialog({
   calendars: VisibleCalendarRow[];
   timeZone: string;
   onTask?: (draft: TaskDraft) => void;
+  workspaceId?: string;
   onClose: () => void;
 }) {
   const trpc = useTRPC();
@@ -90,6 +92,15 @@ export function EventDialog({
   const create = useMutation(trpc.events.create.mutationOptions(saved));
   const update = useMutation(trpc.events.update.mutationOptions(saved));
   const remove = useMutation(trpc.events.remove.mutationOptions(done));
+  const toTask = useMutation(
+    trpc.tasks.fromEvent.mutationOptions({
+      ...done,
+      onSuccess: () => {
+        if (!list.notesActive) list.setNotesActive(true);
+        done.onSuccess();
+      },
+    }),
+  );
   const saving = create.isPending || update.isPending;
 
   function save() {
@@ -305,6 +316,17 @@ export function EventDialog({
               >
                 Delete
               </ConfirmButton>
+            ) : null}
+            {eventId && workspaceId && initial.repeat === "none" ? (
+              <Button
+                variant="ghost"
+                loading={toTask.isPending}
+                onClick={() =>
+                  toTask.mutate({ eventId, workspaceId, timeZone })
+                }
+              >
+                Make it a task
+              </Button>
             ) : null}
             <Button onClick={onClose} className="ml-auto">
               Cancel

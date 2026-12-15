@@ -12,11 +12,16 @@ import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 
 // The date of a Soroi Notes page, and a quick Done for tasks. Other task fields are edited in Notes.
+// With calendarId the page can turn into an event there.
 export function TaskDialog({
   task,
+  calendarId,
+  timeZone,
   onClose,
 }: {
   task: NotesTask;
+  calendarId?: string;
+  timeZone: string;
   onClose: () => void;
 }) {
   const hour12 = useHour12();
@@ -30,6 +35,18 @@ export function TaskDialog({
 
   const setPlan = useMutation(
     trpc.tasks.setPlan.mutationOptions({
+      onSuccess: () => {
+        void queryClient.invalidateQueries({
+          queryKey: trpc.events.agenda.pathKey(),
+        });
+        onClose();
+      },
+      onError: (error) => toast.error(error.message),
+    }),
+  );
+
+  const toEvent = useMutation(
+    trpc.tasks.toEvent.mutationOptions({
       onSuccess: () => {
         void queryClient.invalidateQueries({
           queryKey: trpc.events.agenda.pathKey(),
@@ -110,6 +127,17 @@ export function TaskDialog({
         </div>
         <div className="flex items-center gap-2">
           <Button onClick={onClose}>Cancel</Button>
+          {calendarId ? (
+            <Button
+              variant="ghost"
+              loading={toEvent.isPending}
+              onClick={() =>
+                toEvent.mutate({ pageId: task.pageId, calendarId, timeZone })
+              }
+            >
+              Make it an event
+            </Button>
+          ) : null}
           {isOpenTask ? (
             <>
               <Button

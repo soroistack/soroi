@@ -22,7 +22,9 @@ import {
   updateEvent,
 } from "~/features/events/server/service";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
+import { eventToTask, taskToEvent } from "~/features/tasks/server/convert";
 import {
+  notesTasks,
   overdueNotesTasks,
   setNotesPlan,
 } from "~/features/tasks/server/notes-tasks";
@@ -70,7 +72,8 @@ beforeAll(async () => {
     sql`create table if not exists notes.page (id uuid primary key, workspace_id uuid not null, title text not null default '', plan jsonb)`,
   );
   await db.execute(
-    sql`alter table notes.page add column if not exists updated_at timestamptz not null default now(), add column if not exists updated_by uuid`,
+    sql`alter table notes.page add column if not exists updated_at timestamptz not null default now(), add column if not exists updated_by uuid,
+      add column if not exists doc jsonb, add column if not exists created_by uuid, alter column id set default gen_random_uuid()`,
   );
   await db.execute(
     sql`create table if not exists notes.task_setting (user_id uuid primary key, backlog_days integer not null default 30, updated_at timestamptz not null default now())`,
@@ -570,6 +573,69 @@ describe("Notes tasks", () => {
       setNotesPlan(db, owner, pageId, { when: null, done: false }),
     ).rejects.toThrow("Page not found");
     await db.execute(sql`delete from notes.page where id = ${pageId}`);
+  });
+
+  it("turns a single event into a task and back, with the same times", async () => {
+    const { id: calendarId } = await createCalendar(db, owner, {
+      name: "Errands",
+      color: "amber",
+    });
+    const { id: eventId } = await createEvent(db, owner, {
+      calendarId,
+      kind: "event",
+      birthYearKnown: false,
+      title: "Tyre change",
+      startsAt: new Date("2026-12-10T08:30:00Z"),
+      endsAt: new Date("2026-12-10T10:00:00Z"),
+      allDay: false,
+      repeat: "none",
+      repeatUntil: null,
+      location: "Aiandi tee 19/1",
+      notes: "Winter tyres",
+    });
+    const { pageId } = await eventToTask(db, owner, {
+      eventId,
+      workspaceId: secondWorkspace,
+      timeZone: week.timeZone,
+    });
+    await expect(getEvent(db, owner, eventId)).rejects.toThrow("not found");
+    const [page] = (
+      await db.execute<{ workspace_id: string; doc: unknown }>(
+        sql`select workspace_id, doc from notes.page where id = ${pageId}`,
+      )
+    ).rows;
+    expect(page!.workspace_id).toBe(secondWorkspace);
+    expect(JSON.stringify(page!.doc)).toContain("Winter tyres");
+    const [task] = await notesTasks(
+      db,
+      owner.userId,
+      "2026-12-10",
+      "2026-12-11",
+    );
+    expect(task).toMatchObject({
+      pageId,
+      title: "Tyre change",
+      done: false,
+      when: { date: "2026-12-10", time: "10:30", endTime: "12:00" },
+    });
+    // A friend in the first workspace cannot see the page in the second one.
+    await expect(
+      taskToEvent(db, friend, { pageId, calendarId, timeZone: week.timeZone }),
+    ).rejects.toThrow("Task not found");
+    const { eventId: back } = await taskToEvent(db, owner, {
+      pageId,
+      calendarId,
+      timeZone: week.timeZone,
+    });
+    expect(await getEvent(db, owner, back)).toMatchObject({
+      title: "Tyre change",
+      startsAt: new Date("2026-12-10T08:30:00Z"),
+      endsAt: new Date("2026-12-10T10:00:00Z"),
+      allDay: false,
+    });
+    expect(
+      await notesTasks(db, owner.userId, "2026-12-10", "2026-12-11"),
+    ).toEqual([]);
   });
 });
 

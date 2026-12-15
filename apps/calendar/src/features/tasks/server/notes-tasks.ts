@@ -15,8 +15,18 @@ type Row = {
   done: boolean | null;
 };
 
-// The doc of an empty Notes page, as Notes' editor stores it.
-const EMPTY_DOC = { type: "doc", content: [] };
+// A Notes page doc with one paragraph per line, as Notes' editor stores it. No text gives an empty page.
+function docOfText(text: string) {
+  const lines = text.trim() ? text.trim().split("\n") : [];
+  return {
+    type: "doc",
+    content: lines.map((line) =>
+      line
+        ? { type: "paragraph", content: [{ type: "text", text: line }] }
+        : { type: "paragraph" },
+    ),
+  };
+}
 
 // Postgres codes for a missing table or column: Notes is not migrated yet in this database.
 const NOT_READY = new Set(["42P01", "42703", "3F000"]);
@@ -159,13 +169,14 @@ export async function createNotesTask(
     workspaceId: string;
     title: string;
     when: Omit<NotesWhen, "remind">;
+    text?: string;
   },
 ) {
   const plan = tidyPlan({ when: { ...input.when, remind: null }, done: false });
   try {
     const result = await db.execute<{ id: string }>(sql`
       insert into notes.page (workspace_id, title, doc, plan, created_by, updated_by)
-      select ${input.workspaceId}, ${input.title}, ${JSON.stringify(EMPTY_DOC)}::jsonb,
+      select ${input.workspaceId}, ${input.title}, ${JSON.stringify(docOfText(input.text ?? ""))}::jsonb,
         ${JSON.stringify(plan)}::jsonb, ${actor.userId}, ${actor.userId}
       where ${input.workspaceId}::uuid in ${memberOf(actor.userId)}
       returning id`);
