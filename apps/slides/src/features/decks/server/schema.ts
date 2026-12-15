@@ -1,4 +1,4 @@
-import type { SceneElement } from "~/features/decks/scene";
+import type { DeckLook, Slide } from "~/features/decks/deck";
 import {
   index,
   integer,
@@ -20,11 +20,13 @@ export const deck = slidesSchema.table(
     id: uuid().primaryKey().defaultRandom(),
     workspaceId: uuid().notNull(),
     title: text().notNull().default(""),
-    // Excalidraw elements. Frames are the slides.
-    elements: jsonb().$type<SceneElement[]>().notNull().default([]),
-    // Frame ids in slide order.
-    slideOrder: jsonb().$type<string[]>().notNull().default([]),
-    // Plain text of the elements, for search.
+    // The slides in order. Each is a kind plus its content (features/decks/deck.ts).
+    slides: jsonb().$type<Slide[]>().notNull().default([]),
+    look: jsonb()
+      .$type<DeckLook>()
+      .notNull()
+      .default({ theme: "light", accent: "blue" }),
+    // Plain text of the slides, for search.
     text: text().notNull().default(""),
     // Goes up by one on every change, so an open editor asks only "anything new?".
     revision: integer().notNull().default(0),
@@ -38,7 +40,7 @@ export const deck = slidesSchema.table(
   (table) => [index().on(table.workspaceId, table.updatedAt)],
 );
 
-// Images on the canvas. The id is Excalidraw's file id, unique within a deck.
+// Pictures uploaded in the editor. Slides point at them as /files/<deck id>/<id>.
 export const deckFile = slidesSchema.table(
   "file",
   {

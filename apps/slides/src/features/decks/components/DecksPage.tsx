@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Globe, Presentation } from "lucide-react";
 import { NewDeckButton } from "~/features/decks/components/NewDeckButton";
-import { deckTitle } from "~/features/decks/scene";
+import { deckTitle } from "~/features/decks/deck";
 import { useTRPC } from "~/platform/trpc-client";
 import { formatRelative } from "~/ui/format-relative";
 
@@ -24,11 +24,11 @@ export function DecksPage() {
       />
       {count === 0 ? (
         <div className="rounded-panel bg-surface flex flex-col items-start gap-2 p-6">
-          <p className="font-medium">Draw your first deck</p>
+          <p className="font-medium">Make your first deck</p>
           <p className="text-fg-muted text-sm">
-            A deck is an open canvas. Each frame on it is a slide: sketch, write
-            and arrange, then present full screen. Your AI agent can draft a
-            deck for you over MCP.
+            Pick a kind for each slide and write its words and numbers. Slides
+            does the layout, the charts and the motion. Your own AI agent can
+            draft a deck for you over MCP.
           </p>
         </div>
       ) : (

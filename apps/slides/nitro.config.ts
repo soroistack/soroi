@@ -9,4 +9,11 @@ export default defineConfig({
     "./server-plugins/errors.ts",
   ],
   routeRules: { "/**": { headers: SECURITY_HEADERS } },
+  handlers: [
+    {
+      route: "/files/:deckId/:fileId",
+      method: "GET",
+      handler: "./src/features/decks/server/file-route.ts",
+    },
+  ],
 });

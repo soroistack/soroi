@@ -116,7 +116,7 @@ export const apps: SuiteApp[] = [
     name: "Slides",
     job: "Slide decks",
     summary:
-      "A hand-drawn canvas where frames are slides. Draw your talk, present it full screen, share a link.",
+      "Decks that look made by a designer. Write the words and numbers, Slides does the layout, charts and motion.",
     logo: appLogos.slides,
     accent: "oklch(0.87 0.14 95)",
   },

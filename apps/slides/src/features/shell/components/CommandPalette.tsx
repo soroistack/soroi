@@ -11,8 +11,8 @@ import {
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { CornerDownLeft, Presentation, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
+import { deckTitle } from "~/features/decks/deck";
 import { putInList } from "~/features/decks/deck-cache";
-import { deckTitle } from "~/features/decks/scene";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 
