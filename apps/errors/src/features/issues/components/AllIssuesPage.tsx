@@ -15,7 +15,11 @@ export function AllIssuesPage() {
   const search = route.useSearch();
   const tab = search.tab ?? "inbox";
   const { data } = useSuspenseQuery(
-    trpc.issues.listAll.queryOptions({ tab, query: search.q }),
+    trpc.issues.listAll.queryOptions({
+      tab,
+      query: search.q,
+      environment: search.env,
+    }),
   );
 
   return (
@@ -40,11 +44,18 @@ export function AllIssuesPage() {
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-4">
-          <InboxToolbar counts={data.counts} tab={tab} query={search.q} />
+          <InboxToolbar
+            counts={data.counts}
+            tab={tab}
+            query={search.q}
+            environments={data.environments}
+            environment={search.env}
+          />
           {data.issues.length === 0 ? (
             <InboxEmpty
               tab={tab}
               query={search.q}
+              environment={search.env}
               resolved={data.counts.resolved}
             />
           ) : (

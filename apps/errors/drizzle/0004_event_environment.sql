@@ -1,0 +1,1 @@
+CREATE INDEX `event_project_environment` ON `event` (`project_id`,`environment`,`issue_id`);

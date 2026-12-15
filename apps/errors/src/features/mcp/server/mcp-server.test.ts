@@ -4,7 +4,11 @@ import { signRelayToken } from "@soroi/mcp";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ingestEvent } from "~/features/events/server/ingest";
-import { listIssues } from "~/features/issues/server/queries";
+import {
+  issueCounts,
+  listEnvironments,
+  listIssues,
+} from "~/features/issues/server/queries";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
 import { projectSummaries } from "~/features/projects/server/summaries";
 import { saveReport } from "~/features/reports/server/reports";
@@ -253,6 +257,17 @@ describe("MCP over the Soroi relay", () => {
     ).find((row) => row.projectName === "Web");
     expect(web?.environments).toEqual(["production", "staging"]);
     expect(web?.request).toBe("GET /orders/7");
+    const scope = { workspaceId: workspace };
+    expect(listEnvironments(db, scope)).toEqual(["production", "staging"]);
+    expect(
+      listIssues(
+        db,
+        scope,
+        { tab: "inbox", environment: "staging" },
+        new Date(),
+      ).map((row) => row.projectName),
+    ).toEqual(["Web"]);
+    expect(issueCounts(db, scope, "staging").new).toBe(1);
     expect(
       projectSummaries(db, workspace, new Date()).map((row) => row.name),
     ).toEqual(["Web", "Api"]);

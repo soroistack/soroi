@@ -1,7 +1,7 @@
 import type { IssueTab } from "~/features/issues/issue-tabs";
 import type { Db } from "~/platform/db";
 import type { IssueStatus } from "~/platform/schema";
-import { and, desc, eq, gt, inArray, lt, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import { event, issue, project } from "~/platform/schema";
 
 const HOUR = 3_600_000;
@@ -75,8 +75,7 @@ export function issueTimeline(
 ) {
   const span = Math.max(0, now.getTime() - firstSeen.getTime());
   const size =
-    TIMELINE_SIZES.find((candidate) => span / candidate < 60) ??
-    30 * 24 * HOUR;
+    TIMELINE_SIZES.find((candidate) => span / candidate < 60) ?? 30 * 24 * HOUR;
   const length = Math.max(12, Math.floor(span / size) + 1);
   const rows = db
     .select({
@@ -173,16 +172,53 @@ function scopeCondition(db: Db, scope: IssueScope) {
   );
 }
 
+function eventScopeCondition(db: Db, scope: IssueScope) {
+  if ("projectId" in scope) return eq(event.projectId, scope.projectId);
+  return inArray(
+    event.projectId,
+    db
+      .select({ id: project.id })
+      .from(project)
+      .where(eq(project.workspaceId, scope.workspaceId)),
+  );
+}
+
+// An issue is in an environment when one of its events is.
+function environmentCondition(db: Db, scope: IssueScope, environment: string) {
+  return inArray(
+    issue.id,
+    db
+      .selectDistinct({ id: event.issueId })
+      .from(event)
+      .where(
+        and(eventScopeCondition(db, scope), eq(event.environment, environment)),
+      ),
+  );
+}
+
+export function listEnvironments(db: Db, scope: IssueScope) {
+  return db
+    .selectDistinct({ environment: event.environment })
+    .from(event)
+    .where(and(eventScopeCondition(db, scope), isNotNull(event.environment)))
+    .orderBy(event.environment)
+    .all()
+    .map((row) => row.environment as string);
+}
+
 export function listIssues(
   db: Db,
   scope: IssueScope,
-  filter: { tab: IssueTab; query?: string },
+  filter: { tab: IssueTab; query?: string; environment?: string },
   now: Date,
 ) {
   const conditions = [
     scopeCondition(db, scope),
     inArray(issue.status, TAB_STATUSES[filter.tab]),
   ];
+  if (filter.environment) {
+    conditions.push(environmentCondition(db, scope, filter.environment));
+  }
   if (filter.query) {
     const like = `%${filter.query.toLowerCase()}%`;
     conditions.push(
@@ -230,11 +266,16 @@ export function listIssues(
   }));
 }
 
-export function issueCounts(db: Db, scope: IssueScope) {
+export function issueCounts(db: Db, scope: IssueScope, environment?: string) {
   const rows = db
     .select({ status: issue.status, count: sql<number>`count(*)` })
     .from(issue)
-    .where(scopeCondition(db, scope))
+    .where(
+      and(
+        scopeCondition(db, scope),
+        environment ? environmentCondition(db, scope, environment) : undefined,
+      ),
+    )
     .groupBy(issue.status)
     .all();
   const byStatus = Object.fromEntries(

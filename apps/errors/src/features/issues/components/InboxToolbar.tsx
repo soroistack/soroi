@@ -14,10 +14,14 @@ export function InboxToolbar({
   counts,
   tab,
   query,
+  environments,
+  environment,
 }: {
   counts: { new: number; regressed: number; resolved: number; ignored: number };
   tab: IssueTab;
   query?: string;
+  environments: string[];
+  environment?: string;
 }) {
   const navigate = useNavigate();
   const searchBox = useRef<HTMLInputElement>(null);
@@ -42,6 +46,7 @@ export function InboxToolbar({
             search={{
               q: query,
               tab: item.id === "inbox" ? undefined : item.id,
+              env: environment,
             }}
             className={cn(segment, tab === item.id && segmentActive)}
           >
@@ -52,6 +57,24 @@ export function InboxToolbar({
           </Link>
         ))}
       </div>
+      {environments.length > 1 || environment ? (
+        <div className="rounded-control bg-surface flex flex-wrap items-center gap-0.5 p-1">
+          {[undefined, ...environments].map((item) => (
+            <Link
+              key={item ?? ""}
+              to="."
+              search={{
+                q: query,
+                tab: tab === "inbox" ? undefined : tab,
+                env: item,
+              }}
+              className={cn(segment, environment === item && segmentActive)}
+            >
+              {item ?? "All"}
+            </Link>
+          ))}
+        </div>
+      ) : null}
       <form
         className="relative ml-auto w-full sm:w-64"
         onSubmit={(event) => {
@@ -62,6 +85,7 @@ export function InboxToolbar({
             search: {
               tab: tab === "inbox" ? undefined : tab,
               q: typeof value === "string" && value ? value : undefined,
+              env: environment,
             },
           });
         }}

@@ -30,6 +30,7 @@ export function IssuePage() {
       <IssueHeader
         project={project}
         issue={issue}
+        request={event.request}
         prompt={data.prompt}
         now={data.now}
       />
