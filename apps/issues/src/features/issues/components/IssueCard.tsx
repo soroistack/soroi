@@ -14,7 +14,7 @@ import { useTRPC } from "~/platform/trpc-client";
 import { Avatar } from "~/ui/Avatar";
 import { Icon } from "~/ui/Icon";
 
-// Empty fields stay hidden until the card is hovered or focused, so cards stay calm.
+// Empty labels stay hidden until the card is hovered or focused, so cards stay calm.
 // The title link stretches over the whole card; the pickers sit above it (z-10).
 const whenEmpty =
   "opacity-0 transition-opacity group-hover:opacity-100 group-has-[a:focus-visible]:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100";
@@ -95,16 +95,14 @@ export const IssueCard = memo(function IssueCard({
         {card.title}
       </a>
       <div className="text-fg-subtle -ml-1 flex flex-wrap items-center gap-1">
-        <span className={card.priority > 0 ? "" : whenEmpty}>
-          <PriorityPicker
-            look="inline"
-            value={card.priority}
-            onChange={(priority) => save({ priority })}
-          >
-            <PriorityIcon priority={card.priority} />
-            <span className="sr-only">{priorityName(card.priority)}</span>
-          </PriorityPicker>
-        </span>
+        <PriorityPicker
+          look="inline"
+          value={card.priority}
+          onChange={(priority) => save({ priority })}
+        >
+          <PriorityIcon priority={card.priority} />
+          <span className="sr-only">{priorityName(card.priority)}</span>
+        </PriorityPicker>
         <span className={labels.length > 0 ? "" : whenEmpty}>
           <LabelsPicker
             look="inline"
