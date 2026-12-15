@@ -15,6 +15,13 @@
       "when": 1796385789908,
       "tag": "0001_issue_events",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797331991298,
+      "tag": "0002_git_merge_requests",
+      "breakpoints": true
     }
   ]
 }

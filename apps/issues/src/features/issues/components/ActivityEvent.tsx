@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { EventKind } from "~/features/issues/activity";
 import type { Lookups } from "~/features/issues/use-board-data";
 import { displayName } from "~/features/accounts/accounts";
+import { GIT_ACTOR_ID } from "~/features/git/git";
 import { labelIds, listText } from "~/features/issues/activity";
 import { StateIcon } from "~/features/issues/components/StateIcon";
 import { priorityName } from "~/features/issues/issues";
@@ -41,13 +42,20 @@ export function ActivityEvent({
         )}
       </span>
       <p className="min-w-0">
-        {strong(actor ? displayName(actor) : "Former member")}{" "}
-        {eventText(event, lookup)}
+        {strong(actorName(event.actorId, actor))} {eventText(event, lookup)}
         {" · "}
         {relativeTime(event.createdAt.getTime() / 1000, now)}
       </p>
     </li>
   );
+}
+
+function actorName(
+  actorId: string,
+  actor: Parameters<typeof displayName>[0] | null,
+) {
+  if (actorId === GIT_ACTOR_ID) return "Soroi Git";
+  return actor ? displayName(actor) : "Former member";
 }
 
 function eventText(event: ActivityEventData, lookup: Lookups) {

@@ -12,6 +12,7 @@ import { IssueDescriptionEditor } from "~/features/issues/components/IssueDescri
 import { IssueProperty } from "~/features/issues/components/IssueProperty";
 import { IssueTitleEditor } from "~/features/issues/components/IssueTitleEditor";
 import { LabelsPicker } from "~/features/issues/components/LabelsPicker";
+import { MergeRequestLinks } from "~/features/issues/components/MergeRequestLinks";
 import { PriorityPicker } from "~/features/issues/components/PriorityPicker";
 import { StatusPicker } from "~/features/issues/components/StatusPicker";
 import { useIssueMutations } from "~/features/issues/use-issue-mutations";
@@ -151,6 +152,11 @@ export function IssueView({
               onChange={(labelIds) => save({ labelIds })}
             />
           </IssueProperty>
+          {issue.mergeRequests.length > 0 && (
+            <IssueProperty name="Merge requests">
+              <MergeRequestLinks mergeRequests={issue.mergeRequests} />
+            </IssueProperty>
+          )}
           <div className="text-fg-subtle mt-3 flex flex-col gap-2 px-2.5 pb-2 text-xs">
             <span className="flex items-center gap-2">
               <Avatar user={creator ?? null} />
