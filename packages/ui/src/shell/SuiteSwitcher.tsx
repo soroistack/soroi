@@ -55,7 +55,12 @@ export function SuiteSwitcher({
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : -1;
-      setActive((index + step + links.length) % Math.max(links.length, 1));
+      const next = (index + step + links.length) % Math.max(links.length, 1);
+      setActive(next);
+      if (links[next])
+        document
+          .getElementById(`soroi-switch-${links[next].id}`)
+          ?.scrollIntoView({ block: "nearest" });
     }
     if (event.key === "Enter" && links[index])
       window.location.assign(links[index].href);
