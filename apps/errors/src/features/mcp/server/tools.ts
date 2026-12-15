@@ -211,7 +211,7 @@ export const tools: McpTool[] = [
     run: async (ctx, input) => {
       const found = projectByRef(ctx, input.project);
       if (!found) return noProject(input.project);
-      const rows = listReports(ctx.db, found.id, input.limit);
+      const rows = listReports(ctx.db, { projectId: found.id }, input.limit);
       const details = rows.map((row) => getReport(ctx.db, found.id, row.id));
       return {
         text:

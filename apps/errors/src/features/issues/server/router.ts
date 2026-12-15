@@ -10,6 +10,7 @@ import {
   listEnvironments,
   listIssues,
 } from "~/features/issues/server/queries";
+import { listReports } from "~/features/reports/server/reports";
 import { issue, project } from "~/platform/schema";
 import {
   createTRPCRouter,
@@ -58,6 +59,7 @@ export const issuesRouter = createTRPCRouter({
         issues: listIssues(ctx.db, scope, input, now),
         counts: issueCounts(ctx.db, scope, input.environment),
         environments: listEnvironments(ctx.db, scope),
+        reports: listReports(ctx.db, scope, 5),
         projectCount: projectCount?.count ?? 0,
       };
     }),

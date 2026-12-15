@@ -6,7 +6,7 @@ import { createTRPCRouter, projectProcedure } from "~/platform/trpc";
 export const reportsRouter = createTRPCRouter({
   list: projectProcedure.query(({ ctx }) => ({
     now: new Date(),
-    reports: listReports(ctx.db, ctx.project.id),
+    reports: listReports(ctx.db, { projectId: ctx.project.id }),
   })),
 
   get: projectProcedure
