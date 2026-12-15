@@ -9,6 +9,41 @@ export const stateKinds = [
 ] as const;
 export type StateKind = (typeof stateKinds)[number];
 
+export const stateKindLabels: Record<StateKind, string> = {
+  backlog: "Backlog",
+  unstarted: "Unstarted",
+  started: "Started",
+  completed: "Completed",
+  canceled: "Canceled",
+};
+
+// Statuses stay grouped by kind on the board: backlog first, canceled last.
+export function orderStates<T extends { kind: StateKind; position: number }>(
+  states: T[],
+) {
+  return [...states].sort(
+    (a, b) =>
+      stateKinds.indexOf(a.kind) - stateKinds.indexOf(b.kind) ||
+      a.position - b.position,
+  );
+}
+
+// Swaps a status with its neighbour in the same kind. Returns all ids in their new order.
+export function moveStateOrder<
+  T extends { id: string; kind: StateKind; position: number },
+>(states: T[], id: string, direction: "up" | "down") {
+  const ordered = orderStates(states);
+  const from = ordered.findIndex((s) => s.id === id);
+  const to = from + (direction === "up" ? -1 : 1);
+  const moved = ordered[from];
+  const other = ordered[to];
+  if (moved && other && other.kind === moved.kind) {
+    ordered[from] = other;
+    ordered[to] = moved;
+  }
+  return ordered.map((s) => s.id);
+}
+
 // Tones map to color tokens in styles.css (--tone-*). States and labels pick one.
 export const toneNames = [
   "gray",
@@ -82,6 +117,20 @@ export const nameSchema = z
 export const createTeamInput = z.object({
   name: nameSchema,
   key: teamKeySchema,
+});
+
+const stateName = z.string().trim().min(1, "Enter a name").max(32);
+
+export const createStateInput = z.object({
+  name: stateName,
+  kind: z.enum(stateKinds),
+  tone: z.enum(toneNames),
+});
+
+export const updateStateInput = z.object({
+  id: z.uuid(),
+  name: stateName,
+  tone: z.enum(toneNames),
 });
 
 export const labelInput = z.object({

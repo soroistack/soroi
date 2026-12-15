@@ -10,6 +10,7 @@ import { useRouter } from "@tanstack/react-router";
 import { shellQuery } from "~/features/accounts/session";
 import { LabelChip } from "~/features/issues/components/LabelChip";
 import { SettingsSection } from "~/features/workspaces/components/SettingsSection";
+import { StatusSettings } from "~/features/workspaces/components/StatusSettings";
 import {
   canManage,
   teamKeyFromName,
@@ -127,6 +128,12 @@ export function SettingsPage({ workspace }: { workspace: WorkspaceRef }) {
         )}
         <FormError message={createTeam.error?.message ?? ""} />
       </SettingsSection>
+
+      <StatusSettings
+        states={overview.states}
+        manage={manage}
+        onChange={refresh}
+      />
 
       <SettingsSection
         title="Labels"

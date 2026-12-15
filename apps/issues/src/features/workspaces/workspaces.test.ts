@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
+  moveStateOrder,
+  orderStates,
   teamKeyFromName,
   teamKeySchema,
 } from "~/features/workspaces/workspaces";
@@ -36,5 +38,43 @@ describe("teamKeySchema", () => {
     expect(teamKeySchema.safeParse("1AB").success).toBe(false);
     expect(teamKeySchema.safeParse("ABCDEF").success).toBe(false);
     expect(teamKeySchema.safeParse("A-B").success).toBe(false);
+  });
+});
+
+const sample = [
+  { id: "done", kind: "completed" as const, position: 0 },
+  { id: "review", kind: "started" as const, position: 3 },
+  { id: "todo", kind: "unstarted" as const, position: 5 },
+  { id: "progress", kind: "started" as const, position: 1 },
+];
+
+describe("orderStates", () => {
+  test("groups by kind, then position", () => {
+    expect(orderStates(sample).map((s) => s.id)).toEqual([
+      "todo",
+      "progress",
+      "review",
+      "done",
+    ]);
+  });
+});
+
+describe("moveStateOrder", () => {
+  test("swaps with the neighbour of the same kind", () => {
+    expect(moveStateOrder(sample, "review", "up")).toEqual([
+      "todo",
+      "review",
+      "progress",
+      "done",
+    ]);
+  });
+
+  test("never leaves its kind", () => {
+    expect(moveStateOrder(sample, "progress", "up")).toEqual([
+      "todo",
+      "progress",
+      "review",
+      "done",
+    ]);
   });
 });

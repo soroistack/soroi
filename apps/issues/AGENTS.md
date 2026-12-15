@@ -14,7 +14,7 @@ Never run `pnpm build` during normal work. Ask before every commit.
 - Soroi Issues is a simple Linear alternative for small teams, part of the Soroi suite. It started as Kanbanana (desktop app, then web app); that repo, its AUR and Homebrew packages are closed. Browser only: do not bring back a desktop client, CLI or packaging without a product decision.
 - Simple on purpose. Workspaces, teams with keys (`WEB-12`), workflow states, priorities, assignees, labels, comments. No cycles, projects, roadmaps, custom fields, triage or integrations without a product decision.
 - Soroi Account signs people in, creates workspaces and handles people, invites and roles. Issues reads the shared `soroi` session cookie through `@soroi/auth`. Do not add sign-in pages, invites or workspace creation here.
-- A workspace is a Soroi workspace. The first request of a workspace adds its default team, states and labels (`ensureWorkspaceSetup`). Admins and owners manage teams and labels; members do everything else.
+- A workspace is a Soroi workspace. The first request of a workspace adds its default team, states and labels (`ensureWorkspaceSetup`). Admins and owners manage teams, statuses and labels; members do everything else.
 - The header, workspace switcher, apps menu and avatar menu come from `@soroi/ui` (`AppHeader`).
 - English only. Write strings in the JSX. Sentence case, no em dashes.
 
