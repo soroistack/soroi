@@ -393,6 +393,35 @@ export const changeSourceInput = z.object({
   ]),
 });
 
+// The Actions secret that .github/workflows/images.yml reads for this app.
+export function defaultCiSecretName(slug: string) {
+  return `DOKKR_DEPLOY_TOKEN_${slug.replaceAll("-", "_").toUpperCase()}`;
+}
+
+export const connectCiInput = z.object({
+  appId,
+  repo: repoSchema.describe(
+    'The GitHub repository whose Actions deploy the app, e.g. "acme/web".',
+  ),
+  secretName: z
+    .string()
+    .trim()
+    .max(100)
+    .regex(/^(?!GITHUB_)[A-Za-z_][A-Za-z0-9_]*$/i, {
+      message:
+        "Use letters, digits and underscores. Do not start with a digit or GITHUB_.",
+    })
+    .optional()
+    .describe(
+      "Name of the Actions secret. Default: DOKKR_DEPLOY_TOKEN_<APP SLUG>, upper case, dashes as underscores.",
+    ),
+  connectionId: gitSourceInput.shape.connectionId
+    .optional()
+    .describe(
+      "The GitHub connection that sees the repository. Default: the workspace's only GitHub connection.",
+    ),
+});
+
 // The operation input. The values wait in the in-request stash under valuesRef.
 export const setEnvInput = z.object({
   appId,

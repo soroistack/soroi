@@ -16,6 +16,7 @@ function sourceFiles(dir: string): string[] {
 }
 
 // Only a person approves or rejects plans, in the Deploy UI. CI tokens are made there too.
+// app_connect_ci makes an app's deploy token, but only GitHub receives it (apps/server/operations.ts).
 describe("MCP never approves, rejects or makes CI tokens", () => {
   it("import no approve, reject or CI token code", () => {
     const offenders = sourceFiles("src/features/mcp").filter((path) =>

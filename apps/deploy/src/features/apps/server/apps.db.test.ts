@@ -1,6 +1,8 @@
 import { generateKeyPairSync, randomUUID } from "node:crypto";
 import type { GitProviders } from "~/features/apps/server/git-providers";
 import type { OperationsDeps } from "~/features/operations/server/service";
+import { blake2b } from "@noble/hashes/blake2.js";
+import nacl from "tweetnacl";
 import { beforeAll, describe, expect, it } from "vitest";
 import { HOST_PROTOCOL_VERSION } from "~/features/apps/host-protocol";
 import { useEdgeTestWorkspace } from "~/features/load-balancers/server/edge-test-workspace";
@@ -38,10 +40,29 @@ const { privateKey } = generateKeyPairSync("rsa", {
   publicKeyEncoding: { type: "spki", format: "pem" },
 });
 
-// A small fake of the GitHub REST API. It records every token it mints and every status.
+// The repository key pair the fake GitHub seals Actions secrets to.
+const repoKeys = nacl.box.keyPair();
+
+function openSealed(encryptedValue: string) {
+  const sealed = Buffer.from(encryptedValue, "base64");
+  const ephemeral = sealed.subarray(0, nacl.box.publicKeyLength);
+  const opened = nacl.box.open(
+    sealed.subarray(nacl.box.publicKeyLength),
+    blake2b(Buffer.concat([ephemeral, repoKeys.publicKey]), {
+      dkLen: nacl.box.nonceLength,
+    }),
+    ephemeral,
+    repoKeys.secretKey,
+  );
+  if (!opened) throw new Error("The secret does not open.");
+  return Buffer.from(opened).toString();
+}
+
+// A small fake of the GitHub REST API. It records every token it mints, status and secret.
 function fakeGithub() {
   const minted: string[] = [];
   const statuses: { sha: string; state: string }[] = [];
+  const secrets: { name: string; encryptedValue: string }[] = [];
   const fetch: typeof globalThis.fetch = (input, init) => {
     const url = urlOf(input);
     const path = new URL(url).pathname;
@@ -89,6 +110,22 @@ function fakeGithub() {
         }),
       );
     }
+    if (path === "/repos/acme/web/actions/secrets/public-key") {
+      return Promise.resolve(
+        Response.json({
+          key_id: "k1",
+          key: Buffer.from(repoKeys.publicKey).toString("base64"),
+        }),
+      );
+    }
+    const secret = /^\/repos\/acme\/web\/actions\/secrets\/(\w+)$/.exec(path);
+    if (method === "PUT" && secret?.[1]) {
+      const body = JSON.parse(bodyOf(init) ?? "") as {
+        encrypted_value: string;
+      };
+      secrets.push({ name: secret[1], encryptedValue: body.encrypted_value });
+      return Promise.resolve(new Response(null, { status: 201 }));
+    }
     const status = /^\/repos\/acme\/web\/statuses\/([0-9a-f]{40})$/.exec(path);
     if (method === "POST" && status?.[1]) {
       const body = JSON.parse(bodyOf(init) ?? "") as { state: string };
@@ -99,7 +136,7 @@ function fakeGithub() {
       Response.json({ message: "Not Found" }, { status: 404 }),
     );
   };
-  return { minted, statuses, fetch };
+  return { minted, statuses, secrets, fetch };
 }
 
 describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
@@ -1158,6 +1195,38 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       { box, now: new Date(), baseUrl: "https://dokkr.test" },
     );
   }
+
+  it("saves a new deploy token only in the repository's Actions secrets", async () => {
+    const { member, server } = await appServerMember();
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "ci-img",
+      source: { kind: "image" },
+    });
+    const appId = String(created.id);
+    const input = { appId, repo: "acme/web" };
+
+    const fromAgent = await planOf(member, "app.connect_ci", input, "mcp");
+    if (!fromAgent.ok) throw new Error(fromAgent.message);
+    expect(fromAgent.plan.status).toBe("pending");
+    expect(fromAgent.plan.effects).toEqual([
+      'Make a new deploy token for app "ci-img"',
+      "Save it as the Actions secret DOKKR_DEPLOY_TOKEN_CI_IMG in acme/web. Nobody sees the token",
+    ]);
+
+    const result = await run(member, "app.connect_ci", input);
+    expect(result).toEqual({
+      appId,
+      repo: "acme/web",
+      secretName: "DOKKR_DEPLOY_TOKEN_CI_IMG",
+    });
+    const saved = github.secrets.at(-1);
+    expect(saved?.name).toBe("DOKKR_DEPLOY_TOKEN_CI_IMG");
+    const token = openSealed(saved?.encryptedValue ?? "");
+    expect(
+      (await ciCall(token, { image: "ghcr.io/acme/ci-img:1" })).status,
+    ).toBe(202);
+  });
 
   it("switches a git app to CI images and back without touching what runs", async () => {
     const { db, drizzle } = t.get();

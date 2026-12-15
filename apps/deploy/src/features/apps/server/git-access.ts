@@ -281,6 +281,37 @@ export async function mintCloneToken(
   return gitlabAccessToken(db, connection.id, loaded);
 }
 
+// The installation token may only write Actions secrets of this one repository. GitHub refuses
+// it while the GitHub App lacks the "Secrets" permission.
+export async function saveGithubActionsSecret(
+  connection: GitConnectionRow,
+  repo: RepoSummary,
+  secret: { name: string; value: string },
+  loaded: LoadedAppDeps,
+) {
+  const github = loaded.git.github;
+  if (connection.provider !== "github" || !github) {
+    throw notConfigured("github");
+  }
+  try {
+    const minted = await github.createInstallationToken(connection.externalId, {
+      repositoryIds: [Number(repo.id)],
+      secretsWrite: true,
+    });
+    await github.setActionsSecret(minted.token, {
+      fullName: repo.fullName,
+      name: secret.name,
+      value: secret.value,
+    });
+  } catch (error) {
+    throw new TRPCError({
+      code: "PRECONDITION_FAILED",
+      message: `Soroi Deploy could not save the secret ${secret.name} in ${repo.fullName}. Its GitHub App needs the "Secrets: Read and write" permission, accepted on the installation. The app's deploy token did not change.`,
+      cause: error,
+    });
+  }
+}
+
 const GITHUB_STATES: Partial<Record<DeploymentStatus, CommitState>> = {
   queued: "pending",
   building: "pending",

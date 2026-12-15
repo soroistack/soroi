@@ -19,7 +19,9 @@ import {
   addDomainInput,
   appIdInput,
   changeSourceInput,
+  connectCiInput,
   createAppInput,
+  defaultCiSecretName,
   deployAppInput,
   GIT_ONLY_BUILD_SETTINGS,
   gitOnlyBuildLines,
@@ -60,8 +62,10 @@ import {
 import {
   getCommit,
   gitlabAccessToken,
+  listConnections,
   requireConnection,
   resolveRepo,
+  saveGithubActionsSecret,
 } from "~/features/apps/server/git-access";
 import { sealHostCommand } from "~/features/apps/server/host-commands";
 import { assertAppNotMoving } from "~/features/apps/server/move-gate";
@@ -659,7 +663,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const changeSource = defineOperation({
     name: "app.change_source",
     description:
-      'Switches an existing app between building its git repository on the server (source kind "git") and running images that the user\'s own CI builds and sends to the deploy hook (kind "image"). Use "image" when the server is too small to build the app. Env vars, databases, domains, deploy history and the running container stay; nothing restarts until the next deploy, and rollback_app still runs earlier deployments. Switching to image keeps the repository link, so switching back needs only {kind: "git"}. After a switch to image, the person creates a deploy token on the app\'s Deploy method tab in Soroi Deploy (shown once) and commits a workflow from that tab. CI images ignore the build mode, root directory, Dockerfile path and build command; Soroi Deploy keeps them for switching back. The start command would replace each image\'s CMD: source.startCommand keep or clear decides, and the plan says which. Needs approval. Free.',
+      'Switches an existing app between building its git repository on the server (source kind "git") and running images that the user\'s own CI builds and sends to the deploy hook (kind "image"). Use "image" when the server is too small to build the app. Env vars, databases, domains, deploy history and the running container stay; nothing restarts until the next deploy, and rollback_app still runs earlier deployments. Switching to image keeps the repository link, so switching back needs only {kind: "git"}. After a switch to image, call app_connect_ci to save a deploy token as a GitHub Actions secret, or the person creates one on the app\'s Deploy method tab in Soroi Deploy (shown once); then commit a workflow from that tab. CI images ignore the build mode, root directory, Dockerfile path and build command; Soroi Deploy keeps them for switching back. The start command would replace each image\'s CMD: source.startCommand keep or clear decides, and the plan says which. Needs approval. Free.',
     input: changeSourceInput,
     plan: async (ctx, input) => {
       const { app, git } = await resolveSourceChange(ctx, input);
@@ -817,6 +821,92 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   });
 
   // The values come from the in-request stash (env-stash.ts), never from the input.
+  async function resolveConnectCi(
+    ctx: OperationContext,
+    input: z.output<typeof connectCiInput>,
+  ) {
+    const app = await ownedApp(ctx.db, ctx.workspace.id, input.appId);
+    let connection;
+    if (input.connectionId) {
+      connection = await requireConnection(
+        ctx.db,
+        ctx.workspace.id,
+        input.connectionId,
+      );
+    } else {
+      const github = (await listConnections(ctx.db, ctx.workspace.id)).filter(
+        (row) => row.provider === "github",
+      );
+      const [only] = github;
+      if (!only || github.length > 1) {
+        throw refuse(
+          only
+            ? `Give connectionId, one of: ${github.map((row) => `${row.id} (${row.accountLogin})`).join(", ")}.`
+            : "Connect GitHub in Soroi Deploy first.",
+        );
+      }
+      connection = await requireConnection(ctx.db, ctx.workspace.id, only.id);
+    }
+    if (connection.provider !== "github") {
+      throw refuse("CI secrets work only with a GitHub connection.");
+    }
+    const loaded = await load();
+    const repo = await resolveRepo(ctx.db, connection, input.repo, loaded);
+    return {
+      app,
+      connection,
+      repo,
+      secretName: (
+        input.secretName ?? defaultCiSecretName(app.slug)
+      ).toUpperCase(),
+      loaded,
+    };
+  }
+
+  // The one operation that makes a deploy token. Its result holds only the secret name: the token
+  // goes from execute straight to GitHub, sealed to the repository's key.
+  const connectCi = defineOperation({
+    name: "app.connect_ci",
+    description:
+      "Makes a new deploy token for an app and saves it as a GitHub Actions secret in the repository, so CI can send images to the app's deploy hook. Nobody sees the token: not you, not the person. The old token stops working. Use it after switching an app to images from CI. Needs approval. Free.",
+    input: connectCiInput,
+    plan: async (ctx, input) => {
+      const { app, repo, secretName } = await resolveConnectCi(ctx, input);
+      return {
+        summary: `Connect CI of ${repo.fullName} to app "${app.name}"`,
+        effects: [
+          `Make a new deploy token for app "${app.name}"`,
+          `Save it as the Actions secret ${secretName} in ${repo.fullName}. Nobody sees the token`,
+          ...(app.deployTokenHash
+            ? ["The app's current deploy token stops working at once"]
+            : []),
+        ],
+        destructive: false,
+        sensitive: "Making a deploy token needs approval.",
+        paid: false,
+        cost: FREE,
+        subject: subjectOf(app),
+      };
+    },
+    execute: async (ctx, input) => {
+      const { app, connection, repo, secretName, loaded } =
+        await resolveConnectCi(ctx, input);
+      const token = generateToken("odp");
+      // GitHub first: if it refuses, the old token keeps working.
+      await saveGithubActionsSecret(
+        connection,
+        repo,
+        { name: secretName, value: token },
+        loaded,
+      );
+      await ctx.db
+        .update(App)
+        .set({ deployTokenHash: hashToken(token) })
+        .where(and(eq(App.id, app.id), isNull(App.deletedAt)));
+      return { appId: app.id, repo: repo.fullName, secretName };
+    },
+  });
+
   const setEnv = defineOperation({
     name: "app.set_env",
     description:
@@ -1535,6 +1625,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     create,
     updateSettings,
     changeSource,
+    connectCi,
     setEnv,
     unsetEnv,
     addDomain,
