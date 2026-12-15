@@ -1,6 +1,7 @@
 // Writes apps/<app>/changelog.json for the landing pages, from the conventional commits.
 // Web apps have no versions, so the changes are grouped by day: the feat, fix and perf commits
 // that touch apps/<app>/src. Build and self-host changes stay out.
+// apps/site/changelog.json is all apps together instead, for the soroi.dev front page.
 // The images workflow runs it before the build. The files are not committed.
 // Run: node packages/ui/scripts/changelog.ts
 import { execFileSync } from "node:child_process";
@@ -12,6 +13,7 @@ type Day = { date: string; changes: Change[] };
 
 const root = join(import.meta.dirname, "..", "..", "..");
 const MAX_DAYS = 40;
+const SITE_DAYS = 20;
 
 const git = (...args: string[]) =>
   execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim();
@@ -68,6 +70,28 @@ function days(app: string): Day[] {
   return [...byDate].slice(0, MAX_DAYS).map(([date, changes]) => ({ date, changes }));
 }
 
-for (const app of apps) {
-  writeFileSync(join(root, "apps", app, "changelog.json"), `${JSON.stringify(days(app), null, 2)}\n`);
+const write = (app: string, data: unknown) =>
+  writeFileSync(join(root, "apps", app, "changelog.json"), `${JSON.stringify(data, null, 2)}\n`);
+
+// One commit can touch several apps: the site shows it once, with every app's name.
+const site = new Map<string, (Change & { apps: string[] })[]>();
+for (const app of apps.filter((name) => name !== "site")) {
+  const list = days(app);
+  write(app, list);
+  for (const day of list) {
+    const changes = site.get(day.date) ?? [];
+    for (const change of day.changes) {
+      const same = changes.find((other) => other.text === change.text);
+      if (same) same.apps.push(app);
+      else changes.push({ apps: [app], ...change });
+    }
+    site.set(day.date, changes);
+  }
 }
+write(
+  "site",
+  [...site]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .slice(0, SITE_DAYS)
+    .map(([date, changes]) => ({ date, changes })),
+);
