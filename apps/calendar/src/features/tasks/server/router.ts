@@ -1,8 +1,9 @@
 import { z } from "zod/v4";
 import { eventToTask, taskToEvent } from "~/features/tasks/server/convert";
 import {
+  allNotesTasks,
   createNotesTask,
-  notesTasks,
+  personalWorkspace,
   setNotesPlan,
 } from "~/features/tasks/server/notes-tasks";
 import { isDayKey, isValidTimeZone } from "~/features/views/days";
@@ -21,21 +22,38 @@ const when = z.object({
 });
 
 export const tasksRouter = createTRPCRouter({
-  // The dated Notes pages that end on `since` or later. The desktop app keeps this copy.
+  // For the desktop app. Older versions send no today and get no late marks.
   all: personProcedure
-    .input(z.object({ since: dayKey }))
+    .input(
+      z.object({
+        since: dayKey,
+        today: dayKey.optional(),
+        timeZone: timeZone.optional(),
+      }),
+    )
     .query(({ ctx, input }) =>
-      notesTasks(ctx.db, ctx.actor.userId, input.since, "9999-12-31"),
+      allNotesTasks(
+        ctx.db,
+        ctx.actor.userId,
+        input.since,
+        input.today && input.timeZone
+          ? { today: input.today, timeZone: input.timeZone }
+          : null,
+      ),
     ),
   create: personProcedure
     .input(
       z.object({
-        workspaceId: z.uuid(),
         title: z.string().trim().min(1).max(200),
         when,
       }),
     )
-    .mutation(({ ctx, input }) => createNotesTask(ctx.db, ctx.actor, input)),
+    .mutation(async ({ ctx, input }) =>
+      createNotesTask(ctx.db, ctx.actor, {
+        ...input,
+        workspaceId: await personalWorkspace(ctx.db, ctx.actor),
+      }),
+    ),
   setPlan: personProcedure
     .input(
       z.object({
@@ -51,7 +69,6 @@ export const tasksRouter = createTRPCRouter({
     .input(
       z.object({
         eventId: z.uuid(),
-        workspaceId: z.uuid().optional(),
         timeZone,
       }),
     )

@@ -279,15 +279,13 @@ export function CalendarPage() {
               ? undefined
               : (draft) => setDialog({ newTask: draft })
           }
-          workspaceId={session.workspace?.id ?? session.workspaces[0]?.id}
+          canMakeTask={session.workspaces.length > 0}
           onClose={closeDialog}
         />
       ) : null}
       {dialog && "newTask" in dialog ? (
         <NewTaskDialog
           initial={dialog.newTask}
-          workspaces={session.workspaces}
-          workspaceId={session.workspace?.id ?? session.workspaces[0]?.id ?? ""}
           onEvent={switchToEvent}
           onClose={closeDialog}
         />

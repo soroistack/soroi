@@ -11,6 +11,7 @@ import {
 } from "~/features/events/server/service";
 import {
   createNotesTask,
+  personalWorkspace,
   setNotesPlan,
 } from "~/features/tasks/server/notes-tasks";
 import { addDays, keyIn, keyOfUtc, utcOfKey } from "~/features/views/days";
@@ -19,12 +20,12 @@ const HOUR_MS = 3_600_000;
 
 /**
  * Turns a single event into an open task in Soroi Notes, with the same days and times. The place and
- * the notes become the page text. Without a workspace the task goes to the person's first one.
+ * the notes become the page text. The task goes to the person's own workspace, like every task Calendar adds.
  */
 export async function eventToTask(
   db: DbOrTx,
   actor: Actor,
-  input: { eventId: string; workspaceId?: string; timeZone: string },
+  input: { eventId: string; timeZone: string },
 ) {
   return db.transaction(async (tx) => {
     const found = await getEvent(tx, actor, input.eventId);
@@ -47,7 +48,7 @@ export async function eventToTask(
           endDate: keyIn(found.endsAt, input.timeZone),
           endTime: localTime(found.endsAt, input.timeZone),
         };
-    const workspaceId = input.workspaceId ?? (await firstWorkspace(tx, actor));
+    const workspaceId = await personalWorkspace(tx, actor);
     const text = [found.location, found.notes]
       .filter((part) => part.trim())
       .join("\n");
@@ -64,7 +65,7 @@ export async function eventToTask(
 
 /**
  * Turns a dated Notes page into a single event with the same days and times. A task without an end
- * time lasts an hour. The page stays in Notes without its date, so nothing written on it is lost.
+ * time lasts an hour. An empty page goes. A page with text stays in Notes without its date.
  */
 export async function taskToEvent(
   db: DbOrTx,
@@ -108,19 +109,16 @@ export async function taskToEvent(
       location: "",
       notes: "",
     });
-    await setNotesPlan(tx, actor, input.pageId, { when: null, done: null });
+    // Text nodes, images and lists make a page worth keeping. Empty paragraphs do not.
+    const deleted = await tx.execute(
+      sql`delete from notes.page
+        where id = ${input.pageId}
+          and not jsonb_path_exists(doc, '$.** ? (@.type != "doc" && @.type != "paragraph")')
+        returning id`,
+    );
+    if (deleted.rows.length === 0) {
+      await setNotesPlan(tx, actor, input.pageId, { when: null, done: null });
+    }
     return { eventId: created.id };
   });
-}
-
-async function firstWorkspace(db: DbOrTx, actor: Actor) {
-  const result = await db.execute<{ workspace_id: string }>(
-    sql`select workspace_id from auth.members where user_id = ${actor.userId}
-      order by created_at limit 1`,
-  );
-  const first = result.rows[0];
-  if (!first) {
-    throw new TRPCError({ code: "NOT_FOUND", message: "Workspace not found." });
-  }
-  return first.workspace_id;
 }

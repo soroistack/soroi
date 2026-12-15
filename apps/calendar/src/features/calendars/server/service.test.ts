@@ -24,6 +24,8 @@ import {
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
 import { eventToTask, taskToEvent } from "~/features/tasks/server/convert";
 import {
+  allNotesTasks,
+  createNotesTask,
   notesTasks,
   overdueNotesTasks,
   setNotesPlan,
@@ -522,6 +524,14 @@ describe("Notes tasks", () => {
       "UTC",
     );
     expect(overdue.map((task) => task.pageId)).toEqual([late]);
+    // The desktop app gets the late task once, marked, so it shows it on today.
+    const all = await allNotesTasks(db, owner.userId, "2026-11-30", {
+      today: "2026-12-07",
+      timeZone: "UTC",
+    });
+    expect(all.filter((task) => task.pageId === late)).toEqual([
+      expect.objectContaining({ late: true }),
+    ]);
     expect(
       await overdueNotesTasks(db, outsider.userId, "2026-12-07", "UTC"),
     ).toEqual([]);
@@ -593,9 +603,12 @@ describe("Notes tasks", () => {
       location: "Aiandi tee 19/1",
       notes: "Winter tyres",
     });
+    // The task goes to the person's own workspace.
+    await db.execute(
+      sql`update auth.members set role = 'owner' where workspace_id = ${secondWorkspace} and user_id = ${owner.userId}`,
+    );
     const { pageId } = await eventToTask(db, owner, {
       eventId,
-      workspaceId: secondWorkspace,
       timeZone: week.timeZone,
     });
     await expect(getEvent(db, owner, eventId)).rejects.toThrow("not found");
@@ -636,6 +649,25 @@ describe("Notes tasks", () => {
     expect(
       await notesTasks(db, owner.userId, "2026-12-10", "2026-12-11"),
     ).toEqual([]);
+    const [kept] = (
+      await db.execute(sql`select id from notes.page where id = ${pageId}`)
+    ).rows;
+    expect(kept).toBeDefined();
+    // A task page with nothing written on it goes when it becomes an event.
+    const empty = await createNotesTask(db, owner, {
+      workspaceId: secondWorkspace,
+      title: "Call the bank",
+      when: { date: "2026-12-11", time: null, endDate: null, endTime: null },
+    });
+    await taskToEvent(db, owner, {
+      pageId: empty.pageId,
+      calendarId,
+      timeZone: week.timeZone,
+    });
+    const gone = await db.execute(
+      sql`select id from notes.page where id = ${empty.pageId}`,
+    );
+    expect(gone.rows).toEqual([]);
   });
 });
 

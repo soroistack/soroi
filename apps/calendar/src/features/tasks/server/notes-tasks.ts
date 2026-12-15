@@ -55,6 +55,27 @@ export function notesTasks(
 }
 
 /**
+ * The dated pages that end on `since` or later, for the desktop app. With `late`, open tasks past
+ * their day come with `late: true`, so the app shows them on today as the web does.
+ */
+export async function allNotesTasks(
+  db: DbOrTx,
+  userId: string,
+  since: DayKey,
+  late: { today: DayKey; timeZone: string } | null,
+) {
+  const [tasks, overdue] = await Promise.all([
+    notesTasks(db, userId, since, "9999-12-31"),
+    late ? overdueNotesTasks(db, userId, late.today, late.timeZone) : [],
+  ]);
+  const lateIds = new Set(overdue.map((task) => task.pageId));
+  return [
+    ...tasks.filter((task) => !lateIds.has(task.pageId)),
+    ...overdue.map((task) => ({ ...task, late: true })),
+  ];
+}
+
+/**
  * Open tasks whose last day is before `today`. A task stays until it is ticked off, so Calendar
  * shows these on today. Tasks that Notes put in the backlog stay off: no edit and no due date for
  * the person's backlog days (the same rule as `inBacklog` in Notes).
@@ -115,6 +136,22 @@ async function datedPages(
     }
     throw error;
   }
+}
+
+/**
+ * The person's own workspace: the oldest one they own, else the oldest one they joined. Calendar
+ * ignores workspaces, so every task it adds goes here.
+ */
+export async function personalWorkspace(db: DbOrTx, actor: Actor) {
+  const result = await db.execute<{ workspace_id: string }>(
+    sql`select workspace_id from auth.members where user_id = ${actor.userId}
+      order by role = 'owner' desc, created_at limit 1`,
+  );
+  const first = result.rows[0];
+  if (!first) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Workspace not found." });
+  }
+  return first.workspace_id;
 }
 
 /**

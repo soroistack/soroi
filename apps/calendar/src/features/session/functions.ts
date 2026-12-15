@@ -38,7 +38,7 @@ export const getSession = createServerFn().handler(async () => {
   return {
     user: { id: user.id, email: user.email, name: user.name, color },
     workspace: current?.workspace ?? null,
-    // New Notes tasks go to one of these. Calendar itself ignores workspaces.
+    // Notes tasks need one. They go to the own workspace, see personalWorkspace. Calendar itself ignores workspaces.
     workspaces: workspaces.map((row) => ({
       id: row.workspace.id,
       name: row.workspace.name,
