@@ -5,12 +5,15 @@ import { useNavigate } from "@tanstack/react-router";
 import { FileUp } from "lucide-react";
 import { toast } from "sonner";
 import { putInList } from "~/features/documents/document-cache";
+import { importMarkdown } from "~/features/documents/markdown";
 import { trpcClient, useTRPC } from "~/platform/trpc-client";
 
 const DOCX =
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-export function ImportDocxButton() {
+const MARKDOWN = /\.(md|markdown)$/i;
+
+export function ImportFileButton() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -20,9 +23,12 @@ export function ImportDocxButton() {
   async function importFile(file: File) {
     setBusy(true);
     try {
-      // The Word reader is big, so it loads only when someone imports a file.
-      const { importDocx } = await import("~/features/documents/docx-import");
-      const imported = await importDocx(file);
+      // The Word reader is big, so it loads only when someone imports a Word file.
+      const imported = MARKDOWN.test(file.name)
+        ? await importMarkdown(file)
+        : await import("~/features/documents/docx-import").then((m) =>
+            m.importDocx(file),
+          );
       const created = await trpcClient.documents.create.mutate(imported);
       putInList(queryClient, trpc, created);
       void navigate({
@@ -33,7 +39,9 @@ export function ImportDocxButton() {
       toast.error(
         error instanceof Error && error.message.includes("too long")
           ? error.message
-          : "This file could not be read as a Word document.",
+          : MARKDOWN.test(file.name)
+            ? "This Markdown file could not be imported."
+            : "This file could not be read as a Word document.",
       );
     } finally {
       setBusy(false);
@@ -49,12 +57,12 @@ export function ImportDocxButton() {
         onClick={() => input.current?.click()}
       >
         {busy ? null : <FileUp />}
-        Import .docx
+        Import file
       </Button>
       <input
         ref={input}
         type="file"
-        accept={`.docx,${DOCX}`}
+        accept={`.docx,${DOCX},.md,.markdown,text/markdown`}
         hidden
         onChange={(event) => {
           const file = event.target.files?.[0];
