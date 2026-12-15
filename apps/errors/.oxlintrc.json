@@ -13,6 +13,7 @@
     "sdk/*/dist/**"
   ],
   "rules": {
+    "no-alert": "error",
     "no-unused-vars": "error"
   },
   "overrides": [

@@ -2,6 +2,7 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "ignorePatterns": ["**/*.config.*", "android/**", "ios/**", ".expo/**"],
   "rules": {
+    "no-alert": "error",
     "no-unused-vars": "error"
   }
 }

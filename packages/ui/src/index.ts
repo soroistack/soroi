@@ -15,6 +15,7 @@ export type { LandingShot, LandingShots } from "./landing/landing-shot";
 export { LandingFooter } from "./landing/LandingFooter";
 export { LandingHeader } from "./landing/LandingHeader";
 export { LandingPage } from "./landing/LandingPage";
+export { ConfirmDialog } from "./overlays/ConfirmDialog";
 export { Modal } from "./overlays/Modal";
 export { ErrorPage } from "./page/ErrorPage";
 export { isNotFoundError, notFoundMessage } from "./page/not-found-message";

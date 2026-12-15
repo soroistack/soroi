@@ -1,5 +1,7 @@
 import type { Lookups, Overview } from "~/features/issues/use-board-data";
+import { useState } from "react";
 import { Menu } from "@base-ui/react/menu";
+import { ConfirmDialog } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { displayName } from "~/features/accounts/accounts";
 import { AssigneePicker } from "~/features/issues/components/AssigneePicker";
@@ -47,6 +49,7 @@ export function IssueView({
     trpc.issues.get.queryOptions({ ref: issueRef }),
   );
   const { update, remove } = useIssueMutations();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const team = lookup.team.get(issue.teamId);
   const creator = lookup.member.get(issue.creatorId);
   const save = (fields: Omit<Parameters<typeof update.mutate>[0], "id">) =>
@@ -73,16 +76,7 @@ export function IssueView({
               <Menu.Popup className={`${popupClasses} min-w-44`}>
                 <Menu.Item
                   className={`${popupItemClasses} text-danger data-highlighted:bg-danger/12 data-highlighted:text-danger`}
-                  onClick={() => {
-                    if (
-                      !window.confirm(
-                        `Delete ${issue.identifier}? This cannot be undone.`,
-                      )
-                    )
-                      return;
-                    remove.mutate({ id: issue.id });
-                    onDeleted();
-                  }}
+                  onClick={() => setConfirmingDelete(true)}
                 >
                   <Icon name="trash" />
                   Delete issue
@@ -92,6 +86,19 @@ export function IssueView({
           </Menu.Portal>
         </Menu.Root>
       </IssueBar>
+      {confirmingDelete && (
+        <ConfirmDialog
+          title={`Delete ${issue.identifier}?`}
+          confirmLabel="Delete issue"
+          onConfirm={() => {
+            remove.mutate({ id: issue.id });
+            onDeleted();
+          }}
+          onClose={() => setConfirmingDelete(false)}
+        >
+          This cannot be undone.
+        </ConfirmDialog>
+      )}
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
         <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-1 flex-col gap-6">
           <IssueTitleEditor

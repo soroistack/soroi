@@ -6,7 +6,7 @@ import type {
 } from "~/features/editor/editor-context";
 import type { PDFDocumentProxy } from "~/features/viewer/pdfjs";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { focusFindField } from "@soroi/ui";
+import { ConfirmDialog, focusFindField } from "@soroi/ui";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -133,12 +133,10 @@ export function Editor({
   const search = useSearch(sources, plan.pages, searchOpen ? query : "");
   const results = search.data ?? [];
 
-  useBlocker({
-    shouldBlockFn: () =>
-      hasChanges(plan) &&
-      !saved.current &&
-      !window.confirm("Leave without saving? Your changes will be lost."),
+  const leave = useBlocker({
+    shouldBlockFn: () => hasChanges(plan) && !saved.current,
     enableBeforeUnload: () => hasChanges(plan) && !saved.current,
+    withResolver: true,
   });
 
   // Fit to width follows the size of the window, so it needs a ResizeObserver.
@@ -504,6 +502,17 @@ export function Editor({
             save(name);
           }}
         />
+      ) : null}
+      {leave.status === "blocked" ? (
+        <ConfirmDialog
+          title="Leave without saving?"
+          confirmLabel="Leave"
+          cancelLabel="Stay"
+          onConfirm={leave.proceed}
+          onClose={leave.reset}
+        >
+          Your changes will be lost.
+        </ConfirmDialog>
       ) : null}
     </EditorContext>
   );

@@ -1,6 +1,7 @@
 import type { State } from "~/features/issues/use-board-data";
 import type { StateKind } from "~/features/workspaces/workspaces";
 import { useState } from "react";
+import { ConfirmDialog } from "@soroi/ui";
 import { useMutation } from "@tanstack/react-query";
 import { StateIcon } from "~/features/issues/components/StateIcon";
 import { SettingsSection } from "~/features/workspaces/components/SettingsSection";
@@ -30,6 +31,10 @@ export function StatusSettings({
   const remove = useMutation(trpc.workspaces.deleteState.mutationOptions(opts));
   const [adding, setAdding] = useState<StateKind | null>(null);
   const [name, setName] = useState("");
+  const [deleting, setDeleting] = useState<{
+    state: State;
+    next: State;
+  } | null>(null);
   const error = [create, update, move, remove].find((m) => m.error)?.error;
 
   return (
@@ -72,13 +77,7 @@ export function StatusSettings({
                   onMove={(direction) => move.mutate({ id: s.id, direction })}
                   onDelete={() => {
                     const next = group.find((other) => other.id !== s.id);
-                    if (
-                      next &&
-                      window.confirm(
-                        `Delete the ${s.name} status? Its issues move to ${next.name}.`,
-                      )
-                    )
-                      remove.mutate({ id: s.id });
+                    if (next) setDeleting({ state: s, next });
                   }}
                 />
               ))}
@@ -127,6 +126,16 @@ export function StatusSettings({
         );
       })}
       <FormError message={error?.message ?? ""} />
+      {deleting && (
+        <ConfirmDialog
+          title={`Delete ${deleting.state.name}?`}
+          confirmLabel="Delete status"
+          onConfirm={() => remove.mutate({ id: deleting.state.id })}
+          onClose={() => setDeleting(null)}
+        >
+          Its issues move to {deleting.next.name}.
+        </ConfirmDialog>
+      )}
     </SettingsSection>
   );
 }

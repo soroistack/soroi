@@ -1,6 +1,7 @@
 import type { WorkspaceRef } from "~/features/accounts/accounts";
 import type { Tone } from "~/features/workspaces/workspaces";
 import { useState } from "react";
+import { ConfirmDialog } from "@soroi/ui";
 import {
   useMutation,
   useQueryClient,
@@ -56,6 +57,10 @@ export function SettingsPage({ workspace }: { workspace: WorkspaceRef }) {
   const [teamKey, setTeamKey] = useState("");
   const [labelName, setLabelName] = useState("");
   const [labelTone, setLabelTone] = useState<Tone>("banana");
+  const [deletingLabel, setDeletingLabel] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 sm:px-8">
@@ -147,14 +152,7 @@ export function SettingsPage({ workspace }: { workspace: WorkspaceRef }) {
                 <button
                   type="button"
                   aria-label={`Delete label ${l.name}`}
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        `Delete the ${l.name} label? Issues lose it.`,
-                      )
-                    )
-                      deleteLabel.mutate({ id: l.id });
-                  }}
+                  onClick={() => setDeletingLabel(l)}
                   className="rounded-chip text-fg-subtle hover:text-danger grid size-6 cursor-pointer place-items-center"
                 >
                   <Icon name="cross" className="size-3" />
@@ -206,6 +204,16 @@ export function SettingsPage({ workspace }: { workspace: WorkspaceRef }) {
             createLabel.error?.message ?? deleteLabel.error?.message ?? ""
           }
         />
+        {deletingLabel && (
+          <ConfirmDialog
+            title={`Delete the ${deletingLabel.name} label?`}
+            confirmLabel="Delete label"
+            onConfirm={() => deleteLabel.mutate({ id: deletingLabel.id })}
+            onClose={() => setDeletingLabel(null)}
+          >
+            Issues lose it.
+          </ConfirmDialog>
+        )}
       </SettingsSection>
     </div>
   );
