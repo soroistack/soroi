@@ -26,8 +26,8 @@ export function GitSettings() {
 
   return (
     <SettingsSection
-      title="Soroi Git"
-      description="A merge request links to an issue when its branch name or title has the issue id, like WEB-12. Opening it moves the issue to the last started status, merging it to Done."
+      title="Git"
+      description="An issue lists the commits that name it, like feat: add totals (WEB-12), and the branches they are on. It does not change the status."
     >
       {hook.secret ? (
         <>
@@ -51,8 +51,8 @@ export function GitSettings() {
             ))}
           </dl>
           <p className="text-fg-muted text-sm">
-            In Soroi Git, open the repository settings, add a webhook with this
-            URL and secret, and pick Merge requests.
+            In GitHub or Soroi Git, add a webhook to each repository with this
+            URL and secret. Pick application/json and only the push event.
           </p>
           <Button
             variant="secondary"
@@ -80,7 +80,7 @@ export function GitSettings() {
           onClose={() => setConfirming(false)}
         >
           Webhooks with the old secret stop working until you paste the new one
-          into Soroi Git.
+          into your repositories.
         </ConfirmDialog>
       )}
     </SettingsSection>

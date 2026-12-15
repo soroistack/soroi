@@ -19,7 +19,7 @@ import {
   or,
   sql,
 } from "drizzle-orm";
-import { issueMergeRequest } from "~/features/git/server/schema";
+import { issueCommit } from "~/features/git/server/schema";
 import {
   changesOf,
   eventWrites,
@@ -200,7 +200,7 @@ export async function issueByRef(workspaceId: string, ref: string) {
       ),
     );
   if (!row) throw notFound("No such issue");
-  const [labels, comments, events, mergeRequests] = await Promise.all([
+  const [labels, comments, events, commits] = await Promise.all([
     labelIdsOf([row.id]),
     db
       .select()
@@ -221,16 +221,18 @@ export async function issueByRef(workspaceId: string, ref: string) {
       .orderBy(asc(issueEvent.createdAt)),
     db
       .select({
-        id: issueMergeRequest.id,
-        url: issueMergeRequest.url,
-        repo: issueMergeRequest.repo,
-        number: issueMergeRequest.number,
-        title: issueMergeRequest.title,
-        state: issueMergeRequest.state,
+        id: issueCommit.id,
+        repo: issueCommit.repo,
+        sha: issueCommit.sha,
+        subject: issueCommit.subject,
+        url: issueCommit.url,
+        author: issueCommit.author,
+        branches: issueCommit.branches,
+        createdAt: issueCommit.createdAt,
       })
-      .from(issueMergeRequest)
-      .where(eq(issueMergeRequest.issueId, row.id))
-      .orderBy(asc(issueMergeRequest.createdAt)),
+      .from(issueCommit)
+      .where(eq(issueCommit.issueId, row.id))
+      .orderBy(asc(issueCommit.createdAt)),
   ]);
   const { teamKey, number, ...rest } = row;
   return {
@@ -245,7 +247,7 @@ export async function issueByRef(workspaceId: string, ref: string) {
       edited: c.updatedAt.getTime() - c.createdAt.getTime() > 1000,
     })),
     events,
-    mergeRequests,
+    commits,
   };
 }
 

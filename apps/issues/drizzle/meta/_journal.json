@@ -22,6 +22,13 @@
       "when": 1797331991298,
       "tag": "0002_git_merge_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797332994969,
+      "tag": "0003_git_commits",
+      "breakpoints": true
     }
   ]
 }

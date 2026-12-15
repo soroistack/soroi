@@ -1,18 +1,12 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { and, eq, or } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod/v4";
-import {
-  GIT_ACTOR_ID,
-  issueRefsIn,
-  mergeRequestPayload,
-  stateAfter,
-} from "~/features/git/git";
-import { gitWebhook, issueMergeRequest } from "~/features/git/server/schema";
+import { branchOf, issueRefsIn, pushPayload } from "~/features/git/git";
+import { gitWebhook, issueCommit } from "~/features/git/server/schema";
 import { parseIdentifier } from "~/features/issues/issues";
 import { issue } from "~/features/issues/server/schema";
-import { updateIssue } from "~/features/issues/server/service";
 import { publishChange } from "~/features/live/server/live-bus";
-import { team, workflowState } from "~/features/workspaces/server/schema";
+import { team } from "~/features/workspaces/server/schema";
 import { workspaceOverview } from "~/features/workspaces/server/service";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
@@ -64,12 +58,10 @@ async function issuesByRefs(workspaceId: string, refs: string[]) {
   return db
     .select({
       id: issue.id,
-      stateId: issue.stateId,
-      kind: workflowState.kind,
+      ref: sql<string>`${team.key} || '-' || ${issue.number}`,
     })
     .from(issue)
     .innerJoin(team, eq(team.id, issue.teamId))
-    .innerJoin(workflowState, eq(workflowState.id, issue.stateId))
     .where(
       and(
         eq(issue.workspaceId, workspaceId),
@@ -82,8 +74,9 @@ async function issuesByRefs(workspaceId: string, refs: string[]) {
     );
 }
 
-// Receives Soroi Git webhooks. Merge requests with an issue id in the branch name or title link
-// to the issue and move it (stateAfter). Pushes and pings only get a 204.
+// Receives push webhooks of GitHub and Soroi Git. Commits whose subject names an issue
+// (feat: add totals (WEB-12)) are listed on it with the branches they were pushed to.
+// Issues never change status from here. Other events only get a 204.
 export async function handleGitWebhook(request: Request, workspaceId: string) {
   const body = await request.text();
   const [hook] = z.uuid().safeParse(workspaceId).success
@@ -102,58 +95,71 @@ export async function handleGitWebhook(request: Request, workspaceId: string) {
   ) {
     return Response.json({ error: "Bad signature" }, { status: 401 });
   }
-  if (request.headers.get("x-plaingit-event") !== "merge_request") {
-    return new Response(null, { status: 204 });
-  }
-  const parsed = mergeRequestPayload.safeParse(jsonOf(body));
+  const event =
+    request.headers.get("x-github-event") ??
+    request.headers.get("x-plaingit-event");
+  if (event !== "push") return new Response(null, { status: 204 });
+  const parsed = pushPayload.safeParse(jsonOf(body));
   if (!parsed.success) {
     return Response.json(
       { error: z.prettifyError(parsed.error) },
       { status: 400 },
     );
   }
-  const { action, merge_request: mr, repository } = parsed.data;
-  const overview = await workspaceOverview(workspaceId);
-  const refs = issueRefsIn(
-    [mr.source_branch, mr.title],
-    overview.teams.map((t) => t.key),
-  );
-  const found = await issuesByRefs(workspaceId, refs);
-  for (const row of found) {
-    const existing = await db
-      .select({ id: issueMergeRequest.id })
-      .from(issueMergeRequest)
+  const { ref, deleted, commits, repository } = parsed.data;
+  const branch = branchOf(ref);
+  if (!branch) return new Response(null, { status: 204 });
+  const workspaceIssues = db
+    .select({ id: issue.id })
+    .from(issue)
+    .where(eq(issue.workspaceId, workspaceId));
+  if (deleted) {
+    await db
+      .update(issueCommit)
+      .set({ branches: sql`array_remove(${issueCommit.branches}, ${branch})` })
       .where(
         and(
-          eq(issueMergeRequest.issueId, row.id),
-          eq(issueMergeRequest.url, mr.url),
+          eq(issueCommit.repo, repository.full_name),
+          inArray(issueCommit.issueId, workspaceIssues),
         ),
       );
-    const fields = {
-      repo: repository.full_name,
-      number: mr.number,
-      title: mr.title,
-      state: mr.state,
-      updatedAt: new Date(),
-    };
-    await db
-      .insert(issueMergeRequest)
-      .values({ issueId: row.id, url: mr.url, ...fields })
-      .onConflictDoUpdate({
-        target: [issueMergeRequest.issueId, issueMergeRequest.url],
-        set: fields,
-      });
-    // An open merge request whose title gets the issue id later counts as opened for that issue.
-    const linkedNow = existing.length === 0 && action === "updated";
-    const stateId = stateAfter(
-      linkedNow ? "opened" : action,
-      { id: row.stateId, kind: row.kind },
-      overview.states,
-    );
-    if (stateId) {
-      await updateIssue(workspaceId, GIT_ACTOR_ID, { id: row.id, stateId });
+    publishChange(workspaceId);
+    return Response.json({ linked: 0 });
+  }
+  const { teams } = await workspaceOverview(workspaceId);
+  const keys = teams.map((t) => t.key);
+  const subjects = commits.map((c) => ({
+    ...c,
+    subject: c.message.split("\n")[0] ?? "",
+  }));
+  const found = await issuesByRefs(
+    workspaceId,
+    subjects.flatMap((c) => issueRefsIn(c.subject, keys)),
+  );
+  let linked = 0;
+  for (const c of subjects) {
+    const refs = issueRefsIn(c.subject, keys);
+    for (const row of found.filter((f) => refs.includes(f.ref))) {
+      await db
+        .insert(issueCommit)
+        .values({
+          issueId: row.id,
+          repo: repository.full_name,
+          sha: c.id,
+          subject: c.subject,
+          url: c.url,
+          author: typeof c.author === "string" ? c.author : c.author.name,
+          branches: [branch],
+        })
+        .onConflictDoUpdate({
+          target: [issueCommit.issueId, issueCommit.sha],
+          set: {
+            branches: sql`array_append(array_remove(${issueCommit.branches}, ${branch}), ${branch})`,
+          },
+        });
+      linked += 1;
     }
   }
-  if (found.length > 0) publishChange(workspaceId);
-  return Response.json({ linked: found.length });
+  if (linked > 0) publishChange(workspaceId);
+  return Response.json({ linked });
 }

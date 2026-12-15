@@ -1,39 +1,46 @@
 import { describe, expect, it } from "vitest";
-import { issueRefsIn, stateAfter } from "~/features/git/git";
+import {
+  branchOf,
+  commitTitle,
+  issueRefsIn,
+  sortBranches,
+} from "~/features/git/git";
 
 describe("issueRefsIn", () => {
-  it("finds team issue ids in branch names and titles", () => {
+  it("finds team issue ids in a commit subject", () => {
     expect(
-      issueRefsIn(
-        ["kaarel/web-12-fix-login", "feat: add cart (WEB-12) and APP-3"],
-        ["WEB", "APP"],
-      ),
+      issueRefsIn("feat: add cart (WEB-12) and app-3", ["WEB", "APP"]),
     ).toEqual(["WEB-12", "APP-3"]);
   });
 
   it("skips ids of keys the workspace does not have", () => {
-    expect(issueRefsIn(["fix utf-8 in feat/web-x-2"], ["WEB"])).toEqual([]);
+    expect(issueRefsIn("fix: read utf-8 files", ["WEB"])).toEqual([]);
   });
 });
 
-describe("stateAfter", () => {
-  const states = [
-    { id: "todo", kind: "unstarted" as const },
-    { id: "progress", kind: "started" as const },
-    { id: "review", kind: "started" as const },
-    { id: "done", kind: "completed" as const },
-  ];
-
-  it("moves opened to the last started status and merged to done", () => {
-    const todo = { id: "todo", kind: "unstarted" as const };
-    expect(stateAfter("opened", todo, states)).toBe("review");
-    expect(stateAfter("merged", todo, states)).toBe("done");
-    expect(stateAfter("updated", todo, states)).toBeNull();
+describe("commitTitle", () => {
+  it("splits a conventional commit and drops the issue id", () => {
+    expect(commitTitle("feat(cart)!: add totals (WEB-12)")).toEqual({
+      type: "feat",
+      summary: "add totals",
+    });
   });
 
-  it("never moves a closed issue back", () => {
-    expect(
-      stateAfter("reopened", { id: "done", kind: "completed" }, states),
-    ).toBeNull();
+  it("keeps other subjects as they are", () => {
+    expect(commitTitle("WEB-12: Fix login")).toEqual({
+      type: null,
+      summary: "WEB-12: Fix login",
+    });
+  });
+});
+
+describe("branches", () => {
+  it("reads branch refs and puts main first", () => {
+    expect(branchOf("refs/heads/kaarel/web-12")).toBe("kaarel/web-12");
+    expect(branchOf("refs/tags/v1.0.0")).toBeNull();
+    expect(sortBranches(["staging", "main", "staging"])).toEqual([
+      "main",
+      "staging",
+    ]);
   });
 });

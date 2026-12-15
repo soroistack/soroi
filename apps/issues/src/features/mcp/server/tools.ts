@@ -205,7 +205,7 @@ export const tools: McpTool[] = [
     name: "get_issue",
     title: "Get issue",
     description:
-      "Returns one issue with its description, comments and linked merge requests.",
+      "Returns one issue with its description, comments and commits that name it.",
     write: false,
     input: z.object({ issue: refInput }),
     run: async (ctx, input) => {
@@ -229,10 +229,12 @@ export const tools: McpTool[] = [
             body: c.body,
             createdAt: c.createdAt,
           })),
-          mergeRequests: found.mergeRequests.map((m) => ({
-            url: m.url,
-            title: m.title,
-            state: m.state,
+          commits: found.commits.map((c) => ({
+            repo: c.repo,
+            sha: c.sha,
+            subject: c.subject,
+            url: c.url,
+            branches: c.branches,
           })),
         },
       };

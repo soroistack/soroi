@@ -7,12 +7,12 @@ import { displayName } from "~/features/accounts/accounts";
 import { AssigneePicker } from "~/features/issues/components/AssigneePicker";
 import { IssueActivity } from "~/features/issues/components/IssueActivity";
 import { IssueBar } from "~/features/issues/components/IssueBar";
+import { IssueCommits } from "~/features/issues/components/IssueCommits";
 import { IssueCopyMenu } from "~/features/issues/components/IssueCopyMenu";
 import { IssueDescriptionEditor } from "~/features/issues/components/IssueDescriptionEditor";
 import { IssueProperty } from "~/features/issues/components/IssueProperty";
 import { IssueTitleEditor } from "~/features/issues/components/IssueTitleEditor";
 import { LabelsPicker } from "~/features/issues/components/LabelsPicker";
-import { MergeRequestLinks } from "~/features/issues/components/MergeRequestLinks";
 import { PriorityPicker } from "~/features/issues/components/PriorityPicker";
 import { StatusPicker } from "~/features/issues/components/StatusPicker";
 import { useIssueMutations } from "~/features/issues/use-issue-mutations";
@@ -152,9 +152,9 @@ export function IssueView({
               onChange={(labelIds) => save({ labelIds })}
             />
           </IssueProperty>
-          {issue.mergeRequests.length > 0 && (
-            <IssueProperty name="Merge requests">
-              <MergeRequestLinks mergeRequests={issue.mergeRequests} />
+          {issue.commits.length > 0 && (
+            <IssueProperty name="Code">
+              <IssueCommits commits={issue.commits} />
             </IssueProperty>
           )}
           <div className="text-fg-subtle mt-3 flex flex-col gap-2 px-2.5 pb-2 text-xs">

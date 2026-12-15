@@ -1,35 +1,30 @@
-import {
-  integer,
-  text,
-  timestamp,
-  uniqueIndex,
-  uuid,
-} from "drizzle-orm/pg-core";
-import { mrStates } from "~/features/git/git";
+import { text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { issue } from "~/features/issues/server/schema";
 import { issuesSchema } from "~/platform/db-schema";
 
-// One webhook secret per workspace. Soroi Git signs each delivery with it.
+// One webhook secret per workspace. GitHub and Soroi Git sign each delivery with it.
 export const gitWebhook = issuesSchema.table("git_webhook", {
   workspaceId: uuid().primaryKey(),
   secret: text().notNull(),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
-export const issueMergeRequest = issuesSchema.table(
-  "issue_merge_request",
+// A commit whose subject names the issue. `branches` are the branches it was pushed to;
+// a deleted branch leaves the list.
+export const issueCommit = issuesSchema.table(
+  "issue_commit",
   {
     id: uuid().primaryKey().defaultRandom(),
     issueId: uuid()
       .notNull()
       .references(() => issue.id, { onDelete: "cascade" }),
-    url: text().notNull(),
     repo: text().notNull(),
-    number: integer().notNull(),
-    title: text().notNull(),
-    state: text({ enum: mrStates }).notNull(),
+    sha: text().notNull(),
+    subject: text().notNull(),
+    url: text().notNull(),
+    author: text().notNull(),
+    branches: text().array().notNull().default([]),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("issue_merge_request_issue_url").on(t.issueId, t.url)],
+  (t) => [uniqueIndex("issue_commit_issue_sha").on(t.issueId, t.sha)],
 );
