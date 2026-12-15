@@ -42,6 +42,7 @@ const APP = {
   memoryMb: 512,
   cpus: 1,
   healthCheckPath: "/",
+  publicPorts: [],
 };
 const DEPLOYMENT_ID = "22222222-2222-4222-8222-222222222222";
 const SHA = "a".repeat(40);
@@ -254,6 +255,36 @@ describe("git connect state", () => {
       check(state, { now: new Date(now.getTime() + 16 * 60 * 1000) }),
     ).toBeNull();
     expect(check(`${state.split(".")[0]}.AAAA`)).toBeNull();
+  });
+});
+
+describe("public ports", () => {
+  const parse = (publicPorts: unknown) =>
+    updateAppSettingsInput.safeParse({
+      appId: "00000000-0000-4000-8000-000000000000",
+      publicPorts,
+    }).success;
+
+  it("takes TCP and UDP ports from 1024, once each", () => {
+    expect(
+      parse([
+        { port: 7881, protocol: "tcp" },
+        { port: 7882, protocol: "udp" },
+        { port: 7882, protocol: "tcp" },
+      ]),
+    ).toBe(true);
+    expect(parse([])).toBe(true);
+    expect(
+      parse([
+        { port: 7882, protocol: "udp" },
+        { port: 7882, protocol: "udp" },
+      ]),
+    ).toBe(false);
+  });
+
+  it("refuses ports the server uses", () => {
+    expect(parse([{ port: 443, protocol: "tcp" }])).toBe(false);
+    expect(parse([{ port: 15432, protocol: "tcp" }])).toBe(false);
   });
 });
 

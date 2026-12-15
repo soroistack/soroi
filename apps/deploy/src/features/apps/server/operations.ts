@@ -4,6 +4,7 @@ import type {
   AppResourceMode,
   GitOnlyBuildSetting,
 } from "~/features/apps/apps";
+import type { PublicPort } from "~/features/apps/host-protocol";
 import type { AppDeps, LoadedAppDeps } from "~/features/apps/server/app-deps";
 import type { AppRow } from "~/features/apps/server/deployments";
 import type {
@@ -12,7 +13,7 @@ import type {
 } from "~/features/operations/server/define-operation";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { formatMb } from "~/features/app-databases/app-databases";
 import { moveAppInput } from "~/features/apps/app-move";
 import {
@@ -102,6 +103,35 @@ function subjectOf(app: { id: string; name: string } | { name: string }) {
 
 function refuse(message: string) {
   return new TRPCError({ code: "PRECONDITION_FAILED", message });
+}
+
+// Docker publishes a port once per server, so a second app with it would never start.
+async function assertPortsFree(
+  db: DbOrTx,
+  input: { appServerId: string; appId: string | null; ports: PublicPort[] },
+) {
+  if (input.ports.length === 0) return;
+  const others = await db
+    .select({ name: App.name, publicPorts: App.publicPorts })
+    .from(App)
+    .where(
+      and(
+        eq(App.appServerId, input.appServerId),
+        input.appId ? ne(App.id, input.appId) : undefined,
+      ),
+    );
+  for (const other of others) {
+    const taken = input.ports.find((wanted) =>
+      other.publicPorts.some(
+        (p) => p.port === wanted.port && p.protocol === wanted.protocol,
+      ),
+    );
+    if (taken) {
+      throw refuse(
+        `App "${other.name}" already uses port ${taken.port}/${taken.protocol} on this server.`,
+      );
+    }
+  }
 }
 
 async function ownedApp(db: DbOrTx, workspaceId: string, id: string) {
@@ -382,6 +412,11 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           memoryMb: input.memoryMb,
         });
       }
+      await assertPortsFree(ctx.db, {
+        appServerId: resolved.appServer.id,
+        appId: null,
+        ports: input.publicPorts,
+      });
       return {
         summary: `Create app "${input.name}" on server "${resolved.server.name}"`,
         effects: [
@@ -400,6 +435,11 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
                 "Deploy images your CI pushes, through Soroi Deploy's deploy hook with the app's deploy token",
               ]),
           limitsLine(input),
+          ...(input.publicPorts.length > 0
+            ? [
+                `Publish ${input.publicPorts.map((p) => `${p.port}/${p.protocol}`).join(", ")} on the server's addresses. Deploys stop the old version first.`,
+              ]
+            : []),
           ...(await planDatabase(ctx, input, resolved)),
           ...(input.deployNow
             ? git
@@ -450,6 +490,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           cpus: input.cpus,
           releaseCommand: input.releaseCommand,
           dataPath: input.dataPath,
+          publicPorts: input.publicPorts,
           // Without a deploy now, the given image waits like one from CI, so deploy_app can run it.
           pendingImage:
             !input.deployNow &&
@@ -543,7 +584,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const updateSettings = defineOperation({
     name: "app.update_settings",
     description:
-      "Changes an app's branch, port, health check path, resource mode (auto or reserved), reserved memory and CPU, release command, persistent folder or build settings (image apps: only build.startCommand, which replaces the image's CMD), or deployOnPush: for git apps whether a push to the branch deploys, for image apps whether each image CI sends deploys at once or waits for deploy_app. Free. Takes effect with the next deploy; call deploy_app to apply it now. To switch between building from git and running CI images, use app_change_source.",
+      "Changes an app's branch, port, health check path, resource mode (auto or reserved), reserved memory and CPU, release command, persistent folder, public TCP/UDP ports or build settings (image apps: only build.startCommand, which replaces the image's CMD), or deployOnPush: for git apps whether a push to the branch deploys, for image apps whether each image CI sends deploys at once or waits for deploy_app. Free. Takes effect with the next deploy; call deploy_app to apply it now. To switch between building from git and running CI images, use app_change_source.",
     input: updateAppSettingsInput,
     plan: async ({ db, workspace }, input) => {
       const app = await idleApp(db, workspace.id, input.appId);
@@ -553,6 +594,13 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       assertImageBuildPatch(app, input.build);
       const changes = settingChanges(app, input);
       if (changes.length === 0) throw refuse("Nothing changes.");
+      if (input.publicPorts && app.appServerId) {
+        await assertPortsFree(db, {
+          appServerId: app.appServerId,
+          appId: app.id,
+          ports: input.publicPorts,
+        });
+      }
       const reservedBefore = app.resourceMode === "reserved" ? app.memoryMb : 0;
       const reservedAfter =
         (input.resourceMode ?? app.resourceMode) === "reserved"
@@ -619,6 +667,9 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
             ? { releaseCommand: input.releaseCommand }
             : {}),
           ...(input.dataPath !== undefined ? { dataPath: input.dataPath } : {}),
+          ...(input.publicPorts !== undefined
+            ? { publicPorts: input.publicPorts }
+            : {}),
           ...(build ? { build } : {}),
         })
         .where(eq(App.id, app.id));
@@ -1700,6 +1751,11 @@ function settingChanges(
   change("the reserved CPU", app.cpus, input.cpus);
   change("the release command", app.releaseCommand, input.releaseCommand);
   change("the persistent folder", app.dataPath, input.dataPath);
+  change(
+    "the public ports",
+    app.publicPorts.map((p) => `${p.port}/${p.protocol}`),
+    input.publicPorts?.map((p) => `${p.port}/${p.protocol}`),
+  );
   if (input.build) {
     for (const [key, value] of Object.entries(input.build)) {
       const label =

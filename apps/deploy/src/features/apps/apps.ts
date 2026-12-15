@@ -166,6 +166,9 @@ export const registryHostSchema = z
   .max(255)
   .regex(/^[a-z0-9.-]+(:\d{1,5})?$/, 'Use the registry host, e.g. "ghcr.io".');
 
+// The shared Postgres listens on 15432 (loopback only). Below 1024 are SSH, HTTP and HTTPS.
+const SERVER_PORTS = [15432];
+
 const runtimeFields = {
   port: z
     .int()
@@ -220,6 +223,29 @@ const runtimeFields = {
     .nullable()
     .describe(
       "Folder inside the container whose files survive deploys and restarts, e.g. /app/data. Null for none.",
+    ),
+  publicPorts: z
+    .array(
+      z.object({
+        port: z
+          .int()
+          .min(1024)
+          .max(65_535)
+          .refine((port) => !SERVER_PORTS.includes(port), {
+            message: `Ports ${SERVER_PORTS.join(", ")} are taken by the server.`,
+          }),
+        protocol: z.enum(["tcp", "udp"]),
+      }),
+    )
+    .max(8)
+    .refine(
+      (ports) =>
+        new Set(ports.map((p) => `${p.port}/${p.protocol}`)).size ===
+        ports.length,
+      { message: "Each port and protocol only once." },
+    )
+    .describe(
+      'Raw TCP or UDP ports the server publishes past the web proxy, for media or game servers, e.g. LiveKit\'s [{port: 7881, protocol: "tcp"}, {port: 7882, protocol: "udp"}]. The container listens on the same port. Each port works for one app per server, and the server\'s firewall must allow it. An app with public ports stops its old version before the new one starts, so its deploys have a few seconds of downtime.',
     ),
   // No defaults: a patch that names one field must not reset the others.
   build: z
@@ -324,6 +350,7 @@ export const createAppInput = z.object({
   cpus: runtimeFields.cpus.default(DEFAULT_APP_CPUS),
   releaseCommand: runtimeFields.releaseCommand.default(null),
   dataPath: runtimeFields.dataPath.default(null),
+  publicPorts: runtimeFields.publicPorts.default([]),
   build: runtimeFields.build.default({}),
   deployNow: z
     .boolean()
@@ -350,6 +377,7 @@ export const updateAppSettingsInput = z.object({
   cpus: runtimeFields.cpus.optional(),
   releaseCommand: runtimeFields.releaseCommand.optional(),
   dataPath: runtimeFields.dataPath.optional(),
+  publicPorts: runtimeFields.publicPorts.optional(),
   build: runtimeFields.build.optional(),
   deployOnPush: deployOnPushSchema.optional(),
 });

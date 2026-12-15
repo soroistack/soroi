@@ -10,7 +10,8 @@ import { z } from "zod/v4";
 // 6: Dokkr sends commands only to agents that report the current version.
 // 7 adds uploadAppData (locked copies of persistent folders).
 // 8 adds grantDatabaseAccess and revokeDatabaseAccess (an app's role in another app's database).
-export const HOST_PROTOCOL_VERSION = 8;
+// 9 adds publicPorts to the app runtime.
+export const HOST_PROTOCOL_VERSION = 9;
 
 const id = z.uuid();
 const port = z.int().min(1).max(65_535);
@@ -34,7 +35,14 @@ export const appRuntimeSchema = z.object({
   // True: the app has a database on the shared Postgres, so Postgres joins the app's network.
   // Missing from commands queued before this field: the agent then connects Postgres.
   sharedDatabase: z.boolean().optional(),
+  // Published on the same port of every server address, past Caddy. For media and game
+  // servers that need raw TCP or UDP, e.g. LiveKit.
+  publicPorts: z
+    .array(z.object({ port, protocol: z.enum(["tcp", "udp"]) }))
+    .max(8)
+    .default([]),
 });
+export type PublicPort = AppRuntime["publicPorts"][number];
 export type AppRuntime = z.infer<typeof appRuntimeSchema>;
 
 export const deploySourceSchema = z.discriminatedUnion("kind", [

@@ -1,7 +1,11 @@
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { MovePhase } from "~/features/apps/app-move";
 import type { AppBuildSettings, PendingImage } from "~/features/apps/apps";
-import type { HostMetrics, RuntimeFact } from "~/features/apps/host-protocol";
+import type {
+  HostMetrics,
+  PublicPort,
+  RuntimeFact,
+} from "~/features/apps/host-protocol";
 import type { Actor } from "~/features/operations/operations";
 import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
@@ -175,6 +179,7 @@ export const App = pgTable(
     releaseCommand: t.text(),
     // Container path that keeps its files across deploys (a Docker volume per app). Null for none.
     dataPath: t.text(),
+    publicPorts: t.jsonb().$type<PublicPort[]>().notNull().default([]),
     status: t.text({ enum: APP_STATUSES }).notNull().default("new"),
     currentDeploymentId: t
       .uuid()

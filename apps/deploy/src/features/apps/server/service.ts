@@ -471,6 +471,7 @@ export async function getAppDetail(
       cpus: app.cpus,
       releaseCommand: app.releaseCommand,
       dataPath: app.dataPath,
+      publicPorts: app.publicPorts,
       build: app.build,
     },
     git:

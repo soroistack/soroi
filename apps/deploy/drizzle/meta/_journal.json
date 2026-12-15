@@ -288,6 +288,13 @@
       "when": 1797188626324,
       "tag": "0040_approval_level",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797356669412,
+      "tag": "0041_app_public_ports",
+      "breakpoints": true
     }
   ]
 }
