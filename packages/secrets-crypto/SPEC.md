@@ -214,7 +214,7 @@ A push carries `baseVersion`. The server accepts only when `baseVersion` equals 
 
 ## Sync API
 
-Transport like Notes: tRPC over HTTP at `/api/trpc/<procedure>` with superjson bodies. Web uses its session cookie. Desktop and phone use a workspace-bound API token from `@soroi/auth` (`Authorization: Bearer ss_...`, prefix `ss`).
+Transport like Notes: tRPC over HTTP at `/api/trpc/<procedure>` with superjson bodies. Web uses its session cookie. Desktop and phone use a workspace-bound API token from `@soroi/auth` (`Authorization: Bearer sv_...`, prefix `sv`).
 
 | Procedure | Input | Output |
 |---|---|---|
@@ -244,7 +244,7 @@ Team vault names are plain text: admins manage access to vaults they cannot open
 
 ### Connecting an app
 
-The app gets an API token (prefix `ss`, scope `secrets`, 365 days, bound to the workspace picked on the web) through the browser. The token alone opens nothing: the vault still needs the master password and the secret key.
+The app gets an API token (prefix `sv`, scope `secrets`, 365 days, bound to the workspace picked on the web) through the browser. The token alone opens nothing: the vault still needs the master password and the secret key.
 
 - Desktop: open `https://secrets.soroi.dev/desktop?port=<loopback port>&state=<16-64 chars [\w-]>`. After "Connect" the page redirects to `http://127.0.0.1:<port>/callback?state&token&workspace&email`.
 - Phone (PKCE): open `/mobile?challenge=<S256 of verifier, base64url, 43 chars>&state&redirect=<soroisecrets://connect or exp://<host>/--/connect>`. Any other redirect falls back to `soroisecrets://connect`. The page redirects there with `?state&code`. Then `POST /api/connect/token` with `{ code, verifier }` returns `{ token, workspace, email }`. The code works once, for 2 minutes.
@@ -326,7 +326,7 @@ Items sealed to the inbox stay as they are until the next key rotation re-seals 
 
 Names are encrypted, so the server forwards these requests to a device that holds the vault keys:
 
-1. The device keeps `GET /api/relay/listen` open (server-sent events, cookie or `Bearer ss_...`). Events: `request` with `{ requestId, tool, input, agent, source, workspaceId }`, and `done` with `{ requestId }` when another device answered or the request timed out. A `: ping` comment comes every 25 seconds.
+1. The device keeps `GET /api/relay/listen` open (server-sent events, cookie or `Bearer sv_...`). Events: `request` with `{ requestId, tool, input, agent, source, workspaceId }`, and `done` with `{ requestId }` when another device answered or the request timed out. A `: ping` comment comes every 25 seconds.
 2. The device answers with `e2e.relay.respond({ requestId, output? , error? })`. Writes for a request go through `e2e.sync.push` with `relayRequestId`, so the server stores the agent as `source`. For `trash_item` and `undo_changes` it asks the person first; a refusal answers `error: "The person declined."`.
 3. With no device listening within 20 seconds, the tool answers "No device with your vault keys is online". A device has 50 seconds to answer.
 
