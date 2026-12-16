@@ -304,7 +304,8 @@ src/
 
 ## Vulnerabilities
 
-- `features/vulnerabilities` watches public feeds (CVE.org, GitHub and OSV advisories, Ubuntu and Arch notices, CISA's exploited list) for the products in `server/watch-list.ts`. It never scans app code. The feeds live in `providers/vulnerability-feeds`; tests pass a fake `fetch`.
+- `features/vulnerabilities` watches public feeds (CVE.org, GitHub repo advisories, Ubuntu and Arch notices, CISA's exploited list) for the products in `server/watch-list.ts`. It never scans app code. The feeds live in `providers/vulnerability-feeds`; tests pass a fake `fetch`.
+- Libraries have no list: critical advisories and malware from GitHub's advisory database count for every npm, crates.io and Packagist package with `MIN_DOWNLOADS` or more. Never add per-package or per-language lists.
 - Products are matched by vendor and product name only, never by the description.
 - The page and Telegram show only critical patches: a critical CVE, exploited in the wild, or a malicious release. One patch per product line: the newest release folds older patches of the same major version into it (`groupAlerts`).
 - The data is the same for every user (`protectedProcedure`). Reading the page records the visit; patches added after the previous visit (more than 30 minutes ago) are marked new. Home shows the last week's critical patches (`vulnerabilities.recent`) and records no visit.

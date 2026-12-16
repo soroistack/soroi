@@ -1,3 +1,5 @@
+import type { PackageEcosystem } from "~/providers/vulnerability-feeds/advisory-feeds";
+
 export const SEVERITIES = [
   "unknown",
   "low",
@@ -20,7 +22,7 @@ export function toSeverity(raw: string | undefined): Severity {
 
 // One vulnerability report for one watched product, as a feed published it.
 export interface VulnerabilityAlert {
-  // The watched product, e.g. "nginx". Patches group by it.
+  // The watched product, e.g. "nginx", or the package name. Patches group by it.
   watch: string;
   // cve: CVE.org. advisory: a GitHub or OSV advisory. fix: a distro notice that ships a patched package.
   // exploited: CISA lists it as used by attackers. malware: a hijacked package release.
@@ -34,6 +36,8 @@ export interface VulnerabilityAlert {
   // Affected versions, e.g. "1.25.0 to <1.29.3".
   versions?: string;
   fix?: string;
+  // Set when the alert is about a library of a package registry.
+  ecosystem?: PackageEcosystem;
   // Set on a CVE alert when CISA lists the same CVE as exploited in the same scan.
   exploited?: boolean;
   // When the feed published the item.
