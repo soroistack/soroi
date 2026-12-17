@@ -2,15 +2,21 @@ import type { CSSProperties } from "react";
 import type { Holiday } from "~/features/holidays/holiday";
 import type { NotesTask } from "~/features/tasks/plan";
 import type { DayKey, PointedSlot } from "~/features/views/days";
-import type { ShownEvent } from "~/features/views/layout";
+import type { Laned, ShownEvent } from "~/features/views/layout";
 import { cn } from "@soroi/ui";
 import { HolidayChip } from "~/features/holidays/components/HolidayChip";
 import { useHour12 } from "~/features/session/use-hour12";
+import { DayLanes } from "~/features/views/components/DayLanes";
 import { EventChip } from "~/features/views/components/EventChip";
 import { TaskChip } from "~/features/views/components/TaskChip";
 import { keyIn } from "~/features/views/days";
 import { dayLabel, timeLabel } from "~/features/views/format";
-import { coversDay } from "~/features/views/layout";
+import { coversDay, laneCount, placeLanes } from "~/features/views/layout";
+
+type MonthItem =
+  | { kind: "holiday"; holiday: Holiday }
+  | { kind: "event"; event: ShownEvent }
+  | { kind: "task"; task: NotesTask };
 
 const SHOWN = 3;
 
@@ -45,6 +51,38 @@ export function MonthGrid({
   onPoint: (slot: PointedSlot | null) => void;
 }) {
   const hour12 = useHour12();
+  const items: MonthItem[] = [
+    ...holidays.map((holiday) => ({ kind: "holiday" as const, holiday })),
+    ...events.map((event) => ({ kind: "event" as const, event })),
+    ...tasks.map((task) => ({ kind: "task" as const, task })),
+  ];
+  const weeks = Array.from({ length: days.length / 7 }, (_, week) => {
+    const lanes = placeLanes(
+      items,
+      days.slice(week * 7, week * 7 + 7),
+      (item, day) =>
+        item.kind === "holiday"
+          ? item.holiday.date === day
+          : item.kind === "event"
+            ? item.event.allDay
+              ? coversDay(item.event, day)
+              : keyIn(item.event.start, timeZone) === day
+            : item.task.when.date <= day &&
+              day <= (item.task.when.endDate ?? item.task.when.date),
+    );
+    // A full day gives its last lane to the "more" button. A bar shows only where every day has room for it.
+    const limits = Array.from({ length: 7 }, (_, index) =>
+      laneCount(lanes, index) > SHOWN ? SHOWN - 1 : SHOWN,
+    );
+    const fits = (row: Laned<MonthItem>) =>
+      limits.slice(row.first, row.last + 1).every((limit) => row.lane < limit);
+    return {
+      lanes,
+      limits,
+      drawn: lanes.filter(fits),
+      hidden: lanes.filter((row) => !fits(row)),
+    };
+  });
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="border-line grid grid-cols-7 border-b">
@@ -59,26 +97,12 @@ export function MonthGrid({
         style={{ gridAutoRows: "minmax(7rem, 1fr)" }}
       >
         {days.map((day, dayIndex) => {
-          const items = [
-            ...holidays
-              .filter((holiday) => holiday.date === day)
-              .map((holiday) => ({ kind: "holiday" as const, holiday })),
-            ...events
-              .filter((event) =>
-                event.allDay
-                  ? coversDay(event, day)
-                  : keyIn(event.start, timeZone) === day,
-              )
-              .map((event) => ({ kind: "event" as const, event })),
-            ...tasks
-              .filter(
-                (task) =>
-                  task.when.date <= day &&
-                  day <= (task.when.endDate ?? task.when.date),
-              )
-              .map((task) => ({ kind: "task" as const, task })),
-          ];
-          const hidden = items.length - SHOWN;
+          const week = weeks[Math.floor(dayIndex / 7)]!;
+          const index = dayIndex % 7;
+          const shown = Math.min(laneCount(week.lanes, index), week.limits[index]!);
+          const hidden = week.hidden.filter(
+            (row) => row.first <= index && index <= row.last,
+          ).length;
           return (
             <div
               key={day}
@@ -107,9 +131,11 @@ export function MonthGrid({
               >
                 {dayLabel(day, "d")}
               </button>
-              {items
-                .slice(0, hidden > 0 ? SHOWN - 1 : SHOWN)
-                .map((item) =>
+              <DayLanes
+                lanes={week.drawn}
+                index={index}
+                count={shown}
+                renderBar={({ item }, shape) =>
                   item.kind === "holiday" ? (
                     <HolidayChip
                       key={`holiday-${item.holiday.name}`}
@@ -127,6 +153,7 @@ export function MonthGrid({
                       }
                       hue={hueOf(item.event.calendarId)}
                       onOpen={() => onOpen(item.event)}
+                      {...shape}
                     />
                   ) : (
                     <TaskChip
@@ -134,9 +161,11 @@ export function MonthGrid({
                       task={item.task}
                       onOpen={onOpenTask}
                       showTime
+                      {...shape}
                     />
-                  ),
-                )}
+                  )
+                }
+              />
               {hidden > 0 ? (
                 <button
                   type="button"
@@ -146,7 +175,7 @@ export function MonthGrid({
                   }}
                   className="text-fg-subtle hover:text-fg text-2xs cursor-pointer self-start px-1.5 font-medium"
                 >
-                  {hidden + 1} more
+                  {hidden} more
                 </button>
               ) : null}
             </div>

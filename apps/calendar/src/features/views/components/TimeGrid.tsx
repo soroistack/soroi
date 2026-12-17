@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { cn } from "@soroi/ui";
 import { HolidayChip } from "~/features/holidays/components/HolidayChip";
 import { useHour12 } from "~/features/session/use-hour12";
+import { DayLanes } from "~/features/views/components/DayLanes";
 import { EventChip } from "~/features/views/components/EventChip";
 import { TaskChip } from "~/features/views/components/TaskChip";
 import { TimedBlock } from "~/features/views/components/TimedBlock";
@@ -14,11 +15,18 @@ import { keyIn } from "~/features/views/days";
 import { clock, dayLabel, hourLabel, timeLabel } from "~/features/views/format";
 import {
   coversDay,
-  dayTasks,
+  isDayTask,
+  laneCount,
   placeColumns,
+  placeLanes,
   taskSegments,
   timedSegments,
 } from "~/features/views/layout";
+
+type WholeDayItem =
+  | { kind: "holiday"; holiday: Holiday }
+  | { kind: "event"; event: ShownEvent }
+  | { kind: "task"; task: NotesTask };
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 
@@ -62,6 +70,22 @@ export function TimeGrid({
     glide: false,
   });
   const hour12 = useHour12();
+  const wholeDay = placeLanes<WholeDayItem>(
+    [
+      ...holidays.map((holiday) => ({ kind: "holiday" as const, holiday })),
+      ...events
+        .filter((event) => event.allDay)
+        .map((event) => ({ kind: "event" as const, event })),
+      ...tasks.map((task) => ({ kind: "task" as const, task })),
+    ],
+    days,
+    (item, day) =>
+      item.kind === "holiday"
+        ? item.holiday.date === day
+        : item.kind === "event"
+          ? coversDay(item.event, day)
+          : isDayTask(item.task, day),
+  );
   const columns = {
     gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(0, 1fr))`,
   };
@@ -142,25 +166,32 @@ export function TimeGrid({
             onMouseLeave={() => onPoint(null)}
             className="border-line hover:bg-accent/8 flex min-h-8 cursor-pointer flex-col gap-0.5 border-l p-1 transition-colors duration-150"
           >
-            {holidays
-              .filter((holiday) => holiday.date === day)
-              .map((holiday) => (
-                <HolidayChip key={holiday.name} holiday={holiday} />
-              ))}
-            {events
-              .filter((event) => event.allDay && coversDay(event, day))
-              .map((event) => (
-                <EventChip
-                  key={`${event.id}-${event.start.getTime()}`}
-                  title={event.title}
-                  birthday={event.kind === "birthday"}
-                  hue={hueOf(event.calendarId)}
-                  onOpen={() => onOpen(event)}
-                />
-              ))}
-            {dayTasks(tasks, day).map((task) => (
-              <TaskChip key={task.pageId} task={task} onOpen={onOpenTask} />
-            ))}
+            <DayLanes
+              lanes={wholeDay}
+              index={dayIndex}
+              count={laneCount(wholeDay, dayIndex)}
+              renderBar={({ item }, shape) =>
+                item.kind === "holiday" ? (
+                  <HolidayChip key={item.holiday.name} holiday={item.holiday} />
+                ) : item.kind === "event" ? (
+                  <EventChip
+                    key={`${item.event.id}-${item.event.start.getTime()}`}
+                    title={item.event.title}
+                    birthday={item.event.kind === "birthday"}
+                    hue={hueOf(item.event.calendarId)}
+                    onOpen={() => onOpen(item.event)}
+                    {...shape}
+                  />
+                ) : (
+                  <TaskChip
+                    key={item.task.pageId}
+                    task={item.task}
+                    onOpen={onOpenTask}
+                    {...shape}
+                  />
+                )
+              }
+            />
           </div>
         ))}
       </div>

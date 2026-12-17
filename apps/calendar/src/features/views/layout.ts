@@ -2,7 +2,7 @@ import type { EventKind } from "~/features/events/kind";
 import type { NotesTask } from "~/features/tasks/plan";
 import type { DayKey } from "~/features/views/days";
 import { TZDate } from "@date-fns/tz";
-import { keyIn, keyOfUtc } from "~/features/views/days";
+import { addDays, keyIn, keyOfUtc } from "~/features/views/days";
 
 // The parts of an occurrence the views need. Dates arrive as Date objects through superjson.
 export type ShownEvent = {
@@ -72,12 +72,10 @@ export function taskSegments(tasks: NotesTask[], day: DayKey) {
 }
 
 // Whole-day Notes pages, and timed ones on the days after their first.
-export function dayTasks(tasks: NotesTask[], day: DayKey) {
-  return tasks.filter((task) => {
-    const { date, time, endDate } = task.when;
-    if (day < date || day > (endDate ?? date)) return false;
-    return !time || day !== date;
-  });
+export function isDayTask(task: NotesTask, day: DayKey) {
+  const { date, time, endDate } = task.when;
+  if (day < date || day > (endDate ?? date)) return false;
+  return !time || day !== date;
 }
 
 /**
@@ -115,4 +113,61 @@ export function placeColumns<T>(
   }
   closeGroup();
   return placed;
+}
+
+export type Laned<T> = {
+  item: T;
+  // Indexes of the first and last shown day the item covers.
+  first: number;
+  last: number;
+  lane: number;
+  // The item goes on before the first or after the last shown day.
+  goesOnBefore: boolean;
+  goesOnAfter: boolean;
+};
+
+/**
+ * Stacks the items of a row of days into lanes. An item keeps one lane on all its days, so a
+ * multi-day item draws as one bar and later items fill the gaps above.
+ */
+export function placeLanes<T>(
+  items: T[],
+  days: DayKey[],
+  shows: (item: T, day: DayKey) => boolean,
+): Laned<T>[] {
+  const runs = items.flatMap((item) => {
+    const hits = days.flatMap((day, index) => (shows(item, day) ? [index] : []));
+    if (hits.length === 0) return [];
+    return [{ item, first: hits[0]!, last: hits[hits.length - 1]! }];
+  });
+  runs.sort((a, b) => a.first - b.first || b.last - b.first - (a.last - a.first));
+  const taken: boolean[][] = [];
+  return runs.map((run) => {
+    let lane = 0;
+    while (
+      taken[lane]?.slice(run.first, run.last + 1).some(Boolean)
+    )
+      lane++;
+    taken[lane] ??= [];
+    for (let index = run.first; index <= run.last; index++)
+      taken[lane]![index] = true;
+    return {
+      ...run,
+      lane,
+      goesOnBefore: run.first === 0 && shows(run.item, addDays(days[0]!, -1)),
+      goesOnAfter:
+        run.last === days.length - 1 &&
+        shows(run.item, addDays(days[days.length - 1]!, 1)),
+    };
+  });
+}
+
+// The lanes a day needs: up to its lowest bar.
+export function laneCount<T>(lanes: Laned<T>[], index: number) {
+  return Math.max(
+    0,
+    ...lanes
+      .filter((row) => row.first <= index && index <= row.last)
+      .map((row) => row.lane + 1),
+  );
 }
