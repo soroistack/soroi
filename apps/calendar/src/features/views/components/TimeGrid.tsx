@@ -85,9 +85,13 @@ export function TimeGrid({
         : item.kind === "event"
           ? coversDay(item.event, day)
           : isDayTask(item.task, day),
+    (item) => item.kind === "task",
   );
+  const week = days.length > 1;
+  // A week on a phone leaves about 3rem per day: the title gets the room the icon took.
+  const narrowChip = week && "max-sm:px-1 max-sm:[&>svg]:hidden";
   const columns = {
-    gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(0, 1fr))`,
+    gridTemplateColumns: `var(--gutter) repeat(${days.length}, minmax(0, 1fr))`,
   };
   const nowLocal = keyIn(now, timeZone) === today ? clock(now, timeZone) : null;
   const nowMinutes = nowLocal
@@ -108,9 +112,13 @@ export function TimeGrid({
     const dayIndex = Math.floor(
       ((x - box.left - gutter) / (box.width - gutter)) * days.length,
     );
-    const minutes =
-      Math.floor((((y - box.top) / box.height) * 1440) / 30) * 30;
-    if (dayIndex < 0 || dayIndex >= days.length || minutes < 0 || minutes >= 1440) {
+    const minutes = Math.floor((((y - box.top) / box.height) * 1440) / 30) * 30;
+    if (
+      dayIndex < 0 ||
+      dayIndex >= days.length ||
+      minutes < 0 ||
+      minutes >= 1440
+    ) {
       hideMark();
       return;
     }
@@ -137,7 +145,11 @@ export function TimeGrid({
             key={day}
             type="button"
             onClick={() => onShowDay(day)}
-            className="hover:bg-raised/60 flex cursor-pointer items-baseline justify-center gap-1.5 py-2 text-sm"
+            className={cn(
+              "hover:bg-raised/60 flex cursor-pointer items-baseline justify-center gap-1.5 py-2 text-sm transition-colors duration-150",
+              week &&
+                "max-sm:flex-col max-sm:items-center max-sm:gap-0.5 max-sm:py-1.5 max-sm:text-xs",
+            )}
           >
             <span className="text-fg-subtle">{dayLabel(day, "EEE")}</span>
             <span
@@ -152,7 +164,7 @@ export function TimeGrid({
         ))}
       </div>
       <div
-        className="border-line grid [scrollbar-gutter:stable] overflow-y-hidden border-b"
+        className="border-line grid [scrollbar-gutter:stable] overflow-y-hidden border-b max-sm:max-h-28 max-sm:overflow-y-auto"
         style={columns}
       >
         <span className="text-fg-subtle text-2xs self-center pr-2 text-right">
@@ -180,14 +192,16 @@ export function TimeGrid({
                     birthday={item.event.kind === "birthday"}
                     hue={hueOf(item.event.calendarId)}
                     onOpen={() => onOpen(item.event)}
-                    {...shape}
+                    className={cn(shape.className, narrowChip)}
+                    style={shape.style}
                   />
                 ) : (
                   <TaskChip
                     key={item.task.pageId}
                     task={item.task}
                     onOpen={onOpenTask}
-                    {...shape}
+                    className={cn(shape.className, narrowChip)}
+                    style={shape.style}
                   />
                 )
               }
@@ -230,14 +244,16 @@ export function TimeGrid({
             aria-hidden
             className={cn(
               "bg-accent/8 pointer-events-none absolute rounded-sm duration-150 ease-out",
-              mark.glide ? "transition-[top,left,opacity]" : "transition-opacity",
+              mark.glide
+                ? "transition-[top,left,opacity]"
+                : "transition-opacity",
               !mark.shown && "opacity-0",
             )}
             style={{
               top: `calc(var(--hour) * ${mark.minutes / 60})`,
               height: "calc(var(--hour) / 2)",
-              left: `calc(3.5rem + (100% - 3.5rem) * ${mark.dayIndex} / ${days.length})`,
-              width: `calc((100% - 3.5rem) / ${days.length})`,
+              left: `calc(var(--gutter) + (100% - var(--gutter)) * ${mark.dayIndex} / ${days.length})`,
+              width: `calc((100% - var(--gutter)) / ${days.length})`,
             }}
           />
           {days.map((day) => {

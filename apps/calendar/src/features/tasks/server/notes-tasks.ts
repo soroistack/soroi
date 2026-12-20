@@ -86,19 +86,63 @@ export function overdueNotesTasks(
   today: DayKey,
   timeZone: string,
 ): Promise<NotesTask[]> {
-  const backlogDays = sql`coalesce(
-    (select backlog_days from notes.task_setting where user_id = ${userId}),
-    ${DEFAULT_BACKLOG_DAYS})`;
   return datedPages(
     db,
     userId,
     sql`plan->>'done' = 'false'
       and coalesce(plan->'when'->>'endDate', plan->'when'->>'date') < ${today}
-      and (${backlogDays} = 0 or greatest(
-        (updated_at at time zone ${timeZone})::date,
-        coalesce(plan->'when'->>'endDate', plan->'when'->>'date')::date
-      ) > ${today}::date - ${backlogDays})`,
+      and ${outOfBacklog(userId, today, timeZone)}`,
   );
+}
+
+/**
+ * Open tasks without a date. Calendar shows them on today, like late tasks. Tasks in the
+ * backlog stay off.
+ */
+export async function undatedNotesTasks(
+  db: DbOrTx,
+  userId: string,
+  today: DayKey,
+  timeZone: string,
+): Promise<{ pageId: string; title: string }[]> {
+  try {
+    const result = await db.execute<{ id: string; title: string }>(sql`
+      select id, title
+      from notes.page
+      where workspace_id in ${memberOf(userId)}
+        and plan->>'done' = 'false'
+        and plan->'when'->>'date' is null
+        and ${outOfBacklog(userId, today, timeZone)}
+      order by updated_at desc`);
+    return result.rows.map((row) => ({
+      pageId: row.id,
+      title: row.title.trim() || "Untitled",
+    }));
+  } catch (error) {
+    return noPagesWhenNotReady(error);
+  }
+}
+
+// The same rule as `inBacklog` in Notes: no edit and no due date for the person's backlog days.
+function outOfBacklog(userId: string, today: DayKey, timeZone: string) {
+  const backlogDays = sql`coalesce(
+    (select backlog_days from notes.task_setting where user_id = ${userId}),
+    ${DEFAULT_BACKLOG_DAYS})`;
+  return sql`(${backlogDays} = 0 or greatest(
+    (updated_at at time zone ${timeZone})::date,
+    coalesce(plan->'when'->>'endDate', plan->'when'->>'date')::date
+  ) > ${today}::date - ${backlogDays})`;
+}
+
+function noPagesWhenNotReady(error: unknown): [] {
+  const code = (error as { code?: string }).code;
+  if (code && NOT_READY.has(code)) return [];
+  // Without the grant the calendar still works, only without Notes tasks.
+  if (code === "42501") {
+    console.warn("Calendar cannot read notes.page. Deploy Notes again.");
+    return [];
+  }
+  throw error;
 }
 
 async function datedPages(
@@ -127,14 +171,7 @@ async function datedPages(
       done: row.done,
     }));
   } catch (error) {
-    const code = (error as { code?: string }).code;
-    if (code && NOT_READY.has(code)) return [];
-    // Without the grant the calendar still works, only without Notes tasks.
-    if (code === "42501") {
-      console.warn("Calendar cannot read notes.page. Deploy Notes again.");
-      return [];
-    }
-    throw error;
+    return noPagesWhenNotReady(error);
   }
 }
 

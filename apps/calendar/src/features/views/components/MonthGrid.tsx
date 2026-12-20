@@ -69,6 +69,7 @@ export function MonthGrid({
               : keyIn(item.event.start, timeZone) === day
             : item.task.when.date <= day &&
               day <= (item.task.when.endDate ?? item.task.when.date),
+      (item) => item.kind === "task",
     );
     // A full day gives its last lane to the "more" button. A bar shows only where every day has room for it.
     const limits = Array.from({ length: 7 }, (_, index) =>
@@ -99,7 +100,10 @@ export function MonthGrid({
         {days.map((day, dayIndex) => {
           const week = weeks[Math.floor(dayIndex / 7)]!;
           const index = dayIndex % 7;
-          const shown = Math.min(laneCount(week.lanes, index), week.limits[index]!);
+          const shown = Math.min(
+            laneCount(week.lanes, index),
+            week.limits[index]!,
+          );
           const hidden = week.hidden.filter(
             (row) => row.first <= index && index <= row.last,
           ).length;

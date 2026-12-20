@@ -19,7 +19,8 @@ export function DayLanes<T>({
 }) {
   return Array.from({ length: count }, (_, lane) => {
     const bar = lanes.find((row) => row.lane === lane && row.first === index);
-    if (!bar) return <span key={`lane-${lane}`} aria-hidden className="h-5 shrink-0" />;
+    if (!bar)
+      return <span key={`lane-${lane}`} aria-hidden className="h-5 shrink-0" />;
     const days = bar.last - bar.first + 1;
     return renderBar(bar, {
       className: cn(

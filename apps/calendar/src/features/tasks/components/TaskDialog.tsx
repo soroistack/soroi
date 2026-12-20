@@ -27,7 +27,7 @@ export function TaskDialog({
   const hour12 = useHour12();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const [date, setDate] = useState(task.when.date);
+  const [date, setDate] = useState(task.undated ? "" : task.when.date);
   const [time, setTime] = useState(task.when.time ?? "");
   const [endDate, setEndDate] = useState(task.when.endDate ?? "");
   const [endTime, setEndTime] = useState(task.when.endTime ?? "");
@@ -60,12 +60,14 @@ export function TaskDialog({
   function save(done: boolean | null = task.done) {
     setPlan.mutate({
       pageId: task.pageId,
-      when: {
-        date,
-        time: time || null,
-        endDate: endDate || null,
-        endTime: time ? endTime || null : null,
-      },
+      when: date
+        ? {
+            date,
+            time: time || null,
+            endDate: endDate || null,
+            endTime: time ? endTime || null : null,
+          }
+        : null,
       done,
     });
   }
@@ -93,7 +95,7 @@ export function TaskDialog({
             </label>
             <DateField
               id="task-start"
-              required
+              required={!task.undated}
               value={date}
               onChange={setDate}
             />
@@ -127,7 +129,7 @@ export function TaskDialog({
         </div>
         <div className="flex items-center gap-2">
           <Button onClick={onClose}>Cancel</Button>
-          {calendarId ? (
+          {calendarId && !task.undated ? (
             <Button
               variant="ghost"
               loading={toEvent.isPending}

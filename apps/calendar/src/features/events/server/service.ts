@@ -21,6 +21,7 @@ import { holidaysBetween } from "~/features/holidays/server/holidays";
 import {
   notesTasks,
   overdueNotesTasks,
+  undatedNotesTasks,
 } from "~/features/tasks/server/notes-tasks";
 import {
   addDays,
@@ -295,17 +296,20 @@ export async function agenda(
   // Like inactive calendars, hidden holidays still come along, so the toggle needs no new request.
   const today = todayIn(range.timeZone);
   const showsToday = range.start <= today && today < range.end;
-  const [occurrences, tasks, overdue, holidays] = await Promise.all([
+  const [occurrences, tasks, overdue, undated, holidays] = await Promise.all([
     listOccurrences(db, actor, range),
     notesTasks(db, actor.userId, range.start, range.end),
     showsToday
       ? overdueNotesTasks(db, actor.userId, today, range.timeZone)
       : [],
+    showsToday
+      ? undatedNotesTasks(db, actor.userId, today, range.timeZone)
+      : [],
     settings.holidayCountry
       ? holidaysBetween(db, settings.holidayCountry, range.start, range.end)
       : [],
   ]);
-  return { occurrences, tasks, overdue, today, holidays };
+  return { occurrences, tasks, overdue, undated, today, holidays };
 }
 
 /**

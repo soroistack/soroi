@@ -106,4 +106,22 @@ describe("placeLanes", () => {
       ["late", 2, 3, 1, false],
     ]);
   });
+
+  it("puts pinned items in the top lanes, before longer bars", () => {
+    const days = ["2026-12-14", "2026-12-15"];
+    const covers: Record<string, string[]> = {
+      trip: ["2026-12-14", "2026-12-15"],
+      task: ["2026-12-15"],
+    };
+    const placed = placeLanes(
+      ["trip", "task"],
+      days,
+      (item, day) => covers[item]!.includes(day),
+      (item) => item === "task",
+    );
+    expect(placed.map(({ item, lane }) => [item, lane])).toEqual([
+      ["task", 0],
+      ["trip", 1],
+    ]);
+  });
 });
