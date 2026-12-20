@@ -60,6 +60,8 @@ export const tasksRouter = createTRPCRouter({
         pageId: z.uuid(),
         when: when.nullable(),
         done: z.boolean().nullable(),
+        // The person's today. A task ticked off moves there.
+        today: dayKey.optional(),
       }),
     )
     .mutation(({ ctx, input }) =>

@@ -105,4 +105,5 @@ export type PlanInput = {
     endTime: string | null;
   } | null;
   done: boolean | null;
+  today?: string;
 };

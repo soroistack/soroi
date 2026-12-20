@@ -1,5 +1,6 @@
 import type { PagePlan } from "~/features/plan/plan";
 import { impactAsync, ImpactFeedbackStyle } from "expo-haptics";
+import { dayKey, tickedWhen } from "~/features/plan/plan";
 import { editPage } from "~/features/store/db";
 import { useColors } from "~/features/theme/theme";
 import { Icon } from "~/features/ui/components/Icon";
@@ -20,7 +21,10 @@ export function TaskBox({ pageId, plan, size = 22 }: Props) {
       accessibilityLabel={done ? "Done" : "Mark done"}
       onPress={() => {
         void impactAsync(ImpactFeedbackStyle.Light);
-        editPage(pageId, { plan: { ...plan, done: !done } });
+        const when = done
+          ? plan.when
+          : tickedWhen(plan.when, dayKey(new Date()));
+        editPage(pageId, { plan: { when, done: !done } });
       }}
     >
       <Icon

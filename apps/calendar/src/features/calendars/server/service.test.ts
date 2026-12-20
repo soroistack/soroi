@@ -494,6 +494,35 @@ describe("Notes tasks", () => {
     expect(cleared!.plan).toBeNull();
   });
 
+  it("moves a late task ticked off to the day it was ticked", async () => {
+    const pageId = randomUUID();
+    await db.execute(
+      sql`insert into notes.page (id, workspace_id, title, plan) values (${pageId}, ${workspaceId}, 'Renew passport',
+        ${JSON.stringify({ when: { date: "2026-12-01", time: "14:00", endDate: null, endTime: null, remind: 30 }, done: false })}::jsonb)`,
+    );
+    await setNotesPlan(db, owner, pageId, {
+      when: { date: "2026-12-01", time: "14:00", endDate: null, endTime: null },
+      done: true,
+      today: "2026-12-07",
+    });
+    const [after] = (
+      await db.execute<{ plan: unknown }>(
+        sql`select plan from notes.page where id = ${pageId}`,
+      )
+    ).rows;
+    expect(after!.plan).toEqual({
+      when: {
+        date: "2026-12-07",
+        time: "14:00",
+        endDate: null,
+        endTime: null,
+        remind: 30,
+      },
+      done: true,
+    });
+    await db.execute(sql`delete from notes.page where id = ${pageId}`);
+  });
+
   it("lists open tasks whose due day has passed, and only those", async () => {
     const plan = (date: string, endDate: string | null, done: boolean | null) =>
       JSON.stringify({

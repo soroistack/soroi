@@ -118,6 +118,23 @@ export function whenLabel(when: PageWhen, now = new Date()) {
   return `${start} - ${dayLabel(when.endDate, now)}${when.endTime ? `, ${when.endTime}` : ""}`;
 }
 
+/**
+ * A task ticked off moves to the day it was ticked, so Calendar shows it there and not on its old
+ * due day. A task whose days include today keeps them. The time stays; an end on another day goes.
+ */
+export function tickedWhen(when: PageWhen | null, today: string): PageWhen {
+  if (when && when.date <= today && (when.endDate ?? when.date) >= today)
+    return when;
+  const sameDay = !when?.endDate || when.endDate === when.date;
+  return {
+    date: today,
+    time: when?.time ?? null,
+    endDate: null,
+    endTime: sameDay ? (when?.endTime ?? null) : null,
+    remind: when?.remind ?? null,
+  };
+}
+
 /** The plan is over: its last day is before today. */
 export function isPast(when: PageWhen, now = new Date()) {
   return (when.endDate ?? when.date) < dayKey(now);

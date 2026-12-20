@@ -4,7 +4,11 @@ import type { Actor } from "~/features/calendars/server/service";
 import type { NotesTask, NotesWhen } from "~/features/tasks/plan";
 import type { DayKey } from "~/features/views/days";
 import type { DbOrTx } from "~/platform/db";
-import { DEFAULT_BACKLOG_DAYS, tidyPlan } from "@soroi/suite/notes-plan";
+import {
+  DEFAULT_BACKLOG_DAYS,
+  tickedWhen,
+  tidyPlan,
+} from "@soroi/suite/notes-plan";
 import { TRPCError } from "@trpc/server";
 import { sql } from "drizzle-orm";
 
@@ -193,13 +197,17 @@ export async function personalWorkspace(db: DbOrTx, actor: Actor) {
 
 /**
  * Changes the date and task state of a Notes page, by the same rules as Notes. The reminder of the
- * desktop app stays, because Calendar does not show it.
+ * desktop app stays, because Calendar does not show it. With `today`, a task ticked off moves to today.
  */
 export async function setNotesPlan(
   db: DbOrTx,
   actor: Actor,
   pageId: string,
-  change: { when: Omit<NotesWhen, "remind"> | null; done: boolean | null },
+  change: {
+    when: Omit<NotesWhen, "remind"> | null;
+    done: boolean | null;
+    today?: DayKey;
+  },
 ) {
   try {
     const result = await db.execute<{ plan: NotesPlan | null }>(sql`
@@ -210,8 +218,11 @@ export async function setNotesPlan(
       throw new TRPCError({ code: "NOT_FOUND", message: "Page not found." });
     }
     const remind = current.plan?.when?.remind ?? null;
+    const when = change.when ? { ...change.when, remind } : null;
+    const ticked =
+      change.today && change.done === true && current.plan?.done !== true;
     const plan = tidyPlan({
-      when: change.when ? { ...change.when, remind } : null,
+      when: ticked ? tickedWhen(when, change.today!) : when,
       done: change.done,
     });
     await db.execute(sql`

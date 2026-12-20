@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { DateField } from "~/features/fields/components/DateField";
 import { TimeField } from "~/features/fields/components/TimeField";
 import { useHour12 } from "~/features/session/use-hour12";
+import { todayIn } from "~/features/views/days";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -69,6 +70,7 @@ export function TaskDialog({
           }
         : null,
       done,
+      today: todayIn(timeZone),
     });
   }
 
