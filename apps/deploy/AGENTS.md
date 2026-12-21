@@ -161,7 +161,7 @@ src/
 - Every operation becomes an MCP write tool automatically. Its `description` is what agents read, so write it for them. The exception is an operation with `hiddenFromTools`, which a hand-written write tool wraps (e.g. `set_app_env` stashes secret values, then runs `app.set_env`).
 - Add read tools with `defineMcpTool` in `features/<name>/server/mcp-tools.ts` and register them in `registeredTools` (`features/mcp/server/tool-registry.ts`). A tool filters by `ctx.workspace.id` and never returns secrets. A `TRPCError` message reaches the agent. Other errors are hidden.
 - Agents connect to Soroi MCP at account.soroi.dev/mcp. Account is the OAuth server, checks membership and the person's access setting (off, read, write per workspace and app), and forwards each `tools/list` or `tools/call` to Deploy's `/mcp` as one POST, without `initialize`. The server is stateless.
-- `/mcp` accepts only Account's relay token (`relayClaimsFromRequest` from `@soroi/mcp`, signed with the shared `AUTH_SECRET`, 60 seconds, for app `deploy`). No cookies, no other bearer tokens, no CORS. It still checks membership and that Deploy is enabled for the workspace (`workspaceAccess`); a refused `tools/call` answers with a tool error that Account passes on.
+- `/mcp` accepts only Account's relay token (`relayClaimsFromRequest` from `@soroi/mcp`, signed with `DEPLOY_RELAY_SECRET`, 60 seconds, for app `deploy`). No cookies, no other bearer tokens, no CORS. It still checks membership and that Deploy is enabled for the workspace (`workspaceAccess`); a refused `tools/call` answers with a tool error that Account passes on.
 - The MCP actor comes from the claims (`actorFromRelay`): `tokenId` is Account's `connectionId` (one agent of one person, stable until the person revokes it), `scope` is the access, `label` is the agent's name. `spendCapCents` is 0, so every paid plan waits for a person unless the approval level is "off". Plans of the old OAuth grants have no label; `mcp.agentNames` names them from `mcp_grant`.
 - Import `@soroi/mcp` only in server code: it uses `node:crypto`. Browser code may use `@soroi/mcp/apps`.
 - The old OAuth tables (`oauth_client`, `oauth_authorization`, `oauth_token`, `mcp_grant`) stay until the production switch has run `pnpm identity:import`. Nothing writes them except that import.
@@ -366,7 +366,7 @@ src/
 - `USER_ID_COLUMNS` and `ACTOR_COLUMNS` in `accounts/server/identity-import.ts` list every column with a user id. Add a new one there until the import has run in production.
 - `ops/build-agent.sh` repeats the `bun build` flags of the `agent:build` script.
 - The linked packages (`@soroi/auth`, `@soroi/mcp`, `@soroi/suite`, `@soroi/ui`) are installed in `ops/mvp/deploy.sh`, `ops/mvp/switch.sh` and `.github/workflows/deploy-release.yml` (repo root).
-- `AUTH_SECRET` is the same value in Deploy and Account: Account signs relay tokens with it.
+- `AUTH_SECRET` is the same value in Deploy and Account. `DEPLOY_RELAY_SECRET` too: Account signs Deploy's relay tokens with it. Other apps never get it, because every app holds `AUTH_SECRET`.
 - Node 24.22.3 is in `.nvmrc`, `package.json` `engines`, `ops/server-setup.sh` and `ops/mvp/switch-env.sh` (`@soroi/auth` needs Node 24.7+). Bun 1.4.4 is in `.github/workflows/ci.yml` and `ops/server-setup.sh`.
 - The superadmin email is in `features/accounts/server/superadmin.ts`, `docs/deploy.md` (7.8) and `.env.example`.
 - The app port 3020 is in `ops/pm2.config.cjs`, `ops/caddy/Caddyfile` and `ops/deploy.sh`.

@@ -102,7 +102,7 @@ async function refuseWorkspace(request: Request, message: string) {
 export interface McpRequestDeps {
   db: DbOrTx;
   baseUrl: string;
-  // The shared AUTH_SECRET that Soroi Account signs relay tokens with.
+  // DEPLOY_RELAY_SECRET, which Soroi Account signs Deploy's relay tokens with.
   secret: string;
   operations?: McpToolContext["operations"];
   tools?: McpTool[];

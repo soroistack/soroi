@@ -7,6 +7,7 @@ const PRODUCTION_ENV = {
   BASE_URL: "https://dokkr.dev",
   POSTGRES_URL: "postgres://dokkr:pw@localhost:5432/dokkr_never_used",
   AUTH_SECRET: "p".repeat(44),
+  DEPLOY_RELAY_SECRET: "r".repeat(44),
   ENCRYPTION_KEYS: `v1:${Buffer.alloc(32, 3).toString("base64")}`,
   OPERATOR_EMAILS: "ops@dokkr.test",
   STRIPE_SECRET_KEY: "sk_live_not_a_real_key",

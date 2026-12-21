@@ -35,11 +35,14 @@ export async function callApp(
   params: Record<string, unknown>,
   timeoutMs: number,
 ): Promise<{ ok: true; result: unknown } | { ok: false; message: string }> {
+  const secret =
+    claims.app === "deploy" ? env.DEPLOY_RELAY_SECRET : env.AUTH_SECRET;
+  if (!secret) return { ok: false, message: "is not set up" };
   try {
     const response = await fetch(appUrl(claims.app, env.SOROI_DOMAIN, "/mcp"), {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${signRelayToken(env.AUTH_SECRET, claims)}`,
+        Authorization: `Bearer ${signRelayToken(secret, claims)}`,
         "Content-Type": "application/json",
         Accept: "application/json, text/event-stream",
         "MCP-Protocol-Version": PROTOCOL_VERSION,

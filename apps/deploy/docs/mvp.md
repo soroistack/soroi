@@ -100,6 +100,8 @@ IDENTITY_DATABASE_URL=postgres://deploy_reader:<password>@<identity host>:5432/s
 SOROI_DOMAIN=soroi.dev
 VITE_SOROI_DOMAIN=soroi.dev
 AUTH_SECRET=<openssl rand -base64 48>
+# Also set in Account's env (same value): Account signs Deploy's MCP relay tokens with it.
+DEPLOY_RELAY_SECRET=<openssl rand -base64 48>
 ENCRYPTION_KEYS=v1:<openssl rand -base64 32>
 # Prices in the UI are Hetzner's own. Hetzner bills you directly.
 DOKKR_MARKUP_PCT=0
@@ -383,7 +385,7 @@ Agents connect to Soroi MCP, one server for all Soroi apps, at `https://account.
 Its AI agents page (`https://account.soroi.dev/agents`, linked from Deploy's Settings) shows the setup and
 sets what agents may do per workspace and app: off, read or write. Deploy has no OAuth server, consent page
 or Agents page of its own. Account forwards each tool call to Deploy's `/mcp` with a short relay token signed
-with the shared `AUTH_SECRET`:
+with `DEPLOY_RELAY_SECRET`, which only Account and Deploy hold:
 
 - Read: servers, apps, plans and the audit log.
 - Write: free changes run at once. Paid and destructive changes wait in Approvals, as the workspace owner's
