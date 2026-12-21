@@ -112,6 +112,19 @@ describe("security alerts", () => {
     ).toBeNull();
   });
 
+  it("alerts only on SSH logins with a reason", () => {
+    const login = {
+      actorType: "system" as const,
+      type: "server.ssh_login" as const,
+      subjectType: "server" as const,
+      subjectLabel: "apps-fsn-1",
+    };
+    expect(alertTitle({ ...login, details: { user: "root" } })).toBeNull();
+    expect(
+      alertTitle({ ...login, details: { reason: "with a new key" } }),
+    ).toBe("SSH login with a new key");
+  });
+
   it("names the event, subject, workspace, actor and where it came from", () => {
     expect(
       alertEmail(

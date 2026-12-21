@@ -315,7 +315,7 @@ src/
 
 ## Security alerts
 
-- Audit events in `ALERT_EVENTS` and `ALERT_OPERATIONS` (`audit/server/security-alerts.ts`) email every address in `OPERATOR_EMAILS`: a new browser in Deploy, SSH logins, changed security files, a new server, SSH key, token or firewall change, a silent server and failed nightly copies. Keep the list there and short: a new app sends nothing. `recordEvents` sends it in the background after the insert; a failed send only logs. Signals that are not audit events yet get an event, so they alert through the same list.
+- Audit events in `ALERT_EVENTS` and `ALERT_OPERATIONS` (`audit/server/security-alerts.ts`) email every address in `OPERATOR_EMAILS`: a new browser in Deploy, SSH logins with a new key, from a new IP or without a key (`sshLoginReason`; the release key may come from any IP), changed security files, a new server, SSH key, token or firewall change, a silent server and failed nightly copies. Keep the list there and short: a new app sends nothing. `recordEvents` sends it in the background after the insert; a failed send only logs. Signals that are not audit events yet get an event, so they alert through the same list.
 - Host agents send `hostMetrics.security` (optional, no protocol bump): sshd "Accepted" logins of the last 15 minutes and sha256 hashes of authorized_keys, the sshd config, local sites and the agent binary. `watchHostAgent` (`apps/server/host-security.ts`) records new logins (`app_server.last_ssh_login_at`), changed files after the first report (a self-update to the served binary is skipped) and the agent's return after a silence.
 - The client IP is the last `X-Forwarded-For` entry, the one Caddy sets (`clientIp`).
 

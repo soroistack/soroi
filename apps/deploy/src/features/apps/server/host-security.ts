@@ -2,9 +2,10 @@ import type { HostSecurity } from "~/features/apps/host-protocol";
 import type { AppServerRow } from "~/features/apps/server/host-agent";
 import type { AuditEventInput } from "~/features/audit/server/service";
 import type { DbOrTx } from "~/platform/db";
-import { and, eq, inArray, isNull, lt } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { silentAppServers } from "~/features/apps/server/operator-health";
 import { AppServer } from "~/features/apps/server/schema";
+import { AuditEvent } from "~/features/audit/server/schema";
 import {
   recordEvents,
   SYSTEM_AUDIT_ACTOR,
@@ -15,6 +16,22 @@ import { AGENT_BINARY_PATH } from "~/features/databases/engines/postgres/cloud-i
 export const AGENT_SILENT_AFTER_MS = 10 * 60 * 1000;
 
 type SshLogin = HostSecurity["sshLogins"][number];
+type SeenLogin = Pick<SshLogin, "key" | "from">;
+
+// The deploy-release workflow logs in with this key, from another GitHub address each time.
+const RELEASE_KEY =
+  "ED25519 SHA256:ObMaOQe+PgThB3wAd60bZW6xLhW+WmYIcreKpgVI5SQ";
+
+// Why a login is worth an email, or null for a key and address seen before.
+export function sshLoginReason(login: SeenLogin, earlier: SeenLogin[]) {
+  if (!login.key) return "without a key";
+  const sameKey = earlier.filter((past) => past.key === login.key);
+  if (sameKey.length === 0) return "with a new key";
+  if (login.key === RELEASE_KEY) return null;
+  return sameKey.some((past) => past.from === login.from)
+    ? null
+    : "from a new IP";
+}
 
 export function newSshLogins(logins: SshLogin[], lastAt: Date | null) {
   return logins
@@ -56,6 +73,21 @@ const sameHashes = (
   Object.keys(a).length === Object.keys(b).length &&
   Object.entries(b).every(([path, hash]) => a[path] === hash);
 
+async function recordedSshLogins(db: DbOrTx, workspaceId: string) {
+  return db
+    .selectDistinct({
+      key: sql<string | null>`${AuditEvent.details}->>'key'`,
+      from: sql<string>`${AuditEvent.details}->>'from'`,
+    })
+    .from(AuditEvent)
+    .where(
+      and(
+        eq(AuditEvent.workspaceId, workspaceId),
+        eq(AuditEvent.type, "server.ssh_login"),
+      ),
+    );
+}
+
 type ServerEvent = Pick<AuditEventInput, "type" | "details">;
 
 // Runs on every poll of a host agent. Records audit events, which send the security alerts.
@@ -93,8 +125,15 @@ export async function watchHostAgent(
     );
     const newest = logins.at(-1);
     if (newest) patch.lastSshLoginAt = new Date(newest.at);
+    const earlier =
+      logins.length > 0 ? await recordedSshLogins(db, server.workspaceId) : [];
     for (const login of logins) {
-      events.push({ type: "server.ssh_login", details: login });
+      const reason = sshLoginReason(login, earlier);
+      events.push({
+        type: "server.ssh_login",
+        details: reason ? { ...login, reason } : login,
+      });
+      earlier.push({ key: login.key, from: login.from });
     }
     const files = input.security.files;
     if (files && !sameHashes(server.securityFiles, files)) {

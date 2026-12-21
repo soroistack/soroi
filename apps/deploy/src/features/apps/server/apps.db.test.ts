@@ -2400,7 +2400,10 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       },
     });
     expect(await events()).toEqual([
-      { type: "server.ssh_login", details: login },
+      {
+        type: "server.ssh_login",
+        details: { ...login, reason: "with a new key" },
+      },
       {
         type: "server.security_files_changed",
         details: { changed: [keys], added: ["/etc/ssh/sshd_config"] },

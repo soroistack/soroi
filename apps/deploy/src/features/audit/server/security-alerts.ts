@@ -11,7 +11,6 @@ const ALERT_EVENTS: Partial<Record<AuditEventType, string>> = {
   "account.new_browser": "New browser logged in to Soroi Deploy",
   "agent.disconnected": "Server went silent",
   "agent.reconnected": "Server is back",
-  "server.ssh_login": "SSH login",
   "server.security_files_changed": "SSH or security files changed",
   "app.deploy_token_created": "Deploy token created",
   "app.ci_token_created": "CI token created",
@@ -31,6 +30,11 @@ const ALERT_OPERATIONS: Record<string, string> = {
 };
 
 export function alertTitle(row: AuditRow) {
+  if (row.type === "server.ssh_login") {
+    // Only logins with a reason (sshLoginReason): the log keeps the rest.
+    const reason = row.details?.reason;
+    return typeof reason === "string" ? `SSH login ${reason}` : null;
+  }
   if (row.type !== "operation.executed") return ALERT_EVENTS[row.type] ?? null;
   const operation = row.details?.operation;
   return typeof operation === "string"
