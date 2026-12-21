@@ -13,6 +13,7 @@ import type { BundleDraft } from "~/features/operations/server/bundle";
 import type { setupProjectInput } from "~/features/projects/projects";
 import type { createServerInput } from "~/features/servers/servers";
 import type { createVolumeInput } from "~/features/volumes/volumes";
+import { NEW_APP_NEEDS_APPROVAL } from "~/features/apps/apps";
 import { stepRef } from "~/features/operations/bundle";
 import { bundleStep } from "~/features/operations/server/bundle";
 import { locationLabel } from "~/features/projects/projects";
@@ -197,6 +198,7 @@ export function buildSetupSteps(
               : `Deploy the head of ${app.branch} now, and again on every push`,
             "Build with the repo's Dockerfile when it has one, else detect the language",
           ],
+          sensitive: NEW_APP_NEEDS_APPROVAL,
         },
       }),
     );

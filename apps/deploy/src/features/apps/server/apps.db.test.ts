@@ -2184,6 +2184,36 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     ).rejects.toThrow(/no longer available/);
   });
 
+  it("holds an agent's new app and env change for a person's approval", async () => {
+    const { member, server } = await appServerMember();
+    const created = await planOf(
+      member,
+      "app.create",
+      { serverId: server.id, name: "agent-app", source: { kind: "image" } },
+      "mcp",
+    );
+    if (!created.ok) throw new Error(created.message);
+    expect(created.plan.status).toBe("pending");
+
+    const app = await run(member, "app.create", {
+      serverId: server.id,
+      name: "env-app",
+      source: { kind: "image" },
+    });
+    const env = await planOf(
+      member,
+      "app.set_env",
+      {
+        appId: String(app.id),
+        keys: ["DATABASE_URL"],
+        valuesRef: randomUUID(),
+      },
+      "mcp",
+    );
+    if (!env.ok) throw new Error(env.message);
+    expect(env.plan.status).toBe("pending");
+  });
+
   it("points a domain at the server, regenerates routes, and removes only Soroi Deploy's records", async () => {
     const { db, drizzle, cloud } = t.get();
     const { member, server, profile } = await appServerMember();

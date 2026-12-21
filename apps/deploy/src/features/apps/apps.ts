@@ -519,6 +519,9 @@ export const rollbackAppInput = z.object({
 
 export const appIdInput = z.object({ appId });
 
+export const NEW_APP_NEEDS_APPROVAL =
+  "A new app runs new code on a server and needs approval in Soroi Deploy.";
+
 export const APP_OPERATIONS = [
   "app.create",
   "app.update_settings",
