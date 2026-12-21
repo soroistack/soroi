@@ -97,11 +97,17 @@ async function snapshotSqlite(
   }
   try {
     const copied: string[] = [];
+    const mount = await ctx.files.realPath(input.mount);
     for (const file of input.files) {
       for (const suffix of ["", ...SQLITE_COMPANIONS]) {
         const path = `${file.path}${suffix}`;
-        // A journal can appear after the scan. Only what exists while paused counts.
-        if (await ctx.files.realPath(`${input.mount}/${path}`)) {
+        // A journal can appear after the scan. Only what exists while paused counts. A symlink
+        // (or a path through one) is skipped: the app could point it at a host file.
+        if (
+          mount &&
+          (await ctx.files.realPath(`${input.mount}/${path}`)) ===
+            `${mount}/${path}`
+        ) {
           copied.push(path);
         }
       }
@@ -111,6 +117,7 @@ async function snapshotSqlite(
       "cp",
       [
         "--parents",
+        "--no-dereference",
         "--preserve=all",
         "--sparse=always",
         "--",
