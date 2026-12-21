@@ -3,10 +3,8 @@ import type {
   ApprovalDecision,
   PlanChecks,
 } from "~/features/operations/operations";
-import type { ApprovalLevel } from "~/features/workspaces/workspaces";
 import { describe, expect, it } from "vitest";
 import { decideApproval } from "~/features/operations/server/approval-policy";
-import { APPROVAL_LEVELS } from "~/features/workspaces/workspaces";
 
 const OK: PlanChecks = { quota: { ok: true }, spendCap: { ok: true } };
 const QUOTA_BLOCKED: PlanChecks = {
@@ -132,7 +130,6 @@ describe("decideApproval", () => {
       decideApproval({
         actor,
         plan: planShape,
-        level: "all",
         autoApprovedThisMonthCents: spent,
       }).outcome,
     ).toBe(expected);
@@ -143,7 +140,6 @@ describe("decideApproval", () => {
       decideApproval({
         actor: user,
         plan: plan("paid", 100, QUOTA_BLOCKED),
-        level: "all",
         autoApprovedThisMonthCents: 0,
       }),
     ).toEqual({ outcome: "reject", reason: "Server quota reached." });
@@ -153,7 +149,6 @@ describe("decideApproval", () => {
     const decision = decideApproval({
       actor: mcpRead,
       plan: plan("free", 0, QUOTA_BLOCKED),
-      level: "all",
       autoApprovedThisMonthCents: 0,
     });
     expect(decision.outcome === "reject" && decision.reason).toMatch(
@@ -175,7 +170,6 @@ describe("one-off charges and the MCP auto-approve cap", () => {
       decideApproval({
         actor: mcpWrite(2000),
         plan: domain(1386),
-        level: "all",
         autoApprovedThisMonthCents: 0,
       }).outcome,
     ).toBe("auto");
@@ -183,7 +177,6 @@ describe("one-off charges and the MCP auto-approve cap", () => {
       decideApproval({
         actor: mcpWrite(2000),
         plan: domain(1386),
-        level: "all",
         autoApprovedThisMonthCents: 700,
       }).outcome,
     ).toBe("await_approval");
@@ -191,7 +184,6 @@ describe("one-off charges and the MCP auto-approve cap", () => {
       decideApproval({
         actor: mcpWrite(2000),
         plan: domain(1386, 700),
-        level: "all",
         autoApprovedThisMonthCents: 0,
       }).outcome,
     ).toBe("await_approval");
@@ -202,7 +194,6 @@ describe("one-off charges and the MCP auto-approve cap", () => {
       decideApproval({
         actor: user,
         plan: domain(1386),
-        level: "all",
         autoApprovedThisMonthCents: 0,
       }).outcome,
     ).toBe("confirm");
@@ -215,7 +206,6 @@ describe("sensitive free plans", () => {
     decideApproval({
       actor,
       plan: sensitive,
-      level: "all",
       autoApprovedThisMonthCents: 0,
     });
 
@@ -230,63 +220,5 @@ describe("sensitive free plans", () => {
 
   it("run at once for a signed-in person", () => {
     expect(decide(user)).toEqual({ outcome: "auto" });
-  });
-});
-
-describe("approval levels", () => {
-  const sensitive = { ...plan("free"), sensitive: "Needs a person." };
-  const decide = (
-    level: ApprovalLevel,
-    actor: Actor,
-    planShape: ReturnType<typeof plan> & { sensitive?: string },
-  ) =>
-    decideApproval({
-      actor,
-      level,
-      plan: planShape,
-      autoApprovedThisMonthCents: 0,
-    }).outcome;
-
-  it("off runs every agent plan at once", () => {
-    expect(decide("off", mcpWrite(0), plan("paid+destructive", 500))).toBe(
-      "auto",
-    );
-    expect(decide("off", mcpWrite(0), sensitive)).toBe("auto");
-  });
-
-  it("off still rejects read-only tokens and blocked plans", () => {
-    expect(decide("off", mcpRead, plan("free"))).toBe("reject");
-    expect(decide("off", mcpWrite(0), plan("paid", 500, QUOTA_BLOCKED))).toBe(
-      "reject",
-    );
-  });
-
-  it("paid only lets free agent plans run, deletes and sensitive ones too", () => {
-    expect(decide("paid", mcpWrite(0), plan("destructive"))).toBe("auto");
-    expect(decide("paid", mcpWrite(0), sensitive)).toBe("auto");
-    expect(decide("paid", mcpWrite(0), plan("paid", 500))).toBe(
-      "await_approval",
-    );
-    expect(decide("paid", mcpWrite(0), plan("paid+destructive", 500))).toBe(
-      "await_approval",
-    );
-    expect(decide("paid", mcpWrite(10_000), plan("paid", 500))).toBe("auto");
-  });
-
-  it("all and all + 2FA hold destructive and sensitive agent plans", () => {
-    for (const level of ["all", "all_2fa"] as const) {
-      expect(decide(level, mcpWrite(0), plan("destructive"))).toBe(
-        "await_approval",
-      );
-      expect(decide(level, mcpWrite(0), sensitive)).toBe("await_approval");
-      expect(decide(level, mcpWrite(0), plan("free"))).toBe("auto");
-    }
-  });
-
-  it("keeps a person's confirm for paid or destructive changes on every level", () => {
-    for (const level of APPROVAL_LEVELS) {
-      expect(decide(level, user, plan("destructive"))).toBe("confirm");
-      expect(decide(level, user, plan("paid", 500))).toBe("confirm");
-    }
   });
 });

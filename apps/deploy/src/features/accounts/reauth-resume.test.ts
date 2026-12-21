@@ -29,9 +29,9 @@ describe("resume after reauth", () => {
   });
 
   it("gives the input back once on the same page", () => {
-    rememberForReauth(action, { level: "paid" });
+    rememberForReauth(action, { level: "all_2fa" });
     win.location.href = `${settings}#top`;
-    expect(takeAfterReauth(action)).toEqual({ input: { level: "paid" } });
+    expect(takeAfterReauth(action)).toEqual({ input: { level: "all_2fa" } });
     expect(takeAfterReauth(action)).toBeNull();
   });
 
@@ -61,7 +61,7 @@ describe("resume after reauth", () => {
 
   it("forgets an entry older than 15 minutes", () => {
     vi.useFakeTimers({ now: new Date("2026-12-13T10:00:00Z") });
-    rememberForReauth(action, { level: "off" });
+    rememberForReauth(action, { level: "all" });
     vi.setSystemTime(new Date("2026-12-13T10:16:00Z"));
     expect(takeAfterReauth(action)).toBeNull();
   });

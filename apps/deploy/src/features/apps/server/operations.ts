@@ -987,9 +987,9 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           "Takes effect with the next deploy",
         ],
         destructive: false,
-        // A value like DATABASE_URL or NODE_OPTIONS can send the app's data elsewhere or run code.
-        sensitive:
-          "Changing an app's variables needs approval in Soroi Deploy.",
+        sensitive: input.keys.some(runsCode)
+          ? "Setting a variable that can run code needs approval in Soroi Deploy."
+          : undefined,
         paid: false,
         cost: FREE,
         subject: subjectOf(app),
@@ -1779,6 +1779,26 @@ function changesWhatRuns(
   return (
     settingChanges(app, { appId: input.appId, branch, releaseCommand, build })
       .length > 0
+  );
+}
+
+// Variables that make a runtime, the linker or the build run code.
+function runsCode(key: string) {
+  return (
+    /^(LD_|RAILPACK_)/.test(key) ||
+    [
+      "NODE_OPTIONS",
+      "BUN_OPTIONS",
+      "PYTHONSTARTUP",
+      "PYTHONPATH",
+      "PERL5OPT",
+      "RUBYOPT",
+      "JAVA_TOOL_OPTIONS",
+      "PHP_INI_SCAN_DIR",
+      "BASH_ENV",
+      "ENV",
+      "PATH",
+    ].includes(key)
   );
 }
 

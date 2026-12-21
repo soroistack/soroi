@@ -4,7 +4,7 @@ import {
   redactSecrets,
 } from "~/features/audit/server/record-event";
 import {
-  alertMessage,
+  alertEmail,
   alertTitle,
 } from "~/features/audit/server/security-alerts";
 
@@ -97,43 +97,46 @@ describe("security alerts", () => {
     details: { planId: "p1", operation, summary: "Deploy shop" },
   });
 
-  it("alerts on every agent operation and on listed changes by people", () => {
-    expect(alertTitle(executed("mcp", "app.deploy"))).toBe(
-      "Agent ran app.deploy",
+  it("alerts on changes to who can get in, not on a new app or a deploy", () => {
+    expect(alertTitle(executed("user", "firewall.setRules"))).toBe(
+      "Firewall rules changed",
     );
-    expect(alertTitle(executed("user", "app.set_env"))).toBe("app.set_env ran");
+    expect(alertTitle(executed("mcp", "server.create"))).toBe("Server added");
+    expect(alertTitle(executed("mcp", "app.create"))).toBeNull();
     expect(alertTitle(executed("user", "app.deploy"))).toBeNull();
     expect(
       alertTitle({
-        ...executed("mcp", "app.deploy"),
+        ...executed("mcp", "server.create"),
         type: "operation.planned",
       }),
     ).toBeNull();
   });
 
-  it("names the event, subject, workspace and actor, and escapes HTML", () => {
-    const message = alertMessage(
-      {
-        actorType: "system",
-        type: "server.ssh_login",
-        subjectType: "server",
-        subjectLabel: "apps-<fsn>-1",
-        workspaceId: "w1",
-        details: { user: "root", from: "203.0.113.7", nested: { a: 1 } },
-      },
-      "SSH login",
-      "Kaarel",
-      new Date("2026-12-21T10:05:30Z"),
-    );
-    expect(message).toBe(
-      [
-        "🚨 <b>SSH login</b>",
-        "apps-&lt;fsn&gt;-1 · Kaarel",
+  it("names the event, subject, workspace, actor and where it came from", () => {
+    expect(
+      alertEmail(
+        {
+          actorType: "system",
+          type: "server.ssh_login",
+          subjectType: "server",
+          subjectLabel: "apps-fsn-1",
+          workspaceId: "w1",
+          details: { user: "root", from: "203.0.113.7", nested: { a: 1 } },
+        },
+        "SSH login",
+        "Kaarel",
+        new Date("2026-12-21T10:05:30Z"),
+      ),
+    ).toEqual({
+      subject: "SSH login: apps-fsn-1",
+      text: [
+        "SSH login",
+        "apps-fsn-1 (Kaarel)",
         "By system",
         "user: root",
         "from: 203.0.113.7",
         "2026-12-21 10:05 UTC",
       ].join("\n"),
-    );
+    });
   });
 });

@@ -280,11 +280,11 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
     await expect(
       modules
         .createCaller(contextFor(admin, { active: owner.workspaceId }))
-        .setApprovalLevel({ level: "off" }),
+        .setApprovalLevel({ level: "all_2fa" }),
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
 
-    await asOwner.setApprovalLevel({ level: "paid" });
-    expect((await asOwner.me()).current.approvalLevel).toBe("paid");
+    await asOwner.setApprovalLevel({ level: "all_2fa" });
+    expect((await asOwner.me()).current.approvalLevel).toBe("all_2fa");
     const events = await modules.db
       .select()
       .from(modules.AuditEvent)
@@ -294,7 +294,7 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
     expect(events).toEqual([
       expect.objectContaining({
         type: "workspace.approval_level_changed",
-        details: { from: "all", to: "paid" },
+        details: { from: "all", to: "all_2fa" },
       }),
     ]);
   });

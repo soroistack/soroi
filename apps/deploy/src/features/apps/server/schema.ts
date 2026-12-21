@@ -61,8 +61,6 @@ export const AppServer = pgTable(
     // sha256 per security file: authorized_keys, sshd config, local sites, agent binary.
     // Null before the first report.
     securityFiles: t.jsonb().$type<Record<string, string>>(),
-    // The last alert about an agent call from an address that is not the server's.
-    unexpectedIpAt: t.timestamp({ withTimezone: true }),
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
   }),
   (table) => [

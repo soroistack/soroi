@@ -724,19 +724,12 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
     it("refuses polls without a valid token", async () => {
       const { db, agentApi } = get();
       expect(
-        (
-          await agentApi.poll(db, {
-            authorization: null,
-            body: {},
-            ip: "unknown",
-          })
-        ).status,
+        (await agentApi.poll(db, { authorization: null, body: {} })).status,
       ).toBe(401);
       expect(
         (
           await agentApi.poll(db, {
             authorization: "Bearer oat_not-a-real-token-0123456789",
-            ip: "unknown",
             body: {},
           })
         ).status,
@@ -745,7 +738,6 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
         (
           await agentApi.result(db, {
             authorization: "Bearer oat_not-a-real-token-0123456789",
-            ip: "unknown",
             body: {},
           })
         ).status,
@@ -758,7 +750,6 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       const poll = (body: Record<string, unknown>) =>
         agentApi.poll(db, {
           authorization: auth,
-          ip: "unknown",
           body: {
             agentVersion: "0.1.0",
             binarySha256: AGENT_SHA,
@@ -810,7 +801,6 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
             : { kind: "none" };
         const reported = await agentApi.result(db, {
           authorization: auth,
-          ip: "unknown",
           body: { commandId: entry.id, ok: true, error: null, output },
         });
         expect(reported.status).toBe(200);
@@ -879,7 +869,6 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       const stops = [firstStop, now - 86_400];
       await agentApi.poll(db, {
         authorization: `Bearer ${agentToken}`,
-        ip: "unknown",
         body: {
           agentVersion: "0.1.0",
           binarySha256: AGENT_SHA,
@@ -1066,7 +1055,6 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       const workerAuth = `Bearer ${(boot.body as { agentToken: string }).agentToken}`;
       const polled = await agentApi.poll(db, {
         authorization: workerAuth,
-        ip: "unknown",
         body: {
           agentVersion: "0.1.0",
           binarySha256: AGENT_SHA,
@@ -1125,7 +1113,6 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       const pitrTime = Date.parse(pitr?.time ?? "");
       const reported = await agentApi.result(db, {
         authorization: workerAuth,
-        ip: "unknown",
         body: {
           commandId: envelope?.id,
           ok: true,
@@ -1169,13 +1156,8 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       expect(events).toHaveLength(1);
       // The finished worker loses its token, and the cleanup deletes its server.
       expect(
-        (
-          await agentApi.poll(db, {
-            authorization: workerAuth,
-            body: {},
-            ip: "unknown",
-          })
-        ).status,
+        (await agentApi.poll(db, { authorization: workerAuth, body: {} }))
+          .status,
       ).toBe(401);
       await testRestore.cleanUpTestRestores(db, deps, new Date());
       const [gone] = await db

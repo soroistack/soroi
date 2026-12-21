@@ -280,7 +280,6 @@ describe.skipIf(!databaseUrl)(
     ) {
       return mods().agentApi.poll(t.get().db, {
         authorization: `Bearer ${agentToken}`,
-        ip: "unknown",
         body: {
           agentVersion: "test",
           binarySha256: null,
@@ -323,7 +322,6 @@ describe.skipIf(!databaseUrl)(
     ) {
       return mods().agentApi.result(t.get().db, {
         authorization: `Bearer ${agentToken}`,
-        ip: "unknown",
         body: { commandId, ok, error: ok ? null : "it broke", output },
       });
     }

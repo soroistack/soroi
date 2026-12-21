@@ -13,38 +13,6 @@ import { getResource } from "~/features/cloud-resources/server/service";
 import { AGENT_BINARY_PATH } from "~/features/databases/engines/postgres/cloud-init";
 
 export const AGENT_SILENT_AFTER_MS = 10 * 60 * 1000;
-const UNEXPECTED_IP_ALERT_EVERY_MS = 60 * 60 * 1000;
-
-function ipv6Prefix64(address: string) {
-  const [head = "", tail] = address.toLowerCase().split("::");
-  const left = head ? head.split(":") : [];
-  const right = tail ? tail.split(":") : [];
-  const groups =
-    tail === undefined
-      ? left
-      : [
-          ...left,
-          ...Array<string>(8 - left.length - right.length).fill("0"),
-          ...right,
-        ];
-  return groups
-    .slice(0, 4)
-    .map((group) => Number.parseInt(group, 16))
-    .join(":");
-}
-
-// The agent may call from any address of the server's IPv6 /64, so IPv6 compares the network.
-export function isServerAddress(
-  ip: string,
-  server: { ipv4: string | null; ipv6: string | null },
-) {
-  const address = ip.replace(/^::ffff:(?=\d+\.)/i, "");
-  if (address.includes(".")) return address === server.ipv4;
-  const network = server.ipv6?.split("/")[0];
-  return (
-    network !== undefined && ipv6Prefix64(address) === ipv6Prefix64(network)
-  );
-}
 
 type SshLogin = HostSecurity["sshLogins"][number];
 
@@ -90,20 +58,16 @@ const sameHashes = (
 
 type ServerEvent = Pick<AuditEventInput, "type" | "details">;
 
-// Runs on every call of a host agent. Records audit events, which send the security alerts.
-// Never refuses the call: an alert is enough, and a refusal could cut off a server by mistake.
+// Runs on every poll of a host agent. Records audit events, which send the security alerts.
 export async function watchHostAgent(
   db: DbOrTx,
   input: {
     server: AppServerRow;
-    // The address Caddy saw. "unknown" without a proxy, e.g. in development.
-    ip: string;
     security: HostSecurity | null;
     servedAgentSha256: string | null;
-    now: Date;
   },
 ) {
-  const { server, now } = input;
+  const { server } = input;
   const resource = await getResource(
     db,
     server.workspaceId,
@@ -119,22 +83,6 @@ export async function watchHostAgent(
     events.push({
       type: "agent.reconnected",
       details: { silentSince: server.agentSilentAt.toISOString() },
-    });
-  }
-
-  const known = { ipv4: resource.data.ipv4, ipv6: resource.data.ipv6 };
-  if (
-    input.ip !== "unknown" &&
-    (known.ipv4 !== null || known.ipv6 !== null) &&
-    !isServerAddress(input.ip, known) &&
-    (server.unexpectedIpAt === null ||
-      now.getTime() - server.unexpectedIpAt.getTime() >=
-        UNEXPECTED_IP_ALERT_EVERY_MS)
-  ) {
-    patch.unexpectedIpAt = now;
-    events.push({
-      type: "agent.unexpected_ip",
-      details: { ip: input.ip, serverIpv4: known.ipv4, serverIpv6: known.ipv6 },
     });
   }
 

@@ -355,7 +355,7 @@ export function createAgentApi(deps: AgentApiDeps) {
 
   async function poll(
     db: DbOrTx,
-    input: { authorization: string | null; body: unknown; ip: string },
+    input: { authorization: string | null; body: unknown },
   ): Promise<AgentApiResponse> {
     const token = bearerToken(input.authorization);
     if (!token) return UNAUTHORIZED;
@@ -372,10 +372,8 @@ export function createAgentApi(deps: AgentApiDeps) {
       await heartbeatHost(db, identity.server, request, deps.now());
       await watchHostAgent(db, {
         server: identity.server,
-        ip: input.ip,
         security: request.hostMetrics?.security ?? null,
         servedAgentSha256: binary?.sha256 ?? null,
-        now: deps.now(),
       });
     } else await heartbeatWorker(db, identity.testRestore, request);
 
@@ -401,7 +399,7 @@ export function createAgentApi(deps: AgentApiDeps) {
 
   async function result(
     db: DbOrTx,
-    input: { authorization: string | null; body: unknown; ip: string },
+    input: { authorization: string | null; body: unknown },
   ): Promise<AgentApiResponse> {
     const token = bearerToken(input.authorization);
     if (!token) return UNAUTHORIZED;
@@ -411,15 +409,6 @@ export function createAgentApi(deps: AgentApiDeps) {
     const parsed = resultRequestSchema.safeParse(input.body);
     if (!parsed.success) return invalid("Malformed result.");
     const now = deps.now();
-    if (identity.kind === "host") {
-      await watchHostAgent(db, {
-        server: identity.server,
-        ip: input.ip,
-        security: null,
-        servedAgentSha256: null,
-        now,
-      });
-    }
     const row = await recordCommandResult(db, {
       target: targetOf(identity),
       result: parsed.data,

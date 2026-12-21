@@ -389,7 +389,7 @@ with `DEPLOY_RELAY_SECRET`, which only Account and Deploy hold:
 
 - Read: servers, apps, plans and the audit log.
 - Write: free changes run at once. Paid and destructive changes wait in Approvals, as the workspace owner's
-  approval level in Settings says (Off, Paid only, All, All + 2FA; default All). An agent can never approve a
+  approval level in Settings says (All, All + 2FA; default All). An agent can never approve a
   plan.
 
 Revoking an agent in Account stops it at once.

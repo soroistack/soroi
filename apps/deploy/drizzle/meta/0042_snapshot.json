@@ -1,5 +1,5 @@
 {
-  "id": "5a637807-4e84-4488-8bff-9cdb090d8714",
+  "id": "96465464-9563-47be-87de-f2c5ed31b7d9",
   "prevId": "599a0ae2-df60-4ec9-a118-a2645a3a855d",
   "version": "7",
   "dialect": "postgresql",
@@ -3281,12 +3281,6 @@
         "security_files": {
           "name": "security_files",
           "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "unexpected_ip_at": {
-          "name": "unexpected_ip_at",
-          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },

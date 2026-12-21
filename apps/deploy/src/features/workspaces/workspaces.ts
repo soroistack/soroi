@@ -20,7 +20,7 @@ export function canManageWorkspace(role: WorkspaceRole) {
 export type WorkspaceRefusal = "no_workspace" | "not_member" | "not_enabled";
 
 // How strict approvals are in a workspace, least strict first. The owner picks one in Settings.
-export const APPROVAL_LEVELS = ["off", "paid", "all", "all_2fa"] as const;
+export const APPROVAL_LEVELS = ["all", "all_2fa"] as const;
 export type ApprovalLevel = (typeof APPROVAL_LEVELS)[number];
 export const DEFAULT_APPROVAL_LEVEL: ApprovalLevel = "all";
 
@@ -28,15 +28,6 @@ export const APPROVAL_LEVEL_TEXT: Record<
   ApprovalLevel,
   { label: string; description: string }
 > = {
-  off: {
-    label: "Off",
-    description: "Agent changes run at once. Nothing waits for approval.",
-  },
-  paid: {
-    label: "Paid only",
-    description:
-      "Only changes that cost money wait for approval. Free changes run at once, deletes too.",
-  },
   all: {
     label: "All",
     description:

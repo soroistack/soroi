@@ -341,11 +341,10 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
   function poll(
     agentToken: string,
     running: string[] = [],
-    options: { ip?: string; security?: HostSecurity } = {},
+    options: { security?: HostSecurity } = {},
   ) {
     return mods().agentApi.poll(t.get().db, {
       authorization: `Bearer ${agentToken}`,
-      ip: options.ip ?? "unknown",
       body: {
         agentVersion: "test",
         binarySha256: null,
@@ -395,7 +394,6 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
   ) {
     return mods().agentApi.result(t.get().db, {
       authorization: `Bearer ${agentToken}`,
-      ip: "unknown",
       body: {
         commandId,
         ok,
@@ -1407,7 +1405,6 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     if (!first) throw new Error("No command.");
     await mods().agentApi.result(db, {
       authorization: `Bearer ${agentToken}`,
-      ip: "unknown",
       body: {
         commandId: first.id,
         ok: true,
@@ -2193,7 +2190,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     ).rejects.toThrow(/no longer available/);
   });
 
-  it("holds an agent's new app and env change for a person's approval", async () => {
+  it("holds an agent's new app for a person's approval", async () => {
     const { member, server } = await appServerMember();
     const created = await planOf(
       member,
@@ -2203,24 +2200,6 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     );
     if (!created.ok) throw new Error(created.message);
     expect(created.plan.status).toBe("pending");
-
-    const app = await run(member, "app.create", {
-      serverId: server.id,
-      name: "env-app",
-      source: { kind: "image" },
-    });
-    const env = await planOf(
-      member,
-      "app.set_env",
-      {
-        appId: String(app.id),
-        keys: ["DATABASE_URL"],
-        valuesRef: randomUUID(),
-      },
-      "mcp",
-    );
-    if (!env.ok) throw new Error(env.message);
-    expect(env.plan.status).toBe("pending");
   });
 
   it("points a domain at the server, regenerates routes, and removes only Soroi Deploy's records", async () => {
@@ -2379,7 +2358,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     ]);
   });
 
-  it("records new SSH logins, changed security files, calls from another address and a silent agent", async () => {
+  it("records new SSH logins, changed security files and a silent agent", async () => {
     const { db, drizzle } = t.get();
     const { member, server, profile, agentToken } = await appServerMember();
     const { AuditEvent } = await import("~/features/audit/server/schema");
@@ -2407,14 +2386,11 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       key: "ED25519 SHA256:abc123",
     };
     const keys = "/root/.ssh/authorized_keys";
-    const own = { ip: server.data.ipv4 ?? "" };
 
     await poll(agentToken, [], {
-      ...own,
       security: { sshLogins: [login], files: { [keys]: "a".repeat(64) } },
     });
     await poll(agentToken, [], {
-      ...own,
       security: {
         sshLogins: [login],
         files: {
@@ -2431,23 +2407,14 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       },
     ]);
 
-    await poll(agentToken, [], { ip: "198.51.100.9" });
-    await poll(agentToken, [], { ip: "198.51.100.9" });
-    const [unexpected, ...more] = (await events()).slice(2);
-    expect(more).toEqual([]);
-    expect(unexpected).toMatchObject({
-      type: "agent.unexpected_ip",
-      details: { ip: "198.51.100.9" },
-    });
-
     await db
       .update(AppServer)
       .set({ lastHeartbeatAt: new Date(Date.now() - 11 * 60_000) })
       .where(drizzle.eq(AppServer.id, profile.id));
     await alertSilentAgents(db, new Date());
     await alertSilentAgents(db, new Date());
-    await poll(agentToken, [], own);
-    expect((await events()).slice(3).map((event) => event.type)).toEqual([
+    await poll(agentToken);
+    expect((await events()).slice(2).map((event) => event.type)).toEqual([
       "agent.disconnected",
       "agent.reconnected",
     ]);

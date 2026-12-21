@@ -18,11 +18,9 @@ describe("step-up", () => {
   it("asks for an Account check on approvals only on the all_2fa level", () => {
     const now = new Date();
     const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000);
-    for (const level of ["off", "paid", "all"] as const) {
-      expect(() =>
-        assertApprovalStepUp(level, { reauthAt: null }, null, now),
-      ).not.toThrow();
-    }
+    expect(() =>
+      assertApprovalStepUp("all", { reauthAt: null }, null, now),
+    ).not.toThrow();
     expect(() =>
       assertApprovalStepUp("all_2fa", { reauthAt: null }, null, now),
     ).toThrow();
