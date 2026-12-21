@@ -101,7 +101,7 @@ export function IssueView({
         </ConfirmDialog>
       )}
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
-        <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-1 flex-col gap-6">
+        <div className="flex w-full max-w-3xl min-w-0 flex-1 flex-col gap-6 lg:mx-auto">
           <IssueTitleEditor
             key={`${issue.id}:${issue.title}`}
             title={issue.title}
