@@ -501,7 +501,7 @@ describe("deployApp from git", () => {
       .lines()
       .find((line) => line.startsWith("docker buildx build"));
     expect(build).toContain(
-      "--build-arg BUILDKIT_SYNTAX=ghcr.io/railwayapp/railpack-frontend:v0.43.0",
+      "--build-arg BUILDKIT_SYNTAX=ghcr.io/railwayapp/railpack-frontend:v0.43.0@sha256:355ef61fae6f2551103cd8b10c710cb07167dd353d561f15c69b8d7ac1c676cc",
     );
     expect(build).toMatch(/--build-arg secrets-hash=[0-9a-f]{64}/);
     expect(build).toContain(`--file ${plan}`);
