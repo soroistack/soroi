@@ -36,6 +36,8 @@ import {
 import { WATCHED_PRODUCTS } from "~/features/vulnerabilities/server/watch-list";
 import { severityRank } from "~/features/vulnerabilities/vulnerabilities";
 
+export { sendTelegram } from "~/features/vulnerabilities/server/telegram";
+
 const DAY_MS = 24 * 60 * 60_000;
 // The page and the first scan cover this many days.
 export const WINDOW_DAYS = 30;

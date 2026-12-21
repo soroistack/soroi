@@ -560,6 +560,30 @@ export const hostFactsSchema = z.object({
 });
 export type HostFacts = z.infer<typeof hostFactsSchema>;
 
+// What the agent sees of who gets into the server. Dokkr alerts on new logins and changed files.
+export const hostSecuritySchema = z.object({
+  // sshd "Accepted" lines of the last minutes, oldest first. The agent repeats them until they
+  // age out, so a failed poll loses none. Dokkr skips logins it has seen.
+  sshLogins: z
+    .array(
+      z.object({
+        at: isoTime,
+        user: z.string().max(100),
+        from: z.string().max(100),
+        method: z.string().max(100),
+        // "ED25519 SHA256:…" for a key login.
+        key: z.string().max(200).nullable(),
+      }),
+    )
+    .max(20),
+  // sha256 of authorized_keys, the sshd config, local sites and the agent binary, by path.
+  // Null until the first read.
+  files: z
+    .record(z.string().max(255), z.string().regex(/^[0-9a-f]{64}$/))
+    .nullable(),
+});
+export type HostSecurity = z.infer<typeof hostSecuritySchema>;
+
 // Sent with every heartbeat from a host agent.
 export const hostMetricsSchema = z.object({
   cpuPercent: z.number().min(0),
@@ -585,5 +609,7 @@ export const hostMetricsSchema = z.object({
   postgres: postgresMetricsSchema.optional(),
   // Absent from agents before automatic patching, and until the first read.
   host: hostFactsSchema.optional(),
+  // Absent from agents before security alerts. Optional, so no new host protocol version.
+  security: hostSecuritySchema.optional(),
 });
 export type HostMetrics = z.infer<typeof hostMetricsSchema>;

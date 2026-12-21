@@ -2,6 +2,7 @@ import type { BackgroundJob } from "~/platform/background-jobs";
 import { sharedPostgresBackupJob } from "~/features/app-databases/server/app-database-jobs";
 import { appLogsPruneJob } from "~/features/app-logs/server/app-logs-jobs";
 import {
+  appAgentSilenceJob,
   appDeployWatchdogJob,
   appDomainCheckJob,
   appMetricsPruneJob,
@@ -26,6 +27,7 @@ import { vulnerabilityScanJob } from "~/features/vulnerabilities/server/vulnerab
 // Every in-process background job. Each feature adds its job here.
 export const backgroundJobs: BackgroundJob[] = [
   actionPollerJob,
+  appAgentSilenceJob,
   appDeployWatchdogJob,
   appDomainCheckJob,
   appLogsPruneJob,

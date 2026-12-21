@@ -1,4 +1,5 @@
 import { generateKeyPairSync, randomUUID } from "node:crypto";
+import type { HostSecurity } from "~/features/apps/host-protocol";
 import type { GitProviders } from "~/features/apps/server/git-providers";
 import type { OperationsDeps } from "~/features/operations/server/service";
 import { blake2b } from "@noble/hashes/blake2.js";
@@ -337,9 +338,14 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     return { member, server, profile, agentToken, connection };
   }
 
-  function poll(agentToken: string, running: string[] = []) {
+  function poll(
+    agentToken: string,
+    running: string[] = [],
+    options: { ip?: string; security?: HostSecurity } = {},
+  ) {
     return mods().agentApi.poll(t.get().db, {
       authorization: `Bearer ${agentToken}`,
+      ip: options.ip ?? "unknown",
       body: {
         agentVersion: "test",
         binarySha256: null,
@@ -361,6 +367,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
               restarts: 0,
             },
           ],
+          ...(options.security ? { security: options.security } : {}),
         },
         hostProtocol: HOST_PROTOCOL_VERSION,
         running,
@@ -388,6 +395,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
   ) {
     return mods().agentApi.result(t.get().db, {
       authorization: `Bearer ${agentToken}`,
+      ip: "unknown",
       body: {
         commandId,
         ok,
@@ -1399,6 +1407,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     if (!first) throw new Error("No command.");
     await mods().agentApi.result(db, {
       authorization: `Bearer ${agentToken}`,
+      ip: "unknown",
       body: {
         commandId: first.id,
         ok: true,
@@ -2367,6 +2376,80 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     const rows = await deploymentsOf(app?.id ?? "");
     expect(rows.map((row) => [row.commitSha, row.status])).toEqual([
       [HEAD, "building"],
+    ]);
+  });
+
+  it("records new SSH logins, changed security files, calls from another address and a silent agent", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, profile, agentToken } = await appServerMember();
+    const { AuditEvent } = await import("~/features/audit/server/schema");
+    const { alertSilentAgents } =
+      await import("~/features/apps/server/host-security");
+    const { AppServer } = mods().schema;
+    const events = async () =>
+      (
+        await db
+          .select({ type: AuditEvent.type, details: AuditEvent.details })
+          .from(AuditEvent)
+          .where(
+            drizzle.and(
+              drizzle.eq(AuditEvent.workspaceId, member.workspace.id),
+              drizzle.eq(AuditEvent.subjectId, server.id),
+            ),
+          )
+          .orderBy(AuditEvent.createdAt)
+      ).filter((event) => event.type !== "agent.connected");
+    const login = {
+      at: new Date(Date.now() - 60_000).toISOString(),
+      user: "root",
+      from: "203.0.113.7",
+      method: "publickey",
+      key: "ED25519 SHA256:abc123",
+    };
+    const keys = "/root/.ssh/authorized_keys";
+    const own = { ip: server.data.ipv4 ?? "" };
+
+    await poll(agentToken, [], {
+      ...own,
+      security: { sshLogins: [login], files: { [keys]: "a".repeat(64) } },
+    });
+    await poll(agentToken, [], {
+      ...own,
+      security: {
+        sshLogins: [login],
+        files: {
+          [keys]: "b".repeat(64),
+          "/etc/ssh/sshd_config": "c".repeat(64),
+        },
+      },
+    });
+    expect(await events()).toEqual([
+      { type: "server.ssh_login", details: login },
+      {
+        type: "server.security_files_changed",
+        details: { changed: [keys], added: ["/etc/ssh/sshd_config"] },
+      },
+    ]);
+
+    await poll(agentToken, [], { ip: "198.51.100.9" });
+    await poll(agentToken, [], { ip: "198.51.100.9" });
+    const [unexpected, ...more] = (await events()).slice(2);
+    expect(more).toEqual([]);
+    expect(unexpected).toMatchObject({
+      type: "agent.unexpected_ip",
+      details: { ip: "198.51.100.9" },
+    });
+
+    await db
+      .update(AppServer)
+      .set({ lastHeartbeatAt: new Date(Date.now() - 11 * 60_000) })
+      .where(drizzle.eq(AppServer.id, profile.id));
+    await alertSilentAgents(db, new Date());
+    await alertSilentAgents(db, new Date());
+    await poll(agentToken, [], own);
+    expect((await events()).slice(3).map((event) => event.type)).toEqual([
+      "agent.disconnected",
+      "agent.reconnected",
     ]);
   });
 

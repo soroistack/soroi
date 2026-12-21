@@ -25,6 +25,8 @@ export const OffsiteCopy = pgTable("offsite_copy", (t) => ({
   error: t.text(),
   createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
   finishedAt: t.timestamp({ withTimezone: true }),
+  // Set when a failed copy was in an alert, so each failure alerts once.
+  alertedAt: t.timestamp({ withTimezone: true }),
 }));
 
 // One locked copy of one app's persistent folder. Like a database copy, the row outlives the app
@@ -50,4 +52,6 @@ export const OffsiteDataCopy = pgTable("offsite_data_copy", (t) => ({
   error: t.text(),
   createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
   finishedAt: t.timestamp({ withTimezone: true }),
+  // Set when a failed copy was in an alert, so each failure alerts once.
+  alertedAt: t.timestamp({ withTimezone: true }),
 }));

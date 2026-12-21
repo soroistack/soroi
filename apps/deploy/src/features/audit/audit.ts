@@ -37,6 +37,11 @@ export const AUDIT_EVENT_TYPES = [
   "billing.business_details_changed",
   "agent.connected",
   "agent.disconnected",
+  "agent.reconnected",
+  "agent.unexpected_ip",
+  "server.ssh_login",
+  "server.security_files_changed",
+  "offsite.copies_failed",
   "database.available",
   "database.degraded",
   "database.failed",
@@ -96,6 +101,7 @@ export const AUDIT_SUBJECT_TYPES = [
   "domain",
   "registrar",
   "bucket",
+  "offsite_copy",
   ...CLOUD_RESOURCE_KINDS,
 ] as const;
 

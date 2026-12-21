@@ -9,6 +9,7 @@ export function silentAppServers(db: DbOrTx, before: Date) {
     .select({
       id: AppServer.id,
       workspaceId: AppServer.workspaceId,
+      serverResourceId: AppServer.serverResourceId,
       name: CloudResource.name,
       lastHeartbeatAt: AppServer.lastHeartbeatAt,
     })
