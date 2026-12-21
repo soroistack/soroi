@@ -14,6 +14,7 @@ import { Route as DatabaseHostingRouteImport } from './routes/database-hosting'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as NotEnabledRouteImport } from './routes/not-enabled'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as UnlockRouteImport } from './routes/unlock'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppAuditRouteImport } from './routes/_app.audit'
 import { Route as AppBucketsRouteImport } from './routes/_app.buckets'
@@ -72,6 +73,11 @@ const NotEnabledRoute = NotEnabledRouteImport.update({
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnlockRoute = UnlockRouteImport.update({
+  id: '/unlock',
+  path: '/unlock',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -258,6 +264,7 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/not-enabled': typeof NotEnabledRoute
   '/sign-in': typeof SignInRoute
+  '/unlock': typeof UnlockRoute
   '/audit': typeof AppAuditRoute
   '/buckets': typeof AppBucketsRoute
   '/costs': typeof AppCostsRoute
@@ -298,6 +305,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/not-enabled': typeof NotEnabledRoute
   '/sign-in': typeof SignInRoute
+  '/unlock': typeof UnlockRoute
   '/audit': typeof AppAuditRoute
   '/buckets': typeof AppBucketsRoute
   '/costs': typeof AppCostsRoute
@@ -341,6 +349,7 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/not-enabled': typeof NotEnabledRoute
   '/sign-in': typeof SignInRoute
+  '/unlock': typeof UnlockRoute
   '/_app/audit': typeof AppAuditRoute
   '/_app/buckets': typeof AppBucketsRoute
   '/_app/costs': typeof AppCostsRoute
@@ -385,6 +394,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/not-enabled'
     | '/sign-in'
+    | '/unlock'
     | '/audit'
     | '/buckets'
     | '/costs'
@@ -425,6 +435,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/not-enabled'
     | '/sign-in'
+    | '/unlock'
     | '/audit'
     | '/buckets'
     | '/costs'
@@ -467,6 +478,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/not-enabled'
     | '/sign-in'
+    | '/unlock'
     | '/_app/audit'
     | '/_app/buckets'
     | '/_app/costs'
@@ -510,6 +522,7 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   NotEnabledRoute: typeof NotEnabledRoute
   SignInRoute: typeof SignInRoute
+  UnlockRoute: typeof UnlockRoute
   ApiDeployRoute: typeof ApiDeployRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiAgentAppLogsRoute: typeof ApiAgentAppLogsRoute
@@ -559,6 +572,13 @@ declare module '@tanstack/react-router' {
       path: '/sign-in'
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unlock': {
+      id: '/unlock'
+      path: '/unlock'
+      fullPath: '/unlock'
+      preLoaderRoute: typeof UnlockRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -869,6 +889,7 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   NotEnabledRoute: NotEnabledRoute,
   SignInRoute: SignInRoute,
+  UnlockRoute: UnlockRoute,
   ApiDeployRoute: ApiDeployRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiAgentAppLogsRoute: ApiAgentAppLogsRoute,

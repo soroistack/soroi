@@ -39,8 +39,8 @@ export const serverEnvSchema = z.object({
   SOROI_DOMAIN: z.string().min(1).default("soroi.localhost"),
   // Signs GitHub install state. @soroi/auth needs at least 32 characters.
   AUTH_SECRET: z.string().min(32),
-  // Soroi Account signs MCP relay tokens for Deploy with it. Only Account and Deploy hold it.
-  // Empty outside production turns /mcp off.
+  // Soroi Account signs MCP relay tokens and login tickets for Deploy with it. Only Account and Deploy hold it.
+  // Empty outside production turns /mcp and the browser lock off.
   DEPLOY_RELAY_SECRET: z.string().default(""),
   ENCRYPTION_KEYS: commaList.pipe(
     z.array(z.string().regex(/^v\d+:.+$/)).min(1),
@@ -117,8 +117,7 @@ export const serverEnvSchema = z.object({
   // Vulnerability alerts (features/vulnerabilities). A GitHub token raises the API limit for release dates
   // and Bun advisories from 60 to 5000 requests an hour; any token with public read access works.
   VULNERABILITY_GITHUB_TOKEN: z.string().default(""),
-  // Telegram messages for new critical patches and security alerts (audit/server/security-alerts.ts).
-  // Empty turns them off; the page works without them.
+  // Telegram messages for new critical patches. Empty turns them off; the page works without them.
   TELEGRAM_BOT_TOKEN: z.string().default(""),
   TELEGRAM_CHAT_ID: z.string().default(""),
   // Domain buying. Porkbun sells most TLDs, INWX .ee, .fi and TLDs Porkbun lacks.

@@ -23,7 +23,8 @@ export const serverEnvSchema = z.object({
   POSTGRES_URL: z.string().startsWith("postgres"),
   AUTH_SECRET: z.string().min(32),
   // Signs relay tokens for Deploy only. Every app holds AUTH_SECRET, so one broken app could
-  // otherwise act on servers as the person. Without it, agents cannot reach Deploy.
+  // otherwise act on servers as the person. It also ties a login to its browser (browser-lock.ts).
+  // Without it, agents cannot reach Deploy and the browser lock is off.
   DEPLOY_RELAY_SECRET: z.string().min(32).optional(),
   // Every app runs on a subdomain of this domain and shares the session cookie.
   SOROI_DOMAIN: z.string().default("soroi.localhost"),
