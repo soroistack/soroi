@@ -54,6 +54,15 @@ export const AppServer = pgTable(
     latestMetrics: t.jsonb().$type<HostMetrics>(),
     // The last metrics sample time. Samples are kept at most every SAMPLE_EVERY_MS.
     lastSampleAt: t.timestamp({ withTimezone: true }),
+    // Set when the silence alert went out, so it goes out once. The next heartbeat clears it.
+    agentSilentAt: t.timestamp({ withTimezone: true }),
+    // The newest SSH login the agent reported. Agents repeat recent logins until they age out.
+    lastSshLoginAt: t.timestamp({ withTimezone: true }),
+    // sha256 per security file: authorized_keys, sshd config, local sites, agent binary.
+    // Null before the first report.
+    securityFiles: t.jsonb().$type<Record<string, string>>(),
+    // The last alert about an agent call from an address that is not the server's.
+    unexpectedIpAt: t.timestamp({ withTimezone: true }),
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
   }),
   (table) => [

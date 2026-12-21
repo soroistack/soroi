@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { defaultAgentApi } from "~/features/databases/server/agent-api";
+import {
+  clientIp,
+  defaultAgentApi,
+} from "~/features/databases/server/agent-api";
 import { db } from "~/platform/db";
 
 // Database agents call this. They authenticate with their own token, never with a session.
@@ -16,6 +19,7 @@ export const Route = createFileRoute("/api/agent/poll")({
         const result = await defaultAgentApi.poll(db, {
           body,
           authorization: request.headers.get("authorization"),
+          ip: clientIp(request),
         });
         return Response.json(result.body, { status: result.status });
       },

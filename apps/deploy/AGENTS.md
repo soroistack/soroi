@@ -312,6 +312,12 @@ src/
 - The first scan of a feed records it and sends no Telegram message. The job is `vulnerabilities.scan`, every 30 minutes; `pnpm vulnerabilities:scan` runs one now.
 - The copy-for-AI prompt names only tools in the MCP registry (`PROMPT_TOOLS`, checked by a test). No tool runs commands on a server, so the prompt asks the agent for server commands instead.
 
+## Security alerts
+
+- Audit events in `ALERT_EVENTS` and `ALERT_OPERATIONS` (`audit/server/security-alerts.ts`), and every operation an MCP agent runs, send one Telegram message (`TELEGRAM_*`). Keep the list there. `recordEvents` sends it in the background after the insert; a failed send only logs. Signals that are not audit events yet get an event, so they alert through the same list.
+- Host agents send `hostMetrics.security` (optional, no protocol bump): sshd "Accepted" logins of the last 15 minutes and sha256 hashes of authorized_keys, the sshd config, local sites and the agent binary. `watchHostAgent` (`apps/server/host-security.ts`) records new logins (`app_server.last_ssh_login_at`), changed files after the first report (a self-update to the served binary is skipped), the agent's return after a silence, and calls from an address outside the server's IPv4 and IPv6 /64 (once an hour). It never refuses an agent.
+- The client IP is the last `X-Forwarded-For` entry, the one Caddy sets (`clientIp`).
+
 ## Patching
 
 - `features/patching` decides per vulnerability card and per server or app how a fix happens (`cardFix`, `planRuntimePatch`, `readyPatches` in `patching.ts`, pure and unit-tested). Keep the decisions there.
