@@ -524,5 +524,23 @@ describe.skipIf(!databaseUrl)("locked copies of app folders (database)", () => {
       status: "failed",
       error: "The server did not answer. Is it running?",
     });
+
+    const startedAt = new Date();
+    const at = new Date("2031-06-02T10:15:00Z");
+    expect(await service.reportFailedCopies(db, at)).toBeGreaterThan(0);
+    expect(await service.reportFailedCopies(db, at)).toBe(0);
+    const { AuditEvent } = await import("~/features/audit/server/schema");
+    const drizzle = await import("drizzle-orm");
+    const events = await db
+      .delete(AuditEvent)
+      .where(
+        drizzle.and(
+          drizzle.eq(AuditEvent.type, "offsite.copies_failed"),
+          drizzle.gte(AuditEvent.createdAt, startedAt),
+        ),
+      )
+      .returning({ details: AuditEvent.details });
+    expect(events).toHaveLength(1);
+    expect(events[0]?.details?.copies).toContain("folder of errors");
   });
 });
