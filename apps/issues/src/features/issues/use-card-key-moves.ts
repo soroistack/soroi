@@ -3,13 +3,15 @@ import { useEffect } from "react";
 import { isArrowKey, keyMove } from "~/features/issues/board-order";
 
 // A card that changes column mounts again and loses focus. This gives focus
-// back to its link once it shows in the new column.
+// back to its link once it shows in the new column, and keeps the card in view.
 function refocus(id: string, stateId: string, frames = 20) {
   requestAnimationFrame(() => {
-    const link = document.querySelector<HTMLElement>(
-      `[data-column-id="${stateId}"] [data-card-id="${id}"] a`,
+    const card = document.querySelector(
+      `[data-column-id="${stateId}"] [data-card-id="${id}"]`,
     );
+    const link = card?.querySelector("a");
     if (link && document.activeElement !== link) link.focus();
+    card?.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (frames > 0) refocus(id, stateId, frames - 1);
   });
 }
