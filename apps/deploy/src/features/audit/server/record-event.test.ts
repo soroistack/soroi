@@ -3,6 +3,10 @@ import {
   isSecretKey,
   redactSecrets,
 } from "~/features/audit/server/record-event";
+import {
+  alertMessage,
+  alertTitle,
+} from "~/features/audit/server/security-alerts";
 
 describe("isSecretKey", () => {
   it.each([
@@ -79,5 +83,57 @@ describe("redactSecrets", () => {
     let deep: Record<string, unknown> = { password: "x" };
     for (let i = 0; i < 20; i++) deep = { next: deep };
     expect(JSON.stringify(redactSecrets(deep))).not.toContain("password");
+  });
+});
+
+describe("security alerts", () => {
+  const executed = (actorType: "user" | "mcp", operation: string) => ({
+    actorType,
+    actorId: "u1",
+    actorLabel: actorType === "mcp" ? "MCP token c1 (Claude Code)" : null,
+    type: "operation.executed" as const,
+    subjectType: "app" as const,
+    subjectLabel: "shop",
+    details: { planId: "p1", operation, summary: "Deploy shop" },
+  });
+
+  it("alerts on every agent operation and on listed changes by people", () => {
+    expect(alertTitle(executed("mcp", "app.deploy"))).toBe(
+      "Agent ran app.deploy",
+    );
+    expect(alertTitle(executed("user", "app.set_env"))).toBe("app.set_env ran");
+    expect(alertTitle(executed("user", "app.deploy"))).toBeNull();
+    expect(
+      alertTitle({
+        ...executed("mcp", "app.deploy"),
+        type: "operation.planned",
+      }),
+    ).toBeNull();
+  });
+
+  it("names the event, subject, workspace and actor, and escapes HTML", () => {
+    const message = alertMessage(
+      {
+        actorType: "system",
+        type: "server.ssh_login",
+        subjectType: "server",
+        subjectLabel: "apps-<fsn>-1",
+        workspaceId: "w1",
+        details: { user: "root", from: "203.0.113.7", nested: { a: 1 } },
+      },
+      "SSH login",
+      "Kaarel",
+      new Date("2026-12-21T10:05:30Z"),
+    );
+    expect(message).toBe(
+      [
+        "🚨 <b>SSH login</b>",
+        "apps-&lt;fsn&gt;-1 · Kaarel",
+        "By system",
+        "user: root",
+        "from: 203.0.113.7",
+        "2026-12-21 10:05 UTC",
+      ].join("\n"),
+    );
   });
 });

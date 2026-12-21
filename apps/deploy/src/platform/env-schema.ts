@@ -114,7 +114,8 @@ export const serverEnvSchema = z.object({
   // Vulnerability alerts (features/vulnerabilities). A GitHub token raises the API limit for release dates
   // and Bun advisories from 60 to 5000 requests an hour; any token with public read access works.
   VULNERABILITY_GITHUB_TOKEN: z.string().default(""),
-  // Telegram messages for new critical patches. Empty turns them off; the page works without them.
+  // Telegram messages for new critical patches and security alerts (audit/server/security-alerts.ts).
+  // Empty turns them off; the page works without them.
   TELEGRAM_BOT_TOKEN: z.string().default(""),
   TELEGRAM_CHAT_ID: z.string().default(""),
   // Domain buying. Porkbun sells most TLDs, INWX .ee, .fi and TLDs Porkbun lacks.
