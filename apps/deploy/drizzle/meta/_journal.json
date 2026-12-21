@@ -295,6 +295,13 @@
       "when": 1797356669412,
       "tag": "0041_app_public_ports",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797884895811,
+      "tag": "0042_security_alerts",
+      "breakpoints": true
     }
   ]
 }
