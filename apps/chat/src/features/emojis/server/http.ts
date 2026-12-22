@@ -31,7 +31,7 @@ async function readCapped(body: ReadableStream<Uint8Array>, max: number) {
 }
 
 // One image per request, as the raw body; the name comes in x-emoji-name.
-// The zip import in the browser sends each file of the pack this way.
+// "Add many" sends each image this way. A zip is unpacked in the browser and never reaches the server.
 export async function receiveEmoji(request: Request) {
   const user = await auth.user();
   if (!user) return fail(401, "Sign in first.");

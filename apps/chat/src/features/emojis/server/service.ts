@@ -2,8 +2,13 @@ import { writeFile } from "node:fs/promises";
 import type { Actor } from "~/platform/actor";
 import type { Db, DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, asc, eq } from "drizzle-orm";
-import { EMOJI_NAME, MAX_EMOJI_SIZE } from "~/features/emojis/emoji-name";
+import { and, asc, eq, sql } from "drizzle-orm";
+import {
+  cleanName,
+  EMOJI_NAME,
+  MAX_EMOJI_SIZE,
+  MAX_WORKSPACE_EMOJIS,
+} from "~/features/emojis/emoji-name";
 import { emoji } from "~/features/emojis/server/schema";
 import { sniffImageType } from "~/features/files/file-kind";
 import {
@@ -61,7 +66,7 @@ export async function addEmoji(
   actor: Actor,
   input: { name: string; bytes: Uint8Array },
 ): Promise<EmojiView> {
-  const name = input.name.trim().replace(/^:|:$/g, "").toLowerCase();
+  const name = cleanName(input.name);
   if (!EMOJI_NAME.test(name))
     throw fail(
       "A name has 2 to 32 characters: lowercase letters, digits, _, + and -.",
@@ -72,29 +77,36 @@ export async function addEmoji(
   const type = sniffImageType(input.bytes.subarray(0, 16));
   if (!type || type === "image/jpeg")
     throw fail(`:${name}: is not a PNG, GIF or WebP image.`);
-  if (await emojiExists(db, actor.workspaceId, name))
-    throw fail(`:${name}: is taken.`, "CONFLICT");
 
-  const id = crypto.randomUUID();
-  await ensureFileFolder(id);
-  await writeFile(filePath(id), input.bytes);
-  const [row] = await db
-    .insert(emoji)
-    .values({
-      id,
-      workspaceId: actor.workspaceId,
-      name,
-      type,
-      size: input.bytes.length,
-      creatorId: actor.userId,
-    })
-    .onConflictDoNothing()
-    .returning();
-  if (!row) {
-    // Someone took the name between the check and the insert.
-    await removeFiles([id]);
-    throw fail(`:${name}: is taken.`, "CONFLICT");
-  }
+  const row = await db.transaction(async (tx) => {
+    // One add at a time per workspace, so parallel uploads cannot pass the limit or take the same name.
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtextextended(${`chat.emoji:${actor.workspaceId}`}, 0))`,
+    );
+    if (await emojiExists(tx, actor.workspaceId, name))
+      throw fail(`:${name}: is taken.`, "CONFLICT");
+    const count = await tx.$count(
+      emoji,
+      eq(emoji.workspaceId, actor.workspaceId),
+    );
+    if (count >= MAX_WORKSPACE_EMOJIS)
+      throw fail(
+        `A workspace can have ${MAX_WORKSPACE_EMOJIS} emojis. Delete some first.`,
+      );
+    const [saved] = await tx
+      .insert(emoji)
+      .values({
+        workspaceId: actor.workspaceId,
+        name,
+        type,
+        size: input.bytes.length,
+        creatorId: actor.userId,
+      })
+      .returning();
+    await ensureFileFolder(saved!.id);
+    await writeFile(filePath(saved!.id), input.bytes);
+    return saved!;
+  });
   publish({
     workspaceId: actor.workspaceId,
     channelId: "",
