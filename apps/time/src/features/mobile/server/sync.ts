@@ -9,7 +9,7 @@ import {
   mondayOf,
   startOfDay,
 } from "~/features/clock/zone";
-import { entry } from "~/features/entries/server/schema";
+import { entry, entryChange } from "~/features/entries/server/schema";
 import {
   createEntry,
   deleteEntry,
@@ -86,7 +86,8 @@ const opSchema = z.discriminatedUnion("kind", [
 
 export type PhoneOp = z.infer<typeof opSchema>;
 export type OpResult =
-  | { op: string; ok: true }
+  // `note` tells the person what the server changed to save it.
+  | { op: string; ok: true; note?: string }
   | { op: string; ok: false; error: string };
 
 export const syncInput = z.object({
@@ -114,6 +115,36 @@ async function ownEntry(actor: Actor, id: string) {
   return row ?? null;
 }
 
+// True when an earlier sync made this entry, also when someone deleted it since. A resent op must not bring it back.
+async function wasCreated(actor: Actor, id: string) {
+  if (await ownEntry(actor, id)) return true;
+  const [row] = await db
+    .select({ id: entryChange.id })
+    .from(entryChange)
+    .where(
+      and(
+        eq(entryChange.entryId, id),
+        eq(entryChange.workspaceId, actor.workspaceId),
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
+}
+
+// A project can go while the phone is offline. The hours stay: the entry is saved without a project.
+async function openProject(actor: Actor, id: string | null) {
+  if (!id) return { projectId: null };
+  const [row] = await db
+    .select({ archivedAt: project.archivedAt })
+    .from(project)
+    .where(and(eq(project.id, id), eq(project.workspaceId, actor.workspaceId)));
+  if (row && !row.archivedAt) return { projectId: id };
+  return {
+    projectId: null,
+    note: "Its project was archived or deleted. The entry is saved without a project.",
+  };
+}
+
 const conflict = () =>
   new TRPCError({
     code: "CONFLICT",
@@ -136,14 +167,17 @@ function stale(
 }
 
 async function applyOp(actor: Actor, op: PhoneOp, touched: Set<string>) {
+  let note: string | undefined;
   switch (op.kind) {
     case "start": {
-      if (await ownEntry(actor, op.id)) break;
+      if (await wasCreated(actor, op.id)) break;
+      const open = await openProject(actor, op.projectId);
+      note = open.note;
       await startTimer(db, actor, {
         id: op.id,
         at: op.at,
         description: op.description,
-        projectId: op.projectId,
+        projectId: open.projectId,
       });
       break;
     }
@@ -151,11 +185,13 @@ async function applyOp(actor: Actor, op: PhoneOp, touched: Set<string>) {
       await stopTimer(db, actor, { id: op.id, at: op.at });
       break;
     case "create": {
-      if (await ownEntry(actor, op.id)) break;
+      if (await wasCreated(actor, op.id)) break;
+      const open = await openProject(actor, op.projectId);
+      note = open.note;
       await createEntry(db, actor, {
         id: op.id,
         description: op.description,
-        projectId: op.projectId,
+        projectId: open.projectId,
         startedAt: op.startedAt,
         endedAt: op.endedAt,
       });
@@ -199,11 +235,20 @@ async function applyOp(actor: Actor, op: PhoneOp, touched: Set<string>) {
       break;
   }
   touched.add(op.id);
+  return note;
 }
 
-/** Applies the phone's ops in order. A failed op is reported and skipped; the rest still run. */
+const isDuplicate = (error: unknown) =>
+  (error as { cause?: { code?: string } }).cause?.code === "23505";
+
+/**
+ * Applies the phone's ops in order. A refused op is reported and skipped; the rest still run.
+ * When the server itself fails, it stops there: the phone keeps the ops without a result and sends them again.
+ */
 export async function applyOps(actor: Actor, raw: unknown[]) {
   const touched = new Set<string>();
+  // Entries the server refused to make. Later changes to them get the same reason.
+  const refused = new Map<string, string>();
   const results: OpResult[] = [];
   for (const item of raw) {
     const parsed = opSchema.safeParse(item);
@@ -219,19 +264,32 @@ export async function applyOps(actor: Actor, raw: unknown[]) {
       });
       continue;
     }
+    const op = parsed.data;
+    const reason = refused.get(op.id);
+    if (reason) {
+      results.push({ op: id, ok: false, error: reason });
+      continue;
+    }
     try {
-      await applyOp(actor, parsed.data, touched);
-      results.push({ op: id, ok: true });
+      // The same op can arrive twice at once, when the phone gives up on a slow request. The second try finds the entry.
+      const note = await applyOp(actor, op, touched).catch((error: unknown) => {
+        if (isDuplicate(error)) return applyOp(actor, op, touched);
+        throw error;
+      });
+      results.push({ op: id, ok: true, ...(note ? { note } : {}) });
     } catch (error) {
       if (
         error instanceof TRPCError &&
         error.code !== "INTERNAL_SERVER_ERROR"
       ) {
         results.push({ op: id, ok: false, error: error.message });
+        if (op.kind === "start" || op.kind === "create") {
+          refused.set(op.id, error.message);
+        }
         continue;
       }
       console.error("Phone sync op failed", error);
-      results.push({ op: id, ok: false, error: "Could not save this change." });
+      break;
     }
   }
   return results;

@@ -3,14 +3,20 @@ import type { Actor } from "~/platform/actor";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  deleteEntry,
+  entryHistory,
   getEntry,
   runningEntry,
   startTimer,
   stopTimer,
   updateEntry,
 } from "~/features/entries/server/service";
+import { createLock, removeLock } from "~/features/locks/server/service";
 import { applyOps, phoneState } from "~/features/mobile/server/sync";
-import { createProject } from "~/features/projects/server/service";
+import {
+  createProject,
+  updateProject,
+} from "~/features/projects/server/service";
 import { questionPushes, registerDevice } from "~/features/push/server/service";
 import { askQuestion, getQuestion } from "~/features/questions/server/service";
 import { db, pool } from "~/platform/db";
@@ -92,6 +98,103 @@ describe("phone sync", () => {
     expect(saved.endedAt?.toISOString()).toBe(ops[1]!.at);
     const state = await phoneState(mari);
     expect(state.entries.filter((item) => item.id === id)).toHaveLength(1);
+  });
+
+  it("saves an entry once when the same request arrives twice at the same time", async () => {
+    const id = randomUUID();
+    const ops = [
+      {
+        op: "1",
+        kind: "start",
+        id,
+        at: ago(90),
+        description: "Twice",
+        projectId: null,
+      },
+      { op: "2", kind: "stop", id, at: ago(80) },
+    ];
+    const done = [
+      { op: "1", ok: true },
+      { op: "2", ok: true },
+    ];
+    expect(
+      await Promise.all([1, 2, 3, 4].map(() => applyOps(mari, ops))),
+    ).toEqual([done, done, done, done]);
+    const history = await entryHistory(db, mari, id);
+    expect(history.map((change) => change.kind)).toEqual([
+      "created",
+      "updated",
+    ]);
+    const saved = await getEntry(db, mari, id);
+    expect(saved.endedAt?.toISOString()).toBe(ops[1]!.at);
+  });
+
+  it("does not bring back a deleted entry when the phone sends it again", async () => {
+    const id = randomUUID();
+    const ops = [
+      {
+        op: "1",
+        kind: "create",
+        id,
+        description: "Deleted on the web",
+        projectId: null,
+        startedAt: ago(200),
+        endedAt: ago(190),
+      },
+    ];
+    await applyOps(mari, ops);
+    await deleteEntry(db, mari, id);
+    expect(await applyOps(mari, ops)).toEqual([{ op: "1", ok: true }]);
+    expect(
+      (await phoneState(mari)).entries.filter((item) => item.id === id),
+    ).toEqual([]);
+  });
+
+  it("keeps offline hours of a project that was archived meanwhile", async () => {
+    const { id: old } = await createProject(db, boss, { name: "Old site" });
+    await updateProject(db, boss, old, { archived: true });
+    const id = randomUUID();
+    const [start] = await applyOps(mari, [
+      {
+        op: "1",
+        kind: "start",
+        id,
+        at: ago(70),
+        description: "On the train",
+        projectId: old,
+      },
+      { op: "2", kind: "stop", id, at: ago(60) },
+    ]);
+    expect(start).toMatchObject({ ok: true, note: /without a project/ });
+    expect(await getEntry(db, mari, id)).toMatchObject({
+      projectId: null,
+      description: "On the train",
+    });
+  });
+
+  it("gives one reason for an entry it refused and for the changes after it", async () => {
+    const lock = await createLock(db, boss, {
+      clientId: null,
+      from: "2026-03-02",
+      to: "2026-03-08",
+    });
+    const id = randomUUID();
+    const refused = { ok: false, error: /locked/ };
+    expect(
+      await applyOps(mari, [
+        {
+          op: "1",
+          kind: "start",
+          id,
+          at: "2026-03-04T08:00:00.000Z",
+          description: "Too late",
+          projectId: null,
+        },
+        { op: "2", kind: "stop", id, at: "2026-03-04T09:00:00.000Z" },
+        { op: "3", kind: "update", id, base: null, description: "Later" },
+      ]),
+    ).toMatchObject([refused, refused, refused]);
+    await removeLock(db, boss, lock.id);
   });
 
   it("files a late offline start before a newer running timer", async () => {
@@ -179,6 +282,25 @@ describe("phone sync", () => {
       { op: "1", ok: true },
       { op: "2", ok: true },
     ]);
+  });
+
+  it("leaves out the ops after a server failure, so the phone sends them again", async () => {
+    const make = (op: string, description: string) => ({
+      op,
+      kind: "create",
+      id: randomUUID(),
+      description,
+      projectId: null,
+      startedAt: ago(700),
+      endedAt: ago(690),
+    });
+    // Postgres cannot store a NUL character, so this insert fails in the database.
+    const results = await applyOps(mari, [
+      make("1", "Fine"),
+      make("2", `Broken ${String.fromCharCode(0)} text`),
+      make("3", "Waits"),
+    ]);
+    expect(results).toEqual([{ op: "1", ok: true }]);
   });
 
   it("reports a broken op and still applies the rest", async () => {
