@@ -58,9 +58,9 @@ export function IssueActivity({
           event={{
             id: "created",
             actorId: issue.creatorId,
-            kind: "created",
+            kind: issue.feedback ? "sent" : "created",
             from: null,
-            to: null,
+            to: issue.feedback?.source ?? null,
             createdAt: issue.createdAt,
           }}
         />
