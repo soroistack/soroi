@@ -102,6 +102,24 @@ describe("workspace emojis", () => {
     ).rejects.toThrow("bigger than 256 KB");
   });
 
+  it("stops at the workspace limit, also for parallel uploads", async () => {
+    const full = person(false, randomUUID());
+    await db.execute(
+      sql`insert into chat.emoji (workspace_id, name, type, size, creator_id) select ${full.workspaceId}, 'e' || n, 'image/png', 1, ${full.userId} from generate_series(10, 1008) n`,
+    );
+    const results = await Promise.allSettled(
+      ["one", "two", "three"].map((name) =>
+        addEmoji(db, full, { name, bytes: png }),
+      ),
+    );
+    const saved = await listEmojis(db, full.workspaceId);
+    await db.execute(
+      sql`delete from chat.emoji where workspace_id = ${full.workspaceId}`,
+    );
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(saved).toHaveLength(1000);
+  });
+
   it("lets only the uploader or an admin delete one", async () => {
     const saved = await addEmoji(db, jaan, { name: "gone", bytes: png });
     await expect(deleteEmoji(db, liis, saved.id)).rejects.toThrow(

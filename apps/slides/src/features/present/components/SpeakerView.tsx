@@ -1,7 +1,8 @@
 import type { DeckLook, Slide } from "~/features/decks/deck";
 import type { ChannelMessage, Position } from "~/features/present/position";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@soroi/ui";
+import { Button, cn } from "@soroi/ui";
+import { useHydrated } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { buildSteps, deckTitle } from "~/features/decks/deck";
 import {
@@ -38,6 +39,8 @@ export function SpeakerView({
   slides: Slide[];
   look: DeckLook;
 }) {
+  // The server does not know the visitor's time zone, so times show after hydration.
+  const hydrated = useHydrated();
   const [position, setPosition] = useState<Position>({ at: 0, step: 0 });
   const [startedAt, setStartedAt] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
@@ -89,8 +92,13 @@ export function SpeakerView({
         <h1 className="min-w-0 flex-1 truncate font-medium">
           {deckTitle(title)}
         </h1>
-        <span className="text-fg-muted text-sm tabular-nums">
-          {clock.format(now)}
+        <span
+          className={cn(
+            "text-fg-muted text-sm tabular-nums",
+            !hydrated && "invisible",
+          )}
+        >
+          {hydrated ? clock.format(now) : "00:00"}
         </span>
         <span className="text-2xl font-semibold tabular-nums">
           {elapsed(now - startedAt)}
