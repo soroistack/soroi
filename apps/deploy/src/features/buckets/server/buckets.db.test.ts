@@ -32,7 +32,10 @@ const { privateKey } = generateKeyPairSync("rsa", {
 const notFound: typeof globalThis.fetch = () =>
   Promise.resolve(Response.json({ message: "Not Found" }, { status: 404 }));
 
-const fake = createFakeS3({ takenNames: ["someone-elses"] });
+const fake = createFakeS3({
+  takenNames: ["someone-elses"],
+  fullLocations: ["hel1"],
+});
 const s3Server = createServer(fake.listener);
 let endpoint = "";
 // Deploys read the keys through the real appBucketCredentials, so the env must name the fake before it loads.
@@ -296,8 +299,10 @@ describe.skipIf(!databaseUrl)("app buckets (database)", () => {
       location: "nbg1",
     });
     expect(planned.paid).toBe(true);
+    // Other tests may have made buckets, so this may or may not be the first one.
+    const first = planned.cost.billedSeparately === true;
     expect(planned.effects.join("\n")).toMatch(
-      /Object Storage is billed separately/,
+      first ? /Starts the Object Storage base fee/ : /No new base fee/,
     );
     const created = await run(owner, "bucket.create", {
       name,
@@ -311,6 +316,12 @@ describe.skipIf(!databaseUrl)("app buckets (database)", () => {
     await expect(
       run(owner, "bucket.create", { name: "someone-elses", location: "fsn1" }),
     ).rejects.toThrow(/is taken/);
+    await expect(
+      run(owner, "bucket.create", {
+        name: `dokkr-test-${randomUUID().slice(0, 8)}`,
+        location: "hel1",
+      }),
+    ).rejects.toThrow(/Helsinki \(hel1\) has no room for new buckets/);
 
     const { appId, appServerId } = await liveApp(owner, "shop");
     const attached = await run(owner, "app.bucket_attach", {

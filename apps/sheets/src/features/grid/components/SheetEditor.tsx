@@ -1,8 +1,10 @@
 import type { FileFormat } from "~/features/files/spreadsheet-file";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { focusFindField, useFindShortcut } from "@soroi/ui";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { downloadBytes, exportBytes } from "~/features/files/spreadsheet-file";
+import { FindBar } from "~/features/grid/components/FindBar";
 import { FormulaBar } from "~/features/grid/components/FormulaBar";
 import { Grid } from "~/features/grid/components/Grid";
 import { TabBar } from "~/features/grid/components/TabBar";
@@ -25,6 +27,12 @@ export function SheetEditor() {
     () => scrollRef.current?.focus({ preventScroll: true }),
     () => void wb.addTab({}).then((made) => openTab(made.id)),
   );
+
+  const [finding, setFinding] = useState(false);
+  const findInput = useRef<HTMLInputElement>(null);
+  useFindShortcut(() => {
+    if (!focusFindField(findInput.current)) setFinding(true);
+  });
 
   function openTab(id: string) {
     sheet.setEdit(null);
@@ -75,7 +83,20 @@ export function SheetEditor() {
         </div>
       </div>
       <FormulaBar sheet={sheet} />
-      <Grid wb={wb} sheet={sheet} scrollRef={scrollRef} />
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        {finding ? (
+          <FindBar
+            wb={wb}
+            sheet={sheet}
+            inputRef={findInput}
+            onClose={() => {
+              setFinding(false);
+              scrollRef.current?.focus({ preventScroll: true });
+            }}
+          />
+        ) : null}
+        <Grid wb={wb} sheet={sheet} scrollRef={scrollRef} />
+      </div>
       <TabBar wb={wb} onOpen={openTab} />
     </div>
   );

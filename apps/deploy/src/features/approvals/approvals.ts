@@ -20,7 +20,12 @@ export function formatMonthlyCents(cents: number) {
 export function formatPlanCost(cost: {
   monthlyCents: number;
   oneOffCents?: number;
+  billedSeparately?: boolean;
 }) {
+  if (cost.billedSeparately)
+    return cost.monthlyCents > 0
+      ? `${formatMonthlyCents(cost.monthlyCents)} + billed separately`
+      : "Billed separately";
   if (!cost.oneOffCents) return formatMonthlyCents(cost.monthlyCents);
   const once = `${formatCents(cost.oneOffCents)} now`;
   return cost.monthlyCents > 0

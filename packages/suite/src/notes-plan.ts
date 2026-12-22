@@ -43,6 +43,21 @@ export function tidyPlan(plan: NotesPlan): NotesPlan | null {
   return when === null && plan.done === null ? null : { when, done: plan.done };
 }
 
+// A task ticked off moves to the day it was ticked, so Calendar shows it there and not on its old
+// due day. A task whose days include today keeps them. The time stays; an end on another day goes.
+export function tickedWhen(when: NotesWhen | null, today: string): NotesWhen {
+  if (when && when.date <= today && (when.endDate ?? when.date) >= today)
+    return when;
+  const sameDay = !when?.endDate || when.endDate === when.date;
+  return {
+    date: today,
+    time: when?.time ?? null,
+    endDate: null,
+    endTime: sameDay ? (when?.endTime ?? null) : null,
+    remind: when?.remind ?? null,
+  };
+}
+
 // An open task with no edit and no due date for this many days moves to the backlog: Notes hides
 // it from the task list and Calendar stops showing it on today. Each person can change it in Notes
 // (`notes.task_setting.backlog_days`, 0 = never).

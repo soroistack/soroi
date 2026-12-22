@@ -1,3 +1,4 @@
+import type { SuiteAppId } from "@soroi/suite/urls";
 import type { Viewer } from "~/features/accounts/accounts";
 import { AppsMenu } from "@soroi/ui";
 import { useLocation } from "@tanstack/react-router";
@@ -19,10 +20,12 @@ const navItem =
 export function TopBar({
   viewer,
   instanceName,
+  pinnedApps,
   onLoginPage,
 }: {
   viewer: Viewer | null;
   instanceName: string;
+  pinnedApps: SuiteAppId[];
   onLoginPage: boolean;
 }) {
   const pathname = useLocation({ select: (l) => l.pathname });
@@ -86,7 +89,13 @@ export function TopBar({
               <Icon name="plus" className="size-4" />
             </Link>
           )}
-          {suite && <AppsMenu current="git" domain={SOROI_DOMAIN} />}
+          {suite && (
+            <AppsMenu
+              current="git"
+              domain={SOROI_DOMAIN}
+              pinnedApps={pinnedApps}
+            />
+          )}
           {viewer ? (
             <AccountMenu viewer={viewer} />
           ) : (

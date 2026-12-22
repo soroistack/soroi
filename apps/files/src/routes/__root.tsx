@@ -6,8 +6,10 @@ import sansFont from "@fontsource-variable/instrument-sans/files/instrument-sans
 import monoFont from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import displayFont from "@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url";
 import { suiteRuntimeScript } from "@soroi/suite/runtime";
+import { telemetryScripts } from "@soroi/suite/telemetry";
 import { createRootRouteWithContext } from "@tanstack/react-router";
 import { RootDocument } from "~/features/shell/components/RootDocument";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 import appCss from "~/styles.css?url";
 
@@ -16,7 +18,7 @@ export const Route = createRootRouteWithContext<{
   trpc: TRPCOptionsProxy<AppRouter>;
 }>()({
   head: () => ({
-    scripts: [suiteRuntimeScript()],
+    scripts: [suiteRuntimeScript(), ...telemetryScripts("files", SOROI_DOMAIN)],
     links: [
       { rel: "stylesheet", href: appCss },
       // The Latin fonts load with the page, so text does not reflow when they swap in.

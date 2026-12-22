@@ -2,12 +2,15 @@ import type { ComponentProps, ReactNode } from "react";
 import type { Item, ListMode, Role } from "~/features/browser/types";
 import type { PickedFile } from "~/features/uploads/upload-queue";
 import { useState } from "react";
+import { Button } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Download } from "lucide-react";
 import { toast } from "sonner";
 import { Breadcrumbs } from "~/features/browser/components/Breadcrumbs";
 import { FolderToolbar } from "~/features/browser/components/FolderToolbar";
 import { ItemList } from "~/features/browser/components/ItemList";
 import { NameDialog } from "~/features/browser/components/NameDialog";
+import { download } from "~/features/browser/download";
 import { canEdit } from "~/features/browser/types";
 import { useNodeActions } from "~/features/browser/use-node-actions";
 import { DropZone } from "~/features/uploads/components/DropZone";
@@ -78,12 +81,25 @@ export function FolderView({
               <p className="text-fg-muted text-sm">You can view this folder.</p>
             ) : null}
           </div>
-          {editable ? (
-            <FolderToolbar
-              onNewFolder={() => setNaming(true)}
-              onFiles={upload}
-            />
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            {folderId && items.length > 0 ? (
+              <Button
+                variant="ghost"
+                onClick={() =>
+                  download([{ id: folderId, kind: "folder" }], mode)
+                }
+              >
+                <Download />
+                Download
+              </Button>
+            ) : null}
+            {editable ? (
+              <FolderToolbar
+                onNewFolder={() => setNaming(true)}
+                onFiles={upload}
+              />
+            ) : null}
+          </div>
         </div>
         {aside}
         {items.length === 0 ? (
@@ -92,6 +108,7 @@ export function FolderView({
           </div>
         ) : (
           <ItemList
+            key={folderId ?? "root"}
             items={items}
             now={now}
             mode={mode}

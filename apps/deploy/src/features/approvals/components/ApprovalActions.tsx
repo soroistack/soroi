@@ -2,6 +2,7 @@ import type { Plan } from "~/features/operations/operations";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
 import { formatPlanCost } from "~/features/approvals/approvals";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
@@ -52,6 +53,12 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
     await navigate({ to: "/approvals" });
   }
 
+  useResumeAfterReauth<{ planId: string }>(
+    trpc.operations.approve.mutationKey(),
+    () => void approveAndRun(),
+    (input) => input.planId === plan.id && plan.status === "pending",
+  );
+
   async function rejectPlan() {
     try {
       await reject.mutateAsync({ planId: plan.id });
@@ -99,24 +106,29 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
             ? "Approve a destructive change?"
             : "Approve this change?"
         }
-        description="Soroi Deploy runs the plan right after you approve it."
+        description={plan.summary}
         tone={plan.destructive ? "danger" : "primary"}
         confirmLabel="Approve and run"
         onConfirm={approveAndRun}
       >
-        <div className="border-line bg-raised/50 rounded-control flex flex-col gap-2 border p-3 text-sm">
-          <ul className="text-fg flex list-disc flex-col gap-1 pl-4">
-            {plan.effects.map((effect) => (
-              <li key={effect}>{effect}</li>
-            ))}
-          </ul>
-          <p className="text-fg-muted">
+        {plan.paid ? (
+          <p className="text-fg-muted text-sm">
             Cost:{" "}
             <span className="text-fg font-mono tabular-nums">
               {formatPlanCost(plan.cost)}
             </span>
           </p>
-        </div>
+        ) : null}
+        <details className="group text-sm">
+          <summary className="text-fg-muted hover:text-fg cursor-pointer">
+            Show details
+          </summary>
+          <ul className="text-fg-muted mt-2 flex list-disc flex-col gap-1 pl-4">
+            {plan.effects.map((effect) => (
+              <li key={effect}>{effect}</li>
+            ))}
+          </ul>
+        </details>
       </ConfirmDialog>
     </div>
   );

@@ -10,6 +10,7 @@
     "scripts/**"
   ],
   "rules": {
+    "no-alert": "error",
     "no-unused-vars": "error"
   },
   "overrides": [

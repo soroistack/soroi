@@ -1,4 +1,6 @@
 import type { ProjectView } from "~/features/translations/translation-types";
+import { useState } from "react";
+import { ConfirmDialog } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { SettingsSection } from "~/features/projects/components/SettingsSection";
@@ -24,6 +26,10 @@ export function LocaleSettings({ project }: { project: ProjectView }) {
       onError: (error) => toast.error(error.message),
     }),
   );
+  const [removing, setRemoving] = useState<{
+    code: string;
+    name: string;
+  } | null>(null);
 
   return (
     <SettingsSection
@@ -50,15 +56,7 @@ export function LocaleSettings({ project }: { project: ProjectView }) {
                 variant="ghost"
                 size="sm"
                 className="text-danger"
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      `Remove ${locale.name} and its ${project.stats.filled[locale.code] ?? 0} texts?`,
-                    )
-                  ) {
-                    remove.mutate({ project: project.slug, code: locale.code });
-                  }
-                }}
+                onClick={() => setRemoving(locale)}
               >
                 Remove
               </Button>
@@ -66,6 +64,18 @@ export function LocaleSettings({ project }: { project: ProjectView }) {
           </li>
         ))}
       </ul>
+      {removing && (
+        <ConfirmDialog
+          title={`Remove ${removing.name} and its ${project.stats.filled[removing.code] ?? 0} texts?`}
+          confirmLabel="Remove language"
+          onConfirm={() =>
+            remove.mutate({ project: project.slug, code: removing.code })
+          }
+          onClose={() => setRemoving(null)}
+        >
+          The history keeps them.
+        </ConfirmDialog>
+      )}
       <form
         className="flex gap-2"
         action={(form) => {

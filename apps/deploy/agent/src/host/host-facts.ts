@@ -1,8 +1,10 @@
-import type { HostFacts } from "~/features/apps/host-protocol";
+import type { HostFacts, HostSecurity } from "~/features/apps/host-protocol";
+import { LOCAL_SITES_PATH } from "~/features/apps/engine/host-runtime";
 import {
   HOST_WATCHED_PACKAGES,
   hostFactsSchema,
 } from "~/features/apps/host-protocol";
+import { AGENT_BINARY_PATH } from "~/features/databases/engines/postgres/cloud-init";
 import { compareDebVersions } from "~/features/patching/deb-version";
 
 import type { HostContext } from "./host-context";
@@ -147,5 +149,134 @@ export function createHostFactsReader(
     const facts = (await read().catch(() => null)) ?? cached?.facts ?? null;
     cached = { at: now, facts };
     return facts;
+  };
+}
+
+type SshLogin = HostSecurity["sshLogins"][number];
+
+// Logins stay in every heartbeat this long, so a failed poll or an agent restart loses none.
+export const SSH_LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const MAX_SSH_LOGINS = 20;
+export const SECURITY_FILES_EVERY_MS = 5 * 60 * 1000;
+
+const ACCEPTED =
+  /^Accepted (\S+) for (\S+) from (\S+) port \d+(?: \S+)?(?:: (.+))?$/;
+
+// `journalctl -o json`: one entry per line. Returns the "Accepted …" logins and the last cursor.
+export function parseSshLogins(output: string) {
+  let cursor: string | null = null;
+  const logins: SshLogin[] = [];
+  for (const line of output.split("\n")) {
+    let entry: Record<string, unknown>;
+    try {
+      entry = JSON.parse(line) as Record<string, unknown>;
+    } catch {
+      // runProcess keeps the first MB of output, so the last line may be cut.
+      continue;
+    }
+    if (typeof entry.__CURSOR === "string") cursor = entry.__CURSOR;
+    const match =
+      typeof entry.MESSAGE === "string" ? ACCEPTED.exec(entry.MESSAGE) : null;
+    const micros = Number(entry.__REALTIME_TIMESTAMP);
+    if (!match || !Number.isFinite(micros)) continue;
+    logins.push({
+      at: new Date(Math.floor(micros / 1000)).toISOString(),
+      method: (match[1] ?? "").slice(0, 100),
+      user: (match[2] ?? "").slice(0, 100),
+      from: (match[3] ?? "").slice(0, 100),
+      key: match[4]?.slice(0, 200) ?? null,
+    });
+  }
+  return { cursor, logins };
+}
+
+// `sha256sum` prints "<hash>  <path>" per file it could read.
+export function parseSha256sums(output: string) {
+  const hashes: Record<string, string> = {};
+  for (const line of output.split("\n")) {
+    const match = /^([0-9a-f]{64}) {2}(\/.+)$/.exec(line);
+    if (match?.[1] && match[2]) hashes[match[2]] = match[1];
+  }
+  return hashes;
+}
+
+async function readSecurityFiles(ctx: Pick<HostContext, "run">) {
+  const found = await ctx.run("find", [
+    "/home",
+    "/etc/ssh/sshd_config.d",
+    "-mindepth",
+    "1",
+    "-maxdepth",
+    "3",
+    "(",
+    "-path",
+    "/home/*/.ssh/authorized_keys",
+    "-o",
+    "-path",
+    "/etc/ssh/sshd_config.d/*",
+    ")",
+    "-type",
+    "f",
+  ]);
+  const paths = [
+    "/root/.ssh/authorized_keys",
+    "/etc/ssh/sshd_config",
+    LOCAL_SITES_PATH,
+    AGENT_BINARY_PATH,
+    ...found.stdout.split("\n").filter((path) => path.startsWith("/")),
+  ];
+  // Missing files only print to stderr. The agent binary is always there, so an empty answer
+  // means sha256sum did not run: keep the last hashes rather than report every file gone.
+  const hashes = parseSha256sums(
+    (await ctx.run("sha256sum", ["--", ...paths])).stdout,
+  );
+  return Object.keys(hashes).length > 0 ? hashes : null;
+}
+
+// Reads new sshd logins from the journal on every heartbeat and hashes the security files about
+// every 5 minutes. sshd logs as "sshd", or "sshd-session" since OpenSSH 9.8.
+export function createHostSecurityReader(
+  ctx: Pick<HostContext, "run" | "now" | "log">,
+) {
+  let cursor: string | null = null;
+  let logins: SshLogin[] = [];
+  let files: Record<string, string> | null = null;
+  let filesAt: number | null = null;
+
+  return async function current(): Promise<HostSecurity> {
+    const now = ctx.now().getTime();
+    const journal = await ctx
+      .run("journalctl", [
+        "-t",
+        "sshd",
+        "-t",
+        "sshd-session",
+        "-o",
+        "json",
+        "-q",
+        "--no-pager",
+        cursor === null
+          ? `--since=@${Math.floor((now - SSH_LOGIN_WINDOW_MS) / 1000)}`
+          : `--after-cursor=${cursor}`,
+      ])
+      .catch((error: unknown) => {
+        ctx.log(
+          `Could not read SSH logins: ${error instanceof Error ? error.message : "error"}`,
+        );
+        return null;
+      });
+    if (journal) {
+      const parsed = parseSshLogins(journal.stdout);
+      cursor = parsed.cursor ?? cursor;
+      logins = [...logins, ...parsed.logins];
+    }
+    logins = logins
+      .filter((login) => now - Date.parse(login.at) < SSH_LOGIN_WINDOW_MS)
+      .slice(-MAX_SSH_LOGINS);
+    if (filesAt === null || now - filesAt >= SECURITY_FILES_EVERY_MS) {
+      filesAt = now;
+      files = (await readSecurityFiles(ctx).catch(() => null)) ?? files;
+    }
+    return { sshLogins: logins, files };
   };
 }

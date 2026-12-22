@@ -1,5 +1,5 @@
 import type { LngLat } from "@soroi/map-nav";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import type { PlaceResult } from "~/features/places/place-result";
 import { useEffect, useState } from "react";
 import { cn } from "@soroi/ui";
@@ -24,6 +24,7 @@ export function SearchBox({
   autoFocus,
   extraOptions,
   className,
+  inputRef,
 }: {
   value: string;
   onValueChange: (value: string) => void;
@@ -35,6 +36,7 @@ export function SearchBox({
   // Rows above the results, like "Your location".
   extraOptions?: ReactNode;
   className?: string;
+  inputRef?: RefObject<HTMLInputElement | null>;
 }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -64,6 +66,7 @@ export function SearchBox({
       <label className="border-line bg-surface focus-within:border-accent/60 flex h-11 items-center gap-2 rounded-xl border px-3">
         {icon}
         <input
+          ref={inputRef}
           value={value}
           autoFocus={autoFocus}
           placeholder={placeholder}

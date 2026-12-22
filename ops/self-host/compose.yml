@@ -158,6 +158,18 @@ services:
     volumes:
       - files:/data
 
+  pdf:
+    <<: *app
+    image: ghcr.io/soroistack/pdf:${SOROI_VERSION:-main}
+    profiles: [pdf]
+    environment:
+      <<: *env
+      BASE_URL: https://pdf.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_pdf:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      PDF_DIR: /data/pdf
+    volumes:
+      - pdf:/data
+
   slides:
     <<: *app
     image: ghcr.io/soroistack/slides:${SOROI_VERSION:-main}
@@ -213,15 +225,6 @@ services:
       <<: *env
       BASE_URL: https://time.${SOROI_DOMAIN}
       POSTGRES_URL: postgres://soroi_time:${SOROI_DB_PASSWORD}@postgres:5432/soroi
-
-  status:
-    <<: *app
-    image: ghcr.io/soroistack/status:${SOROI_VERSION:-main}
-    profiles: [status]
-    environment:
-      <<: *env
-      BASE_URL: https://status.${SOROI_DOMAIN}
-      POSTGRES_URL: postgres://soroi_status:${SOROI_DB_PASSWORD}@postgres:5432/soroi
 
   meet:
     <<: *app
@@ -292,11 +295,10 @@ services:
     <<: *app
     image: ghcr.io/soroistack/errors:${SOROI_VERSION:-main}
     profiles: [errors]
-    command: ["node", ".output/server/index.mjs"]
     environment:
       <<: *env
       BASE_URL: https://errors.${SOROI_DOMAIN}
-      IDENTITY_DATABASE_URL: postgres://soroi_errors:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      POSTGRES_URL: postgres://soroi_errors:${SOROI_DB_PASSWORD}@postgres:5432/soroi
     volumes:
       - errors:/data
 
@@ -305,5 +307,6 @@ volumes:
   caddy:
   photos:
   files:
+  pdf:
   chat:
   errors:

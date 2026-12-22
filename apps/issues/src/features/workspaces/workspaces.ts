@@ -9,6 +9,41 @@ export const stateKinds = [
 ] as const;
 export type StateKind = (typeof stateKinds)[number];
 
+export const stateKindLabels: Record<StateKind, string> = {
+  backlog: "Backlog",
+  unstarted: "Unstarted",
+  started: "Started",
+  completed: "Completed",
+  canceled: "Canceled",
+};
+
+// Statuses stay grouped by kind on the board: backlog first, canceled last.
+export function orderStates<T extends { kind: StateKind; position: number }>(
+  states: T[],
+) {
+  return [...states].sort(
+    (a, b) =>
+      stateKinds.indexOf(a.kind) - stateKinds.indexOf(b.kind) ||
+      a.position - b.position,
+  );
+}
+
+// Swaps a status with its neighbour in the same kind. Returns all ids in their new order.
+export function moveStateOrder<
+  T extends { id: string; kind: StateKind; position: number },
+>(states: T[], id: string, direction: "up" | "down") {
+  const ordered = orderStates(states);
+  const from = ordered.findIndex((s) => s.id === id);
+  const to = from + (direction === "up" ? -1 : 1);
+  const moved = ordered[from];
+  const other = ordered[to];
+  if (moved && other && other.kind === moved.kind) {
+    ordered[from] = other;
+    ordered[to] = moved;
+  }
+  return ordered.map((s) => s.id);
+}
+
 // Tones map to color tokens in styles.css (--tone-*). States and labels pick one.
 export const toneNames = [
   "gray",
@@ -84,7 +119,34 @@ export const createTeamInput = z.object({
   key: teamKeySchema,
 });
 
-export const labelInput = z.object({
-  name: z.string().trim().min(1, "Enter a name").max(32),
+const stateName = z.string().trim().min(1, "Enter a name").max(32);
+
+export const createStateInput = z.object({
+  name: stateName,
+  kind: z.enum(stateKinds),
   tone: z.enum(toneNames),
 });
+
+export const updateStateInput = z.object({
+  id: z.uuid(),
+  name: stateName,
+  tone: z.enum(toneNames),
+});
+
+export const LABEL_NAME_MAX = 32;
+
+export const labelInput = z.object({
+  name: z.string().trim().min(1, "Enter a name").max(LABEL_NAME_MAX),
+  tone: z.enum(toneNames),
+});
+
+// The name a typed search would create, or null when a label already has it in any letter case.
+export function newLabelName(query: string, labels: { name: string }[]) {
+  const name = query.trim();
+  const taken = labels.some((l) => l.name.toLowerCase() === name.toLowerCase());
+  return name && !taken ? name : null;
+}
+
+// The first tone that no label uses yet, so labels made in the picker look different.
+export const freeTone = (labels: { tone: Tone }[]) =>
+  toneNames.find((tone) => !labels.some((l) => l.tone === tone)) ?? "gray";

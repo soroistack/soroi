@@ -24,5 +24,6 @@ export const offsiteCopiesJob: BackgroundJob = {
       { config, now },
       dokkrCopyDeps(env.POSTGRES_URL),
     );
+    await service.reportFailedCopies(db, now);
   },
 };

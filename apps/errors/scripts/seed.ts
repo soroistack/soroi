@@ -640,7 +640,7 @@ function seedBugReports() {
 
 async function acmeWorkspaceId() {
   const identity = new pg.Pool({
-    connectionString: process.env.IDENTITY_DATABASE_URL,
+    connectionString: process.env.POSTGRES_URL,
   });
   const { rows } = await identity.query<{ id: string }>(
     "select id from auth.workspaces where name = 'Acme'",

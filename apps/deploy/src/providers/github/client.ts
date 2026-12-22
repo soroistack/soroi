@@ -1,5 +1,6 @@
 import { z } from "zod/v4";
 import { createAppJwt } from "~/providers/github/app-jwt";
+import { sealedBox } from "~/providers/github/sealed-box";
 
 export interface GithubAppConfig {
   appId: string;
@@ -76,8 +77,9 @@ export function createGithubClient(options: GithubClientOptions) {
         `GitHub ${init.method ?? "GET"} ${path.split("?")[0]} failed with ${response.status}.`,
       );
     }
-    if (response.status === 204) return schema.parse(null);
-    return schema.parse(await response.json());
+    // 204 and some 201 answers have no body.
+    const text = await response.text();
+    return schema.parse(text ? JSON.parse(text) : null);
   }
 
   function appAuth() {
@@ -113,11 +115,16 @@ export function createGithubClient(options: GithubClientOptions) {
     // Short-lived (1 h). Callers use it at once and never store it.
     async createInstallationToken(
       installationId: string,
-      scope: { repositoryIds?: number[]; readOnly?: boolean } = {},
+      scope: {
+        repositoryIds?: number[];
+        readOnly?: boolean;
+        secretsWrite?: boolean;
+      } = {},
     ) {
       const body: Record<string, unknown> = {};
       if (scope.repositoryIds) body.repository_ids = scope.repositoryIds;
       if (scope.readOnly) body.permissions = { contents: "read" };
+      if (scope.secretsWrite) body.permissions = { secrets: "write" };
       const minted = await call(
         tokenSchema,
         `/app/installations/${encodeURIComponent(installationId)}/access_tokens`,
@@ -212,6 +219,35 @@ export function createGithubClient(options: GithubClientOptions) {
             description: input.description.slice(0, 140),
             target_url: input.targetUrl,
             context: input.context,
+          },
+        },
+      );
+    },
+
+    // Creates or replaces a repository Actions secret. The value leaves Dokkr only sealed to the
+    // repository's public key.
+    async setActionsSecret(
+      installationToken: string,
+      input: { fullName: string; name: string; value: string },
+    ) {
+      const publicKey = await call(
+        z.object({ key_id: z.string(), key: z.string() }),
+        `/repos/${repoPath(input.fullName)}/actions/secrets/public-key`,
+        `Bearer ${installationToken}`,
+      );
+      const sealed = sealedBox(
+        new TextEncoder().encode(input.value),
+        Buffer.from(publicKey.key, "base64"),
+      );
+      await call(
+        z.unknown(),
+        `/repos/${repoPath(input.fullName)}/actions/secrets/${encodeURIComponent(input.name)}`,
+        `Bearer ${installationToken}`,
+        {
+          method: "PUT",
+          body: {
+            encrypted_value: Buffer.from(sealed).toString("base64"),
+            key_id: publicKey.key_id,
           },
         },
       );

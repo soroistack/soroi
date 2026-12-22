@@ -90,6 +90,8 @@ export type Agenda = {
   tasks: NotesTask[];
   // Open tasks past their last day. Only when the range has today; the phone shows them on today.
   overdue: NotesTask[];
+  // Open tasks without a date. Only when the range has today; the web shows them on today.
+  undated: { pageId: string; title: string }[];
   today: DayKey;
   holidays: Holiday[];
 };
@@ -103,4 +105,5 @@ export type PlanInput = {
     endTime: string | null;
   } | null;
   done: boolean | null;
+  today?: string;
 };

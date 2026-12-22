@@ -1,6 +1,4 @@
 import type { EditorView } from "@tiptap/pm/view";
-import type { Editor } from "@tiptap/react";
-import type { RefObject } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getMarkRange } from "@tiptap/core";
 import { Placeholder } from "@tiptap/extensions";
@@ -9,6 +7,7 @@ import { LinkPopover } from "~/features/editor/components/LinkPopover";
 import { LinkPreview } from "~/features/editor/components/LinkPreview";
 import { editorExtensions } from "~/features/editor/editor-extensions";
 import { linkAt, normalizeHref } from "~/features/editor/link-href";
+import { replacesText } from "~/features/editor/replaces-text";
 import { Markdown } from "~/ui/Markdown";
 import { prose } from "~/ui/prose-classes";
 
@@ -39,18 +38,15 @@ export function RichTextEditor({
   label,
   autoFocus = false,
   className = "",
-  editorRef,
 }: {
   value: string;
   onChange?: (markdown: string) => void;
   onBlur?: (markdown: string) => void;
-  onSubmit?: () => void;
+  onSubmit?: (event: KeyboardEvent) => void;
   placeholder?: string;
   label: string;
   autoFocus?: boolean;
   className?: string;
-  // Lets a button next to the editor type into it, like the dictation button.
-  editorRef?: RefObject<Editor | null>;
 }) {
   const handlers = useRef({ onChange, onBlur, onSubmit });
   // effect: the editor keeps its callbacks from the first render, so they read the newest props here.
@@ -58,6 +54,7 @@ export function RichTextEditor({
     handlers.current = { onChange, onBlur, onSubmit };
   });
   const emitted = useRef(value);
+  const previousValue = useRef(value);
   const wrapRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const [link, setLink] = useState<LinkUi | null>(null);
@@ -157,7 +154,7 @@ export function RichTextEditor({
           return true;
         }
         if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-          handlers.current.onSubmit?.();
+          handlers.current.onSubmit?.(event);
           return Boolean(handlers.current.onSubmit);
         }
         return false;
@@ -180,16 +177,21 @@ export function RichTextEditor({
     },
   });
 
-  // effect: the editor exists only after mount, so the parent's ref gets it here.
-  useLayoutEffect(() => {
-    if (editorRef) editorRef.current = editor;
-  }, [editor, editorRef]);
-
   // effect: a new value from outside (a reset after send, another member's edit) replaces the text,
   // but never while the person types in this editor.
   useEffect(() => {
-    if (!editor || value === emitted.current) return;
-    if (editor.isFocused && value !== "") return;
+    const previous = previousValue.current;
+    previousValue.current = value;
+    if (
+      !editor ||
+      !replacesText({
+        value,
+        previous,
+        typed: emitted.current,
+        focused: editor.isFocused,
+      })
+    )
+      return;
     emitted.current = value;
     editor.commands.setContent(value, {
       contentType: "markdown",

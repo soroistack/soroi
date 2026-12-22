@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { workspaceItemLabel, workspaceWithItems } from "./workspace-items.ts";
+import {
+  busiestOtherWorkspace,
+  workspaceItemLabel,
+  workspaceWithItems,
+} from "./workspace-items.ts";
 
 const issues = { one: "open issue", other: "open issues" };
 
@@ -36,5 +40,10 @@ describe("workspaceWithItems", () => {
   it("stays quiet when every workspace is empty", () => {
     const empty = workspaces.map((w) => ({ ...w, itemCount: 0 }));
     assert.equal(workspaceWithItems(empty, "personal"), null);
+  });
+
+  it("points at unread elsewhere even when the current workspace has some", () => {
+    assert.equal(busiestOtherWorkspace(workspaces, "side")?.id, "acme");
+    assert.equal(busiestOtherWorkspace(workspaces, "acme")?.id, "side");
   });
 });

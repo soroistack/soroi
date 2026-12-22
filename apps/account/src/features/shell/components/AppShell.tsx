@@ -38,7 +38,11 @@ export function AppShell() {
           <Outlet />
         </div>
       </div>
-      <SuiteSwitcher current="account" domain={SOROI_DOMAIN} />
+      <SuiteSwitcher
+        current="account"
+        domain={SOROI_DOMAIN}
+        pinnedApps={session.user.pinnedApps}
+      />
     </div>
   );
 }

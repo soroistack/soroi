@@ -6,7 +6,7 @@ One package for Soroi: Errors, Analytics, Email and Issues.
 npm install @soroi/sdk
 ```
 
-Make a project key in Soroi Account, under Keys. A key has two parts:
+Make a project key in Soroi Deploy, under SDK keys (deploy.soroi.dev/sdk-keys). A key has two parts:
 
 - the public key (`pk_...`): safe in browser code. It reaches Errors and Analytics.
 - the secret key (`sk_...`): server code only. It reaches every product the key allows.

@@ -17,7 +17,7 @@ export function Modal({
 }) {
   return createPortal(
     <div
-      className="bg-scrim fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-4 py-16 backdrop-blur-sm"
+      className="bg-scrim fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-3 py-4 backdrop-blur-sm sm:px-4 sm:py-16"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -29,17 +29,17 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`rounded-panel border-line-strong bg-surface shadow-menu animate-pop-in flex w-full flex-col gap-5 border p-6 ${wide ? "max-w-2xl" : "max-w-lg"}`}
+        className={`rounded-panel border-line-strong bg-surface shadow-menu animate-pop-in flex w-full flex-col gap-4 border p-4 sm:gap-5 sm:p-6 ${wide ? "max-w-2xl" : "max-w-lg"}`}
       >
         <div className="flex items-center justify-between gap-4">
-          <h2 className="font-display text-lg font-medium tracking-tight">
+          <h2 className="font-display min-w-0 text-base font-medium tracking-tight wrap-break-word sm:text-lg">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-8 cursor-pointer place-items-center"
+            className="rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center"
           >
             <X className="size-4" />
           </button>

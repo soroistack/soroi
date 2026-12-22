@@ -9,6 +9,8 @@ import { suggestionMenu } from "~/features/pages/components/suggestion-menu";
 type Options = {
   candidates: (query: string) => LinkCandidate[];
   createPage: (title: string) => Promise<{ id: string }>;
+  // Off for guests of a shared page: links to their own pages would not open for the owner.
+  linking: boolean;
 };
 
 // An inline link to another page. It stores only the page id, so renames never break it.
@@ -23,6 +25,7 @@ export const PageLink = Node.create<Options>({
     return {
       candidates: () => [],
       createPage: () => Promise.reject(new Error("No createPage option.")),
+      linking: true,
     };
   },
 
@@ -53,7 +56,8 @@ export const PageLink = Node.create<Options>({
   },
 
   addProseMirrorPlugins() {
-    const { candidates, createPage } = this.options;
+    const { candidates, createPage, linking } = this.options;
+    if (!linking) return [];
     return [
       Suggestion<LinkCandidate, LinkCandidate>({
         editor: this.editor,

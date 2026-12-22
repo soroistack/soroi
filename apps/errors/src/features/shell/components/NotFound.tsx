@@ -4,8 +4,8 @@ export function NotFound({ data }: { data?: unknown }) {
   return (
     <NotFoundPage
       data={data}
-      description="The link may be old, or the issue was deleted by retention."
-      homeLabel="All projects"
+      description="The link may be old, the page is in another workspace, or retention deleted it."
+      homeLabel="Latest errors"
     />
   );
 }

@@ -363,12 +363,19 @@ async function buildEvent(
 }
 
 // Returns the event id, or null when the SDK is off or the error was already sent.
+function clientErrorStatus(value: unknown) {
+  const status = (value as { status?: unknown } | null)?.status;
+  return typeof status === "number" && status >= 400 && status < 500;
+}
+
 export function captureException(
   value: unknown,
   context?: CaptureContext,
 ): string | null {
   const current = state;
   if (!current) return null;
+  // A server answered a bad request with a 4xx, like h3 does for a malformed URL. That is not a bug.
+  if (context?.request && clientErrorStatus(value)) return null;
   const error = toError(value);
   // The same error often reaches two handlers, e.g. a framework hook and the global one.
   if (current.captured.has(error)) return null;

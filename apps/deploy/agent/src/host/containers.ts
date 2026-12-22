@@ -110,6 +110,13 @@ export function dataArgs(app: AppRuntime) {
   ];
 }
 
+export function publishArgs(app: AppRuntime) {
+  return app.publicPorts.flatMap(({ port, protocol }) => [
+    "--publish",
+    `${port}:${port}/${protocol}`,
+  ]);
+}
+
 export function labelArgs(slug: string, deploymentId: string) {
   return [
     "--label",
@@ -150,6 +157,7 @@ export async function startContainer(
           "unless-stopped",
           ...limitArgs(input.app, ctx.resources().memoryBytes),
           ...dataArgs(input.app),
+          ...publishArgs(input.app),
           "--env-file",
           envFile,
           ...labelArgs(input.app.slug, input.deploymentId),

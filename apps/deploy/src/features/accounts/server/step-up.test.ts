@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  assertApprovalStepUp,
   assertRecentSignIn,
+  isApprovalPath,
   needsStepUp,
 } from "~/features/accounts/server/step-up";
 
@@ -11,6 +13,35 @@ describe("step-up", () => {
     expect(() => assertRecentSignIn({ reauthAt: ago(14) }, now)).not.toThrow();
     expect(() => assertRecentSignIn({ reauthAt: ago(16) }, now)).toThrow();
     expect(() => assertRecentSignIn({ reauthAt: null }, now)).toThrow();
+  });
+
+  it("asks for an Account check on approvals only on the all_2fa level", () => {
+    const now = new Date();
+    const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000);
+    expect(() =>
+      assertApprovalStepUp("all", { reauthAt: null }, null, now),
+    ).not.toThrow();
+    expect(() =>
+      assertApprovalStepUp("all_2fa", { reauthAt: null }, null, now),
+    ).toThrow();
+    expect(() =>
+      assertApprovalStepUp("all_2fa", { reauthAt: ago(20) }, null, now),
+    ).toThrow();
+    expect(() =>
+      assertApprovalStepUp("all_2fa", { reauthAt: ago(2) }, null, now),
+    ).not.toThrow();
+  });
+
+  it("lets each Account check approve once on the all_2fa level", () => {
+    const now = new Date();
+    const checkedAt = new Date(now.getTime() - 60_000);
+    expect(() =>
+      assertApprovalStepUp("all_2fa", { reauthAt: checkedAt }, checkedAt, now),
+    ).toThrow();
+    const newer = new Date(now.getTime() - 10_000);
+    expect(() =>
+      assertApprovalStepUp("all_2fa", { reauthAt: newer }, checkedAt, now),
+    ).not.toThrow();
   });
 
   it("covers every procedure that approves, reveals or makes a secret", async () => {
@@ -28,9 +59,13 @@ describe("step-up", () => {
     );
     expect(sensitive).toContain("operations.approve");
     expect(sensitive).toContain("operations.approveMany");
+    const checked = (path: string) => needsStepUp(path) || isApprovalPath(path);
     expect(needsStepUp("apps.setCiTokenApps")).toBe(true);
-    expect(needsStepUp("operations.rejectMany")).toBe(false);
-    expect(sensitive.filter((path) => !needsStepUp(path))).toEqual([]);
+    expect(needsStepUp("workspaces.setApprovalLevel")).toBe(true);
+    expect(isApprovalPath("operations.approveMany")).toBe(true);
+    expect(isApprovalPath("servers.confirm")).toBe(true);
+    expect(checked("operations.rejectMany")).toBe(false);
+    expect(sensitive.filter((path) => !checked(path))).toEqual([]);
     // A renamed procedure must not lose its check.
     for (const path of [
       "databases.revealCredentials",
@@ -42,6 +77,7 @@ describe("step-up", () => {
       "apps.createCiToken",
       "apps.setCiTokenApps",
       "operations.approveMany",
+      "workspaces.setApprovalLevel",
     ]) {
       expect(paths).toContain(path);
     }

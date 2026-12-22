@@ -1,15 +1,23 @@
+import type { SuiteAppId } from "@soroi/suite";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { suiteLinks } from "@soroi/suite";
-import { cn, Kbd, Modal, onOpenSuiteSwitcher } from "@soroi/ui";
+import {
+  cn,
+  Kbd,
+  Modal,
+  onOpenSuiteSwitcher,
+  useAppList,
+  useFindShortcut,
+} from "@soroi/ui";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { CornerDownLeft, Search, Video } from "lucide-react";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { CornerDownLeft, LayoutGrid, Search, Video } from "lucide-react";
 import { meetingTitle } from "~/features/meetings/meeting-input";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 
 type Row =
+  | { kind: "more"; id: string; label: string }
   | { kind: "action"; id: string; label: string; icon: LucideIcon; to: string }
   | { kind: "meeting"; id: string; label: string; code: string }
   | {
@@ -32,10 +40,15 @@ const ACTIONS: Extract<Row, { kind: "action" }>[] = [
 ];
 
 // ⌘K: open a meeting, or switch to another Soroi app.
-export function CommandPalette() {
+export function CommandPalette({ pinnedApps }: { pinnedApps: SuiteAppId[] }) {
   const trpc = useTRPC();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  // Ctrl+F on the list of meetings opens this search in place of the browser find bar.
+  useFindShortcut(() => setOpen(true), pathname === "/");
   const [text, setText] = useState("");
   const [index, setIndex] = useState(0);
   // Chrome sends hover events when rows move under a still pointer. Only a real move picks a row.
@@ -70,6 +83,7 @@ export function CommandPalette() {
   const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = (value: string) =>
     words.every((word) => value.toLowerCase().includes(word));
+  const apps = useAppList("meet", SOROI_DOMAIN, pinnedApps, words.length > 0);
   const rows: Row[] = [
     ...ACTIONS.filter((row) => matches(row.label)),
     ...[...(meetings.data?.upcoming ?? []), ...(meetings.data?.recent ?? [])]
@@ -84,9 +98,12 @@ export function CommandPalette() {
         label: meetingTitle(item),
         code: item.code,
       })),
-    ...suiteLinks("meet", SOROI_DOMAIN)
+    ...apps.links
       .filter((link) => !link.current && matches(`${link.name} ${link.job}`))
       .map((link) => ({ kind: "app" as const, ...link })),
+    ...(apps.folded
+      ? [{ kind: "more" as const, id: "more", label: "More apps" }]
+      : []),
   ];
   const at = Math.min(index, rows.length - 1);
 
@@ -94,9 +111,11 @@ export function CommandPalette() {
     setOpen(false);
     setText("");
     setIndex(0);
+    apps.setExpanded(false);
   }
 
   function choose(row: Row) {
+    if (row.kind === "more") return apps.setExpanded(true);
     close();
     if (row.kind === "action") void navigate({ to: row.to });
     else if (row.kind === "meeting")
@@ -161,6 +180,8 @@ export function CommandPalette() {
                     <row.icon className="text-fg-subtle size-4 shrink-0" />
                   ) : row.kind === "meeting" ? (
                     <Video className="text-fg-subtle size-4 shrink-0" />
+                  ) : row.kind === "more" ? (
+                    <LayoutGrid className="text-fg-subtle size-4 shrink-0" />
                   ) : (
                     <img src={row.logo} alt="" className="size-5 rounded-md" />
                   )}

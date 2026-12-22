@@ -76,6 +76,7 @@ export function CalendarScreen() {
           endTime: when.endTime,
         },
         done: !done,
+        today,
       },
       {
         onSuccess: () =>

@@ -94,12 +94,14 @@ describe("matchesQuery", () => {
 
   test("matches the id and every title word", () => {
     expect(matchesQuery(card, "web-214")).toBe(true);
+    expect(matchesQuery(card, "214")).toBe(true);
     expect(matchesQuery(card, "paid refund")).toBe(true);
     expect(matchesQuery(card, "")).toBe(true);
   });
 
   test("misses when a word is not in the title", () => {
     expect(matchesQuery(card, "refund shipping")).toBe(false);
+    expect(matchesQuery(card, "21")).toBe(false);
   });
 });
 

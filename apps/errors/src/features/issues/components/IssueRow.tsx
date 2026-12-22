@@ -35,8 +35,13 @@ export function IssueRow({
           {issue.status === "new" || issue.status === "regressed" ? (
             <StatusBadge status={issue.status} />
           ) : null}
-          {issue.culprit ? (
-            <span className="truncate font-mono">{issue.culprit}</span>
+          {issue.environments.length > 0 ? (
+            <span className="text-fg-muted">
+              {issue.environments.join(", ")}
+            </span>
+          ) : null}
+          {issue.request ? (
+            <span className="truncate font-mono">{issue.request}</span>
           ) : null}
           <span>first seen {formatRelative(issue.firstSeen, now)}</span>
           {issue.firstRelease ? (

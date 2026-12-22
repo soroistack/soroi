@@ -146,8 +146,21 @@ function plan(
   return routes.sort((a, b) => a.duration - b.duration);
 }
 
+// Trips of 5 minutes or more get 20% extra, at most 3 minutes, so people arrive a little
+// early rather than late. Traffic delay stays the same: free flow gets the same extra.
+function withSpare(route: NavRoute): NavRoute {
+  if (route.duration < 300) return route;
+  const spare = Math.min(180, route.duration * 0.2);
+  return {
+    ...route,
+    duration: route.duration + spare,
+    durationFreeFlow: route.durationFreeFlow + spare,
+  };
+}
+
 /** The trip times: from `arriveBy` back, else from `departAt` or now forward. */
-function withTimes(routes: NavRoute[], query: RouteQuery): NavRoute[] {
+function withTimes(planned: NavRoute[], query: RouteQuery): NavRoute[] {
+  const routes = planned.map(withSpare);
   if (query.arriveBy) {
     const arrival = Date.parse(query.arriveBy);
     return routes.map((route) => ({

@@ -1,6 +1,7 @@
 import type { DocNode } from "~/features/pages/doc";
 import type { PagePlan } from "~/features/pages/plan";
 import type { DbOrTx } from "~/platform/db";
+import { tickedWhen } from "@soroi/suite/notes-plan";
 import { z } from "zod/v4";
 import { docToMarkdown, markdownToDoc } from "~/features/pages/markdown";
 import { planSchema } from "~/features/pages/plan";
@@ -134,7 +135,9 @@ const whenInput = z
 const taskInput = z
   .enum(["none", "open", "done"])
   .optional()
-  .describe("Makes the page an open or done task, or a plain page (none).");
+  .describe(
+    "Makes the page an open or done task, or a plain page (none). done without a when moves the task to today, so Calendar shows it on the day it was done.",
+  );
 
 const doneOf = { none: null, open: false, done: true } as const;
 
@@ -152,7 +155,13 @@ async function applyPlan(
       : input.when && { ...input.when, remind: current?.when?.remind ?? null };
   const done =
     input.task === undefined ? (current?.done ?? null) : doneOf[input.task];
-  const parsed = planSchema.safeParse({ when, done });
+  // A task ticked off without a new date moves to today, as in the apps.
+  const ticked =
+    done === true && current?.done !== true && input.when === undefined;
+  const parsed = planSchema.safeParse({
+    when: ticked ? tickedWhen(when, todayIn("UTC")) : when,
+    done,
+  });
   if (!parsed.success)
     return parsed.error.issues[0]?.message ?? "Not a valid date.";
   await setPlan(

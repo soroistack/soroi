@@ -2,6 +2,7 @@ import { createAuth, password, pg } from "@soroi/auth";
 import { sendCookies, tanstackStart } from "@soroi/auth/tanstack";
 import { viewerColor } from "@soroi/suite";
 import { appUrl, suiteOrigins } from "@soroi/suite/urls";
+import { isUnlockedBrowser } from "~/features/accounts/server/browser-lock";
 import { identityConnection } from "~/features/accounts/server/identity-db";
 import { env } from "~/platform/env";
 
@@ -55,6 +56,12 @@ export interface Viewer {
 export async function viewerFromHeaders(
   headers: Headers,
 ): Promise<Viewer | null> {
+  return isUnlockedBrowser(headers) ? await sessionViewer(headers) : null;
+}
+
+// The person of the shared session cookie. Another Soroi app could have passed that cookie on, so
+// this gives no access: only /unlock, the guards and /not-enabled use it.
+export async function sessionViewer(headers: Headers): Promise<Viewer | null> {
   const cookie = headers.get("cookie");
   if (!cookie) return null;
   const auth = await soroiAuth();

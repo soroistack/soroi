@@ -16,7 +16,7 @@ Chat is team chat in one workspace (KAA-58): channels, direct messages between t
 - One React component per `.tsx` file, routes included. Plain functions, no classes.
 - UI code imports only types from `server/`.
 - Page data comes from route loaders (`ensureQueryData`, `ensureInfiniteQueryData`) and suspense queries. No data fetching in effects.
-- `features/messages/mentions.ts` and `message-text.ts` are pure and shared by the browser, the server and the MCP tools.
+- `features/messages/mentions.ts`, `message-text.ts` and `message-doc.ts` are pure. The first two are shared by the browser, the server and the MCP tools.
 
 ## Data rules
 
@@ -31,6 +31,16 @@ Chat is team chat in one workspace (KAA-58): channels, direct messages between t
 - Deleting a message sets `deleted_at`, clears the body and deletes its files. A deleted root with replies stays as a placeholder.
 - `messages.send` takes an id the client makes. A resent id returns the stored message and changes nothing.
 - Changes over MCP keep the agent's client name in `message.via`.
+
+## Formatted text
+
+KAA-77. The body is plain text with a small, strict Markdown (`message-text.ts`): `**bold**`, `_italic_`, `~~strike~~`, `` `code` ``, ``` blocks, `[text](link)`, `> ` quotes, `- ` and `1. ` lists. MCP, sync and webhooks carry it as it is.
+
+- What is not clear markup stays as typed: a single `*`, `_` inside a word, `x**2`, marks without an end. Messages from before KAA-77 must look the same. There is no escape character.
+- One level only: no nested lists, no lists in quotes, no headings.
+- Links are `http(s)` and `mailto` only. Messages render as React nodes. Never use `dangerouslySetInnerHTML` for them.
+- The composer and the message editor are one Tiptap field (`MessageField`). `message-doc.ts` turns the body into its document and back. Every line is its own paragraph. A new format needs both directions and a round-trip test.
+- A mention is plain `@Name` in the field; the server makes the token.
 
 ## Files
 
@@ -53,7 +63,8 @@ KAA-75. Set up in channel settings by the channel's maker, owners and admins. Ch
 ## Emojis and reactions
 
 - A workspace emoji (`chat.emoji`) is a PNG, GIF or WebP (by its bytes) up to 256 KB with a unique `:name:` per workspace. Any member adds one; its uploader, owners and admins delete it. The image lives at `FILES_DIR` under the emoji id and is served by `GET /api/emojis/:id` (a Nitro handler, like files) to people of its workspace.
-- `POST /api/emojis` takes one image as the raw body and the name in `x-emoji-name`. The zip import unpacks in the browser (`fflate`) and sends each image this way; the file name becomes the name.
+- `POST /api/emojis` takes one image as the raw body and the name in `x-emoji-name`. The server checks the bytes, the size, the name and the count (1,000 per workspace). "Add many" takes several images or a zip, up to 500 images: the browser unpacks the zip (`fflate`, no file over 256 KB), shows the names from the file names for a fix, and sends each image this way. The server never opens a zip.
+- Bundle no Pepe or other fan art emojis (KAA-76): Pepe the Frog is Matt Furie's copyrighted character. Workspaces add their own images.
 - Messages keep `:name:` as plain text. It shows as the image while the emoji exists, else as text. Standard emojis are stored as characters.
 - Reactions live in `message.reactions` (jsonb, `[{ emoji, userIds }]`), not in a table: a reaction updates the row, so its `xid` changes and sync brings it. `setReaction` locks the row. A reaction is one standard emoji (`\p{RGI_Emoji}`) or an existing `:name:`, up to 20 different per message. Reading the channel is enough to react; reacting does not join it and sends no notice. Archived channels and deleted messages take none.
 - The standard emoji list (`features/emojis/unicode-emojis.json`) comes from `emojibase-data` via `pnpm emoji:data` and loads on first use as its own chunk. Skin tones are left out. Recently used emojis are kept per browser in `localStorage`.

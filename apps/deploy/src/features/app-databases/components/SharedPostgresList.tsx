@@ -1,4 +1,5 @@
 import type { SharedPostgresRow } from "~/features/app-databases/server/service";
+import { matchesText } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { instanceView } from "~/features/app-databases/app-database-status";
 import { formatMb } from "~/features/app-databases/app-databases";
@@ -81,10 +82,11 @@ const columns = column.columns([
 ]);
 
 // The shared Postgres of each app server. Free: it runs on servers the workspace pays for.
-export function SharedPostgresList() {
+export function SharedPostgresList({ query = "" }: { query?: string }) {
   const trpc = useTRPC();
-  const { data: rows } = useSuspenseQuery(
-    trpc.appDatabases.list.queryOptions(),
+  const { data: all } = useSuspenseQuery(trpc.appDatabases.list.queryOptions());
+  const rows = all.filter((row) =>
+    matchesText(query, row.serverName, row.location),
   );
   if (rows.length === 0) return null;
   return (

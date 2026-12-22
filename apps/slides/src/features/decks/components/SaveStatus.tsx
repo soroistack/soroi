@@ -1,4 +1,4 @@
-import type { SaveState } from "~/features/canvas/components/use-deck-sync";
+import type { SaveState } from "~/features/editor/use-deck-sync";
 import { cn } from "@soroi/ui";
 import { formatRelative } from "~/ui/format-relative";
 

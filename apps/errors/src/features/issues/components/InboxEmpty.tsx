@@ -25,10 +25,12 @@ const TEXT = {
 export function InboxEmpty({
   tab,
   query,
+  environment,
   resolved,
 }: {
   tab: IssueTab;
   query?: string;
+  environment?: string;
   resolved: number;
 }) {
   if (query) {
@@ -39,7 +41,10 @@ export function InboxEmpty({
         actions={
           <Link
             to="."
-            search={{ tab: tab === "inbox" ? undefined : tab }}
+            search={{
+              tab: tab === "inbox" ? undefined : tab,
+              env: environment,
+            }}
             className={buttonVariants({ size: "sm" })}
           >
             Clear the search
@@ -59,7 +64,7 @@ export function InboxEmpty({
         tab === "inbox" && resolved > 0 ? (
           <Link
             to="."
-            search={{ tab: "resolved" }}
+            search={{ tab: "resolved", env: environment }}
             className={buttonVariants({ variant: "ghost", size: "sm" })}
           >
             See {resolved} resolved

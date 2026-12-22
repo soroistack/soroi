@@ -63,13 +63,8 @@ afterAll(async () => {
 });
 
 function json(text: string) {
-  return JSON.parse(text.slice(text.indexOf("\n\n") + 2)) as {
-    slides: {
-      slide: number;
-      id: string;
-      name: string;
-      elements: Record<string, unknown>[];
-    }[];
+  return JSON.parse(text.slice(text.lastIndexOf("\n\n{") + 2)) as {
+    slides: { id: string; kind: string; title?: string }[];
   };
 }
 
@@ -92,134 +87,91 @@ describe("MCP over the Soroi relay", () => {
     expect((await rpc("tools/list", {}, notes)).status).toBe(401);
   });
 
-  it("creates a deck with slides and reads it back inside each slide", async () => {
+  it("creates a deck from slide kinds and reads it back", async () => {
     const created = await call("create_deck", {
       title: "Pitch",
       slides: [
+        { kind: "cover", title: "Tyres changed at your door" },
         {
-          name: "Title",
-          elements: [
-            {
-              type: "text",
-              x: 120,
-              y: 400,
-              text: "Tyres at home",
-              fontSize: 96,
-            },
-          ],
-        },
-        {
-          name: "How",
-          elements: [
-            {
-              ref: "a",
-              type: "rectangle",
-              x: 120,
-              y: 300,
-              width: 400,
-              height: 200,
-              text: "Book",
-            },
-            {
-              ref: "b",
-              type: "rectangle",
-              x: 900,
-              y: 300,
-              width: 400,
-              height: 200,
-              text: "We come",
-            },
-            {
-              type: "arrow",
-              x: 520,
-              y: 400,
-              points: [
-                [0, 0],
-                [380, 0],
-              ],
-              start: "a",
-              end: "b",
-            },
-          ],
+          kind: "chart",
+          title: "Bookings doubled after reminders",
+          chart: {
+            type: "bar",
+            labels: ["Sep", "Oct"],
+            series: [{ values: [41, 83] }],
+            highlight: "Oct",
+          },
+          source: "Booking system",
         },
       ],
     });
     expect(created.isError).toBeFalsy();
-
     const pitch = json((await call("get_deck", { deck: "pitch" })).text);
-    expect(pitch.slides.map((slide) => slide.name)).toEqual(["Title", "How"]);
-    expect(pitch.slides[0]!.elements[0]).toMatchObject({
-      type: "text",
-      x: 120,
-      y: 400,
-      text: "Tyres at home",
-    });
-    const how = pitch.slides[1]!.elements;
-    expect(how.map((element) => element.text)).toEqual([
-      "Book",
-      "We come",
-      undefined,
-    ]);
-    // Arrows point at the refs of the shapes, so the agent can send them back as they are.
-    expect(how[2]).toMatchObject({
-      start: how[0]!.ref,
-      end: how[1]!.ref,
-      x: 520,
-    });
-    expect((await call("search_decks", { query: "we come" })).text).toContain(
+    expect(pitch.slides.map((slide) => slide.kind)).toEqual(["cover", "chart"]);
+    expect((await call("search_decks", { query: "doubled" })).text).toContain(
       '"title": "Pitch"',
     );
   });
 
+  it("refuses slides that break the rules and saves nothing", async () => {
+    const refused = await call("create_deck", {
+      title: "Bad",
+      slides: [
+        {
+          kind: "close",
+          variant: "summary",
+          title: "Thank you!",
+          points: ["x"],
+        },
+      ],
+    });
+    expect(refused.isError).toBe(true);
+    expect(refused.text).toContain("Slide 1: End on the decision");
+    expect((await call("get_deck", { deck: "Bad" })).isError).toBe(true);
+  });
+
   it("adds, replaces, moves and deletes slides", async () => {
-    await call("create_deck", { title: "Plan" });
-    await call("add_slides", {
-      deck: "Plan",
-      slides: [{ name: "Two" }, { name: "Three" }],
+    await call("create_deck", {
+      title: "Plan",
+      slides: [{ kind: "cover", title: "Plan" }],
     });
     await call("add_slides", {
       deck: "Plan",
-      slides: [{ name: "Between" }],
+      slides: [
+        { kind: "statement", text: "Two" },
+        { kind: "statement", text: "Three" },
+      ],
+    });
+    await call("add_slides", {
+      deck: "Plan",
+      slides: [{ kind: "section", title: "Between" }],
       after: 1,
     });
     let plan = json((await call("get_deck", { deck: "Plan" })).text);
-    expect(plan.slides.map((slide) => slide.name)).toEqual([
-      "Slide 1",
-      "Between",
-      "Two",
-      "Three",
+    expect(plan.slides.map((slide) => slide.kind)).toEqual([
+      "cover",
+      "section",
+      "statement",
+      "statement",
     ]);
-
+    const two = plan.slides[2]!.id;
     await call("update_slide", {
       deck: "Plan",
-      slide: "Two",
-      name: "2",
-      elements: [{ type: "ellipse", x: 10, y: 10, text: "new" }],
+      slide: two,
+      content: { kind: "quote", quote: "We came on time.", name: "Mari" },
     });
-    await call("update_slide", {
-      deck: "Plan",
-      slide: "2",
-      elements: [{ type: "diamond", x: 20, y: 20 }],
-    });
-    await call("move_slide", { deck: "Plan", slide: "Three", to: 1 });
+    await call("move_slide", { deck: "Plan", slide: 4, to: 1 });
     expect(
-      (await call("delete_slide", { deck: "Plan", slide: "Between" })).isError,
+      (await call("delete_slide", { deck: "Plan", slide: 3 })).isError,
     ).toBeFalsy();
-
     plan = json((await call("get_deck", { deck: "Plan" })).text);
-    expect(plan.slides.map((slide) => slide.name)).toEqual([
-      "Three",
-      "Slide 1",
-      "2",
+    expect(plan.slides.map((slide) => slide.kind)).toEqual([
+      "statement",
+      "cover",
+      "quote",
     ]);
-    expect(plan.slides[2]!.elements).toEqual([
-      expect.objectContaining({ type: "diamond", x: 20, y: 20 }),
-    ]);
-    const missing = await call("update_slide", {
-      deck: "Plan",
-      slide: 9,
-      name: "x",
-    });
+    expect(plan.slides[2]!.id).toBe(two);
+    const missing = await call("delete_slide", { deck: "Plan", slide: 9 });
     expect(missing).toEqual({
       isError: true,
       text: "No slide 9. The deck has 3 slides.",
@@ -227,7 +179,10 @@ describe("MCP over the Soroi relay", () => {
   });
 
   it("deletes a deck", async () => {
-    await call("create_deck", { title: "Draft" });
+    await call("create_deck", {
+      title: "Draft",
+      slides: [{ kind: "cover", title: "Draft" }],
+    });
     expect((await call("delete_deck", { deck: "Draft" })).isError).toBeFalsy();
     expect((await call("get_deck", { deck: "Draft" })).isError).toBe(true);
   });

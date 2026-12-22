@@ -1,0 +1,1 @@
+ALTER TABLE "app" ADD COLUMN "public_ports" jsonb DEFAULT '[]'::jsonb NOT NULL;

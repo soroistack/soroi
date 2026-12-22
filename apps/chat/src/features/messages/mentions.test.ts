@@ -38,6 +38,14 @@ describe("encodeMentions", () => {
     expect(encodeMentions("@nobody", people)).toBe("@nobody");
   });
 
+  it("finds names inside formatting, not in code or addresses", () => {
+    expect(encodeMentions("_@Mari Tamm_ and **@marika**", people)).toBe(
+      `_<@${mari.userId}>_ and **<@${marika.userId}>**`,
+    );
+    const kept = "`@mari` https://social.dev/@mari x_@mari @mari_x";
+    expect(encodeMentions(kept, people)).toBe(kept);
+  });
+
   it("goes back to names for editing", () => {
     const body = encodeMentions("@Mari Tamm look", people);
     expect(mentionedIds(body)).toEqual([mari.userId]);

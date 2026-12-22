@@ -163,7 +163,10 @@ export const operationsRouter = createTRPCRouter({
         planId: input.planId,
         workspaceId: ctx.workspace.id,
       });
-      if (found?.destructive) assertRecentSignIn(ctx.session.session);
+      // The approval used up the Account check, but a destructive plan may still run within its 15 minutes.
+      if (found?.destructive && ctx.workspace.approvalLevel === "all_2fa") {
+        assertRecentSignIn(ctx.session.session);
+      }
       const result = unwrapRefusal(
         await executePlan(ctx.db, {
           planId: input.planId,

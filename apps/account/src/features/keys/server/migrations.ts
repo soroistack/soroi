@@ -2,8 +2,9 @@ import type pg from "pg";
 import type { Migration } from "~/platform/schema-migrations";
 import { migrateSchema } from "~/platform/schema-migrations";
 
-// Soroi project keys, in schema "keys" of the identity database. Errors, Analytics and Issues read
-// project_keys to check the keys that the SDK sends. See @soroi/suite/project-keys.
+// Soroi project keys, in schema "keys" of the identity database. Deploy's SDK keys page makes and
+// revokes them. Errors, Analytics and Issues read project_keys to check the keys that the SDK sends.
+// See @soroi/suite/project-keys.
 const migrations: Migration[] = [
   {
     id: 1,

@@ -226,7 +226,7 @@ export const tools: McpTool[] = [
     name: "post_message",
     title: "Post a message",
     description:
-      "Posts a message as the person. `channel` is an id, a name like #general, or a person's name or e-mail for a direct message. Pass `thread` to reply in a thread. Mention people with @ and their name or e-mail. Formatting: `code`, ``` blocks, links and workspace emojis as :name: (see list_emojis); no other Markdown. The message shows which agent wrote it.",
+      'Posts a message as the person. `channel` is an id, a name like #general, or a person\'s name or e-mail for a direct message. Pass `thread` to reply in a thread. Mention people with @ and their name or e-mail. Formatting: **bold**, _italic_, ~~strike~~, `code`, ``` blocks, [text](https://link), lines that start with "> ", "- " or "1. ", and workspace emojis as :name: (see list_emojis). No headings, tables or nested lists; a single * is plain text. The message shows which agent wrote it.',
     write: true,
     input: z.object({
       channel: z

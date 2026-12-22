@@ -1,32 +1,46 @@
-import { viewerColor } from "@soroi/suite";
+import { readPinnedApps, viewerColor } from "@soroi/suite";
 // Server functions. Pages import them. In the browser, the TanStack Start compiler turns each body into an RPC call.
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
+import { claimInvites, hasSharedPages } from "~/features/access/server/service";
+import { pageCounts } from "~/features/pages/server/workspace-counts";
 import {
   isValidTimeZone,
   TIME_ZONE_COOKIE,
 } from "~/features/session/time-zone";
-import { pageCounts } from "~/features/pages/server/workspace-counts";
 import { auth } from "~/platform/auth";
+import { db, pool } from "~/platform/db";
 
 // The guard of every signed-in page. Null means signed out.
 export const getSession = createServerFn().handler(async () => {
   const user = await auth.user();
   if (!user) return null;
-  const [current, workspaces] = await Promise.all([
+  // An invite link brings a new person here right after sign-up, so invites turn into access first.
+  await claimInvites(db, user);
+  const [current, workspaces, hasShared] = await Promise.all([
     auth.workspaces.current(),
     auth.workspaces.list(),
+    hasSharedPages(db, user.id),
   ]);
-  const [color, counts] = await Promise.all([
+  const [color, pinnedApps, counts] = await Promise.all([
     viewerColor(auth.workspaces, current?.workspace.id, user.id),
+    readPinnedApps(pool, user.id),
     pageCounts(workspaces.map((row) => row.workspace.id)),
   ]);
   // UTC until the first page load has set the cookie.
   const zone = getCookie(TIME_ZONE_COOKIE);
   return {
-    user: { id: user.id, email: user.email, name: user.name, color },
+    user: {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      color,
+      pinnedApps,
+    },
     timeZone: zone && isValidTimeZone(zone) ? zone : "UTC",
     workspace: current?.workspace ?? null,
+    // A person without a workspace still opens the pages shared with them.
+    hasShared,
     role: current?.role ?? null,
     workspaces: workspaces.map((row) => ({
       ...row.workspace,

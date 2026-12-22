@@ -254,10 +254,11 @@ if [ -d "$DOKKR_DIR/.git" ]; then
     set_env BASE_URL https://deploy.soroi.dev
     set_env POSTGRES_URL "postgres://dokkr:$db_password@127.0.0.1:5432/dokkr"
     set_env AUTH_SECRET "$(openssl rand -base64 48 | tr -d '\n')"
+    set_env DEPLOY_RELAY_SECRET "$(openssl rand -base64 48 | tr -d '\n')"
     set_env ENCRYPTION_KEYS "v1:$(openssl rand -base64 32)"
     set_env HETZNER_API_BASE ""
     set_env AGENT_BINARY_PATH "$DOKKR_DIR/agent/dist/dokkr-agent"
-    warn "Wrote $env_file with fresh AUTH_SECRET, ENCRYPTION_KEYS and POSTGRES_URL. Fill in the rest (docs/deploy.md), then deploy."
+    warn "Wrote $env_file with fresh AUTH_SECRET, DEPLOY_RELAY_SECRET, ENCRYPTION_KEYS and POSTGRES_URL. Copy DEPLOY_RELAY_SECRET to Soroi Account. Fill in the rest (docs/deploy.md), then deploy."
   fi
 fi
 

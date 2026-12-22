@@ -4,6 +4,7 @@ import type { VulnerabilityFeeds } from "~/providers/vulnerability-feeds/feeds";
 import { describe, expect, it } from "vitest";
 import {
   alertsFromCve,
+  alertsFromPackageAdvisory,
   feedSources,
   firstSentence,
 } from "~/features/vulnerabilities/server/feed-sources";
@@ -89,6 +90,38 @@ describe("alertsFromCve", () => {
     expect(
       alertsFromCve(record(["php group php"], { published: false }), "x"),
     ).toEqual([]);
+  });
+});
+
+describe("alertsFromPackageAdvisory", () => {
+  const feeds = {
+    packageDownloads: (_: string, name: string) =>
+      Promise.resolve(name === "vite" ? 320_000_000 : 29_000),
+  } as unknown as VulnerabilityFeeds;
+
+  it("keeps popular packages and drops small ones, so no package list is needed", async () => {
+    const alerts = await alertsFromPackageAdvisory(feeds, "npm", {
+      ghsaId: "GHSA-p4f5-76q4-ffq7",
+      cveId: "CVE-2026-140097",
+      malware: false,
+      summary: "Vite: dev server permits remote code execution",
+      url: "https://github.com/advisories/GHSA-p4f5-76q4-ffq7",
+      publishedAt: "2026-12-16T17:26:37Z",
+      packages: [
+        { name: "vite", range: ">= 8.3.0, < 8.3.7", patched: "8.3.7" },
+        { name: "vite", range: ">= 7.0.0, < 7.3.8", patched: "7.3.8" },
+        { name: "vite-plus", range: "< 1.5.1", patched: "1.5.1" },
+      ],
+    });
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toMatchObject({
+      watch: "vite",
+      ecosystem: "npm",
+      kind: "advisory",
+      id: "CVE-2026-140097",
+      severity: "critical",
+      fix: "8.3.7, 7.3.8",
+    });
   });
 });
 

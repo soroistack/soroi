@@ -5,7 +5,7 @@ import { syncAddresses } from "./app-lifecycle";
 import { appAddressOf } from "./app-network";
 import { dataVolumeName } from "./containers";
 import { readDiskSpace } from "./disk-space";
-import { createHostFactsReader } from "./host-facts";
+import { createHostFactsReader, createHostSecurityReader } from "./host-facts";
 import { readHostState } from "./host-state";
 
 type AppMetrics = HostMetrics["apps"][number];
@@ -166,6 +166,7 @@ export function createHostMetricsCollector(runtime: HostRuntime) {
   const { ctx } = runtime;
   let previousCpu: { total: number; idle: number } | null = null;
   const hostFacts = createHostFactsReader(ctx);
+  const hostSecurity = createHostSecurityReader(ctx);
   let appDisk: ReturnType<typeof parseDockerDiskUsage> | null = null;
   let appDiskAt: number | null = null;
   let measuring = false;
@@ -277,6 +278,7 @@ export function createHostMetricsCollector(runtime: HostRuntime) {
     const host = await hostFacts();
     return {
       ...(host ? { host } : {}),
+      security: await hostSecurity(),
       cpuPercent: await cpuPercent(),
       memoryUsedBytes: memory.used,
       memoryTotalBytes: memory.total,

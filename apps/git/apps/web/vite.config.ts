@@ -14,6 +14,7 @@ export default defineConfig({
     // gitd picks the port and proxies to it, so Vite must not move to another one.
     strictPort: true,
     host: process.env.HOST ?? "127.0.0.1",
+    fs: { allow: ["../..", "../../../../packages"] },
   },
   build: {
     rollupOptions: {

@@ -30,11 +30,13 @@ export function PlanEffects({
                   {step.summary}
                 </span>
                 <span className="text-fg-muted font-mono text-xs tabular-nums">
-                  {!step.paid
-                    ? "Free"
-                    : step.cost.oneOffCents
-                      ? `${formatCents(step.cost.oneOffCents)} now${step.cost.monthlyCents > 0 ? ` + ${formatCents(step.cost.monthlyCents)}/mo` : ""}`
-                      : `${formatCents(step.cost.monthlyCents)}/mo`}
+                  {step.cost.billedSeparately
+                    ? "Billed separately"
+                    : !step.paid
+                      ? "Free"
+                      : step.cost.oneOffCents
+                        ? `${formatCents(step.cost.oneOffCents)} now${step.cost.monthlyCents > 0 ? ` + ${formatCents(step.cost.monthlyCents)}/mo` : ""}`
+                        : `${formatCents(step.cost.monthlyCents)}/mo`}
                 </span>
               </div>
               <ul className="text-fg-muted flex list-disc flex-col gap-1 pl-4 text-[0.8125rem]">
@@ -46,10 +48,15 @@ export function PlanEffects({
           </li>
         ))}
       </ol>
-      <p className="text-fg-subtle text-[0.8125rem]">
-        Steps run in this order. If one fails, Soroi Deploy stops there and
-        keeps what the earlier steps made. Nothing is undone automatically.
-      </p>
+      <details className="group text-[0.8125rem]">
+        <summary className="text-fg-subtle hover:text-fg-muted cursor-pointer">
+          Read more
+        </summary>
+        <p className="text-fg-muted mt-1">
+          Steps run in this order. If one fails, Soroi Deploy stops there and
+          keeps what the earlier steps made. Nothing is undone automatically.
+        </p>
+      </details>
     </div>
   );
 }

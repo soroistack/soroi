@@ -1,12 +1,20 @@
 import { randomUUID } from "node:crypto";
 import type { RelayClaims } from "@soroi/mcp";
 import { signRelayToken } from "@soroi/mcp";
-import { beforeAll, describe, expect, it } from "vitest";
+import { sql } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ingestEvent } from "~/features/events/server/ingest";
+import {
+  issueCounts,
+  listEnvironments,
+  listIssues,
+} from "~/features/issues/server/queries";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
+import { projectSummaries } from "~/features/projects/server/summaries";
 import { saveReport } from "~/features/reports/server/reports";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
+import { pool, statusDb } from "~/platform/postgres";
 import { project } from "~/platform/schema";
 
 // Account sends tools/list and tools/call as the first request, without initialize.
@@ -26,6 +34,7 @@ function rpc(method: string, params: Record<string, unknown>, token?: string) {
 }
 
 const workspaceId = randomUUID();
+const userId = randomUUID();
 const projectId = randomUUID();
 const lastEventId = randomUUID().replaceAll("-", "");
 
@@ -36,7 +45,7 @@ function claims(
 ) {
   return {
     app,
-    userId: randomUUID(),
+    userId,
     workspaceId: workspace,
     access,
     connectionId: randomUUID(),
@@ -44,11 +53,25 @@ function claims(
   } satisfies RelayClaims;
 }
 
+// The MCP endpoint refuses people who are not members of the token's workspace.
+const joined = new Set<string>();
+async function join(workspace: string) {
+  if (joined.has(workspace)) return;
+  joined.add(workspace);
+  await statusDb.execute(
+    sql`insert into auth.workspaces (id, name) values (${workspace}, 'Errors MCP test')`,
+  );
+  await statusDb.execute(
+    sql`insert into auth.members (workspace_id, user_id, role) values (${workspace}, ${userId}, 'member')`,
+  );
+}
+
 async function call(
   name: string,
   args: Record<string, unknown>,
   workspace = workspaceId,
 ) {
+  await join(workspace);
   const token = signRelayToken(
     env.AUTH_SECRET,
     claims("write", "errors", workspace),
@@ -71,7 +94,19 @@ async function toolNames(response: Response) {
   return body.result.tools.map((tool) => tool.name);
 }
 
-beforeAll(() => {
+afterAll(async () => {
+  for (const id of joined) {
+    await statusDb.execute(sql`delete from auth.workspaces where id = ${id}`);
+  }
+  await statusDb.execute(sql`delete from auth.users where id = ${userId}`);
+  await pool.end();
+});
+
+beforeAll(async () => {
+  await statusDb.execute(
+    sql`insert into auth.users (id, email, name) values (${userId}, ${`${userId}@soroi.test`}, 'Tester')`,
+  );
+  await join(workspaceId);
   db.insert(project)
     .values({
       id: projectId,
@@ -171,20 +206,31 @@ describe("MCP over the Soroi relay", () => {
   it("lists the latest issues of all projects, newest first", async () => {
     const workspace = randomUUID();
     const now = Date.now();
-    for (const [name, type, age] of [
-      ["Web", "OldError", 60_000],
-      ["Api", "NewError", 0],
+    const ids = new Map<string, string>();
+    for (const [name, type, age, environment, request] of [
+      ["Web", "OldError", 120_000, "staging", ["POST", "/cart"]],
+      [
+        "Web",
+        "OldError",
+        60_000,
+        "production",
+        ["GET", "https://shop.ee/orders/7?tab=1"],
+      ],
+      ["Api", "NewError", 0, "production", null],
     ] as const) {
-      const id = randomUUID();
-      db.insert(project)
-        .values({
-          id,
-          name,
-          platform: "node",
-          workspaceId: workspace,
-          publicKey: randomUUID(),
-        })
-        .run();
+      const id = ids.get(name) ?? randomUUID();
+      if (!ids.has(name)) {
+        ids.set(name, id);
+        db.insert(project)
+          .values({
+            id,
+            name,
+            platform: "node",
+            workspaceId: workspace,
+            publicKey: randomUUID(),
+          })
+          .run();
+      }
       ingestEvent(db, id, {
         eventId: randomUUID().replaceAll("-", ""),
         platform: "node",
@@ -192,15 +238,39 @@ describe("MCP over the Soroi relay", () => {
         level: "error",
         timestamp: new Date(now - age),
         release: null,
-        environment: "production",
+        environment,
         message: null,
         exception: { type, message: "boom", frames: [] },
-        request: null,
+        request: request
+          ? { method: request[0], url: request[1], headers: {} }
+          : null,
         user: null,
         tags: {},
         breadcrumbs: [],
       });
     }
+    const web = listIssues(
+      db,
+      { workspaceId: workspace },
+      { tab: "inbox" },
+      new Date(),
+    ).find((row) => row.projectName === "Web");
+    expect(web?.environments).toEqual(["production", "staging"]);
+    expect(web?.request).toBe("GET /orders/7");
+    const scope = { workspaceId: workspace };
+    expect(listEnvironments(db, scope)).toEqual(["production", "staging"]);
+    expect(
+      listIssues(
+        db,
+        scope,
+        { tab: "inbox", environment: "staging" },
+        new Date(),
+      ).map((row) => row.projectName),
+    ).toEqual(["Web"]);
+    expect(issueCounts(db, scope, "staging").new).toBe(1);
+    expect(
+      projectSummaries(db, workspace, new Date()).map((row) => row.name),
+    ).toEqual(["Web", "Api"]);
     const listed = await call("list_issues", {}, workspace);
     expect(listed.text).toContain("2 issues in all projects");
     expect(listed.text.indexOf("NewError")).toBeLessThan(

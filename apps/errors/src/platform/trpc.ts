@@ -4,10 +4,12 @@ import superjson from "superjson";
 import { z, ZodError } from "zod/v4";
 import { viewerFromHeaders } from "~/platform/auth";
 import { db } from "~/platform/db";
+import { statusDb } from "~/platform/postgres";
 import { project } from "~/platform/schema";
 
 export const createTRPCContext = async ({ headers }: { headers: Headers }) => ({
   db,
+  statusDb,
   headers,
   viewer: await viewerFromHeaders(headers),
 });
@@ -35,7 +37,8 @@ const t = initTRPC.context<TRPCContext>().create({
 export const createTRPCRouter = t.router;
 export const publicProcedure = t.procedure;
 
-// Projects belong to the active Soroi workspace, so every member of it sees them.
+// Projects, monitors, incidents and status pages belong to the active Soroi workspace,
+// so every member of it sees and changes them.
 export const memberProcedure = publicProcedure.use(({ ctx, next }) => {
   if (!ctx.viewer)
     throw new TRPCError({ code: "UNAUTHORIZED", message: "Sign in first." });
@@ -44,7 +47,12 @@ export const memberProcedure = publicProcedure.use(({ ctx, next }) => {
       code: "FORBIDDEN",
       message: "Pick a workspace first.",
     });
-  return next({ ctx: { workspaceId: ctx.viewer.workspaceId } });
+  return next({
+    ctx: {
+      workspaceId: ctx.viewer.workspaceId,
+      actor: { userId: ctx.viewer.id, workspaceId: ctx.viewer.workspaceId },
+    },
+  });
 });
 
 export const projectProcedure = memberProcedure

@@ -9,4 +9,3 @@ dist/
 .data/
 .claude/settings.local.json
 .claude/worktrees/
-public/fonts/

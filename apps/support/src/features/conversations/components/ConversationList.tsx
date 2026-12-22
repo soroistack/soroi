@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { cn, inputClasses } from "@soroi/ui";
+import { useEffect, useRef, useState } from "react";
+import { cn, focusFindField, inputClasses, useFindShortcut } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { Search } from "lucide-react";
@@ -20,6 +20,9 @@ export function ConversationList() {
     }),
   );
   const [query, setQuery] = useState(search.q ?? "");
+  const searchBox = useRef<HTMLInputElement>(null);
+  // An open conversation keeps the browser find bar for its messages.
+  useFindShortcut(() => focusFindField(searchBox.current), !params.number);
 
   // Typing waits a moment before the URL changes, so each key does not load the list again.
   useEffect(() => {
@@ -41,6 +44,7 @@ export function ConversationList() {
         <label className="relative">
           <Search className="text-fg-subtle pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
           <input
+            ref={searchBox}
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}

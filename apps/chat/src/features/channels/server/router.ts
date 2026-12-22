@@ -8,6 +8,7 @@ import {
   markRead,
   openDirect,
   sidebar,
+  unreadChannelCounts,
   updateChannel,
 } from "~/features/channels/server/service";
 import { publish } from "~/features/live/server/live-bus";
@@ -17,6 +18,9 @@ const channelId = z.object({ channelId: z.uuid() });
 
 export const channelsRouter = createTRPCRouter({
   sidebar: memberProcedure.query(({ ctx }) => sidebar(ctx.db, ctx.actor)),
+  unreadByWorkspace: memberProcedure.query(({ ctx }) =>
+    unreadChannelCounts(ctx.db, ctx.actor.userId),
+  ),
   browse: memberProcedure.query(({ ctx }) => browseChannels(ctx.db, ctx.actor)),
   get: memberProcedure
     .input(channelId)

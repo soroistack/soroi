@@ -7,6 +7,7 @@ import deploy from "./logos/deploy.svg?url";
 import design from "./logos/design.svg?url";
 import docs from "./logos/docs.svg?url";
 import files from "./logos/files.svg?url";
+import pdf from "./logos/pdf.svg?url";
 import errors from "./logos/errors.svg?url";
 import git from "./logos/git.svg?url";
 import issues from "./logos/issues.svg?url";
@@ -19,7 +20,6 @@ import secrets from "./logos/secrets.svg?url";
 import sheets from "./logos/sheets.svg?url";
 import slides from "./logos/slides.svg?url";
 import split from "./logos/split.svg?url";
-import status from "./logos/status.svg?url";
 import support from "./logos/support.svg?url";
 import soroi from "./logos/soroi.svg?url";
 import time from "./logos/time.svg?url";
@@ -34,6 +34,7 @@ export const appLogos: Record<SuiteAppId, string> = {
   design,
   docs,
   files,
+  pdf,
   errors,
   git,
   issues,
@@ -46,7 +47,6 @@ export const appLogos: Record<SuiteAppId, string> = {
   sheets,
   slides,
   split,
-  status,
   support,
   time,
   translate,

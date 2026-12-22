@@ -32,6 +32,8 @@ export const auth = createAuth({
     acceptInvite: accountUrl("/invite"),
   },
   workspaces: { roles: ROLES },
+  // Burrow opens Files over WebDAV with an API token. The own prefix keeps the token out of other suite apps.
+  tokens: { prefix: "fi" },
   rateLimit: env.APP_ENV !== "test",
   devLogin: env.DEV_LOGIN,
 });

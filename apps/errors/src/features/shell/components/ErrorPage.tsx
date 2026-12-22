@@ -5,7 +5,7 @@ export function ErrorPage(props: ErrorComponentProps) {
   return (
     <SoroiErrorPage
       {...props}
-      appName="Soroi Errors"
+      appName="Soroi Monitor"
       homeLabel="All projects"
     />
   );
