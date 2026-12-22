@@ -6,13 +6,13 @@ KAA-113 asks for clearly less battery use than Google Maps location sharing. Thi
 
 Location sharing costs battery in four places: the radio that finds the position (GPS costs most, Wi-Fi scans less, cell almost nothing), CPU wake-ups, network uploads, and a process that stays alive. Find cuts each one.
 
-| Cost | Find | Why it is cheap |
-| --- | --- | --- |
-| GPS | Only for a ping: a viewer opened the map and the fix on the server is older than 2 minutes. At most one ping per 2 minutes. | A still phone with nobody looking never turns on GPS. |
-| Position while moving | iOS: a geofence chain, one Wi-Fi fix per fence exit. Android: Balanced priority (Wi-Fi and cell), 5 min / 100 m filter. | iOS watches fences with cell and Wi-Fi changes it makes anyway. Android's fused provider shares fixes with other apps. |
-| Wake-ups | iOS: one per fence exit. Fences grow with speed: 150 m walking, about 1.5 km by car. Android: one per batch (15 min and 300 m). | No timer. A still phone wakes zero times. |
-| Uploads | Only after a real move (further than the fix error and 50 m), plus pings. Failed uploads wait and go together. | One small HTTPS request per move, not per fix. |
-| Live process | iOS: none, the system starts the app for a fence exit. Android: a foreground service (needed, since a killed app does not wake for a geofence). | |
+| Cost                  | Find                                                                                                                                            | Why it is cheap                                                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| GPS                   | Only for a ping: a viewer opened the map and the fix on the server is older than 2 minutes. At most one ping per 2 minutes.                     | A still phone with nobody looking never turns on GPS.                                                                  |
+| Position while moving | iOS: a geofence chain, one Wi-Fi fix per fence exit. Android: Balanced priority (Wi-Fi and cell), 5 min / 100 m filter.                         | iOS watches fences with cell and Wi-Fi changes it makes anyway. Android's fused provider shares fixes with other apps. |
+| Wake-ups              | iOS: one per fence exit. Fences grow with speed: 150 m walking, about 1.5 km by car. Android: one per batch (15 min and 300 m).                 | No timer. A still phone wakes zero times.                                                                              |
+| Uploads               | Only after a real move (further than the fix error and 50 m), plus pings. Failed uploads wait and go together.                                  | One small HTTPS request per move, not per fix.                                                                         |
+| Live process          | iOS: none, the system starts the app for a fence exit. Android: a foreground service (needed, since a killed app does not wake for a geofence). |                                                                                                                        |
 
 Motion and Fitness (`getMotionActivityAsync`) is read once per fence exit on iOS, to pick the next fence size. It runs on the motion coprocessor.
 
