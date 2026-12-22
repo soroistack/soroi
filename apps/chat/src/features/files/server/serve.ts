@@ -43,6 +43,13 @@ export async function serveFile(request: Request, fileId: string) {
   } catch {
     return notFound();
   }
+  const response = await fileResponse(row);
+  for (const cookie of cookies) response.headers.append("set-cookie", cookie);
+  return response;
+}
+
+/** The file itself. The caller has checked who asks. */
+export async function fileResponse(row: typeof attachment.$inferSelect) {
   const path = filePath(row.id);
   const info = await stat(path).catch(() => null);
   if (!info) return notFound();
@@ -55,7 +62,6 @@ export async function serveFile(request: Request, fileId: string) {
     "Cache-Control": "private, max-age=31536000, immutable",
     "Content-Security-Policy": "default-src 'none'; sandbox",
   });
-  for (const cookie of cookies) headers.append("set-cookie", cookie);
   return new Response(
     Readable.toWeb(createReadStream(path)) as ReadableStream<Uint8Array>,
     { headers },

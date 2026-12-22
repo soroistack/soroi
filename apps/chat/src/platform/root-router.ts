@@ -1,3 +1,4 @@
+import { bridgesRouter } from "~/features/bridges/server/router";
 import { channelsRouter } from "~/features/channels/server/router";
 import { emojisRouter } from "~/features/emojis/server/router";
 import { membersRouter } from "~/features/members/server/router";
@@ -13,6 +14,7 @@ export const appRouter = createTRPCRouter({
   emojis: emojisRouter,
   sync: syncRouter,
   webhooks: webhooksRouter,
+  bridges: bridgesRouter,
 });
 
 export type AppRouter = typeof appRouter;

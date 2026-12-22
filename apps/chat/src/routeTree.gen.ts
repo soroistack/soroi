@@ -23,6 +23,7 @@ import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as AppCChannelIdRouteImport } from './routes/_app.c.$channelId'
 import { Route as ApiHooksSecretRouteImport } from './routes/api.hooks.$secret'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
+import { Route as ApiBridgesTelegramBotIdRouteImport } from './routes/api.bridges.telegram.$botId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -93,6 +94,11 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   path: '/api/trpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBridgesTelegramBotIdRoute = ApiBridgesTelegramBotIdRouteImport.update({
+  id: '/api/bridges/telegram/$botId',
+  path: '/api/bridges/telegram/$botId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/c/$channelId': typeof AppCChannelIdRoute
   '/api/hooks/$secret': typeof ApiHooksSecretRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/bridges/telegram/$botId': typeof ApiBridgesTelegramBotIdRoute
 }
 export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/c/$channelId': typeof AppCChannelIdRoute
   '/api/hooks/$secret': typeof ApiHooksSecretRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/bridges/telegram/$botId': typeof ApiBridgesTelegramBotIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -140,6 +148,7 @@ export interface FileRoutesById {
   '/_app/c/$channelId': typeof AppCChannelIdRoute
   '/api/hooks/$secret': typeof ApiHooksSecretRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/bridges/telegram/$botId': typeof ApiBridgesTelegramBotIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/c/$channelId'
     | '/api/hooks/$secret'
     | '/api/trpc/$'
+    | '/api/bridges/telegram/$botId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/mcp'
@@ -172,6 +182,7 @@ export interface FileRouteTypes {
     | '/c/$channelId'
     | '/api/hooks/$secret'
     | '/api/trpc/$'
+    | '/api/bridges/telegram/$botId'
   id:
     | '__root__'
     | '/_app'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/_app/c/$channelId'
     | '/api/hooks/$secret'
     | '/api/trpc/$'
+    | '/api/bridges/telegram/$botId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -200,6 +212,7 @@ export interface RootRouteChildren {
   AuthSplatRoute: typeof AuthSplatRoute
   ApiHooksSecretRoute: typeof ApiHooksSecretRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
+  ApiBridgesTelegramBotIdRoute: typeof ApiBridgesTelegramBotIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -302,6 +315,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTrpcSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/bridges/telegram/$botId': {
+      id: '/api/bridges/telegram/$botId'
+      path: '/api/bridges/telegram/$botId'
+      fullPath: '/api/bridges/telegram/$botId'
+      preLoaderRoute: typeof ApiBridgesTelegramBotIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -333,6 +353,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthSplatRoute: AuthSplatRoute,
   ApiHooksSecretRoute: ApiHooksSecretRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
+  ApiBridgesTelegramBotIdRoute: ApiBridgesTelegramBotIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

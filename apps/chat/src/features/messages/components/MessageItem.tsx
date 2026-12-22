@@ -94,7 +94,7 @@ export function MessageItem({
             <span className="text-sm font-semibold">
               {message.botName ?? nameOf(message.authorId)}
             </span>
-            {message.botName ? <BotMark /> : null}
+            {message.botName && !message.via ? <BotMark /> : null}
             <time
               dateTime={message.createdAt.toISOString()}
               title={shortStamp(message.createdAt, session.timeZone)}

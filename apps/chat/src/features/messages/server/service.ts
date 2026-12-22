@@ -2,6 +2,7 @@ import type { Actor } from "~/platform/actor";
 import type { Db, DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import { queueBridgeJobs, wakeBridges } from "~/features/bridges/server/jobs";
 import { channel, channelMember } from "~/features/channels/server/schema";
 import {
   audienceOf,
@@ -248,6 +249,7 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
   notify.delete(actor.userId);
 
   let queued = 0;
+  let bridged = 0;
   const saved = await db.transaction(async (tx) => {
     const [row] = await tx
       .insert(message)
@@ -299,9 +301,11 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
         ),
       );
     queued = await queueMessageEvent(tx, room, row!, people);
+    bridged = await queueBridgeJobs(tx, row!);
     return row!;
   });
   if (queued) wakeDeliveries(db);
+  if (bridged) wakeBridges(db);
 
   publish({
     workspaceId: actor.workspaceId,
@@ -359,6 +363,7 @@ export async function editMessage(
     .set({ body, mentions, notify: [...notify], editedAt: new Date() })
     .where(eq(message.id, row.id))
     .returning();
+  if (await queueBridgeJobs(db, row)) wakeBridges(db);
   publish({
     workspaceId: actor.workspaceId,
     channelId: row.channelId,
@@ -380,6 +385,7 @@ export async function deleteMessage(db: Db, actor: Actor, messageId: string) {
       message: "You can delete only your own messages.",
     });
   const { channel: room } = await readableChannel(db, actor, row.channelId);
+  let bridged = 0;
   const files = await db.transaction(async (tx) => {
     await tx
       .update(message)
@@ -390,12 +396,14 @@ export async function deleteMessage(db: Db, actor: Actor, messageId: string) {
         .update(message)
         .set({ replyCount: sql`greatest(${message.replyCount} - 1, 0)` })
         .where(eq(message.id, row.parentId));
+    bridged = await queueBridgeJobs(tx, row);
     return tx
       .delete(attachment)
       .where(eq(attachment.messageId, row.id))
       .returning({ id: attachment.id });
   });
   await removeFiles(files.map((file) => file.id));
+  if (bridged) wakeBridges(db);
   publish({
     workspaceId: actor.workspaceId,
     channelId: row.channelId,

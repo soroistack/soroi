@@ -47,6 +47,7 @@ export function useLiveUpdates() {
         void queryClient.invalidateQueries(
           trpc.channels.get.queryFilter({ channelId: event.channelId }),
         );
+        void queryClient.invalidateQueries(trpc.bridges.pathFilter());
       }
     };
     return () => source.close();

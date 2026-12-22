@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Avatar } from "@soroi/ui";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Hash, Settings2 } from "lucide-react";
+import { LinkedPlaces } from "~/features/bridges/components/LinkedPlaces";
 import { ChannelSettingsDialog } from "~/features/channels/components/ChannelSettingsDialog";
 import { useMembers } from "~/features/members/components/use-members";
 
@@ -40,6 +41,7 @@ export function ChannelHeader({ channel }: { channel: ChannelData }) {
           </p>
         ) : null}
       </div>
+      <LinkedPlaces channelId={channel.id} />
       {channel.kind === "channel" ? (
         <button
           type="button"
