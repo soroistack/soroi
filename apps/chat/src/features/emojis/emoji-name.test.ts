@@ -3,6 +3,7 @@ import {
   customName,
   isReactionShape,
   nameFromFile,
+  nameProblems,
 } from "~/features/emojis/emoji-name";
 import { searchEmojis } from "~/features/emojis/emoji-search";
 import { applyReaction } from "~/features/emojis/reaction-list";
@@ -13,6 +14,18 @@ describe("emoji names", () => {
     expect(nameFromFile("pack/Party Parrot.gif")).toBe("party_parrot");
     expect(nameFromFile("__-blob+1.png")).toBe("blob+1");
     expect(nameFromFile(".png")).toBe("");
+  });
+
+  it("finds the names to fix in a list", () => {
+    expect(
+      nameProblems([":Cat:", "cat", "x", "dog", "owl"], new Set(["dog"])),
+    ).toEqual([
+      ":cat: is in this list twice.",
+      ":cat: is in this list twice.",
+      expect.stringContaining("2 to 32 characters"),
+      ":dog: is taken.",
+      null,
+    ]);
   });
 
   it("knows one emoji from text", () => {
