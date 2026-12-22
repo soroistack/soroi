@@ -1,3 +1,4 @@
+import type { Stored } from "@soroi/encryption";
 import {
   customType,
   integer,
@@ -17,7 +18,8 @@ export const file = notesSchema.table("file", {
   workspaceId: uuid().notNull(),
   mime: text().notNull(),
   size: integer().notNull(),
-  bytes: bytea().notNull(),
+  // Encrypted at rest. `size` is the size of the image itself.
+  bytes: bytea().$type<Stored<Buffer>>().notNull(),
   createdBy: uuid().notNull(),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });

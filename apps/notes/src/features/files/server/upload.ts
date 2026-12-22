@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { sealBytes } from "@soroi/encryption";
 import { and, eq } from "drizzle-orm";
 import { pageAccess } from "~/features/access/server/schema";
 import { IMAGE_TYPES, MAX_FILE_BYTES } from "~/features/files/file-limits";
@@ -5,6 +7,7 @@ import { file } from "~/features/files/server/schema";
 import { page } from "~/features/pages/server/schema";
 import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
+import { keys } from "~/platform/encryption";
 
 const UUID = /^[0-9a-f-]{36}$/;
 
@@ -52,15 +55,15 @@ export async function uploadFile(request: Request) {
     return fail(413, "The image is bigger than 10 MB.");
   }
 
-  const [saved] = await db
-    .insert(file)
-    .values({
-      workspaceId,
-      mime: upload.type,
-      size: upload.size,
-      bytes: Buffer.from(await upload.arrayBuffer()),
-      createdBy: user.id,
-    })
-    .returning({ id: file.id });
-  return Response.json({ url: `/files/${saved!.id}` });
+  const id = randomUUID();
+  const bytes = Buffer.from(await upload.arrayBuffer());
+  await db.insert(file).values({
+    id,
+    workspaceId,
+    mime: upload.type,
+    size: upload.size,
+    bytes: sealBytes(keys, "notes.file.bytes", id, bytes),
+    createdBy: user.id,
+  });
+  return Response.json({ url: `/files/${id}` });
 }

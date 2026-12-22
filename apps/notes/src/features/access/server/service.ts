@@ -5,8 +5,11 @@ import { authMember, authUser } from "~/features/access/server/auth-tables";
 import { pageAccess } from "~/features/access/server/schema";
 import { pageTitle } from "~/features/pages/page-cache";
 import { page } from "~/features/pages/server/schema";
+import { openSummary, openTitle } from "~/features/pages/server/sealed-page";
+import { storedExcerpt } from "~/features/pages/server/service";
 import { accountUrl } from "~/platform/account-links";
 import { escapeHtml as escape, sendEmail } from "~/platform/email";
+import { keys } from "~/platform/encryption";
 import { env } from "~/platform/env";
 
 export type Viewer = { id: string; email: string; emailVerified: boolean };
@@ -160,12 +163,16 @@ export async function invite(
     invitedBy: inviterId,
   });
   // A failed send keeps the access. The person then gets the link to pass on.
-  const sent = await sendInvite(db, inviterId, found, email, !!account).catch(
-    (error: unknown) => {
-      console.error("Page invite e-mail failed", error);
-      return false;
-    },
-  );
+  const sent = await sendInvite(
+    db,
+    inviterId,
+    { id: found.id, title: openTitle(keys, found) },
+    email,
+    !!account,
+  ).catch((error: unknown) => {
+    console.error("Page invite e-mail failed", error);
+    return false;
+  });
   if (account) return { result: "added", link: null };
   return sent
     ? { result: "sent", link: null }
@@ -194,12 +201,12 @@ export async function removeAccess(
 }
 
 // Pages of other workspaces that people shared with the viewer.
-export function sharedWithMe(db: DbOrTx, userId: string) {
-  return db
+export async function sharedWithMe(db: DbOrTx, userId: string) {
+  const rows = await db
     .select({
       id: page.id,
       title: page.title,
-      excerpt: sql<string>`left(${page.text}, 160)`,
+      excerpt: storedExcerpt,
       updatedAt: page.updatedAt,
       sharedBy: sql<string>`coalesce(nullif(trim(${authUser.name}), ''), ${authUser.email}, '')`,
     })
@@ -208,6 +215,7 @@ export function sharedWithMe(db: DbOrTx, userId: string) {
     .leftJoin(authUser, eq(authUser.id, pageAccess.invitedBy))
     .where(eq(pageAccess.userId, userId))
     .orderBy(desc(page.updatedAt));
+  return rows.map((row) => openSummary(keys, row));
 }
 
 // Turns invites to the viewer's verified e-mail into access. A page the viewer has already keeps one row.

@@ -2,8 +2,10 @@ import { accountDatabaseRole } from "@soroi/suite/apps";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
+import { checkKeys, keys } from "~/platform/encryption";
 
-// The release command of the image. It migrates only this app's own schema.
+// The release command of the image. It migrates only this app's own schema. A missing key stops it, so
+// the old version goes on.
 const pool = new pg.Pool({
   connectionString: process.env.POSTGRES_URL,
   options: "-c timezone=UTC",
@@ -15,6 +17,7 @@ async function release() {
     migrationsSchema: "drizzle",
     migrationsTable: "__notes_migrations",
   });
+  await checkKeys(pool, keys);
   await grantCalendar();
   await pool.end();
   console.info("Migrated.");
@@ -44,7 +47,7 @@ async function grantCalendar() {
       `grant update (plan, updated_at, updated_by) on notes.page to ${quoted}`,
     );
     await client.query(
-      `grant insert (workspace_id, title, doc, plan, created_by, updated_by) on notes.page to ${quoted}`,
+      `grant insert (id, workspace_id, title, doc, plan, created_by, updated_by) on notes.page to ${quoted}`,
     );
     await client.query(`grant delete on notes.page to ${quoted}`);
     await client.query("commit");

@@ -1,9 +1,12 @@
 import { deflateSync } from "node:zlib";
 import type { DocNode } from "~/features/pages/doc";
 import type { PagePlan } from "~/features/pages/plan";
+import { sealBytes } from "@soroi/encryption";
 import { sql } from "drizzle-orm";
-import { docLinks, docText } from "~/features/pages/doc";
+import { docLinks } from "~/features/pages/doc";
+import { sealDoc, sealTitle } from "~/features/pages/server/sealed-page";
 import { db, pool } from "~/platform/db";
+import { keys } from "~/platform/encryption";
 import { file, page, pageLink } from "~/platform/schema";
 
 // Adds demo pages to the Acme workspace. Fixed ids keep the test links stable.
@@ -204,16 +207,15 @@ await db.transaction(async (tx) => {
     workspaceId: workspace.id,
     mime: "image/png",
     size: bytes.length,
-    bytes,
+    bytes: sealBytes(keys, "notes.file.bytes", ids.photo, bytes),
     createdBy: owner.id,
   });
   await tx.insert(page).values(
     pages.map((row, i) => ({
       id: row.id,
       workspaceId: workspace.id,
-      title: row.title,
-      doc: row.doc,
-      text: docText(row.doc),
+      title: sealTitle(keys, row.id, row.title),
+      ...sealDoc(keys, row.id, row.doc),
       shareId: row.shareId ?? null,
       plan: plans[row.id] ?? null,
       createdBy: owner.id,

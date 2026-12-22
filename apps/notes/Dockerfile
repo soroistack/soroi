@@ -15,6 +15,7 @@ COPY packages/suite packages/suite
 COPY packages/sdk/src packages/sdk/src
 COPY packages/ui packages/ui
 COPY packages/mcp packages/mcp
+COPY packages/encryption packages/encryption
 COPY --from=auth /repo/packages/auth/packages/auth packages/auth/packages/auth
 RUN cd packages/suite && pnpm install --frozen-lockfile
 RUN cd packages/ui && pnpm install --frozen-lockfile
@@ -27,7 +28,7 @@ ENV VITE_APP_ENV=$VITE_APP_ENV
 ARG VITE_SOROI_DOMAIN=soroi.dev
 ENV VITE_SOROI_DOMAIN=$VITE_SOROI_DOMAIN
 RUN pnpm exec vite build
-RUN pnpm exec esbuild scripts/release.ts --bundle --platform=node --format=cjs --external:pg-native --outfile=.output/release.cjs
+RUN pnpm exec esbuild scripts/release.ts scripts/encrypt.ts scripts/decrypt.ts --bundle --platform=node --format=cjs --external:pg-native --outdir=.output --out-extension:.js=.cjs
 
 FROM node:24-bookworm-slim
 WORKDIR /app

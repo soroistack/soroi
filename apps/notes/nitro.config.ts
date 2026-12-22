@@ -7,6 +7,7 @@ export default defineConfig({
   plugins: [
     "./server-plugins/security-headers.ts",
     "./server-plugins/errors.ts",
+    "./server-plugins/encryption.ts",
   ],
   routeRules: { "/**": { headers: SECURITY_HEADERS } },
   handlers: [
