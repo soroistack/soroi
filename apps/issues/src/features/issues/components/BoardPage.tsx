@@ -140,7 +140,7 @@ export function BoardPage({
   });
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex h-0 min-h-96 grow flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3 px-4 sm:px-8">
         <nav
           aria-label="Teams"
@@ -214,7 +214,7 @@ export function BoardPage({
       </div>
 
       <DndContext {...drag.context}>
-        <div className="flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-8 sm:scroll-px-8 sm:px-8">
+        <div className="flex min-h-0 flex-1 snap-x scroll-px-4 gap-2 overflow-x-auto px-4 sm:scroll-px-8 sm:px-8">
           {columns.map((state) => {
             const columnCards = cardsIn(state.id);
             return (
