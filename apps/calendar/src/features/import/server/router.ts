@@ -9,9 +9,7 @@ export const importRouter = createTRPCRouter({
   // A mutation only because thousands of ids do not fit in the URL of a query.
   known: personProcedure
     .input(knownEventsInput)
-    .mutation(({ ctx, input }) =>
-      knownEvents(ctx.db, ctx.actor, input.importIds),
-    ),
+    .mutation(({ ctx, input }) => knownEvents(ctx.db, ctx.actor, input)),
 
   run: personProcedure
     .input(runImportInput)

@@ -30,6 +30,7 @@ export function ImportPage() {
       throw new Error("The file is larger than 20 MB.");
     const ics = readIcs(await file.text(), session.timeZone);
     const known = await trpcClient.import.known.mutate({
+      calendarId: target.current!.value,
       importIds: [
         ...new Set(
           ics.events.flatMap(({ uid, fields }) => [uid, fields.importId]),

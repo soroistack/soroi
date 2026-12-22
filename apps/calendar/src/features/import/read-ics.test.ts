@@ -21,6 +21,17 @@ const startsOf = (file: ReturnType<typeof readIcs>, until: string) =>
     .sort();
 
 describe("readIcs", () => {
+  it("skips a rule that never gives a day and takes out NUL characters", () => {
+    const file = read(
+      "UID:never\nSUMMARY:Never\nDTSTART:20260131T100000Z\nRRULE:FREQ=DAILY;BYMONTH=2;BYMONTHDAY=30",
+      "UID:nul\nSUMMARY:Kohv\0\nDTSTART:20260131T100000Z",
+    );
+    expect(file.events.map(({ fields }) => fields.title)).toEqual(["Kohv"]);
+    expect(file.skipped).toEqual([
+      { name: "Never", reason: "its date could not be read" },
+    ]);
+  });
+
   it("keeps a weekly series on its wall-clock time", () => {
     const file = read(
       "UID:trenn\nSUMMARY:Trenn\nDTSTART;TZID=Europe/Tallinn:20261020T180000\nDTEND;TZID=Europe/Tallinn:20261020T193000\nRRULE:FREQ=WEEKLY;BYDAY=TU,TH",

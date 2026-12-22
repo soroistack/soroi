@@ -1,6 +1,22 @@
-import type ICAL from "ical.js";
 import { TZDate } from "@date-fns/tz";
+import ICAL from "ical.js";
 import { isValidTimeZone } from "~/features/views/days";
+
+// ical.js searches forever for a day that never comes, like a daily rule for 30 February. That
+// would stop the whole server on a feed, so a long search without a hit throws.
+const MAX_MISSES = 100_000;
+let misses = 0;
+const iterator = ICAL.RecurIterator.prototype;
+const isHit = iterator.check_contracting_rules;
+iterator.check_contracting_rules = function () {
+  const hit = isHit.call(this);
+  misses = hit ? 0 : misses + 1;
+  if (misses > MAX_MISSES) {
+    misses = 0;
+    throw new Error("A repeat rule never gives a day");
+  }
+  return hit;
+};
 
 // Whole days go to UTC midnight. A time in a zone the file describes (VTIMEZONE) converts with
 // it. Many files name an IANA zone without describing it; ical.js then sees a floating time,

@@ -34,6 +34,7 @@ export const importedEvent = z.object({
 export type ImportedEvent = z.infer<typeof importedEvent>;
 
 export const knownEventsInput = z.object({
+  calendarId: z.uuid(),
   // The id of every event, and the id of the series it came from.
   importIds: z.array(importId).max(2 * MAX_IMPORTED_EVENTS),
 });

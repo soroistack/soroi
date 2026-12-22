@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { ImportedEvent } from "~/features/import/import-input";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { share } from "~/features/calendars/server/schema";
 import {
   createCalendar,
   listCalendars,
@@ -45,7 +46,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await db.execute(
-    sql`delete from calendar.calendar where owner_id = ${owner.userId}`,
+    sql`delete from calendar.calendar where owner_id in (${owner.userId}, ${other.userId})`,
   );
   await db.execute(
     sql`delete from auth.users where id in (${owner.userId}, ${other.userId})`,
@@ -63,9 +64,9 @@ describe("importEvents", () => {
     await updateEvent(db, owner, b!.id, { title: "Minu pealkiri" });
 
     expect(
-      (await knownEvents(db, owner, ["a", "b", "c"])).sort((x, y) =>
-        x.importId.localeCompare(y.importId),
-      ),
+      (
+        await knownEvents(db, owner, { calendarId, importIds: ["a", "b", "c"] })
+      ).sort((x, y) => x.importId.localeCompare(y.importId)),
     ).toEqual([
       { importId: "a", edited: false },
       { importId: "b", edited: true },
@@ -86,8 +87,39 @@ describe("importEvents", () => {
     ]);
   });
 
+  it("leaves the same meeting alone in a calendar somebody shared", async () => {
+    await db
+      .insert(share)
+      .values({ calendarId, userId: other.userId, level: "edit" });
+    await importEvents(db, owner, {
+      calendarId,
+      events: [imported("meeting", "Koosolek")],
+    });
+    await listCalendars(db, other);
+    const mine = await createCalendar(db, other, {
+      name: "Minu",
+      color: "sky",
+    });
+    await importEvents(db, other, {
+      calendarId: mine.id,
+      events: [imported("meeting", "Minu märkmetega")],
+    });
+    const rows = await db
+      .select({ title: event.title, calendarId: event.calendarId })
+      .from(event)
+      .where(eq(event.importId, "meeting"))
+      .orderBy(event.title);
+    expect(rows).toEqual([
+      { title: "Koosolek", calendarId },
+      { title: "Minu märkmetega", calendarId: mine.id },
+    ]);
+    await db.delete(share).where(eq(share.calendarId, calendarId));
+  });
+
   it("does not reach the calendars of another person", async () => {
-    expect(await knownEvents(db, other, ["a"])).toEqual([]);
+    expect(
+      await knownEvents(db, other, { calendarId, importIds: ["a"] }),
+    ).toEqual([]);
     await expect(
       importEvents(db, other, { calendarId, events: [imported("z", "Z")] }),
     ).rejects.toThrow();

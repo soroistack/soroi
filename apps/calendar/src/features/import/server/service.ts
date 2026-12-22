@@ -1,9 +1,12 @@
 import type { z } from "zod/v4";
 import type { Actor } from "~/features/calendars/server/service";
-import type { runImportInput } from "~/features/import/import-input";
+import type {
+  knownEventsInput,
+  runImportInput,
+} from "~/features/import/import-input";
 import type { KnownEvent } from "~/features/import/plan-events";
 import type { DbOrTx } from "~/platform/db";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import {
   requireCalendar,
   visibleCalendars,
@@ -13,8 +16,14 @@ import { checkFields } from "~/features/events/server/service";
 
 const edited = sql<boolean>`${event.updatedAt} > ${event.importedAt}`;
 
-// Looks in every calendar the person can change, so an event moved to another one is found too.
-async function importedEvents(db: DbOrTx, actor: Actor, importIds: string[]) {
+// Finds what the person imported, in every calendar they can change, so a moved event is found too.
+// Two people can have the same meeting: what somebody else imported counts only in the target.
+async function importedEvents(
+  db: DbOrTx,
+  actor: Actor,
+  calendarId: string,
+  importIds: string[],
+) {
   const calendars = (await visibleCalendars(db, actor))
     .filter((row) => row.role !== "view" && !row.feed)
     .map((row) => row.id);
@@ -31,16 +40,18 @@ async function importedEvents(db: DbOrTx, actor: Actor, importIds: string[]) {
       and(
         inArray(event.calendarId, calendars),
         inArray(event.importId, importIds),
+        or(eq(event.createdBy, actor.userId), eq(event.calendarId, calendarId)),
       ),
-    );
+    )
+    .orderBy(sql`${event.calendarId} = ${calendarId}`);
 }
 
 export async function knownEvents(
   db: DbOrTx,
   actor: Actor,
-  importIds: string[],
+  { calendarId, importIds }: z.infer<typeof knownEventsInput>,
 ): Promise<KnownEvent[]> {
-  const rows = await importedEvents(db, actor, importIds);
+  const rows = await importedEvents(db, actor, calendarId, importIds);
   return rows.map((row) => ({ importId: row.importId, edited: row.edited }));
 }
 
@@ -70,6 +81,7 @@ export async function importEvents(
         await importedEvents(
           tx,
           actor,
+          calendarId,
           rows.map((row) => row.importId),
         )
       ).map((row) => [row.importId, row]),

@@ -161,3 +161,9 @@ describe("normalizeFeedUrl", () => {
     expect(() => normalizeFeedUrl("not a link")).toThrow();
   });
 });
+
+it("gives up on a repeat rule that never gives a day", () => {
+  const feed =
+    "BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:never\nDTSTART:20260131T100000Z\nRRULE:FREQ=DAILY;BYMONTH=2;BYMONTHDAY=30\nEND:VEVENT\nEND:VCALENDAR";
+  expect(() => parseFeed(feed, now)).toThrow("never gives a day");
+});

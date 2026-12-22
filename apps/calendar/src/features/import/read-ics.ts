@@ -40,7 +40,7 @@ const SINGLE: SeriesRule = {
 function readCalendars(text: string): ICAL.Component[] {
   let parsed: unknown[];
   try {
-    parsed = ICAL.parse(text) as unknown[];
+    parsed = ICAL.parse(text.replaceAll("\0", "")) as unknown[];
   } catch {
     throw new Error("This is not a calendar file, or a part of it is missing.");
   }
