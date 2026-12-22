@@ -1,10 +1,9 @@
+import type { ImportedIssue } from "~/features/import/imported-issue";
+import type { FileIssue, IssueFile } from "~/features/import/read-issue-csv";
 import type { StateKind } from "~/features/workspaces/workspaces";
 import { plural } from "@soroi/ui";
 import { MAX_LABELS, STATE_NAME_MAX } from "~/features/import/imported-issue";
 import { LABEL_NAME_MAX, TEAM_KEY_MAX } from "~/features/workspaces/workspaces";
-
-import type { ImportedIssue } from "./imported-issue";
-import type { FileIssue, IssueFile } from "./read-issue-csv";
 
 export interface KnownIssues {
   // Imported before. `edited` ones changed in Issues after that, and an import leaves them alone.

@@ -7,6 +7,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -27,12 +28,18 @@ export const page = notesSchema.table(
     plan: jsonb().$type<PagePlan>(),
     // Set while the page has a public read-only link.
     shareId: text().unique(),
+    // The page's id in the export it came from. A second import finds the page by it.
+    importId: text(),
+    importedAt: timestamp({ withTimezone: true }),
     createdBy: uuid().notNull(),
     updatedBy: uuid().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index().on(table.workspaceId, table.updatedAt)],
+  (table) => [
+    index().on(table.workspaceId, table.updatedAt),
+    uniqueIndex().on(table.workspaceId, table.importId),
+  ],
 );
 
 // One row per page link in a page's doc. Rebuilt on every save, read for backlinks.

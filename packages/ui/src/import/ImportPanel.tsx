@@ -68,12 +68,7 @@ export function ImportPanel({
     const end = { name: "finished", total: plan.total } as const;
     try {
       const refused = await plan.run(show);
-      setStep({
-        ...end,
-        done: plan.total - refused.length,
-        refused,
-        error: null,
-      });
+      setStep({ ...end, done, refused, error: null });
     } catch (error) {
       setStep({ ...end, done, refused: [], error: messageOf(error) });
     }
@@ -128,11 +123,11 @@ export function ImportPanel({
         {plan.counts
           .filter((line) => line.count > 0)
           .map((line) => (
-            <li key={line.label} className="flex items-baseline gap-3">
+            <li key={line.other} className="flex items-baseline gap-3">
               <span className="min-w-8 text-lg font-medium tabular-nums">
                 {line.count}
               </span>
-              <span className="text-fg-muted">{line.label}</span>
+              <span className="text-fg-muted">{line.count === 1 ? line.one : line.other}</span>
             </li>
           ))}
       </ul>

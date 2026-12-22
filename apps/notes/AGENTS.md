@@ -25,6 +25,8 @@ Notes is lean on purpose: pages, links between pages, images, public share links
 - A page link stores only the target id. Titles come from the `pages.list` cache, so renames show everywhere.
 - Images are rows in `notes.file` (bytea, 10 MB, no SVG). `/files/:id` is a plain Nitro route, because in dev Nitro hands `<img>` requests to Vite unless an explicit Nitro route matches.
 - A file is served to members of its workspace, or with `?s=<shareId>` when that shared page contains the file.
+- Imports (`features/import`, page `/import`): the browser reads a Markdown folder or zip (Obsidian, Notion), shows a preview and sends finished docs. `page.import_id` is Notion's id or the vault name and path, so a second import updates. A page changed here after its import (`updated_at` > `imported_at`) is never overwritten. File import only (KAA-134).
+- The same image uploaded twice to a workspace keeps one row in `notes.file`.
 - Turning sharing off clears `shareId`. Turning it on again makes a new one, so an old link never comes back.
 - The public view shows titles only for linked pages that are shared too.
 - The desktop app (soroi-desktop `apps/soroi-notes`) and the phone app (`apps/notes-mobile`) call the same tRPC and file routes with an API token (`sn_…`, bound to one workspace). Keep the routes working with `Authorization: Bearer`.

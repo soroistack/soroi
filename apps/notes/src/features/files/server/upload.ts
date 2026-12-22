@@ -52,13 +52,29 @@ export async function uploadFile(request: Request) {
     return fail(413, "The image is bigger than 10 MB.");
   }
 
+  const bytes = Buffer.from(await upload.arrayBuffer());
+  // A second import sends the same images again. They keep one row.
+  const [same] = await db
+    .select({ id: file.id })
+    .from(file)
+    .where(
+      and(
+        eq(file.workspaceId, workspaceId),
+        eq(file.size, bytes.length),
+        eq(file.mime, upload.type),
+        eq(file.bytes, bytes),
+      ),
+    )
+    .limit(1);
+  if (same) return Response.json({ url: `/files/${same.id}` });
+
   const [saved] = await db
     .insert(file)
     .values({
       workspaceId,
       mime: upload.type,
       size: upload.size,
-      bytes: Buffer.from(await upload.arrayBuffer()),
+      bytes,
       createdBy: user.id,
     })
     .returning({ id: file.id });

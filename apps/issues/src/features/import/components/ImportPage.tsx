@@ -29,8 +29,12 @@ export function ImportPage({ workspace }: { workspace: WorkspaceRef }) {
     const plan = planIssues(file, board, known);
     return {
       counts: [
-        { count: plan.created, label: "new issues" },
-        { count: plan.updated, label: "issues to update from the file" },
+        { count: plan.created, one: "new issue", other: "new issues" },
+        {
+          count: plan.updated,
+          one: "issue to update from the file",
+          other: "issues to update from the file",
+        },
       ],
       notes: plan.notes,
       skipped: plan.skipped,

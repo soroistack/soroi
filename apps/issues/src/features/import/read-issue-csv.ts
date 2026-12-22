@@ -1,11 +1,13 @@
 import type { SkippedItem } from "@soroi/ui";
+import type {
+  ImportedIssue,
+  ImportSource,
+} from "~/features/import/imported-issue";
 import type { StateKind } from "~/features/workspaces/workspaces";
 import { cleanHtml } from "@soroi/suite/clean-html";
 import { readCsv } from "@soroi/suite/csv";
 import { MAX_ISSUES } from "~/features/import/imported-issue";
 import { jiraToMarkdown } from "~/features/import/jira-markup";
-
-import type { ImportedIssue, ImportSource } from "./imported-issue";
 
 // One row of the file. The preview turns the names into people, teams and statuses of the workspace.
 export type FileIssue = Omit<
