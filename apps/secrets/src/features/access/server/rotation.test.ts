@@ -110,6 +110,27 @@ describe("rotationItems", () => {
     expect(await names()).toEqual(["before grant"]);
   });
 
+  test("shows the e-mail the person picked for the workspace", async () => {
+    const [cat] = await db
+      .execute<{ id: string }>(
+        sql`insert into auth.users (email, name) values (${`cat-${workspaceId}@home.test`}, 'Cat') returning id`,
+      )
+      .then((result) => result.rows);
+    await db.execute(
+      sql`insert into auth.user_emails (email, user_id) values (${`cat-${workspaceId}@work.test`}, ${cat!.id})`,
+    );
+    await db.execute(
+      sql`insert into auth.members (workspace_id, user_id, role, email) values (${workspaceId}, ${cat!.id}, 'member', ${`cat-${workspaceId}@work.test`})`,
+    );
+    await addItem("old", day(1));
+    await addGrant(cat!.id, day(2), day(10));
+    const rows = await rotationItems(db, { workspaceId });
+    await db.execute(sql`delete from auth.users where id = ${cat!.id}`);
+    expect(rows.map((row) => row.userEmail)).toEqual([
+      `cat-${workspaceId}@work.test`,
+    ]);
+  });
+
   test("a kept item drops out, also for earlier revokes", async () => {
     const id = await addItem("token", day(1));
     await addGrant(ben, day(2), day(4));
