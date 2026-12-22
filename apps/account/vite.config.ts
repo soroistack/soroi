@@ -6,7 +6,11 @@ import { defineConfig } from "vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
-  server: { port: 3075, strictPort: true },
+  server: {
+    port: 3075,
+    strictPort: true,
+    fs: { allow: [".", "../../packages"] },
+  },
   resolve: {
     dedupe: [
       "react",
