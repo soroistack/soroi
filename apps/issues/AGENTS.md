@@ -52,7 +52,7 @@ src/
 - Cards sort by `sort_order` (float). A drop takes the middle between its neighbours (`sortOrderBetween`).
 - Done and canceled issues leave the board 14 days after they close. Canceled issues never show as a column.
 - Activity: status, priority, assignee, label and title changes are rows in `issue_event`, written in the same transaction as the change. Description edits are not recorded (autosave would flood it). The same person changing the same field within a minute edits their last event instead (`eventWrite`). "Created" comes from the issue row itself.
-- Images of descriptions and comments are rows in `file` (Postgres `bytea`, 10 MB, no SVG). The text holds `![](/files/<id>)`. `/files/<id>` checks on every read that the person is a member of the file's workspace. Deleting an issue keeps its images.
+- Images of descriptions and comments are rows in `file` (Postgres `bytea`, 10 MB, no SVG). The text holds `![](/files/<id>)`. `/files/<id>` checks on every read that the person is a member of the file's workspace. Deleting an issue keeps its images. `/api/from-files` lists Soroi Files as the person and copies a picked image into `file`, with the same limits (KAA-100).
 - Live updates: every successful tRPC mutation and MCP write calls `publishChange`, and `/api/live` (server-sent events) tells the workspace's open boards to reload. The bus is in-process (`live-bus.ts`); more than one server process needs Postgres LISTEN/NOTIFY first. A 60-second poll is the fallback.
 
 ## Dev

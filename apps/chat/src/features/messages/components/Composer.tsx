@@ -2,10 +2,22 @@ import type { Ref } from "react";
 import type { MessageFieldHandle } from "~/features/messages/components/MessageField";
 import type { AttachmentView } from "~/features/messages/server/service";
 import { useImperativeHandle, useRef, useState } from "react";
-import { cn } from "@soroi/ui";
-import { FileText, Paperclip, SendHorizontal, Smile, X } from "lucide-react";
+import { appRuns, isLocal } from "@soroi/suite/urls";
+import { AttachDialog, cn } from "@soroi/ui";
+import {
+  FileText,
+  FolderOpen,
+  Paperclip,
+  SendHorizontal,
+  Smile,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { EmojiPopover } from "~/features/emojis/components/EmojiPopover";
+import {
+  attachFile,
+  filesPreview,
+} from "~/features/files/components/attach-file";
 import { uploadFile } from "~/features/files/components/upload-file";
 import { fileSizeLabel, MAX_FILE_SIZE } from "~/features/files/file-kind";
 import { GifPopover } from "~/features/gifs/components/GifPopover";
@@ -13,6 +25,7 @@ import { gifBody } from "~/features/gifs/gif-message";
 import { MessageField } from "~/features/messages/components/MessageField";
 import { useSendMessage } from "~/features/messages/components/use-send-message";
 import { useSession } from "~/features/session/components/use-session";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 type Upload = {
   key: string;
@@ -40,6 +53,7 @@ export function Composer({
   const { hasGifs } = useSession();
   const [body, setBody] = useState("");
   const [uploads, setUploads] = useState<Upload[]>([]);
+  const [picking, setPicking] = useState(false);
   const field = useRef<MessageFieldHandle>(null);
   const filePicker = useRef<HTMLInputElement>(null);
 
@@ -47,7 +61,12 @@ export function Composer({
   const ready = uploads.flatMap((item) => (item.file ? [item.file] : []));
   const canSend = !uploading && (body.length > 0 || ready.length > 0);
 
-  function addFiles(files: File[]) {
+  // Shows each file at once, while `save` puts it on the server.
+  function add<T extends { name: string; size: number }>(
+    files: T[],
+    previewOf: (file: T) => string | null,
+    save: (file: T) => Promise<AttachmentView>,
+  ) {
     const room = MAX_FILES - uploads.length;
     if (files.length > room)
       toast.error(`A message can have up to ${MAX_FILES} files.`);
@@ -57,14 +76,12 @@ export function Composer({
         continue;
       }
       const key = crypto.randomUUID();
-      const preview = file.type.startsWith("image/")
-        ? URL.createObjectURL(file)
-        : null;
+      const preview = previewOf(file);
       setUploads((list) => [
         ...list,
         { key, name: file.name, size: file.size, preview, file: null },
       ]);
-      uploadFile(channelId, file).then(
+      save(file).then(
         (saved) =>
           setUploads((list) =>
             list.map((item) =>
@@ -77,6 +94,15 @@ export function Composer({
         },
       );
     }
+  }
+
+  function addFiles(files: File[]) {
+    add(
+      files,
+      (file) =>
+        file.type.startsWith("image/") ? URL.createObjectURL(file) : null,
+      (file) => uploadFile(channelId, file),
+    );
   }
 
   useImperativeHandle(ref, () => ({ addFiles }));
@@ -119,6 +145,17 @@ export function Composer({
             >
               <Paperclip className="size-4" />
             </button>
+            {appRuns("files", isLocal(SOROI_DOMAIN)) ? (
+              <button
+                type="button"
+                aria-label="Attach from Files"
+                title="Attach from Files"
+                onClick={() => setPicking(true)}
+                className="rounded-chip text-fg-subtle hover:bg-surface hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors"
+              >
+                <FolderOpen className="size-4" />
+              </button>
+            ) : null}
             <EmojiPopover
               label="Add emoji"
               onPick={(choice) => field.current?.insert(`${choice.emoji} `)}
@@ -213,6 +250,15 @@ export function Composer({
           </ul>
         ) : null}
       </MessageField>
+      {picking ? (
+        <AttachDialog
+          limits={{ maxBytes: MAX_FILE_SIZE }}
+          onClose={() => setPicking(false)}
+          onAttach={(files) =>
+            add(files, filesPreview, (file) => attachFile(channelId, file))
+          }
+        />
+      ) : null}
       <p className="text-fg-subtle text-2xs mt-1.5 hidden px-1 sm:block">
         Enter sends, Shift+Enter adds a line. Type @ to mention someone and :
         for emojis.

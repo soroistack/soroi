@@ -1,9 +1,11 @@
 import type { ChainedCommands, Editor } from "@tiptap/react";
 import { useRef } from "react";
+import { appRuns, isLocal } from "@soroi/suite/urls";
 import { useEditorState } from "@tiptap/react";
 import {
   Bold,
   Code,
+  FolderOpen,
   ImagePlus,
   Italic,
   Link,
@@ -15,6 +17,7 @@ import { BLOCK_COMMANDS } from "~/features/editor/block-commands";
 import { FormatButton } from "~/features/editor/components/FormatButton";
 import { isMac } from "~/features/editor/shortcut-label";
 import { IMAGE_TYPES } from "~/features/files/file-limits";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 const MARKS = [
   { id: "bold", label: "Bold", icon: Bold, keys: ["Mod", "B"] },
@@ -49,11 +52,13 @@ export function FormatBar({
   uploading,
   onLink,
   onImages,
+  onFromFiles,
 }: {
   editor: Editor | null;
   uploading: boolean;
   onLink: () => void;
   onImages: (files: File[]) => void;
+  onFromFiles: () => void;
 }) {
   const imageInput = useRef<HTMLInputElement>(null);
   const active = useEditorState({
@@ -137,6 +142,16 @@ export function FormatBar({
         disabled={disabled || uploading}
         onClick={() => imageInput.current?.click()}
       />
+      {appRuns("files", isLocal(SOROI_DOMAIN)) && (
+        <FormatButton
+          label="Attach from Files"
+          icon={FolderOpen}
+          keys={null}
+          mac={mac}
+          disabled={disabled || uploading}
+          onClick={onFromFiles}
+        />
+      )}
       <input
         ref={imageInput}
         type="file"

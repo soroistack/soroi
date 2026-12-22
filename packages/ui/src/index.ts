@@ -1,4 +1,6 @@
 export { cn } from "./class-names";
+export { AttachDialog } from "./attach/AttachDialog";
+export { copyFromFiles } from "./attach/attach-requests";
 export type { ButtonProps } from "./buttons/Button";
 export { Button } from "./buttons/Button";
 export type { ButtonVariantProps } from "./buttons/button-variants";

@@ -23,6 +23,7 @@ Notes is lean on purpose: pages, links between pages, images, public share links
 - Pages belong to the workspace. Every member reads and edits every page.
 - `page.text` and `page_link` are derived from `page.doc` on every save. Never write them apart from the doc.
 - A page link stores only the target id. Titles come from the `pages.list` cache, so renames show everywhere.
+- `/api/from-files` lists Soroi Files as the person and copies a picked image into `notes.file`, with the same limits as an upload (KAA-100). Guests of a shared page do not get the button.
 - Images are rows in `notes.file` (bytea, 10 MB, no SVG). `/files/:id` is a plain Nitro route, because in dev Nitro hands `<img>` requests to Vite unless an explicit Nitro route matches.
 - A file is served to members of its workspace, or with `?s=<shareId>` when that shared page contains the file.
 - Turning sharing off clears `shareId`. Turning it on again makes a new one, so an old link never comes back.

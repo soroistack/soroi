@@ -16,12 +16,14 @@ import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppDocumentsRouteImport } from './routes/_app.documents'
 import { Route as AppSharedRouteImport } from './routes/_app.shared'
 import { Route as AppTrashRouteImport } from './routes/_app.trash'
+import { Route as ApiAttachRouteImport } from './routes/api.attach'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as ApiUploadRouteImport } from './routes/api.upload'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as AppFileFileIdRouteImport } from './routes/_app.file.$fileId'
 import { Route as AppFolderFolderIdRouteImport } from './routes/_app.folder.$folderId'
+import { Route as ApiAttachIdRouteImport } from './routes/api.attach_.$id'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const AppRoute = AppRouteImport.update({
@@ -58,6 +60,11 @@ const AppTrashRoute = AppTrashRouteImport.update({
   path: '/trash',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiAttachRoute = ApiAttachRouteImport.update({
+  id: '/api/attach',
+  path: '/api/attach',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -88,6 +95,11 @@ const AppFolderFolderIdRoute = AppFolderFolderIdRouteImport.update({
   path: '/folder/$folderId',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiAttachIdRoute = ApiAttachIdRouteImport.update({
+  id: '/api/attach_/$id',
+  path: '/api/attach/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -101,12 +113,14 @@ export interface FileRoutesByFullPath {
   '/documents': typeof AppDocumentsRoute
   '/shared': typeof AppSharedRoute
   '/trash': typeof AppTrashRoute
+  '/api/attach': typeof ApiAttachRoute
   '/api/health': typeof ApiHealthRoute
   '/api/upload': typeof ApiUploadRoute
   '/auth/$': typeof AuthSplatRoute
   '/s/$token': typeof STokenRoute
   '/file/$fileId': typeof AppFileFileIdRoute
   '/folder/$folderId': typeof AppFolderFolderIdRoute
+  '/api/attach/$id': typeof ApiAttachIdRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesByTo {
@@ -115,6 +129,7 @@ export interface FileRoutesByTo {
   '/documents': typeof AppDocumentsRoute
   '/shared': typeof AppSharedRoute
   '/trash': typeof AppTrashRoute
+  '/api/attach': typeof ApiAttachRoute
   '/api/health': typeof ApiHealthRoute
   '/api/upload': typeof ApiUploadRoute
   '/auth/$': typeof AuthSplatRoute
@@ -122,6 +137,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/file/$fileId': typeof AppFileFileIdRoute
   '/folder/$folderId': typeof AppFolderFolderIdRoute
+  '/api/attach/$id': typeof ApiAttachIdRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesById {
@@ -132,6 +148,7 @@ export interface FileRoutesById {
   '/_app/documents': typeof AppDocumentsRoute
   '/_app/shared': typeof AppSharedRoute
   '/_app/trash': typeof AppTrashRoute
+  '/api/attach': typeof ApiAttachRoute
   '/api/health': typeof ApiHealthRoute
   '/api/upload': typeof ApiUploadRoute
   '/auth/$': typeof AuthSplatRoute
@@ -139,6 +156,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/file/$fileId': typeof AppFileFileIdRoute
   '/_app/folder/$folderId': typeof AppFolderFolderIdRoute
+  '/api/attach_/$id': typeof ApiAttachIdRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRouteTypes {
@@ -150,12 +168,14 @@ export interface FileRouteTypes {
     | '/documents'
     | '/shared'
     | '/trash'
+    | '/api/attach'
     | '/api/health'
     | '/api/upload'
     | '/auth/$'
     | '/s/$token'
     | '/file/$fileId'
     | '/folder/$folderId'
+    | '/api/attach/$id'
     | '/api/trpc/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -164,6 +184,7 @@ export interface FileRouteTypes {
     | '/documents'
     | '/shared'
     | '/trash'
+    | '/api/attach'
     | '/api/health'
     | '/api/upload'
     | '/auth/$'
@@ -171,6 +192,7 @@ export interface FileRouteTypes {
     | '/'
     | '/file/$fileId'
     | '/folder/$folderId'
+    | '/api/attach/$id'
     | '/api/trpc/$'
   id:
     | '__root__'
@@ -180,6 +202,7 @@ export interface FileRouteTypes {
     | '/_app/documents'
     | '/_app/shared'
     | '/_app/trash'
+    | '/api/attach'
     | '/api/health'
     | '/api/upload'
     | '/auth/$'
@@ -187,6 +210,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/file/$fileId'
     | '/_app/folder/$folderId'
+    | '/api/attach_/$id'
     | '/api/trpc/$'
   fileRoutesById: FileRoutesById
 }
@@ -194,10 +218,12 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   DesktopRoute: typeof DesktopRoute
   McpRoute: typeof McpRoute
+  ApiAttachRoute: typeof ApiAttachRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiUploadRoute: typeof ApiUploadRoute
   AuthSplatRoute: typeof AuthSplatRoute
   STokenRoute: typeof STokenRoute
+  ApiAttachIdRoute: typeof ApiAttachIdRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -252,6 +278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTrashRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/attach': {
+      id: '/api/attach'
+      path: '/api/attach'
+      fullPath: '/api/attach'
+      preLoaderRoute: typeof ApiAttachRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -294,6 +327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFolderFolderIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/attach_/$id': {
+      id: '/api/attach_/$id'
+      path: '/api/attach/$id'
+      fullPath: '/api/attach/$id'
+      preLoaderRoute: typeof ApiAttachIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -328,10 +368,12 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   DesktopRoute: DesktopRoute,
   McpRoute: McpRoute,
+  ApiAttachRoute: ApiAttachRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiUploadRoute: ApiUploadRoute,
   AuthSplatRoute: AuthSplatRoute,
   STokenRoute: STokenRoute,
+  ApiAttachIdRoute: ApiAttachIdRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport
