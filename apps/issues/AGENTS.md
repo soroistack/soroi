@@ -52,6 +52,7 @@ src/
 - Cards sort by `sort_order` (float). A drop takes the middle between its neighbours (`sortOrderBetween`).
 - Done and canceled issues leave the board 14 days after they close. Canceled issues never show as a column.
 - Activity: status, priority, assignee, label and title changes are rows in `issue_event`, written in the same transaction as the change. Description edits are not recorded (autosave would flood it). The same person changing the same field within a minute edits their last event instead (`eventWrite`). "Created" comes from the issue row itself.
+- Imports (`features/import`, page `/import`, owners and admins): the browser reads a Linear or Jira CSV and shows a preview; the server gets batches of 100. `issue.import_source` and `issue.import_id` hold the id there, so a second import updates. An issue changed here after its import (`updated_at` > `imported_at`) is never overwritten. File import only, no API connections (KAA-134).
 - Live updates: every successful tRPC mutation and MCP write calls `publishChange`, and `/api/live` (server-sent events) tells the workspace's open boards to reload. The bus is in-process (`live-bus.ts`); more than one server process needs Postgres LISTEN/NOTIFY first. A 60-second poll is the fallback.
 
 ## Dev
