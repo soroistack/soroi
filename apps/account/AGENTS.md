@@ -21,6 +21,10 @@ Run `pnpm typecheck`, `pnpm lint` and `pnpm format`. Ask before every commit.
 
 - One person has one account with several confirmed e-mails (KAA-153). `auth.users.email` is the main one, `auth.user_emails` has the others, `auth.members.email` is the one picked for a workspace (null follows the main one). An extra e-mail signs in with the password and accepts invites. Only the main one resets the password, gets notices and links a new Google account at sign-in, so a company that takes back an address cannot get into the account. Accounts are never merged. Member lists in every app show `coalesce(to_jsonb(members)->>'email', users.email)`. Notes and Split match their own invites with `readExtraEmails` from `@soroi/suite/extra-emails`.
 
+## Bring your data
+
+- `/import` (nav "Import", also linked from Home) only links to the import page of each app (`features/import/import-sources.ts`). Files are read and saved in the apps, never here. An app with a new import gets a row there (KAA-134).
+
 ## Soroi MCP
 
 - Account serves the one MCP for every app at `/mcp` and is its OAuth 2.1 server (`createOAuthServer` from `@soroi/auth`, tables in `auth`). `/oauth/authorize` sends a signed-in person to `/connect`, the consent page. A session from an API token can never connect an agent.

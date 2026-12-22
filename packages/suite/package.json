@@ -9,6 +9,8 @@
     "./apps": "./src/apps.ts",
     "./attach-files": "./src/attach-files.ts",
     "./browser-lock": "./src/browser-lock.ts",
+    "./clean-html": "./src/clean-html.ts",
+    "./csv": "./src/csv.ts",
     "./extra-emails": "./src/extra-emails.ts",
     "./member-colors": "./src/member-colors.ts",
     "./security-headers": "./src/security-headers.ts",

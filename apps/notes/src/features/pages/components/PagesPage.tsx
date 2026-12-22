@@ -1,4 +1,4 @@
-import { PageHeader } from "@soroi/ui";
+import { buttonVariants, PageHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import { Globe } from "lucide-react";
@@ -35,7 +35,17 @@ export function PagesPage() {
             ? null
             : `${count} ${count === 1 ? "page" : "pages"}, newest edit first.`
         }
-        actions={<NewPageButton />}
+        actions={
+          <>
+            <Link
+              to="/import"
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+            >
+              Import
+            </Link>
+            <NewPageButton />
+          </>
+        }
       />
       {count === 0 ? (
         <div className="rounded-panel border-line-strong flex flex-col items-start gap-2 border border-dashed p-6">

@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Bot,
   Building2,
+  FileUp,
   House,
   ShieldCheck,
   UserRound,
@@ -14,7 +15,8 @@ export type NavPath =
   | "/security"
   | "/agents"
   | "/workspace"
-  | "/people";
+  | "/people"
+  | "/import";
 
 export const NAV_ITEMS: { to: NavPath; label: string; icon: LucideIcon }[] = [
   { to: "/", label: "Home", icon: House },
@@ -23,4 +25,5 @@ export const NAV_ITEMS: { to: NavPath; label: string; icon: LucideIcon }[] = [
   { to: "/agents", label: "MCP", icon: Bot },
   { to: "/workspace", label: "Workspace", icon: Building2 },
   { to: "/people", label: "People", icon: UsersRound },
+  { to: "/import", label: "Import", icon: FileUp },
 ];

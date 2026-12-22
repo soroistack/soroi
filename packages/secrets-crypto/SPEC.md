@@ -160,6 +160,7 @@ json:
 - `env` items keep the file as one field `{"id": "env", "type": "secret"}` in dotenv format.
 - Unknown keys are kept on rewrite, so an older client does not drop a newer client's data.
 - `passkeys`: optional, login items only. See Passkeys.
+- `imported`: optional, `{ "id", "hash" }`. Set by a file import, so a second import finds the item and sees whether someone changed it. Only the web import reads it. Clients leave it out of share links.
 
 ### Passkeys
 

@@ -219,14 +219,15 @@ function blockNodes(
   return out;
 }
 
-/** Markdown to the editor's doc. `missing` lists the [[...]] targets that match no page. */
+/** Markdown to the editor's doc. `missing` lists the [[...]] targets that match no page. `breaks` keeps single line breaks. */
 export function markdownToDoc(
   markdown: string,
   resolve: LinkResolver,
+  breaks = false,
 ): { doc: DocNode; missing: string[] } {
   const missing = new Set<string>();
   const content = blockNodes(
-    Lexer.lex(markdown, { gfm: true }),
+    Lexer.lex(markdown, { gfm: true, breaks }),
     resolve,
     missing,
   );

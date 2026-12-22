@@ -1,10 +1,11 @@
 import { useAppList } from "@soroi/ui";
-import { getRouteApi, useRouteContext } from "@tanstack/react-router";
+import { getRouteApi, Link, useRouteContext } from "@tanstack/react-router";
 import { AppTile } from "~/features/apps/components/AppTile";
 import { StatusCell } from "~/features/home/components/StatusCell";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { Avatar } from "~/ui/Avatar";
 import { Button } from "~/ui/Button";
+import { buttonVariants } from "~/ui/button-variants";
 import { Page } from "~/ui/Page";
 
 const route = getRouteApi("/_app/");
@@ -68,14 +69,19 @@ export function HomePage() {
       </div>
 
       <section className="flex flex-col gap-3">
-        <div className="flex flex-col gap-0.5">
-          <h2 className="font-display text-base font-medium tracking-tight">
-            Your apps
-          </h2>
-          <p className="text-fg-muted text-sm">
-            They all open in {session.workspace?.name}. Switch the workspace at
-            the top to change it everywhere.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h2 className="font-display text-base font-medium tracking-tight">
+              Your apps
+            </h2>
+            <p className="text-fg-muted text-sm">
+              They all open in {session.workspace?.name}. Switch the workspace
+              at the top to change it everywhere.
+            </p>
+          </div>
+          <Link to="/import" className={buttonVariants({ size: "sm" })}>
+            Bring your data
+          </Link>
         </div>
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {links.map((link) => (

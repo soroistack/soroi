@@ -33,6 +33,7 @@ import { Route as OauthRevokeRouteImport } from './routes/oauth.revoke'
 import { Route as OauthTokenRouteImport } from './routes/oauth.token'
 import { Route as WelcomeAppsRouteImport } from './routes/welcome_.apps'
 import { Route as AppAgentsIndexRouteImport } from './routes/_app.agents.index'
+import { Route as AppImportIndexRouteImport } from './routes/_app.import.index'
 import { Route as AppPeopleIndexRouteImport } from './routes/_app.people.index'
 import { Route as AppProfileIndexRouteImport } from './routes/_app.profile.index'
 import { Route as AppSecurityIndexRouteImport } from './routes/_app.security.index'
@@ -161,6 +162,11 @@ const AppAgentsIndexRoute = AppAgentsIndexRouteImport.update({
   path: '/agents/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppImportIndexRoute = AppImportIndexRouteImport.update({
+  id: '/import/',
+  path: '/import/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPeopleIndexRoute = AppPeopleIndexRouteImport.update({
   id: '/people/',
   path: '/people/',
@@ -218,6 +224,7 @@ export interface FileRoutesByFullPath {
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents/': typeof AppAgentsIndexRoute
+  '/import/': typeof AppImportIndexRoute
   '/people/': typeof AppPeopleIndexRoute
   '/profile/': typeof AppProfileIndexRoute
   '/security/': typeof AppSecurityIndexRoute
@@ -249,6 +256,7 @@ export interface FileRoutesByTo {
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents': typeof AppAgentsIndexRoute
+  '/import': typeof AppImportIndexRoute
   '/people': typeof AppPeopleIndexRoute
   '/profile': typeof AppProfileIndexRoute
   '/security': typeof AppSecurityIndexRoute
@@ -282,6 +290,7 @@ export interface FileRoutesById {
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/agents/': typeof AppAgentsIndexRoute
+  '/_app/import/': typeof AppImportIndexRoute
   '/_app/people/': typeof AppPeopleIndexRoute
   '/_app/profile/': typeof AppProfileIndexRoute
   '/_app/security/': typeof AppSecurityIndexRoute
@@ -315,6 +324,7 @@ export interface FileRouteTypes {
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents/'
+    | '/import/'
     | '/people/'
     | '/profile/'
     | '/security/'
@@ -346,6 +356,7 @@ export interface FileRouteTypes {
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents'
+    | '/import'
     | '/people'
     | '/profile'
     | '/security'
@@ -378,6 +389,7 @@ export interface FileRouteTypes {
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/_app/agents/'
+    | '/_app/import/'
     | '/_app/people/'
     | '/_app/profile/'
     | '/_app/security/'
@@ -581,6 +593,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAgentsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/import/': {
+      id: '/_app/import/'
+      path: '/import'
+      fullPath: '/import/'
+      preLoaderRoute: typeof AppImportIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/people/': {
       id: '/_app/people/'
       path: '/people'
@@ -629,6 +648,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppAgentsIndexRoute: typeof AppAgentsIndexRoute
+  AppImportIndexRoute: typeof AppImportIndexRoute
   AppPeopleIndexRoute: typeof AppPeopleIndexRoute
   AppProfileIndexRoute: typeof AppProfileIndexRoute
   AppSecurityIndexRoute: typeof AppSecurityIndexRoute
@@ -638,6 +658,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppAgentsIndexRoute: AppAgentsIndexRoute,
+  AppImportIndexRoute: AppImportIndexRoute,
   AppPeopleIndexRoute: AppPeopleIndexRoute,
   AppProfileIndexRoute: AppProfileIndexRoute,
   AppSecurityIndexRoute: AppSecurityIndexRoute,

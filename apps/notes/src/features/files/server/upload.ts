@@ -17,7 +17,7 @@ function fail(status: number, message: string) {
 
 // An image goes to the workspace of its page, so everyone who sees the page sees the image.
 // A guest of a shared page uploads into the page's workspace.
-async function targetWorkspace(userId: string, pageId: string) {
+async function targetOf(userId: string, pageId: string) {
   const current = await auth.workspaces.current();
   const [found] = await db
     .select({ workspaceId: page.workspaceId, guest: pageAccess.id })
@@ -28,9 +28,15 @@ async function targetWorkspace(userId: string, pageId: string) {
     )
     .where(eq(page.id, pageId));
   if (!found) return null;
-  if (found.workspaceId === current?.workspace.id || found.guest)
-    return found.workspaceId;
-  return null;
+  const { workspaceId } = found;
+  if (workspaceId === current?.workspace.id)
+    return { workspaceId, guest: false };
+  return found.guest ? { workspaceId, guest: true } : null;
+}
+
+async function currentTarget() {
+  const current = await auth.workspaces.current();
+  return current && { workspaceId: current.workspace.id, guest: false };
 }
 
 /** The answer for a file that cannot be in a page, or null when it can. */
@@ -43,12 +49,29 @@ function refused(type: string, size: number) {
 }
 
 async function store(
-  image: { workspaceId: string; mime: string; bytes: Buffer },
+  { workspaceId, guest }: { workspaceId: string; guest: boolean },
+  image: { mime: string; bytes: Buffer },
   createdBy: string,
 ) {
+  // A second import sends the same images again. They keep one row. A guest may not open other
+  // people's images, so theirs match only their own.
+  const [same] = await db
+    .select({ id: file.id })
+    .from(file)
+    .where(
+      and(
+        eq(file.workspaceId, workspaceId),
+        eq(file.size, image.bytes.length),
+        eq(file.mime, image.mime),
+        eq(file.bytes, image.bytes),
+        guest ? eq(file.createdBy, createdBy) : undefined,
+      ),
+    )
+    .limit(1);
+  if (same) return Response.json({ url: `/files/${same.id}` });
   const [saved] = await db
     .insert(file)
-    .values({ ...image, size: image.bytes.length, createdBy })
+    .values({ ...image, workspaceId, size: image.bytes.length, createdBy })
     .returning({ id: file.id });
   return Response.json({ url: `/files/${saved!.id}` });
 }
@@ -60,18 +83,18 @@ export async function uploadFile(request: Request) {
 
   const form = await request.formData().catch(() => null);
   const pageId = form?.get("pageId");
-  const workspaceId =
+  const target =
     typeof pageId === "string" && UUID.test(pageId)
-      ? await targetWorkspace(user.id, pageId)
-      : ((await auth.workspaces.current())?.workspace.id ?? null);
-  if (!workspaceId) return fail(403, "You cannot add images to this page.");
+      ? await targetOf(user.id, pageId)
+      : await currentTarget();
+  if (!target) return fail(403, "You cannot add images to this page.");
 
   const upload = form?.get("file");
   if (!(upload instanceof File)) return fail(400, "No file in the request.");
   const problem = refused(upload.type, upload.size);
   if (problem) return problem;
   const bytes = Buffer.from(await upload.arrayBuffer());
-  return store({ workspaceId, mime: upload.type, bytes }, user.id);
+  return store(target, { mime: upload.type, bytes }, user.id);
 }
 
 /** What the person can pick in Soroi Files, in the current workspace. */
@@ -90,10 +113,10 @@ export async function copyFromFiles(request: Request) {
   const input = COPY.safeParse(await request.json().catch(() => null));
   if (!input.success) return fail(400, "Pick a file.");
   const { fileId, pageId } = input.data;
-  const workspaceId = await targetWorkspace(user.id, pageId);
-  if (!workspaceId) return fail(403, "You cannot add images to this page.");
+  const target = await targetOf(user.id, pageId);
+  if (!target) return fail(403, "You cannot add images to this page.");
 
-  const found = await openAttachable(request, workspaceId, fileId);
+  const found = await openAttachable(request, target.workspaceId, fileId);
   if (found instanceof Response) return found;
   const problem = refused(found.type, found.size);
   if (problem) {
@@ -101,5 +124,5 @@ export async function copyFromFiles(request: Request) {
     return problem;
   }
   const bytes = Buffer.from(await new Response(found.body).arrayBuffer());
-  return store({ workspaceId, mime: found.type, bytes }, user.id);
+  return store(target, { mime: found.type, bytes }, user.id);
 }

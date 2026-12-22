@@ -35,7 +35,7 @@ export async function findPage(
 }
 
 // Keeps page_link equal to the links in the doc. Links to pages of other workspaces are dropped.
-async function syncLinks(
+export async function syncLinks(
   tx: DbOrTx,
   workspaceId: string,
   fromId: string,
