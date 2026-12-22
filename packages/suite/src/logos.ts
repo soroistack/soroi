@@ -19,6 +19,7 @@ import photos from "./logos/photos.svg?url";
 import secrets from "./logos/secrets.svg?url";
 import sheets from "./logos/sheets.svg?url";
 import slides from "./logos/slides.svg?url";
+import send from "./logos/send.svg?url";
 import split from "./logos/split.svg?url";
 import support from "./logos/support.svg?url";
 import soroi from "./logos/soroi.svg?url";
@@ -44,6 +45,7 @@ export const appLogos: Record<SuiteAppId, string> = {
   notes,
   photos,
   secrets,
+  send,
   sheets,
   slides,
   split,
