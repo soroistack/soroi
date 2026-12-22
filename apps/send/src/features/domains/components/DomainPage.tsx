@@ -63,7 +63,7 @@ export function DomainPage() {
 
   return (
     <Page
-      title={domain.name}
+      title={<span className="wrap-anywhere">{domain.name}</span>}
       description={
         domain.checkedAt ? `Checked ${moment(domain.checkedAt)}` : undefined
       }

@@ -483,7 +483,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       ["Your agent", "Your own agent reads the log and checks domains over MCP. The app has no AI of its own."],
     ],
     detail: {
-      title: "See why an e-mail did not arrive",
+      title: "Find out why it did not arrive",
       text: "Open it to read each step, from your app to the receiving server and its answer.",
       alt: "A bounced e-mail in Soroi Send with its steps and the answer of the receiving server",
     },

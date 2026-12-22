@@ -1,7 +1,6 @@
 import type { SuiteAppId } from "@soroi/suite";
 import type { LucideIcon } from "lucide-react";
 import { appLogos, liveApps } from "@soroi/suite";
-import { Mail } from "lucide-react";
 
 type BuiltApp = {
   id: SuiteAppId;
