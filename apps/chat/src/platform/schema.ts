@@ -16,7 +16,7 @@ export const schema = {
   ...channels,
   ...messages,
   ...files,
+  ...bridges,
   ...webhooks,
   ...emojis,
-  ...bridges,
 };

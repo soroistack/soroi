@@ -24,12 +24,12 @@ export const serverEnvSchema = z.object({
   AUTH_SECRET: z.string().min(32),
   // Every app runs on a subdomain of this domain and shares the session cookie.
   SOROI_DOMAIN: z.string().default("soroi.localhost"),
-  DEV_LOGIN: z.string().optional(),
-  FILES_DIR: z.string().default(".data/files"),
   // Where channel bridges reach the services. Only tests and demos point these at fake servers.
   TELEGRAM_API_URL: z.string().default("https://api.telegram.org"),
   DISCORD_API_URL: z.string().default("https://discord.com/api/v10"),
   SLACK_API_URL: z.string().default("https://slack.com"),
+  DEV_LOGIN: z.string().optional(),
+  FILES_DIR: z.string().default(".data/files"),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;

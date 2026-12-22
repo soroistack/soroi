@@ -22,7 +22,7 @@ const BOT = {
   id: 7301234567,
   is_bot: true,
   first_name: "Soroi Chat",
-  username: "soroi_test_bot",
+  username: "soroi_fake_demo_only_bot",
   can_join_groups: true,
   can_read_all_group_messages: true,
 };

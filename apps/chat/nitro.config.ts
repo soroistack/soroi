@@ -7,8 +7,8 @@ export default defineConfig({
   plugins: [
     "./server-plugins/security-headers.ts",
     "./server-plugins/errors.ts",
-    "./server-plugins/webhook-worker.ts",
     "./server-plugins/bridge-worker.ts",
+    "./server-plugins/webhook-worker.ts",
   ],
   routeRules: {
     "/**": { headers: SECURITY_HEADERS },
