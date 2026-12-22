@@ -31,6 +31,9 @@ export const Route = createFileRoute("/_app")({
       context.queryClient.ensureQueryData(
         context.trpc.emojis.list.queryOptions(),
       ),
+      context.queryClient.ensureQueryData(
+        context.trpc.calls.open.queryOptions(),
+      ),
     ]);
   },
   component: RouteComponent,

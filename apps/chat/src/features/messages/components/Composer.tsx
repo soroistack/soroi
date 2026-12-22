@@ -5,6 +5,9 @@ import { useImperativeHandle, useRef, useState } from "react";
 import { cn } from "@soroi/ui";
 import { FileText, Paperclip, SendHorizontal, Smile, X } from "lucide-react";
 import { toast } from "sonner";
+import { meetCommand } from "~/features/calls/call-text";
+import { useStartCall } from "~/features/calls/components/use-start-call";
+import { meetRuns } from "~/features/calls/meet-runs";
 import { EmojiPopover } from "~/features/emojis/components/EmojiPopover";
 import { uploadFile } from "~/features/files/components/upload-file";
 import { fileSizeLabel, MAX_FILE_SIZE } from "~/features/files/file-kind";
@@ -34,6 +37,7 @@ export function Composer({
   ref?: Ref<ComposerHandle>;
 }) {
   const send = useSendMessage(channelId, parentId);
+  const { startCall } = useStartCall(channelId);
   const [body, setBody] = useState("");
   const [uploads, setUploads] = useState<Upload[]>([]);
   const field = useRef<MessageFieldHandle>(null);
@@ -79,6 +83,12 @@ export function Composer({
 
   function submit(text: string) {
     if (uploading || (!text && !ready.length)) return;
+    const callTitle = meetRuns && !uploads.length ? meetCommand(text) : null;
+    if (callTitle !== null) {
+      field.current?.setBody("");
+      void startCall(callTitle, () => field.current?.setBody(text));
+      return;
+    }
     const kept = uploads;
     field.current?.setBody("");
     setUploads([]);
@@ -197,7 +207,7 @@ export function Composer({
       </MessageField>
       <p className="text-fg-subtle text-2xs mt-1.5 hidden px-1 sm:block">
         Enter sends, Shift+Enter adds a line. Type @ to mention someone and :
-        for emojis.
+        for emojis.{meetRuns ? " /meet starts a call." : null}
       </p>
     </div>
   );

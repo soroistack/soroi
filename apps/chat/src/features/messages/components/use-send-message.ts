@@ -58,6 +58,7 @@ export function useSendMessage(channelId: string, parentId: string | null) {
       botIconUrl: null,
       reactions: [],
       attachments: args.attachments,
+      call: null,
     };
     if (threadKey) {
       queryClient.setQueryData(threadKey, (old) =>
