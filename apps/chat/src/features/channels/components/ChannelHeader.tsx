@@ -3,13 +3,22 @@ import { useState } from "react";
 import { Avatar } from "@soroi/ui";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Hash, Settings2 } from "lucide-react";
+import { CallButton } from "~/features/calls/components/CallButton";
+import { meetRuns } from "~/features/calls/meet-runs";
 import { ChannelSettingsDialog } from "~/features/channels/components/ChannelSettingsDialog";
 import { useMembers } from "~/features/members/components/use-members";
+import { useSession } from "~/features/session/components/use-session";
 
 export function ChannelHeader({ channel }: { channel: ChannelData }) {
+  const session = useSession();
   const { memberOf, nameOf } = useMembers();
   const [settings, setSettings] = useState(false);
   const person = memberOf(channel.people[0] ?? "");
+  const canCall =
+    meetRuns &&
+    channel.joined &&
+    !channel.archivedAt &&
+    channel.people[0] !== session.user.id;
   return (
     <div className="flex h-14 shrink-0 items-center gap-2 px-4">
       <Link
@@ -40,6 +49,7 @@ export function ChannelHeader({ channel }: { channel: ChannelData }) {
           </p>
         ) : null}
       </div>
+      {canCall ? <CallButton channelId={channel.id} /> : null}
       {channel.kind === "channel" ? (
         <button
           type="button"

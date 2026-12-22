@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { MessageSquare, Pencil, SmilePlus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { CallCard } from "~/features/calls/components/CallCard";
 import { shortStamp, timeLabel } from "~/features/clock/format";
 import { EmojiPopover } from "~/features/emojis/components/EmojiPopover";
 import { ReactionBar } from "~/features/emojis/components/ReactionBar";
@@ -114,9 +115,10 @@ export function MessageItem({
           <MessageEditor message={message} onDone={() => setEditing(false)} />
         ) : (
           <>
+            {message.call ? <CallCard call={message.call} /> : null}
             {gif ? (
               <GifMessage {...gif} />
-            ) : message.body ? (
+            ) : message.body && !message.call ? (
               <MessageBody body={message.body} />
             ) : null}
             {message.editedAt ? (
@@ -152,7 +154,7 @@ export function MessageItem({
               <MessageSquare className="size-4" />
             </Link>
           ) : null}
-          {mine && !gif ? (
+          {mine && !gif && !message.call ? (
             <button
               type="button"
               aria-label="Edit"

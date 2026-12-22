@@ -1,7 +1,10 @@
+import type { CallView } from "~/features/calls/server/views";
 import type { Actor } from "~/platform/actor";
 import type { Db, DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import { call } from "~/features/calls/server/schema";
+import { callsOfMessages } from "~/features/calls/server/views";
 import { channel, channelMember } from "~/features/channels/server/schema";
 import {
   audienceOf,
@@ -32,7 +35,7 @@ export type AttachmentView = {
   height: number | null;
 };
 
-function view(row: MessageRow, files: AttachmentView[]) {
+function view(row: MessageRow, files: AttachmentView[], call: CallView | null) {
   const deleted = Boolean(row.deletedAt);
   return {
     id: row.id,
@@ -52,13 +55,15 @@ function view(row: MessageRow, files: AttachmentView[]) {
     botIconUrl: row.botIconUrl,
     reactions: deleted ? [] : row.reactions,
     attachments: deleted ? [] : files,
+    call,
   };
 }
 
 export type MessageView = ReturnType<typeof view>;
 
-async function withFiles(db: DbOrTx, rows: MessageRow[]) {
+async function viewsOf(db: DbOrTx, actor: Actor, rows: MessageRow[]) {
   const ids = rows.map((row) => row.id);
+  const calls = await callsOfMessages(db, actor, ids);
   const files = ids.length
     ? await db
         .select({
@@ -80,6 +85,7 @@ async function withFiles(db: DbOrTx, rows: MessageRow[]) {
       files
         .filter((file) => file.messageId === row.id)
         .map(({ messageId: _messageId, ...file }) => file),
+      calls.get(row.id) ?? null,
     ),
   );
 }
@@ -110,7 +116,7 @@ export async function listMessages(
     .limit(limit + 1);
   const page = rows.slice(0, limit).reverse();
   return {
-    messages: await withFiles(db, page),
+    messages: await viewsOf(db, actor, page),
     // The seq to read older messages from, or null at the start of the channel.
     olderCursor: rows.length > limit ? (page[0]?.seq ?? null) : null,
   };
@@ -143,14 +149,17 @@ export async function getThread(db: DbOrTx, actor: Actor, rootId: string) {
     .where(and(eq(message.parentId, root.id), isNull(message.deletedAt)))
     .orderBy(asc(message.seq))
     .limit(MAX_REPLIES);
-  const [rootView, ...replyViews] = await withFiles(db, [root, ...replies]);
+  const [rootView, ...replyViews] = await viewsOf(db, actor, [
+    root,
+    ...replies,
+  ]);
   return { root: rootView!, replies: replyViews };
 }
 
 /** One message with the replies around it, for links from Activity and MCP. */
 export async function getMessage(db: DbOrTx, actor: Actor, messageId: string) {
   const row = await findMessage(db, actor, messageId);
-  return (await withFiles(db, [row]))[0]!;
+  return (await viewsOf(db, actor, [row]))[0]!;
 }
 
 async function threadPeople(db: DbOrTx, root: MessageRow) {
@@ -168,6 +177,8 @@ export type SendInput = {
   body: string;
   attachmentIds?: string[];
   via?: string | null;
+  /** The call on Soroi Meet that this message is the card of. */
+  call?: { meetId: string; code: string; title: string };
 };
 
 /**
@@ -202,7 +213,7 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
           code: "CONFLICT",
           message: "This message id is taken.",
         });
-      return (await withFiles(db, [existing]))[0]!;
+      return (await viewsOf(db, actor, [existing]))[0]!;
     }
   }
 
@@ -275,6 +286,14 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
             isNull(attachment.messageId),
           ),
         );
+    if (input.call)
+      await tx.insert(call).values({
+        ...input.call,
+        messageId: row!.id,
+        channelId: room.id,
+        workspaceId: actor.workspaceId,
+        startedBy: actor.userId,
+      });
     if (root)
       await tx
         .update(message)
@@ -311,7 +330,7 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
     messageId: saved.id,
     parentId: saved.parentId,
   });
-  return (await withFiles(db, [saved]))[0]!;
+  return (await viewsOf(db, actor, [saved]))[0]!;
 }
 
 export async function editMessage(
@@ -324,6 +343,11 @@ export async function editMessage(
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "You can edit only your own messages.",
+    });
+  if ((await callsOfMessages(db, actor, [row.id])).size)
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "The card of a call cannot be edited.",
     });
   const text = input.body.trim();
   const { count } = await db
@@ -347,7 +371,7 @@ export async function editMessage(
     (person) => !roomPeople || roomPeople.includes(person.userId),
   );
   const body = encodeMentions(text, people);
-  if (body === row.body) return (await withFiles(db, [row]))[0]!;
+  if (body === row.body) return (await viewsOf(db, actor, [row]))[0]!;
   const mentions = mentionedIds(body).filter((id) =>
     people.some((person) => person.userId === id),
   );
@@ -367,7 +391,7 @@ export async function editMessage(
     messageId: row.id,
     parentId: row.parentId,
   });
-  return (await withFiles(db, [updated!]))[0]!;
+  return (await viewsOf(db, actor, [updated!]))[0]!;
 }
 
 /** Deletes a message and its files. Owners and admins may delete anyone's message. */
@@ -385,6 +409,7 @@ export async function deleteMessage(db: Db, actor: Actor, messageId: string) {
       .update(message)
       .set({ deletedAt: new Date(), body: "", mentions: [], notify: [] })
       .where(eq(message.id, row.id));
+    await tx.delete(call).where(eq(call.messageId, row.id));
     if (row.parentId)
       await tx
         .update(message)
@@ -428,8 +453,9 @@ export async function activity(
     .orderBy(desc(message.seq))
     .limit(limit + 1);
   const page = rows.slice(0, limit);
-  const views = await withFiles(
+  const views = await viewsOf(
     db,
+    actor,
     page.map((row) => row.message),
   );
   return {

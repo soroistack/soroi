@@ -8,6 +8,7 @@ export default defineConfig({
     "./server-plugins/security-headers.ts",
     "./server-plugins/errors.ts",
     "./server-plugins/webhook-worker.ts",
+    "./server-plugins/call-worker.ts",
   ],
   routeRules: {
     "/**": { headers: SECURITY_HEADERS },

@@ -51,8 +51,15 @@ export function ChannelPage({
 
   const join = useMutation(
     trpc.channels.join.mutationOptions({
+      // Only people in the channel see its calls, so the messages load again too.
       onSuccess: () =>
-        queryClient.invalidateQueries(trpc.channels.pathFilter()),
+        Promise.all([
+          queryClient.invalidateQueries(trpc.channels.pathFilter()),
+          queryClient.invalidateQueries(trpc.calls.pathFilter()),
+          queryClient.invalidateQueries(
+            trpc.messages.list.infiniteQueryFilter({ channelId }),
+          ),
+        ]),
       onError: (error) => toast.error(error.message),
     }),
   );

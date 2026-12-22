@@ -1,6 +1,7 @@
 import { AppHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
+import { IncomingCalls } from "~/features/calls/components/IncomingCalls";
 import { Sidebar } from "~/features/channels/components/Sidebar";
 import { useLiveUpdates } from "~/features/live/use-live-updates";
 import { openWorkspace, signOut } from "~/features/session/functions";
@@ -43,6 +44,7 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
+      <IncomingCalls />
     </div>
   );
 }
