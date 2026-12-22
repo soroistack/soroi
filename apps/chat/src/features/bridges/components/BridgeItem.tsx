@@ -4,8 +4,8 @@ import { Button, ConfirmButton } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { SERVICE_NAMES } from "~/features/bridges/bridge-services";
-import { TelegramBotForm } from "~/features/bridges/components/TelegramBotForm";
-import { TelegramGroupForm } from "~/features/bridges/components/TelegramGroupForm";
+import { BotForm } from "~/features/bridges/components/BotForm";
+import { LinkForm } from "~/features/bridges/components/LinkForm";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function BridgeItem({
@@ -76,9 +76,9 @@ export function BridgeItem({
       {open && !link ? (
         <>
           {bot?.name ? (
-            <TelegramGroupForm channelId={channelId} />
+            <LinkForm channelId={channelId} item={item} />
           ) : (
-            <TelegramBotForm />
+            <BotForm item={item} />
           )}
           {bot ? (
             <div className="flex items-center justify-between gap-3">

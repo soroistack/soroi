@@ -58,10 +58,9 @@ type Connection = {
 };
 
 // They live on globalThis, so dev reloads keep one connection per bot.
-const store = globalThis as {
-  chatDiscord?: { bots: Map<string, Connection>; timer?: NodeJS.Timeout };
-};
-const state = (store.chatDiscord ??= { bots: new Map() });
+type State = { bots: Map<string, Connection>; timer?: NodeJS.Timeout };
+const store = globalThis as { chatDiscord?: State };
+const state: State = (store.chatDiscord ??= { bots: new Map() });
 
 function drop(connection: Connection) {
   connection.closed = true;

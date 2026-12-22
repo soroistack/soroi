@@ -324,7 +324,7 @@ export async function catchUpDiscord(bot: BotRow) {
       );
       if (!found.ok || !found.value.length) break;
       // Newest first.
-      for (const message of found.value.toReversed())
+      for (const message of [...found.value].reverse())
         await takeDiscordMessage(bot, message);
       after = found.value[0]!.id;
       if (found.value.length < 100) break;

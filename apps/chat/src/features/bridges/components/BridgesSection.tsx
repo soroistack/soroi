@@ -9,7 +9,8 @@ export function BridgesSection({ channelId }: { channelId: string }) {
   const setup = useQuery(
     trpc.bridges.setup.queryOptions(
       { channelId },
-      { enabled: session.isAdmin },
+      // Slack connects in another tab.
+      { enabled: session.isAdmin, refetchOnWindowFocus: "always" },
     ),
   );
   if (!session.isAdmin) return null;

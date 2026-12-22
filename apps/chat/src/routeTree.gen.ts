@@ -23,7 +23,10 @@ import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as AppCChannelIdRouteImport } from './routes/_app.c.$channelId'
 import { Route as ApiHooksSecretRouteImport } from './routes/api.hooks.$secret'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
+import { Route as ApiBridgesSlackBotIdRouteImport } from './routes/api.bridges.slack.$botId'
+import { Route as ApiBridgesSlackOauthRouteImport } from './routes/api.bridges.slack.oauth'
 import { Route as ApiBridgesTelegramBotIdRouteImport } from './routes/api.bridges.telegram.$botId'
+import { Route as ApiBridgesSlackInstallBotIdRouteImport } from './routes/api.bridges.slack.install.$botId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -94,11 +97,27 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   path: '/api/trpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBridgesSlackBotIdRoute = ApiBridgesSlackBotIdRouteImport.update({
+  id: '/api/bridges/slack/$botId',
+  path: '/api/bridges/slack/$botId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBridgesSlackOauthRoute = ApiBridgesSlackOauthRouteImport.update({
+  id: '/api/bridges/slack/oauth',
+  path: '/api/bridges/slack/oauth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBridgesTelegramBotIdRoute = ApiBridgesTelegramBotIdRouteImport.update({
   id: '/api/bridges/telegram/$botId',
   path: '/api/bridges/telegram/$botId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBridgesSlackInstallBotIdRoute =
+  ApiBridgesSlackInstallBotIdRouteImport.update({
+    id: '/api/bridges/slack/install/$botId',
+    path: '/api/bridges/slack/install/$botId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -114,7 +133,10 @@ export interface FileRoutesByFullPath {
   '/c/$channelId': typeof AppCChannelIdRoute
   '/api/hooks/$secret': typeof ApiHooksSecretRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/bridges/slack/$botId': typeof ApiBridgesSlackBotIdRoute
+  '/api/bridges/slack/oauth': typeof ApiBridgesSlackOauthRoute
   '/api/bridges/telegram/$botId': typeof ApiBridgesTelegramBotIdRoute
+  '/api/bridges/slack/install/$botId': typeof ApiBridgesSlackInstallBotIdRoute
 }
 export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
@@ -130,7 +152,10 @@ export interface FileRoutesByTo {
   '/c/$channelId': typeof AppCChannelIdRoute
   '/api/hooks/$secret': typeof ApiHooksSecretRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/bridges/slack/$botId': typeof ApiBridgesSlackBotIdRoute
+  '/api/bridges/slack/oauth': typeof ApiBridgesSlackOauthRoute
   '/api/bridges/telegram/$botId': typeof ApiBridgesTelegramBotIdRoute
+  '/api/bridges/slack/install/$botId': typeof ApiBridgesSlackInstallBotIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -148,7 +173,10 @@ export interface FileRoutesById {
   '/_app/c/$channelId': typeof AppCChannelIdRoute
   '/api/hooks/$secret': typeof ApiHooksSecretRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/bridges/slack/$botId': typeof ApiBridgesSlackBotIdRoute
+  '/api/bridges/slack/oauth': typeof ApiBridgesSlackOauthRoute
   '/api/bridges/telegram/$botId': typeof ApiBridgesTelegramBotIdRoute
+  '/api/bridges/slack/install/$botId': typeof ApiBridgesSlackInstallBotIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -166,7 +194,10 @@ export interface FileRouteTypes {
     | '/c/$channelId'
     | '/api/hooks/$secret'
     | '/api/trpc/$'
+    | '/api/bridges/slack/$botId'
+    | '/api/bridges/slack/oauth'
     | '/api/bridges/telegram/$botId'
+    | '/api/bridges/slack/install/$botId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/mcp'
@@ -182,7 +213,10 @@ export interface FileRouteTypes {
     | '/c/$channelId'
     | '/api/hooks/$secret'
     | '/api/trpc/$'
+    | '/api/bridges/slack/$botId'
+    | '/api/bridges/slack/oauth'
     | '/api/bridges/telegram/$botId'
+    | '/api/bridges/slack/install/$botId'
   id:
     | '__root__'
     | '/_app'
@@ -199,7 +233,10 @@ export interface FileRouteTypes {
     | '/_app/c/$channelId'
     | '/api/hooks/$secret'
     | '/api/trpc/$'
+    | '/api/bridges/slack/$botId'
+    | '/api/bridges/slack/oauth'
     | '/api/bridges/telegram/$botId'
+    | '/api/bridges/slack/install/$botId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -212,7 +249,10 @@ export interface RootRouteChildren {
   AuthSplatRoute: typeof AuthSplatRoute
   ApiHooksSecretRoute: typeof ApiHooksSecretRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
+  ApiBridgesSlackBotIdRoute: typeof ApiBridgesSlackBotIdRoute
+  ApiBridgesSlackOauthRoute: typeof ApiBridgesSlackOauthRoute
   ApiBridgesTelegramBotIdRoute: typeof ApiBridgesTelegramBotIdRoute
+  ApiBridgesSlackInstallBotIdRoute: typeof ApiBridgesSlackInstallBotIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -315,11 +355,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTrpcSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/bridges/slack/$botId': {
+      id: '/api/bridges/slack/$botId'
+      path: '/api/bridges/slack/$botId'
+      fullPath: '/api/bridges/slack/$botId'
+      preLoaderRoute: typeof ApiBridgesSlackBotIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/bridges/slack/oauth': {
+      id: '/api/bridges/slack/oauth'
+      path: '/api/bridges/slack/oauth'
+      fullPath: '/api/bridges/slack/oauth'
+      preLoaderRoute: typeof ApiBridgesSlackOauthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/bridges/telegram/$botId': {
       id: '/api/bridges/telegram/$botId'
       path: '/api/bridges/telegram/$botId'
       fullPath: '/api/bridges/telegram/$botId'
       preLoaderRoute: typeof ApiBridgesTelegramBotIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/bridges/slack/install/$botId': {
+      id: '/api/bridges/slack/install/$botId'
+      path: '/api/bridges/slack/install/$botId'
+      fullPath: '/api/bridges/slack/install/$botId'
+      preLoaderRoute: typeof ApiBridgesSlackInstallBotIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -353,7 +414,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthSplatRoute: AuthSplatRoute,
   ApiHooksSecretRoute: ApiHooksSecretRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
+  ApiBridgesSlackBotIdRoute: ApiBridgesSlackBotIdRoute,
+  ApiBridgesSlackOauthRoute: ApiBridgesSlackOauthRoute,
   ApiBridgesTelegramBotIdRoute: ApiBridgesTelegramBotIdRoute,
+  ApiBridgesSlackInstallBotIdRoute: ApiBridgesSlackInstallBotIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
