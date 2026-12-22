@@ -109,11 +109,17 @@ async function pollBuses() {
     const now = Date.now();
     for (const bus of await fetchBuses())
       addTrackFix(bus.vehicle, { position: bus.position, time: now }, BUS);
-    forgetTracksBefore(now - 5 * 60_000);
     live.status.buses = new Date(now).toISOString();
   } catch (error) {
     console.warn("Traffic feed buses failed", error);
   }
+}
+
+// Shared positions must go on time, also when the bus feed fails or nobody asks for a route.
+async function forgetOld() {
+  const now = Date.now();
+  forgetTracksBefore(now - 5 * 60_000);
+  currentFlow(live.flow, now);
 }
 
 /** Starts polling the open feeds. The first traffic request calls it; later calls do nothing. */
@@ -128,4 +134,5 @@ export function startTrafficFeeds() {
   every(10 * 60_000, () => refresh("works", loadTallinnWorks));
   every(12 * 60 * 60_000, () => refresh("cameras", loadCameras));
   every(10_000, pollBuses);
+  every(60_000, forgetOld);
 }

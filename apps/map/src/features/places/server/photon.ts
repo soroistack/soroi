@@ -106,8 +106,9 @@ export async function photonSearch(
     limit: String(limit * 2),
     ...(near
       ? {
-          lon: String(near[0]),
-          lat: String(near[1]),
+          // About a kilometre is enough to rank by, and Photon must not get an exact position.
+          lon: near[0].toFixed(2),
+          lat: near[1].toFixed(2),
           location_bias_scale: "0.1",
         }
       : {}),

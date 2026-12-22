@@ -2,6 +2,7 @@ import type { Place } from "~/features/api/api";
 import { Feather } from "@expo/vector-icons";
 import { formatDistance } from "@soroi/map-nav";
 import { StyleSheet, Text, View } from "react-native";
+import { useSettings } from "~/features/settings/settings";
 import { fonts, useColors } from "~/features/theme/theme";
 import { PressScale } from "~/features/ui/components/PressScale";
 
@@ -13,6 +14,7 @@ export function ResultRow({
   onPress: () => void;
 }) {
   const colors = useColors();
+  const { lang } = useSettings();
   const detail = [place.kind === "address" ? "" : place.address, place.area]
     .filter(Boolean)
     .join(", ");
@@ -39,7 +41,7 @@ export function ResultRow({
       </View>
       {place.distance !== undefined ? (
         <Text style={[styles.distance, { color: colors.fgSubtle }]}>
-          {formatDistance(place.distance, "et")}
+          {formatDistance(place.distance, lang)}
         </Text>
       ) : null}
     </PressScale>

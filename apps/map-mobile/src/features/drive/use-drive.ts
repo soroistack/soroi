@@ -138,7 +138,7 @@ export function useDrive(
           if (state.prompt) speak(state.prompt);
           if (state.reroute && !state.arrived) void reroute(position, heading);
 
-          if (getSettings().shareSpeed) {
+          if (getSettings().shareSpeed && start.mode === "car") {
             probes.current.push({
               lng: position[0],
               lat: position[1],

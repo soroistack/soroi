@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import {
+  Linking,
   ScrollView,
   StyleSheet,
   Switch,
@@ -10,7 +11,11 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { updateSettings, useSettings } from "~/features/settings/settings";
+import {
+  DEFAULT_SERVER,
+  updateSettings,
+  useSettings,
+} from "~/features/settings/settings";
 import { fonts, useColors } from "~/features/theme/theme";
 import { PressScale } from "~/features/ui/components/PressScale";
 
@@ -89,8 +94,10 @@ export function SettingsScreen() {
         <View style={styles.texts}>
           <Text style={label}>Share my speed</Text>
           <Text style={hint}>
-            While you drive, sends your position and time without your name.
-            Other drivers then see slow traffic.
+            While you drive a car, sends your exact positions and their times
+            every 30 seconds, without your name. The map uses them to route
+            other drivers around slow traffic. The server forgets them after
+            about 15 minutes.
           </Text>
         </View>
         <Switch
@@ -104,9 +111,11 @@ export function SettingsScreen() {
         <TextInput
           value={server}
           onChangeText={setServer}
-          onEndEditing={() =>
-            updateSettings({ server: server.trim().replace(/\/$/, "") })
-          }
+          onEndEditing={() => {
+            const next = server.trim().replace(/\/$/, "") || DEFAULT_SERVER;
+            setServer(next);
+            updateSettings({ server: next });
+          }}
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="url"
@@ -121,6 +130,32 @@ export function SettingsScreen() {
         />
         <Text style={hint}>Restart the app after you change it.</Text>
       </View>
+
+      <PressScale
+        onPress={() => void Linking.openURL(`${DEFAULT_SERVER}/privacy`)}
+        style={row}
+      >
+        <View style={styles.texts}>
+          <Text style={label}>Privacy</Text>
+          <Text style={hint}>What Map sends, to whom, and for how long.</Text>
+        </View>
+        <Feather name="external-link" size={18} color={colors.fgMuted} />
+      </PressScale>
+
+      <PressScale
+        onPress={() =>
+          void Linking.openURL("https://www.openstreetmap.org/copyright")
+        }
+        style={row}
+      >
+        <View style={styles.texts}>
+          <Text style={label}>Map data</Text>
+          <Text style={hint}>
+            © OpenStreetMap contributors. Tiles by OpenFreeMap and OpenMapTiles.
+          </Text>
+        </View>
+        <Feather name="external-link" size={18} color={colors.fgMuted} />
+      </PressScale>
     </ScrollView>
   );
 }

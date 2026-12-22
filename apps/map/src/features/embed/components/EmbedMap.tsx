@@ -94,7 +94,7 @@ export function EmbedMap({ theme: forced }: { theme?: MapTheme }) {
   }, []);
 
   return (
-    <div className="fixed inset-0">
+    <div className="fixed inset-0 [&_.maplibregl-ctrl-bottom-right]:bottom-32 [&_.maplibregl-ctrl-group]:hidden [&_.maplibregl-ctrl-scale]:hidden">
       <MapCanvas
         theme={forced ?? system}
         hash={false}

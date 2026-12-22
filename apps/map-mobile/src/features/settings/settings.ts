@@ -8,11 +8,11 @@ export type Settings = {
   server: string;
   lang: Lang;
   voice: boolean;
-  // Sends anonymous speeds while driving, so the map knows where traffic is slow.
+  // Sends the positions of a drive without a name, so the map knows where traffic is slow.
   shareSpeed: boolean;
 };
 
-const DEFAULT_SERVER =
+export const DEFAULT_SERVER =
   (Constants.expoConfig?.extra?.mapServer as string | undefined) ??
   "https://map.soroi.dev";
 const KEY = "settings";
@@ -20,7 +20,10 @@ const KEY = "settings";
 function read(): Settings {
   const defaults: Settings = {
     server: DEFAULT_SERVER,
-    lang: "et",
+    // Estonian on a phone set to Estonian, English on every other phone.
+    lang: Intl.DateTimeFormat().resolvedOptions().locale.startsWith("et")
+      ? "et"
+      : "en",
     voice: true,
     shareSpeed: false,
   };

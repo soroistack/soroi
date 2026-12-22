@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EmbedRouteImport } from './routes/embed'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as ApiParkingRouteImport } from './routes/api.parking'
 import { Route as ApiProbesRouteImport } from './routes/api.probes'
@@ -34,6 +35,11 @@ const EmbedRoute = EmbedRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/embed': typeof EmbedRoute
   '/mcp': typeof McpRoute
+  '/privacy': typeof PrivacyRoute
   '/api/health': typeof ApiHealthRoute
   '/api/parking': typeof ApiParkingRoute
   '/api/probes': typeof ApiProbesRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/embed': typeof EmbedRoute
   '/mcp': typeof McpRoute
+  '/privacy': typeof PrivacyRoute
   '/api/health': typeof ApiHealthRoute
   '/api/parking': typeof ApiParkingRoute
   '/api/probes': typeof ApiProbesRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/embed': typeof EmbedRoute
   '/mcp': typeof McpRoute
+  '/privacy': typeof PrivacyRoute
   '/api/health': typeof ApiHealthRoute
   '/api/parking': typeof ApiParkingRoute
   '/api/probes': typeof ApiProbesRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/'
     | '/embed'
     | '/mcp'
+    | '/privacy'
     | '/api/health'
     | '/api/parking'
     | '/api/probes'
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | '/'
     | '/embed'
     | '/mcp'
+    | '/privacy'
     | '/api/health'
     | '/api/parking'
     | '/api/probes'
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
     | '/'
     | '/embed'
     | '/mcp'
+    | '/privacy'
     | '/api/health'
     | '/api/parking'
     | '/api/probes'
@@ -163,6 +175,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EmbedRoute: typeof EmbedRoute
   McpRoute: typeof McpRoute
+  PrivacyRoute: typeof PrivacyRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiParkingRoute: typeof ApiParkingRoute
   ApiProbesRoute: typeof ApiProbesRoute
@@ -194,6 +207,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/health': {
@@ -259,6 +279,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EmbedRoute: EmbedRoute,
   McpRoute: McpRoute,
+  PrivacyRoute: PrivacyRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiParkingRoute: ApiParkingRoute,
   ApiProbesRoute: ApiProbesRoute,

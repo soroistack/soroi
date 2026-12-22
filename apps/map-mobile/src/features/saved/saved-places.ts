@@ -2,7 +2,7 @@ import type { Place } from "~/features/api/api";
 import { useSyncExternalStore } from "react";
 import Storage from "expo-sqlite/kv-store";
 
-// Home and work, kept on the phone. The app has no sign-in, so they never leave it.
+// Home and work, kept on the phone. The server sees one only as the end of a route to it.
 export type SavedKind = "home" | "work";
 type SavedPlaces = Partial<Record<SavedKind, Place>>;
 

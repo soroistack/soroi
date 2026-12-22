@@ -1,7 +1,12 @@
 {
   "cli": { "appVersionSource": "remote" },
   "build": {
+    "base": {
+      "node": "24.24.0",
+      "pnpm": "10.19.0"
+    },
     "development": {
+      "extends": "base",
       "developmentClient": true,
       "distribution": "internal"
     },
@@ -10,9 +15,19 @@
       "ios": { "simulator": true }
     },
     "preview": {
+      "extends": "base",
       "distribution": "internal",
       "android": { "buildType": "apk" }
     },
-    "production": { "autoIncrement": true }
+    "production": {
+      "extends": "base",
+      "autoIncrement": true
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": { "appName": "Soroi Map", "language": "en-US" },
+      "android": { "track": "internal", "releaseStatus": "draft" }
+    }
   }
 }
