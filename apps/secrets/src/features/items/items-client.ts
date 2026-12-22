@@ -49,42 +49,66 @@ const secretValues = (data: ItemData | null) =>
     ]),
   ]);
 
-// Writes one new version on top of the version this tab saw. A conflict means another
-// device wrote first: the caller reloads and the person tries again.
-export async function saveItem(input: {
-  vault: PulledVault;
-  open: OpenVault;
+export interface ItemChange {
   itemId?: string;
+  // 0 for a new item.
   baseVersion: number;
   before: ItemData | null;
   data: ItemData;
   deleted?: boolean;
+}
+
+// Seals each change in the browser and writes it on top of the version this tab saw. The results
+// come in the order of the changes. A conflict means another device wrote first.
+export async function saveItems(input: {
+  vault: PulledVault;
+  open: OpenVault;
+  changes: ItemChange[];
   // The agent request this write answers. The server stores the agent as its source.
   relayRequestId?: string;
 }) {
-  const itemId = input.itemId ?? crypto.randomUUID();
-  const version = input.baseVersion + 1;
+  const { vault, open } = input;
   const { results } = await trpcClient.e2e.sync.push.mutate({
-    items: [
-      {
+    items: input.changes.map((change) => {
+      const itemId = change.itemId ?? crypto.randomUUID();
+      return {
         id: itemId,
-        vaultId: input.vault.id,
-        baseVersion: input.baseVersion,
-        keyVersion: input.open.keyVersion,
+        vaultId: vault.id,
+        baseVersion: change.baseVersion,
+        keyVersion: open.keyVersion,
         blob: sealItem(
-          input.open.keys.get(input.open.keyVersion)!,
-          { vaultId: input.vault.id, itemId, version },
-          input.data,
+          open.keys.get(open.keyVersion)!,
+          { vaultId: vault.id, itemId, version: change.baseVersion + 1 },
+          change.data,
         ),
-        valueChanged: secretValues(input.before) !== secretValues(input.data),
-        deleted: input.deleted ?? false,
-      },
-    ],
+        valueChanged: secretValues(change.before) !== secretValues(change.data),
+        deleted: change.deleted ?? false,
+      };
+    }),
     relayRequestId: input.relayRequestId,
   });
-  const result = results[0]!;
-  if (result.status !== "accepted") throw new Error(result.reason);
-  return itemId;
+  return results;
+}
+
+// Writes one item. The caller reloads after a conflict and the person tries again.
+export async function saveItem({
+  vault,
+  open,
+  relayRequestId,
+  ...change
+}: ItemChange & {
+  vault: PulledVault;
+  open: OpenVault;
+  relayRequestId?: string;
+}) {
+  const [result] = await saveItems({
+    vault,
+    open,
+    changes: [change],
+    relayRequestId,
+  });
+  if (result!.status !== "accepted") throw new Error(result!.reason);
+  return result!.id;
 }
 
 async function memberKeys(userIds: string[]) {

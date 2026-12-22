@@ -15,7 +15,12 @@ export function sealShare(data: ItemData) {
   return {
     shareId,
     key: toB64url(key),
-    sealed: sealSym(key, JSON.stringify(data), contexts.share(shareId)),
+    sealed: sealSym(
+      key,
+      // Where an import found the item says something about its older password.
+      JSON.stringify({ ...data, imported: undefined }),
+      contexts.share(shareId),
+    ),
   };
 }
 

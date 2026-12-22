@@ -17,6 +17,12 @@ test("a share link opens with its key", () => {
   expect(openShare(sealed, key, shareId)).toEqual(item);
 });
 
+test("a share leaves out where the item was imported from", () => {
+  const imported = { id: "ops", hash: "of the older password" };
+  const { shareId, key, sealed } = sealShare({ ...item, imported });
+  expect(openShare(sealed, key, shareId)).toEqual(item);
+});
+
 test("a share does not open under another share id", () => {
   const { key, sealed } = sealShare(item);
   expect(() => openShare(sealed, key, "other")).toThrow();
