@@ -73,6 +73,9 @@ export type IngestInput = {
   lastModified: Date | null;
   timeZone: string;
   ownerId: string;
+  // The hash the sender read before the upload. Other bytes are refused: the file changed on the
+  // way or arrived cut.
+  expectedSha256?: string | null;
   // The seed sets these: its sample pictures have no EXIF.
   id?: string;
   overrides?: Partial<FileMeta> & {
@@ -84,8 +87,8 @@ export type IngestInput = {
 };
 
 export type IngestResult =
-  | { status: "added" | "duplicate"; id: string }
-  | { status: "unsupported" | "too-big" };
+  | { status: "added" | "duplicate"; id: string; sha256: string }
+  | { status: "unsupported" | "too-big" | "changed" };
 
 class TooBigError extends Error {}
 
@@ -123,6 +126,11 @@ export async function ingest(
     throw error;
   }
 
+  if (input.expectedSha256 && input.expectedSha256 !== received.sha256) {
+    await rm(temp, { force: true });
+    return { status: "changed" };
+  }
+
   // The same file uploads once per person. A copy in the trash comes back instead.
   const owner = eq(media.ownerId, input.ownerId);
   const [existing] = await db
@@ -136,7 +144,11 @@ export async function ingest(
         .update(media)
         .set({ deletedAt: null })
         .where(eq(media.id, existing.id));
-    return { status: "duplicate", id: existing.id };
+    return {
+      status: "duplicate",
+      id: existing.id,
+      sha256: received.sha256,
+    };
   }
 
   const id = input.id ?? randomUUID();
@@ -193,7 +205,7 @@ export async function ingest(
       .select({ id: media.id })
       .from(media)
       .where(and(owner, eq(media.sha256, received.sha256)));
-    return { status: "duplicate", id: winner!.id };
+    return { status: "duplicate", id: winner!.id, sha256: received.sha256 };
   }
-  return { status: "added", id: saved.id };
+  return { status: "added", id: saved.id, sha256: received.sha256 };
 }

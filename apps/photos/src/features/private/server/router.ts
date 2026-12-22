@@ -35,7 +35,7 @@ export const privateRouter = createTRPCRouter({
     .input(z.object({ password }))
     .mutation(async ({ ctx, input }) => {
       await createPassword(ctx.db, ctx.actor, input.password);
-      return markUnlocked(ctx.actor);
+      markUnlocked(ctx.actor);
     }),
   unlock: personProcedure
     .input(z.object({ password }))
@@ -48,7 +48,7 @@ export const privateRouter = createTRPCRouter({
           message: "Wrong password.",
         });
       }
-      return markUnlocked(ctx.actor);
+      markUnlocked(ctx.actor);
     }),
   lock: personProcedure.mutation(() => markLocked()),
   items: unlockedProcedure.query(({ ctx }) => privateItems(ctx.db, ctx.actor)),

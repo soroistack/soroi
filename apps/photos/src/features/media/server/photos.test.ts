@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
+import { truncate, writeFile } from "node:fs/promises";
 import { Readable } from "node:stream";
 import type { RelayClaims } from "@soroi/mcp";
 import { signRelayToken } from "@soroi/mcp";
@@ -32,7 +33,7 @@ import {
   updateInfo,
 } from "~/features/media/server/service";
 import { originalPath, thumbPath } from "~/features/media/server/storage";
-import { findKnown } from "~/features/upload/server/known";
+import { findKnown, findStored } from "~/features/upload/server/known";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
@@ -144,7 +145,7 @@ describe("ingest", () => {
     const bytes = await picture("#a63");
     const id = added(await upload(mari, bytes));
     await moveToTrash(db, mari, [id]);
-    expect(await upload(mari, bytes, "again.jpg")).toEqual({
+    expect(await upload(mari, bytes, "again.jpg")).toMatchObject({
       status: "duplicate",
       id,
     });
@@ -163,9 +164,39 @@ describe("ingest", () => {
     expect(await findKnown(db, mari.userId, [hash, other])).toEqual([hash]);
     await moveToTrash(db, mari, [id]);
     expect(await findKnown(db, mari.userId, [hash])).toEqual([hash]);
-    // The phone frees space only for files that stay in the library.
-    expect(await findKnown(db, mari.userId, [hash], true)).toEqual([]);
     expect(await findKnown(db, outsider.userId, [hash])).toEqual([]);
+  });
+
+  it("confirms a file for deletion on the phone only while the original is safe", async () => {
+    const bytes = await picture("#2b7");
+    const id = added(await upload(mari, bytes));
+    const hash = createHash("sha256").update(bytes).digest("hex");
+    expect(await findStored(db, mari.userId, [hash])).toEqual([hash]);
+    expect(await findStored(db, outsider.userId, [hash])).toEqual([]);
+    await truncate(originalPath(id), 10);
+    expect(await findStored(db, mari.userId, [hash])).toEqual([]);
+    await writeFile(originalPath(id), bytes);
+    await moveToTrash(db, mari, [id]);
+    expect(await findStored(db, mari.userId, [hash])).toEqual([]);
+  });
+
+  it("refuses bytes that are not the file the sender hashed", async () => {
+    const bytes = await picture("#b27");
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    const send = (body: Buffer) =>
+      ingest(db, {
+        body: Readable.from(body),
+        fileName: "IMG_2.JPG",
+        declaredType: "image/jpeg",
+        lastModified: null,
+        timeZone: "UTC",
+        ownerId: mari.userId,
+        expectedSha256: sha256,
+      });
+    const cut = await send(bytes.subarray(0, bytes.length / 2));
+    expect(cut).toEqual({ status: "changed" });
+    expect(await findKnown(db, mari.userId, [sha256])).toEqual([]);
+    expect(await send(bytes)).toMatchObject({ status: "added", sha256 });
   });
 
   it("refuses files that are not photos or videos", async () => {

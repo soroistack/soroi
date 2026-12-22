@@ -33,10 +33,13 @@ export async function receiveUpload(request: Request) {
       Number.isFinite(modified) && modified > 0 ? new Date(modified) : null,
     timeZone: zone && isValidTimeZone(zone) ? zone : "UTC",
     ownerId: user.id,
+    expectedSha256: request.headers.get("x-content-sha256"),
   });
   if (result.status === "unsupported")
     return fail(415, `${fileName} is not a photo or a video.`);
   if (result.status === "too-big")
     return fail(413, `${fileName} is bigger than 8 GB.`);
+  if (result.status === "changed")
+    return fail(409, `${fileName} arrived different from what was sent.`);
   return Response.json(result);
 }

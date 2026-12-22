@@ -2,8 +2,6 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { Actor } from "~/features/media/server/service";
 
 export const UNLOCK_COOKIE = "photos_private";
-// The phone app has no cookies. It sends the same token in this header.
-export const UNLOCK_HEADER = "x-photos-private";
 // The collection locks itself 10 minutes after it was opened, and when the person leaves the page.
 export const UNLOCK_SECONDS = 10 * 60;
 
@@ -48,8 +46,6 @@ export function verifyUnlockToken(
 
 // The media route runs outside TanStack Start, so it reads the cookie header itself.
 export function unlockTokenFrom(request: Request) {
-  const header = request.headers.get(UNLOCK_HEADER);
-  if (header) return header;
   for (const part of (request.headers.get("cookie") ?? "").split(";")) {
     const [name, ...value] = part.trim().split("=");
     if (name === UNLOCK_COOKIE) return value.join("=");
