@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Split keeps shared expenses in groups: people, expenses split four ways (equal, exact, percent, shares), several payers, payments back, balances, a settle-up plan, payment details to settle with (KAA-55), an activity log, CSV out and MCP tools. The phone app lives in `apps/split-mobile`. Text pasted from an order or receipt fills the title, amount and note of a new expense (KAA-124, `features/entries/receipt-text.ts`, plain parsing). An expense stores no lines. Do not add currency conversion, stored receipts, recurring expenses or public share links without a decision in KAA-17.
+Split keeps shared expenses in groups: people, expenses split four ways (equal, exact, percent, shares), several payers, payments back, balances, a settle-up plan, payment details to settle with (KAA-55), an activity log, CSV out and MCP tools. The phone app lives in `apps/split-mobile`. Text pasted from an order or receipt fills the title, amount and note of a new expense (KAA-124, `features/entries/receipt-text.ts`, plain parsing). An expense stores no lines. An expense can have one receipt photo (KAA-49). Do not add currency conversion, recurring expenses or public share links without a decision in KAA-17.
 
 ## Structure
 
@@ -19,7 +19,7 @@ Split keeps shared expenses in groups: people, expenses split four ways (equal, 
 - `features/money` is pure and shared by the browser, the server and the MCP tools. Its tests are the contract for rounding.
 - Split is a web app and a phone app (`apps/split-mobile`), with the same features in both. There is no desktop app. A feature added to one goes into the other in the same change.
 - `features/payments/pay-details.ts` (IBAN check, links, EPC QR text) and `qr.ts` are pure and shared like `features/money`.
-- `apps/split-mobile` copies `features/money`, `features/payments/{pay-details,qr}.ts`, `features/entries/days.ts`, `receipt-text.ts`, `entries-csv.ts`, `use-expense-form.ts`, `use-receipt.ts` and the router output types. Change the phone copies when you change these.
+- `apps/split-mobile` copies `features/money`, `features/payments/{pay-details,qr}.ts`, `features/entries/days.ts`, `photo-limits.ts`, `receipt-text.ts`, `entries-csv.ts`, `use-expense-form.ts`, `use-receipt.ts` and the router output types. Change the phone copies when you change these.
 
 ## Data rules
 
@@ -32,6 +32,7 @@ Split keeps shared expenses in groups: people, expenses split four ways (equal, 
 - Amounts are integers in the group currency's minor unit (`currencyDigits`). The currency changes only while a group has no entries.
 - An entry is an expense or a payment. Each person in it has one `share` row: `paid` and `owed`. A balance is `sum(paid - owed)`; positive means the group owes them. Payments are entries with one payer and one exact share.
 - Splits round with the largest remainder method (`divide`): the shares always add up to the amount, and leftover minor units go to the earliest people in the group.
+- The receipt photo of an entry is one `receipt` row, saved in the same transaction as the entry: `entries.save` takes it as a data URI (`null` removes it, no value keeps it, 8 MB at most, `photo-limits.ts`), `entries.group` sends only `receiptId`, and `entries.receipt` returns the photo as a data URI. The server names the image type from its bytes. Sync pushes and MCP tools carry no photos.
 - `share.weight` keeps the typed percent or share, so the form opens as saved.
 - Deleting an entry sets `deletedAt` (Undo clears it). Deleted entries count nowhere. A person in a live entry cannot be removed; removing one purges their deleted entries.
 - The group page polls every 10 seconds. An entry edit names its starting revision; see Sync.

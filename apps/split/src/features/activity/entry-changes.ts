@@ -12,6 +12,7 @@ export type EntrySnapshot = {
   note: string;
   splitMode: SplitMode;
   shares: { personId: string; paid: number; owed: number }[];
+  receiptId: string | null;
 };
 
 const MODE_TEXT: Record<SplitMode, string> = {
@@ -97,6 +98,10 @@ export function entryTexts(names: Map<string, string>, currency: string) {
         lines.push(`and ${moved.length - MAX_LINES} more people`);
     }
     if (before.note !== after.note) lines.push("note changed");
+    if (before.receiptId !== after.receiptId)
+      lines.push(
+        `receipt photo ${!before.receiptId ? "added" : after.receiptId ? "replaced" : "removed"}`,
+      );
     return lines;
   }
 

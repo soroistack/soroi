@@ -3,6 +3,7 @@ import type { RelayClaims } from "@soroi/mcp";
 import { signRelayToken } from "@soroi/mcp";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { getReceipt } from "~/features/entries/server/receipts";
 import {
   deleteEntry,
   getGroup,
@@ -330,6 +331,54 @@ async function call(name: string, args: Record<string, unknown>) {
     text: body.result.content[0]?.text ?? "",
   };
 }
+
+describe("receipt photos", () => {
+  // Only the first bytes matter to the server.
+  const jpeg = (tail: string) =>
+    `data:image/jpeg;base64,${Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from(tail)]).toString("base64")}`;
+
+  it("keeps one photo per expense, for the people of the group", async () => {
+    const g = await tripGroup();
+    const input = {
+      groupId: g.id,
+      kind: "expense" as const,
+      title: "Groceries",
+      amount: 2340,
+      day: "2026-12-01",
+      payers: [{ personId: g.m, paid: 2340 }],
+      split: {
+        mode: "equal" as const,
+        parts: [g.m, g.j].map((personId) => ({ personId, value: 1 })),
+      },
+    };
+    const photoOf = async () =>
+      (await getGroup(db, jaan, g.id)).entries[0]!.receiptId;
+
+    await expect(
+      saveEntry(db, mari, {
+        ...input,
+        receipt: `data:image/jpeg;base64,${btoa("<svg onload=alert(1)>")}`,
+      }),
+    ).rejects.toThrow(/JPEG, PNG or WebP/);
+
+    const { id } = await saveEntry(db, mari, { ...input, receipt: jpeg("a") });
+    const first = (await photoOf())!;
+    expect(await getReceipt(db, jaan, first)).toBe(jpeg("a"));
+    await expect(getReceipt(db, stranger, first)).rejects.toThrow(/not found/);
+
+    // An edit without a photo keeps it.
+    await saveEntry(db, jaan, { ...input, entryId: id, title: "Food" });
+    expect(await photoOf()).toBe(first);
+
+    await saveEntry(db, jaan, { ...input, entryId: id, receipt: jpeg("b") });
+    const second = (await photoOf())!;
+    expect(await getReceipt(db, mari, second)).toBe(jpeg("b"));
+    await expect(getReceipt(db, mari, first)).rejects.toThrow(/not found/);
+
+    await saveEntry(db, mari, { ...input, entryId: id, receipt: null });
+    expect(await photoOf()).toBeNull();
+  });
+});
 
 describe("mcp", () => {
   it("refuses requests without Account's relay token", async () => {

@@ -6,7 +6,8 @@ import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { entryTexts } from "~/features/activity/entry-changes";
 import { logActivity } from "~/features/activity/server/service";
-import { entry, share } from "~/features/entries/server/schema";
+import { readPhoto } from "~/features/entries/server/receipts";
+import { entry, receipt, share } from "~/features/entries/server/schema";
 import { group, person } from "~/features/groups/server/schema";
 import {
   memberName,
@@ -31,6 +32,8 @@ export type EntryInput = {
   note?: string;
   payers: { personId: string; paid: number }[];
   split: { mode: SplitMode; parts: SplitPart[] };
+  // The receipt photo as a data URI. null removes it, undefined keeps the saved one.
+  receipt?: string | null;
 };
 
 const badRequest = (message: string) =>
@@ -61,8 +64,10 @@ export async function getGroup(db: DbOrTx, actor: Actor, groupId: string) {
       revision: entry.revision,
       createdAt: entry.createdAt,
       confirmedAt: entry.confirmedAt,
+      receiptId: receipt.id,
     })
     .from(entry)
+    .leftJoin(receipt, eq(receipt.entryId, entry.id))
     .where(and(eq(entry.groupId, groupId), isNull(entry.deletedAt)))
     .orderBy(desc(entry.day), desc(entry.createdAt));
   const shares = entries.length
@@ -137,6 +142,10 @@ async function snapshotOf(db: DbOrTx, entryId: string) {
     .select({ personId: share.personId, paid: share.paid, owed: share.owed })
     .from(share)
     .where(eq(share.entryId, entryId));
+  const [photo] = await db
+    .select({ id: receipt.id })
+    .from(receipt)
+    .where(eq(receipt.entryId, entryId));
   const snap: EntrySnapshot = {
     kind: row.kind,
     title: row.title,
@@ -145,6 +154,7 @@ async function snapshotOf(db: DbOrTx, entryId: string) {
     note: row.note,
     splitMode: row.splitMode,
     shares,
+    receiptId: photo?.id ?? null,
   };
   return { row, snap };
 }
@@ -245,6 +255,8 @@ export async function saveEntry(db: DbOrTx, actor: Actor, input: EntryInput) {
       throw badRequest("A payment goes from one person to another.");
   }
 
+  const photo = input.receipt ? readPhoto(input.receipt) : null;
+
   const ids = new Set([
     ...input.payers.map((p) => p.personId),
     ...input.split.parts.map((p) => p.personId),
@@ -338,6 +350,12 @@ export async function saveEntry(db: DbOrTx, actor: Actor, input: EntryInput) {
         ...row,
       })),
     );
+    if (input.receipt !== undefined)
+      await tx.delete(receipt).where(eq(receipt.entryId, entryId));
+    if (photo)
+      await tx
+        .insert(receipt)
+        .values({ ...photo, entryId, createdBy: actor.userId });
     const texts = await textsFor(tx, input.groupId);
     const after = (await snapshotOf(tx, entryId))!.snap;
     if (!before) {

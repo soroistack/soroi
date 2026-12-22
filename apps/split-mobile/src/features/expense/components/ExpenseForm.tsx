@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DayField } from "~/features/expense/components/DayField";
 import { PasteSection } from "~/features/expense/components/PasteSection";
 import { PayersSection } from "~/features/expense/components/PayersSection";
+import { PhotoSection } from "~/features/expense/components/PhotoSection";
 import { SplitSection } from "~/features/expense/components/SplitSection";
 import { TextHeaderButton } from "~/features/expense/components/TextHeaderButton";
 import { AMOUNT_KEYBOARD } from "~/features/expense/keyboard";
@@ -49,6 +50,7 @@ export function ExpenseForm({
         note: form.note,
         payers: form.payers,
         split: { mode: form.mode, parts: form.parts },
+        receipt: form.photo,
       },
       () => {
         void notificationAsync(NotificationFeedbackType.Success);
@@ -119,6 +121,7 @@ export function ExpenseForm({
           multiline
           style={styles.note}
         />
+        <PhotoSection form={form} receiptId={entry?.receiptId ?? null} />
         {form.problem ? (
           <Text style={[styles.problem, { color: colors.del }]}>
             {form.problem}

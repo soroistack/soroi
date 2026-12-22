@@ -49,6 +49,8 @@ export type EntryData = {
   createdAt: string;
   /** Set when the receiver of a payment confirmed they got it. */
   confirmedAt: string | null;
+  /** The receipt photo, read with `entries.receipt`. */
+  receiptId: string | null;
   shares: ShareData[];
 };
 
@@ -101,6 +103,8 @@ export type EntryInput = {
   note?: string;
   payers: { personId: string; paid: number }[];
   split: { mode: SplitMode; parts: SplitPart[] };
+  /** The receipt photo as a data URI. null removes it, undefined keeps the saved one. */
+  receipt?: string | null;
 };
 
 export type PersonInput = { name: string; userId?: string | null };

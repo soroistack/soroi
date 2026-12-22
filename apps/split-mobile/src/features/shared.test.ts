@@ -20,6 +20,7 @@ describe("copies of the web app's code", () => {
     "money/settle.ts",
     "money/money.test.ts",
     "entries/days.ts",
+    "entries/photo-limits.ts",
     "entries/receipt-text.ts",
     "entries/receipt-text.test.ts",
     "payments/pay-details.ts",

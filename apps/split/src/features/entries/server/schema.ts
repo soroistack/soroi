@@ -1,5 +1,6 @@
 import {
   bigint,
+  customType,
   date,
   doublePrecision,
   index,
@@ -11,6 +12,10 @@ import {
 } from "drizzle-orm/pg-core";
 import { group, person, splitSchema } from "~/features/groups/server/schema";
 import { changedIn } from "~/platform/xid8";
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+});
 
 // An expense, or a payment from one person to another. Amounts are in the group's minor unit.
 export const entry = splitSchema.table(
@@ -66,3 +71,16 @@ export const share = splitSchema.table(
     index().on(table.personId),
   ],
 );
+
+// The photo of a receipt, one per entry. It lives in Postgres, so Split needs no object storage.
+export const receipt = splitSchema.table("receipt", {
+  id: uuid().primaryKey().defaultRandom(),
+  entryId: uuid()
+    .notNull()
+    .unique()
+    .references(() => entry.id, { onDelete: "cascade" }),
+  mime: text().notNull(),
+  bytes: bytea().notNull(),
+  createdBy: uuid().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});

@@ -21,6 +21,7 @@ const dinner: EntrySnapshot = {
     { personId: "m", paid: 9000, owed: 3000 },
     { personId: "t", paid: 0, owed: 3000 },
   ],
+  receiptId: null,
 };
 
 describe("entry texts", () => {

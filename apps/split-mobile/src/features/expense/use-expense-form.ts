@@ -21,6 +21,8 @@ export function useExpenseForm(group: GroupData, entry?: EntryData) {
   );
   const [day, setDay] = useState(entry?.day ?? localToday());
   const [note, setNote] = useState(entry?.note ?? "");
+  // A data URI of a new receipt photo. null removes the saved one, undefined keeps it.
+  const [photo, setPhoto] = useState<string | null>();
   const [several, setSeveral] = useState(payersBefore.length > 1);
   const [payer, setPayer] = useState(payersBefore[0]?.personId ?? youId);
   const [paid, setPaid] = useState<Record<string, string>>(
@@ -119,6 +121,8 @@ export function useExpenseForm(group: GroupData, entry?: EntryData) {
     setDay,
     note,
     setNote,
+    photo,
+    setPhoto,
     several,
     setSeveral,
     payer,

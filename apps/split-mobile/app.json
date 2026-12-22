@@ -45,6 +45,14 @@
       ],
       "expo-web-browser",
       "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Split takes a photo of the receipt for an expense.",
+          "photosPermission": "Split adds the photo you pick to an expense.",
+          "microphonePermission": false
+        }
+      ],
       "expo-font"
     ],
     "experiments": {

@@ -52,6 +52,16 @@ export function useGroup(groupId: string) {
   });
 }
 
+/** The receipt photo as a data URI. A photo never changes: a new one gets a new id. */
+export function useReceiptPhoto(receiptId: string | null) {
+  return useQuery({
+    enabled: receiptId !== null,
+    queryKey: ["receipt", receiptId],
+    queryFn: () => query<string>("entries.receipt", { receiptId }),
+    staleTime: Infinity,
+  });
+}
+
 export function useMembers() {
   return useQuery({
     queryKey: ["members"],

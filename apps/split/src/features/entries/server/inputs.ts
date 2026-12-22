@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { MAX_PHOTO_TEXT } from "~/features/entries/photo-limits";
 import { MAX_PEOPLE } from "~/features/groups/server/service";
 import { MAX_AMOUNT } from "~/features/money/amount";
 import { SPLIT_MODES } from "~/features/money/split";
@@ -31,6 +32,15 @@ export const entryInput = z.object({
       .min(1)
       .max(MAX_PEOPLE),
   }),
+});
+
+// The receipt photo is a data URI. Sync pushes carry no photos.
+export const entrySaveInput = entryInput.extend({
+  receipt: z
+    .string()
+    .max(MAX_PHOTO_TEXT, "The receipt photo is bigger than 8 MB.")
+    .nullable()
+    .optional(),
 });
 
 export const entryRef = z.object({

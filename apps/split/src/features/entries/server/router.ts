@@ -1,5 +1,6 @@
 import { z } from "zod/v4";
-import { entryInput, entryRef } from "~/features/entries/server/inputs";
+import { entryRef, entrySaveInput } from "~/features/entries/server/inputs";
+import { getReceipt } from "~/features/entries/server/receipts";
 import {
   confirmPayment,
   deleteEntry,
@@ -19,8 +20,12 @@ export const entriesRouter = createTRPCRouter({
     }),
 
   save: personProcedure
-    .input(entryInput)
+    .input(entrySaveInput)
     .mutation(({ ctx, input }) => saveEntry(ctx.db, ctx.actor, input)),
+
+  receipt: personProcedure
+    .input(z.object({ receiptId: z.uuid() }))
+    .query(({ ctx, input }) => getReceipt(ctx.db, ctx.actor, input.receiptId)),
 
   delete: personProcedure
     .input(entryRef)

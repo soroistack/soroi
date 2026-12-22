@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button, cn, ConfirmButton, inputClasses, Modal } from "@soroi/ui";
 import { Trash2 } from "lucide-react";
 import { PayersField } from "~/features/entries/components/PayersField";
+import { PhotoField } from "~/features/entries/components/PhotoField";
 import { ReceiptField } from "~/features/entries/components/ReceiptField";
 import { SplitField } from "~/features/entries/components/SplitField";
 import { useDeleteEntry } from "~/features/entries/components/use-delete-entry";
@@ -41,6 +42,7 @@ export function ExpenseDialog({
             note: form.note,
             payers: form.payers,
             split: { mode: form.mode, parts: form.parts },
+            receipt: form.photo,
           });
         }}
       >
@@ -113,6 +115,8 @@ export function ExpenseDialog({
             />
           </label>
         </div>
+
+        <PhotoField form={form} receiptId={entry?.receiptId ?? null} />
 
         <div className="flex flex-wrap items-center justify-end gap-2">
           {entry ? (
