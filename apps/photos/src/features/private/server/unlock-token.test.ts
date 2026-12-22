@@ -48,6 +48,16 @@ describe("unlock token", () => {
     expect(unlockTokenFrom(request)).toBe("t.o.ken");
     expect(unlockTokenFrom(new Request("http://photos.test/"))).toBeNull();
   });
+
+  it("reads the phone app's header before the cookie", () => {
+    const request = new Request("http://photos.test/", {
+      headers: {
+        "x-photos-private": "p.h.one",
+        cookie: "photos_private=t.o.ken",
+      },
+    });
+    expect(unlockTokenFrom(request)).toBe("p.h.one");
+  });
 });
 
 describe("Private password", () => {

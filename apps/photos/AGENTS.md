@@ -14,6 +14,8 @@ Desktop and phone apps that sync photos in are planned. Keep uploads friendly to
 
 The desktop app (KAA-40, `soroi-desktop` `apps/soroi-photos`) gets a `ph_` API token from `/desktop`, like the Calendar desktop app. It asks `POST /api/known` which SHA-256 hashes the person has (trashed and Private items count) and uploads only the rest, with its zone in `x-time-zone`. Upload only: the app never deletes or downloads.
 
+The phone app (KAA-41, `apps/photos-mobile`) signs in at `/mobile` (PKCE, one-time code swapped at `POST /api/mobile/token`, like Sheets) and gets the same `ph_` token, bound to the workspace the person picks. It backs up with `/api/known` and `/api/upload` like the desktop app. Before "Free up space" deletes the phone's copies it asks `/api/known` with `skipTrash: true`, which leaves trashed items out. It and reads the library with the tRPC queries `media.*`, `albums.*` and `private.*`. Keep their outputs stable or change the phone's `features/api/types.ts` with them.
+
 ## Structure
 
 - Feature folders: `src/features/<name>/{components,server}`. No `lib`, `utils` or `helpers`.
@@ -42,5 +44,6 @@ The desktop app (KAA-40, `soroi-desktop` `apps/soroi-photos`) gets a `ph_` API t
 - Moving an item in removes it from every album and clears album covers that pointed at it.
 - The Private password is per person (`photos.private_vault`, scrypt), apart from the Soroi account. There is no reset yet.
 - Unlocking sets the `photos_private` cookie: an HMAC token for the person, 10 minutes, HttpOnly, SameSite=Strict. Leaving `/private` locks it again (`onLeave`).
-- `/media` serves a locked item only to its owner with a valid unlock cookie, never through a share token, and with `Cache-Control: no-store`.
+- A request with an API token (the phone app) gets the unlock token back from `private.unlock` instead of the cookie, and sends it in the `x-photos-private` header.
+- `/media` serves a locked item only to its owner with a valid unlock cookie or header, never through a share token, and with `Cache-Control: no-store`.
 - Deleting from Private skips the trash.

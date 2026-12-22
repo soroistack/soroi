@@ -1,0 +1,69 @@
+{
+  "expo": {
+    "name": "Photos",
+    "slug": "soroi-photos",
+    "version": "0.1.0",
+    "scheme": "soroiphotos",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#faf4ed",
+    "ios": {
+      "bundleIdentifier": "dev.soroi.photos",
+      "supportsTablet": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "dev.soroi.photos",
+      "adaptiveIcon": {
+        "backgroundColor": "#161b2b",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 96,
+          "backgroundColor": "#faf4ed",
+          "dark": {
+            "backgroundColor": "#191724"
+          }
+        }
+      ],
+      "expo-web-browser",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Photos backs up your photos and videos to your Soroi library.",
+          "savePhotosPermission": false,
+          "isAccessMediaLocationEnabled": true,
+          "granularPermissions": [
+            "photo",
+            "video"
+          ]
+        }
+      ],
+      "expo-background-task",
+      "expo-video",
+      "expo-image"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "owner": "kaareloun"
+  }
+}

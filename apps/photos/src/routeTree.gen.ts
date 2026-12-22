@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as MobileRouteImport } from './routes/mobile'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppMapRouteImport } from './routes/_app.map'
 import { Route as AppPrivateRouteImport } from './routes/_app.private'
@@ -25,6 +26,7 @@ import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as AppAlbumsIndexRouteImport } from './routes/_app.albums.index'
 import { Route as AppAlbumsAlbumIdRouteImport } from './routes/_app.albums.$albumId'
 import { Route as AppMemoriesDayRouteImport } from './routes/_app.memories.$day'
+import { Route as ApiMobileTokenRouteImport } from './routes/api.mobile.token'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const AppRoute = AppRouteImport.update({
@@ -39,6 +41,11 @@ const DesktopRoute = DesktopRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MobileRoute = MobileRouteImport.update({
+  id: '/mobile',
+  path: '/mobile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -106,6 +113,11 @@ const AppMemoriesDayRoute = AppMemoriesDayRouteImport.update({
   path: '/memories/$day',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiMobileTokenRoute = ApiMobileTokenRouteImport.update({
+  id: '/api/mobile/token',
+  path: '/api/mobile/token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -116,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
+  '/mobile': typeof MobileRoute
   '/map': typeof AppMapRoute
   '/private': typeof AppPrivateRoute
   '/search': typeof AppSearchRoute
@@ -127,12 +140,14 @@ export interface FileRoutesByFullPath {
   '/s/$token': typeof STokenRoute
   '/albums/$albumId': typeof AppAlbumsAlbumIdRoute
   '/memories/$day': typeof AppMemoriesDayRoute
+  '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/albums/': typeof AppAlbumsIndexRoute
 }
 export interface FileRoutesByTo {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
+  '/mobile': typeof MobileRoute
   '/map': typeof AppMapRoute
   '/private': typeof AppPrivateRoute
   '/search': typeof AppSearchRoute
@@ -145,6 +160,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/albums/$albumId': typeof AppAlbumsAlbumIdRoute
   '/memories/$day': typeof AppMemoriesDayRoute
+  '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/albums': typeof AppAlbumsIndexRoute
 }
@@ -153,6 +169,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
+  '/mobile': typeof MobileRoute
   '/_app/map': typeof AppMapRoute
   '/_app/private': typeof AppPrivateRoute
   '/_app/search': typeof AppSearchRoute
@@ -165,6 +182,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/albums/$albumId': typeof AppAlbumsAlbumIdRoute
   '/_app/memories/$day': typeof AppMemoriesDayRoute
+  '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/albums/': typeof AppAlbumsIndexRoute
 }
@@ -174,6 +192,7 @@ export interface FileRouteTypes {
     | '/'
     | '/desktop'
     | '/mcp'
+    | '/mobile'
     | '/map'
     | '/private'
     | '/search'
@@ -185,12 +204,14 @@ export interface FileRouteTypes {
     | '/s/$token'
     | '/albums/$albumId'
     | '/memories/$day'
+    | '/api/mobile/token'
     | '/api/trpc/$'
     | '/albums/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/desktop'
     | '/mcp'
+    | '/mobile'
     | '/map'
     | '/private'
     | '/search'
@@ -203,6 +224,7 @@ export interface FileRouteTypes {
     | '/'
     | '/albums/$albumId'
     | '/memories/$day'
+    | '/api/mobile/token'
     | '/api/trpc/$'
     | '/albums'
   id:
@@ -210,6 +232,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/desktop'
     | '/mcp'
+    | '/mobile'
     | '/_app/map'
     | '/_app/private'
     | '/_app/search'
@@ -222,6 +245,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/albums/$albumId'
     | '/_app/memories/$day'
+    | '/api/mobile/token'
     | '/api/trpc/$'
     | '/_app/albums/'
   fileRoutesById: FileRoutesById
@@ -230,11 +254,13 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   DesktopRoute: typeof DesktopRoute
   McpRoute: typeof McpRoute
+  MobileRoute: typeof MobileRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiKnownRoute: typeof ApiKnownRoute
   ApiUploadRoute: typeof ApiUploadRoute
   AuthSplatRoute: typeof AuthSplatRoute
   STokenRoute: typeof STokenRoute
+  ApiMobileTokenRoute: typeof ApiMobileTokenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -259,6 +285,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mobile': {
+      id: '/mobile'
+      path: '/mobile'
+      fullPath: '/mobile'
+      preLoaderRoute: typeof MobileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -352,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMemoriesDayRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/mobile/token': {
+      id: '/api/mobile/token'
+      path: '/api/mobile/token'
+      fullPath: '/api/mobile/token'
+      preLoaderRoute: typeof ApiMobileTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -390,11 +430,13 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   DesktopRoute: DesktopRoute,
   McpRoute: McpRoute,
+  MobileRoute: MobileRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiKnownRoute: ApiKnownRoute,
   ApiUploadRoute: ApiUploadRoute,
   AuthSplatRoute: AuthSplatRoute,
   STokenRoute: STokenRoute,
+  ApiMobileTokenRoute: ApiMobileTokenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

@@ -163,6 +163,8 @@ describe("ingest", () => {
     expect(await findKnown(db, mari.userId, [hash, other])).toEqual([hash]);
     await moveToTrash(db, mari, [id]);
     expect(await findKnown(db, mari.userId, [hash])).toEqual([hash]);
+    // The phone frees space only for files that stay in the library.
+    expect(await findKnown(db, mari.userId, [hash], true)).toEqual([]);
     expect(await findKnown(db, outsider.userId, [hash])).toEqual([]);
   });
 
