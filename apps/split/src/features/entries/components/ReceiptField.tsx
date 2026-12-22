@@ -1,56 +1,25 @@
 import type { ExpenseForm } from "~/features/entries/components/use-expense-form";
-import type { Receipt } from "~/features/entries/receipt-text";
-import { useState } from "react";
+import type { ReceiptRow } from "~/features/entries/components/use-receipt";
 import { Button, cn, inputClasses } from "@soroi/ui";
 import { X } from "lucide-react";
-import { parseLineAmount, readReceipt } from "~/features/entries/receipt-text";
+import { useReceipt } from "~/features/entries/components/use-receipt";
 import { amountText, formatMoney } from "~/features/money/amount";
 
-type Row = { name: string; amount: string };
-
-const MAX_NOTE = 2000;
-
-const noteOf = (rows: Row[]) =>
-  rows
-    .map((row) => `${row.name} ${row.amount}`)
-    .join("; ")
-    .slice(0, MAX_NOTE);
-
-// An expense stores no lines. They fill the title, the amount and the note, and check the amount.
 export function ReceiptField({ form }: { form: ExpenseForm }) {
   const { currency } = form.group;
   const money = (minor: number) => formatMoney(minor, currency);
-  const [text, setText] = useState("");
-  const [receipt, setReceipt] = useState<Receipt | null>(null);
-  const [rows, setRows] = useState<Row[]>([]);
-
-  const amounts = rows.map((row) => parseLineAmount(row.amount, currency));
-  const sum = amounts.reduce<number>((all, item) => all + (item ?? 0), 0);
-
-  function fill() {
-    const found = readReceipt(text, currency);
-    setReceipt(found);
-    const next = found.lines.map((line) => ({
-      name: line.quantity > 1 ? `${line.quantity} × ${line.name}` : line.name,
-      amount: amountText(line.amount, currency),
-    }));
-    setRows(next);
-    const total =
-      found.total ?? found.lines.reduce((all, line) => all + line.amount, 0);
-    if (total > 0) form.setAmount(amountText(total, currency));
-    if (!form.title.trim()) form.setTitle(found.title.slice(0, 200));
-    form.setNote(
-      [form.note, noteOf(next)].filter(Boolean).join("; ").slice(0, MAX_NOTE),
-    );
-  }
-
-  // The note follows the lines until someone rewrites that part of it.
-  function change(next: Row[]) {
-    const note = form.note.replace(noteOf(rows), () => noteOf(next));
-    form.setNote(next.length ? note : note.replace(/; $/, ""));
-    setRows(next);
-    if (!next.length) setReceipt(null);
-  }
+  const {
+    text,
+    setText,
+    receipt,
+    rows,
+    amounts,
+    sum,
+    unread,
+    matches,
+    fill,
+    change,
+  } = useReceipt(form);
 
   if (!receipt || !rows.length)
     return (
@@ -74,15 +43,13 @@ export function ReceiptField({ form }: { form: ExpenseForm }) {
                 : "Found no prices in this text."}
             </span>
           ) : null}
-          <Button onClick={fill} disabled={!text.trim()}>
+          <Button onClick={() => fill()} disabled={!text.trim()}>
             Fill in
           </Button>
         </div>
       </div>
     );
 
-  const unread = amounts.includes(null);
-  const matches = !unread && sum === form.total;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
@@ -97,7 +64,7 @@ export function ReceiptField({ form }: { form: ExpenseForm }) {
       </div>
       <ul className="flex flex-col gap-1.5">
         {rows.map((row, i) => {
-          const set = (patch: Partial<Row>) =>
+          const set = (patch: Partial<ReceiptRow>) =>
             change(
               rows.map((old, j) => (i === j ? { ...old, ...patch } : old)),
             );

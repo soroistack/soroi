@@ -20,6 +20,8 @@ describe("copies of the web app's code", () => {
     "money/settle.ts",
     "money/money.test.ts",
     "entries/days.ts",
+    "entries/receipt-text.ts",
+    "entries/receipt-text.test.ts",
     "payments/pay-details.ts",
     "payments/pay-details.test.ts",
     "payments/qr.ts",
@@ -50,6 +52,17 @@ describe("copies of the web app's code", () => {
         .join("\n");
     expect(strip(phone("expense/use-expense-form.ts"))).toBe(
       strip(web("entries/components/use-expense-form.ts")),
+    );
+  });
+
+  it("use-receipt.ts differs only in its type import", () => {
+    const strip = (text: string) =>
+      text
+        .split("\n")
+        .filter((line) => !line.startsWith("import type { ExpenseForm }"))
+        .join("\n");
+    expect(strip(phone("expense/use-receipt.ts"))).toBe(
+      strip(web("entries/components/use-receipt.ts")),
     );
   });
 });

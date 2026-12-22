@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Split keeps shared expenses in groups: people, expenses split four ways (equal, exact, percent, shares), several payers, payments back, balances, a settle-up plan, payment details to settle with (KAA-55), an activity log, CSV out and MCP tools. The phone app lives in `apps/split-mobile`. Text pasted from an order or receipt fills the title, amount and note of a new expense (KAA-124, `features/entries/receipt-text.ts`, plain parsing). An expense stores no lines, and the phone app does not have this yet. Do not add currency conversion, stored receipts, recurring expenses or public share links without a decision in KAA-17.
+Split keeps shared expenses in groups: people, expenses split four ways (equal, exact, percent, shares), several payers, payments back, balances, a settle-up plan, payment details to settle with (KAA-55), an activity log, CSV out and MCP tools. The phone app lives in `apps/split-mobile`. Text pasted from an order or receipt fills the title, amount and note of a new expense (KAA-124, `features/entries/receipt-text.ts`, plain parsing). An expense stores no lines. Do not add currency conversion, stored receipts, recurring expenses or public share links without a decision in KAA-17.
 
 ## Structure
 
@@ -19,7 +19,7 @@ Split keeps shared expenses in groups: people, expenses split four ways (equal, 
 - `features/money` is pure and shared by the browser, the server and the MCP tools. Its tests are the contract for rounding.
 - Split is a web app and a phone app (`apps/split-mobile`), with the same features in both. There is no desktop app. A feature added to one goes into the other in the same change.
 - `features/payments/pay-details.ts` (IBAN check, links, EPC QR text) and `qr.ts` are pure and shared like `features/money`.
-- `apps/split-mobile` copies `features/money`, `features/payments/{pay-details,qr}.ts`, `features/entries/days.ts`, `entries-csv.ts`, `use-expense-form.ts` and the router output types. Change the phone copies when you change these.
+- `apps/split-mobile` copies `features/money`, `features/payments/{pay-details,qr}.ts`, `features/entries/days.ts`, `receipt-text.ts`, `entries-csv.ts`, `use-expense-form.ts`, `use-receipt.ts` and the router output types. Change the phone copies when you change these.
 
 ## Data rules
 

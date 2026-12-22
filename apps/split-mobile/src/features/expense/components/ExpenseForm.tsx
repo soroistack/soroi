@@ -1,10 +1,12 @@
 import type { EntryData, GroupData } from "~/features/api/types";
+import { useState } from "react";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { router, Stack } from "expo-router";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DayField } from "~/features/expense/components/DayField";
+import { PasteSection } from "~/features/expense/components/PasteSection";
 import { PayersSection } from "~/features/expense/components/PayersSection";
 import { SplitSection } from "~/features/expense/components/SplitSection";
 import { TextHeaderButton } from "~/features/expense/components/TextHeaderButton";
@@ -15,6 +17,7 @@ import { useSaveEntry } from "~/features/expense/use-save-entry";
 import { fonts, useColors } from "~/features/theme/theme";
 import { Button } from "~/features/ui/components/Button";
 import { Field } from "~/features/ui/components/Field";
+import { TextButton } from "~/features/ui/components/TextButton";
 
 export function ExpenseForm({
   group,
@@ -28,6 +31,7 @@ export function ExpenseForm({
   const form = useExpenseForm(group, entry);
   const save = useSaveEntry(entry);
   const remove = useDeleteEntry(group.id);
+  const [pasting, setPasting] = useState(false);
 
   function submit() {
     if (form.problem || !form.total) {
@@ -96,6 +100,14 @@ export function ExpenseForm({
           hint="Type 12.40+8.60 to add up a receipt."
           style={styles.amount}
         />
+        {entry ? null : pasting ? (
+          <PasteSection form={form} />
+        ) : (
+          <TextButton
+            label="Paste an order or receipt"
+            onPress={() => setPasting(true)}
+          />
+        )}
         <PayersSection form={form} />
         <SplitSection form={form} />
         <DayField value={form.day} onChange={form.setDay} />
