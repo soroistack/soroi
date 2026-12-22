@@ -70,6 +70,15 @@ KAA-75. Set up in channel settings by the channel's maker, owners and admins. Ch
 - The standard emoji list (`features/emojis/unicode-emojis.json`) comes from `emojibase-data` via `pnpm emoji:data` and loads on first use as its own chunk. Skin tones are left out. Recently used emojis are kept per browser in `localStorage`.
 - Standard emojis show as Google Noto Emoji images from `public/emoji/noto-17` (`s/` static 64 px, `a/` animated 48 px, WebP; see its README). Text keeps the character; `NotoEmoji` draws the image with the character hidden beside it for copy and screen readers, and falls back to the character when there is no image. An emoji moves only on hover and never with reduced motion. The folder is cached as immutable, so a new Noto version gets a new folder. The Emojis page credits Noto (Apache 2.0 images, CC BY 4.0 animations).
 
+## GIFs
+
+KAA-129. KLIPY, only when `KLIPY_API_KEY` is set; else there is no button.
+
+- A GIF is a message whose whole body is `[GIF: title](https://static.klipy.com/...)` (`gif-message.ts`). Only KLIPY's media hosts show inline. It has no Edit.
+- The search goes through our server with `content_filter=high` (G rated), without any user id. KLIPY allows server calls only with its written approval (developers@klipy.com).
+- KLIPY's rules: images load straight from its URLs, unchanged; never store, proxy or cache them; keep the order of results and do not filter them; the search field says "Search KLIPY". So KLIPY sees the IP address of everyone who sees a GIF.
+- The picker opens on a search for reactions, not on KLIPY's trending list.
+
 ## Live updates
 
 - `GET /api/events` is a server-sent event stream per person and workspace. Every change publishes an event after its transaction (`features/live/server/live-bus.ts`); the browser invalidates the matching queries.
