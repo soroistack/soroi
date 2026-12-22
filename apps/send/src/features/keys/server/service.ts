@@ -3,7 +3,7 @@ import type { KeyAccess } from "~/features/keys/server/schema";
 import type { Actor } from "~/platform/actor";
 import type { Db, DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, isNull, lt, or } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, lt, or } from "drizzle-orm";
 import { cancelQueued } from "~/features/emails/server/cancel";
 import { apiKey } from "~/features/keys/server/schema";
 import { requireAdmin } from "~/platform/actor";
@@ -79,6 +79,14 @@ export async function revokeKey(db: Db, actor: Actor, id: string) {
     }
     await cancelQueued(tx, { keyId: row.id });
   });
+}
+
+export async function isRevoked(db: DbOrTx, id: string) {
+  const [row] = await db
+    .select({ id: apiKey.id })
+    .from(apiKey)
+    .where(and(eq(apiKey.id, id), isNotNull(apiKey.revokedAt)));
+  return Boolean(row);
 }
 
 /** The active key of an Authorization header, or null. */

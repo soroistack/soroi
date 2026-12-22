@@ -10,6 +10,7 @@ import {
 import { recordEvent } from "~/features/emails/server/events";
 import { buildMime } from "~/features/emails/server/mime";
 import { email, emailAttachment } from "~/features/emails/server/schema";
+import { isRevoked } from "~/features/keys/server/service";
 import { mayUseSend } from "~/features/limits/server/allowed-workspaces";
 import { isPaused } from "~/features/limits/server/pause";
 import { ses } from "~/features/ses/server/ses";
@@ -77,6 +78,8 @@ async function refusal(db: Db, row: EmailRow) {
     return `${row.fromDomain} is not a confirmed domain of this workspace.`;
   if (await isPaused(db, row.workspaceId))
     return "Sending is paused for this workspace.";
+  if (row.keyId && (await isRevoked(db, row.keyId)))
+    return "The API key was revoked.";
   return null;
 }
 

@@ -10,6 +10,7 @@ import { findEmail, messageIdOf } from "~/features/emails/server/service";
 import { findKey } from "~/features/keys/server/service";
 import { sesReady } from "~/features/ses/server/ses";
 import { db as defaultDb } from "~/platform/db";
+import { readBody } from "~/platform/read-body";
 
 // The public API at /api/emails. Paths, bodies and answers follow Resend's, so its SDK works
 // with RESEND_BASE_URL=https://send.soroi.dev/api. There are no CORS headers: keys stay on servers.
@@ -18,19 +19,10 @@ import { db as defaultDb } from "~/platform/db";
 const MAX_BODY_BYTES = 24 * 1024 * 1024;
 const MAX_BATCH = 100;
 
-async function readBody(request: Request) {
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  const reader = request.body?.getReader();
-  for (;;) {
-    const part = await reader?.read();
-    if (!part || part.done) break;
-    size += part.value.byteLength;
-    if (size > MAX_BODY_BYTES)
-      throw apiError(413, "validation_error", "The request is too large.");
-    chunks.push(part.value);
-  }
-  const text = Buffer.concat(chunks).toString("utf8");
+async function readJson(request: Request) {
+  const text = await readBody(request, MAX_BODY_BYTES);
+  if (text === null)
+    throw apiError(413, "validation_error", "The request is too large.");
   try {
     return { text, json: JSON.parse(text) as unknown };
   } catch {
@@ -132,7 +124,7 @@ export function handleSend(request: Request, db: Db = defaultDb) {
     "send",
     async (key) => {
       requireSes();
-      const body = await readBody(request);
+      const body = await readJson(request);
       const [id] = await acceptEmails(
         db,
         { workspaceId: key.workspaceId, keyId: key.id },
@@ -160,7 +152,7 @@ export function handleBatch(request: Request, db: Db = defaultDb) {
     "send",
     async (key) => {
       requireSes();
-      const body = await readBody(request);
+      const body = await readJson(request);
       const ids = await acceptEmails(
         db,
         { workspaceId: key.workspaceId, keyId: key.id },

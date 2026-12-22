@@ -7,7 +7,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { handleSend } from "~/features/api/server/api";
 import { sendDueEmails } from "~/features/emails/server/sender";
 import { dropSender, makeSender } from "~/features/members/server/test-people";
-import { isPrivateAddress } from "~/features/webhooks/server/deliver";
+import { isPrivateAddress, postJson } from "~/features/webhooks/server/deliver";
 import {
   createWebhook,
   listWebhooks,
@@ -84,6 +84,20 @@ it("signs events, asks again after a failure and hides the secret from members",
   const member = { ...shop.owner, isAdmin: false };
   expect((await listWebhooks(db, member))[0]!.secret).toBeNull();
 });
+
+// One open call holds back the webhooks of every workspace.
+it("gives up on a receiver whose answer never ends", async () => {
+  const endless = createServer((_, response) => {
+    response.writeHead(200);
+    const drip = setInterval(() => response.write("x"), 100);
+    response.on("close", () => clearInterval(drip));
+  });
+  await new Promise<void>((done) => endless.listen(0, "127.0.0.1", done));
+  const { port } = endless.address() as AddressInfo;
+  const result = await postJson(`http://127.0.0.1:${port}`, "{}", {}, 300);
+  endless.close();
+  expect(result.ok).toBe(false);
+}, 2_000);
 
 it("knows the addresses inside the server's own network", () => {
   for (const address of [

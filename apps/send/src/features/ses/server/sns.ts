@@ -7,6 +7,7 @@ import {
 } from "~/features/ses/server/ses-events";
 import { db as defaultDb } from "~/platform/db";
 import { env } from "~/platform/env";
+import { readBody } from "~/platform/read-body";
 
 const MAX_BYTES = 300_000;
 
@@ -106,8 +107,8 @@ export async function handleSnsRequest(
   deps: SnsDeps = defaults,
 ) {
   if (!env.SES_SNS_TOPIC_ARN) return refuse("SES events are not set up.", 503);
-  const body = await request.text();
-  if (body.length > MAX_BYTES) return refuse("Too large.", 413);
+  const body = await readBody(request, MAX_BYTES);
+  if (body === null) return refuse("Too large.", 413);
   let message: SnsMessage;
   try {
     message = snsMessageSchema.parse(JSON.parse(body));

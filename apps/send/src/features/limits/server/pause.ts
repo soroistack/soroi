@@ -14,6 +14,7 @@ const MIN_BOUNCES = 10;
 const MAX_COMPLAINT_RATE = 0.0008;
 const MIN_COMPLAINTS = 3;
 
+/** Counts one e-mail per recipient, so fifty dead addresses in one call are fifty bounces. */
 export async function sendingHealth(db: DbOrTx, workspaceId: string) {
   const [pause] = await db
     .select()
@@ -23,7 +24,9 @@ export async function sendingHealth(db: DbOrTx, workspaceId: string) {
   const since =
     pause && pause.countFrom > windowStart ? pause.countFrom : windowStart;
   const [sent] = await db
-    .select({ count: sql<number>`count(*)::int` })
+    .select({
+      count: sql<number>`coalesce(sum(cardinality(${email.to}) + cardinality(${email.cc}) + cardinality(${email.bcc})), 0)::int`,
+    })
     .from(email)
     .where(
       and(
@@ -34,8 +37,8 @@ export async function sendingHealth(db: DbOrTx, workspaceId: string) {
     );
   const [bad] = await db
     .select({
-      bounced: sql<number>`count(distinct ${email.id}) filter (where ${emailEvent.type} = 'bounced' and ${emailEvent.detail}->>'kind' = 'Permanent')::int`,
-      complained: sql<number>`count(distinct ${email.id}) filter (where ${emailEvent.type} = 'complained')::int`,
+      bounced: sql<number>`count(*) filter (where ${emailEvent.type} = 'bounced' and ${emailEvent.detail}->>'kind' = 'Permanent')::int`,
+      complained: sql<number>`count(*) filter (where ${emailEvent.type} = 'complained')::int`,
     })
     .from(emailEvent)
     .innerJoin(email, eq(email.id, emailEvent.emailId))

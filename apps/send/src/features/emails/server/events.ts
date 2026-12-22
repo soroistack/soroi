@@ -1,7 +1,7 @@
 import type { EmailStatus, EventType } from "~/features/emails/email-status";
 import type { EventDetail } from "~/features/emails/server/schema";
 import type { DbOrTx } from "~/platform/db";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { EVENT_RANK } from "~/features/emails/email-status";
 import { email, emailEvent } from "~/features/emails/server/schema";
 import { queueWebhooks } from "~/features/webhooks/server/queue";
@@ -12,7 +12,8 @@ function rankOf(status: EmailStatus) {
 
 /**
  * Adds one event to an e-mail, moves its status and queues the webhooks. Run it in a
- * transaction. Returns false when the event was there already.
+ * transaction. Returns false when the event was there already. A bounce for good replaces an
+ * earlier soft one, so the address still lands on the suppression list.
  */
 export async function recordEvent(
   tx: DbOrTx,
@@ -40,7 +41,11 @@ export async function recordEvent(
       detail: event.detail,
       happenedAt: event.at,
     })
-    .onConflictDoNothing()
+    .onConflictDoUpdate({
+      target: [emailEvent.emailId, emailEvent.type, emailEvent.recipient],
+      set: { detail: event.detail, happenedAt: event.at },
+      setWhere: sql`${event.detail.kind === "Permanent"} and ${emailEvent.detail}->>'kind' <> 'Permanent'`,
+    })
     .returning();
   if (!added) return false;
   if (EVENT_RANK[event.type] > rankOf(row.status)) {

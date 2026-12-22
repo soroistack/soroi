@@ -153,6 +153,8 @@ describe("sending", () => {
       { headers: { "X-Note": "a\r\nBcc: x@example.com" } },
       { attachments: [{ filename: "a", path: "/etc/passwd" }] },
       { template: { id: "x" } },
+      { text: "Hi\0" },
+      { headers: { "X-Note": "👍".slice(0, 1) } },
       { html: undefined },
     ]) {
       const { status } = await send(mail(bad));
@@ -172,6 +174,13 @@ describe("sending", () => {
     expect(read.status).toBe(401);
     const theirs = await handleGet(request(null, other.key), body.id);
     expect(theirs.status).toBe(404);
+
+    // This one is between two tries, so revoking does not cancel it.
+    const retried = await send(mail(), limited.key);
+    await db
+      .update(email)
+      .set({ status: "sending", nextAttemptAt: new Date(0) })
+      .where(eq(email.id, retried.body.id));
 
     await revokeKey(db, shop.owner, limited.id);
     expect((await send(mail(), limited.key)).status).toBe(401);
@@ -260,10 +269,20 @@ describe("bounces and complaints", () => {
       await expect(removeSuppression(db, shop.owner, row.id)).rejects.toThrow();
   });
 
-  it("keeps a full mailbox off the list", async () => {
-    const { id } = await sendAndReport("soft-bounce", "full@example.com");
+  it("keeps a full mailbox off the list until it bounces for good", async () => {
+    const recipient = "full@example.com";
+    const { id, messageId } = await sendAndReport("soft-bounce", recipient);
     expect((await getEmail(db, shop.owner, id)).status).toBe("bounced");
     expect(await listSuppressions(db, shop.owner, "full@")).toHaveLength(0);
+
+    const about = { emailId: id, messageId, recipient };
+    expect(await applySesEvent(db, madeUpEvent("bounce", about))).toBe(
+      "recorded",
+    );
+    expect(await applySesEvent(db, madeUpEvent("soft-bounce", about))).toBe(
+      "repeated",
+    );
+    expect(await listSuppressions(db, shop.owner, "full@")).toHaveLength(1);
   });
 
   it("blocks an address added while the e-mail waits, and only in its workspace", async () => {
@@ -299,14 +318,16 @@ describe("bounces and complaints", () => {
     expect(await listSuppressions(db, shop.owner, "victim@")).toHaveLength(0);
   });
 
-  it("pauses the workspace when too many e-mails bounce", async () => {
+  it("pauses the workspace when too many recipients bounce, also in one e-mail", async () => {
     const before = await sendingHealth(db, other.workspaceId);
     expect(before.pausedAt).toBeNull();
     const to = Array.from({ length: 10 }, (_, n) => `gone${n}@example.com`);
+    const { body } = await send(
+      mail({ from: `x@${other.domainName}`, to }),
+      other.key,
+    );
+    const messageId = await sentMessageId(body.id);
     for (const recipient of to) {
-      const from = `x@${other.domainName}`;
-      const { body } = await send(mail({ from, to: recipient }), other.key);
-      const messageId = await sentMessageId(body.id);
       await applySesEvent(
         db,
         madeUpEvent("bounce", { emailId: body.id, messageId, recipient }),
@@ -318,5 +339,5 @@ describe("bounces and complaints", () => {
     );
     expect(refused.body.name).toBe("sending_paused");
     expect((await send(mail())).status).toBe(200);
-  }, 30_000);
+  });
 });

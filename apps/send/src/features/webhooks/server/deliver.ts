@@ -6,7 +6,6 @@ import { BlockList, isIP } from "node:net";
 import type { LookupAddress, LookupOptions } from "node:dns";
 import { env } from "~/platform/env";
 
-const TIMEOUT_MS = 10_000;
 const MAX_ANSWER = 2000;
 
 export function newSigningSecret() {
@@ -131,6 +130,7 @@ export function postJson(
   target: string,
   body: string,
   headers: Record<string, string>,
+  timeoutMs = 10_000,
 ): Promise<PostResult> {
   const problem = receiverUrlProblem(target);
   if (problem)
@@ -143,7 +143,9 @@ export function postJson(
       {
         method: "POST",
         lookup: guardedLookup,
-        timeout: TIMEOUT_MS,
+        // For the whole call. An idle timeout never ends an answer that drips on, and one
+        // open call holds back the webhooks of every workspace.
+        signal: AbortSignal.timeout(timeoutMs),
         headers: {
           "content-type": "application/json",
           "content-length": Buffer.byteLength(body).toString(),
@@ -172,9 +174,6 @@ export function postJson(
         );
       },
     );
-    request.on("timeout", () =>
-      request.destroy(new Error(`No answer in ${TIMEOUT_MS / 1000} seconds`)),
-    );
     request.on("error", (error: NodeJS.ErrnoException) =>
       resolve({
         ok: false,
@@ -182,7 +181,9 @@ export function postJson(
         error:
           error.code === "EPRIVATE"
             ? "Send cannot send to a private network address."
-            : error.message,
+            : error.name === "AbortError"
+              ? `No full answer in ${timeoutMs / 1000} seconds`
+              : error.message,
       }),
     );
     request.end(body);

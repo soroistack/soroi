@@ -51,6 +51,26 @@ async function post(body: SnsMessage) {
 }
 
 describe("SES events over SNS", () => {
+  it("stops reading a body that is too large", async () => {
+    let chunks = 0;
+    const body = new ReadableStream({
+      pull(controller) {
+        chunks += 1;
+        if (chunks > 100) controller.close();
+        else controller.enqueue(new Uint8Array(100_000));
+      },
+    });
+    const response = await handleSnsRequest(
+      new Request("http://send.soroi.localhost:3255/api/ses/events", {
+        method: "POST",
+        body,
+        ...{ duplex: "half" },
+      }),
+    );
+    expect(response.status).toBe(413);
+    expect(chunks).toBeLessThan(10);
+  });
+
   it("accepts a message signed by SNS for our topic", async () => {
     expect((await post(message())).status).toBe(200);
   });

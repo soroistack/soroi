@@ -73,7 +73,18 @@ const oneLine = (max: number) =>
   z
     .string()
     .max(max)
-    .refine((value) => !/\p{Cc}/u.test(value), "Line breaks do not fit here.");
+    .refine((value) => !/\p{Cc}/u.test(value), "Line breaks do not fit here.")
+    .refine(
+      (value) => !/\p{Cs}/u.test(value),
+      "The text has a broken character.",
+    );
+
+// Postgres cannot store the NUL character.
+const bodyText = (max: number) =>
+  z
+    .string()
+    .max(max)
+    .refine((value) => !value.includes("\0"), "Take out the NUL character.");
 
 const attachment = z
   .object({
@@ -132,8 +143,8 @@ export const emailInputSchema = z
     bcc: mailboxes,
     reply_to: mailboxes,
     subject: oneLine(998),
-    text: z.string().max(1_000_000).nullish(),
-    html: z.string().max(2_000_000).nullish(),
+    text: bodyText(1_000_000).nullish(),
+    html: bodyText(2_000_000).nullish(),
     headers: z
       .record(
         z
