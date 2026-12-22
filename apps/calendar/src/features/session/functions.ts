@@ -1,4 +1,4 @@
-import { timeFormatOf, viewerColor } from "@soroi/suite";
+import { readPinnedApps, timeFormatOf, viewerColor } from "@soroi/suite";
 // Server functions. Pages import them. In the browser, the TanStack Start compiler turns each body into an RPC call.
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
@@ -31,12 +31,19 @@ export const getSession = createServerFn().handler(async () => {
   ]);
   // UTC until the first page load has set the cookie.
   const zone = getCookie(TIME_ZONE_COOKIE);
-  const [color, timeFormat] = await Promise.all([
+  const [color, pinnedApps, timeFormat] = await Promise.all([
     viewerColor(auth.workspaces, current?.workspace.id, user.id),
+    readPinnedApps(pool, user.id),
     timeFormatFor(user.id),
   ]);
   return {
-    user: { id: user.id, email: user.email, name: user.name, color },
+    user: {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      color,
+      pinnedApps,
+    },
     workspace: current?.workspace ?? null,
     // Notes tasks need one. They go to the own workspace, see personalWorkspace. Calendar itself ignores workspaces.
     workspaces: workspaces.map((row) => ({

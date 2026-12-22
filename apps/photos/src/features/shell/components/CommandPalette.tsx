@@ -1,13 +1,14 @@
+import type { SuiteAppId } from "@soroi/suite";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { suiteLinks } from "@soroi/suite";
-import { cn, Kbd, Modal, onOpenSuiteSwitcher } from "@soroi/ui";
+import { cn, Kbd, Modal, onOpenSuiteSwitcher, useAppList } from "@soroi/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { CornerDownLeft, Search } from "lucide-react";
+import { CornerDownLeft, LayoutGrid, Search } from "lucide-react";
 import { HIDDEN_PAGES, NAV_ITEMS } from "~/features/shell/nav-items";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 type Row =
+  | { kind: "more"; id: string; label: string }
   | { kind: "go"; id: string; label: string; icon: LucideIcon; to: string }
   | {
       kind: "app";
@@ -30,7 +31,7 @@ const actions: Extract<Row, { kind: "go" }>[] = [
 ];
 
 // ⌘K: go to a page, or switch to another Soroi app.
-export function CommandPalette() {
+export function CommandPalette({ pinnedApps }: { pinnedApps: SuiteAppId[] }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -63,11 +64,15 @@ export function CommandPalette() {
   const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = (value: string) =>
     words.every((word) => value.toLowerCase().includes(word));
+  const apps = useAppList("photos", SOROI_DOMAIN, pinnedApps, words.length > 0);
   const rows: Row[] = [
     ...actions.filter((row) => matches(row.label)),
-    ...suiteLinks("photos", SOROI_DOMAIN)
+    ...apps.links
       .filter((link) => !link.current && matches(`${link.name} ${link.job}`))
       .map((link) => ({ kind: "app" as const, ...link })),
+    ...(apps.folded
+      ? [{ kind: "more" as const, id: "more", label: "More apps" }]
+      : []),
   ];
   const at = Math.min(index, rows.length - 1);
 
@@ -75,9 +80,11 @@ export function CommandPalette() {
     setOpen(false);
     setText("");
     setIndex(0);
+    apps.setExpanded(false);
   }
 
   function choose(row: Row) {
+    if (row.kind === "more") return apps.setExpanded(true);
     close();
     if (row.kind === "go") {
       void navigate({ to: row.to });
@@ -141,12 +148,14 @@ export function CommandPalette() {
                 >
                   {row.kind === "go" ? (
                     <row.icon className="text-fg-subtle size-4 shrink-0" />
+                  ) : row.kind === "more" ? (
+                    <LayoutGrid className="text-fg-subtle size-4 shrink-0" />
                   ) : (
                     <img src={row.logo} alt="" className="size-5 rounded-md" />
                   )}
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-sm font-medium">
-                      {row.kind === "go" ? row.label : row.name}
+                      {row.kind === "app" ? row.name : row.label}
                     </span>
                     {row.kind === "app" ? (
                       <span className="text-fg-subtle text-caption truncate">

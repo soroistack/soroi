@@ -1,6 +1,6 @@
 import { bunSql, createAuth, password } from "@soroi/auth";
 import { sendCookies, tanstackStart } from "@soroi/auth/tanstack";
-import { appUrl, suiteOrigins } from "@soroi/suite/urls";
+import { appUrl, readPinnedApps, suiteOrigins } from "@soroi/suite/urls";
 import { and, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
 import {
   usernameFromClaims,
@@ -64,6 +64,17 @@ export async function soroiSession(headers: Headers) {
     ? { userId: found.user.id, workspaceId: found.session.workspaceId }
     : null;
 }
+
+/** The apps the person pinned in Soroi Account. */
+export const soroiPinnedApps = (userId: string) =>
+  readPinnedApps(
+    {
+      query: async (text, values) => ({
+        rows: await soroi().client.unsafe(text, values),
+      }),
+    },
+    userId,
+  );
 
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

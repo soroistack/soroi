@@ -18,7 +18,7 @@ export function AppShell() {
           reloadTo: "/",
           itemNoun: { one: "sheet", other: "sheets" },
         }}
-        actions={<CommandPalette />}
+        actions={<CommandPalette pinnedApps={session.user.pinnedApps} />}
         user={session.user}
         onSignOut={signOut}
       />

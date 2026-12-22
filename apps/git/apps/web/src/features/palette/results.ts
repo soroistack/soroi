@@ -19,6 +19,7 @@ export interface PaletteData {
   repos: string[] | null;
   files: string[] | null;
   matches: CodeMatch[] | null;
+  allApps: boolean;
 }
 
 const groupLimit: Record<string, number> = { Files: 10, Branches: 5, Tags: 5 };
@@ -68,7 +69,12 @@ export function paletteResults(
 
   const line = lineItem(ctx, query);
   if (line) return [line];
-  const commands = commandItems(ctx, actions, data.repos);
+  const commands = commandItems(
+    ctx,
+    actions,
+    data.repos,
+    data.allApps || query.trim() !== "",
+  );
   if (!query.trim()) return commands;
   const ranked = rankGroups(
     [

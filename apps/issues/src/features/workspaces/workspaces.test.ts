@@ -1,9 +1,12 @@
 import { describe, expect, test } from "vitest";
 import {
+  freeTone,
   moveStateOrder,
+  newLabelName,
   orderStates,
   teamKeyFromName,
   teamKeySchema,
+  toneNames,
 } from "~/features/workspaces/workspaces";
 
 describe("teamKeyFromName", () => {
@@ -76,5 +79,26 @@ describe("moveStateOrder", () => {
       "review",
       "done",
     ]);
+  });
+});
+
+describe("newLabelName", () => {
+  const labels = [{ name: "Bug" }, { name: "Needs design" }];
+
+  test("offers a trimmed name that no label has", () => {
+    expect(newLabelName(" Bugfix ", labels)).toBe("Bugfix");
+  });
+
+  test("offers nothing for an existing name or an empty search", () => {
+    expect(newLabelName("bug ", labels)).toBeNull();
+    expect(newLabelName("NEEDS DESIGN", labels)).toBeNull();
+    expect(newLabelName("  ", labels)).toBeNull();
+  });
+});
+
+describe("freeTone", () => {
+  test("takes an unused tone, and gray when all are used", () => {
+    expect(freeTone([{ tone: "gray" }, { tone: "sky" }])).toBe("banana");
+    expect(freeTone(toneNames.map((tone) => ({ tone })))).toBe("gray");
   });
 });

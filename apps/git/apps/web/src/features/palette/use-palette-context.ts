@@ -1,7 +1,7 @@
 import type { PaletteContext } from "~/features/palette/palette";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useMatches, useParams } from "@tanstack/react-router";
+import { useMatches, useParams, useRouteContext } from "@tanstack/react-router";
 import { useViewer } from "~/features/accounts/use-viewer";
 import { useWorkspaces } from "~/features/workspaces/use-workspaces";
 import { useTRPC } from "~/platform/trpc-client";
@@ -17,6 +17,10 @@ export function usePaletteContext(): PaletteContext {
   const trpc = useTRPC();
   const viewer = useViewer();
   const workspaces = useWorkspaces();
+  const pinnedApps = useRouteContext({
+    from: "__root__",
+    select: (c) => c.pinnedApps,
+  });
   const ns = useParams({ strict: false, select: (p) => p.ns ?? "" });
   const name = useParams({ strict: false, select: (p) => p.name ?? "" });
   // client-query: the repo layout's loader already loaded the header, so this reads the cache.
@@ -45,9 +49,10 @@ export function usePaletteContext(): PaletteContext {
     return {
       viewer,
       workspaces,
+      pinnedApps,
       repo:
         header && ns ? { ...header, ref: ref || header.defaultBranch } : null,
       view: { kind, path: kind === "other" ? "" : path, lines },
     };
-  }, [viewer, workspaces, header, ns, routeId, ref, path, lines]);
+  }, [viewer, workspaces, pinnedApps, header, ns, routeId, ref, path, lines]);
 }

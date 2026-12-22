@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Columns } from "~/features/issues/board-order";
 import type { NewIssueDefaults } from "~/features/issues/components/NewIssueDialog";
 import type { BoardSearch } from "~/features/issues/issues";
+import type { IssueDetail } from "~/features/issues/use-board-data";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { DndContext, DragOverlay } from "@dnd-kit/core";
 import { focusFindField, useFindShortcut } from "@soroi/ui";
@@ -37,6 +38,7 @@ export function BoardPage({
   useLiveBoard();
   const { move } = useIssueMutations();
   const [newIssue, setNewIssue] = useState<NewIssueDefaults | null>(null);
+  const createdId = useRef<string | null>(null);
   const searchBox = useRef<HTMLInputElement>(null);
   // The box keeps its own text, so typing never waits for the router. The URL follows it.
   const [query, setQuery] = useState(search.q ?? "");
@@ -109,6 +111,33 @@ export function BoardPage({
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [team?.id]);
+
+  // Filters that would hide the new card turn off.
+  const stayWith = (created: IssueDetail) => {
+    const found = matchesQuery(created, query);
+    if (!found) setQuery("");
+    setSearch({
+      team: created.teamId === team?.id ? search.team : undefined,
+      mine: created.assigneeId === viewerId ? search.mine : undefined,
+      q: found ? search.q : undefined,
+      backlog: collapsed(created.stateId) ? true : search.backlog,
+    });
+    createdId.current = created.id;
+  };
+
+  // effect: the new card takes focus once the dialog is closed and the board shows it.
+  useEffect(() => {
+    if (!createdId.current || newIssue) return;
+    const card = document.querySelector(
+      `[data-card-id="${createdId.current}"]`,
+    );
+    const link = card?.querySelector("a");
+    if (!card || !link) return;
+    const visibly = { focusVisible: true, preventScroll: true };
+    link.focus(visibly);
+    card.scrollIntoView({ block: "nearest", inline: "nearest" });
+    createdId.current = null;
+  });
 
   return (
     <div className="flex h-0 min-h-96 grow flex-col gap-5">
@@ -228,6 +257,7 @@ export function BoardPage({
         defaults={newIssue ?? {}}
         viewerId={viewerId}
         onCreated={openIssue}
+        onCreatedStay={stayWith}
       />
     </div>
   );

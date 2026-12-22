@@ -133,7 +133,20 @@ export const updateStateInput = z.object({
   tone: z.enum(toneNames),
 });
 
+export const LABEL_NAME_MAX = 32;
+
 export const labelInput = z.object({
-  name: z.string().trim().min(1, "Enter a name").max(32),
+  name: z.string().trim().min(1, "Enter a name").max(LABEL_NAME_MAX),
   tone: z.enum(toneNames),
 });
+
+// The name a typed search would create, or null when a label already has it in any letter case.
+export function newLabelName(query: string, labels: { name: string }[]) {
+  const name = query.trim();
+  const taken = labels.some((l) => l.name.toLowerCase() === name.toLowerCase());
+  return name && !taken ? name : null;
+}
+
+// The first tone that no label uses yet, so labels made in the picker look different.
+export const freeTone = (labels: { tone: Tone }[]) =>
+  toneNames.find((tone) => !labels.some((l) => l.tone === tone)) ?? "gray";
