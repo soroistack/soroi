@@ -55,8 +55,23 @@ export type EventFields = {
   allDay: boolean;
   repeat: Repeat;
   repeatUntil: string | null;
+  repeatEvery: number;
+  // Weekly only: ISO weekdays, 1 is Monday. Empty means the weekday of the first start.
+  repeatWeekdays: number[];
+  repeatCount: number | null;
   location: string;
   notes: string;
+};
+
+// Notes left out of a change stay as they are on the server.
+export type EventChanges = Omit<EventFields, "notes"> & { notes?: string };
+
+export type NoteCheck = {
+  eventId: string;
+  line: number;
+  // The checkbox text the person saw. The server refuses the tick when it has changed.
+  text: string;
+  done: boolean;
 };
 
 export type Occurrence = Omit<EventFields, "startsAt" | "endsAt"> & {
@@ -81,6 +96,8 @@ export type NotesTask = {
   when: NotesWhen;
   // Null for a dated page that is not a task.
   done: boolean | null;
+  // Set on an open task without a date, shown on today.
+  undated?: true;
 };
 
 export type Holiday = { date: DayKey; name: string; localName: string };
@@ -90,7 +107,7 @@ export type Agenda = {
   tasks: NotesTask[];
   // Open tasks past their last day. Only when the range has today; the phone shows them on today.
   overdue: NotesTask[];
-  // Open tasks without a date. Only when the range has today; the web shows them on today.
+  // Open tasks without a date. Only when the range has today; the phone shows them on today.
   undated: { pageId: string; title: string }[];
   today: DayKey;
   holidays: Holiday[];

@@ -1,21 +1,36 @@
 import type { ReactNode } from "react";
 import type { Occurrence, VisibleCalendar } from "~/features/api/types";
 import type { EventForm as Form } from "~/features/events/event-form";
-import type { Repeat } from "~/features/events/repeat";
 import { useState } from "react";
+import { selectionAsync } from "expo-haptics";
 import { router, Stack } from "expo-router";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useCheckNote } from "~/features/api/queries";
 import { CalendarPicker } from "~/features/events/components/CalendarPicker";
+import { NotesView } from "~/features/events/components/NotesView";
 import { PickerField } from "~/features/events/components/PickerField";
+import { PlaceLink } from "~/features/events/components/PlaceLink";
 import {
   fieldsOfForm,
   formOfEvent,
   moveStartDate,
+  moveStartTime,
   newEventForm,
 } from "~/features/events/event-form";
-import { REPEATS, repeatLabels } from "~/features/events/repeat";
+import {
+  checkText,
+  hasFormatting,
+  setCheck,
+} from "~/features/events/notes-markdown";
+import {
+  presetFields,
+  presetLabel,
+  presetOf,
+  REPEAT_PRESETS,
+  ruleOfForm,
+} from "~/features/events/repeat-presets";
 import { useConfirmDelete } from "~/features/events/use-delete-event";
 import {
   defaultCalendarId,
@@ -54,28 +69,50 @@ export function EventForm({
           minutes: 9 * 60,
         }),
   );
-  const { save, busy } = useSaveEvent(occurrence?.id);
+  // Opened notes with formatting show it. Plain notes stay a text field, as on the web.
+  const [formatted] = useState(occurrence ? hasFormatting(form.notes) : false);
+  const [editsNotes, setEditsNotes] = useState(!formatted);
+  const event = useSaveEvent();
+  const checkNote = useCheckNote();
   const remove = useConfirmDelete(occurrence);
   const change = (changes: Partial<Form>) =>
     setForm((current) => ({ ...current, ...changes }));
+
+  const preset = presetOf(form, form.startDate);
 
   function submit() {
     if (!form.title.trim()) {
       Alert.alert("Not saved yet", "Give the event a title.");
       return;
     }
-    save({
-      ...fieldsOfForm(form, timeZone),
-      kind: "event",
-      birthYearKnown: false,
-    });
+    const { notes, ...rest } = fieldsOfForm(form, timeZone);
+    const fields = { ...rest, kind: "event" as const, birthYearKnown: false };
+    // Notes that were only ticked are saved already. Sending them again could undo another person's ticks.
+    if (occurrence)
+      event.change(occurrence.id, {
+        ...fields,
+        ...(editsNotes ? { notes } : {}),
+      });
+    else event.add({ ...fields, notes });
   }
 
-  function pickRepeat(repeat: Repeat) {
-    change({
-      repeat,
-      repeatUntil: repeat === "none" ? "" : form.repeatUntil,
-    });
+  function check(line: number, done: boolean) {
+    const text = checkText(form.notes, line);
+    if (!occurrence || text === null) return;
+    void selectionAsync();
+    change({ notes: setCheck(form.notes, line, done) });
+    checkNote.mutate(
+      { eventId: occurrence.id, line, text, done },
+      {
+        onError: (error) => {
+          setForm((current) => ({
+            ...current,
+            notes: setCheck(current.notes, line, !done),
+          }));
+          Alert.alert("Could not save the tick", error.message);
+        },
+      },
+    );
   }
 
   return (
@@ -90,7 +127,7 @@ export function EventForm({
             <TextHeaderButton
               label="Save"
               strong
-              busy={busy}
+              busy={event.busy}
               onPress={submit}
             />
           ),
@@ -149,7 +186,9 @@ export function EventForm({
                 mode="time"
                 label="Start time"
                 value={form.startTime}
-                onChange={(startTime) => change({ startTime })}
+                onChange={(startTime) =>
+                  setForm(moveStartTime(form, startTime))
+                }
               />
             )}
           </View>
@@ -177,59 +216,102 @@ export function EventForm({
         <View style={styles.group}>
           <Text style={[styles.label, { color: colors.fgMuted }]}>Repeat</Text>
           <View style={styles.choices}>
-            {REPEATS.map((repeat) => (
+            {REPEAT_PRESETS.map((row) =>
+              row === "custom" ? null : (
+                <Choice
+                  key={row}
+                  label={presetLabel(row, form.startDate)}
+                  selected={preset === row}
+                  onPress={() => change(presetFields(row))}
+                />
+              ),
+            )}
+            {preset === "custom" ? (
               <Choice
-                key={repeat}
-                label={repeat === "none" ? "Once" : repeatLabels[repeat]}
-                selected={form.repeat === repeat}
-                onPress={() => pickRepeat(repeat)}
+                label={ruleOfForm(form, form.startDate)}
+                selected
+                onPress={() => {}}
               />
-            ))}
+            ) : null}
           </View>
           {form.repeat === "none" ? null : (
             <View style={styles.line}>
               <Text style={[styles.rowLabel, { color: colors.fgMuted }]}>
                 Until
               </Text>
-              {form.repeatUntil ? (
-                <>
-                  <PickerField
-                    mode="date"
-                    label="Repeat until"
-                    value={form.repeatUntil}
-                    onChange={(repeatUntil) => change({ repeatUntil })}
-                  />
-                  <Choice
-                    label="Forever"
-                    selected={false}
-                    onPress={() => change({ repeatUntil: "" })}
-                  />
-                </>
+              <Choice
+                label="Forever"
+                selected={form.repeatEnds === "never"}
+                onPress={() => change({ repeatEnds: "never" })}
+              />
+              {form.repeatEnds === "after" ? (
+                <Choice
+                  label={`${form.repeatCount} times`}
+                  selected
+                  onPress={() => {}}
+                />
+              ) : null}
+              {form.repeatEnds === "on" ? (
+                <PickerField
+                  mode="date"
+                  label="Repeat until"
+                  value={form.repeatUntil}
+                  onChange={(repeatUntil) => change({ repeatUntil })}
+                />
               ) : (
-                <>
-                  <Choice label="Forever" selected onPress={() => {}} />
-                  <Choice
-                    label="Pick a day"
-                    selected={false}
-                    onPress={() =>
-                      change({ repeatUntil: addMonths(form.startDate, 3) })
-                    }
-                  />
-                </>
+                <Choice
+                  label="Pick a day"
+                  selected={false}
+                  onPress={() =>
+                    change({
+                      repeatEnds: "on",
+                      repeatUntil:
+                        form.repeatUntil || addMonths(form.startDate, 3),
+                    })
+                  }
+                />
               )}
             </View>
           )}
         </View>
 
         <Field
-          label="Notes"
-          value={form.notes}
-          onChangeText={(notes) => change({ notes })}
+          label="Place"
+          value={form.location}
+          onChangeText={(location) => change({ location })}
           placeholder="Optional"
-          multiline
-          maxLength={5000}
-          style={styles.notes}
+          maxLength={200}
+          returnKeyType="done"
         />
+        {form.location.trim() ? <PlaceLink place={form.location} /> : null}
+
+        {editsNotes ? (
+          <Field
+            label="Notes"
+            value={form.notes}
+            onChangeText={(notes) => change({ notes })}
+            placeholder="Optional"
+            multiline
+            autoFocus={formatted}
+            maxLength={5000}
+            style={styles.notes}
+          />
+        ) : (
+          <View style={styles.group}>
+            <View style={styles.notesBar}>
+              <Text
+                style={[styles.label, styles.grow, { color: colors.fgMuted }]}
+              >
+                Notes
+              </Text>
+              <TextHeaderButton
+                label="Edit notes"
+                onPress={() => setEditsNotes(true)}
+              />
+            </View>
+            <NotesView notes={form.notes} onCheck={check} />
+          </View>
+        )}
 
         {occurrence?.repeat && occurrence.repeat !== "none" ? (
           <Text style={[styles.hint, { color: colors.fgSubtle }]}>
@@ -268,6 +350,8 @@ const styles = StyleSheet.create({
   },
   rowLabel: { width: 56, fontFamily: fonts.medium, fontSize: 15 },
   choices: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  notesBar: { flexDirection: "row", alignItems: "center" },
+  grow: { flex: 1 },
   notes: { minHeight: 96, paddingTop: 12, textAlignVertical: "top" },
   hint: { fontFamily: fonts.body, fontSize: 13, textAlign: "center" },
 });

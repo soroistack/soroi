@@ -53,7 +53,7 @@ export function BirthdayForm({
   const [calendarId, setCalendarId] = useState(
     occurrence?.calendarId ?? defaultCalendarId(calendars),
   );
-  const { save, busy } = useSaveEvent(occurrence?.id);
+  const { add, change, busy } = useSaveEvent();
   const remove = useConfirmDelete(occurrence);
 
   function submit() {
@@ -62,19 +62,24 @@ export function BirthdayForm({
       return;
     }
     const stored = yearKnown ? date : `${BIRTHDAY_BASE_YEAR}${date.slice(4)}`;
-    save({
+    const fields = {
       calendarId,
-      kind: "birthday",
+      kind: "birthday" as const,
       birthYearKnown: yearKnown,
       title: name,
       startsAt: utcOfKey(stored),
       endsAt: utcOfKey(addDays(stored, 1)),
       allDay: true,
-      repeat: "yearly",
+      repeat: "yearly" as const,
       repeatUntil: null,
+      repeatEvery: 1,
+      repeatWeekdays: [],
+      repeatCount: null,
       location: "",
       notes: "",
-    });
+    };
+    if (occurrence) change(occurrence.id, fields);
+    else add(fields);
   }
 
   return (

@@ -59,6 +59,8 @@ export const fonts = {
   body: "Geist-Regular",
   medium: "Geist-Medium",
   semibold: "Geist-SemiBold",
+  italic: "Geist-Italic",
+  semiboldItalic: "Geist-SemiBoldItalic",
   mono: "GeistMono-Regular",
   monoMedium: "GeistMono-Medium",
 };

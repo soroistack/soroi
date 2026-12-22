@@ -1,7 +1,9 @@
 import type {
   Agenda,
   CalendarList,
+  EventChanges,
   EventFields,
+  NoteCheck,
   Occurrence,
   PlanInput,
 } from "~/features/api/types";
@@ -91,7 +93,8 @@ function useWrite<Input, Output = unknown>(path: string) {
 export const useCreateEvent = () =>
   useWrite<EventFields, { id: string }>("events.create");
 export const useUpdateEvent = () =>
-  useWrite<EventFields & { eventId: string }>("events.update");
+  useWrite<EventChanges & { eventId: string }>("events.update");
+export const useCheckNote = () => useWrite<NoteCheck>("events.checkNote");
 export const useDeleteEvent = () =>
   useWrite<{ eventId: string }>("events.remove");
 export const useSetPlan = () => useWrite<PlanInput>("tasks.setPlan");

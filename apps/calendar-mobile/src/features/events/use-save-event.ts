@@ -1,11 +1,15 @@
-import type { EventFields, VisibleCalendar } from "~/features/api/types";
+import type {
+  EventChanges,
+  EventFields,
+  VisibleCalendar,
+} from "~/features/api/types";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { router } from "expo-router";
 import { Alert } from "react-native";
 import { useCreateEvent, useUpdateEvent } from "~/features/api/queries";
 
-/** Saves a new event, or the whole series of `eventId`, and closes the sheet. */
-export function useSaveEvent(eventId: string | undefined) {
+/** Makes a new event, or changes the whole series of one, and closes the sheet. */
+export function useSaveEvent() {
   const create = useCreateEvent();
   const update = useUpdateEvent();
   const options = {
@@ -16,12 +20,12 @@ export function useSaveEvent(eventId: string | undefined) {
     onError: (error: Error) => Alert.alert("Could not save", error.message),
   };
 
-  function save(fields: EventFields) {
-    if (eventId) update.mutate({ ...fields, eventId }, options);
-    else create.mutate(fields, options);
-  }
-
-  return { save, busy: create.isPending || update.isPending };
+  return {
+    add: (fields: EventFields) => create.mutate(fields, options),
+    change: (eventId: string, fields: EventChanges) =>
+      update.mutate({ ...fields, eventId }, options),
+    busy: create.isPending || update.isPending,
+  };
 }
 
 /** The first own calendar that is shown, so a new event lands where the person looks. */

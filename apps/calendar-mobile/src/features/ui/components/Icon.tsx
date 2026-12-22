@@ -16,6 +16,8 @@ const ICONS = {
   holiday: { ios: "flag", android: "flag" },
   task: { ios: "circle", android: "radio_button_unchecked" },
   taskDone: { ios: "checkmark.circle.fill", android: "check_circle" },
+  check: { ios: "square", android: "check_box_outline_blank" },
+  checkDone: { ios: "checkmark.square.fill", android: "check_box" },
   page: { ios: "doc.text", android: "description" },
   lock: { ios: "lock", android: "lock" },
 } as const satisfies Record<string, SymbolViewProps["name"]>;

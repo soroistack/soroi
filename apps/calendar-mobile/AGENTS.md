@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 
 ## Scope
 
-The same lean scope as the web app (see `apps/calendar/AGENTS.md`). The phone shows the month, the events, birthdays, Notes pages and holidays of a day, makes and changes events and birthdays, ticks Notes tasks (open tasks past their day show on today, as on the web) and turns calendars on and off. A home screen widget (iOS and Android) shows today and the next items. Making calendars, sharing, adding others' calendars and the holiday country stay on the web for now.
+The same lean scope as the web app (see `apps/calendar/AGENTS.md`). The phone shows the month, the events, birthdays, Notes pages and holidays of a day, makes and changes events and birthdays, ticks Notes tasks (open tasks past their day and open tasks without a date show on today, as on the web) and turns calendars on and off. A home screen widget (iOS and Android) shows today and the next items. Making calendars, sharing, adding others' calendars and the holiday country stay on the web for now.
 
 ## Structure
 
@@ -27,7 +27,9 @@ The same lean scope as the web app (see `apps/calendar/AGENTS.md`). The phone sh
 - Requests and answers are superjson, so event times stay `Date` objects both ways.
 - Timed events show in the phone's time zone (`phoneTimeZone()`), as the web uses the browser's.
 - `features/api/types.ts` copies the router outputs of `apps/calendar`. Change it when the server output changes.
-- `features/views/{days,format}.ts` and `features/events/{kind,repeat,repeat.test,event-form,series-label}.ts` are copies of the web files. `shared.test.ts` fails when they drift. Change both together.
+- `features/views/{days,format}.ts` and `features/events/{kind,repeat,repeat.test,repeat-presets,event-form,series-label,notes-markdown,notes-markdown.test,join-link}.ts` are copies of the web files. `shared.test.ts` fails when they drift. Change both together.
+- Event notes show Markdown and tickable checkboxes with the web's rules (KAA-169). A tick saves at once with `events.checkNote`, which changes one line. Save sends the notes only when their text was edited, so it never undoes another person's ticks.
+- A custom repeat made on the web shows its rule and stays as it is on save. The phone offers only the presets.
 
 ## Home screen widget
 

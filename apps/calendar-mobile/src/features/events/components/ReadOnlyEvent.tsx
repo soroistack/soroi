@@ -2,9 +2,11 @@ import type { Occurrence, VisibleCalendar } from "~/features/api/types";
 import { Stack } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { hueColors, hueOf } from "~/features/calendars/colors";
+import { NotesView } from "~/features/events/components/NotesView";
+import { PlaceLink } from "~/features/events/components/PlaceLink";
 import { ageOn } from "~/features/events/kind";
 import { birthdayLabel, ruleLabel } from "~/features/events/series-label";
-import { fonts, radius, useColors, useIsDark } from "~/features/theme/theme";
+import { fonts, useColors, useIsDark } from "~/features/theme/theme";
 import { Dot } from "~/features/ui/components/Dot";
 import { Icon } from "~/features/ui/components/Icon";
 import { addDays, keyIn, keyOfUtc } from "~/features/views/days";
@@ -21,7 +23,8 @@ function whenLabel(occurrence: Occurrence, timeZone: string) {
       ),
     );
   }
-  if (occurrence.repeat !== "none") return ruleLabel(occurrence, timeZone);
+  if (occurrence.repeat !== "none")
+    return ruleLabel(occurrence, timeZone, false);
   if (occurrence.allDay) {
     const first = keyOfUtc(occurrence.start);
     const last = addDays(keyOfUtc(occurrence.end), -1);
@@ -66,15 +69,10 @@ export function ReadOnlyEvent({
             <Text style={[styles.body, { color: colors.fg }]}>
               {occurrence.location}
             </Text>
+            <PlaceLink place={occurrence.location} />
           </View>
         ) : null}
-        {occurrence.notes ? (
-          <View style={[styles.notes, { backgroundColor: colors.surface }]}>
-            <Text style={[styles.body, { color: colors.fg }]}>
-              {occurrence.notes}
-            </Text>
-          </View>
-        ) : null}
+        {occurrence.notes ? <NotesView notes={occurrence.notes} /> : null}
         {calendar && tone ? (
           <View style={styles.row}>
             <Dot color={tone.dot} />
@@ -102,6 +100,5 @@ const styles = StyleSheet.create({
   when: { fontFamily: fonts.body, fontSize: 16 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   body: { flex: 1, fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
-  notes: { borderRadius: radius.panel, padding: 14 },
   meta: { flex: 1, fontFamily: fonts.body, fontSize: 14 },
 });

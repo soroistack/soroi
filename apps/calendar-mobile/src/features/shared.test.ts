@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { hueColors } from "~/features/calendars/colors";
 
-// The phone uses copies of the web app's pure date code, so both put events on the same days.
+// The phone uses copies of the web app's pure code, so both put events on the same days and read notes the same way.
 // This test fails when a copy drifts from apps/calendar.
 
 const web = (path: string) =>
@@ -21,8 +21,12 @@ describe("copies of the web app's code", () => {
     "events/kind.ts",
     "events/repeat.ts",
     "events/repeat.test.ts",
+    "events/repeat-presets.ts",
     "events/event-form.ts",
     "events/series-label.ts",
+    "events/notes-markdown.ts",
+    "events/notes-markdown.test.ts",
+    "events/join-link.ts",
   ])("%s is the same", (path) => {
     expect(phone(path)).toBe(web(path));
   });
