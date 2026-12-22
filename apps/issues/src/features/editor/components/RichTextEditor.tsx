@@ -13,7 +13,11 @@ import { linkAt, normalizeHref } from "~/features/editor/link-href";
 import { replacesText } from "~/features/editor/replaces-text";
 import { SlashCommand, slashMenuKey } from "~/features/editor/slash-command";
 import { IMAGE_TYPES, MAX_FILE_BYTES } from "~/features/files/file-limits";
-import { copyImage, isImage, uploadImage } from "~/features/files/upload-image";
+import {
+  copyImage,
+  pastedImages,
+  uploadImage,
+} from "~/features/files/upload-image";
 import { Markdown } from "~/ui/Markdown";
 import { prose } from "~/ui/prose-classes";
 
@@ -189,9 +193,7 @@ export function RichTextEditor({
         },
       },
       handlePaste: (view, event) => {
-        const files = Array.from(event.clipboardData?.files ?? []).filter(
-          isImage,
-        );
+        const files = pastedImages(event.clipboardData);
         if (files.length === 0) return false;
         void addUploads(view, files);
         return true;

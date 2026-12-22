@@ -15,11 +15,13 @@ export async function insertImages(
       if (view.isDestroyed) return;
       const { tr, schema, doc } = view.state;
       const node = schema.node("image", { src });
-      view.dispatch(
-        at === undefined
-          ? tr.replaceSelectionWith(node)
-          : tr.insert(Math.min(at, doc.content.size), node),
-      );
+      if (at === undefined) tr.replaceSelectionWith(node);
+      else {
+        tr.insert(Math.min(at, doc.content.size), node);
+        // The next image goes after this one.
+        at = tr.mapping.map(at);
+      }
+      view.dispatch(tr);
     } catch (error) {
       toast.error((error as Error).message);
     }
