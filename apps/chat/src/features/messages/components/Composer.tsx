@@ -8,8 +8,11 @@ import { toast } from "sonner";
 import { EmojiPopover } from "~/features/emojis/components/EmojiPopover";
 import { uploadFile } from "~/features/files/components/upload-file";
 import { fileSizeLabel, MAX_FILE_SIZE } from "~/features/files/file-kind";
+import { GifPopover } from "~/features/gifs/components/GifPopover";
+import { gifBody } from "~/features/gifs/gif-message";
 import { MessageField } from "~/features/messages/components/MessageField";
 import { useSendMessage } from "~/features/messages/components/use-send-message";
+import { useSession } from "~/features/session/components/use-session";
 
 type Upload = {
   key: string;
@@ -34,6 +37,7 @@ export function Composer({
   ref?: Ref<ComposerHandle>;
 }) {
   const send = useSendMessage(channelId, parentId);
+  const { hasGifs } = useSession();
   const [body, setBody] = useState("");
   const [uploads, setUploads] = useState<Upload[]>([]);
   const field = useRef<MessageFieldHandle>(null);
@@ -125,6 +129,20 @@ export function Composer({
             >
               <Smile className="size-4" />
             </EmojiPopover>
+            {hasGifs ? (
+              <GifPopover
+                onPick={(gif) =>
+                  send(
+                    { body: gifBody(gif), attachments: [] },
+                    { onError: (message) => toast.error(message) },
+                  )
+                }
+                onClose={() =>
+                  requestAnimationFrame(() => field.current?.focus())
+                }
+                className="rounded-chip text-fg-subtle hover:bg-surface hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors"
+              />
+            ) : null}
             <input
               ref={filePicker}
               type="file"
