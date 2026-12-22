@@ -22,7 +22,10 @@ export function Modal({
         if (event.target === event.currentTarget) onClose();
       }}
       onKeyDown={(event) => {
-        if (event.key === "Escape") onClose();
+        if (event.key !== "Escape") return;
+        // Closes only this dialog, not one it opened from.
+        event.stopPropagation();
+        onClose();
       }}
     >
       <div

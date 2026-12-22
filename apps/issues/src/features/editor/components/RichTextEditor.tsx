@@ -1,5 +1,6 @@
 import type { EditorView } from "@tiptap/pm/view";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { AttachDialog } from "@soroi/ui";
 import { getMarkRange } from "@tiptap/core";
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor } from "@tiptap/react";
@@ -11,7 +12,8 @@ import { insertImages } from "~/features/editor/insert-images";
 import { linkAt, normalizeHref } from "~/features/editor/link-href";
 import { replacesText } from "~/features/editor/replaces-text";
 import { SlashCommand, slashMenuKey } from "~/features/editor/slash-command";
-import { isImage } from "~/features/files/upload-image";
+import { IMAGE_TYPES, MAX_FILE_BYTES } from "~/features/files/file-limits";
+import { copyImage, isImage, uploadImage } from "~/features/files/upload-image";
 import { Markdown } from "~/ui/Markdown";
 import { prose } from "~/ui/prose-classes";
 
@@ -73,17 +75,29 @@ export function RichTextEditor({
   const editOnClick = useRef(false);
   const uploads = useRef(0);
   const [uploading, setUploading] = useState(false);
+  const [picking, setPicking] = useState(false);
 
-  const addImages = async (view: EditorView, files: File[], at?: number) => {
+  const addImages = async (
+    view: EditorView,
+    images: (() => Promise<string>)[],
+    at?: number,
+  ) => {
     const count = (change: number) => {
       uploads.current += change;
       setUploading(uploads.current > 0);
       handlers.current.onUploading?.(uploads.current > 0);
     };
     count(1);
-    await insertImages(view, files, at);
+    await insertImages(view, images, at);
     count(-1);
   };
+
+  const addUploads = (view: EditorView, files: File[], at?: number) =>
+    addImages(
+      view,
+      files.map((file) => () => uploadImage(file)),
+      at,
+    );
 
   const placeBelow = (rect: { left: number; bottom: number }) => {
     const wrap = wrapRef.current?.getBoundingClientRect();
@@ -179,7 +193,7 @@ export function RichTextEditor({
           isImage,
         );
         if (files.length === 0) return false;
-        void addImages(view, files);
+        void addUploads(view, files);
         return true;
       },
       // Takes every file, also a wrong type: without this the browser opens it and leaves the page.
@@ -191,7 +205,7 @@ export function RichTextEditor({
           left: event.clientX,
           top: event.clientY,
         })?.pos;
-        void addImages(view, files, at);
+        void addUploads(view, files, at);
         return true;
       },
       handleKeyDown: (view, event) => {
@@ -305,9 +319,27 @@ export function RichTextEditor({
         onImages={(files) => {
           if (!editor) return;
           editor.commands.focus();
-          void addImages(editor.view, files);
+          void addUploads(editor.view, files);
         }}
+        onFromFiles={() => setPicking(true)}
       />
+      {picking && editor && (
+        <AttachDialog
+          limits={{
+            types: IMAGE_TYPES,
+            wrongType: "Not an image",
+            maxBytes: MAX_FILE_BYTES,
+          }}
+          onClose={() => setPicking(false)}
+          onAttach={(files) => {
+            editor.commands.focus();
+            return addImages(
+              editor.view,
+              files.map((file) => () => copyImage(file.id)),
+            );
+          }}
+        />
+      )}
       {editor ? (
         <EditorContent editor={editor} />
       ) : value.trim() ? (

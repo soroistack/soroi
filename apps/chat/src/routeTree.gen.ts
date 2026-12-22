@@ -18,6 +18,7 @@ import { Route as AppEmojisRouteImport } from './routes/_app.emojis'
 import { Route as ApiEmojisRouteImport } from './routes/api.emojis'
 import { Route as ApiEventsRouteImport } from './routes/api.events'
 import { Route as ApiFilesRouteImport } from './routes/api.files'
+import { Route as ApiFromFilesRouteImport } from './routes/api.from-files'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as AppCChannelIdRouteImport } from './routes/_app.c.$channelId'
@@ -68,6 +69,11 @@ const ApiFilesRoute = ApiFilesRouteImport.update({
   path: '/api/files',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFromFilesRoute = ApiFromFilesRouteImport.update({
+  id: '/api/from-files',
+  path: '/api/from-files',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/api/emojis': typeof ApiEmojisRoute
   '/api/events': typeof ApiEventsRoute
   '/api/files': typeof ApiFilesRoute
+  '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/c/$channelId': typeof AppCChannelIdRoute
@@ -117,6 +124,7 @@ export interface FileRoutesByTo {
   '/api/emojis': typeof ApiEmojisRoute
   '/api/events': typeof ApiEventsRoute
   '/api/files': typeof ApiFilesRoute
+  '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/api/emojis': typeof ApiEmojisRoute
   '/api/events': typeof ApiEventsRoute
   '/api/files': typeof ApiFilesRoute
+  '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
@@ -152,6 +161,7 @@ export interface FileRouteTypes {
     | '/api/emojis'
     | '/api/events'
     | '/api/files'
+    | '/api/from-files'
     | '/api/health'
     | '/auth/$'
     | '/c/$channelId'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/api/emojis'
     | '/api/events'
     | '/api/files'
+    | '/api/from-files'
     | '/api/health'
     | '/auth/$'
     | '/'
@@ -182,6 +193,7 @@ export interface FileRouteTypes {
     | '/api/emojis'
     | '/api/events'
     | '/api/files'
+    | '/api/from-files'
     | '/api/health'
     | '/auth/$'
     | '/_app/'
@@ -196,6 +208,7 @@ export interface RootRouteChildren {
   ApiEmojisRoute: typeof ApiEmojisRoute
   ApiEventsRoute: typeof ApiEventsRoute
   ApiFilesRoute: typeof ApiFilesRoute
+  ApiFromFilesRoute: typeof ApiFromFilesRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
   ApiHooksSecretRoute: typeof ApiHooksSecretRoute
@@ -267,6 +280,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiFilesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/from-files': {
+      id: '/api/from-files'
+      path: '/api/from-files'
+      fullPath: '/api/from-files'
+      preLoaderRoute: typeof ApiFromFilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -329,6 +349,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiEmojisRoute: ApiEmojisRoute,
   ApiEventsRoute: ApiEventsRoute,
   ApiFilesRoute: ApiFilesRoute,
+  ApiFromFilesRoute: ApiFromFilesRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
   ApiHooksSecretRoute: ApiHooksSecretRoute,

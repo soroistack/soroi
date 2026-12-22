@@ -47,6 +47,7 @@ KAA-77. The body is plain text with a small, strict Markdown (`message-text.ts`)
 - `POST /api/files` takes one file as the raw body (`x-file-name`, `x-channel-id`, and `x-width`/`x-height` for images, measured in the browser). Up to 50 MB. Files live at `FILES_DIR/<2 chars>/<id>`; production mounts `/data`.
 - Only PNG, JPEG, GIF and WebP whose bytes match show inline. Every other file downloads (`Content-Disposition: attachment`, sandbox CSP).
 - `GET /api/files/:id` is a plain Nitro handler (`nitro.config.ts`): in dev, TanStack routes do not get image requests. The path has no file name for the same reason.
+- `/api/from-files` lists Soroi Files as the person and copies a picked file, with the same limits as an upload (KAA-100). The browser measures an image from its Files address, because the server does not decode images.
 - An upload that is never sent is deleted after a day.
 
 ## Webhooks

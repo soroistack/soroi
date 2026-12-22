@@ -1,17 +1,16 @@
 import type { EditorView } from "@tiptap/pm/view";
 import { toast } from "sonner";
-import { uploadImage } from "~/features/files/upload-image";
 
-// Uploads the files one by one, so they keep their order in the text. Without a position they go to
-// the cursor.
+// Stores the images one by one, so they keep their order in the text. Each function saves one image
+// and gives its URL. Without a position they go to the cursor.
 export async function insertImages(
   view: EditorView,
-  files: File[],
+  images: (() => Promise<string>)[],
   at?: number,
 ) {
-  for (const file of files) {
+  for (const save of images) {
     try {
-      const src = await uploadImage(file);
+      const src = await save();
       // The person can leave the page before the upload ends.
       if (view.isDestroyed) return;
       const { tr, schema, doc } = view.state;

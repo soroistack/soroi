@@ -1,3 +1,4 @@
+import { copyFromFiles } from "@soroi/ui";
 import {
   IMAGE_TOO_BIG,
   IMAGE_TYPES,
@@ -23,4 +24,9 @@ export async function uploadImage(file: File) {
   if (!response.ok || !result.url)
     throw new Error(result.message ?? "The upload failed. Try again.");
   return result.url;
+}
+
+/** Copies one image from Soroi Files to the active workspace and returns its URL. */
+export async function copyImage(fileId: string) {
+  return (await copyFromFiles<{ url: string }>({ fileId })).url;
 }

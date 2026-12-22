@@ -1,14 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { signInAs } from "@soroi/auth/testing";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { auth } from "~/features/accounts/server/auth";
 import { MAX_FILE_BYTES } from "~/features/files/file-limits";
 import { serveFile } from "~/features/files/server/serve";
-import { uploadFile } from "~/features/files/server/upload";
+import { copyFromFiles, uploadFile } from "~/features/files/server/upload";
 import { pool } from "~/platform/db";
 
 afterAll(async () => {
   await pool.end();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 async function member() {
@@ -57,5 +61,69 @@ describe("issue images", () => {
       method: "POST",
     });
     expect((await uploadFile(signedOut)).status).toBe(401);
+  });
+});
+
+describe("images from Soroi Files", () => {
+  const fileId = randomUUID();
+
+  // Stands in for Soroi Files: one file with this type and size.
+  function files(type: string, size: number, status = 200) {
+    const fetched = vi.fn<
+      (url: string, init: RequestInit) => Promise<Response>
+    >(() =>
+      Promise.resolve(
+        status === 200
+          ? new Response("pixels", {
+              headers: {
+                "content-length": String(size),
+                "x-file-name": "shot",
+                "x-file-type": type,
+              },
+            })
+          : Response.json({ message: "Not shared with you." }, { status }),
+      ),
+    );
+    vi.stubGlobal("fetch", fetched);
+    return fetched;
+  }
+
+  function copy(session: Session) {
+    return copyFromFiles(
+      session.request("/api/from-files", {
+        method: "POST",
+        headers: { cookie: "other=1" },
+        body: JSON.stringify({ fileId }),
+      }),
+    );
+  }
+
+  it("asks Files as the person for the active workspace and stores a copy", async () => {
+    const mari = await member();
+    const fetched = files("image/png", 6);
+    const { url } = (await (await copy(mari)).json()) as { url: string };
+    const own = await serveFile(mari.request(url), url.replace("/files/", ""));
+    expect(await own.text()).toBe("pixels");
+
+    const current = await auth
+      .withRequest(mari.request("/"))
+      .workspaces.current();
+    const [asked, init] = fetched.mock.calls[0] ?? [];
+    expect(asked).toBe(
+      `http://files.soroi.localhost:3225/api/attach/${fileId}?workspace=${current?.workspace.id}`,
+    );
+    expect(init?.headers).toEqual({ cookie: mari.cookie });
+  });
+
+  it("keeps the upload limits and passes on a refusal", async () => {
+    const mari = await member();
+    files("application/pdf", 6);
+    expect((await copy(mari)).status).toBe(415);
+    files("image/png", MAX_FILE_BYTES + 1);
+    expect((await copy(mari)).status).toBe(413);
+    files("image/png", 6, 404);
+    const refused = await copy(mari);
+    expect(refused.status).toBe(404);
+    expect(await refused.json()).toEqual({ message: "Not shared with you." });
   });
 });
