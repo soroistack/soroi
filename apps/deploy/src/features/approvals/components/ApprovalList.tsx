@@ -108,7 +108,11 @@ export function ApprovalList() {
                             label={
                               <span className="text-fg-muted text-sm">
                                 {group.plans.length} plans from{" "}
-                                {describePlanActor(first.actor, agentNames)}
+                                {describePlanActor(
+                                  first.actor,
+                                  agentNames,
+                                  first.actorName,
+                                )}
                                 {" · "}
                                 <code className="font-mono text-xs">
                                   {first.operation}

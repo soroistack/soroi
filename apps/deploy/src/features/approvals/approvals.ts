@@ -42,6 +42,7 @@ export function approvalPath(planId: string) {
 export function describePlanActor(
   actor: StoredActor,
   agentNames: Record<string, string>,
+  personName: string | null = null,
 ) {
   switch (actor.type) {
     case "mcp":
@@ -49,7 +50,7 @@ export function describePlanActor(
     case "assistant":
       return "Assistant";
     case "user":
-      return "A person in Soroi Deploy";
+      return personName ?? "A person in Soroi Deploy";
     case "system":
       return "Soroi Deploy";
   }

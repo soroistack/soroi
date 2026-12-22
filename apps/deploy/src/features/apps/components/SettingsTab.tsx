@@ -101,6 +101,7 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
             >
               <Switch
                 checked={state.deployOnPush}
+                disabled={!canManage}
                 onCheckedChange={(deployOnPush) => set({ deployOnPush })}
                 label="Deploy each image CI sends at once"
               />
@@ -158,6 +159,7 @@ export function SettingsTab({ app }: { app: AppDetailData }) {
               </div>
               <Switch
                 checked={state.deployOnPush}
+                disabled={!canManage}
                 onCheckedChange={(deployOnPush) => set({ deployOnPush })}
                 label={`Deploy on every push to ${state.branch.trim() || "the branch"}`}
               />

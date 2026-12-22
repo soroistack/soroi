@@ -65,6 +65,10 @@ describe("describePlanActor", () => {
     );
     expect(describePlanActor(otherAgent, {})).toBe("An agent via MCP");
   });
+
+  it("names the person who asked", () => {
+    expect(describePlanActor(person, {}, "Jaan Kask")).toBe("Jaan Kask");
+  });
 });
 
 // Plans of the removed in-app assistant stay in the table and must still render.

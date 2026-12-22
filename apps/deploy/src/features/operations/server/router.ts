@@ -1,7 +1,8 @@
-import type { Actor } from "~/features/operations/operations";
+import type { Actor, Plan } from "~/features/operations/operations";
 import type { BatchOutcome } from "~/features/operations/server/service";
 import { tracked } from "@trpc/server";
 import { z } from "zod/v4";
+import { getUsers } from "~/features/accounts/server/service";
 import { assertRecentSignIn } from "~/features/accounts/server/step-up";
 import {
   MAX_BATCH_PLANS,
@@ -31,6 +32,20 @@ import {
 
 function userActor(userId: string): Actor {
   return { type: "user", userId };
+}
+
+// Adds the name of the person who asked, so an approver knows who waits.
+async function actorNamer(plans: Plan[]) {
+  const people = await getUsers(
+    plans.flatMap(({ actor }) => (actor.type === "user" ? [actor.userId] : [])),
+  );
+  return <T extends Plan>(plan: T) => ({
+    ...plan,
+    actorName:
+      plan.actor.type === "user"
+        ? (people.get(plan.actor.userId)?.name ?? null)
+        : null,
+  });
 }
 
 const planIdsInput = z.object({
@@ -77,12 +92,14 @@ export const operationsRouter = createTRPCRouter({
       workspaceId: ctx.workspace.id,
     });
     if (!plan) throw trpcError("NOT_FOUND", "Plan not found.");
-    return plan;
+    const named = await actorNamer([plan]);
+    return named(plan);
   }),
 
-  listPending: workspaceProcedure.query(({ ctx }) =>
-    listPendingPlans(ctx.db, ctx.workspace.id),
-  ),
+  listPending: workspaceProcedure.query(async ({ ctx }) => {
+    const plans = await listPendingPlans(ctx.db, ctx.workspace.id);
+    return plans.map(await actorNamer(plans));
+  }),
 
   approve: workspaceProcedure
     .input(planIdInput)

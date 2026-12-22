@@ -14,7 +14,7 @@ export function ApprovalRow({
   selected,
   onSelectedChange,
 }: {
-  plan: Plan;
+  plan: Plan & { actorName: string | null };
   agentNames: Record<string, string>;
   selected: boolean;
   // Only for a person who may approve.
@@ -46,7 +46,11 @@ export function ApprovalRow({
             </span>
           </div>
           <div className="text-fg-muted flex flex-wrap items-center gap-2 text-sm">
-            <PlanActorBadge actor={plan.actor} agentNames={agentNames} />
+            <PlanActorBadge
+              actor={plan.actor}
+              agentNames={agentNames}
+              personName={plan.actorName}
+            />
             {plan.destructive ? <Badge tone="danger">Destructive</Badge> : null}
             {plan.paid ? <Badge tone="flare">Paid</Badge> : null}
             <ExpiryCountdown expiresAt={plan.expiresAt} />

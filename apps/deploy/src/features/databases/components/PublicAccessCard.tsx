@@ -51,6 +51,7 @@ export function PublicAccessCard({
           <Switch
             label="Allow connections from the internet"
             checked={enabled}
+            disabled={!canManage}
             onCheckedChange={setEnabled}
           />
           {enabled ? (
