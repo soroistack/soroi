@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Avatar } from "@soroi/ui";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Hash, Settings2 } from "lucide-react";
+import { LinkedPlaces } from "~/features/bridges/components/LinkedPlaces";
 import { CallButton } from "~/features/calls/components/CallButton";
 import { meetRuns } from "~/features/calls/meet-runs";
 import { ChannelSettingsDialog } from "~/features/channels/components/ChannelSettingsDialog";
@@ -49,6 +50,7 @@ export function ChannelHeader({ channel }: { channel: ChannelData }) {
           </p>
         ) : null}
       </div>
+      <LinkedPlaces channelId={channel.id} />
       {canCall ? <CallButton channelId={channel.id} /> : null}
       {channel.kind === "channel" ? (
         <button

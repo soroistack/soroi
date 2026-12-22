@@ -22,6 +22,11 @@ export const Route = createFileRoute("/_app/c/$channelId")({
       queryClient.ensureInfiniteQueryData(
         messagesQuery(trpc, params.channelId),
       ),
+      notFoundOnMissing(
+        queryClient.ensureQueryData(
+          trpc.bridges.places.queryOptions({ channelId: params.channelId }),
+        ),
+      ),
       deps.thread
         ? notFoundOnMissing(
             queryClient.ensureQueryData(

@@ -10,6 +10,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { BridgesSection } from "~/features/bridges/components/BridgesSection";
 import { normalizeChannelName } from "~/features/channels/channel-name";
 import { useMembers } from "~/features/members/components/use-members";
 import { WebhooksSection } from "~/features/webhooks/components/WebhooksSection";
@@ -157,6 +158,7 @@ export function ChannelSettingsDialog({
           </>
         )}
       </div>
+      <BridgesSection channelId={channel.id} />
       {channel.canManage ? <WebhooksSection channelId={channel.id} /> : null}
     </Modal>
   );
