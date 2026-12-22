@@ -53,9 +53,15 @@ function bodyOf(
   files: OutsideFile[],
   people: MentionPerson[],
 ) {
+  // A file name never mentions anyone, so names there cannot pass the limit of safeText.
   const links = files.map(
     (file, index) =>
-      `[${file.name.replace(/[[\]\n]/g, " ").trim() || "File"}](${env.BASE_URL}/api/bridges/files/${mappingId}/${index})`,
+      `[${
+        file.name
+          .replace(/[[\]\n]/g, " ")
+          .replaceAll("@", `@${BREAK}`)
+          .trim() || "File"
+      }](${env.BASE_URL}/api/bridges/files/${mappingId}/${index})`,
   );
   const room = MAX_BODY - links.join("\n").length - 2;
   const safe = safeText(text, people);

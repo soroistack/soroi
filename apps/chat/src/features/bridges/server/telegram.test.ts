@@ -11,6 +11,8 @@ import {
   waitFor,
 } from "~/features/bridges/server/fakes/workspace";
 import { serveSharedFile } from "~/features/bridges/server/files";
+import { eventBody } from "~/features/bridges/server/http";
+import { linkProblem } from "~/features/bridges/server/links";
 import { bridgeBot, bridgeJob } from "~/features/bridges/server/schema";
 import {
   bridgeSetup,
@@ -118,6 +120,34 @@ describe("connecting", () => {
     await expect(unlinkChannel(db, jaan, link!.id)).rejects.toThrow(
       "Only owners and admins",
     );
+  });
+
+  it("keeps an admin of another workspace out", async () => {
+    const other = await testWorkspace(["Kadri Org"]);
+    const kadri = other.people[0]!;
+    try {
+      const [link] = await linkedPlaces(db, mari, room.id);
+      for (const attempt of [
+        () => linkedPlaces(db, kadri, room.id),
+        () => bridgeSetup(db, kadri, room.id),
+        () => newTelegramCode(db, kadri, room.id),
+        () => unlinkChannel(db, kadri, link!.id),
+        // The same bot would take over the first workspace's groups.
+        () => connectTelegram(db, kadri, telegram.token),
+      ])
+        await expect(attempt()).rejects.toThrow();
+      expect(
+        await linkProblem(db, {
+          workspaceId: kadri.workspaceId,
+          channelId: room.id,
+          botId: crypto.randomUUID(),
+          externalId: "1",
+        }),
+      ).toBe("No such channel.");
+      expect(await linkedPlaces(db, mari, room.id)).toHaveLength(1);
+    } finally {
+      await other.clean();
+    }
   });
 
   it("stores the token encrypted and never returns it", async () => {
@@ -247,6 +277,36 @@ describe("from Telegram", () => {
     expect(edited!.body).not.toMatch(/<@[0-9a-f-]{36}>/);
   });
 
+  it("notifies nobody when a file name holds many names", async () => {
+    await telegram.say(group, PEETER, undefined, {
+      document: {
+        file_id: "doc2",
+        file_name: names.map((name) => `@${name}`).join(" "),
+      },
+    });
+    const [row] = await channelMessages();
+    expect(row!.body).toContain("Mari Tamm");
+    expect(row!.body).not.toMatch(/<@[0-9a-f-]{36}>/);
+  });
+
+  it("stops reading an update without a length at the limit", async () => {
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        sent += 64 * 1024;
+        controller.enqueue(new Uint8Array(64 * 1024));
+        if (sent >= 16 * 1024 * 1024) controller.close();
+      },
+    });
+    const request = new Request("http://chat.test/", {
+      method: "POST",
+      body,
+      duplex: "half",
+    } as RequestInit);
+    expect(await eventBody(request)).toBeNull();
+    expect(sent).toBeLessThan(2 * 1024 * 1024);
+  });
+
   it("puts files in as links that need a login", async () => {
     await telegram.say(group, PEETER, undefined, {
       caption: "Plaan",
@@ -270,6 +330,44 @@ describe("from Telegram", () => {
     telegram.addGroup("Ehitus", groupId);
     await telegram.say(groupId, PEETER, "Uues kohas");
     expect((await channelMessages()).at(-1)!.body).toBe("Uues kohas");
+  });
+});
+
+describe("a group that became a supergroup", () => {
+  it("counts its messages from the start, and nothing is lost or mixed up", async () => {
+    const { message: old } = await telegram.say(group, PEETER, "Vana");
+    const ours = await sendMessage(db, jaan, {
+      channelId: room.id,
+      body: "Meie vana",
+    });
+    await settle();
+    await telegram.say(group, PEETER, undefined, {
+      migrate_to_chat_id: --groupId,
+    });
+    group = groupId;
+    telegram.addGroup("Ehitus", group);
+    telegram.countFrom(old.message_id);
+
+    await telegram.say(group, PEETER, "Uus");
+    expect((await channelMessages()).at(-1)!.body).toBe("Uus");
+    // This one gets the id that "Meie vana" had in the old group.
+    await sendMessage(db, jaan, { channelId: room.id, body: "Meie uus" });
+    await settle();
+    await editMessage(db, jaan, { id: ours.id, body: "Meie vana, muudetud" });
+    await sendMessage(db, jaan, {
+      channelId: room.id,
+      parentId: ours.id,
+      body: "Vastus",
+    });
+    await settle();
+    expect(groupTexts()).toEqual([
+      "Uus",
+      "<b>Jaan Kask:</b> Meie uus",
+      "<b>Jaan Kask:</b> Vastus",
+    ]);
+    expect(
+      (await bridgeSetup(db, mari, room.id))[0]!.link!.lastError,
+    ).toBeNull();
   });
 });
 

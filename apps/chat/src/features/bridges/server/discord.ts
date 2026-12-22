@@ -310,25 +310,36 @@ export async function catchUpDiscord(bot: BotRow) {
     const [newest] = await db
       .select({ id: bridgeMessage.externalId })
       .from(bridgeMessage)
-      .where(eq(bridgeMessage.bridgeId, link.id))
+      .where(
+        and(
+          eq(bridgeMessage.bridgeId, link.id),
+          // Not Chat's own posts: Chat can post there before it reads what people wrote earlier.
+          eq(bridgeMessage.origin, "outside"),
+        ),
+      )
       .orderBy(desc(sql`${bridgeMessage.externalId}::numeric`))
       .limit(1);
-    let after =
-      newest?.id ??
-      String((BigInt(link.createdAt.getTime()) - DISCORD_EPOCH) << 22n);
+    const after = newest
+      ? BigInt(newest.id)
+      : (BigInt(link.createdAt.getTime()) - DISCORD_EPOCH) << 22n;
+    // Back from the newest message, so many own posts in between do not hide the last ones.
+    const missed: DiscordMessage[] = [];
+    let before = "";
     for (let page = 0; page < 10; page++) {
       const found = await callDiscord<DiscordMessage[]>(
         discordToken(bot),
         "GET",
-        `/channels/${link.externalId}/messages?after=${after}&limit=100`,
+        `/channels/${link.externalId}/messages?limit=100${before && `&before=${before}`}`,
       );
       if (!found.ok || !found.value.length) break;
-      // Newest first.
-      for (const message of [...found.value].reverse())
-        await takeDiscordMessage(bot, message);
-      after = found.value[0]!.id;
-      if (found.value.length < 100) break;
+      missed.push(
+        ...found.value.filter((message) => BigInt(message.id) > after),
+      );
+      before = found.value.at(-1)!.id;
+      if (BigInt(before) <= after || found.value.length < 100) break;
     }
+    for (const message of missed.reverse())
+      await takeDiscordMessage(bot, message);
   }
 }
 

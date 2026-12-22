@@ -62,6 +62,19 @@ const MAX_EVENT = 1024 * 1024;
 export async function eventBody(request: Request) {
   if (Number(request.headers.get("content-length") ?? 0) > MAX_EVENT)
     return null;
-  const text = await request.text();
-  return text.length > MAX_EVENT ? null : text;
+  // A body can come without a length, so reading stops at the limit.
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = request.body?.getReader();
+  for (;;) {
+    const part = await reader?.read();
+    if (!part || part.done) break;
+    size += part.value.byteLength;
+    if (size > MAX_EVENT) {
+      await reader?.cancel();
+      return null;
+    }
+    chunks.push(part.value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
 }

@@ -22,6 +22,7 @@ import {
   testWorkspace,
   waitFor,
 } from "~/features/bridges/server/fakes/workspace";
+import { serveOutsideFile } from "~/features/bridges/server/files";
 import { bridgeBot } from "~/features/bridges/server/schema";
 import {
   addDiscordBot,
@@ -241,6 +242,37 @@ describe("a linked channel", () => {
       );
     expect((await open(`${slack.url}/files/arve.png`))!.status).toBe(200);
     expect(await open(`${discord.url}/files/arve.png`)).toBeNull();
+  });
+
+  it("sends a renewed session back with a file", async () => {
+    await slack.say(place.id, KATI, "", {
+      files: [
+        {
+          name: "pilt.png",
+          mimetype: "image/png",
+          url_private: `${slack.url}/files/pilt.png`,
+        },
+      ],
+    });
+    const [message] = await channelMessages();
+    vi.spyOn(auth, "withRequest").mockReturnValue({
+      user: () => Promise.resolve({ id: mari.userId }),
+      workspaces: {
+        current: () =>
+          Promise.resolve({
+            workspace: { id: mari.workspaceId },
+            role: "owner",
+          }),
+      },
+      headers: new Headers({ "set-cookie": "soroi=renewed; Path=/" }),
+    } as never);
+    const answer = await serveOutsideFile(
+      new Request("http://chat.test/"),
+      /files\/([0-9a-f-]{36})/.exec(message!.body)![1]!,
+      "0",
+    );
+    expect(answer.status).toBe(200);
+    expect(answer.headers.getSetCookie()).toEqual(["soroi=renewed; Path=/"]);
   });
 
   it("posts as the sender, pings nobody and syncs edits and deletes", async () => {

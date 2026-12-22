@@ -73,7 +73,7 @@ KAA-73. A channel can be linked to one Telegram group, one Discord channel and o
 - The side that wrote a message edits and deletes it. Telegram tells bots nothing about deleted messages, so those stay in Chat, and a bot deletes its own only for 48 hours.
 - Outgoing messages go one by one per link, in order. `syncMessage` compares the outside copies with the message as it is now, so running it again is safe. Tries: now, then 5 s, 30 s, 2 min, 10 min; a 429 waits as long as the service asks.
 - Files cross as links. Chat's files get a signed address that works while the channel is linked. Outside files open through Chat, for people of the workspace.
-- The Discord Gateway connection lives in the app process (`discord-gateway.ts`). After a restart Chat reads what it missed.
+- The Discord Gateway connection lives in the app process (`discord-gateway.ts`). After a restart Chat reads the new channel messages it missed. It does not read missed thread replies, edits and deletes.
 - `server/fakes` has a small server for each service, for the tests and demos. `TELEGRAM_API_URL`, `DISCORD_API_URL` and `SLACK_API_URL` point Chat at them.
 
 ## Emojis and reactions

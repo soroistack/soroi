@@ -179,11 +179,21 @@ export async function startFakeDiscord(port = 0) {
       const found = inside.find((item) => item.id === messageId);
       return found ? ok(found) : fail(404, 10008, "Unknown Message");
     }
-    const after = BigInt(url.searchParams.get("after") ?? 0);
+    // Newest first, like the real one: after gives the oldest of the newer ones, before the newest of the older ones.
+    const limit = Number(url.searchParams.get("limit") ?? 50);
+    const after = url.searchParams.get("after");
+    if (after)
+      return ok(
+        inside
+          .filter((item) => BigInt(item.id) > BigInt(after))
+          .slice(0, limit)
+          .reverse(),
+      );
+    const before = url.searchParams.get("before");
     return ok(
       inside
-        .filter((item) => BigInt(item.id) > after)
-        .slice(0, Number(url.searchParams.get("limit") ?? 50))
+        .filter((item) => !before || BigInt(item.id) < BigInt(before))
+        .slice(-limit)
         .reverse(),
     );
   }

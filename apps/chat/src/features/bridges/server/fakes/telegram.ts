@@ -195,6 +195,10 @@ export async function startFakeTelegram(port = 0) {
       groups.set(id, group);
       return group;
     },
+    /** The next message gets this id. A new supergroup counts from 1 again. */
+    countFrom(id: number) {
+      nextId = id;
+    },
     /** A person writes in a group. Returns the message and the webhook's answer. */
     async say(
       groupId: number,

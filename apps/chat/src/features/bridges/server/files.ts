@@ -53,11 +53,20 @@ export async function serveSharedFile(
   return response;
 }
 
+// A read can renew the shared session. The new cookie goes out with the file.
 async function currentWorkspace(request: Request) {
   const api = auth.withRequest(request);
   const user = await api.user();
   const current = user ? await api.workspaces.current() : null;
-  return current?.workspace.id ?? null;
+  return {
+    workspaceId: current?.workspace.id ?? null,
+    cookies: api.headers.getSetCookie(),
+  };
+}
+
+function withCookies(response: Response, cookies: string[]) {
+  for (const cookie of cookies) response.headers.append("set-cookie", cookie);
+  return response;
 }
 
 /** GET /api/bridges/files/:id/:index, a file of an outside message, for people of the workspace. */
@@ -66,7 +75,7 @@ export async function serveOutsideFile(
   id: string,
   index: string,
 ) {
-  const workspaceId = await currentWorkspace(request);
+  const { workspaceId, cookies } = await currentWorkspace(request);
   if (!workspaceId) return new Response("Sign in first.", { status: 401 });
   if (!ID.test(id)) return notFound();
   const [row] = await db
@@ -90,16 +99,19 @@ export async function serveOutsideFile(
     row.mapping,
   );
   if (!response) return notFound();
-  if (response.status === 302) return response;
+  if (response.status === 302) return withCookies(response, cookies);
   const image = isImageType(file.type);
-  return new Response(response.body, {
-    headers: {
-      "Content-Type": image ? file.type : "application/octet-stream",
-      "Content-Disposition": `${image ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(file.name)}`,
-      "Cache-Control": "private, max-age=3600",
-      "Content-Security-Policy": "default-src 'none'; sandbox",
-    },
-  });
+  return withCookies(
+    new Response(response.body, {
+      headers: {
+        "Content-Type": image ? file.type : "application/octet-stream",
+        "Content-Disposition": `${image ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(file.name)}`,
+        "Cache-Control": "private, max-age=3600",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+      },
+    }),
+    cookies,
+  );
 }
 
 /** GET /api/bridges/avatars/:botId/:userId, the photo of a Telegram person. */
@@ -108,7 +120,7 @@ export async function servePersonPhoto(
   botId: string,
   userId: string,
 ) {
-  const workspaceId = await currentWorkspace(request);
+  const { workspaceId, cookies } = await currentWorkspace(request);
   if (!workspaceId) return new Response("Sign in first.", { status: 401 });
   if (!ID.test(botId) || !/^\d{1,20}$/.test(userId)) return notFound();
   const [bot] = await db
@@ -123,11 +135,14 @@ export async function servePersonPhoto(
     );
   const photo = bot && (await openProfilePhoto(bot, userId));
   if (!photo) return notFound();
-  return new Response(photo.body, {
-    headers: {
-      "Content-Type": "image/jpeg",
-      "Cache-Control": "private, max-age=86400",
-      "Content-Security-Policy": "default-src 'none'; sandbox",
-    },
-  });
+  return withCookies(
+    new Response(photo.body, {
+      headers: {
+        "Content-Type": "image/jpeg",
+        "Cache-Control": "private, max-age=86400",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+      },
+    }),
+    cookies,
+  );
 }

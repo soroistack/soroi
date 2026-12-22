@@ -175,6 +175,16 @@ describe("from Discord", () => {
     expect((await until(1))[0]!.body).toBe("öösel");
   });
 
+  it("fetches what it missed also when Chat wrote after it", async () => {
+    closeDiscordGateway();
+    discord.write(place.id, SIIM, "öösel");
+    await sendMessage(db, jaan, { channelId: room.id, body: "hommikul" });
+    await settle();
+    await syncDiscordGateway(db);
+    const list = await until(2);
+    expect(list.map((item) => item.body)).toEqual(["hommikul", "öösel"]);
+  });
+
   it("links files through Chat", async () => {
     discord.say(place.id, SIIM, "", {
       attachments: [

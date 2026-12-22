@@ -3,6 +3,7 @@ import type {
   Adapter,
   BotRow,
   BridgeRow,
+  OutsideRef,
   Result,
 } from "~/features/bridges/server/adapter";
 import type { OutsideFile } from "~/features/bridges/server/schema";
@@ -10,7 +11,7 @@ import type { TelegramEntity } from "~/features/bridges/server/telegram-text";
 import type { Actor } from "~/platform/actor";
 import type { Db } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, eq, gt, lt } from "drizzle-orm";
+import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { callApi, eventBody } from "~/features/bridges/server/http";
 import {
   createLink,
@@ -27,6 +28,7 @@ import {
   bridge,
   bridgeBot,
   bridgeCode,
+  bridgeMessage,
 } from "~/features/bridges/server/schema";
 import { safeEqual, seal, unseal } from "~/features/bridges/server/secrets";
 import {
@@ -81,14 +83,35 @@ async function call<T>(
   };
 }
 
-// A group that turns into a supergroup gets a new id.
+// A group that turns into a supergroup gets a new id and counts its messages from 1 again. The old
+// message ids get the old group's id in front, so they never match a new message.
 async function moveGroup(link: BridgeRow, externalId: string) {
-  await db.update(bridge).set({ externalId }).where(eq(bridge.id, link.id));
+  await db.transaction(async (tx) => {
+    const moved = await tx
+      .update(bridge)
+      .set({ externalId })
+      .where(
+        and(eq(bridge.id, link.id), eq(bridge.externalId, link.externalId)),
+      )
+      .returning({ id: bridge.id });
+    if (moved.length)
+      await tx
+        .update(bridgeMessage)
+        .set({
+          externalId: sql`${`${link.externalId}/`}::text || ${bridgeMessage.externalId}`,
+        })
+        .where(eq(bridgeMessage.bridgeId, link.id));
+  });
 }
+
+// Null for a message of the group before it moved. The bot cannot reach it any more.
+const messageIdOf = (ref: OutsideRef) =>
+  ref.externalId.includes("/") ? null : Number(ref.externalId);
 
 export const telegram: Adapter = {
   dialect: telegramHtml,
   async post({ bot, link }, { text, sender, root }) {
+    const replyTo = root && messageIdOf(root);
     const sent = await call<{ message_id: number }>(
       tokenOf(bot),
       "sendMessage",
@@ -96,10 +119,10 @@ export const telegram: Adapter = {
         chat_id: link.externalId,
         text: withName(sender.name, text),
         parse_mode: "HTML",
-        ...(root
+        ...(replyTo
           ? {
               reply_parameters: {
-                message_id: Number(root.externalId),
+                message_id: replyTo,
                 allow_sending_without_reply: true,
               },
             }
@@ -116,9 +139,11 @@ export const telegram: Adapter = {
     return { ok: false, error: sent.error, retryAfterMs: 500 };
   },
   async edit({ bot, link }, ref, { text, sender }) {
+    const messageId = messageIdOf(ref);
+    if (!messageId) return { ok: true, value: null };
     const edited = await call(tokenOf(bot), "editMessageText", {
       chat_id: link.externalId,
-      message_id: Number(ref.externalId),
+      message_id: messageId,
       text: withName(sender.name, text),
       parse_mode: "HTML",
     });
@@ -128,9 +153,11 @@ export const telegram: Adapter = {
   },
   // Telegram lets a bot delete its messages for 48 hours.
   async remove({ bot, link }, ref) {
+    const messageId = messageIdOf(ref);
+    if (!messageId) return { ok: true, value: null };
     const removed = await call(tokenOf(bot), "deleteMessage", {
       chat_id: link.externalId,
-      message_id: Number(ref.externalId),
+      message_id: messageId,
     });
     return removed.ok || removed.error.includes("not found")
       ? { ok: true, value: null }
