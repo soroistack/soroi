@@ -57,6 +57,7 @@ export function AppHeader({
     email: string;
     name: string | null;
     color?: MemberColorId | null;
+    pinnedApps: SuiteAppId[];
   } | null;
   onSignOut?: () => Promise<unknown>;
   userMenuItems?: UserMenuItem[];
@@ -119,7 +120,11 @@ export function AppHeader({
         ) : null}
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {actions}
-          <AppsMenu current={app} domain={domain} />
+          <AppsMenu
+            current={app}
+            domain={domain}
+            pinnedApps={user?.pinnedApps}
+          />
           {user && onSignOut ? (
             <UserMenu
               user={user}

@@ -23,15 +23,15 @@ export function CommandPalette() {
   const palette = usePalette();
   const ctx = usePaletteContext();
   const actions = usePaletteActions(ctx);
-  const { repos, files, matches } = palette;
+  const { repos, files, matches, allApps } = palette;
   const routeId = useMatches({ select: (m) => m.at(-1)?.routeId ?? "" });
   const findMode = findModes[routeId];
   useFindShortcut(() => {
     if (findMode) openPalette(ctx, findMode);
   }, Boolean(findMode));
   const data = useMemo(
-    () => ({ repos, files, matches }),
-    [repos, files, matches],
+    () => ({ repos, files, matches, allApps }),
+    [repos, files, matches, allApps],
   );
 
   // effect: the shortcut listens on window, so it works wherever the focus is.

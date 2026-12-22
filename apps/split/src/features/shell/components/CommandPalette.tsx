@@ -1,10 +1,11 @@
+import type { SuiteAppId } from "@soroi/suite";
 import { useEffect, useRef, useState } from "react";
-import { suiteLinks } from "@soroi/suite";
 import {
   cn,
   Kbd,
   Modal,
   onOpenSuiteSwitcher,
+  useAppList,
   useFindShortcut,
 } from "@soroi/ui";
 import { useQuery } from "@tanstack/react-query";
@@ -14,6 +15,7 @@ import {
   History,
   LayoutList,
   Plus,
+  LayoutGrid,
   Search,
   Users,
 } from "lucide-react";
@@ -22,6 +24,7 @@ import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 
 type Row =
+  | { kind: "more"; id: string; label: string }
   | { kind: "all" | "new" | "activity"; id: string; label: string }
   | { kind: "group"; id: string; label: string }
   | {
@@ -34,7 +37,7 @@ type Row =
     };
 
 // ⌘K: open a group or the activity log, make a new group, or switch to another Soroi app.
-export function CommandPalette() {
+export function CommandPalette({ pinnedApps }: { pinnedApps: SuiteAppId[] }) {
   const trpc = useTRPC();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -78,6 +81,7 @@ export function CommandPalette() {
   const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = (value: string) =>
     words.every((word) => value.toLowerCase().includes(word));
+  const apps = useAppList("split", SOROI_DOMAIN, pinnedApps, words.length > 0);
   const rows: Row[] = [
     ...(
       [
@@ -94,9 +98,12 @@ export function CommandPalette() {
         id: group.id,
         label: group.name,
       })),
-    ...suiteLinks("split", SOROI_DOMAIN)
+    ...apps.links
       .filter((link) => !link.current && matches(`${link.name} ${link.job}`))
       .map((link) => ({ kind: "app" as const, ...link })),
+    ...(apps.folded
+      ? [{ kind: "more" as const, id: "more", label: "More apps" }]
+      : []),
   ];
   const at = Math.min(index, rows.length - 1);
 
@@ -104,9 +111,11 @@ export function CommandPalette() {
     setOpen(false);
     setText("");
     setIndex(0);
+    apps.setExpanded(false);
   }
 
   function choose(row: Row) {
+    if (row.kind === "more") return apps.setExpanded(true);
     close();
     if (row.kind === "new") setCreating(true);
     else if (row.kind === "all") void navigate({ to: "/" });
@@ -121,6 +130,7 @@ export function CommandPalette() {
     all: LayoutList,
     activity: History,
     group: Users,
+    more: LayoutGrid,
   } as const;
 
   return (
