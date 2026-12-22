@@ -518,6 +518,36 @@ describe.skipIf(!databaseUrl)("server stock queue (database)", () => {
     });
   });
 
+  it("starts the server again when the person loses their role during the shutdown", async () => {
+    const member = await createMember();
+    const serverId = await launchNow(
+      member,
+      launchInput(member, { name: "role-race", serverType: "cx23" }),
+    );
+    const id = await queued(member, {
+      operation: "server.resize",
+      input: { id: serverId, serverType: "cx33" },
+    });
+    fake.setServerTypeStock("cx33", "hel1", true);
+    await tick();
+    expect((await waitOf(member, id)).status).toBe("stopping");
+
+    await identityPeople.removeTestMember(member.workspace.id, member.user.id);
+    await identityPeople.addTestMember(
+      member.workspace.id,
+      member.user.id,
+      "member",
+    );
+    await clock.advance(5000);
+    await tick();
+    expect((await waitOf(member, id)).status).toBe("failed");
+    await clock.advance(5000);
+    expect(await hetznerServerOf(member, serverId)).toMatchObject({
+      status: "running",
+      serverType: "cx23",
+    });
+  });
+
   it("starts the server again and keeps waiting when stock runs out during the shutdown", async () => {
     const member = await createMember();
     const serverId = await launchNow(

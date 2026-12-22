@@ -350,18 +350,18 @@ function messageOf(error: unknown) {
   return "Soroi Deploy could not plan this change.";
 }
 
-// Plan, approve and execute as the person who queued the wait. They approved it when they queued it.
-async function runAsUser(
+// Plan, approve and execute. The person approved the change when they queued it.
+async function runAs(
   db: DbOrTx,
   args: {
     workspace: WorkspaceRow;
-    userId: string;
+    actor: { type: "user"; userId: string } | { type: "system" };
     operation: string;
     input: unknown;
   },
   operations: OperationsDeps,
 ): Promise<RunResult> {
-  const actor = { type: "user" as const, userId: args.userId };
+  const { actor } = args;
   let planned;
   try {
     planned = await planOperation(
@@ -382,11 +382,11 @@ async function runAsUser(
   if (decision.outcome === "reject" || decision.outcome === "await_approval") {
     return { ok: false, planId: plan.id, message: decision.reason };
   }
-  if (plan.status === "pending") {
+  if (plan.status === "pending" && actor.type === "user") {
     const approved = await approvePlan(db, {
       planId: plan.id,
       workspace: args.workspace,
-      user: { id: args.userId },
+      user: { id: actor.userId },
     });
     if (!approved.ok) {
       return { ok: false, planId: plan.id, message: approved.message };
@@ -519,17 +519,31 @@ async function applyStep(
   const operations = deps.operations ?? defaultOperationsDeps;
   const byId = eq(ServerStockWait.id, row.id);
   const run = (operation: string, input: unknown) =>
-    runAsUser(
+    runAs(
       db,
-      { workspace, userId: row.userId, operation, input },
+      {
+        workspace,
+        actor: { type: "user", userId: row.userId },
+        operation,
+        input,
+      },
+      operations,
+    );
+  // The queue shut this server down itself, so it also starts it when the person may no longer do so.
+  const startServer = () =>
+    runAs(
+      db,
+      {
+        workspace,
+        actor: { type: "system" },
+        operation: "server.power",
+        input: { id: row.serverId, command: "poweron" },
+      },
       operations,
     );
   const powerOn = async () => {
     if (!row.serverId) return;
-    const result = await run("server.power", {
-      id: row.serverId,
-      command: "poweron",
-    });
+    const result = await startServer();
     if (!result.ok) {
       console.error(
         `Stock wait ${row.id} could not power on its server: ${result.message}`,
@@ -639,10 +653,7 @@ async function applyStep(
       return;
     }
     case "start": {
-      const result = await run("server.power", {
-        id: row.serverId,
-        command: "poweron",
-      });
+      const result = await startServer();
       if (result.ok) {
         await set({
           status: "starting",
