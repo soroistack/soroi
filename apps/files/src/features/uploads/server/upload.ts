@@ -30,8 +30,11 @@ export async function usage(db: DbOrTx, workspaceId: string) {
   return { usedBytes: await usedBytes(db, workspaceId), ...limits() };
 }
 
-function tooBig(message: string): never {
-  throw new TRPCError({ code: "PAYLOAD_TOO_LARGE", message });
+// Marks the quota error, so WebDAV can answer 507 and the desktop shows "No space left".
+export class NoRoomError extends Error {}
+
+function tooBig(message: string, cause?: Error): never {
+  throw new TRPCError({ code: "PAYLOAD_TOO_LARGE", message, cause });
 }
 
 // Checked before the first byte is read. Two uploads at the same moment can pass together and
@@ -49,6 +52,7 @@ async function checkRoom(
   if (used + size > quotaBytes)
     tooBig(
       `The workspace has no room for this file: ${formatBytes(used)} of ${formatBytes(quotaBytes)} used. Empty the trash or delete files.`,
+      new NoRoomError(),
     );
 }
 

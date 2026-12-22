@@ -320,13 +320,17 @@ export function createS3Client(config: S3Config) {
     // Unlike createBucket, says when the name exists already: in these keys' project ("owned") or elsewhere ("taken").
     async createNewBucket(
       bucket: string,
-    ): Promise<{ ok: true } | { ok: false; reason: "owned" | "taken" }> {
+    ): Promise<
+      { ok: true } | { ok: false; reason: "owned" | "taken" | "full" }
+    > {
       const response = await call({ method: "PUT", bucket });
       if (response.status === 200) return { ok: true };
       const code = errorCode(response);
       if (code === "BucketAlreadyOwnedByYou")
         return { ok: false, reason: "owned" };
       if (code === "BucketAlreadyExists") return { ok: false, reason: "taken" };
+      // The location has no room for new buckets. It passes; another location works now.
+      if (code === "InsufficientCapacity") return { ok: false, reason: "full" };
       fail("create bucket", response);
     },
     async deleteBucket(

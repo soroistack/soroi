@@ -1,5 +1,6 @@
 import type { PagePlan } from "~/features/pages/plan";
 import { useState } from "react";
+import { tickedWhen } from "@soroi/suite/notes-plan";
 import { Button, cn } from "@soroi/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { CalendarDays, CircleCheck, Circle } from "lucide-react";
@@ -31,7 +32,10 @@ export function PlanButton({
           aria-pressed={plan.done === true}
           disabled={pending}
           onClick={() =>
-            void save({ when: plan.when, done: !plan.done }).then(() => {
+            void save({
+              when: plan.done ? plan.when : tickedWhen(plan.when, today),
+              done: !plan.done,
+            }).then(() => {
               if (!plan.done) void navigate({ to: "/tasks" });
             })
           }

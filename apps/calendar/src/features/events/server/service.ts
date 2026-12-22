@@ -11,6 +11,7 @@ import {
   visibleCalendars,
 } from "~/features/calendars/server/service";
 import { BIRTHDAY_BASE_YEAR } from "~/features/events/kind";
+import { checkText, setCheck } from "~/features/events/notes-markdown";
 import {
   MAX_REPEAT_COUNT,
   MAX_REPEAT_EVERY,
@@ -21,6 +22,7 @@ import { holidaysBetween } from "~/features/holidays/server/holidays";
 import {
   notesTasks,
   overdueNotesTasks,
+  undatedNotesTasks,
 } from "~/features/tasks/server/notes-tasks";
 import {
   addDays,
@@ -206,6 +208,41 @@ export async function updateEvent(
     .where(eq(event.id, eventId));
 }
 
+/**
+ * Ticks one checkbox line of the notes. It changes only that line under a row lock, so two people
+ * can tick the same list at once. text is the line the person saw.
+ */
+export async function checkNote(
+  db: DbOrTx,
+  actor: Actor,
+  eventId: string,
+  input: { line: number; text: string; done: boolean },
+) {
+  const { found } = await findEvent(db, actor, eventId);
+  await requireCalendar(db, actor, found.calendarId, "edit");
+  await db.transaction(async (tx) => {
+    const [current] = await tx
+      .select({ notes: event.notes })
+      .from(event)
+      .where(eq(event.id, eventId))
+      .for("update");
+    if (!current || checkText(current.notes, input.line) !== input.text) {
+      throw new TRPCError({
+        code: "CONFLICT",
+        message: "The notes have changed. Close the event and open it again.",
+      });
+    }
+    await tx
+      .update(event)
+      .set({
+        notes: setCheck(current.notes, input.line, input.done),
+        updatedBy: actor.userId,
+        updatedAt: new Date(),
+      })
+      .where(eq(event.id, eventId));
+  });
+}
+
 export async function deleteEvent(db: DbOrTx, actor: Actor, eventId: string) {
   const { found } = await findEvent(db, actor, eventId);
   await requireCalendar(db, actor, found.calendarId, "edit");
@@ -295,17 +332,20 @@ export async function agenda(
   // Like inactive calendars, hidden holidays still come along, so the toggle needs no new request.
   const today = todayIn(range.timeZone);
   const showsToday = range.start <= today && today < range.end;
-  const [occurrences, tasks, overdue, holidays] = await Promise.all([
+  const [occurrences, tasks, overdue, undated, holidays] = await Promise.all([
     listOccurrences(db, actor, range),
     notesTasks(db, actor.userId, range.start, range.end),
     showsToday
       ? overdueNotesTasks(db, actor.userId, today, range.timeZone)
       : [],
+    showsToday
+      ? undatedNotesTasks(db, actor.userId, today, range.timeZone)
+      : [],
     settings.holidayCountry
       ? holidaysBetween(db, settings.holidayCountry, range.start, range.end)
       : [],
   ]);
-  return { occurrences, tasks, overdue, today, holidays };
+  return { occurrences, tasks, overdue, undated, today, holidays };
 }
 
 /**

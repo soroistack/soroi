@@ -68,10 +68,6 @@ time.{$SOROI_DOMAIN} {
 	reverse_proxy time:3000
 }
 
-status.{$SOROI_DOMAIN} {
-	reverse_proxy status:3000
-}
-
 meet.{$SOROI_DOMAIN} {
 	reverse_proxy meet:3000
 }
@@ -94,6 +90,7 @@ analytics.{$SOROI_DOMAIN} {
 	reverse_proxy analytics:3000
 }
 
-errors.{$SOROI_DOMAIN} {
+# Soroi Monitor serves its public status pages on status.<domain> too.
+errors.{$SOROI_DOMAIN}, status.{$SOROI_DOMAIN} {
 	reverse_proxy errors:3000
 }

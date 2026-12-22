@@ -1,4 +1,5 @@
 import type { DocNode } from "~/features/doc/doc";
+import type { PagePlan } from "~/features/plan/plan";
 import type { ImageFile, Remote } from "~/features/sync/api";
 import { docImages, mapRefs } from "~/features/doc/doc";
 import { isApiError } from "~/features/sync/api";
@@ -21,6 +22,8 @@ export type LocalPage = {
   dirty: boolean;
   /** Goes up on every local edit, so a sync never clears an edit made during its own upload. */
   version: number;
+  /** Date, reminder and task state. */
+  plan: PagePlan | null;
 };
 
 export type SyncStore = {
@@ -175,6 +178,7 @@ export async function runSync(
         remoteAt: null,
         dirty: true,
         version: 0,
+        plan: p.plan,
       });
       // The server version comes down below, because remoteAt no longer matches.
       await store.patch(p.id, { dirty: false, remoteAt: null });
@@ -199,6 +203,9 @@ export async function runSync(
     }
     if (failed) continue;
     const body = toServer(await store.pages(), uploads, p.doc);
+    // The plan goes first: setPlan moves the server time, and update returns the newest one.
+    if ((await step(remote.setPlan(rid, p.plan), out, p.title)) === null)
+      continue;
     const saved = await step(remote.update(rid, p.title, body), out, p.title);
     if (!saved) continue;
     await store.markSaved(p.id, saved.updatedAt, p.version);
@@ -227,6 +234,7 @@ export async function runSync(
         updatedAt: page.updatedAt,
         shareId: page.shareId,
         remoteAt: page.updatedAt,
+        plan: page.plan,
       });
     } else {
       await store.insert({
@@ -239,6 +247,7 @@ export async function runSync(
         remoteAt: page.updatedAt,
         dirty: false,
         version: 0,
+        plan: page.plan,
       });
     }
     out.changed = true;

@@ -19,6 +19,7 @@ import {
   or,
   sql,
 } from "drizzle-orm";
+import { issueCommit } from "~/features/git/server/schema";
 import {
   changesOf,
   eventWrites,
@@ -84,18 +85,7 @@ export async function boardIssues(workspaceId: string) {
     })
     .from(issue)
     .innerJoin(team, eq(team.id, issue.teamId))
-    .where(
-      and(
-        eq(issue.workspaceId, workspaceId),
-        or(
-          isNull(issue.completedAt),
-          gt(
-            issue.completedAt,
-            sql`now() - make_interval(days => ${CLOSED_DAYS_ON_BOARD})`,
-          ),
-        ),
-      ),
-    )
+    .where(and(eq(issue.workspaceId, workspaceId), onBoard()))
     .orderBy(asc(issue.sortOrder));
   const labels = await labelIdsOf(rows.map((r) => r.id));
   return rows.map(({ teamKey, number, ...row }) => ({
@@ -106,6 +96,39 @@ export async function boardIssues(workspaceId: string) {
 }
 
 export type BoardIssue = Awaited<ReturnType<typeof boardIssues>>[number];
+
+function onBoard() {
+  return or(
+    isNull(issue.completedAt),
+    gt(
+      issue.completedAt,
+      sql`now() - make_interval(days => ${CLOSED_DAYS_ON_BOARD})`,
+    ),
+  );
+}
+
+// Ids of board issues whose title or description holds every word. The board matches titles
+// itself; this adds the descriptions, which the board does not load.
+export async function boardTextMatches(workspaceId: string, text: string) {
+  const words = text.trim().split(/\s+/).filter(Boolean).slice(0, 10);
+  if (words.length === 0) return [];
+  const rows = await db
+    .select({ id: issue.id })
+    .from(issue)
+    .where(
+      and(
+        eq(issue.workspaceId, workspaceId),
+        onBoard(),
+        ...words.map((word) =>
+          or(
+            ilike(issue.title, `%${escapeLike(word)}%`),
+            ilike(issue.description, `%${escapeLike(word)}%`),
+          ),
+        ),
+      ),
+    );
+  return rows.map((r) => r.id);
+}
 
 export async function findIssues(
   workspaceId: string,
@@ -177,7 +200,7 @@ export async function issueByRef(workspaceId: string, ref: string) {
       ),
     );
   if (!row) throw notFound("No such issue");
-  const [labels, comments, events] = await Promise.all([
+  const [labels, comments, events, commits] = await Promise.all([
     labelIdsOf([row.id]),
     db
       .select()
@@ -196,6 +219,20 @@ export async function issueByRef(workspaceId: string, ref: string) {
       .from(issueEvent)
       .where(eq(issueEvent.issueId, row.id))
       .orderBy(asc(issueEvent.createdAt)),
+    db
+      .select({
+        id: issueCommit.id,
+        repo: issueCommit.repo,
+        sha: issueCommit.sha,
+        subject: issueCommit.subject,
+        url: issueCommit.url,
+        author: issueCommit.author,
+        branches: issueCommit.branches,
+        createdAt: issueCommit.createdAt,
+      })
+      .from(issueCommit)
+      .where(eq(issueCommit.issueId, row.id))
+      .orderBy(asc(issueCommit.createdAt)),
   ]);
   const { teamKey, number, ...rest } = row;
   return {
@@ -210,6 +247,7 @@ export async function issueByRef(workspaceId: string, ref: string) {
       edited: c.updatedAt.getTime() - c.createdAt.getTime() > 1000,
     })),
     events,
+    commits,
   };
 }
 

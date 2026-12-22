@@ -14,6 +14,7 @@ import {
 import {
   accountUrl,
   soroi,
+  soroiPinnedApps,
   soroiWorkspaceIdOf,
 } from "~/features/accounts/server/soroi";
 import { accountHref, accountLoginHref } from "~/features/accounts/suite-links";
@@ -35,11 +36,17 @@ const suiteLinks = (): SuiteLinks | null =>
 export const getShell = createServerFn({ method: "GET" }).handler(async () => {
   const { viewer, activeWorkspace } =
     await sessionFromHeaders(getRequestHeaders());
-  const workspaces = viewer ? await listWorkspaces(viewer) : [];
+  const [workspaces, pinnedApps] = viewer
+    ? await Promise.all([
+        listWorkspaces(viewer),
+        suiteMode ? soroiPinnedApps(viewer.id) : [],
+      ])
+    : [[], []];
   return {
     viewer,
     workspaces,
     activeWorkspace,
+    pinnedApps,
     instanceName: env.PLAINGIT_NAME,
     baseUrl: env.PLAINGIT_URL,
     suite: suiteLinks(),

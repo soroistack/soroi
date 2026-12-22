@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { suiteLinks } from "@soroi/suite";
-import { Kbd, Modal, cn, onOpenSuiteSwitcher } from "@soroi/ui";
+import {
+  Kbd,
+  Modal,
+  cn,
+  onOpenSuiteSwitcher,
+  useFindShortcut,
+} from "@soroi/ui";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { CornerDownLeft, ExternalLink, FileText, Search } from "lucide-react";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
@@ -23,6 +29,11 @@ export function CommandPalette() {
   const trpc = useTRPC();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  // Ctrl+F on a list of PDFs opens this search in place of the browser find bar.
+  useFindShortcut(() => setOpen(true), pathname === "/");
   const [text, setText] = useState("");
   const [index, setIndex] = useState(0);
   // Chrome sends hover events when rows move under a still pointer. Only a real move picks a row.

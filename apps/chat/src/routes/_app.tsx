@@ -26,6 +26,9 @@ export const Route = createFileRoute("/_app")({
         context.trpc.members.list.queryOptions(),
       ),
       context.queryClient.ensureQueryData(
+        context.trpc.channels.unreadByWorkspace.queryOptions(),
+      ),
+      context.queryClient.ensureQueryData(
         context.trpc.emojis.list.queryOptions(),
       ),
     ]);

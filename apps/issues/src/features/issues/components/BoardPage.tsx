@@ -2,8 +2,11 @@ import type { ReactNode } from "react";
 import type { Columns } from "~/features/issues/board-order";
 import type { NewIssueDefaults } from "~/features/issues/components/NewIssueDialog";
 import type { BoardSearch } from "~/features/issues/issues";
-import { useEffect, useRef, useState } from "react";
+import type { IssueDetail } from "~/features/issues/use-board-data";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { DndContext, DragOverlay } from "@dnd-kit/core";
+import { focusFindField, useFindShortcut } from "@soroi/ui";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { BoardColumn } from "~/features/issues/components/BoardColumn";
 import { IssueCard } from "~/features/issues/components/IssueCard";
 import { NewIssueDialog } from "~/features/issues/components/NewIssueDialog";
@@ -14,6 +17,7 @@ import { useBoardDrag } from "~/features/issues/use-board-drag";
 import { useCardKeyMoves } from "~/features/issues/use-card-key-moves";
 import { useIssueMutations } from "~/features/issues/use-issue-mutations";
 import { useLiveBoard } from "~/features/live/use-live-board";
+import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Icon } from "~/ui/Icon";
 import { inputClasses } from "~/ui/input-classes";
@@ -34,16 +38,28 @@ export function BoardPage({
   useLiveBoard();
   const { move } = useIssueMutations();
   const [newIssue, setNewIssue] = useState<NewIssueDefaults | null>(null);
+  const createdId = useRef<string | null>(null);
   const searchBox = useRef<HTMLInputElement>(null);
   // The box keeps its own text, so typing never waits for the router. The URL follows it.
   const [query, setQuery] = useState(search.q ?? "");
+  const trpc = useTRPC();
+  const text = useDeferredValue(query.trim());
+  // client-query: the results follow the search text as the person types.
+  const inText = useQuery({
+    ...trpc.issues.search.queryOptions({ text }),
+    enabled: text.length >= 2,
+    placeholderData: keepPreviousData,
+    select: (ids) => new Set(ids),
+  });
+  const textHits = text.length >= 2 ? inText.data : undefined;
+  useFindShortcut(() => focusFindField(searchBox.current));
 
   const team = overview.teams.find((t) => t.key === search.team);
   const visible = cards.filter(
     (c) =>
       (!team || c.teamId === team.id) &&
       (!search.mine || c.assigneeId === viewerId) &&
-      matchesQuery(c, query),
+      (matchesQuery(c, query) || Boolean(textHits?.has(c.id))),
   );
   const columns = overview.states.filter((s) => s.kind !== "canceled");
   const collapsed = (stateId: string) =>
@@ -96,6 +112,33 @@ export function BoardPage({
     return () => document.removeEventListener("keydown", onKey);
   }, [team?.id]);
 
+  // Filters that would hide the new card turn off.
+  const stayWith = (created: IssueDetail) => {
+    const found = matchesQuery(created, query);
+    if (!found) setQuery("");
+    setSearch({
+      team: created.teamId === team?.id ? search.team : undefined,
+      mine: created.assigneeId === viewerId ? search.mine : undefined,
+      q: found ? search.q : undefined,
+      backlog: collapsed(created.stateId) ? true : search.backlog,
+    });
+    createdId.current = created.id;
+  };
+
+  // effect: the new card takes focus once the dialog is closed and the board shows it.
+  useEffect(() => {
+    if (!createdId.current || newIssue) return;
+    const card = document.querySelector(
+      `[data-card-id="${createdId.current}"]`,
+    );
+    const link = card?.querySelector("a");
+    if (!card || !link) return;
+    const visibly = { focusVisible: true, preventScroll: true };
+    link.focus(visibly);
+    card.scrollIntoView({ block: "nearest", inline: "nearest" });
+    createdId.current = null;
+  });
+
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3 px-4 sm:px-8">
@@ -144,7 +187,10 @@ export function BoardPage({
               setSearch({ q: e.target.value || undefined });
             }}
             onKeyDown={(e) => {
-              if (e.key === "Escape") e.currentTarget.blur();
+              if (e.key !== "Escape") return;
+              setQuery("");
+              setSearch({ q: undefined });
+              e.currentTarget.blur();
             }}
             placeholder="Search"
             className={`h-9 w-full pr-9 pl-8 [&::-webkit-search-cancel-button]:appearance-none ${inputClasses}`}
@@ -211,6 +257,7 @@ export function BoardPage({
         defaults={newIssue ?? {}}
         viewerId={viewerId}
         onCreated={openIssue}
+        onCreatedStay={stayWith}
       />
     </div>
   );

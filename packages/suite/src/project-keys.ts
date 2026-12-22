@@ -1,5 +1,5 @@
-// Soroi project keys: one public key (pk_) and one secret key (sk_) per project, made in Soroi Account.
-// Account owns the "keys" schema. Errors, Analytics and Issues read it to check the keys they get.
+// Soroi project keys: one public key (pk_) and one secret key (sk_) per project, made on the SDK keys page of
+// Soroi Deploy. Account owns the "keys" schema and its migrations. Errors, Analytics and Issues read it to check the keys they get.
 // Import it only in server code.
 import { createHash, randomBytes } from "node:crypto";
 
@@ -24,7 +24,7 @@ export function hashSecretKey(secret: string) {
   return createHash("sha256").update(secret).digest("hex");
 }
 
-// Only Account calls it. The secret key is shown once; the database keeps its hash.
+// Only Deploy calls it. The secret key is shown once; the database keeps its hash.
 export function newKeyPair() {
   const publicKey = `pk_${randomBytes(16).toString("hex")}`;
   const secretKey = `sk_${randomBytes(32).toString("base64url")}`;
@@ -78,7 +78,7 @@ export async function checkProjectKey(query: Query, key: string | null, product:
   const trimmed = key?.trim() ?? "";
   const secret = trimmed.startsWith("sk_");
   if (!secret && !trimmed.startsWith("pk_")) {
-    return { ok: false, status: 401, error: "No Soroi project key. Copy it from Soroi Account, Keys." };
+    return { ok: false, status: 401, error: "No Soroi project key. Copy it from Soroi Deploy, SDK keys." };
   }
   const row = await findKey(query, trimmed, secret);
   if (!row) return { ok: false, status: 401, error: "Unknown or revoked Soroi project key." };
@@ -87,7 +87,7 @@ export async function checkProjectKey(query: Query, key: string | null, product:
     return { ok: false, status: 403, error: `${name} needs the secret key (sk_...). Never put it in browser code.` };
   }
   if (!row.products.includes(product)) {
-    return { ok: false, status: 403, error: `The key "${row.name}" may not use ${name}. Turn it on in Soroi Account, Keys.` };
+    return { ok: false, status: 403, error: `The key "${row.name}" may not use ${name}. Make a key with ${name} in Soroi Deploy, SDK keys.` };
   }
   return {
     ok: true,

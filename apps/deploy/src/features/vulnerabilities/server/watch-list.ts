@@ -1,4 +1,7 @@
+import type { PackageEcosystem } from "~/providers/vulnerability-feeds/advisory-feeds";
+
 // What the vulnerabilities page watches: the common web stack, plus Ubuntu and Arch security updates.
+// Libraries need no list: every popular package of the stack's registries counts (PACKAGE_ECOSYSTEMS).
 //
 // `product` is tested against "vendor product" and the package name of each affected entry in a CVE record,
 // and against "vendorProject product" in the CISA exploited list. All lower case, "n/a" removed.
@@ -10,8 +13,6 @@ export interface WatchedProduct {
   product: RegExp;
   // A GitHub repo whose own security advisories count too.
   github?: string;
-  // npm packages whose OSV records count too: advisories without a CVE, and malware reports.
-  npm?: string[];
   release?: { repo: string; tag: (version: string) => string };
 }
 
@@ -58,17 +59,11 @@ export const WATCHED_PRODUCTS: WatchedProduct[] = [
   {
     name: "TanStack",
     product: /^@?tanstack /,
-    npm: [
-      "@tanstack/react-router",
-      "@tanstack/router-core",
-      "@tanstack/router-plugin",
-      "@tanstack/react-start",
-      "@tanstack/start-server-core",
-      "@tanstack/start-client-core",
-      "@tanstack/react-query",
-      "@tanstack/query-core",
-      "@tanstack/history",
-    ],
+  },
+  {
+    name: "Rust",
+    product: /^rust-lang (rust|cargo|rustup)$/,
+    release: { repo: "rust-lang/rust", tag: (v) => v },
   },
   // Docker Engine is "moby" in CVE records and is tagged docker-v29.x there. Docker Desktop versions do not resolve.
   {
@@ -125,5 +120,15 @@ export const WATCHED_UBUNTU = {
 export const WATCHED_ARCH = {
   name: "Arch",
   packages:
-    /^(linux|linux-lts|nginx|php|php-legacy|nodejs|nodejs-lts-.*|openssh|openssl|sudo|systemd|glibc|curl|bun|postgresql|docker|containerd|runc|redis|valkey)$/,
+    /^(linux|linux-lts|nginx|php|php-legacy|nodejs|nodejs-lts-.*|rust|openssh|openssl|sudo|systemd|glibc|curl|bun|postgresql|docker|containerd|runc|redis|valkey)$/,
 };
+
+// Critical advisories and malware reports of these registries count for any package downloaded at least
+// MIN_DOWNLOADS times, as each registry counts: npm per week, crates.io per 90 days, Packagist per month.
+// So a small plugin or a typosquat never reaches the page.
+export const PACKAGE_ECOSYSTEMS: PackageEcosystem[] = [
+  "npm",
+  "rust",
+  "composer",
+];
+export const MIN_DOWNLOADS = 1_000_000;

@@ -226,15 +226,6 @@ services:
       BASE_URL: https://time.${SOROI_DOMAIN}
       POSTGRES_URL: postgres://soroi_time:${SOROI_DB_PASSWORD}@postgres:5432/soroi
 
-  status:
-    <<: *app
-    image: ghcr.io/soroistack/status:${SOROI_VERSION:-main}
-    profiles: [status]
-    environment:
-      <<: *env
-      BASE_URL: https://status.${SOROI_DOMAIN}
-      POSTGRES_URL: postgres://soroi_status:${SOROI_DB_PASSWORD}@postgres:5432/soroi
-
   meet:
     <<: *app
     image: ghcr.io/soroistack/meet:${SOROI_VERSION:-main}
@@ -304,11 +295,10 @@ services:
     <<: *app
     image: ghcr.io/soroistack/errors:${SOROI_VERSION:-main}
     profiles: [errors]
-    command: ["node", ".output/server/index.mjs"]
     environment:
       <<: *env
       BASE_URL: https://errors.${SOROI_DOMAIN}
-      IDENTITY_DATABASE_URL: postgres://soroi_errors:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      POSTGRES_URL: postgres://soroi_errors:${SOROI_DB_PASSWORD}@postgres:5432/soroi
     volumes:
       - errors:/data
 

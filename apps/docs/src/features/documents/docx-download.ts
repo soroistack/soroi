@@ -49,8 +49,8 @@ function save(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Builds the .docx in the browser. Its name is the document title. */
-export async function buildDocx(input: {
+/** Builds the .docx in the browser and saves it with the document title as its name. */
+export async function downloadDocx(input: {
   title: string;
   body: DocNode;
   pageSize: PageSize;
@@ -66,14 +66,5 @@ export async function buildDocx(input: {
     .replace(/[\\/:*?"<>|]+/g, "")
     .replace(/\s+/g, " ")
     .trim()}.docx`;
-  return { title, name, blob: await Packer.toBlob(word) };
-}
-
-export async function downloadDocx(input: {
-  title: string;
-  body: DocNode;
-  pageSize: PageSize;
-}) {
-  const { blob, name } = await buildDocx(input);
-  save(blob, name);
+  save(await Packer.toBlob(word), name);
 }

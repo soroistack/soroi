@@ -1,6 +1,7 @@
 import type { NavRoute } from "@soroi/map-nav";
 import { formatDistance, formatDuration } from "@soroi/map-nav";
 import { cn } from "@soroi/ui";
+import { useHydrated } from "@tanstack/react-router";
 import { clockTime } from "~/features/map/map-url";
 
 export function RouteOption({
@@ -17,6 +18,8 @@ export function RouteOption({
   walk: NavRoute | null;
   onSelect: () => void;
 }) {
+  // The server does not know the visitor's time zone, so times show after hydration.
+  const hydrated = useHydrated();
   const delay = route.duration - route.durationFreeFlow;
   const total = route.duration + (walk?.duration ?? 0);
   const leave = route.departure;
@@ -45,8 +48,14 @@ export function RouteOption({
           {walk ? ` · ${formatDuration(walk.duration, "en")} walk` : ""}
         </span>
         {leave && arrive ? (
-          <span className="text-fg-muted block text-xs tabular-nums">
-            Leave {clockTime(leave)} · arrive {clockTime(arrive)}
+          <span
+            className={cn(
+              "text-fg-muted block text-xs tabular-nums",
+              !hydrated && "invisible",
+            )}
+          >
+            Leave {hydrated ? clockTime(leave) : "00:00"} · arrive{" "}
+            {hydrated ? clockTime(arrive) : "00:00"}
           </span>
         ) : null}
       </span>

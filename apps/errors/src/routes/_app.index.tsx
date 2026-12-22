@@ -9,6 +9,7 @@ import { SOROI_DOMAIN } from "~/platform/suite-domain";
 const searchSchema = z.object({
   tab: z.enum(ISSUE_TABS).optional().catch(undefined),
   q: z.string().optional().catch(undefined),
+  env: z.string().optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/_app/")({
@@ -21,11 +22,12 @@ export const Route = createFileRoute("/_app/")({
           context.trpc.issues.listAll.queryOptions({
             tab: deps.tab ?? "inbox",
             query: deps.q,
+            environment: deps.env,
           }),
         ),
   head: ({ match }) =>
     match.context.viewer
-      ? { meta: [{ title: "Latest errors · Soroi Errors" }] }
+      ? { meta: [{ title: "Latest errors and bug reports · Soroi Monitor" }] }
       : landingHead("errors", SOROI_DOMAIN, landingShots),
   component: AllIssuesPage,
 });

@@ -1,22 +1,23 @@
-import type { DeckFile, SceneElement } from "~/features/decks/scene";
+import { randomBytes } from "node:crypto";
+import type { DeckOp, DeckState } from "~/features/decks/deck";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
-import { generateKeyBetween } from "fractional-indexing";
+import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import {
-  MAX_SCENE_BYTES,
-  mergeElements,
-  newFrame,
-  sceneText,
-  slideOrder,
-} from "~/features/decks/scene";
+  applyOp,
+  blankSlide,
+  DEFAULT_LOOK,
+  deckText,
+  MAX_DECK_BYTES,
+  MAX_SLIDES,
+} from "~/features/decks/deck";
 import { deck, deckFile } from "~/features/decks/server/schema";
 
 // One row of the deck list.
 const summary = {
   id: deck.id,
   title: deck.title,
-  slides: sql<number>`jsonb_array_length(${deck.slideOrder})::int`,
+  slides: sql<number>`jsonb_array_length(${deck.slides})::int`,
   shared: sql<boolean>`${deck.shareId} is not null`,
   updatedAt: deck.updatedAt,
 };
@@ -26,8 +27,11 @@ export type DeckSummary = Awaited<ReturnType<typeof listDecks>>[number];
 const notFound = () =>
   new TRPCError({ code: "NOT_FOUND", message: "Deck not found." });
 
-function checkSize(elements: SceneElement[]) {
-  if (JSON.stringify(elements).length > MAX_SCENE_BYTES) {
+function checkSize(state: DeckState) {
+  if (
+    state.slides.length > MAX_SLIDES ||
+    JSON.stringify(state.slides).length > MAX_DECK_BYTES
+  ) {
     throw new TRPCError({
       code: "PAYLOAD_TOO_LARGE",
       message: "The deck is too big. Split it into two decks.",
@@ -71,27 +75,28 @@ export async function searchDecks(
     .limit(20);
 }
 
-// A new deck starts with one empty slide.
+/** A new deck. With no slides given it starts with a cover. */
 export async function createDeck(
   db: DbOrTx,
   workspaceId: string,
   userId: string,
-  input: { title: string },
+  input: { title: string; state?: DeckState },
 ) {
-  const first = newFrame({
-    x: 0,
-    y: 0,
-    name: "Slide 1",
-    index: generateKeyBetween(null, null),
-  });
+  const state = input.state ?? {
+    slides: [
+      { ...blankSlide("cover"), title: input.title || "Title of the talk" },
+    ],
+    look: DEFAULT_LOOK,
+  };
+  checkSize(state);
   const [created] = await db
     .insert(deck)
     .values({
       workspaceId,
       title: input.title,
-      elements: [first],
-      slideOrder: [first.id],
-      text: sceneText([first]),
+      slides: state.slides,
+      look: state.look,
+      text: deckText(state.slides),
       createdBy: userId,
       updatedBy: userId,
     })
@@ -100,20 +105,15 @@ export async function createDeck(
 }
 
 /**
- * Saves the elements an editor changed since its last save. `base` is the revision the editor
- * last saw. When someone else saved since then, the answer holds the merged scene, so the
- * editor can take in their changes.
+ * Applies changes in order, in one transaction. `base` is the revision the editor last saw.
+ * When someone else saved since then, `behind` is true and the editor puts its own unsent
+ * changes on top of the returned state.
  */
-export async function saveScene(
+export async function applyOps(
   db: DbOrTx,
   workspaceId: string,
   userId: string,
-  input: {
-    deckId: string;
-    base: number;
-    elements: SceneElement[];
-    slideOrder?: string[];
-  },
+  input: { deckId: string; base?: number; ops: DeckOp[] },
 ) {
   return db.transaction(async (tx) => {
     const [found] = await tx
@@ -122,69 +122,26 @@ export async function saveScene(
       .where(and(eq(deck.id, input.deckId), eq(deck.workspaceId, workspaceId)))
       .for("update");
     if (!found) throw notFound();
-    const elements = mergeElements(found.elements, input.elements);
-    checkSize(elements);
-    const order = slideOrder(elements, input.slideOrder ?? found.slideOrder);
+    const state = input.ops.reduce(applyOp, {
+      slides: found.slides,
+      look: found.look,
+    });
+    checkSize(state);
     const revision = found.revision + 1;
     const updatedAt = new Date();
     await tx
       .update(deck)
       .set({
-        elements,
-        slideOrder: order,
-        text: sceneText(elements),
+        slides: state.slides,
+        look: state.look,
+        text: deckText(state.slides),
         revision,
         updatedBy: userId,
         updatedAt,
       })
       .where(eq(deck.id, found.id));
-    const behind = found.revision !== input.base;
-    return {
-      revision,
-      updatedAt,
-      slides: order.length,
-      scene: behind ? { elements, slideOrder: order } : null,
-    };
-  });
-}
-
-/** Changes the scene on the server, for the MCP tools. `change` gets the stored scene. */
-export async function changeScene(
-  db: DbOrTx,
-  workspaceId: string,
-  userId: string,
-  deckId: string,
-  change: (scene: { elements: SceneElement[]; slideOrder: string[] }) => {
-    elements: SceneElement[];
-    slideOrder: string[];
-  },
-) {
-  return db.transaction(async (tx) => {
-    const [found] = await tx
-      .select()
-      .from(deck)
-      .where(and(eq(deck.id, deckId), eq(deck.workspaceId, workspaceId)))
-      .for("update");
-    if (!found) throw notFound();
-    const next = change({
-      elements: found.elements,
-      slideOrder: slideOrder(found.elements, found.slideOrder),
-    });
-    const elements = mergeElements([], next.elements);
-    checkSize(elements);
-    const order = slideOrder(elements, next.slideOrder);
-    await tx
-      .update(deck)
-      .set({
-        elements,
-        slideOrder: order,
-        text: sceneText(elements),
-        revision: found.revision + 1,
-        updatedBy: userId,
-        updatedAt: new Date(),
-      })
-      .where(eq(deck.id, found.id));
-    return { elements, slideOrder: order };
+    const behind = input.base !== undefined && found.revision !== input.base;
+    return { revision, updatedAt, state, behind };
   });
 }
 
@@ -213,38 +170,26 @@ export async function removeDeck(
   await db.delete(deck).where(eq(deck.id, deckId));
 }
 
-export async function putFiles(db: DbOrTx, deckId: string, files: DeckFile[]) {
-  if (files.length === 0) return;
-  await db
-    .insert(deckFile)
-    .values(
-      files.map((file) => ({
-        deckId,
-        id: file.id,
-        mimeType: file.mimeType,
-        dataUrl: file.dataURL,
-      })),
-    )
-    .onConflictDoNothing();
-}
-
-export async function getFiles(
+/**
+ * Stores an uploaded picture and returns the path slides use for it. The random id makes the
+ * path the key: whoever sees the deck can load its pictures, nobody can guess them.
+ */
+export async function putImage(
   db: DbOrTx,
   deckId: string,
-  ids?: string[],
-): Promise<DeckFile[]> {
-  if (ids?.length === 0) return [];
-  const rows = await db
-    .select({
-      id: deckFile.id,
-      mimeType: deckFile.mimeType,
-      dataURL: deckFile.dataUrl,
-    })
+  file: { mimeType: string; dataUrl: string },
+) {
+  const id = randomBytes(16).toString("base64url");
+  await db
+    .insert(deckFile)
+    .values({ deckId, id, mimeType: file.mimeType, dataUrl: file.dataUrl });
+  return `/files/${deckId}/${id}`;
+}
+
+export async function getImage(db: DbOrTx, deckId: string, id: string) {
+  const [found] = await db
+    .select({ mimeType: deckFile.mimeType, dataUrl: deckFile.dataUrl })
     .from(deckFile)
-    .where(
-      ids
-        ? and(eq(deckFile.deckId, deckId), inArray(deckFile.id, ids))
-        : eq(deckFile.deckId, deckId),
-    );
-  return rows;
+    .where(and(eq(deckFile.deckId, deckId), eq(deckFile.id, id)));
+  return found ?? null;
 }

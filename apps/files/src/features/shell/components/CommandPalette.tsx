@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { suiteLinks } from "@soroi/suite";
-import { Kbd, Modal, cn, onOpenSuiteSwitcher } from "@soroi/ui";
+import {
+  Kbd,
+  Modal,
+  cn,
+  onOpenSuiteSwitcher,
+  useFindShortcut,
+} from "@soroi/ui";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { CornerDownLeft, ExternalLink, Search } from "lucide-react";
 import { FileIcon } from "~/features/browser/components/FileIcon";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
@@ -31,6 +37,18 @@ export function CommandPalette() {
   const trpc = useTRPC();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  // Ctrl+F on a list of files opens this search in place of the browser find bar.
+  useFindShortcut(
+    () => setOpen(true),
+    pathname === "/" ||
+      pathname === "/shared" ||
+      pathname === "/documents" ||
+      pathname === "/trash" ||
+      pathname.startsWith("/folder/"),
+  );
   const [text, setText] = useState("");
   const [index, setIndex] = useState(0);
   // Chrome sends hover events when rows move under a still pointer. Only a real move picks a row.

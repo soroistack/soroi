@@ -10,8 +10,8 @@ import {
 import { ingestEvent } from "~/features/events/server/ingest";
 import { createProject } from "~/features/projects/server/create-project";
 import { saveReport } from "~/features/reports/server/reports";
-import { identityPool } from "~/platform/auth";
 import { db } from "~/platform/db";
+import { pool } from "~/platform/postgres";
 import { project } from "~/platform/schema";
 
 // Browsers send events from any origin. The key in the DSN and the Soroi public key are public by design.
@@ -21,6 +21,13 @@ export const CORS_HEADERS = {
   "Access-Control-Allow-Headers": "Content-Type, X-Hibi-Key, X-Soroi-Key",
   "Access-Control-Max-Age": "86400",
 };
+
+// Without it, a GET on a POST-only API route renders the app shell. The page then fails to hydrate.
+export const methodNotAllowed = () =>
+  new Response("Method Not Allowed", {
+    status: 405,
+    headers: { ...CORS_HEADERS, Allow: "POST, OPTIONS" },
+  });
 
 const MAX_BODY_BYTES = 512 * 1024;
 
@@ -62,7 +69,7 @@ function authorizeDsn(request: Request, projectId: string): Authorized {
 // Without it, events go to the key's own project, made on the first event.
 async function authorizeKey(request: Request): Promise<Authorized> {
   const check = await checkProjectKey(
-    (sql, params) => identityPool.query(sql, params),
+    (sql, params) => pool.query(sql, params),
     keyFromRequest(request),
     "errors",
   );

@@ -1,21 +1,20 @@
-import type { SceneElement } from "~/features/decks/scene";
+import type { DeckOp, DeckState, Slide } from "~/features/decks/deck";
+import type { RuleNote } from "~/features/decks/rules";
 import type { DeckSummary } from "~/features/decks/server/service";
-import type { AgentElement } from "~/features/mcp/server/slide-content";
 import type { DbOrTx } from "~/platform/db";
-import { generateKeyBetween } from "fractional-indexing";
 import { z } from "zod/v4";
 import {
-  bump,
+  ACCENTS,
+  applyOp,
   deckTitle,
-  lastIndex,
-  newFrame,
-  nextSlidePosition,
-  slideElements,
-  slideFrames,
-  tombstone,
-} from "~/features/decks/scene";
+  DEFAULT_LOOK,
+  slideHeadline,
+  slideId,
+  slideSchema,
+} from "~/features/decks/deck";
+import { checkDeck, checkSlide, formatNotes } from "~/features/decks/rules";
 import {
-  changeScene,
+  applyOps,
   createDeck,
   findDeck,
   listDecks,
@@ -23,11 +22,7 @@ import {
   renameDeck,
   searchDecks,
 } from "~/features/decks/server/service";
-import {
-  agentElement,
-  readSlide,
-  toSkeletons,
-} from "~/features/mcp/server/slide-content";
+import { DESIGN_GUIDE } from "~/features/mcp/server/design-guide";
 
 // The person and agent behind one MCP call, from Account's relay token.
 export interface McpActor {
@@ -73,7 +68,6 @@ function toolFailure(text: string) {
 
 const deckUrl = (ctx: ToolContext, id: string) => `${ctx.baseUrl}/d/${id}`;
 
-// A deck by id, or by title (newest first when two decks share a title).
 async function deckByRef(ctx: ToolContext, ref: string) {
   const rows = await listDecks(ctx.db, ctx.actor.workspaceId);
   const wanted = ref.trim().toLowerCase();
@@ -84,19 +78,14 @@ async function deckByRef(ctx: ToolContext, ref: string) {
   return found;
 }
 
-// A slide by number (1 is the first), frame id, or exact name.
-function slideByRef(frames: SceneElement[], ref: number | string) {
+function slideByRef(slides: Slide[], ref: number | string) {
   const found =
     typeof ref === "number"
-      ? frames[ref - 1]
-      : (frames.find((frame) => frame.id === ref) ??
-        frames.find(
-          (frame) =>
-            String(frame.name ?? "").toLowerCase() === ref.toLowerCase(),
-        ));
+      ? slides[ref - 1]
+      : slides.find((slide) => slide.id === ref);
   if (!found) {
     throw toolFailure(
-      `No slide ${JSON.stringify(ref)}. The deck has ${plural(frames.length, "slide")}.`,
+      `No slide ${JSON.stringify(ref)}. The deck has ${plural(slides.length, "slide")}.`,
     );
   }
   return found;
@@ -114,51 +103,88 @@ const listed = (ctx: ToolContext, row: DeckSummary) => ({
 const deckRef = z.string().min(1).describe("The deck id, or its exact title.");
 const slideRef = z
   .union([z.number().int().min(1), z.string().min(1)])
-  .describe("Slide number (1 is the first), slide id, or slide name.");
-const slideInput = z.object({
-  name: z
-    .string()
-    .trim()
-    .max(100)
-    .optional()
-    .describe(
-      "Shown above the slide in the editor. Not shown when presenting.",
-    ),
-  elements: z.array(agentElement).max(300).default([]),
+  .describe("Slide number (1 is the first) or slide id.");
+const theme = z.enum(["light", "dark"]);
+const accent = z.enum(Object.keys(ACCENTS) as [keyof typeof ACCENTS]);
+
+// Agents leave the id out of new slides; the tools give them one.
+const agentSlide = z
+  .discriminatedUnion(
+    "kind",
+    slideSchema.options.map((option) =>
+      option.extend({ id: z.string().max(40).optional() }),
+    ) as unknown as typeof slideSchema.options,
+  )
+  .describe(
+    "One slide: a kind and its content. Call get_design_guide for what each kind is for.",
+  );
+
+const withId = (slide: Slide): Slide => ({
+  ...slide,
+  id: slide.id || slideId(),
 });
 
-type SlideInput = { name?: string; elements: AgentElement[] };
-
-/** Adds slides after `after` (a frame id) or at the end. */
-function addSlides(
-  scene: { elements: SceneElement[]; slideOrder: string[] },
-  slides: SlideInput[],
-  after?: string,
-) {
-  let elements = scene.elements;
-  const added: string[] = [];
-  for (const slide of slides) {
-    const at = nextSlidePosition(elements);
-    const frames = elements.filter((element) => element.type === "frame");
-    const frame = newFrame({
-      ...at,
-      name: slide.name || `Slide ${frames.length + 1}`,
-      index: generateKeyBetween(lastIndex(elements), null),
-    });
-    elements = [...elements, frame];
-    elements = [...elements, ...toSkeletons(slide.elements, frame, elements)];
-    added.push(frame.id);
+/**
+ * Checks the slides an agent writes. Blocking notes refuse the write. Advice notes, plus notes
+ * about the whole deck, go back with the result.
+ */
+function review(state: DeckState, written: Slide[]) {
+  const ids = new Set(written.map((slide) => slide.id));
+  const notes: RuleNote[] = state.slides.flatMap((slide, at) =>
+    ids.has(slide.id) ? checkSlide(slide, at + 1) : [],
+  );
+  const blocking = notes.filter((note) => note.level === "block");
+  if (blocking.length > 0) {
+    throw toolFailure(`Not saved. Fix these first:\n${formatNotes(blocking)}`);
   }
-  const order = [...scene.slideOrder];
-  const cut = after ? order.indexOf(after) + 1 : order.length;
-  order.splice(cut === 0 ? order.length : cut, 0, ...added);
-  return { elements, slideOrder: order, added };
+  const advice = [...notes, ...checkDeck(state.slides)];
+  return advice.length === 0 ? "" : `\n\nAdvice:\n${formatNotes(advice)}`;
 }
 
-const DESIGN_HINT =
-  "Clean slides: one idea per slide, 120 px margins, title fontSize 80 to 110, body 40 to 56, at most 5 short lines. Use whitespace, few colours (#1e1e1e text, one accent like #1971c2 or #e8590c, soft fills like #a5d8ff, #b2f2bb, #ffec99). No borders around text, no clip art.";
+/** Runs ops on the stored deck after a dry run through the checks. */
+async function change(
+  ctx: ToolContext,
+  deckId: string,
+  build: (state: DeckState) => { ops: DeckOp[]; written: Slide[] },
+) {
+  const found = await findDeck(ctx.db, ctx.actor.workspaceId, deckId);
+  const { ops, written } = build({ slides: found.slides, look: found.look });
+  const preview = ops.reduce(applyOp, {
+    slides: found.slides,
+    look: found.look,
+  });
+  const advice = review(preview, written);
+  const saved = await applyOps(
+    ctx.db,
+    ctx.actor.workspaceId,
+    ctx.actor.userId,
+    {
+      deckId,
+      ops,
+    },
+  );
+  return { state: saved.state, advice };
+}
+
+function outline(slides: Slide[]) {
+  return slides
+    .map(
+      (slide, at) =>
+        `${at + 1}. ${slide.kind}${slide.appendix ? " (appendix)" : ""}: ${slideHeadline(slide)}`,
+    )
+    .join("\n");
+}
 
 export const tools: McpTool[] = [
+  defineTool({
+    name: "get_design_guide",
+    title: "Get design guide",
+    description:
+      "How to write a deck that looks professional: story, slide kinds, charts, the ending and words to avoid. Read it before you create or change slides.",
+    write: false,
+    input: z.object({}),
+    run: async () => ({ text: DESIGN_GUIDE }),
+  }),
   defineTool({
     name: "list_decks",
     title: "List decks",
@@ -199,104 +225,80 @@ export const tools: McpTool[] = [
     name: "get_deck",
     title: "Get deck",
     description:
-      "Returns a deck's slides in order. Each slide has its id, name and elements, with x and y inside the 1920x1080 slide. Images show as type image and cannot be changed here.",
+      "Returns a deck: an outline of its headlines, its look and every slide with its id, kind and content.",
     write: false,
     input: z.object({ deck: deckRef }),
     run: async (ctx, input) => {
       const row = await deckByRef(ctx, input.deck);
-      const full = await findDeck(ctx.db, ctx.actor.workspaceId, row.id);
-      const frames = slideFrames(full.elements, full.slideOrder);
+      const found = await findDeck(ctx.db, ctx.actor.workspaceId, row.id);
       return {
-        text: `${deckTitle(full.title)}: ${plural(frames.length, "slide")}. Open ${deckUrl(ctx, full.id)}`,
-        data: {
-          id: full.id,
-          url: deckUrl(ctx, full.id),
-          slides: frames.map((frame, at) => ({
-            slide: at + 1,
-            id: frame.id,
-            name: frame.name ?? "",
-            width: Math.round(frame.width ?? 0),
-            height: Math.round(frame.height ?? 0),
-            elements: readSlide(full.elements, frame),
-          })),
-        },
+        text: `${deckTitle(found.title)}: ${plural(found.slides.length, "slide")}. Open ${deckUrl(ctx, found.id)}\n\n${outline(found.slides)}`,
+        data: { id: found.id, look: found.look, slides: found.slides },
       };
     },
   }),
   defineTool({
     name: "create_deck",
     title: "Create deck",
-    description: `Creates a deck. Each slide is 1920x1080 with elements placed inside it. ${DESIGN_HINT}`,
+    description:
+      "Creates a deck from slides. Read get_design_guide first. Slides lays out every slide; you only give kinds and content.",
     write: true,
     input: z.object({
       title: z.string().trim().min(1).max(200),
-      slides: z.array(slideInput).max(100).default([]),
+      theme: theme.default(DEFAULT_LOOK.theme),
+      accent: accent.default(DEFAULT_LOOK.accent),
+      slides: z.array(agentSlide).min(1).max(100),
     }),
     run: async (ctx, input) => {
+      const slides = (input.slides as Slide[]).map(withId);
+      const state = {
+        slides,
+        look: { theme: input.theme, accent: input.accent },
+      };
+      const advice = review(state, slides);
       const created = await createDeck(
         ctx.db,
         ctx.actor.workspaceId,
         ctx.actor.userId,
-        { title: input.title },
+        {
+          title: input.title,
+          state,
+        },
       );
-      if (input.slides.length > 0) {
-        await changeScene(
-          ctx.db,
-          ctx.actor.workspaceId,
-          ctx.actor.userId,
-          created.id,
-          (scene) => {
-            // The new deck's empty first slide takes the first slide's content.
-            const [first, ...rest] = input.slides as SlideInput[];
-            const frame = scene.elements[0]!;
-            const named = { ...frame, name: first!.name || "Slide 1" };
-            const elements = [
-              named,
-              ...toSkeletons(first!.elements, named, [named]),
-            ];
-            return addSlides({ elements, slideOrder: [frame.id] }, rest);
-          },
-        );
-      }
       return {
-        text: `Created "${input.title}". Open ${deckUrl(ctx, created.id)}`,
-        data: { id: created.id },
+        text: `Created "${input.title}" with ${plural(slides.length, "slide")}. Open ${deckUrl(ctx, created.id)}${advice}`,
+        data: { id: created.id, slides: slides.map((slide) => slide.id) },
       };
     },
   }),
   defineTool({
     name: "add_slides",
     title: "Add slides",
-    description: `Adds slides to a deck, at the end or after a slide. ${DESIGN_HINT}`,
+    description: "Adds slides to a deck, at the end or after a slide.",
     write: true,
     input: z.object({
       deck: deckRef,
-      slides: z.array(slideInput).min(1).max(100),
+      slides: z.array(agentSlide).min(1).max(100),
       after: slideRef.optional(),
     }),
     run: async (ctx, input) => {
       const row = await deckByRef(ctx, input.deck);
-      let added = 0;
-      await changeScene(
-        ctx.db,
-        ctx.actor.workspaceId,
-        ctx.actor.userId,
-        row.id,
-        (scene) => {
-          const after =
-            input.after === undefined
-              ? undefined
-              : slideByRef(
-                  slideFrames(scene.elements, scene.slideOrder),
-                  input.after,
-                ).id;
-          const next = addSlides(scene, input.slides as SlideInput[], after);
-          added = next.added.length;
-          return next;
-        },
-      );
+      const slides = (input.slides as Slide[]).map(withId);
+      const { advice } = await change(ctx, row.id, (state) => {
+        let after =
+          input.after === undefined
+            ? undefined
+            : slideByRef(state.slides, input.after).id;
+        const ops: DeckOp[] = slides.map((slide) => {
+          const op: DeckOp = { type: "put", slide, after };
+          after = after === undefined ? undefined : slide.id;
+          return op;
+        });
+        return { ops, written: slides };
+      });
       return {
-        text: `Added ${plural(added, "slide")}. Open ${deckUrl(ctx, row.id)}`,
+        text: `Added ${plural(slides.length, "slide")}. Open ${deckUrl(ctx, row.id)}${advice}`,
+        data: { slides: slides.map((slide) => slide.id) },
       };
     },
   }),
@@ -304,56 +306,17 @@ export const tools: McpTool[] = [
     name: "update_slide",
     title: "Update slide",
     description:
-      "Renames a slide or replaces its content. elements replaces everything on the slide; to change one thing, call get_deck, edit that element and send all elements back. Images on the slide stay.",
+      "Replaces one slide's content; it keeps its place and id. Send the whole slide: call get_deck, change what you need and send it back. You may change its kind.",
     write: true,
-    input: z.object({
-      deck: deckRef,
-      slide: slideRef,
-      name: z.string().trim().max(100).optional(),
-      elements: z.array(agentElement).max(300).optional(),
-    }),
+    input: z.object({ deck: deckRef, slide: slideRef, content: agentSlide }),
     run: async (ctx, input) => {
-      if (input.name === undefined && input.elements === undefined)
-        return fail("Give a name or elements to change.");
       const row = await deckByRef(ctx, input.deck);
-      await changeScene(
-        ctx.db,
-        ctx.actor.workspaceId,
-        ctx.actor.userId,
-        row.id,
-        (scene) => {
-          const frame = slideByRef(
-            slideFrames(scene.elements, scene.slideOrder),
-            input.slide,
-          );
-          const renamed =
-            input.name === undefined
-              ? frame
-              : { ...bump(frame), name: input.name };
-          const gone = new Set(
-            input.elements === undefined
-              ? []
-              : slideElements(scene.elements, frame.id)
-                  .filter((element) => element.type !== "image")
-                  .map((element) => element.id),
-          );
-          let elements = scene.elements.map((element) =>
-            element.id === frame.id
-              ? renamed
-              : gone.has(element.id)
-                ? tombstone(element)
-                : element,
-          );
-          if (input.elements) {
-            elements = [
-              ...elements,
-              ...toSkeletons(input.elements, renamed, elements),
-            ];
-          }
-          return { elements, slideOrder: scene.slideOrder };
-        },
-      );
-      return { text: `Saved. Open ${deckUrl(ctx, row.id)}` };
+      const { advice } = await change(ctx, row.id, (state) => {
+        const current = slideByRef(state.slides, input.slide);
+        const slide = { ...(input.content as Slide), id: current.id };
+        return { ops: [{ type: "put", slide }], written: [slide] };
+      });
+      return { text: `Saved. Open ${deckUrl(ctx, row.id)}${advice}` };
     },
   }),
   defineTool({
@@ -368,76 +331,72 @@ export const tools: McpTool[] = [
     }),
     run: async (ctx, input) => {
       const row = await deckByRef(ctx, input.deck);
-      await changeScene(
-        ctx.db,
-        ctx.actor.workspaceId,
-        ctx.actor.userId,
-        row.id,
-        (scene) => {
-          const frames = slideFrames(scene.elements, scene.slideOrder);
-          const frame = slideByRef(frames, input.slide);
-          const order = frames
-            .map((item) => item.id)
-            .filter((id) => id !== frame.id);
-          order.splice(Math.min(input.to - 1, order.length), 0, frame.id);
-          return { elements: scene.elements, slideOrder: order };
-        },
-      );
-      return { text: `Moved to slide ${input.to}.` };
+      const { advice } = await change(ctx, row.id, (state) => {
+        const moved = slideByRef(state.slides, input.slide);
+        const ids = state.slides
+          .map((slide) => slide.id)
+          .filter((id) => id !== moved.id);
+        ids.splice(Math.min(input.to - 1, ids.length), 0, moved.id);
+        return { ops: [{ type: "order", ids }], written: [] };
+      });
+      return { text: `Moved to slide ${input.to}.${advice}` };
     },
   }),
   defineTool({
     name: "delete_slide",
     title: "Delete slide",
-    description: "Deletes a slide and everything on it.",
+    description: "Deletes a slide.",
     write: true,
     input: z.object({ deck: deckRef, slide: slideRef }),
     run: async (ctx, input) => {
       const row = await deckByRef(ctx, input.deck);
-      await changeScene(
-        ctx.db,
-        ctx.actor.workspaceId,
-        ctx.actor.userId,
-        row.id,
-        (scene) => {
-          const frame = slideByRef(
-            slideFrames(scene.elements, scene.slideOrder),
-            input.slide,
-          );
-          const gone = new Set([
-            frame.id,
-            ...slideElements(scene.elements, frame.id).map((item) => item.id),
-          ]);
-          return {
-            elements: scene.elements.map((element) =>
-              gone.has(element.id) ? tombstone(element) : element,
-            ),
-            slideOrder: scene.slideOrder.filter((id) => id !== frame.id),
-          };
-        },
-      );
+      await change(ctx, row.id, (state) => ({
+        ops: [{ type: "delete", id: slideByRef(state.slides, input.slide).id }],
+        written: [],
+      }));
       return { text: "Deleted the slide." };
     },
   }),
   defineTool({
-    name: "rename_deck",
-    title: "Rename deck",
-    description: "Changes a deck's title.",
+    name: "update_deck",
+    title: "Update deck",
+    description:
+      "Changes a deck's title or look: theme light or dark, and one accent colour.",
     write: true,
     input: z.object({
       deck: deckRef,
-      title: z.string().trim().min(1).max(200),
+      title: z.string().trim().min(1).max(200).optional(),
+      theme: theme.optional(),
+      accent: accent.optional(),
     }),
     run: async (ctx, input) => {
+      if (!input.title && !input.theme && !input.accent)
+        return fail("Give a title, theme or accent to change.");
       const row = await deckByRef(ctx, input.deck);
-      await renameDeck(
-        ctx.db,
-        ctx.actor.workspaceId,
-        ctx.actor.userId,
-        row.id,
-        input.title,
-      );
-      return { text: `Renamed to "${input.title}".` };
+      if (input.theme || input.accent) {
+        await change(ctx, row.id, (state) => ({
+          ops: [
+            {
+              type: "look",
+              look: {
+                theme: input.theme ?? state.look.theme,
+                accent: input.accent ?? state.look.accent,
+              },
+            },
+          ],
+          written: [],
+        }));
+      }
+      if (input.title) {
+        await renameDeck(
+          ctx.db,
+          ctx.actor.workspaceId,
+          ctx.actor.userId,
+          row.id,
+          input.title,
+        );
+      }
+      return { text: `Saved. Open ${deckUrl(ctx, row.id)}` };
     },
   }),
   defineTool({

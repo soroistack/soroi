@@ -1,5 +1,5 @@
 import type { LandingAppId } from "./landing-content";
-import { DESKTOP_URL, siteUrl, soroiLogo, suiteApp } from "@soroi/suite";
+import { DESKTOP_URL, siteUrl, soroiLogo, STATUS_URL, suiteApp } from "@soroi/suite";
 
 export function LandingFooter({ app, domain, signInHref }: { app: LandingAppId; domain: string; signInHref: string }) {
   return (
@@ -14,6 +14,9 @@ export function LandingFooter({ app, domain, signInHref }: { app: LandingAppId; 
         </a>
         <a href={DESKTOP_URL} className="hover:text-fg">
           Desktop apps
+        </a>
+        <a href={STATUS_URL} className="hover:text-fg">
+          Status
         </a>
         <a href={signInHref} className="hover:text-fg">
           Sign in

@@ -1,8 +1,10 @@
+import { readPinnedApps } from "@soroi/suite";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod/v4";
 import { auth } from "~/features/accounts/server/auth";
 import { openIssueCounts } from "~/features/issues/server/service";
 import { workspaceMembers } from "~/features/workspaces/server/service";
+import { pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
 // Server functions for route beforeLoad and the shell. They live outside server/ because routes and
@@ -22,9 +24,10 @@ export const getShell = createServerFn({ method: "GET" }).handler(async () => {
     auth.workspaces.current(),
     auth.workspaces.list(),
   ]);
-  const [members, openIssues] = await Promise.all([
+  const [members, openIssues, pinnedApps] = await Promise.all([
     current ? workspaceMembers(current.workspace.id) : [],
     openIssueCounts(all.map((w) => w.workspace.id)),
+    readPinnedApps(pool, user.id),
   ]);
   return {
     viewer: {
@@ -33,6 +36,7 @@ export const getShell = createServerFn({ method: "GET" }).handler(async () => {
       name: user.name,
       image: user.image,
       color: members.find((member) => member.id === user.id)?.color ?? null,
+      pinnedApps,
     },
     workspace: current
       ? {

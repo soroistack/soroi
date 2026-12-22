@@ -1,11 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SettingsPage } from "~/features/workspaces/components/SettingsPage";
+import { canManage } from "~/features/workspaces/workspaces";
 
 export const Route = createFileRoute("/settings")({
   loader: ({ context }) =>
-    context.queryClient.ensureQueryData(
-      context.trpc.workspaces.overview.queryOptions(),
-    ),
+    Promise.all([
+      context.queryClient.ensureQueryData(
+        context.trpc.workspaces.overview.queryOptions(),
+      ),
+      canManage(context.workspace.role)
+        ? context.queryClient.ensureQueryData(
+            context.trpc.git.webhook.queryOptions(),
+          )
+        : null,
+    ]),
   head: () => ({ meta: [{ title: "Settings · Soroi Issues" }] }),
   component: RouteComponent,
 });

@@ -92,6 +92,17 @@ export async function startAndSwitch(
     return;
   }
   const startCommand = before.startCommands[input.image];
+  // Docker publishes a port once per server, so the old version must stop before the new one
+  // starts. Such an app is down until the new version is healthy.
+  if (app.publicPorts.length > 0) {
+    for (const other of await appContainers(ctx, app.slug)) {
+      say(`Stopping ${other}: it holds the app's public ports.`);
+      runtime.logs?.expectStop(other, "Stopped: a new version took over.");
+      await stopAndRemove(ctx, other, () =>
+        runtime.logs ? runtime.logs.drain(other) : Promise.resolve(),
+      );
+    }
+  }
   say(`Starting ${name} (${app.memoryMb} MB, ${app.cpus} CPU)`);
   await startContainer(ctx, {
     name,

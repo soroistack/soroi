@@ -33,7 +33,10 @@ FROM node:24-bookworm-slim
 WORKDIR /app
 COPY --from=build /repo/apps/pdf/.output ./.output
 COPY --from=build /repo/apps/pdf/drizzle ./drizzle
-ENV NODE_ENV=production APP_ENV=production VITE_APP_ENV=production PORT=3000
+# Without a bucket, PDF bytes go here. Soroi Deploy keeps it as the app's persistent folder.
+RUN mkdir /data && chown node:node /data
+ENV NODE_ENV=production APP_ENV=production VITE_APP_ENV=production PORT=3000 PDF_DIR=/data/pdf
+VOLUME /data
 USER node
 EXPOSE 3000
 CMD ["node", ".output/server/index.mjs"]

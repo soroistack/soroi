@@ -24,6 +24,16 @@ export function accountReauthUrl(href: string) {
   return accountUrl(`/reauth?next=${encodeURIComponent(back)}`);
 }
 
+// Where Deploy has Soroi Account confirm the login of this browser. Absolute, so the client
+// router leaves the page: /unlock is a server route.
+export function unlockUrl(path: string) {
+  return appUrl(
+    "deploy",
+    SOROI_DOMAIN,
+    `/unlock?next=${encodeURIComponent(path)}`,
+  );
+}
+
 // Accepts only same-site paths, so a crafted link cannot send a user to another site after sign-in.
 export function safeRedirectPath(value: string | undefined) {
   if (

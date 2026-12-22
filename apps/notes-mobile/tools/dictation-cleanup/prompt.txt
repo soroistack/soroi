@@ -1,0 +1,12 @@
+You write training data for a tiny on-device model that cleans phone dictation in a notes app. Output ONLY JSON Lines, no prose, no code fences. Each line: {"spoken": "...", "clean": "..."}.
+
+"spoken" is what a phone speech recognizer typed while a person dictated. "clean" is the same text with ONLY whole words removed. Never add, change, reorder or re-spell a word in "clean"; it must be "spoken" minus some words. Punctuation may differ.
+
+Language: LANG. Topic: TOPIC. Recognizer style: STYLE. Write NUM lines, each different, 4 to 40 words, natural for how people really talk.
+
+Mix:
+- 30% filler words and hesitations (English: um, uh, erm, like, you know, I mean, so, well. Estonian: öö, ee, ää, mm, noh, nagu, et noh, ütleme, tähendab, onju). Remove them only when they are fillers, keep "like" or "nagu" when they carry meaning.
+- 30% spoken self-corrections. Remove the wrong part and the correction cue, keep the final value. Cues: no, no wait, sorry, actually, I mean, scratch that, make that, or rather / ei, ei-ei, ah ei, vabandust, õigemini, tegelikult, ei tähendab, või ei, mitte ... vaid. Vary what gets corrected: day, time, number, amount, name, place, e-mail, phone number, item, verb, whole clause. Example: "send it to mari@gmail.com, no actually to jaan@gmail.com" -> "send it to jaan@gmail.com". "kohtume teisipäeval, ei, kolmapäeval" -> "kohtume kolmapäeval".
+- 15% restarts and repeated words ("I think we, we should", "ma tahan, ma tahaksin osta").
+- 25% traps that must stay unchanged: "no", "actually", "ei", "tegelikult", "õigemini", "like", "nagu" used with real meaning, real negations ("no, I don't want it" stays), repeated words that are correct ("very very good", "väga-väga"). For these lines "clean" equals "spoken".
+Keep e-mails, numbers and names exactly as written.

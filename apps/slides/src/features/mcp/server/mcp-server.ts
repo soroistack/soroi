@@ -8,7 +8,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Soroi Slides holds the workspace's slide decks. A deck is an Excalidraw canvas; each slide is a 1920x1080 frame on it, and presenting steps through the frames in order. Every member reads and edits every deck. Read with list_decks, search_decks and get_deck. Write with create_deck, add_slides and update_slide: elements are rectangles, ellipses, diamonds, text, arrows and lines with x and y inside the slide, a text label inside a shape, and arrows that start and end at a shape's ref. Aim for clean, calm slides in the Excalidraw look, not office templates. Give the user the deck link; they present from there.";
+  "Soroi Slides holds the workspace's slide decks. Slides does the layout: you pick a kind for each slide (cover, section, statement, point, numbers, chart, compare, table, timeline, quote, image, close) and write its words and numbers, never positions or colours. Call get_design_guide before you write slides. Every member reads and edits every deck. Read with list_decks, search_decks and get_deck. Write with create_deck, add_slides, update_slide, move_slide, delete_slide and update_deck. The tools check each slide: fix what they refuse and follow their advice. Give the person the deck link; they present from there.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =

@@ -1,15 +1,6 @@
 import type { Item, ListMode } from "~/features/browser/types";
-import {
-  Download,
-  MoreHorizontal,
-  Pencil,
-  PenLine,
-  Share2,
-  Trash2,
-} from "lucide-react";
-import { toast } from "sonner";
+import { Download, MoreHorizontal, Pencil, Share2, Trash2 } from "lucide-react";
 import { download } from "~/features/browser/download";
-import { sendToSign } from "~/features/browser/send-to-sign";
 import { MenuItem } from "~/ui/MenuItem";
 import { Popover } from "~/ui/Popover";
 
@@ -50,23 +41,6 @@ export function ItemMenu({
             <Download />
             {item.kind === "folder" ? "Download as zip" : "Download"}
           </MenuItem>
-          {item.kind === "file" && mode.kind === "member" ? (
-            <MenuItem
-              onClick={() => {
-                close();
-                sendToSign(item).catch((error: unknown) =>
-                  toast.error(
-                    error instanceof Error
-                      ? error.message
-                      : "Soroi Sign did not take the file.",
-                  ),
-                );
-              }}
-            >
-              <PenLine />
-              Send to Sign
-            </MenuItem>
-          ) : null}
           {canShare ? (
             <MenuItem
               onClick={() => {

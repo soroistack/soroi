@@ -121,3 +121,15 @@ export const OperationPlanStep = pgTable(
     ),
   ],
 );
+
+// The Soroi Account check (sign-in or re-auth) that a session last approved with. On the
+// "all_2fa" level an approval needs a newer check, so each approval asks for a new code.
+export const ApprovalStepUp = pgTable("approval_step_up", (t) => ({
+  sessionId: t.text().primaryKey(),
+  usedReauthAt: t.timestamp({ withTimezone: true }).notNull(),
+  updatedAt: t
+    .timestamp({ withTimezone: true })
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+}));

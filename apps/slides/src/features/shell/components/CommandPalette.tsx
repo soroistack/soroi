@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { suiteLinks } from "@soroi/suite";
-import { onOpenSuiteSwitcher } from "@soroi/ui";
+import { onOpenSuiteSwitcher, useFindShortcut } from "@soroi/ui";
 import { Kbd, Modal, cn } from "@soroi/ui";
 import {
   keepPreviousData,
@@ -8,11 +8,11 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { CornerDownLeft, Presentation, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
+import { deckTitle } from "~/features/decks/deck";
 import { putInList } from "~/features/decks/deck-cache";
-import { deckTitle } from "~/features/decks/scene";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -34,6 +34,11 @@ export function CommandPalette() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  // Ctrl+F on a list of decks opens this search in place of the browser find bar.
+  useFindShortcut(() => setOpen(true), pathname === "/");
   const [text, setText] = useState("");
   const [index, setIndex] = useState(0);
   // Chrome sends hover events when rows move under a still pointer. Only a real move picks a row.

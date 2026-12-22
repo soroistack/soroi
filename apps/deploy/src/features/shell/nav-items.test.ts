@@ -34,6 +34,7 @@ describe("nav items", () => {
       "Databases",
       "Domains",
       "Approvals",
+      "SDK keys",
     ]);
     expect(labels(navItemsIn("advanced"))).toEqual([
       "SSH keys",

@@ -24,6 +24,7 @@ import {
   heartbeatHost,
   ingestDeploymentLog,
 } from "~/features/apps/server/host-agent";
+import { watchHostAgent } from "~/features/apps/server/host-security";
 import {
   recordEvent,
   SYSTEM_AUDIT_ACTOR,
@@ -94,10 +95,15 @@ function invalid(message: string): AgentApiResponse {
   return { status: 400, body: { error: "invalid_request", message } };
 }
 
-// The proxy in front of Dokkr sets X-Forwarded-For. Only the rate limiter uses this.
+// Caddy in front of Dokkr sets X-Forwarded-For to the address it saw, and appends that address
+// when a trusted proxy sent one. The last entry is Caddy's, so a client cannot spoof it.
 export function clientIp(request: Request) {
-  const first = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return first === undefined || first === "" ? "unknown" : first;
+  const last = request.headers
+    .get("x-forwarded-for")
+    ?.split(",")
+    .at(-1)
+    ?.trim();
+  return last === undefined || last === "" ? "unknown" : last;
 }
 
 export function bearerToken(header: string | null) {
@@ -359,13 +365,18 @@ export function createAgentApi(deps: AgentApiDeps) {
     const parsed = pollRequestSchema.safeParse(input.body);
     if (!parsed.success) return invalid("Malformed poll request.");
     const request = parsed.data;
+    const binary = await deps.agentBinary();
     if (identity.kind === "database")
       await heartbeatDatabase(db, identity.database, request);
-    else if (identity.kind === "host")
+    else if (identity.kind === "host") {
       await heartbeatHost(db, identity.server, request, deps.now());
-    else await heartbeatWorker(db, identity.testRestore, request);
+      await watchHostAgent(db, {
+        server: identity.server,
+        security: request.hostMetrics?.security ?? null,
+        servedAgentSha256: binary?.sha256 ?? null,
+      });
+    } else await heartbeatWorker(db, identity.testRestore, request);
 
-    const binary = await deps.agentBinary();
     const update =
       binary && request.binarySha256 && binary.sha256 !== request.binarySha256
         ? { sha256: binary.sha256, path: "/api/agent/binary" }

@@ -107,22 +107,16 @@ const PLAYBOOKS: Record<string, (p: Patch) => FixTab[]> = {
       },
     ];
   },
-  TanStack: (p) =>
-    p.malware
-      ? [
-          {
-            tab: "Code",
-            steps: [
-              "Search every lockfile for the version named in the report.",
-              cmd(
-                "grep -rn '@tanstack/' --include=bun.lock --include=package-lock.json --include=pnpm-lock.yaml .",
-              ),
-              "Found it? Delete node_modules, pin a clean version, reinstall.",
-              "Then rotate the secrets that machine held: GitHub and npm tokens, cloud keys, SSH keys.",
-            ],
-          },
-        ]
-      : [npm("@tanstack/react-router @tanstack/react-start", p.fix)],
+  TanStack: (p) => [npm("@tanstack/react-router @tanstack/react-start", p.fix)],
+  Rust: () => [
+    {
+      tab: "Code",
+      steps: [
+        cmd("rustup update stable"),
+        "In Docker, bump the rust image tag and deploy again.",
+      ],
+    },
+  ],
   Docker: () => [
     {
       tab: "SSH",
@@ -224,6 +218,56 @@ const PLAYBOOKS: Record<string, (p: Patch) => FixTab[]> = {
   ],
 };
 
+const LOCKFILES = {
+  npm: "--include=bun.lock --include=package-lock.json --include=pnpm-lock.yaml",
+  rust: "--include=Cargo.lock",
+  composer: "--include=composer.lock",
+};
+
+// A library of a package registry, by name.
+function packageFix(p: Patch): FixTab[] {
+  const ecosystem = p.lead.ecosystem;
+  if (!ecosystem) return [];
+  const name = p.watch;
+  if (p.malware)
+    return [
+      {
+        tab: "Code",
+        steps: [
+          "Search every lockfile for the version named in the report.",
+          cmd(`grep -rn '${name}' ${LOCKFILES[ecosystem]} .`),
+          "Found it? Delete the installed packages, pin a clean version, reinstall.",
+          "Then rotate the secrets that machine held: GitHub and registry tokens, cloud keys, SSH keys.",
+        ],
+      },
+    ];
+  if (ecosystem === "npm") return [npm(name, p.fix)];
+  const bump = p.fix
+    ? `Bump ${name} to ${p.fix} or newer.`
+    : "No fixed version yet. Watch the advisory.";
+  if (ecosystem === "rust")
+    return [
+      {
+        tab: "Code",
+        steps: [
+          bump,
+          cmd(`cargo update -p ${name}`),
+          `Check with \`cargo tree -i ${name}\`. Commit Cargo.lock and push.`,
+        ],
+      },
+    ];
+  return [
+    {
+      tab: "Code",
+      steps: [
+        bump,
+        cmd(`composer update ${name} --with-all-dependencies`),
+        `Check with \`composer show ${name}\`. Commit composer.lock and push: Soroi Deploy deploys the app again.`,
+      ],
+    },
+  ];
+}
+
 export function fixTabsFor(p: Patch): FixTab[] {
-  return PLAYBOOKS[p.watch]?.(p) ?? [];
+  return PLAYBOOKS[p.watch]?.(p) ?? packageFix(p);
 }

@@ -16,7 +16,8 @@ function escapeRegExp(text: string) {
 /**
  * Turns @Name, @e-mail and @e-mail-name of workspace members into <@id>.
  * Longer names go first, so "@Mari Tamm" wins over "@Mari". A name must end at a space,
- * punctuation or the end of the text: "@Marika" is not "@Mari".
+ * punctuation or the end of the text: "@Marika" is not "@Mari". "_" around a name is italic.
+ * Code and web addresses stay as they are.
  */
 export function encodeMentions(body: string, people: MentionPerson[]) {
   const labels = people
@@ -34,13 +35,16 @@ export function encodeMentions(body: string, people: MentionPerson[]) {
     if (!byLabel.has(key)) byLabel.set(key, item.userId);
   }
   const pattern = new RegExp(
-    `(^|[^\\p{L}\\p{N}_<])@(${[...byLabel.keys()].map(escapeRegExp).join("|")})(?![\\p{L}\\p{N}_@])`,
+    `(\`{3}[\\s\\S]*?\`{3}|\`[^\`\\n]+\`|https?://[^\\s<>]+)|(^|[^\\p{L}\\p{N}_<]|(?<![\\p{L}\\p{N}])_)@(${[...byLabel.keys()].map(escapeRegExp).join("|")})(?![\\p{L}\\p{N}@]|_[\\p{L}\\p{N}_])`,
     "giu",
   );
-  return body.replace(pattern, (_match, before: string, label: string) => {
-    const userId = byLabel.get(label.toLowerCase());
-    return userId ? `${before}<@${userId}>` : _match;
-  });
+  return body.replace(
+    pattern,
+    (match, kept: string | undefined, before: string, label: string) => {
+      const userId = kept ? null : byLabel.get(label.toLowerCase());
+      return userId ? `${before}<@${userId}>` : match;
+    },
+  );
 }
 
 /** The people a body mentions, each once, in order. */

@@ -32,7 +32,9 @@ export function TaskChip({
       title={
         task.lateSince
           ? `${task.title} · due ${euDate(task.lateSince)} · Soroi Notes`
-          : `${task.title} · Soroi Notes`
+          : task.undated
+            ? `${task.title} · no date · Soroi Notes`
+            : `${task.title} · Soroi Notes`
       }
       style={{ ...NOTES_HUE, ...style }}
       className={cn(

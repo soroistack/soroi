@@ -106,19 +106,9 @@ export const apps: SuiteApp[] = [
     name: "PDF",
     job: "Read, mark up and fill in PDFs",
     summary:
-      "Read, highlight and fill in PDFs in the browser. Rotate, reorder, merge and split pages, then send them to Sign.",
+      "Read, highlight and fill in PDFs in the browser. Rotate, reorder, merge and split pages.",
     logo: appLogos.pdf,
     accent: "oklch(0.7 0.16 22)",
-  },
-  {
-    id: "sign",
-    status: statusOf("sign"),
-    name: "Sign",
-    job: "Signatures",
-    summary:
-      "Ask people to sign any file with Smart-ID or an e-mail code. Everyone gets the signed copy at the end.",
-    logo: appLogos.sign,
-    accent: "oklch(0.72 0.13 300)",
   },
   {
     id: "slides",
@@ -126,7 +116,7 @@ export const apps: SuiteApp[] = [
     name: "Slides",
     job: "Slide decks",
     summary:
-      "An Excalidraw canvas where frames are slides. Draw your talk, present it full screen, share a link.",
+      "Decks that look made by a designer. Write the words and numbers, Slides does the layout, charts and motion.",
     logo: appLogos.slides,
     accent: "oklch(0.87 0.14 95)",
   },
@@ -202,10 +192,10 @@ export const apps: SuiteApp[] = [
   {
     id: "errors",
     status: statusOf("errors"),
-    name: "Errors",
-    job: "Error tracking",
+    name: "Monitor",
+    job: "Errors, uptime and status pages",
     summary:
-      "Errors from all your apps in one inbox. Setup guides for Laravel, Next.js, Django and more.",
+      "Errors from all your apps in one inbox, uptime checks for your sites, and public status pages for your customers.",
     logo: appLogos.errors,
     accent: "oklch(0.72 0.13 75)",
   },
@@ -258,16 +248,6 @@ export const apps: SuiteApp[] = [
       "A chat widget for your site and an e-mail address, answered from one team inbox. Your own agent can answer over MCP.",
     logo: appLogos.support,
     accent: "oklch(0.72 0.14 20)",
-  },
-  {
-    id: "status",
-    status: statusOf("status"),
-    name: "Status",
-    job: "Uptime checks and status pages",
-    summary:
-      "Check your apps and sites every few minutes and keep 90 days of uptime. Public status pages show incidents, maintenance and postmortems.",
-    logo: appLogos.status,
-    accent: "oklch(0.7 0.13 255)",
   },
   {
     id: "meet",

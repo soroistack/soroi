@@ -6,6 +6,7 @@ import type {
 } from "~/features/editor/editor-context";
 import type { PDFDocumentProxy } from "~/features/viewer/pdfjs";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ConfirmDialog, focusFindField } from "@soroi/ui";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -28,7 +29,6 @@ import {
   printBytes,
   uploadPdf,
 } from "~/features/editor/save-pdf";
-import { sendToSign } from "~/features/editor/send-to-sign";
 import { useEditHistory } from "~/features/editor/use-edit-history";
 import { useSearch } from "~/features/editor/use-search";
 import { pdfName, pdfTitle, splitName } from "~/features/pdfs/pdf-names";
@@ -93,6 +93,7 @@ export function Editor({
   const [activeHit, setActiveHit] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const saved = useRef(false);
   const scale = fit ? fitScale : zoom;
   const dirty = hasChanges(plan);
@@ -132,12 +133,10 @@ export function Editor({
   const search = useSearch(sources, plan.pages, searchOpen ? query : "");
   const results = search.data ?? [];
 
-  useBlocker({
-    shouldBlockFn: () =>
-      hasChanges(plan) &&
-      !saved.current &&
-      !window.confirm("Leave without saving? Your changes will be lost."),
+  const leave = useBlocker({
+    shouldBlockFn: () => hasChanges(plan) && !saved.current,
     enableBeforeUnload: () => hasChanges(plan) && !saved.current,
+    withResolver: true,
   });
 
   // Fit to width follows the size of the window, so it needs a ResizeObserver.
@@ -346,7 +345,7 @@ export function Editor({
     const key = event.key.toLowerCase();
     if (mod && key === "f") {
       event.preventDefault();
-      setSearchOpen(true);
+      if (!focusFindField(searchInput.current)) setSearchOpen(true);
       return;
     }
     if (mod && key === "s") {
@@ -413,8 +412,6 @@ export function Editor({
           name={pdf.name}
           actions={{
             onTool: setTool,
-            onSendToSign: () =>
-              void run(() => sendToSign(() => bytesNow(), pdf.name)),
             onHighlightColor: setHighlightColor,
             onInkColor: setInkColor,
             onUndo: history.undo,
@@ -472,6 +469,7 @@ export function Editor({
           </div>
           {searchOpen ? (
             <SearchPanel
+              inputRef={searchInput}
               query={query}
               onQuery={(text) => {
                 setQuery(text);
@@ -504,6 +502,17 @@ export function Editor({
             save(name);
           }}
         />
+      ) : null}
+      {leave.status === "blocked" ? (
+        <ConfirmDialog
+          title="Leave without saving?"
+          confirmLabel="Leave"
+          cancelLabel="Stay"
+          onConfirm={leave.proceed}
+          onClose={leave.reset}
+        >
+          Your changes will be lost.
+        </ConfirmDialog>
       ) : null}
     </EditorContext>
   );

@@ -36,7 +36,7 @@ export function AppShell() {
       <AppHeader
         app="calendar"
         domain={SOROI_DOMAIN}
-        actions={<CommandPalette />}
+        actions={<CommandPalette pinnedApps={session.user.pinnedApps} />}
         user={session.user}
         onSignOut={signOut}
       />

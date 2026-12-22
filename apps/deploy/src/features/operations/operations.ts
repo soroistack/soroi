@@ -63,6 +63,8 @@ export interface PlanCost {
   lines: { label: string; monthlyCents: number; oneOffCents?: number }[];
   monthlyCents: number;
   oneOffCents?: number;
+  // A price list Soroi Deploy cannot quote, e.g. Object Storage's base fee. Never shown as free.
+  billedSeparately?: boolean;
 }
 
 // What an MCP token's auto-approve cap counts: the monthly price plus any one-off charge.

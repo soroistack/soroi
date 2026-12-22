@@ -6,6 +6,7 @@ export default defineConfig({
   scanDirs: ["."],
   plugins: [
     "./server-plugins/security-headers.ts",
+    "./server-plugins/errors.ts",
     "./server-plugins/purge-trash.ts",
   ],
   routeRules: {
@@ -25,6 +26,14 @@ export default defineConfig({
       route: "/api/content/:id",
       method: "GET",
       handler: "./src/features/uploads/server/content-route.ts",
+    },
+    {
+      route: "/dav",
+      handler: "./src/features/dav/server/dav-route.ts",
+    },
+    {
+      route: "/dav/**",
+      handler: "./src/features/dav/server/dav-route.ts",
     },
     {
       route: "/api/zip",

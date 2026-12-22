@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { deckTitle } from "~/features/decks/scene";
+import { deckTitle } from "~/features/decks/deck";
 import { SharedDeck } from "~/features/shares/components/SharedDeck";
 import { notFoundOnMissing } from "~/platform/not-found-on-missing";
 

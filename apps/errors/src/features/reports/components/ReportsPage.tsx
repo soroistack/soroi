@@ -51,7 +51,7 @@ export function ReportsPage() {
       <ul className="rounded-panel bg-surface divide-line flex flex-col divide-y overflow-hidden">
         {data.reports.map((report) => (
           <li key={report.id}>
-            <ReportRow project={project} report={report} now={data.now} />
+            <ReportRow report={report} now={data.now} />
           </li>
         ))}
       </ul>

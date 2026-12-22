@@ -1,5 +1,7 @@
 import type { SheetSearch } from "~/features/translations/sheet-search";
 import type { ProjectView } from "~/features/translations/translation-types";
+import { useRef } from "react";
+import { focusFindField, useFindShortcut } from "@soroi/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronDown, Search } from "lucide-react";
 import { BranchSwitcher } from "~/features/branches/components/BranchSwitcher";
@@ -31,6 +33,8 @@ export function SheetToolbar({
   hasPending,
 }: SheetToolbarProps) {
   const navigate = useNavigate({ from: "/p/$project/" });
+  const searchBox = useRef<HTMLInputElement>(null);
+  useFindShortcut(() => focusFindField(searchBox.current));
   const filtered = Boolean(
     search.q || search.missing || search.changed || search.stale,
   );
@@ -100,6 +104,7 @@ export function SheetToolbar({
       >
         <Search className="text-fg-subtle pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
         <Input
+          ref={searchBox}
           key={search.q ?? ""}
           name="q"
           type="search"

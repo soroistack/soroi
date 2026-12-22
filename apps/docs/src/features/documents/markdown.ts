@@ -214,6 +214,22 @@ export function markdownToDoc(markdown: string): DocNode {
   };
 }
 
+// An imported .md file often points at images next to it, which cannot load here.
+const LOADABLE_IMAGE = /^(https?:|data:image\/|\/files\/)/;
+
+/** A .md file as a new document: its name is the title. */
+export async function importMarkdown(file: File) {
+  const doc = markdownToDoc(await file.text());
+  const content = doc.content?.filter(
+    (node) =>
+      node.type !== "image" || LOADABLE_IMAGE.test(String(node.attrs?.src ?? "")),
+  );
+  return {
+    title: file.name.replace(/\.(md|markdown)$/i, "").slice(0, 200),
+    body: { ...doc, content },
+  };
+}
+
 const escapeText = (text: string) => text.replace(/([\\`*_[\]|])/g, "\\$1");
 
 function markKey(mark: DocMark) {

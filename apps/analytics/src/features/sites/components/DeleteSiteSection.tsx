@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ConfirmDialog } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useTRPC } from "~/platform/trpc-client";
@@ -24,6 +26,7 @@ export function DeleteSiteSection({
       },
     }),
   );
+  const [confirming, setConfirming] = useState(false);
   return (
     <section className={`${panel} border-danger/30 p-5 sm:p-6`}>
       <SectionHeader
@@ -34,14 +37,20 @@ export function DeleteSiteSection({
       <Button
         variant="danger"
         disabled={remove.isPending}
-        onClick={() => {
-          if (window.confirm(`Delete ${name} and all its visits?`)) {
-            remove.mutate({ siteId });
-          }
-        }}
+        onClick={() => setConfirming(true)}
       >
         Delete {name}
       </Button>
+      {confirming && (
+        <ConfirmDialog
+          title={`Delete ${name} and all its visits?`}
+          confirmLabel="Delete app"
+          onConfirm={() => remove.mutate({ siteId })}
+          onClose={() => setConfirming(false)}
+        >
+          This cannot be undone.
+        </ConfirmDialog>
+      )}
     </section>
   );
 }

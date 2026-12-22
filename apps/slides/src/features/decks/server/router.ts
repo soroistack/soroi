@@ -1,19 +1,17 @@
 import { randomBytes } from "node:crypto";
-import type { SceneElement } from "~/features/decks/scene";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod/v4";
-import { MAX_FILE_BYTES, slideOrder } from "~/features/decks/scene";
+import { deckOp, MAX_IMAGE_BYTES } from "~/features/decks/deck";
 import { deck } from "~/features/decks/server/schema";
 import {
+  applyOps,
   createDeck,
   findDeck,
-  getFiles,
   listDecks,
-  putFiles,
+  putImage,
   removeDeck,
   renameDeck,
-  saveScene,
   searchDecks,
 } from "~/features/decks/server/service";
 import {
@@ -22,25 +20,16 @@ import {
   publicProcedure,
 } from "~/platform/trpc";
 
-const elementSchema = z.custom<SceneElement>(
-  (value) =>
-    typeof value === "object" &&
-    value !== null &&
-    typeof (value as SceneElement).id === "string" &&
-    typeof (value as SceneElement).type === "string",
-  { message: "Not a drawing element." },
-);
-
 const deckInput = z.object({ deckId: z.uuid() });
 
-// Excalidraw stores images as data URLs. SVG can carry scripts, so it is not taken.
-const fileSchema = z.object({
-  id: z.string().min(1).max(100),
-  mimeType: z.enum(["image/png", "image/jpeg", "image/gif", "image/webp"]),
-  dataURL: z
-    .string()
-    .max(MAX_FILE_BYTES)
-    .regex(/^data:image\/(png|jpeg|gif|webp);base64,/),
+const deckView = (found: typeof deck.$inferSelect) => ({
+  id: found.id,
+  title: found.title,
+  slides: found.slides,
+  look: found.look,
+  revision: found.revision,
+  shareId: found.shareId,
+  updatedAt: found.updatedAt,
 });
 
 export const decksRouter = createTRPCRouter({
@@ -51,18 +40,7 @@ export const decksRouter = createTRPCRouter({
 
   get: memberProcedure.input(deckInput).query(async ({ ctx, input }) => {
     const found = await findDeck(ctx.db, ctx.workspace.id, input.deckId);
-    return {
-      deck: {
-        id: found.id,
-        title: found.title,
-        elements: found.elements,
-        slideOrder: slideOrder(found.elements, found.slideOrder),
-        revision: found.revision,
-        shareId: found.shareId,
-        updatedAt: found.updatedAt,
-      },
-      now: new Date(),
-    };
+    return { deck: deckView(found), now: new Date() };
   }),
 
   // An open editor asks this every few seconds. Null when nothing changed.
@@ -77,13 +55,7 @@ export const decksRouter = createTRPCRouter({
         throw new TRPCError({ code: "NOT_FOUND", message: "Deck not found." });
       }
       if (found.revision === input.known) return null;
-      const full = await findDeck(ctx.db, ctx.workspace.id, input.deckId);
-      return {
-        revision: full.revision,
-        title: full.title,
-        elements: full.elements,
-        slideOrder: slideOrder(full.elements, full.slideOrder),
-      };
+      return deckView(await findDeck(ctx.db, ctx.workspace.id, input.deckId));
     }),
 
   create: memberProcedure
@@ -96,13 +68,23 @@ export const decksRouter = createTRPCRouter({
     .input(
       deckInput.extend({
         base: z.number().int(),
-        elements: z.array(elementSchema).max(20_000),
-        slideOrder: z.array(z.string().max(100)).max(1000).optional(),
+        ops: z.array(deckOp).min(1).max(500),
       }),
     )
-    .mutation(({ ctx, input }) =>
-      saveScene(ctx.db, ctx.workspace.id, ctx.user.id, input),
-    ),
+    .mutation(async ({ ctx, input }) => {
+      const result = await applyOps(
+        ctx.db,
+        ctx.workspace.id,
+        ctx.user.id,
+        input,
+      );
+      return {
+        revision: result.revision,
+        updatedAt: result.updatedAt,
+        slides: result.state.slides.length,
+        state: result.behind ? result.state : null,
+      };
+    }),
 
   rename: memberProcedure
     .input(deckInput.extend({ title: z.string().max(200) }))
@@ -128,18 +110,25 @@ export const decksRouter = createTRPCRouter({
       searchDecks(ctx.db, ctx.workspace.id, input.query),
     ),
 
-  files: memberProcedure
-    .input(deckInput.extend({ ids: z.array(z.string().max(100)).max(500) }))
-    .query(async ({ ctx, input }) => {
-      await findDeck(ctx.db, ctx.workspace.id, input.deckId);
-      return getFiles(ctx.db, input.deckId, input.ids);
-    }),
-
-  putFiles: memberProcedure
-    .input(deckInput.extend({ files: z.array(fileSchema).min(1).max(20) }))
+  // SVG can carry scripts, so only raster pictures are taken.
+  uploadImage: memberProcedure
+    .input(
+      deckInput.extend({
+        dataUrl: z
+          .string()
+          .max(MAX_IMAGE_BYTES)
+          .regex(/^data:image\/(png|jpeg|gif|webp);base64,[\w+/=]+$/),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       await findDeck(ctx.db, ctx.workspace.id, input.deckId);
-      await putFiles(ctx.db, input.deckId, input.files);
+      const mimeType = input.dataUrl.slice(5, input.dataUrl.indexOf(";"));
+      return {
+        src: await putImage(ctx.db, input.deckId, {
+          mimeType,
+          dataUrl: input.dataUrl,
+        }),
+      };
     }),
 
   setShared: memberProcedure
@@ -155,7 +144,7 @@ export const decksRouter = createTRPCRouter({
       return shareId;
     }),
 
-  // The public presenter. It gets every image of the deck at once.
+  // The public presenter. Speaker notes stay private.
   shared: publicProcedure
     .input(z.object({ shareId: z.string().min(10).max(64) }))
     .query(async ({ ctx, input }) => {
@@ -168,9 +157,8 @@ export const decksRouter = createTRPCRouter({
       }
       return {
         title: found.title,
-        elements: found.elements.filter((element) => !element.isDeleted),
-        slideOrder: slideOrder(found.elements, found.slideOrder),
-        files: await getFiles(ctx.db, found.id),
+        slides: found.slides.map((slide) => ({ ...slide, notes: "" })),
+        look: found.look,
         updatedAt: found.updatedAt,
       };
     }),

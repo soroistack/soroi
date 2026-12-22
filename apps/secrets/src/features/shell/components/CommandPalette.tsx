@@ -1,9 +1,9 @@
+import type { SuiteAppId } from "@soroi/suite";
 import { useEffect, useState } from "react";
-import { suiteLinks } from "@soroi/suite";
-import { onOpenSuiteSwitcher } from "@soroi/ui";
+import { onOpenSuiteSwitcher, useAppList } from "@soroi/ui";
 import { Kbd, Modal, cn } from "@soroi/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { CornerDownLeft, Search } from "lucide-react";
+import { CornerDownLeft, LayoutGrid, Search } from "lucide-react";
 import { toast } from "sonner";
 import { KindIcon } from "~/features/items/components/KindIcon";
 import { primaryValue } from "~/features/items/item-kinds";
@@ -15,7 +15,7 @@ import { copySecret } from "~/ui/copy-secret";
 // ⌘K: find an item in any vault you can open. Enter copies its value, Shift+Enter opens it.
 // Names are encrypted, so the search runs in this browser and needs the keys unlocked.
 // The other Soroi apps follow the items, so ⌘K also switches apps.
-export function CommandPalette() {
+export function CommandPalette({ pinnedApps }: { pinnedApps: SuiteAppId[] }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -52,23 +52,31 @@ export function CommandPalette() {
       return words.every((word) => haystack.includes(word));
     })
     .slice(0, 50);
-  const apps = suiteLinks("secrets", SOROI_DOMAIN).filter(
+  const list = useAppList(
+    "secrets",
+    SOROI_DOMAIN,
+    pinnedApps,
+    words.length > 0,
+  );
+  const apps = list.links.filter(
     (link) =>
       !link.current &&
       words.every((word) =>
         `${link.name} ${link.job}`.toLowerCase().includes(word),
       ),
   );
-  const total = results.length + apps.length;
+  const total = results.length + apps.length + (list.folded ? 1 : 0);
   const at = Math.min(index, total - 1);
   const selected = at < results.length ? results[at] : undefined;
   const selectedApp =
     at >= results.length ? apps[at - results.length] : undefined;
+  const moreSelected = list.folded && at === total - 1;
 
   function close() {
     setOpen(false);
     setText("");
     setIndex(0);
+    list.setExpanded(false);
   }
 
   function copy(row: (typeof results)[number]) {
@@ -76,7 +84,8 @@ export function CommandPalette() {
       .mutate({ itemId: row.row.id, how: "copy" })
       .catch(() => undefined);
     copySecret(primaryValue(row.data)).then(
-      () => toast.success(`Copied ${row.data.name}. The clipboard clears in 30 s.`),
+      () =>
+        toast.success(`Copied ${row.data.name}. The clipboard clears in 30 s.`),
       () => toast.error("Could not copy."),
     );
     close();
@@ -122,6 +131,9 @@ export function CommandPalette() {
               } else if (event.key === "ArrowUp") {
                 event.preventDefault();
                 setIndex((value) => Math.max(value - 1, 0));
+              } else if (event.key === "Enter" && moreSelected) {
+                event.preventDefault();
+                list.setExpanded(true);
               } else if (event.key === "Enter" && selectedApp) {
                 event.preventDefault();
                 window.location.assign(selectedApp.href);
@@ -202,6 +214,22 @@ export function CommandPalette() {
                 </a>
               </li>
             ))}
+            {list.folded ? (
+              <li>
+                <button
+                  type="button"
+                  onMouseEnter={() => setIndex(total - 1)}
+                  onClick={() => list.setExpanded(true)}
+                  className={cn(
+                    "rounded-control flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left text-sm font-medium",
+                    moreSelected && "bg-raised",
+                  )}
+                >
+                  <LayoutGrid className="text-fg-subtle size-5 p-0.5" />
+                  More apps
+                </button>
+              </li>
+            ) : null}
           </ul>
           <p className="text-fg-subtle text-caption flex flex-wrap gap-x-4 gap-y-1">
             <span>

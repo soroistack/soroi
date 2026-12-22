@@ -1,12 +1,19 @@
 import { subscribe } from "~/features/live/server/live-bus";
 import { auth } from "~/platform/auth";
 
-// Server-sent events for the person's open pages: one JSON event per change in their workspace.
+// Server-sent events for the person's open pages: one JSON event per change in their workspace,
+// plus an "elsewhere" event when another of their workspaces gets a message.
 export async function handleLiveRequest(request: Request) {
   const user = await auth.user();
   if (!user) return new Response("Sign in first.", { status: 401 });
-  const current = await auth.workspaces.current();
+  const [current, workspaces] = await Promise.all([
+    auth.workspaces.current(),
+    auth.workspaces.list(),
+  ]);
   if (!current) return new Response("Pick a workspace first.", { status: 403 });
+  const others = workspaces
+    .map((row) => row.workspace.id)
+    .filter((id) => id !== current.workspace.id);
 
   const encoder = new TextEncoder();
   let cleanup = () => {};
@@ -20,14 +27,23 @@ export async function handleLiveRequest(request: Request) {
         }
       };
       send("retry: 3000\n\n");
-      const unsubscribe = subscribe(current.workspace.id, user.id, (event) =>
-        send(`data: ${JSON.stringify(event)}\n\n`),
-      );
+      const unsubscribes = [
+        subscribe(current.workspace.id, user.id, (event) =>
+          send(`data: ${JSON.stringify(event)}\n\n`),
+        ),
+        // Other workspaces only say that their unread count may have changed, never what.
+        ...others.map((workspaceId) =>
+          subscribe(workspaceId, user.id, (event) => {
+            if (event.kind === "message" || event.kind === "read")
+              send(`data: ${JSON.stringify({ kind: "elsewhere" })}\n\n`);
+          }),
+        ),
+      ];
       // Proxies close quiet connections, so a comment goes out every 25 seconds.
       const ping = setInterval(() => send(": ping\n\n"), 25_000);
       cleanup = () => {
         clearInterval(ping);
-        unsubscribe();
+        for (const unsubscribe of unsubscribes) unsubscribe();
       };
       request.signal.addEventListener("abort", () => {
         cleanup();

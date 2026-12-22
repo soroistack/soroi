@@ -1,9 +1,11 @@
+import { gitRouter } from "~/features/git/server/router";
 import { issuesRouter } from "~/features/issues/server/router";
 import { workspacesRouter } from "~/features/workspaces/server/router";
 import { createTRPCRouter } from "~/platform/trpc";
 
 // Merges the feature routers. Nothing else belongs here.
 export const appRouter = createTRPCRouter({
+  git: gitRouter,
   issues: issuesRouter,
   workspaces: workspacesRouter,
 });
