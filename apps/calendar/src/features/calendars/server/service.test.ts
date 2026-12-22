@@ -15,6 +15,7 @@ import {
 } from "~/features/calendars/server/service";
 import { ageOn } from "~/features/events/kind";
 import {
+  checkNote,
   createEvent,
   getEvent,
   listOccurrences,
@@ -214,6 +215,25 @@ describe("events", () => {
     await expect(
       updateEvent(db, friend, created.id, { title: "Changed" }),
     ).rejects.toThrow("only see");
+
+    await updateEvent(db, owner, created.id, {
+      notes: "- [ ] Milk\n- [ ] Eggs",
+    });
+    const eggs = { line: 1, text: "Eggs", done: true };
+    await expect(checkNote(db, friend, created.id, eggs)).rejects.toThrow(
+      "only see",
+    );
+    await setShare(db, owner, id, friend.userId, "edit");
+    await Promise.all([
+      checkNote(db, friend, created.id, eggs),
+      checkNote(db, owner, created.id, { line: 0, text: "Milk", done: true }),
+    ]);
+    expect((await getEvent(db, owner, created.id)).notes).toBe(
+      "- [x] Milk\n- [x] Eggs",
+    );
+    await expect(
+      checkNote(db, owner, created.id, { line: 0, text: "Bread", done: true }),
+    ).rejects.toThrow("notes have changed");
   });
 
   it("refuses an end before the start and whole days that do not start at midnight", async () => {

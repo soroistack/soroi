@@ -15,7 +15,11 @@ export default defineConfig({
       "sonner",
     ],
   },
-  server: { port: 3160, strictPort: true },
+  server: {
+    port: 3160,
+    strictPort: true,
+    fs: { allow: [".", "../../packages"] },
+  },
   plugins: [
     tsConfigPaths({ projects: ["./tsconfig.json"] }),
     nitro(),
