@@ -18,7 +18,7 @@ cd soroi/ops/self-host
 cp .env.example .env
 ```
 
-In `.env`, set your domain, the apps and three secrets. Make each secret with `openssl rand -base64 32`. The apps are: notes, issues, translate, secrets, design, posts, calendar, docs, files, pdf, slides, sheets, photos, split, map, time, chat, support, meet, analytics, errors (Soroi Monitor: errors, uptime checks and status pages on status.<domain>). Calendar starts Notes too, because it shows the dated pages of Notes.
+In `.env`, set your domain, the apps and three secrets. Make each secret with `openssl rand -base64 32`. The apps are: notes, issues, translate, secrets, design, posts, calendar, docs, files, pdf, slides, sheets, photos, split, map, time, chat, support, send, meet, analytics, errors (Soroi Monitor: errors, uptime checks and status pages on status.<domain>). Calendar starts Notes too, because it shows the dated pages of Notes.
 
 ```sh
 SOROI_DOMAIN=example.com
@@ -49,6 +49,7 @@ Open https://account.example.com, sign in and create a workspace. Change the pas
 | `SOROI_VERSION` | Optional. An image tag: a commit of this repository. Default: `main`. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Sign-in with Google. Redirect URL: `https://account.<domain>/auth/google/callback`. |
 | `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Soroi Meet only. The keys of its LiveKit media server. Make the secret with `openssl rand -base64 32`. |
+| `SEND_WORKSPACES`, `SES_*` | Soroi Send only. Your own Amazon SES. The steps are in `apps/send/README.md`. |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Optional. E-mail through Resend. It turns on sign-up, invites by e-mail and password reset. |
 
 Soroi Meet runs its own media server, LiveKit, next to it. Open ports 7881 (TCP) and 7882 (UDP) on the server's firewall: audio and video go straight there. Browsers find it at `livekit.<domain>`, which the wildcard record covers.

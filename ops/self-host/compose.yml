@@ -278,6 +278,22 @@ services:
       INBOUND_EMAIL_DOMAIN: support.${SOROI_DOMAIN}
       RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
 
+  send:
+    <<: *app
+    image: ghcr.io/soroistack/send:${SOROI_VERSION:-main}
+    profiles: [send]
+    environment:
+      <<: *env
+      BASE_URL: https://send.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_send:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      SEND_WORKSPACES: ${SEND_WORKSPACES:-}
+      SES_REGION: ${SES_REGION:-eu-central-1}
+      SES_ACCESS_KEY_ID: ${SES_ACCESS_KEY_ID:-}
+      SES_SECRET_ACCESS_KEY: ${SES_SECRET_ACCESS_KEY:-}
+      SES_CONFIGURATION_SET: ${SES_CONFIGURATION_SET:-}
+      SES_SNS_TOPIC_ARN: ${SES_SNS_TOPIC_ARN:-}
+      SES_MAX_PER_SECOND: ${SES_MAX_PER_SECOND:-10}
+
   # Analytics keeps the visits in its own database and reads only who is signed in from Account's.
   analytics:
     <<: *app

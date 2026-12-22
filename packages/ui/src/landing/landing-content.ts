@@ -468,4 +468,24 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "A conversation in Soroi Support with the customer's messages, a team answer and the assignee",
     },
   },
+  send: {
+    title: "The e-mails your apps send",
+    lead: "Receipts, invites and password resets go out from your own domain. See what happened to each one.",
+    description:
+      "Soroi Send sends e-mail from your apps and your own domain, with a log of every e-mail, a suppression list, signed webhooks and an API that takes the same requests as Resend.",
+    mainAlt: "The Soroi Send log with recipients, subjects and the status of each e-mail",
+    features: [
+      ["Your domain", "Set the DNS records it shows you. Send checks them and tells you which one is missing."],
+      ["Easy to switch", "The API takes the same requests as Resend. Change the base URL and the key."],
+      ["Every e-mail", "Sent, delivered, bounced or marked as spam, with the answer of the receiving server."],
+      ["Suppression", "An address that bounced or reported spam gets no more e-mail."],
+      ["Webhooks", "Your app hears what happened to its e-mails. Every message is signed."],
+      ["Your agent", "Your own agent reads the log and checks domains over MCP. The app has no AI of its own."],
+    ],
+    detail: {
+      title: "Find out why it did not arrive",
+      text: "Open it to read each step, from your app to the receiving server and its answer.",
+      alt: "A bounced e-mail in Soroi Send with its steps and the answer of the receiving server",
+    },
+  },
 };
