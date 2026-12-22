@@ -12,11 +12,13 @@ export type EmailBlock =
   | { link: string; url: string };
 
 export type SoroiEmail = {
-  /** Stands next to the logo and in the footer, like "Soroi Notes". */
-  app: string;
+  /** Stands next to the logo and in the footer. Picks the colors. */
+  app: keyof typeof THEMES;
   subject: string;
   /** The heading. Default: the subject. Null: no heading. */
   title?: string | null;
+  /** The words of the title that get the app's color, like the page or the amount. */
+  mark?: string;
   body: EmailBlock[];
 };
 
@@ -28,14 +30,48 @@ const FG = "color:#121a2b";
 const MUTED = "color:#4b5666";
 const TABLE = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
 
-// !important, because the light colors are inline.
-const DARK = `@media (prefers-color-scheme:dark){
-.s-bg{background:#0a1120!important}
+// The accents are the --accent of each app, as hex: Outlook and Gmail do not know oklch.
+const THEMES = {
+  Soroi: {
+    light: { accent: "#283347", ink: "#f4f9fd", canvas: "#e5f2ff", wash: "#c3e2ff", box: "#eff6fe" },
+    dark: { accent: "#d4e0eb", ink: "#060d1a", canvas: "#0a131d", wash: "#233f5b", box: "#213040", sheet: "#15222e" },
+  },
+  "Soroi Notes": {
+    light: { accent: "#1e7546", ink: "#f3fbf5", canvas: "#e5f5ea", wash: "#c2e9ce", box: "#eff8f1" },
+    dark: { accent: "#81d39f", ink: "#001d0e", canvas: "#0a160e", wash: "#20462f", box: "#203427", sheet: "#14251a" },
+  },
+  "Soroi Split": {
+    light: { accent: "#007a87", ink: "#eafdff", canvas: "#e0f5f7", wash: "#b4e9ef", box: "#ecf8f9" },
+    dark: { accent: "#44d4e2", ink: "#001b1f", canvas: "#051618", wash: "#03464c", box: "#173437", sheet: "#0d2527" },
+  },
+  "Soroi Support": {
+    light: { accent: "#3461ac", ink: "#f3f9ff", canvas: "#e8f1ff", wash: "#c9dfff", box: "#f0f5fe" },
+    dark: { accent: "#98bffe", ink: "#0b1628", canvas: "#0c131d", wash: "#2a3d5d", box: "#252f41", sheet: "#18212f" },
+  },
+  "Soroi Deploy": {
+    light: { accent: "#007d71", ink: "#f5fefc", canvas: "#e1f5f2", wash: "#b6ebe3", box: "#ecf8f6" },
+    dark: { accent: "#32f0d1", ink: "#001c1f", canvas: "#051614", wash: "#084741", box: "#193531", sheet: "#0e2522" },
+  },
+};
+
+type Theme = (typeof THEMES)[keyof typeof THEMES];
+
+// !important, because the light colors and the wide sizes are inline.
+const styles = ({ dark }: Theme) => `:root{color-scheme:light dark}
+@media (max-width:480px){
+.s-side{padding-left:18px!important;padding-right:18px!important}
+.s-gap{width:12px!important}
+.s-title{font-size:25px!important;line-height:35px!important}
+}
+@media (prefers-color-scheme:dark){
+.s-bg{background:${dark.canvas}!important}
+.s-sheet{background:${dark.sheet}!important}
+.s-box{background:${dark.box}!important}
 .s-fg{color:#e7f0f5!important}
 .s-muted{color:#9cadbd!important}
-.s-box{background:#151e2f!important}
-.s-btn{background:#d4dfeb!important}
-.s-btn-text{color:#0a111f!important}
+.s-line,.s-btn{background:${dark.accent}!important}
+.s-mark{background:${dark.wash}!important;color:${dark.accent}!important;border-color:${dark.accent}!important}
+.s-btn-text{color:${dark.ink}!important}
 }`;
 
 const LOGO_ROWS = [
@@ -64,6 +100,14 @@ function oneLine(value: string) {
   return value.replace(/\s+/g, " ").trim();
 }
 
+// The thread from the logo to the text: a line in the middle of the logo's 31px.
+function thread(accent: string, height = "") {
+  const empty = "font-size:0;line-height:0";
+  return `<td width="14"${height} style="width:14px;${empty}"></td><td class="s-line" width="3"${height} bgcolor="${accent}" style="width:3px;background:${accent};${empty}"></td><td width="14"${height} style="width:14px;${empty}"></td>`;
+}
+
+const GAP = '<td class="s-gap" width="18" style="width:18px;font-size:0;line-height:0"></td>';
+
 function paragraph(html: string) {
   return `<p class="s-fg" style="margin:0 0 16px;font-size:16px;line-height:24px;${FG};${FONT};word-break:break-word">${html}</p>`;
 }
@@ -75,24 +119,33 @@ function paragraphs(value: string) {
     .map((part) => paragraph(escapeHtml(part).replace(/\n/g, "<br>")));
 }
 
-function blockHtml(block: EmailBlock): string {
+function titleHtml(title: string, mark: string | undefined, { light }: Theme) {
+  const words = mark ? oneLine(mark) : "";
+  const start = words ? title.indexOf(words) : -1;
+  if (start < 0) return escapeHtml(title);
+  // Keeps short words like apps-fsn-1 on one line.
+  const wrap = words.length <= 16 ? "white-space:nowrap;" : "";
+  return `${escapeHtml(title.slice(0, start))}<span class="s-mark" style="${wrap}padding:0 6px;background:${light.wash};color:${light.accent};border-bottom:3px solid ${light.accent};border-radius:5px 5px 0 0;-webkit-box-decoration-break:clone;box-decoration-break:clone">${escapeHtml(words)}</span>${escapeHtml(title.slice(start + words.length))}`;
+}
+
+function blockHtml(block: EmailBlock, { light }: Theme): string {
   if (typeof block === "string") return paragraph(escapeHtml(oneLine(block)));
   if ("text" in block) return paragraphs(block.text).join("");
   if ("quote" in block)
-    return `<table ${TABLE} width="100%" style="margin:0 0 16px"><tr><td class="s-box" bgcolor="#e9eff6" style="background:#e9eff6;border-radius:10px;padding:16px 20px 0">${paragraphs(block.quote).join("")}</td></tr></table>`;
+    return `<table ${TABLE} width="100%" style="margin:0 0 20px"><tr><td class="s-box" bgcolor="${light.box}" style="background:${light.box};border-radius:12px;padding:16px 20px 0">${paragraphs(block.quote).join("")}</td></tr></table>`;
   if ("facts" in block)
-    return `<table ${TABLE} style="margin:0 0 16px">${block.facts
+    return `<table ${TABLE} width="100%" style="margin:0 0 20px"><tr><td class="s-box" bgcolor="${light.box}" style="background:${light.box};border-radius:12px;padding:16px 20px 8px"><table ${TABLE}>${block.facts
       .map(
         ([label, value]) =>
-          `<tr><td class="s-muted" valign="top" style="padding:0 16px 8px 0;font-size:14px;line-height:20px;${MUTED};${FONT}">${escapeHtml(oneLine(label))}</td><td class="s-fg" valign="top" style="padding:0 0 8px;font-size:14px;line-height:20px;${FG};${FONT};word-break:break-word">${escapeHtml(oneLine(value))}</td></tr>`,
+          `<tr><td class="s-muted" valign="top" style="padding:0 16px 8px 0;font-size:14px;line-height:20px;${MUTED};${FONT}">${escapeHtml(oneLine(label))}</td><td class="s-fg" valign="top" style="padding:0 0 8px;font-size:14px;line-height:20px;font-weight:600;${FG};${FONT};word-break:break-word">${escapeHtml(oneLine(value))}</td></tr>`,
       )
-      .join("")}</table>`;
+      .join("")}</table></td></tr></table>`;
   const url = escapeHtml(block.url);
   if ("link" in block)
     return paragraph(
       `<a class="s-fg" href="${url}" style="${FG};text-decoration:underline">${escapeHtml(oneLine(block.link))}</a>`,
     );
-  return `<table ${TABLE} style="margin:8px 0 16px"><tr><td class="s-btn" bgcolor="#283347" style="background:#283347;border-radius:10px;mso-padding-alt:12px 20px"><a class="s-btn-text" href="${url}" style="display:inline-block;padding:12px 20px;font-size:16px;line-height:20px;font-weight:600;color:#f5f9ff;text-decoration:none;${FONT}">${escapeHtml(oneLine(block.button))}</a></td></tr></table><p class="s-muted" style="margin:0 0 24px;font-size:13px;line-height:20px;${MUTED};${FONT};word-break:break-all">Or open this link: <a class="s-muted" href="${url}" style="${MUTED};text-decoration:underline">${url}</a></p>`;
+  return `<table ${TABLE} style="margin:8px 0 16px"><tr><td class="s-btn" bgcolor="${light.accent}" style="background:${light.accent};border-radius:10px;mso-padding-alt:14px 24px"><a class="s-btn-text" href="${url}" style="display:inline-block;padding:14px 24px;font-size:16px;line-height:20px;font-weight:600;color:${light.ink};text-decoration:none;${FONT}">${escapeHtml(oneLine(block.button))}</a></td></tr></table><p class="s-muted" style="margin:0 0 24px;font-size:13px;line-height:20px;${MUTED};${FONT};word-break:break-all">Or open this link: <a class="s-muted" href="${url}" style="${MUTED};text-decoration:underline">${url}</a></p>`;
 }
 
 function blockText(block: EmailBlock): string {
@@ -107,12 +160,16 @@ function blockText(block: EmailBlock): string {
 }
 
 export function renderEmail(email: SoroiEmail): RenderedEmail {
+  const theme = THEMES[email.app];
+  const { light } = theme;
   const subject = oneLine(email.subject);
   const title = email.title === undefined ? subject : email.title && oneLine(email.title);
-  const app = escapeHtml(email.app);
   const footer = `Sent by ${email.app}`;
   // The line under the subject in the inbox list.
   const preview = email.body[0] ? escapeHtml(oneLine(blockText(email.body[0])).slice(0, 140)) : "";
+  const heading = title
+    ? `<h1 class="s-fg s-title" style="margin:0;padding:24px 0 36px;font-size:30px;line-height:42px;font-weight:700;letter-spacing:-0.02em;${FG};${FONT};word-break:break-word">${titleHtml(title, email.mark, theme)}</h1>`
+    : '<div style="height:28px;font-size:0;line-height:28px">&nbsp;</div>';
 
   const html = `<!doctype html>
 <html lang="en">
@@ -123,18 +180,24 @@ export function renderEmail(email: SoroiEmail): RenderedEmail {
 <meta name="supported-color-schemes" content="light dark">
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
 <title>${escapeHtml(subject)}</title>
-<style>:root{color-scheme:light dark}
-${DARK}</style>
+<style>${styles(theme)}</style>
 </head>
-<body class="s-bg" bgcolor="#ffffff" style="margin:0;padding:0;background:#ffffff;-webkit-text-size-adjust:100%">
+<body class="s-bg" bgcolor="${light.canvas}" style="margin:0;padding:0;background:${light.canvas};-webkit-text-size-adjust:100%">
 <div style="display:none;max-height:0;overflow:hidden;mso-hide:all">${preview}</div>
-<table ${TABLE} width="100%" class="s-bg" bgcolor="#ffffff" style="background:#ffffff"><tr><td align="center" style="padding:32px 24px">
-<!--[if mso]><table ${TABLE} width="520"><tr><td><![endif]-->
-<table ${TABLE} width="100%" style="max-width:520px"><tr><td align="left">
-<table ${TABLE} style="margin:0 0 32px"><tr><td>${LOGO}</td><td class="s-fg" style="padding:0 0 0 12px;font-size:16px;line-height:24px;font-weight:600;${FG};${FONT}">${app}</td></tr></table>
-${title ? `<h1 class="s-fg" style="margin:0 0 16px;font-size:22px;line-height:30px;font-weight:600;${FG};${FONT};word-break:break-word">${escapeHtml(title)}</h1>\n` : ""}${email.body.map(blockHtml).join("\n")}
-<p class="s-muted" style="margin:32px 0 0;font-size:13px;line-height:20px;${MUTED};${FONT}">${escapeHtml(footer)}</p>
-</td></tr></table>
+<table ${TABLE} width="100%" class="s-bg" bgcolor="${light.canvas}" style="background:${light.canvas}"><tr><td align="center" style="padding:36px 12px">
+<!--[if mso]><table ${TABLE} width="580"><tr><td><![endif]-->
+<table ${TABLE} width="100%" style="max-width:580px">
+<tr><td class="s-side" align="left" style="padding:0 32px"><table ${TABLE} width="100%">
+<tr><td colspan="3" width="31">${LOGO}</td>${GAP}<td class="s-fg" style="font-size:16px;line-height:24px;font-weight:600;${FG};${FONT}">${escapeHtml(email.app)}</td></tr>
+<tr>${thread(light.accent)}${GAP}<td>${heading}</td></tr>
+</table></td></tr>
+<tr><td class="s-sheet s-side" align="left" bgcolor="#ffffff" style="padding:0 32px;background:#ffffff;border-radius:20px"><table ${TABLE} width="100%"><tr>
+<td width="31" valign="top" style="width:31px"><table ${TABLE}><tr>${thread(light.accent, ' height="38"')}</tr></table><table ${TABLE} align="center"><tr><td class="s-line" width="13" height="13" bgcolor="${light.accent}" style="width:13px;height:13px;background:${light.accent};border-radius:7px;font-size:0;line-height:0"></td></tr></table></td>${GAP}
+<td valign="top" style="padding:32px 0 16px">
+${email.body.map((block) => blockHtml(block, theme)).join("\n")}
+</td></tr></table></td></tr>
+<tr><td class="s-side" align="left" style="padding:0 32px"><table ${TABLE}><tr><td width="31" style="width:31px;font-size:0;line-height:0"></td>${GAP}<td class="s-muted" style="padding:20px 0 0;font-size:13px;line-height:20px;${MUTED};${FONT}">${escapeHtml(footer)}</td></tr></table></td></tr>
+</table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table>
 </body>

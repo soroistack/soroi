@@ -25,6 +25,7 @@ test("text from people cannot add HTML or a line of its own", () => {
   const { html, subject, text } = renderEmail({
     app: "Soroi",
     subject: evil,
+    mark: evil,
     body: [evil, { text: evil }, { quote: evil }, { facts: [[evil, evil]] }, { button: evil, url }, { link: evil, url }],
   });
   assert.doesNotMatch(html, /<img/);

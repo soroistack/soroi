@@ -375,6 +375,7 @@ export async function executePurchase(
       await alertOperators(deps, {
         subject: `Soroi Deploy: check ${domain} at ${order.registrar}`,
         title: `Check ${domain} at ${order.registrar}`,
+        mark: domain,
         body: [
           `Registering ${domain} (order ${order.id}) failed twice without a clear answer. Soroi Deploy refunded the card. Check that ${order.registrar} did not register it anyway.`,
         ],
@@ -388,6 +389,7 @@ export async function executePurchase(
       await alertOperators(deps, {
         subject: `Soroi Deploy: ${order.registrar} balance too low`,
         title: `${order.registrar} balance too low`,
+        mark: order.registrar,
         body: [
           `Registering ${domain} failed because the ${order.registrar} balance is too low. Top it up.`,
         ],

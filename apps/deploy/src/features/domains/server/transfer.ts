@@ -252,6 +252,7 @@ export async function executeTransfer(
       await alertOperators(deps, {
         subject: `Soroi Deploy: check the transfer of ${domain} at ${order.registrar}`,
         title: `Check the transfer of ${domain} at ${order.registrar}`,
+        mark: domain,
         body: [
           `Starting the transfer of ${domain} (order ${order.id}) failed twice without a clear answer. Soroi Deploy refunded the card. Check that ${order.registrar} did not start it anyway, and cancel it there if it did.`,
         ],
@@ -265,6 +266,7 @@ export async function executeTransfer(
       await alertOperators(deps, {
         subject: `Soroi Deploy: ${order.registrar} balance too low`,
         title: `${order.registrar} balance too low`,
+        mark: order.registrar,
         body: [
           `Transferring ${domain} failed because the ${order.registrar} balance is too low. Top it up.`,
         ],
@@ -374,6 +376,7 @@ async function completeTransfer(
     order.workspaceId,
     {
       subject: `${order.domain} is now in Soroi Deploy`,
+      mark: order.domain,
       body: [
         nameserversSet
           ? "Soroi Deploy pointed it at Soroi Deploy's nameservers. Your DNS records in Soroi Deploy now answer for it."
@@ -417,6 +420,7 @@ async function failTransfer(
     order.workspaceId,
     {
       subject: `The transfer of ${order.domain} did not go through`,
+      mark: order.domain,
       body: [
         `The transfer to Soroi Deploy failed: ${message}`,
         refunded.status === "refund_failed"
@@ -502,6 +506,7 @@ async function alertIfStuck(
   await alertOperators(deps, {
     subject: `Soroi Deploy: the transfer of ${order.domain} is stuck`,
     title: `The transfer of ${order.domain} is stuck`,
+    mark: order.domain,
     body: [
       `The transfer of ${order.domain} (order ${order.id}) at ${order.registrar} is pending after ${days} days.`,
       state === "error"

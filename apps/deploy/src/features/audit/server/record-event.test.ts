@@ -142,11 +142,11 @@ describe("security alerts", () => {
       ),
     ).toEqual({
       subject: "SSH login: apps-fsn-1",
-      title: "SSH login",
+      mark: "apps-fsn-1",
       body: [
-        "apps-fsn-1 (Kaarel)",
         {
           facts: [
+            ["Workspace", "Kaarel"],
             ["By", "system"],
             ["User", "root"],
             ["From", "203.0.113.7"],

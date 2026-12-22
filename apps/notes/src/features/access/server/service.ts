@@ -91,11 +91,15 @@ async function sendInvite(
 ): Promise<boolean> {
   const inviter = await userName(db, inviterId);
   const title = pageTitle(found.title);
-  const subject = `${inviter} shared "${title}" with you in Soroi Notes`;
+  const heading = {
+    subject: `${inviter} shared "${title}" with you in Soroi Notes`,
+    title: `${inviter} shared ${title} with you`,
+    mark: title,
+  };
   if (hasAccount) {
     return sendEmail({
       to: email,
-      subject,
+      ...heading,
       body: [
         "You can read and edit the page.",
         { button: "Open the page", url: pageUrl(found.id) },
@@ -104,7 +108,7 @@ async function sendInvite(
   }
   return sendEmail({
     to: email,
-    subject,
+    ...heading,
     body: [
       "You can read and edit the page. Make a free Soroi account with this e-mail address to open it.",
       { button: "Make a free account", url: inviteUrl(found.id, email) },

@@ -49,9 +49,12 @@ async function sendInvite(
   const url = accountUrl(
     `/signup?email=${encodeURIComponent(email)}&next=${encodeURIComponent(groupUrl)}`,
   );
+  const groupName = row?.name ?? "a group";
   const sent = await sendEmail({
     to: email,
-    subject: `${inviter} added you to ${row?.name ?? "a group"} in Soroi Split`,
+    subject: `${inviter} added you to ${groupName} in Soroi Split`,
+    title: `${inviter} added you to ${groupName}`,
+    mark: groupName,
     body: [
       `${inviter} shares costs with you. Make a free account with this e-mail address to see the group and your balance.`,
       { button: "Make a free account", url },

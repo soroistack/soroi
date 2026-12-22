@@ -78,6 +78,7 @@ export async function emailNewQuestion(
     ...renderEmail({
       app: "Soroi Support",
       subject: `New question #${row.number}: ${row.subject}`,
+      mark: row.subject,
       body: [
         `${who} asked:`,
         { quote: first.body },

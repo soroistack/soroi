@@ -156,6 +156,7 @@ export async function refundOrder(
     await alertOperators(deps, {
       subject: `Soroi Deploy: refund failed for ${order.domain}`,
       title: `Refund failed for ${order.domain}`,
+      mark: order.domain,
       body: [
         "Create a credit note with a refund for the invoice in Stripe by hand.",
         {

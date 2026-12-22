@@ -224,6 +224,7 @@ export async function renewRegistration(
     await alertOperators(deps, {
       subject: `Soroi Deploy: renewing ${registration.name} failed`,
       title: `Renewing ${registration.name} failed`,
+      mark: registration.name,
       body: [
         `Renewing ${registration.name} at ${registration.registrar} failed: ${result.message}`,
         `Soroi Deploy refunded the card. The domain expires on ${registration.expiresAt.toISOString()}.`,
@@ -364,6 +365,7 @@ export async function runDueRenewals(db: DbOrTx, deps: DomainDeps) {
         registration.workspaceId,
         {
           subject: `Action needed: ${registration.name} was not renewed`,
+          mark: registration.name,
           body: [
             `Soroi Deploy could not renew ${registration.name}: ${outcome.message}`,
             `It expires on ${day(registration.expiresAt)}. Soroi Deploy tries again tomorrow.`,
@@ -435,6 +437,7 @@ export async function sendExpiryReminders(db: DbOrTx, deps: DomainDeps) {
         subject: registration.autoRenew
           ? `${registration.name} renews in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}`
           : `${registration.name} expires in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}`,
+        mark: registration.name,
         body,
       },
       deps,

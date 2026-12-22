@@ -76,6 +76,7 @@ async function notifyChange(db: DbOrTx, actor: Actor, text: string) {
   await sendEmail({
     to: user.email,
     subject: "Your Soroi Split payment details changed",
+    mark: "payment details",
     body: [
       {
         facts: [
@@ -486,10 +487,11 @@ export async function requestDetails(
     .where(eq(authUser.id, row.userId));
   if (!target) return { sent: false };
   const asker = await memberName(db, actor.userId);
-  const amount = owed ? ` ${formatMoney(owed.amount, data.currency)}` : "";
+  const amount = owed ? formatMoney(owed.amount, data.currency) : undefined;
   const sent = await sendEmail({
     to: target.email,
-    subject: `${asker} wants to pay you back${amount}`,
+    subject: `${asker} wants to pay you back${amount ? ` ${amount}` : ""}`,
+    mark: amount ?? "pay you back",
     body: [
       `It is for "${data.name}" on Soroi Split, but you have no payment details yet. Add your IBAN or a Revolut, PayPal or Wise link.`,
       { button: "Add payment details", url: `${env.BASE_URL}/details` },

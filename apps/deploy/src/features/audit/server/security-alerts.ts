@@ -65,6 +65,9 @@ export function alertEmail(
     })
     .slice(0, MAX_DETAIL_LINES);
   const facts: [string, string][] = [
+    ...(workspaceName
+      ? [["Workspace", workspaceName] as [string, string]]
+      : []),
     ["By", `${row.actorType}${actor ? ` ${actor}` : ""}`],
     ...details,
   ];
@@ -76,13 +79,8 @@ export function alertEmail(
   ]);
   return {
     subject: `${title}: ${row.subjectLabel}`,
-    title,
-    body: [
-      workspaceName
-        ? `${row.subjectLabel} (${workspaceName})`
-        : row.subjectLabel,
-      { facts },
-    ],
+    mark: row.subjectLabel,
+    body: [{ facts }],
   };
 }
 

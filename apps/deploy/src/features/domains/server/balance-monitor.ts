@@ -54,6 +54,7 @@ export async function checkRegistrarBalances(db: DbOrTx, deps: DomainDeps) {
       await alertOperators(deps, {
         subject: `Soroi Deploy: ${id} balance is low (${euros(balanceEurCents)})`,
         title: `${id} balance is low`,
+        mark: id,
         body: [
           `The ${id} prepaid balance is ${euros(balanceEurCents)}, below ${euros(config.lowBalanceEurCents)}. Domain purchases and renewals fail and get refunded until it is topped up.`,
         ],
