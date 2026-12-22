@@ -73,7 +73,12 @@ export function WaitingItem({ item }: { item: OutMessage }) {
               hitSlop={8}
               onPress={() => (armed ? deleteQueued(item.id) : setArmed(true))}
             >
-              <Text style={[styles.action, { color: colors.del }]}>
+              <Text
+                style={[
+                  styles.action,
+                  { color: armed ? colors.del : colors.fgMuted },
+                ]}
+              >
                 {armed ? "Tap again to delete" : "Delete"}
               </Text>
             </Pressable>

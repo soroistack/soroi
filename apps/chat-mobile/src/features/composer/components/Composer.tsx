@@ -4,6 +4,7 @@ import type { Draft } from "~/features/messages/format-input";
 import { useEffect, useRef, useState } from "react";
 import { router } from "expo-router";
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -44,6 +45,8 @@ import { HeaderButton } from "~/features/ui/components/HeaderButton";
 import { Icon } from "~/features/ui/components/Icon";
 
 const MAX_BODY = 8000;
+// The field grows with the text by itself on phones. The test build in a browser needs this.
+const grows = Platform.select({ web: { fieldSizing: "content" } as object });
 
 /** Writes a message to a channel or a thread, or changes a sent one. */
 export function Composer({
@@ -196,7 +199,7 @@ export function Composer({
         accessibilityLabel={placeholder}
         placeholderTextColor={colors.fgSubtle}
         selectionColor={colors.accent}
-        style={[styles.input, { color: colors.fg }]}
+        style={[styles.input, grows, { color: colors.fg }]}
       />
       {panel === "format" ? <FormatBar draft={draft} onChange={put} /> : null}
       {panel === "attach" ? (

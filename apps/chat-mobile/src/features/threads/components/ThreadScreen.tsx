@@ -45,7 +45,7 @@ export function ThreadScreen() {
             (message.parentId === params.id && !message.deleted),
         ),
         waiting: outbox.filter((item) => item.parentId === params.id),
-        readUpTo: null,
+        opened: null,
         me: userId,
       }),
     [room, outbox, params.id, userId],

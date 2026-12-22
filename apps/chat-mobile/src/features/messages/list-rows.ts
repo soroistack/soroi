@@ -34,14 +34,15 @@ function startsBlock(message: Message, previous: Message) {
 export function listRows({
   messages,
   waiting,
-  readUpTo,
+  opened,
   me,
   now = new Date(),
 }: {
   messages: Message[];
   waiting: OutMessage[];
-  // The read line when the screen opened. Null shows no "New" line.
-  readUpTo: number | null;
+  // The read line and the newest message when the screen opened. What comes later is no news: the
+  // person sees it come. Null when nothing was new.
+  opened: { readUpTo: number; last: number } | null;
   me: string;
   now?: Date;
 }): ListRow[] {
@@ -59,8 +60,9 @@ export function listRows({
       });
     const firstNew =
       !newShown &&
-      readUpTo !== null &&
-      message.seq > readUpTo &&
+      opened !== null &&
+      message.seq > opened.readUpTo &&
+      message.seq <= opened.last &&
       message.authorId !== me;
     if (firstNew) {
       newShown = true;
@@ -72,7 +74,8 @@ export function listRows({
       message,
       compact:
         !firstNew && !newDay && !!previous && !startsBlock(message, previous),
-      newReplies: readUpTo !== null && (message.lastReplySeq ?? 0) > readUpTo,
+      newReplies:
+        opened !== null && (message.lastReplySeq ?? 0) > opened.readUpTo,
     });
     previous = message;
   }

@@ -22,12 +22,13 @@ import { ConnectionNote } from "~/features/sync/components/ConnectionNote";
 import { useSyncStatus } from "~/features/sync/status";
 import { fonts, useColors } from "~/features/theme/theme";
 
-// The read line when the chat opened, null when nothing was new.
 function openedAt(channelId: string, me: string) {
   const { rooms, reads } = chat();
-  const line = reads[channelId];
-  const { count, notices } = unreadOf(rooms[channelId], line, me);
-  return line !== undefined && count + notices > 0 ? line : null;
+  const readUpTo = reads[channelId];
+  const room = rooms[channelId];
+  const { count, notices } = unreadOf(room, readUpTo, me);
+  if (readUpTo === undefined || !(count + notices)) return null;
+  return { readUpTo, last: room?.messages.at(-1)?.seq ?? 0 };
 }
 
 export function ChannelView({ channel }: { channel: Channel }) {
@@ -40,7 +41,7 @@ export function ChannelView({ channel }: { channel: Channel }) {
   const room = useChat((state) => state.rooms[channel.id]);
   const outbox = useChat((state) => state.outbox);
   const { joined, missing, loadingOlder, older } = useHistory(channel);
-  const [readUpTo] = useState(() => openedAt(channel.id, userId));
+  const [opened] = useState(() => openedAt(channel.id, userId));
   const last = room?.messages.at(-1)?.seq ?? 0;
   const name = chatName(channel, userId, nameOf);
   const title = channel.kind === "channel" ? `#${name}` : name;
@@ -71,10 +72,10 @@ export function ChannelView({ channel }: { channel: Channel }) {
       waiting: outbox.filter(
         (item) => item.channelId === channel.id && !item.parentId,
       ),
-      readUpTo,
+      opened,
       me: userId,
     });
-  }, [room, outbox, channel.id, readUpTo, userId]);
+  }, [room, outbox, channel.id, opened, userId]);
 
   return (
     <KeyboardAvoidingView

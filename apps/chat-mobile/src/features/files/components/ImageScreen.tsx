@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import {
   ScrollView,
@@ -9,9 +8,9 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAccount } from "~/features/account/session";
 import { findMessage } from "~/features/chat/store";
+import { ServerImage } from "~/features/files/components/ServerImage";
 import { openFile } from "~/features/files/local-files";
 import { showError } from "~/features/notice/notice";
-import { authHeaders } from "~/features/sync/api";
 import { useColors } from "~/features/theme/theme";
 import { HeaderButton } from "~/features/ui/components/HeaderButton";
 
@@ -31,11 +30,8 @@ export function ImageScreen() {
         centerContent
         contentContainerStyle={{ minWidth: width, minHeight: height }}
       >
-        <Image
-          source={{
-            uri: `${account.base}/api/files/${params.file}`,
-            headers: authHeaders(account),
-          }}
+        <ServerImage
+          path={`/api/files/${params.file}`}
           accessibilityLabel={file?.name}
           contentFit="contain"
           style={{ width, height }}

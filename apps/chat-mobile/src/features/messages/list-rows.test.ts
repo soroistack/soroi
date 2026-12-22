@@ -26,7 +26,7 @@ it("runs from the newest up, with days, the new line and one block per author", 
     ],
     // m4 arrived over the live stream before its send got the answer.
     waiting: [{ id: "m4" }, { id: "out" }] as OutMessage[],
-    readUpTo: 3,
+    opened: { readUpTo: 3, last: 4 },
     me: "mari",
     now: new Date("2026-12-21T12:00:00"),
   });
