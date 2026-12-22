@@ -23,6 +23,7 @@ import { pool } from "~/platform/db";
 
 const MAX_BODY_BYTES = 64 * 1024;
 const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 
 // Browsers send feedback from any origin.
 export const CORS_HEADERS = {
@@ -51,7 +52,7 @@ const feedbackInput = z.object({
   kind: z.enum(feedbackKinds),
   message: z
     .string()
-    .transform((value) => storable(value.trim(), 10_000))
+    .transform((value) => storable(value.trim(), MAX_BODY_BYTES))
     .pipe(z.string().trim().min(1)),
   email: z.email().max(200).nullable().catch(null),
   release: shortText(200),
@@ -90,10 +91,35 @@ function jsonOf(body: string): unknown {
   }
 }
 
+// The last entry comes from our proxy. The sender can write the entries before it.
 function clientIp(request: Request) {
   return (
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown"
+    request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ??
+    "unknown"
   );
+}
+
+// The hour limit keeps one address from using up the limit of the whole project.
+const allowSender = (sender: string) =>
+  allowHit(`${sender} minute`, 5, MINUTE) &&
+  allowHit(`${sender} hour`, 20, HOUR);
+
+// A body can come without a length. Reading stops at the limit and returns null.
+async function readBody(request: Request) {
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = request.body?.getReader();
+  for (;;) {
+    const part = await reader?.read();
+    if (!part || part.done) break;
+    size += part.value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader?.cancel();
+      return null;
+    }
+    chunks.push(part.value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
 }
 
 const tooLarge = () => json({ error: "The body is larger than 64 KB." }, 413);
@@ -109,13 +135,13 @@ export async function handleFeedback(request: Request) {
   const { key } = check;
   // A server with the secret key sends for many people from one address, so only the project limit counts there.
   if (
-    (!key.secret && !allowHit(`${key.id} ${clientIp(request)}`, 5, MINUTE)) ||
-    !allowHit(key.id, 100, 60 * MINUTE)
+    (!key.secret && !allowSender(`${key.id} ${clientIp(request)}`)) ||
+    !allowHit(key.id, 100, HOUR)
   )
     return json({ error: "Too much feedback. Try again later." }, 429);
 
-  const body = await request.text();
-  if (Buffer.byteLength(body) > MAX_BODY_BYTES) return tooLarge();
+  const body = await readBody(request);
+  if (body === null) return tooLarge();
   const parsed = feedbackInput.safeParse(jsonOf(body));
   if (!parsed.success)
     return json({ error: z.prettifyError(parsed.error) }, 400);

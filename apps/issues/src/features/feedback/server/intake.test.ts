@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { newKeyPair } from "@soroi/suite/project-keys";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { handleFeedback } from "~/features/feedback/server/intake";
+import { allowHit } from "~/features/feedback/server/rate-limit";
 import {
   feedbackProjects,
   setFeedbackTeam,
@@ -147,6 +148,82 @@ describe("feedback intake", () => {
         .status,
     ).toBe(413);
     expect(await findIssues(workspaceId, all)).toHaveLength(0);
+  });
+
+  it("keeps every word of a long report", async () => {
+    const { workspaceId, publicKey } = await project();
+    const message = `Export fails\n${"log line\n".repeat(5_000)}The cause is on this last line.`;
+    expect((await send(publicKey, { kind: "bug", message })).status).toBe(200);
+    const { feedback } = await issueByRef(workspaceId, "WEB-1");
+    expect(feedback?.message).toBe(message);
+  });
+
+  it("stops reading a body without a length at the limit", async () => {
+    const { publicKey } = await project();
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        sent += 16 * 1024;
+        controller.enqueue(new Uint8Array(16 * 1024));
+        if (sent >= 8 * 1024 * 1024) controller.close();
+      },
+    });
+    const response = await handleFeedback(
+      new Request(`http://issues.test/api/sdk/feedback?key=${publicKey}`, {
+        method: "POST",
+        body,
+        duplex: "half",
+      } as RequestInit),
+    );
+    expect(response.status).toBe(413);
+    expect(sent).toBeLessThan(256 * 1024);
+  });
+
+  it("takes the address from the proxy, not from the sender", async () => {
+    const { publicKey } = await project();
+    const statuses: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      const forged = `198.51.100.${i}, 192.0.2.1`;
+      const response = await send(
+        publicKey,
+        { kind: "idea", message: "x" },
+        forged,
+      );
+      statuses.push(response.status);
+    }
+    expect(statuses.at(-1)).toBe(429);
+  });
+
+  it("does not let one address use up the limit of the project", async () => {
+    const { publicKey } = await project();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      for (let minute = 0; minute < 25; minute++) {
+        for (let i = 0; i < 5; i++) await send(publicKey, {});
+        vi.advanceTimersByTime(61_000);
+      }
+      const other = await send(
+        publicKey,
+        { kind: "bug", message: "x" },
+        "192.0.2.2",
+      );
+      expect(other.status).toBe(200);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the hour limit when many addresses fill the memory", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const hour = 60 * 60_000;
+      expect(allowHit("project", 1, hour)).toBe(true);
+      vi.advanceTimersByTime(2 * 60_000);
+      for (let i = 0; i < 10_001; i++) allowHit(`address ${i}`, 5, 60_000);
+      expect(allowHit("project", 1, hour)).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("limits one address to 5 a minute", async () => {

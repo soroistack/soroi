@@ -8,6 +8,12 @@ describe("feedbackTitle", () => {
     );
   });
 
+  it("cuts no emoji in half", () => {
+    expect(feedbackTitle(`${"x".repeat(79)}🎉 done`)).toBe(
+      `${"x".repeat(79)}…`,
+    );
+  });
+
   it("cuts a long line at a word", () => {
     const title = feedbackTitle("The export button does nothing ".repeat(5));
     expect(title).toBe(

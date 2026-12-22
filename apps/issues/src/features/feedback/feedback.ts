@@ -20,7 +20,8 @@ const MAX_TITLE = 80;
 export function feedbackTitle(message: string) {
   const line = (message.trim().split("\n")[0] ?? "").replace(/\s+/g, " ");
   if (line.length <= MAX_TITLE) return line.trim();
-  const cut = line.slice(0, MAX_TITLE);
+  // The cut can leave half of an emoji.
+  const cut = line.slice(0, MAX_TITLE).replace(/\p{Cs}$/u, "");
   const lastSpace = cut.lastIndexOf(" ");
   return `${lastSpace > MAX_TITLE / 2 ? cut.slice(0, lastSpace) : cut}…`;
 }
