@@ -65,16 +65,18 @@ export function CalendarScreen() {
 
   function toggle(item: DayItem) {
     if (item.type !== "task") return;
-    const { when, done } = item.task;
+    const { when, done, undated } = item.task;
     setPlan.mutate(
       {
         pageId: item.task.pageId,
-        when: {
-          date: when.date,
-          time: when.time,
-          endDate: when.endDate,
-          endTime: when.endTime,
-        },
+        when: undated
+          ? null
+          : {
+              date: when.date,
+              time: when.time,
+              endDate: when.endDate,
+              endTime: when.endTime,
+            },
         done: !done,
         today,
       },

@@ -85,10 +85,10 @@ function within(first: DayKey, last: DayKey, start: DayKey, end: DayKey) {
   return from < to ? dayList(from, to) : [];
 }
 
-// Whole days first, then by start time. "until" rows are already running, so they go first.
+// Whole days first, tasks before events as on the web, then by start time. "until" rows are already running, so they go first.
 function rank(item: DayItem) {
   if (item.type === "holiday") return "0";
-  if (!item.time) return item.type === "event" ? "1" : "2";
+  if (!item.time) return item.type === "task" ? "1" : "2";
   if (item.time.startsWith("until")) return "3";
   return `4${item.time.replace("from ", "")}`;
 }
@@ -145,6 +145,26 @@ export function itemsByDay(
         task,
         time: null,
         lateSince: task.when.date,
+      });
+    }
+    // Open tasks without a date show on today too.
+    for (const task of agenda.undated) {
+      add(agenda.today, {
+        type: "task",
+        id: `${task.pageId}:${agenda.today}`,
+        task: {
+          ...task,
+          done: false,
+          undated: true,
+          when: {
+            date: agenda.today,
+            time: null,
+            endDate: null,
+            endTime: null,
+            remind: null,
+          },
+        },
+        time: null,
       });
     }
     const late = new Set(agenda.overdue.map((task) => task.pageId));

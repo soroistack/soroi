@@ -30,6 +30,9 @@ function occurrence(changes: Partial<Occurrence>): Occurrence {
     allDay: false,
     repeat: "none",
     repeatUntil: null,
+    repeatEvery: 1,
+    repeatWeekdays: [],
+    repeatCount: null,
     location: "",
     notes: "",
     seriesStart: start,
@@ -44,6 +47,7 @@ const empty: Agenda = {
   occurrences: [],
   tasks: [],
   overdue: [],
+  undated: [],
   today: "2026-12-05",
   holidays: [],
 };
@@ -123,6 +127,7 @@ describe("itemsByDay", () => {
         },
       ],
       overdue: [],
+      undated: [],
       today: "2026-12-05",
       holidays: [{ date: "2026-12-03", name: "Test day", localName: "Test" }],
     };
@@ -186,6 +191,30 @@ describe("itemsByDay", () => {
     expect(days.get("2026-12-02")).toEqual([]);
     expect(days.get("2026-12-05")).toMatchObject([
       { type: "task", time: null, lateSince: "2026-12-02", task },
+    ]);
+  });
+
+  it("shows an open task without a date on today, before the events", () => {
+    const party = occurrence({
+      title: "Party",
+      allDay: true,
+      start: new Date("2026-12-05T00:00:00Z"),
+      end: new Date("2026-12-06T00:00:00Z"),
+    });
+    const days = itemsByDay(
+      {
+        ...empty,
+        occurrences: [party],
+        undated: [{ pageId: "p3", title: "Water plants" }],
+      },
+      shown,
+      "2026-12-01",
+      "2026-12-08",
+      "UTC",
+    );
+    expect(days.get("2026-12-05")?.map(titleOf)).toEqual([
+      "Water plants",
+      "Party",
     ]);
   });
 });

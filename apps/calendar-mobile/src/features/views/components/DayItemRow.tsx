@@ -17,6 +17,7 @@ function detailOf(item: DayItem) {
     const kind = item.task.done === null ? "Notes page" : "Task";
     if (item.lateSince)
       return `Due ${dayLabel(item.lateSince, "EEE d MMM")} · ${kind}`;
+    if (item.task.undated) return `No date · ${kind}`;
     return item.time ? `${item.time} · ${kind}` : kind;
   }
   const { occurrence, calendar, time } = item;
