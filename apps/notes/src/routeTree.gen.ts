@@ -19,6 +19,8 @@ import { Route as AppTasksRouteImport } from './routes/_app.tasks'
 import { Route as ApiFilesRouteImport } from './routes/api.files'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
+import { Route as LandingFilmRouteImport } from './routes/landing.film'
+import { Route as LandingTrailRouteImport } from './routes/landing.trail'
 import { Route as SShareIdRouteImport } from './routes/s.$shareId'
 import { Route as AppPPageIdRouteImport } from './routes/_app.p.$pageId'
 import { Route as ApiMobileTokenRouteImport } from './routes/api.mobile.token'
@@ -73,6 +75,16 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
   path: '/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LandingFilmRoute = LandingFilmRouteImport.update({
+  id: '/landing/film',
+  path: '/landing/film',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LandingTrailRoute = LandingTrailRouteImport.update({
+  id: '/landing/trail',
+  path: '/landing/trail',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SShareIdRoute = SShareIdRouteImport.update({
   id: '/s/$shareId',
   path: '/s/$shareId',
@@ -104,6 +116,8 @@ export interface FileRoutesByFullPath {
   '/api/files': typeof ApiFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/landing/film': typeof LandingFilmRoute
+  '/landing/trail': typeof LandingTrailRoute
   '/s/$shareId': typeof SShareIdRoute
   '/p/$pageId': typeof AppPPageIdRoute
   '/api/mobile/token': typeof ApiMobileTokenRoute
@@ -118,6 +132,8 @@ export interface FileRoutesByTo {
   '/api/files': typeof ApiFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/landing/film': typeof LandingFilmRoute
+  '/landing/trail': typeof LandingTrailRoute
   '/s/$shareId': typeof SShareIdRoute
   '/': typeof AppIndexRoute
   '/p/$pageId': typeof AppPPageIdRoute
@@ -135,6 +151,8 @@ export interface FileRoutesById {
   '/api/files': typeof ApiFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/landing/film': typeof LandingFilmRoute
+  '/landing/trail': typeof LandingTrailRoute
   '/s/$shareId': typeof SShareIdRoute
   '/_app/': typeof AppIndexRoute
   '/_app/p/$pageId': typeof AppPPageIdRoute
@@ -153,6 +171,8 @@ export interface FileRouteTypes {
     | '/api/files'
     | '/api/health'
     | '/auth/$'
+    | '/landing/film'
+    | '/landing/trail'
     | '/s/$shareId'
     | '/p/$pageId'
     | '/api/mobile/token'
@@ -167,6 +187,8 @@ export interface FileRouteTypes {
     | '/api/files'
     | '/api/health'
     | '/auth/$'
+    | '/landing/film'
+    | '/landing/trail'
     | '/s/$shareId'
     | '/'
     | '/p/$pageId'
@@ -183,6 +205,8 @@ export interface FileRouteTypes {
     | '/api/files'
     | '/api/health'
     | '/auth/$'
+    | '/landing/film'
+    | '/landing/trail'
     | '/s/$shareId'
     | '/_app/'
     | '/_app/p/$pageId'
@@ -198,6 +222,8 @@ export interface RootRouteChildren {
   ApiFilesRoute: typeof ApiFilesRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
+  LandingFilmRoute: typeof LandingFilmRoute
+  LandingTrailRoute: typeof LandingTrailRoute
   SShareIdRoute: typeof SShareIdRoute
   ApiMobileTokenRoute: typeof ApiMobileTokenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
@@ -275,6 +301,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/landing/film': {
+      id: '/landing/film'
+      path: '/landing/film'
+      fullPath: '/landing/film'
+      preLoaderRoute: typeof LandingFilmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/landing/trail': {
+      id: '/landing/trail'
+      path: '/landing/trail'
+      fullPath: '/landing/trail'
+      preLoaderRoute: typeof LandingTrailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/s/$shareId': {
       id: '/s/$shareId'
       path: '/s/$shareId'
@@ -330,6 +370,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFilesRoute: ApiFilesRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
+  LandingFilmRoute: LandingFilmRoute,
+  LandingTrailRoute: LandingTrailRoute,
   SShareIdRoute: SShareIdRoute,
   ApiMobileTokenRoute: ApiMobileTokenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
