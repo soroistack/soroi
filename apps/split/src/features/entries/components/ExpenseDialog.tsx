@@ -1,7 +1,9 @@
 import type { EntryData, GroupData } from "~/features/entries/group-data";
+import { useState } from "react";
 import { Button, cn, ConfirmButton, inputClasses, Modal } from "@soroi/ui";
 import { Trash2 } from "lucide-react";
 import { PayersField } from "~/features/entries/components/PayersField";
+import { ReceiptField } from "~/features/entries/components/ReceiptField";
 import { SplitField } from "~/features/entries/components/SplitField";
 import { useDeleteEntry } from "~/features/entries/components/use-delete-entry";
 import { useExpenseForm } from "~/features/entries/components/use-expense-form";
@@ -19,6 +21,7 @@ export function ExpenseDialog({
   const form = useExpenseForm(group, entry);
   const { save, baseRevision } = useSaveEntry(group.id, entry, onClose);
   const remove = useDeleteEntry(group.id, onClose);
+  const [pasting, setPasting] = useState(false);
 
   return (
     <Modal title={entry ? "Edit expense" : "Add expense"} onClose={onClose}>
@@ -70,9 +73,21 @@ export function ExpenseDialog({
             />
           </label>
         </div>
-        <p className="text-fg-subtle text-caption -mt-3">
-          Tip: type 12.40+8.60 to add up a receipt.
-        </p>
+        <div className="text-caption -mt-3 flex flex-wrap justify-between gap-x-3 gap-y-1">
+          <p className="text-fg-subtle">
+            Tip: type 12.40+8.60 to add up a receipt.
+          </p>
+          {entry || pasting ? null : (
+            <button
+              type="button"
+              onClick={() => setPasting(true)}
+              className="text-accent cursor-pointer hover:underline"
+            >
+              Paste an order or receipt
+            </button>
+          )}
+        </div>
+        {pasting ? <ReceiptField form={form} /> : null}
 
         <PayersField form={form} />
         <SplitField form={form} />
