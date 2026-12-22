@@ -17,7 +17,9 @@ export function ProjectLabel({
     <View style={styles.row}>
       <Dot
         color={
-          project ? projectColor(project.color, colors.fgSubtle) : colors.line
+          project
+            ? projectColor(project.color, colors.fgSubtle)
+            : colors.lineStrong
         }
       />
       <Text

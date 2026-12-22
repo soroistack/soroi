@@ -2,6 +2,7 @@ import Constants from "expo-constants";
 import { Alert, ScrollView, StyleSheet, Text } from "react-native";
 import { signOut, useSession } from "~/features/account/session";
 import { useConnect } from "~/features/account/use-connect";
+import { clockOf } from "~/features/clock/clock";
 import { inExpoGo } from "~/features/live/expo-go";
 import { getValue } from "~/features/store/db";
 import { request } from "~/features/sync/api";
@@ -60,7 +61,7 @@ export function SettingsScreen() {
         </Text>
         <Text style={[styles.note, { color: colors.fgSubtle }]}>
           {status.lastSync
-            ? `Last synced at ${new Date(status.lastSync).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`
+            ? `Last synced at ${clockOf(status.lastSync)}.`
             : "Not synced yet."}{" "}
           Signing out deletes this phone&apos;s access key and its copy of your
           hours.
