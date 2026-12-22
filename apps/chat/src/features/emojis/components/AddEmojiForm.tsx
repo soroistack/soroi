@@ -5,6 +5,7 @@ import { ImagePlus } from "lucide-react";
 import { toast } from "sonner";
 import { uploadEmoji } from "~/features/emojis/components/upload-emoji";
 import {
+  cleanName,
   EMOJI_NAME,
   MAX_EMOJI_SIZE,
   nameFromFile,
@@ -19,7 +20,7 @@ export function AddEmojiForm() {
   const [preview, setPreview] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
-  const clean = name.trim().replace(/^:|:$/g, "").toLowerCase();
+  const clean = cleanName(name);
   const nameOk = EMOJI_NAME.test(clean);
 
   function choose(next: File | undefined) {
@@ -107,7 +108,8 @@ export function AddEmojiForm() {
       </Button>
       <p className="text-fg-subtle text-caption w-full">
         PNG, GIF or WebP up to 256 KB. A name has 2 to 32 characters: lowercase
-        letters, digits, _, + and -.
+        letters, digits, _, + and -. To add more at once, choose Add many and
+        pick several images or one zip.
       </p>
     </form>
   );

@@ -1,10 +1,11 @@
-import type { PackResult } from "~/features/emojis/components/import-pack";
+import type { Pack } from "~/features/emojis/components/read-pack";
 import { useState } from "react";
 import { ConfirmButton, PageHeader } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { AddEmojiForm } from "~/features/emojis/components/AddEmojiForm";
-import { ImportPackButton } from "~/features/emojis/components/ImportPackButton";
+import { AddManyButton } from "~/features/emojis/components/AddManyButton";
+import { PackReview } from "~/features/emojis/components/PackReview";
 import { useEmojis } from "~/features/emojis/components/use-emojis";
 import { emojiUrl } from "~/features/emojis/emoji-name";
 import { useMembers } from "~/features/members/components/use-members";
@@ -17,7 +18,7 @@ export function EmojisPage() {
   const session = useSession();
   const { nameOf } = useMembers();
   const { emojis } = useEmojis();
-  const [result, setResult] = useState<PackResult | null>(null);
+  const [pack, setPack] = useState<Pack | null>(null);
   const remove = useMutation(
     trpc.emojis.delete.mutationOptions({
       onSuccess: () =>
@@ -32,33 +33,19 @@ export function EmojisPage() {
         <PageHeader
           title="Emojis"
           description="The workspace's own emojis. Type them as :name: in messages, or react with them."
-          actions={<ImportPackButton onDone={setResult} />}
+          actions={
+            <AddManyButton disabled={pack !== null} onPicked={setPack} />
+          }
         />
-        <AddEmojiForm />
-        {result ? (
-          <div className="bg-surface/70 rounded-panel flex flex-col gap-2 px-5 py-4 text-sm">
-            <p className="font-medium">
-              Added {result.added.length}{" "}
-              {result.added.length === 1 ? "emoji" : "emojis"}
-              {result.skipped.length
-                ? `, skipped ${result.skipped.length}.`
-                : "."}
-            </p>
-            {result.skipped.length ? (
-              <ul className="text-fg-muted text-caption flex max-h-48 flex-col gap-0.5 overflow-y-auto">
-                {result.skipped.map((item) => (
-                  <li key={item.file}>
-                    {item.file}: {item.reason}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        ) : null}
+        {pack ? (
+          <PackReview pack={pack} onClose={() => setPack(null)} />
+        ) : (
+          <AddEmojiForm />
+        )}
         {emojis.length === 0 ? (
           <p className="text-fg-muted bg-surface/70 rounded-panel px-5 py-6 text-sm">
-            No emojis yet. Add one above, or import a zip of PNG, GIF or WebP
-            images. Each file name becomes the :name:.
+            No emojis yet. Add one above, or choose Add many for several PNG,
+            GIF or WebP images or one zip. Each file name becomes the :name:.
           </p>
         ) : (
           <ul className="flex flex-col">
