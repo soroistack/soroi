@@ -1,7 +1,7 @@
 import type { Account } from "~/features/account/account";
-import type { File } from "expo-file-system";
-import { UploadType } from "expo-file-system";
+import type { RollItem, RollPart } from "~/features/backup/camera-roll.shared";
 import { authHeaders } from "~/features/api/client";
+import { sendPart } from "~/features/backup/camera-roll";
 import { chunks, uploadOutcome } from "~/features/backup/plan";
 
 // `POST /api/known` and `POST /api/upload`, as the desktop app (soroi-desktop apps/soroi-photos
@@ -11,41 +11,35 @@ const KNOWN_BATCH = 500;
 
 export class TokenRefused extends Error {}
 
-/**
- * The hashes the library has. `skipTrash` leaves out items in the Soroi trash, so "Free up space"
- * never deletes the phone's only copy of something that is about to go.
- */
-export async function knownHashes(
-  account: Account,
-  hashes: string[],
-  skipTrash = false,
-) {
+async function askHashes(account: Account, hashes: string[], stored: boolean) {
   const known = new Set<string>();
   for (const batch of chunks([...new Set(hashes)], KNOWN_BATCH)) {
     const res = await fetch(`${account.base}/api/known`, {
       method: "POST",
       headers: { ...authHeaders(account), "Content-Type": "application/json" },
-      body: JSON.stringify({ hashes: batch, skipTrash }),
+      body: JSON.stringify({ hashes: batch, stored }),
     });
     if (res.status === 401) throw new TokenRefused("Sign in again.");
     const body = (await res.json().catch(() => null)) as {
       known?: string[];
       message?: string;
     } | null;
-    if (!res.ok || !body?.known)
+    if (!res.ok || !Array.isArray(body?.known))
       throw new Error(body?.message ?? `Soroi Photos answered ${res.status}.`);
     for (const hash of body.known) known.add(hash);
   }
   return known;
 }
 
-export type Upload = {
-  file: File;
-  name: string;
-  mime: string;
-  /** Milliseconds since 1970. The server dates a file without EXIF by it. */
-  takenAt: number;
-};
+/** The hashes the library has. Trashed items count, so the backup never brings them back. */
+export function knownHashes(account: Account, hashes: string[]) {
+  return askHashes(account, hashes, false);
+}
+
+/** The hashes that are safe on the server: not in the trash, with the whole original on disk. */
+export function storedHashes(account: Account, hashes: string[]) {
+  return askHashes(account, hashes, true);
+}
 
 function timeZone() {
   try {
@@ -55,30 +49,28 @@ function timeZone() {
   }
 }
 
-/**
- * Sends one file as the raw body. On iOS it goes through a background URL session, so it keeps
- * going for a while when the app leaves the screen.
- */
-export async function uploadFile(
+export async function uploadPart(
   account: Account,
-  upload: Upload,
+  item: RollItem,
+  part: RollPart,
+  hash: string,
   onProgress: (sent: number) => void,
   signal: AbortSignal,
 ) {
-  const result = await upload.file.upload(`${account.base}/api/upload`, {
-    httpMethod: "POST",
-    uploadType: UploadType.BINARY_CONTENT,
-    mimeType: upload.mime,
-    headers: {
+  const { status, body } = await sendPart(
+    part,
+    `${account.base}/api/upload`,
+    {
       ...authHeaders(account),
-      "Content-Type": upload.mime,
-      "x-file-name": encodeURIComponent(upload.name),
-      "x-last-modified": String(Math.round(upload.takenAt)),
+      "Content-Type": part.mime,
+      "x-file-name": encodeURIComponent(part.name),
+      "x-content-sha256": hash,
+      // The server dates a file without EXIF by it.
+      "x-last-modified": String(Math.round(item.created)),
       "x-time-zone": timeZone(),
     },
-    sessionType: "background",
-    onProgress: ({ bytesSent }) => onProgress(bytesSent),
+    onProgress,
     signal,
-  });
-  return uploadOutcome(result.status, result.body);
+  );
+  return uploadOutcome(status, body, hash);
 }

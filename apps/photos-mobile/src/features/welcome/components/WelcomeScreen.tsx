@@ -44,8 +44,8 @@ export function WelcomeScreen() {
           style={[styles.body, { color: colors.fgMuted }]}
         >
           Backs up your camera roll to Soroi Photos, as the original files.
-          Browse your library, albums and map, and free up space on the phone
-          once everything is safe.
+          Browse your library, and free up space on the phone once everything is
+          safe.
         </Animated.Text>
       </View>
 

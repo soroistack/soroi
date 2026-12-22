@@ -1,6 +1,5 @@
 import type { Account } from "~/features/account/account";
 import { currentAccount, signOut } from "~/features/account/session";
-import { privateHeaders } from "~/features/private/unlock";
 
 // The Photos web API: tRPC over HTTP with superjson bodies, as the desktop apps call it. Every
 // request carries the phone's token (`ph_…`) as `Authorization: Bearer`.
@@ -28,21 +27,13 @@ function signedOut(): never {
   throw new SignedOutError("Sign in again.");
 }
 
-// A wrong Private password is also UNAUTHORIZED. It must not sign the phone out.
-const PASSWORD_CHECKS = new Set(["private.unlock"]);
-
-async function read<T>(path: string, res: Response): Promise<T> {
-  const ownToken = !PASSWORD_CHECKS.has(path);
-  if (res.status === 401 && ownToken) signedOut();
+async function read<T>(res: Response): Promise<T> {
+  if (res.status === 401) signedOut();
   const body = (await res.json().catch(() => null)) as TrpcAnswer | null;
   if (!body) throw new Error(`Soroi Photos answered ${res.status}.`);
   if (body.error) {
-    const code = body.error.json?.data?.code;
-    if (code === "UNAUTHORIZED" && ownToken) signedOut();
-    throw Object.assign(
-      new Error(body.error.json?.message ?? "The request failed."),
-      { code },
-    );
+    if (body.error.json?.data?.code === "UNAUTHORIZED") signedOut();
+    throw new Error(body.error.json?.message ?? "The request failed.");
   }
   return body.result?.data?.json as T;
 }
@@ -54,9 +45,8 @@ export async function query<T>(path: string, input?: unknown): Promise<T> {
       ? ""
       : `?input=${encodeURIComponent(JSON.stringify({ json: input }))}`;
   return read<T>(
-    path,
     await fetch(`${found.base}/api/trpc/${path}${search}`, {
-      headers: { ...authHeaders(found), ...privateHeaders() },
+      headers: authHeaders(found),
     }),
   );
 }
@@ -64,12 +54,10 @@ export async function query<T>(path: string, input?: unknown): Promise<T> {
 export async function mutate<T>(path: string, input?: unknown): Promise<T> {
   const found = account();
   return read<T>(
-    path,
     await fetch(`${found.base}/api/trpc/${path}`, {
       method: "POST",
       headers: {
         ...authHeaders(found),
-        ...privateHeaders(),
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ json: input ?? null }),

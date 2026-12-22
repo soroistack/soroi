@@ -1,19 +1,7 @@
-import type {
-  AlbumCard,
-  AlbumDetail,
-  MediaDetail,
-  MediaItem,
-  PlacedItem,
-  PrivateStatus,
-} from "~/features/api/types";
-import {
-  QueryClient,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import type { MediaDetail, MediaItem } from "~/features/api/types";
+import { QueryClient, useMutation, useQuery } from "@tanstack/react-query";
+import { onAccountChange } from "~/features/account/session";
 import { mutate, query, SignedOutError } from "~/features/api/client";
-import { setUnlockToken } from "~/features/private/unlock";
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -24,133 +12,45 @@ export const queryClient = new QueryClient({
   },
 });
 
-export const keys = {
-  timeline: ["timeline"] as const,
-  albums: ["albums"] as const,
-  album: (id: string) => ["album", id] as const,
-  places: ["places"] as const,
-  search: (q: string) => ["search", q] as const,
-  detail: (id: string) => ["detail", id] as const,
-  privateStatus: ["private", "status"] as const,
-  privateItems: ["private", "items"] as const,
-};
+onAccountChange(() => queryClient.clear());
+
+const TIMELINE = ["timeline"] as const;
+
+function detailKey(id: string) {
+  return ["detail", id] as const;
+}
 
 export function useTimeline() {
   return useQuery({
-    queryKey: keys.timeline,
+    queryKey: TIMELINE,
     queryFn: () => query<MediaItem[]>("media.timeline"),
   });
 }
 
-export function useAlbums() {
-  return useQuery({
-    queryKey: keys.albums,
-    queryFn: () => query<AlbumCard[]>("albums.list"),
-  });
+/** The backup added photos, or a photo changed. */
+export function refreshTimeline() {
+  void queryClient.invalidateQueries({ queryKey: TIMELINE });
 }
 
-export function useAlbum(id: string) {
+export function useDetail(id: string, enabled: boolean) {
   return useQuery({
-    queryKey: keys.album(id),
-    queryFn: () => query<AlbumDetail>("albums.get", { id }),
-  });
-}
-
-export function usePlaces() {
-  return useQuery({
-    queryKey: keys.places,
-    queryFn: () => query<PlacedItem[]>("media.places"),
-  });
-}
-
-export function useSearch(q: string) {
-  return useQuery({
-    queryKey: keys.search(q),
-    queryFn: () => query<MediaItem[]>("media.search", { q }),
-    enabled: q.trim().length > 0,
-    placeholderData: (previous) => previous,
-  });
-}
-
-export function useDetail(id: string, enabled = true) {
-  return useQuery({
-    queryKey: keys.detail(id),
+    queryKey: detailKey(id),
     queryFn: () => query<MediaDetail>("media.get", { id }),
     enabled,
   });
 }
 
-export function usePrivateStatus() {
-  return useQuery({
-    queryKey: keys.privateStatus,
-    queryFn: () => query<PrivateStatus>("private.status"),
-  });
-}
-
-export function usePrivateItems(unlocked: boolean) {
-  return useQuery({
-    queryKey: keys.privateItems,
-    queryFn: () => query<MediaItem[]>("private.items"),
-    enabled: unlocked,
-    gcTime: 0,
-  });
-}
-
-/** After a change, every list that might show the item loads again. */
-function refreshLists() {
-  void queryClient.invalidateQueries({ queryKey: keys.timeline });
-  void queryClient.invalidateQueries({ queryKey: keys.albums });
-  void queryClient.invalidateQueries({ queryKey: ["album"] });
-  void queryClient.invalidateQueries({ queryKey: keys.places });
-  void queryClient.invalidateQueries({ queryKey: ["search"] });
-  void queryClient.invalidateQueries({ queryKey: ["private"] });
-}
-
-export function useMediaActions() {
-  const client = useQueryClient();
-  const favorite = useMutation({
+export function useFavorite() {
+  return useMutation({
     mutationFn: (input: { ids: string[]; favorite: boolean }) =>
       mutate("media.setFavorite", input),
-    onSuccess: (_, input) => {
-      for (const id of input.ids)
-        client.setQueryData<MediaDetail>(keys.detail(id), (old) =>
-          old ? { ...old, favorite: input.favorite } : old,
-        );
-      refreshLists();
-    },
+    onSuccess: refreshTimeline,
   });
-  const trash = useMutation({
-    mutationFn: (ids: string[]) => mutate("media.trashItems", { ids }),
-    onSuccess: refreshLists,
-  });
-  const hide = useMutation({
-    mutationFn: (ids: string[]) => mutate("private.moveIn", { ids }),
-    onSuccess: refreshLists,
-  });
-  const unhide = useMutation({
-    mutationFn: (ids: string[]) => mutate("private.moveOut", { ids }),
-    onSuccess: refreshLists,
-  });
-  const deletePrivate = useMutation({
-    mutationFn: (ids: string[]) => mutate("private.delete", { ids }),
-    onSuccess: refreshLists,
-  });
-  return { favorite, trash, hide, unhide, deletePrivate };
 }
 
-export function useUnlock() {
+export function useTrash() {
   return useMutation({
-    mutationFn: async (input: { password: string; create: boolean }) => {
-      const answer = await mutate<{ token: string | null } | null>(
-        input.create ? "private.createPassword" : "private.unlock",
-        { password: input.password },
-      );
-      if (!answer?.token)
-        throw new Error("Update Soroi Photos on the server to open Private.");
-      setUnlockToken(answer.token);
-    },
-    onSuccess: () =>
-      void queryClient.invalidateQueries({ queryKey: ["private"] }),
+    mutationFn: (ids: string[]) => mutate("media.trashItems", { ids }),
+    onSuccess: refreshTimeline,
   });
 }
-

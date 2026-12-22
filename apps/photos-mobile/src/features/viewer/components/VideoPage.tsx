@@ -13,17 +13,15 @@ export function VideoPage({
   width,
   height,
   active,
-  locked,
 }: {
   item: MediaItem;
   width: number;
   height: number;
   active: boolean;
-  locked: boolean;
 }) {
   const player = useVideoPlayer(
     active
-      ? { uri: mediaUrl(item.id, "original"), headers: mediaHeaders(locked) }
+      ? { uri: mediaUrl(item.id, "original"), headers: mediaHeaders() }
       : null,
   );
 
@@ -37,10 +35,10 @@ export function VideoPage({
       <View style={[styles.page, { width, height }]}>
         {item.hasThumb ? (
           <Image
-            source={mediaSource(item.id, "thumb", locked)}
+            source={mediaSource(item.id, "thumb")}
             style={{ width, height }}
             contentFit="contain"
-            cachePolicy={locked ? "none" : "disk"}
+            cachePolicy="disk"
           />
         ) : null}
         <View style={styles.play}>

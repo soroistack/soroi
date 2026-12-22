@@ -27,14 +27,12 @@ function tileRows(items: MediaItem[], columns: number, prefix: string) {
   return rows;
 }
 
-/** Items come newest first. With `byDay` off, the grid keeps their order without headings. */
+/** Items come newest first. */
 export function gridRows(
   items: MediaItem[],
   columns: number,
   today: string,
-  byDay = true,
 ): GridRow[] {
-  if (!byDay) return tileRows(items, columns, "all");
   const days: { day: string; items: MediaItem[] }[] = [];
   for (const item of items) {
     const day = item.takenAt.slice(0, 10);

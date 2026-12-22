@@ -8,23 +8,21 @@ export function PhotoPage({
   item,
   width,
   height,
-  locked,
   onTap,
 }: {
   item: MediaItem;
   width: number;
   height: number;
-  locked: boolean;
   onTap: () => void;
 }) {
   const image = (
     <Image
-      source={mediaSource(item.id, item.hasThumb ? "preview" : "original", locked)}
-      placeholder={item.hasThumb ? mediaSource(item.id, "thumb", locked) : undefined}
+      source={mediaSource(item.id, item.hasThumb ? "preview" : "original")}
+      placeholder={item.hasThumb ? mediaSource(item.id, "thumb") : undefined}
       placeholderContentFit="contain"
       style={{ width, height }}
       contentFit="contain"
-      cachePolicy={locked ? "none" : "disk"}
+      cachePolicy="disk"
       recyclingKey={item.id}
       transition={150}
     />

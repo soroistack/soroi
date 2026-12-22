@@ -1,6 +1,6 @@
 // Pure rules of the backup, kept apart from Expo so the tests can run them.
 
-// The server's list (apps/photos `TYPES_BY_EXTENSION` in ingest.ts). It refuses other files.
+// The server's list (apps/photos `TYPES_BY_EXTENSION` in ingest.ts).
 const TYPES: Record<string, string> = {
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
@@ -41,8 +41,18 @@ function baseOf(name: string) {
   return dot > 0 ? name.slice(0, dot) : name;
 }
 
-export function mimeOf(name: string) {
-  return TYPES[extensionOf(name)] ?? null;
+/** The type to send. The server takes any photo or video type, so an unknown extension still goes. */
+export function mimeOf(name: string, kind: "photo" | "video") {
+  return (
+    TYPES[extensionOf(name)] ??
+    (kind === "video" ? "video/unknown" : "image/unknown")
+  );
+}
+
+/** The name of an edited version, next to its original: IMG_0001.HEIC and IMG_0001-edited.JPG. */
+export function editedName(name: string, editedUri: string) {
+  const extension = extensionOf(editedUri) || extensionOf(name);
+  return `${baseOf(name)}-edited.${extension.toUpperCase()}`;
 }
 
 /**
@@ -54,10 +64,12 @@ export function liveVideoName(photoName: string, videoName: string) {
   return `${baseOf(photoName)}.${extension.toUpperCase()}`;
 }
 
-/** Wi-Fi only allows Wi-Fi and a cable. Off, any connection works. */
-export function networkAllows(type: string | undefined, wifiOnly: boolean) {
-  if (!wifiOnly) return true;
-  return type === "WIFI" || type === "ETHERNET";
+/** Wi-Fi only never uses mobile data. */
+export function networkAllows(
+  connection: "none" | "wifi" | "mobile",
+  wifiOnly: boolean,
+) {
+  return connection === "wifi" || (connection === "mobile" && !wifiOnly);
 }
 
 /** Splits a list into runs of `size`. */
@@ -68,23 +80,32 @@ export function chunks<T>(items: T[], size: number) {
   return out;
 }
 
-/** What the server did with one upload, from its status and body. */
-export function uploadOutcome(status: number, body: string) {
-  let parsed: { status?: string; message?: string } = {};
+/** How long a file waits after `tries` failed uploads: a minute, then twice as long, up to 6 hours. */
+export function retryDelay(tries: number) {
+  return Math.min(60_000 * 2 ** (tries - 1), 6 * 60 * 60_000);
+}
+
+/**
+ * What the server did with one upload. Only an answer that names the hash of the file counts as
+ * backed up: a Wi-Fi login page also answers 200.
+ */
+export function uploadOutcome(status: number, body: string, hash: string) {
+  let parsed: { status?: string; sha256?: string; message?: string } = {};
   try {
     parsed = JSON.parse(body) as typeof parsed;
   } catch {
-    // An HTML error page from a proxy.
+    // An HTML page from a proxy or a Wi-Fi login.
   }
-  if (status === 200 && (parsed.status === "added" || parsed.status === "duplicate"))
-    return { kind: "done" as const, added: parsed.status === "added" };
+  if (
+    status === 200 &&
+    parsed.sha256 === hash &&
+    (parsed.status === "added" || parsed.status === "duplicate")
+  )
+    return { kind: "done" as const };
   if (status === 401) return { kind: "signed-out" as const };
-  // The server will never take this file, so the backup stops asking.
-  if (status === 413 || status === 415)
-    return {
-      kind: "refused" as const,
-      message: parsed.message ?? "Soroi Photos does not take this file.",
-    };
+  // Only the server's own answer is final. A proxy with a lower size limit also sends 413.
+  if ((status === 413 || status === 415) && parsed.message)
+    return { kind: "refused" as const, message: parsed.message };
   return {
     kind: "failed" as const,
     message: parsed.message ?? `Soroi Photos answered ${status}.`,
@@ -101,26 +122,37 @@ export type Phase =
   | "no-permission"
   | "error";
 
-/** The one line on top of the library. */
-export function headline(phase: Phase, waiting: number, message: string | null) {
-  const left =
-    waiting === 1 ? "1 item left" : `${waiting.toLocaleString("en")} items left`;
+function itemsLeft(count: number) {
+  return count === 1
+    ? "1 item left"
+    : `${count.toLocaleString("en")} items left`;
+}
+
+/** The one line that says what the backup does. */
+export function headline(phase: Phase, waiting: number) {
+  const left = waiting ? ` · ${itemsLeft(waiting)}` : "";
   switch (phase) {
     case "off":
-      return "Backup is off";
+      return `Backup is off${left}`;
     case "scanning":
-      return "Looking for new photos…";
+      return "Looking for new photos";
     case "uploading":
-      return `Backing up · ${left}`;
+      return `Backing up${left}`;
     case "waiting-wifi":
-      return waiting ? `Waiting for Wi-Fi · ${left}` : "Waiting for Wi-Fi";
+      return `Waiting for Wi-Fi${left}`;
     case "offline":
-      return waiting ? `Offline · ${left}` : "Offline";
+      return `No connection${left}`;
     case "no-permission":
       return "Photos needs access to your photos";
     case "error":
-      return message ?? "Backup stopped. It tries again soon.";
+      return `Trying again soon${left}`;
     case "idle":
-      return waiting ? `${left} to back up` : "Backed up";
+      return waiting ? itemsLeft(waiting) : "Everything is backed up";
   }
+}
+
+export function sizeLabel(bytes: number) {
+  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
+  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }

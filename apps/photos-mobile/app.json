@@ -51,10 +51,7 @@
           "photosPermission": "Photos backs up your photos and videos to your Soroi library.",
           "savePhotosPermission": false,
           "isAccessMediaLocationEnabled": true,
-          "granularPermissions": [
-            "photo",
-            "video"
-          ]
+          "granularPermissions": ["photo", "video"]
         }
       ],
       "expo-background-task",

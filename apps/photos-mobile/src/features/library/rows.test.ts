@@ -52,10 +52,4 @@ describe("gridRows", () => {
     expect(rows[0]).toMatchObject({ label: "Today", place: "Tallinn" });
     expect(gridOrder(rows).map((row) => row.id)).toEqual(["a", "b", "c", "z"]);
   });
-
-  it("keeps the order without headings", () => {
-    const rows = gridRows(items, 3, "2026-12-11", false);
-    expect(rows).toHaveLength(2);
-    expect(gridOrder(rows).map((row) => row.id)).toEqual(["c", "b", "a", "z"]);
-  });
 });

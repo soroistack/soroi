@@ -7,14 +7,14 @@ import {
 } from "~/features/account/account";
 
 // The signed-in account, shared by the screens and the backup. undefined while the account is read
-// at start-up, null when signed out. Signing in or out runs the `onChange` hooks, so the backup can
-// forget what it sent for the person before.
+// at start-up, null when signed out.
 
 type Session = { account: Account | null | undefined; expired: boolean };
 
 let session: Session = { account: undefined, expired: false };
 const listeners = new Set<() => void>();
-const changeHooks = new Set<() => Promise<void> | void>();
+type ChangeHook = (account: Account | null) => Promise<void> | void;
+const changeHooks = new Set<ChangeHook>();
 
 function set(next: Session) {
   session = next;
@@ -36,12 +36,12 @@ export function useSession() {
 }
 
 /** Runs when a person signs in or out, before the screens change. */
-export function onAccountChange(hook: () => Promise<void> | void) {
+export function onAccountChange(hook: ChangeHook) {
   changeHooks.add(hook);
 }
 
-async function runHooks() {
-  for (const hook of changeHooks) await hook();
+async function runHooks(account: Account | null) {
+  for (const hook of changeHooks) await hook(account);
 }
 
 export async function startSession() {
@@ -55,15 +55,14 @@ export async function readAccount() {
 }
 
 export async function signIn(account: Account) {
-  const before = currentAccount();
+  await runHooks(account);
   await saveAccount(account);
-  if (before?.email !== account.email) await runHooks();
   set({ account, expired: false });
 }
 
 /** `expired` is true when the server refused the token, so the welcome screen can say why. */
 export async function signOut(expired = false) {
   await forgetAccount();
-  await runHooks();
+  await runHooks(null);
   set({ account: null, expired });
 }

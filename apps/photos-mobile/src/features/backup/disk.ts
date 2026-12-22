@@ -15,8 +15,3 @@ export function readJson<T>(name: string, fallback: T): T {
 export function writeJson(name: string, value: unknown) {
   new File(Paths.document, name).writeSync(JSON.stringify(value));
 }
-
-export function removeJson(name: string) {
-  const file = new File(Paths.document, name);
-  if (file.exists) file.delete();
-}

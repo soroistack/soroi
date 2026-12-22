@@ -1,14 +1,9 @@
 import type { MediaItem } from "~/features/api/types";
 import { StyleSheet, Text, View } from "react-native";
 import { useDetail } from "~/features/api/queries";
+import { sizeLabel } from "~/features/backup/plan";
 import { fullLabel } from "~/features/library/dates";
 import { fonts, viewer } from "~/features/theme/theme";
-
-function sizeLabel(bytes: number) {
-  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
-  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}
 
 /** The date and place under the photo. With `open`, the file, camera and albums too. */
 export function ViewerInfo({ item, open }: { item: MediaItem; open: boolean }) {

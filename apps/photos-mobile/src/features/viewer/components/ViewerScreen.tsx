@@ -2,51 +2,17 @@ import type { MediaItem } from "~/features/api/types";
 import { useEffect, useMemo, useState } from "react";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
-import {
-  ActionSheetIOS,
-  Alert,
-  FlatList,
-  Platform,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { FlatList, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useMediaActions } from "~/features/api/queries";
+import { useFavorite, useTrash } from "~/features/api/queries";
 import { viewer } from "~/features/theme/theme";
+import { confirm, tell } from "~/features/ui/confirm";
 import { PhotoPage } from "~/features/viewer/components/PhotoPage";
 import { VideoPage } from "~/features/viewer/components/VideoPage";
 import { ViewerButton } from "~/features/viewer/components/ViewerButton";
 import { ViewerInfo } from "~/features/viewer/components/ViewerInfo";
 import { viewerList } from "~/features/viewer/viewer-list";
-
-type Choice = { label: string; danger?: boolean; run: () => void };
-
-function choose(title: string, choices: Choice[]) {
-  if (Platform.OS === "ios") {
-    ActionSheetIOS.showActionSheetWithOptions(
-      {
-        title,
-        options: [...choices.map((choice) => choice.label), "Cancel"],
-        cancelButtonIndex: choices.length,
-        destructiveButtonIndex: choices.flatMap((choice, i) =>
-          choice.danger ? [i] : [],
-        ),
-      },
-      (index) => choices[index]?.run(),
-    );
-    return;
-  }
-  Alert.alert(title, undefined, [
-    ...choices.map((choice) => ({
-      text: choice.label,
-      style: choice.danger ? ("destructive" as const) : ("default" as const),
-      onPress: choice.run,
-    })),
-    { text: "Cancel", style: "cancel" as const },
-  ]);
-}
 
 /** Full-screen photos and videos. A swipe goes to the next tile of the grid it came from. */
 export function ViewerScreen() {
@@ -54,14 +20,17 @@ export function ViewerScreen() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const start = useMemo(() => viewerList(), []);
-  const [items, setItems] = useState<MediaItem[]>(start.items);
+  const [items, setItems] = useState<MediaItem[]>(start);
   const [index, setIndex] = useState(() =>
-    Math.max(0, start.items.findIndex((item) => item.id === id)),
+    Math.max(
+      0,
+      start.findIndex((item) => item.id === id),
+    ),
   );
   const [bars, setBars] = useState(true);
   const [info, setInfo] = useState(false);
-  const actions = useMediaActions();
-  const locked = start.locked;
+  const favorites = useFavorite();
+  const trash = useTrash();
   const item = items[index];
 
   // After Android restores a killed app, the grid's list is gone. The viewer then closes.
@@ -71,7 +40,7 @@ export function ViewerScreen() {
 
   if (!item) return null;
 
-  // Trash and Private take the item out of this list. The next one shows, or the viewer closes.
+  // The next photo shows, or the viewer closes.
   function drop(gone: MediaItem) {
     void notificationAsync(NotificationFeedbackType.Success);
     const next = items.filter((entry) => entry.id !== gone.id);
@@ -90,38 +59,20 @@ export function ViewerScreen() {
         entry.id === current.id ? { ...entry, favorite } : entry,
       ),
     );
-    actions.favorite.mutate({ ids: [current.id], favorite });
+    favorites.mutate({ ids: [current.id], favorite });
   }
 
-  function more(current: MediaItem) {
-    const ids = [current.id];
-    const choices: Choice[] = locked
-      ? [
-          {
-            label: "Move out of Private",
-            run: () => actions.unhide.mutate(ids, { onSuccess: () => drop(current) }),
-          },
-          {
-            label: "Delete forever",
-            danger: true,
-            run: () =>
-              actions.deletePrivate.mutate(ids, {
-                onSuccess: () => drop(current),
-              }),
-          },
-        ]
-      : [
-          {
-            label: "Move to Private",
-            run: () => actions.hide.mutate(ids, { onSuccess: () => drop(current) }),
-          },
-          {
-            label: "Move to trash",
-            danger: true,
-            run: () => actions.trash.mutate(ids, { onSuccess: () => drop(current) }),
-          },
-        ];
-    choose(current.fileName, choices);
+  async function moveToTrash(current: MediaItem) {
+    const sure = await confirm(
+      "Move to trash?",
+      "It leaves your Soroi library on every device and is deleted for good after 30 days. A copy on this phone stays.",
+      "Move to trash",
+    );
+    if (!sure) return;
+    trash.mutate([current.id], {
+      onSuccess: () => drop(current),
+      onError: (error) => tell("Could not move it to the trash", error.message),
+    });
   }
 
   return (
@@ -131,7 +82,11 @@ export function ViewerScreen() {
         horizontal
         pagingEnabled
         initialScrollIndex={index}
-        getItemLayout={(_, at) => ({ length: width, offset: width * at, index: at })}
+        getItemLayout={(_, at) => ({
+          length: width,
+          offset: width * at,
+          index: at,
+        })}
         keyExtractor={(entry) => entry.id}
         showsHorizontalScrollIndicator={false}
         windowSize={3}
@@ -147,14 +102,12 @@ export function ViewerScreen() {
               width={width}
               height={height}
               active={at === index}
-              locked={locked}
             />
           ) : (
             <PhotoPage
               item={entry}
               width={width}
               height={height}
-              locked={locked}
               onTap={() => setBars((shown) => !shown)}
             />
           )
@@ -165,23 +118,34 @@ export function ViewerScreen() {
           <Animated.View
             entering={FadeIn.duration(150)}
             exiting={FadeOut.duration(150)}
-            style={[styles.top, { paddingTop: insets.top, backgroundColor: viewer.bar }]}
+            style={[
+              styles.top,
+              { paddingTop: insets.top, backgroundColor: viewer.bar },
+            ]}
           >
-            <ViewerButton icon="back" label="Back" onPress={() => router.back()} />
+            <ViewerButton
+              icon="back"
+              label="Back"
+              onPress={() => router.back()}
+            />
             <View style={styles.actions}>
-              {locked ? null : (
-                <ViewerButton
-                  icon={item.favorite ? "heartFill" : "heart"}
-                  label={item.favorite ? "Remove from favorites" : "Add to favorites"}
-                  onPress={() => toggleFavorite(item)}
-                />
-              )}
+              <ViewerButton
+                icon={item.favorite ? "heartFill" : "heart"}
+                label={
+                  item.favorite ? "Remove from favorites" : "Add to favorites"
+                }
+                onPress={() => toggleFavorite(item)}
+              />
               <ViewerButton
                 icon="info"
                 label="Info"
                 onPress={() => setInfo((open) => !open)}
               />
-              <ViewerButton icon="more" label="More" onPress={() => more(item)} />
+              <ViewerButton
+                icon="trash"
+                label="Move to trash"
+                onPress={() => void moveToTrash(item)}
+              />
             </View>
           </Animated.View>
           <Animated.View
@@ -189,7 +153,10 @@ export function ViewerScreen() {
             exiting={FadeOut.duration(150)}
             style={[
               styles.bottom,
-              { paddingBottom: insets.bottom + 12, backgroundColor: viewer.bar },
+              {
+                paddingBottom: insets.bottom + 12,
+                backgroundColor: viewer.bar,
+              },
             ]}
           >
             <ViewerInfo item={item} open={info} />

@@ -1,29 +1,93 @@
-import { deleteAssetsAsync } from "expo-media-library/legacy";
-import { readAccount } from "~/features/account/session";
-import { knownHashes } from "~/features/backup/api";
-import { allAssets, backedUpHashes } from "~/features/backup/engine";
+import type { RollItem } from "~/features/backup/camera-roll.shared";
+import { readAccount, signOut } from "~/features/account/session";
+import { storedHashes, TokenRefused } from "~/features/backup/api";
+import {
+  deleteFromPhone,
+  hashOf,
+  listRoll,
+  partsOf,
+  releaseParts,
+} from "~/features/backup/camera-roll";
+import { doneFor, forgetDone, saveLedger } from "~/features/backup/ledger";
 
-/** The phone's photos and videos that this phone backed up, with the hashes it sent. */
-export async function findFreeable() {
-  const assets = await allAssets();
-  const hashes = backedUpHashes(assets.map((asset) => asset.id));
-  return { ids: [...hashes.keys()], hashes };
+// "Free up space". Three things must agree before an item is given to the phone's delete question:
+// the ledger says this phone backed it up, the file on the phone still has those hashes, and the
+// server has just confirmed each hash.
+
+/** Android refuses a delete question about thousands of items at once. */
+const MOST = 500;
+
+export type Freeable = { item: RollItem; bytes: number };
+
+async function confirmed(hashes: string[]) {
+  const account = await readAccount();
+  if (!account) return new Set<string>();
+  try {
+    return await storedHashes(account, hashes);
+  } catch (error) {
+    if (error instanceof TokenRefused) await signOut(true);
+    throw error;
+  }
+}
+
+/** The items to offer, oldest first. */
+export async function findFreeable(): Promise<Freeable[]> {
+  const backedUp = (await listRoll()).flatMap((item) => {
+    const done = doneFor(item);
+    return done && !done.exported ? [{ item, done }] : [];
+  });
+  const safe = await confirmed(backedUp.flatMap(({ done }) => done.hashes));
+  return backedUp
+    .filter(({ done }) => done.hashes.every((hash) => safe.has(hash)))
+    .map(({ item, done }) => ({ item, bytes: done.bytes }))
+    .reverse()
+    .slice(0, MOST);
+}
+
+async function unchanged(item: RollItem) {
+  const done = doneFor(item);
+  if (!done) return false;
+  const parts = await partsOf(item);
+  try {
+    const hashes: string[] = [];
+    for (const part of parts) hashes.push(await hashOf(part));
+    if (hashes.join() === done.hashes.join()) return true;
+    // Different bytes under the same modified time. The next pass backs them up.
+    forgetDone(item);
+    saveLedger();
+    return false;
+  } finally {
+    releaseParts(parts);
+  }
 }
 
 /**
- * Deletes the phone's copies of backed-up items. It asks the server first and keeps every item
- * whose file is not in the library, or only in its trash. iOS asks the person to confirm and keeps
- * the items in Recently Deleted for 30 days. Resolves to the number deleted.
+ * Checks each item again and lets the phone ask the person. Resolves to the items that are gone
+ * from the phone, also when the person says no.
  */
-export async function freeUpSpace() {
-  const account = await readAccount();
-  if (!account) return 0;
-  const { ids, hashes } = await findFreeable();
-  if (!ids.length) return 0;
-  const known = await knownHashes(account, [...hashes.values()].flat(), true);
-  const safe = ids.filter((id) =>
-    (hashes.get(id) ?? []).every((hash) => known.has(hash)),
+export async function freeUp(
+  items: RollItem[],
+  onChecked: (count: number) => void,
+) {
+  const same: RollItem[] = [];
+  for (const [index, item] of items.entries()) {
+    if (await unchanged(item).catch(() => false)) same.push(item);
+    onChecked(index + 1);
+  }
+  const safe = await confirmed(
+    same.flatMap((item) => doneFor(item)?.hashes ?? []),
   );
-  if (!safe.length) return 0;
-  return (await deleteAssetsAsync(safe)) ? safe.length : 0;
+  const now = new Map(
+    (await listRoll()).map((item) => [item.id, item.modified]),
+  );
+  const ready = same.filter(
+    (item) =>
+      now.get(item.id) === item.modified &&
+      doneFor(item)?.hashes.every((hash) => safe.has(hash)),
+  );
+  if (!ready.length) return [];
+  // "No" in the phone's question is an error here. The list below says what is really gone.
+  await deleteFromPhone(ready.map((item) => item.id)).catch(() => undefined);
+  const left = new Set((await listRoll()).map((item) => item.id));
+  return ready.filter((item) => !left.has(item.id));
 }

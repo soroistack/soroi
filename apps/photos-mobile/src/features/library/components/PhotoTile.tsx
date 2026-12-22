@@ -9,12 +9,10 @@ import { Icon } from "~/features/ui/components/Icon";
 export function PhotoTile({
   item,
   size,
-  locked,
   onPress,
 }: {
   item: MediaItem;
   size: number;
-  locked: boolean;
   onPress: () => void;
 }) {
   const colors = useColors();
@@ -30,10 +28,10 @@ export function PhotoTile({
     >
       {item.hasThumb ? (
         <Image
-          source={mediaSource(item.id, "thumb", locked)}
+          source={mediaSource(item.id, "thumb")}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
-          cachePolicy={locked ? "none" : "disk"}
+          cachePolicy="disk"
           recyclingKey={item.id}
           transition={120}
         />
@@ -66,7 +64,12 @@ const shadow = {
 };
 
 const styles = StyleSheet.create({
-  noThumb: { flex: 1, alignItems: "center", justifyContent: "center", padding: 6 },
+  noThumb: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 6,
+  },
   name: { fontFamily: fonts.mono, fontSize: 10, textAlign: "center" },
   duration: {
     position: "absolute",

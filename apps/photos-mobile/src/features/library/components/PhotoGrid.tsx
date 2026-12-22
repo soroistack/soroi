@@ -11,28 +11,22 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { PhotoTile } from "~/features/library/components/PhotoTile";
 import { todayKey } from "~/features/library/dates";
 import { gridOrder, gridRows } from "~/features/library/rows";
-import { PhotoTile } from "~/features/library/components/PhotoTile";
 import { fonts, useColors } from "~/features/theme/theme";
 import { setViewerList } from "~/features/viewer/viewer-list";
 
 const GAP = 2;
 
-/** The photos of a list in day sections, or in their own order without headings. */
+/** Photos in day sections. */
 export function PhotoGrid({
   items,
-  byDay = true,
-  locked = false,
-  header,
   empty,
   refreshing = false,
   onRefresh,
 }: {
   items: MediaItem[];
-  byDay?: boolean;
-  locked?: boolean;
-  header?: ReactElement;
   empty?: ReactElement;
   refreshing?: boolean;
   onRefresh?: () => void;
@@ -42,13 +36,13 @@ export function PhotoGrid({
   const columns = Math.max(3, Math.round(width / 120));
   const size = (width - GAP * (columns - 1)) / columns;
   const rows = useMemo(
-    () => gridRows(items, columns, todayKey(), byDay),
-    [items, columns, byDay],
+    () => gridRows(items, columns, todayKey()),
+    [items, columns],
   );
   const order = useMemo(() => gridOrder(rows), [rows]);
 
   function open(item: MediaItem) {
-    setViewerList(order, locked);
+    setViewerList(order);
     router.push({ pathname: "/photo/[id]", params: { id: item.id } });
   }
 
@@ -76,7 +70,6 @@ export function PhotoGrid({
             key={item.id}
             item={item}
             size={size}
-            locked={locked}
             onPress={() => open(item)}
           />
         ))}
@@ -89,7 +82,6 @@ export function PhotoGrid({
       data={rows}
       keyExtractor={(row) => row.key}
       renderItem={renderRow}
-      ListHeaderComponent={header}
       ListEmptyComponent={empty}
       initialNumToRender={12}
       windowSize={9}

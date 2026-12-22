@@ -13,7 +13,3 @@ export function readJson<T>(name: string, fallback: T): T {
 export function writeJson(name: string, value: unknown) {
   localStorage.setItem(name, JSON.stringify(value));
 }
-
-export function removeJson(name: string) {
-  localStorage.removeItem(name);
-}

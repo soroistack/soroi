@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
-import { Alert } from "react-native";
 import { connectToSoroi } from "~/features/account/connect";
 import { signIn } from "~/features/account/session";
+import { tell } from "~/features/ui/confirm";
 
 /** Signs in to Soroi in the system browser. Resolves to true once the phone is signed in. */
 export function useConnect() {
@@ -17,7 +17,7 @@ export function useConnect() {
       void notificationAsync(NotificationFeedbackType.Success);
       return true;
     } catch (error) {
-      Alert.alert(
+      tell(
         "Could not sign in",
         error instanceof Error ? error.message : "Try again.",
       );
