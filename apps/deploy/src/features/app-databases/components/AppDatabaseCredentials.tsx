@@ -1,17 +1,19 @@
 import type { AppDatabaseState } from "~/features/app-databases/components/use-app-database-reveal";
 import { Eye, KeyRound, TriangleAlert } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { Button } from "~/ui/Button";
 import { CopyButton } from "~/ui/CopyButton";
 import { fadeRise } from "~/ui/motion-presets";
 
 // A new password waits here until its owner reveals it. Dokkr wipes its copy on reveal.
 export function AppDatabaseCredentials({ state }: { state: AppDatabaseState }) {
+  const canManage = useCanManage();
   const { pending, revealed } = state;
   const role = state.data.database?.role ?? "";
   return (
     <AnimatePresence initial={false}>
-      {pending || revealed ? (
+      {canManage && (pending || revealed) ? (
         <motion.section
           key="credentials"
           variants={fadeRise}

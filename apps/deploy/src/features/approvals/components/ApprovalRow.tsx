@@ -17,15 +17,18 @@ export function ApprovalRow({
   plan: Plan;
   agentNames: Record<string, string>;
   selected: boolean;
-  onSelectedChange: (selected: boolean) => void;
+  // Only for a person who may approve.
+  onSelectedChange?: (selected: boolean) => void;
 }) {
   return (
     <div className="hover:bg-raised/50 flex items-center gap-3 pl-4 transition-colors sm:pl-5">
-      <Checkbox
-        aria-label={`Select "${plan.summary}"`}
-        checked={selected}
-        onCheckedChange={(checked) => onSelectedChange(checked)}
-      />
+      {onSelectedChange ? (
+        <Checkbox
+          aria-label={`Select "${plan.summary}"`}
+          checked={selected}
+          onCheckedChange={(checked) => onSelectedChange(checked)}
+        />
+      ) : null}
       <Link
         to="/approvals/$planId"
         params={{ planId: plan.id }}

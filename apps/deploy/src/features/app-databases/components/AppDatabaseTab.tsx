@@ -8,6 +8,8 @@ import { DatabaseSharingCard } from "~/features/app-databases/components/Databas
 import { TunnelSnippets } from "~/features/app-databases/components/TunnelSnippets";
 import { useAppDatabase } from "~/features/app-databases/components/use-app-database-reveal";
 import { formatBytes } from "~/features/storage-boxes/storage-boxes";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { buttonVariants } from "~/ui/button-variants";
 import { Card } from "~/ui/Card";
 import { EmptyState } from "~/ui/EmptyState";
@@ -26,6 +28,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 // The app's own Postgres on its server: connection facts, a one-time password, an SSH tunnel.
 export function AppDatabaseTab({ appId }: { appId: string }) {
   const state = useAppDatabase(appId);
+  const canManage = useCanManage();
   const { data } = state;
   const database = data.database;
   const server = data.serverName ?? "its server";
@@ -40,18 +43,20 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
             title="No database yet"
             description={`Give ${data.appName} its own Postgres database on ${server}. Free, backed up, and reachable only from apps on this server. Soroi Deploy sets DATABASE_URL for you.`}
             action={
-              <DatabasePlanButton
-                request={{ operation: "app.add_database", input: { appId } }}
-                label={
-                  <>
-                    <Plus />
-                    Add a database
-                  </>
-                }
-                variant="primary"
-                confirmLabel="Add database"
-                done="Postgres is on its way. The password shows here once."
-              />
+              <ManagersOnly note="An owner or admin can add it.">
+                <DatabasePlanButton
+                  request={{ operation: "app.add_database", input: { appId } }}
+                  label={
+                    <>
+                      <Plus />
+                      Add a database
+                    </>
+                  }
+                  variant="primary"
+                  confirmLabel="Add database"
+                  done="Postgres is on its way. The password shows here once."
+                />
+              </ManagersOnly>
             }
           />
         </GlassPanel>
@@ -136,21 +141,23 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
           . They show as keys in the Environment tab.
         </p>
         <div className="border-line flex flex-wrap gap-2 border-t pt-4">
-          <DatabasePlanButton
-            request={{
-              operation: "app.rotate_database_password",
-              input: { appId },
-            }}
-            label={
-              <>
-                <RotateCw />
-                Rotate password
-              </>
-            }
-            disabled={database.status !== "ready"}
-            confirmLabel="Rotate password"
-            done="New password set. The app restarts with it. Reveal it once above."
-          />
+          <ManagersOnly>
+            <DatabasePlanButton
+              request={{
+                operation: "app.rotate_database_password",
+                input: { appId },
+              }}
+              label={
+                <>
+                  <RotateCw />
+                  Rotate password
+                </>
+              }
+              disabled={database.status !== "ready"}
+              confirmLabel="Rotate password"
+              done="New password set. The app restarts with it. Reveal it once above."
+            />
+          </ManagersOnly>
           <DatabasePlanButton
             request={{ operation: "app.remove_database", input: { appId } }}
             label={
@@ -179,8 +186,10 @@ export function AppDatabaseTab({ appId }: { appId: string }) {
         </span>
         <TunnelSnippets snippets={database.tunnel} />
         <p className="text-fg-subtle text-[0.8125rem]">
-          psql asks for the password. For dbee, put it in place of PASSWORD.
-          Reveal it once above, or rotate it to get a new one.
+          psql asks for the password. For dbee, put it in place of PASSWORD.{" "}
+          {canManage
+            ? "Reveal it once above, or rotate it to get a new one."
+            : "An owner or admin can give you the password."}
         </p>
       </Card>
 

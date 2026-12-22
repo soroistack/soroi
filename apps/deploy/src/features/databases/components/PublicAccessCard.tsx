@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { CidrListEditor } from "~/features/databases/components/CidrListEditor";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Card } from "~/ui/Card";
@@ -20,6 +22,7 @@ export function PublicAccessCard({
   database: DatabaseDetailData;
 }) {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const queryClient = useQueryClient();
   const [enabled, setEnabled] = useState(database.publicAccess);
   const [cidrs, setCidrs] = useState<string[]>(database.allowedCidrs);
@@ -44,46 +47,50 @@ export function PublicAccessCard({
         title="Internet access"
         description="Off by default. Your servers always connect over the private network."
       >
-        <Switch
-          label="Allow connections from the internet"
-          checked={enabled}
-          onCheckedChange={setEnabled}
-        />
-        {enabled ? (
-          <>
-            <p className="text-fg-muted text-sm">
-              Only these IP ranges get through the firewall. Connections must
-              use TLS.
-              {database.publicHost ? (
-                <>
-                  {" "}
-                  Address:{" "}
-                  <span className="text-fg font-mono">
-                    {database.publicHost}
-                  </span>
-                </>
-              ) : null}
-            </p>
-            <CidrListEditor value={cidrs} onChange={setCidrs} />
-          </>
-        ) : null}
-        <Button
-          className="self-start"
-          disabled={!reachable || !changed || (enabled && cidrs.length === 0)}
-          loading={flow.planning}
-          onClick={() =>
-            void flow.start({
-              operation: "database.set_public_access",
-              input: {
-                id: database.id,
-                publicAccess: enabled,
-                allowedCidrs: enabled ? cidrs : [],
-              },
-            })
-          }
-        >
-          Review access
-        </Button>
+        <fieldset disabled={!canManage} className="flex flex-col gap-4">
+          <Switch
+            label="Allow connections from the internet"
+            checked={enabled}
+            onCheckedChange={setEnabled}
+          />
+          {enabled ? (
+            <>
+              <p className="text-fg-muted text-sm">
+                Only these IP ranges get through the firewall. Connections must
+                use TLS.
+                {database.publicHost ? (
+                  <>
+                    {" "}
+                    Address:{" "}
+                    <span className="text-fg font-mono">
+                      {database.publicHost}
+                    </span>
+                  </>
+                ) : null}
+              </p>
+              <CidrListEditor value={cidrs} onChange={setCidrs} />
+            </>
+          ) : null}
+        </fieldset>
+        <ManagersOnly note="Only owners and admins can change this.">
+          <Button
+            className="self-start"
+            disabled={!reachable || !changed || (enabled && cidrs.length === 0)}
+            loading={flow.planning}
+            onClick={() =>
+              void flow.start({
+                operation: "database.set_public_access",
+                input: {
+                  id: database.id,
+                  publicAccess: enabled,
+                  allowedCidrs: enabled ? cidrs : [],
+                },
+              })
+            }
+          >
+            Review access
+          </Button>
+        </ManagersOnly>
       </Card>
       <PlanConfirmDialog change={flow} confirmLabel="Update access" />
     </>

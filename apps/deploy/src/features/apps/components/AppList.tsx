@@ -11,6 +11,7 @@ import { useLiveApps } from "~/features/apps/components/use-live-apps";
 import { useNow } from "~/features/databases/components/use-now";
 import { DokkrAppCard } from "~/features/dokkr-host/components/DokkrAppCard";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonVariants } from "~/ui/button-variants";
 import { listContainer } from "~/ui/motion-presets";
@@ -73,13 +74,15 @@ export function AppList() {
                 placeholder="Filter apps"
               />
             ) : null}
-            <Link
-              to="/apps/new"
-              className={buttonVariants({ variant: "primary" })}
-            >
-              <Plus />
-              New app
-            </Link>
+            <ManagersOnly>
+              <Link
+                to="/apps/new"
+                className={buttonVariants({ variant: "primary" })}
+              >
+                <Plus />
+                New app
+              </Link>
+            </ManagersOnly>
           </>
         }
       />

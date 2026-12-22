@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
@@ -18,8 +19,11 @@ export function ClearLogsButton({
   onCleared,
 }: ClearLogsButtonProps) {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const queryClient = useQueryClient();
   const clear = useMutation(trpc.appLogs.clear.mutationOptions());
+
+  if (!canManage) return null;
 
   return (
     <ConfirmDialog

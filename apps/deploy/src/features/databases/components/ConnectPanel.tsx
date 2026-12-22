@@ -6,6 +6,7 @@ import { Eye } from "lucide-react";
 import { ConnectionSnippets } from "~/features/databases/components/ConnectionSnippets";
 import { RotatePasswordButton } from "~/features/databases/components/RotatePasswordButton";
 import { connectionString } from "~/features/databases/connection-snippets";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
@@ -23,6 +24,7 @@ type Route = "private" | "public";
 
 export function ConnectPanel({ database, credentials }: ConnectPanelProps) {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const { data: info } = useSuspenseQuery(
     trpc.databases.connectionInfo.queryOptions({ id: database.id }),
   );
@@ -90,7 +92,7 @@ export function ConnectPanel({ database, credentials }: ConnectPanelProps) {
             />
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            {credentials.pending?.role === info.user ? (
+            {canManage && credentials.pending?.role === info.user ? (
               <Button
                 size="sm"
                 variant="secondary"

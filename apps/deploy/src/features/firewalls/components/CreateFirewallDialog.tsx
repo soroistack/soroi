@@ -14,6 +14,7 @@ import {
 import { resourceNameSchema } from "~/features/networks/networks";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -32,6 +33,7 @@ export function CreateFirewallDialog({
   variant?: "primary" | "secondary";
 }) {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -61,6 +63,8 @@ export function CreateFirewallDialog({
       });
     },
   });
+
+  if (!canManage) return null;
 
   return (
     <>

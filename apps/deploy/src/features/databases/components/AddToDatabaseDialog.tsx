@@ -7,6 +7,7 @@ import { pgIdentifierSchema } from "~/features/databases/databases";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { OptionTile } from "~/features/servers/components/OptionTile";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -34,6 +35,7 @@ export function AddToDatabaseDialog({
   database: DatabaseDetailData;
 }) {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<Kind>("database");
@@ -86,6 +88,8 @@ export function AddToDatabaseDialog({
       },
     });
   }
+
+  if (!canManage) return null;
 
   return (
     <>

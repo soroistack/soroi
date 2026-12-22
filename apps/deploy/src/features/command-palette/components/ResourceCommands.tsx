@@ -15,7 +15,8 @@ import { useTRPC } from "~/platform/trpc-client";
 interface ResourceCommandsProps {
   groupClassName: string;
   onOpen: (command: PaletteCommand) => void;
-  onReboot: (server: { id: string; name: string }) => void;
+  // Null when the person may not reboot servers.
+  onReboot: ((server: { id: string; name: string }) => void) | null;
   onDeploy: (app: { id: string; name: string }) => void;
   onLogs: (app: { id: string }, deploymentId: string) => void;
 }
@@ -136,7 +137,7 @@ export function ResourceCommands({
                 command={open}
                 onSelect={() => onOpen(open)}
               />,
-              ...(server.status === "running"
+              ...(onReboot && server.status === "running"
                 ? [
                     <CommandPaletteItem
                       key={reboot.id}

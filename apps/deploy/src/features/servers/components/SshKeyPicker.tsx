@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { AddSshKeyDialog } from "~/features/ssh-keys/components/AddSshKeyDialog";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { useTRPC } from "~/platform/trpc-client";
 import { Checkbox } from "~/ui/Checkbox";
 
@@ -49,12 +50,14 @@ export function SshKeyPicker({ value, onChange }: SshKeyPickerProps) {
         </ul>
       )}
       <div>
-        <AddSshKeyDialog
-          variant={keys.length === 0 ? "primary" : "secondary"}
-          onAdded={(id) =>
-            onChange([...value.filter((entry) => entry !== id), id])
-          }
-        />
+        <ManagersOnly note="An owner or admin can add a key.">
+          <AddSshKeyDialog
+            variant={keys.length === 0 ? "primary" : "secondary"}
+            onAdded={(id) =>
+              onChange([...value.filter((entry) => entry !== id), id])
+            }
+          />
+        </ManagersOnly>
       </div>
     </div>
   );

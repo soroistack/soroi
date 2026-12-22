@@ -11,6 +11,7 @@ import {
 import { ApprovalBatchBar } from "~/features/approvals/components/ApprovalBatchBar";
 import { ApprovalRow } from "~/features/approvals/components/ApprovalRow";
 import { useBatchApprove } from "~/features/approvals/components/use-batch-approve";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Checkbox } from "~/ui/Checkbox";
 import { EmptyState } from "~/ui/EmptyState";
@@ -20,6 +21,7 @@ import { PageHeader } from "~/ui/PageHeader";
 
 export function ApprovalList() {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const { data: plans } = useSuspenseQuery(
     trpc.operations.listPending.queryOptions(undefined, {
       refetchInterval: PENDING_REFETCH_MS,
@@ -63,8 +65,12 @@ export function ApprovalList() {
         {plans.length === 0 ? (
           <EmptyState
             icon={ShieldCheck}
-            title="Nothing waits for you"
-            description="When an agent plans a paid or destructive change, it shows up here."
+            title={canManage ? "Nothing waits for you" : "Nothing waits"}
+            description={
+              canManage
+                ? "When a member or an agent plans a paid or destructive change, it shows up here."
+                : "Paid and destructive changes you ask for wait here until an owner or admin approves them."
+            }
           />
         ) : (
           <>
@@ -90,7 +96,7 @@ export function ApprovalList() {
                       exit="exit"
                       transition={{ delay: staggerDelay(index) }}
                     >
-                      {first && group.plans.length > 1 ? (
+                      {canManage && first && group.plans.length > 1 ? (
                         <div className="bg-raised/30 flex items-center gap-3 px-4 py-2 sm:px-5">
                           <Checkbox
                             checked={ids.every((id) => checked.has(id))}
@@ -119,7 +125,11 @@ export function ApprovalList() {
                               plan={plan}
                               agentNames={agentNames}
                               selected={checked.has(plan.id)}
-                              onSelectedChange={(on) => toggle([plan.id], on)}
+                              onSelectedChange={
+                                canManage
+                                  ? (on) => toggle([plan.id], on)
+                                  : undefined
+                              }
                             />
                           </li>
                         ))}

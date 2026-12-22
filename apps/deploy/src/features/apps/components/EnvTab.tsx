@@ -9,6 +9,7 @@ import { useNow } from "~/features/databases/components/use-now";
 import { timeAgo } from "~/features/databases/database-status";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
 import { Button } from "~/ui/Button";
@@ -85,27 +86,29 @@ export function EnvTab({ app }: { app: AppDetailData }) {
                   <span className="text-fg-subtle hidden text-xs sm:inline">
                     changed {timeAgo(entry.updatedAt, now)}
                   </span>
-                  <ConfirmDialog
-                    trigger={
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-label={`Remove ${entry.key}`}
-                      >
-                        <Trash2 />
-                      </Button>
-                    }
-                    title={`Remove ${entry.key}?`}
-                    description="The app keeps the old value until its next deploy. Soroi Deploy cannot show or restore the value."
-                    confirmLabel="Remove variable"
-                    tone="danger"
-                    onConfirm={async () => {
-                      await unset.start({
-                        operation: "app.unset_env",
-                        input: { appId: app.id, keys: [entry.key] },
-                      });
-                    }}
-                  />
+                  <ManagersOnly>
+                    <ConfirmDialog
+                      trigger={
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={`Remove ${entry.key}`}
+                        >
+                          <Trash2 />
+                        </Button>
+                      }
+                      title={`Remove ${entry.key}?`}
+                      description="The app keeps the old value until its next deploy. Soroi Deploy cannot show or restore the value."
+                      confirmLabel="Remove variable"
+                      tone="danger"
+                      onConfirm={async () => {
+                        await unset.start({
+                          operation: "app.unset_env",
+                          input: { appId: app.id, keys: [entry.key] },
+                        });
+                      }}
+                    />
+                  </ManagersOnly>
                 </div>
               </li>
             ))}
@@ -113,45 +116,53 @@ export function EnvTab({ app }: { app: AppDetailData }) {
         )}
       </Card>
 
-      <div className="flex flex-col gap-4">
-        <Card title={replacing ? `Replace ${normalizedKey}` : "Add a variable"}>
-          <form
-            className="flex flex-col gap-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              save();
-            }}
+      <ManagersOnly note="Only owners and admins can change variables.">
+        <div className="flex flex-col gap-4">
+          <Card
+            title={replacing ? `Replace ${normalizedKey}` : "Add a variable"}
           >
-            <Field label="Name" error={showErrors ? keyError : undefined}>
-              <Input
-                mono
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="DATABASE_URL"
-                value={key}
-                onChange={(event) => setKey(event.target.value)}
-              />
-            </Field>
-            <Field
-              label="Value"
-              hint="Hidden as you type. One line only: line breaks are not allowed."
-              error={showErrors ? valueError : undefined}
+            <form
+              className="flex flex-col gap-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                save();
+              }}
             >
-              <Input
-                mono
-                type="password"
-                autoComplete="new-password"
-                value={value}
-                onChange={(event) => setValue(event.target.value)}
-              />
-            </Field>
-            <Button type="submit" variant="primary" loading={setEnv.isPending}>
-              {replacing ? "Replace value" : "Add variable"}
-            </Button>
-          </form>
-        </Card>
-        <EnvPasteCard appId={app.id} />
-      </div>
+              <Field label="Name" error={showErrors ? keyError : undefined}>
+                <Input
+                  mono
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="DATABASE_URL"
+                  value={key}
+                  onChange={(event) => setKey(event.target.value)}
+                />
+              </Field>
+              <Field
+                label="Value"
+                hint="Hidden as you type. One line only: line breaks are not allowed."
+                error={showErrors ? valueError : undefined}
+              >
+                <Input
+                  mono
+                  type="password"
+                  autoComplete="new-password"
+                  value={value}
+                  onChange={(event) => setValue(event.target.value)}
+                />
+              </Field>
+              <Button
+                type="submit"
+                variant="primary"
+                loading={setEnv.isPending}
+              >
+                {replacing ? "Replace value" : "Add variable"}
+              </Button>
+            </form>
+          </Card>
+          <EnvPasteCard appId={app.id} />
+        </div>
+      </ManagersOnly>
       <PlanConfirmDialog change={unset} confirmLabel="Remove variable" />
     </div>
   );
