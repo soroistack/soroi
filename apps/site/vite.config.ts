@@ -6,7 +6,10 @@ import { defineConfig } from "vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
-  server: { port: 3080 },
+  server: {
+    port: 3080,
+    fs: { allow: [".", "../../packages"] },
+  },
   resolve: {
     dedupe: ["react", "react-dom", "@tanstack/react-router", "lucide-react"],
   },
