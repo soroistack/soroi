@@ -56,7 +56,7 @@ export function AddEmailForm({
         if (result.error !== "email_taken") setError(result.error);
       }}
     >
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className={`grid gap-3 ${email ? "" : "sm:grid-cols-2"}`}>
         {email ? null : (
           <TextField
             label="E-mail to add"
