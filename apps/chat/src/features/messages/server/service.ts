@@ -18,6 +18,7 @@ import { publish } from "~/features/live/server/live-bus";
 import { workspaceMembers } from "~/features/members/server/members";
 import { encodeMentions, mentionedIds } from "~/features/messages/mentions";
 import { message } from "~/features/messages/server/schema";
+import { notifyPhones } from "~/features/push/server/service";
 import { queueMessageEvent } from "~/features/webhooks/server/service";
 import { wakeDeliveries } from "~/features/webhooks/server/worker";
 
@@ -325,6 +326,7 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
   });
   if (queued) wakeDeliveries(db);
   if (bridged) wakeBridges(db);
+  if (saved.notify.length) notifyPhones(db, saved.id);
 
   publish({
     workspaceId: actor.workspaceId,

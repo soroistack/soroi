@@ -18,6 +18,7 @@ import {
   editMessage,
   MAX_BODY,
 } from "~/features/messages/server/service";
+import { notifyPhones } from "~/features/push/server/service";
 import { env } from "~/platform/env";
 
 // One outside message can notify this many people. With more names in it nobody gets a notice,
@@ -194,6 +195,7 @@ export async function postFromOutside(
     messageId,
     parentId: root?.id ?? null,
   });
+  if (mentions.length) notifyPhones(db, messageId);
   return messageId;
 }
 

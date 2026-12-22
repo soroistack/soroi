@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Chat is team chat in one workspace (KAA-58): channels, direct messages between two people (or a note to yourself), threads, mentions, unread state, files and images, live updates, MCP tools, webhooks (KAA-75), bridges to Telegram, Discord and Slack (KAA-73), workspace emojis and reactions (KAA-74), and calls on Soroi Meet (KAA-79). The desktop app is KAA-59 and the phone app KAA-60. Do not add private channels, group direct messages, search, presence, typing dots or browser notifications without a decision in KAA-58.
+Chat is team chat in one workspace (KAA-58): channels, direct messages between two people (or a note to yourself), threads, mentions, unread state, files and images, live updates, MCP tools, webhooks (KAA-75), bridges to Telegram, Discord and Slack (KAA-73), workspace emojis and reactions (KAA-74), and calls on Soroi Meet (KAA-79). The desktop app is KAA-59, and the phone app is `apps/chat-mobile` (KAA-60). Do not add private channels, group direct messages, search, presence, typing dots or browser notifications without a decision in KAA-58.
 
 ## Structure
 
@@ -122,4 +122,13 @@ For the desktop and phone apps. `channel`, `channel_member`, `message` and `atta
 - `sync.pull({ cursor })` returns, in one repeatable-read transaction, the workspace's channels and the person's direct messages, their own memberships with `lastReadSeq`, and messages and files of the channels they are in, changed from the cursor on. The next cursor is the oldest transaction still open, so a row can come twice but never gets lost.
 - No cursor, a broken one, or one of another person or workspace gives `full: true` with the newest 200 messages per joined channel.
 - Writes go through the normal mutations. Apps send `messages.send` with their own id, so a retried send is stored once.
-- The apps need an API token (`@soroi/auth` tokens) and Account's `API_TOKENS` grant for `chat` before they can call this without a session.
+- The phone app (`apps/chat-mobile`, KAA-60) calls the same tRPC API with an API token (`ch_…`, scope `chat`, bound to one workspace). `/mobile` makes it with PKCE for `soroichat://connect`, and `POST /api/mobile/token` swaps the one-time code for it. Account's database grant for `chat` includes `API_TOKENS`, so release Account before Chat.
+
+## Push notifications
+
+`features/push`: the phone app registers its Expo push token with `push.register` (`chat.push_device`). `notifyPhones` sends through Expo's push service.
+
+- Only mentions and the other side of a direct message get one. A plain thread reply gives none.
+- It waits 4 seconds, so a person who reads the message on another screen gets none.
+- A phone counts only while its API token is valid. Expo's `DeviceNotRegistered` removes the phone.
+- Messages go out from the process that saved them. A restart in the 4 seconds loses them; the unread count stays right.
