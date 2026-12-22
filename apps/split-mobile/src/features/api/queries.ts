@@ -139,6 +139,8 @@ export const useInvitePerson = () =>
   >("groups.invitePerson");
 export const useResendInvite = () =>
   useWrite<{ personId: string }>("groups.resendInvite");
+export const useMakeInviteLink = () =>
+  useWrite<{ personId: string }, { url: string }>("invites.makeLink");
 export const useConfirmPayment = () =>
   useWrite<{ entryId: string }>("entries.confirm");
 export const useSaveMethod = () => useWrite<MethodInput>("payments.save");

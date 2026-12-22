@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Split keeps shared expenses in groups: people, expenses split four ways (equal, exact, percent, shares), several payers, payments back, balances, a settle-up plan, payment details to settle with (KAA-55), an activity log, CSV out and MCP tools. The phone app lives in `apps/split-mobile`. Text pasted from an order or receipt fills the title, amount and note of a new expense (KAA-124, `features/entries/receipt-text.ts`, plain parsing). An expense stores no lines. An expense can have one receipt photo (KAA-49). Do not add currency conversion, recurring expenses or public share links without a decision in KAA-17.
+Split keeps shared expenses in groups: people, expenses split four ways (equal, exact, percent, shares), several payers, payments back, balances, a settle-up plan, payment details to settle with (KAA-55), an activity log, CSV out and MCP tools. The phone app lives in `apps/split-mobile`. Text pasted from an order or receipt fills the title, amount and note of a new expense (KAA-124, `features/entries/receipt-text.ts`, plain parsing). An expense stores no lines. An expense can have one receipt photo (KAA-49). Do not add currency conversion, recurring expenses or public links that show a group without an account, without a decision in KAA-17.
 
 ## Structure
 
@@ -28,6 +28,7 @@ Split keeps shared expenses in groups: people, expenses split four ways (equal, 
 - A person is a name in one group. `userId` links a Soroi account (one person per account per group); guests have none. "You" in the UI is the person linked to the viewer. Removing that person takes the group away from them. The maker of a group is always linked in it.
 - A group links an account directly only when the actor knows it: the account shares a workspace or a group with them (`peopleKnownTo`). Anyone else is added by e-mail.
 - A person added by e-mail: an account with that verified e-mail is linked at once. Anyone else gets an e-mail from Split itself (`RESEND_API_KEY`, `platform/email.ts`) with a link to Account's `/signup?email=…&next=<group page>`, and `person.email` holds the e-mail until they sign in. No workspace invite is made. Without e-mail set up, the person is added and no e-mail goes out; "Send again" sends it later.
+- An invite link (`features/invites/server/links.ts`, page `/join/<token>`) lets one friend take over one guest: the friend signs in, presses Join and becomes that person. It works once, for 7 days, and only while its maker is in the group. `invite_link` keeps the token's hash. The page shows the group's name, the inviter and the guest's name before sign-in, never an amount.
 - `claimInvites` runs on `groups.list` and `entries.group`: a viewer with a verified e-mail is linked to the waiting people with that e-mail, in every group.
 - Amounts are integers in the group currency's minor unit (`currencyDigits`). The currency changes only while a group has no entries.
 - An entry is an expense or a payment. Each person in it has one `share` row: `paid` and `owed`. A balance is `sum(paid - owed)`; positive means the group owes them. Payments are entries with one payer and one exact share.

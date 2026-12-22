@@ -22,6 +22,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 - `features/api/types.ts` copies the router outputs of `apps/split`. Change it when the server output changes.
 - `features/money/*`, `features/payments/pay-details.ts`, `features/payments/qr.ts`, `features/entries/days.ts`, `features/entries/photo-limits.ts`, `features/entries/receipt-text.ts`, `features/entries/entries-csv.ts`, `features/expense/use-expense-form.ts` and `features/expense/use-receipt.ts` are copies of the web files. The web files are the home of this code. `shared.test.ts` fails when they drift. Change both together.
 - `pick-photo.ts` turns a photo from the camera or the library into a data URI, and the expense save carries it. Android 9 and older need storage access for the camera, which `app.json` blocks, so there people choose a photo instead.
+- An invite link opens the web app's join page, also when the app is installed. The group shows up in the app after that. Links that open the app need Apple's and Google's app-link files on split.soroi.dev and signed builds.
 - Amounts are integers in the currency's minor unit, as on the server.
 - The phone has every feature of the web app, and the web every feature of the phone. Add a feature to both in the same change.
 - Entry saves and deletes send the revision the form opened with (`baseRevision`). A `conflict` error means someone else changed it; the next save keeps the phone's version, as on the web.

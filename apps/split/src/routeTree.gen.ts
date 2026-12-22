@@ -17,6 +17,7 @@ import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as AppDetailsRouteImport } from './routes/_app.details'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
+import { Route as JoinTokenRouteImport } from './routes/join.$token'
 import { Route as AppGGroupIdRouteImport } from './routes/_app.g.$groupId'
 import { Route as ApiConnectTokenRouteImport } from './routes/api.connect.token'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
@@ -60,6 +61,11 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
   path: '/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JoinTokenRoute = JoinTokenRouteImport.update({
+  id: '/join/$token',
+  path: '/join/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppGGroupIdRoute = AppGGroupIdRouteImport.update({
   id: '/g/$groupId',
   path: '/g/$groupId',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/details': typeof AppDetailsRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/join/$token': typeof JoinTokenRoute
   '/g/$groupId': typeof AppGGroupIdRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -95,6 +102,7 @@ export interface FileRoutesByTo {
   '/details': typeof AppDetailsRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/join/$token': typeof JoinTokenRoute
   '/': typeof AppIndexRoute
   '/g/$groupId': typeof AppGGroupIdRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
@@ -109,6 +117,7 @@ export interface FileRoutesById {
   '/_app/details': typeof AppDetailsRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/join/$token': typeof JoinTokenRoute
   '/_app/': typeof AppIndexRoute
   '/_app/g/$groupId': typeof AppGGroupIdRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
@@ -124,6 +133,7 @@ export interface FileRouteTypes {
     | '/details'
     | '/api/health'
     | '/auth/$'
+    | '/join/$token'
     | '/g/$groupId'
     | '/api/connect/token'
     | '/api/trpc/$'
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
     | '/details'
     | '/api/health'
     | '/auth/$'
+    | '/join/$token'
     | '/'
     | '/g/$groupId'
     | '/api/connect/token'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '/_app/details'
     | '/api/health'
     | '/auth/$'
+    | '/join/$token'
     | '/_app/'
     | '/_app/g/$groupId'
     | '/api/connect/token'
@@ -160,6 +172,7 @@ export interface RootRouteChildren {
   MobileRoute: typeof MobileRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
+  JoinTokenRoute: typeof JoinTokenRoute
   ApiConnectTokenRoute: typeof ApiConnectTokenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
@@ -222,6 +235,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/join/$token': {
+      id: '/join/$token'
+      path: '/join/$token'
+      fullPath: '/join/$token'
+      preLoaderRoute: typeof JoinTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/g/$groupId': {
       id: '/_app/g/$groupId'
       path: '/g/$groupId'
@@ -268,6 +288,7 @@ const rootRouteChildren: RootRouteChildren = {
   MobileRoute: MobileRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
+  JoinTokenRoute: JoinTokenRoute,
   ApiConnectTokenRoute: ApiConnectTokenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }

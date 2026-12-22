@@ -165,7 +165,8 @@ export function GroupSettingsDialog({
         <p className="text-fg-subtle text-caption">
           With an e-mail the person sees the group and their own balance: an
           account with that e-mail is linked at once, anyone else gets an
-          invite. Someone in an expense cannot be removed.
+          invite. A friend can also join as a guest with the guest's invite
+          link. Someone in an expense cannot be removed.
         </p>
       </div>
 

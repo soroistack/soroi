@@ -2,7 +2,16 @@ import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getGroup } from "~/features/entries/server/service";
-import { createGroup, removePerson } from "~/features/groups/server/service";
+import {
+  addPerson,
+  createGroup,
+  removePerson,
+} from "~/features/groups/server/service";
+import {
+  joinByLink,
+  makeInviteLink,
+  readInviteLink,
+} from "~/features/invites/server/links";
 import {
   claimInvites,
   invitePerson,
@@ -138,5 +147,70 @@ describe("invites by e-mail", () => {
       userId: null,
       email: unverifiedEmail,
     });
+  });
+});
+
+describe("invite links", () => {
+  const tokenOf = (made: { url: string }) => made.url.split("/join/")[1]!;
+
+  async function groupWithGuest() {
+    const groupId = await emptyGroup();
+    const guest = await addPerson(db, owner, groupId, { name: "Toomas" });
+    return { groupId, guestId: guest.id };
+  }
+
+  it("lets one friend take over the guest, once", async () => {
+    const { groupId, guestId } = await groupWithGuest();
+    const token = tokenOf(await makeInviteLink(db, owner, guestId));
+    const second = tokenOf(await makeInviteLink(db, owner, guestId));
+
+    const link = await readInviteLink(db, token, member.userId);
+    expect(link).toEqual({
+      groupName: "Trip",
+      personName: "Toomas",
+      invitedBy: ownerEmail,
+      joinedGroupId: null,
+    });
+    await expect(joinByLink(db, owner, token)).rejects.toThrow(/already in/);
+
+    expect(await joinByLink(db, member, token)).toEqual({ groupId });
+    const group = await getGroup(db, member, groupId);
+    expect(group.people.find((item) => item.isYou)?.id).toBe(guestId);
+
+    // The friend can open the link again to get to the group.
+    expect(await readInviteLink(db, token, member.userId)).toMatchObject({
+      joinedGroupId: groupId,
+    });
+
+    const late = { userId: randomUUID() };
+    for (const used of [token, second]) {
+      expect(await readInviteLink(db, used, null)).toBeNull();
+      await expect(joinByLink(db, late, used)).rejects.toThrow(/not work/);
+    }
+    await expect(makeInviteLink(db, owner, guestId)).rejects.toThrow(
+      /sees this group already/,
+    );
+  });
+
+  it("stops after 7 days, and when its maker leaves the group", async () => {
+    const { groupId, guestId } = await groupWithGuest();
+    const token = tokenOf(await makeInviteLink(db, owner, guestId));
+    await db.execute(
+      sql`update split.invite_link set expires_at = now() where person_id = ${guestId}`,
+    );
+    await expect(joinByLink(db, member, token)).rejects.toThrow(/not work/);
+
+    const made = await invitePerson(db, owner, groupId, { email: memberEmail });
+    const theirs = tokenOf(await makeInviteLink(db, member, guestId));
+    expect(await readInviteLink(db, theirs, null)).not.toBeNull();
+    await removePerson(db, owner, made.id);
+    await expect(joinByLink(db, member, theirs)).rejects.toThrow(/not work/);
+  });
+
+  it("only comes from people in the group", async () => {
+    const { guestId } = await groupWithGuest();
+    await expect(makeInviteLink(db, member, guestId)).rejects.toThrow(
+      /not found/,
+    );
   });
 });

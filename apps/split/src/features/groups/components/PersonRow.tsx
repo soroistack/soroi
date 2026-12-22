@@ -2,7 +2,7 @@ import type { PersonData } from "~/features/entries/group-data";
 import { useState } from "react";
 import { Button, cn, ConfirmButton, inputClasses } from "@soroi/ui";
 import { useMutation } from "@tanstack/react-query";
-import { X } from "lucide-react";
+import { Link2, X } from "lucide-react";
 import { toast } from "sonner";
 import { useRefresh } from "~/features/groups/components/use-refresh";
 import { useTRPC } from "~/platform/trpc-client";
@@ -35,6 +35,18 @@ export function PersonRow({
   const resend = useMutation(
     trpc.groups.resendInvite.mutationOptions({
       onSuccess: () => toast.success(`Invite sent again to ${person.email}.`),
+      onError: (error) => toast.error(error.message),
+    }),
+  );
+  const share = useMutation(
+    trpc.invites.makeLink.mutationOptions({
+      onSuccess: async ({ url }) => {
+        const description = `${person.name} can join with it once, within 7 days.`;
+        await navigator.clipboard.writeText(url).then(
+          () => toast.success("Invite link copied", { description }),
+          () => toast(url, { description, duration: 30_000 }),
+        );
+      },
       onError: (error) => toast.error(error.message),
     }),
   );
@@ -108,16 +120,30 @@ export function PersonRow({
             ))}
         </select>
       )}
-      <ConfirmButton
-        variant="ghost"
-        size="icon"
-        aria-label={`Remove ${person.name}`}
-        confirmLabel={<X />}
-        loading={remove.isPending}
-        onConfirm={() => remove.mutate({ personId: person.id })}
-      >
-        <X />
-      </ConfirmButton>
+      <div className="flex w-16 justify-end">
+        {person.userId ? null : (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Copy an invite link for ${person.name}`}
+            title="Copy an invite link"
+            loading={share.isPending}
+            onClick={() => share.mutate({ personId: person.id })}
+          >
+            <Link2 />
+          </Button>
+        )}
+        <ConfirmButton
+          variant="ghost"
+          size="icon"
+          aria-label={`Remove ${person.name}`}
+          confirmLabel={<X />}
+          loading={remove.isPending}
+          onConfirm={() => remove.mutate({ personId: person.id })}
+        >
+          <X />
+        </ConfirmButton>
+      </div>
     </li>
   );
 }

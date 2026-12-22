@@ -6,18 +6,21 @@ import {
   useResendInvite,
   useUpdatePerson,
 } from "~/features/api/queries";
+import { useShareInvite } from "~/features/groups/use-share-invite";
 import { fonts, useColors } from "~/features/theme/theme";
 import { Choice } from "~/features/ui/components/Choice";
 import { Field } from "~/features/ui/components/Field";
 import { Icon } from "~/features/ui/components/Icon";
 
-/** One person of a group: rename, link to someone you know, resend an invite, remove. */
+/** One person of a group: rename, share an invite link, link to someone you know, resend an invite, remove. */
 export function PersonSettingsRow({
   person,
+  groupName,
   members,
   takenUserIds,
 }: {
   person: PersonData;
+  groupName: string;
   members: Member[];
   takenUserIds: Set<string>;
 }) {
@@ -25,6 +28,7 @@ export function PersonSettingsRow({
   const update = useUpdatePerson();
   const resend = useResendInvite();
   const remove = useRemovePerson();
+  const invite = useShareInvite(groupName);
   const [name, setName] = useState(person.name);
   const [picking, setPicking] = useState(false);
   const invited = person.email !== null && person.userId === null;
@@ -92,6 +96,19 @@ export function PersonSettingsRow({
         <Text numberOfLines={1} style={[styles.sub, { color: colors.fgMuted }]}>
           {account}
         </Text>
+        {person.userId === null ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Share an invite link for ${person.name}`}
+            hitSlop={8}
+            disabled={invite.isPending}
+            onPress={() => invite.share(person.id)}
+          >
+            <Text style={[styles.action, { color: colors.accent }]}>
+              {invite.isPending ? "Making a link…" : "Share link"}
+            </Text>
+          </Pressable>
+        ) : null}
         {invited ? (
           <Pressable
             accessibilityRole="button"
@@ -161,7 +178,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 12,
+    gap: 16,
     paddingHorizontal: 4,
   },
   sub: { flex: 1, fontFamily: fonts.body, fontSize: 13 },

@@ -15,6 +15,7 @@ import {
 import { entriesCsv } from "~/features/entries/entries-csv";
 import { TextHeaderButton } from "~/features/expense/components/TextHeaderButton";
 import { PersonSettingsRow } from "~/features/groups/components/PersonSettingsRow";
+import { useShareInvite } from "~/features/groups/use-share-invite";
 import { CURRENCIES } from "~/features/money/amount";
 import { GroupMethodChoice } from "~/features/payments/components/GroupMethodChoice";
 import { fonts, useColors } from "~/features/theme/theme";
@@ -41,6 +42,7 @@ export function GroupSettingsScreen() {
   const add = useAddPerson();
   const invite = useInvitePerson();
   const remove = useDeleteGroup();
+  const inviteLink = useShareInvite(group.data?.name ?? "");
   const [name, setName] = useState<string | null>(null);
   const [someone, setSomeone] = useState("");
 
@@ -64,11 +66,23 @@ export function GroupSettingsScreen() {
       update.mutate({ groupId, name: value }, { onError });
   }
 
+  function addGuest(withLink: boolean) {
+    add.mutate(
+      { groupId, name: someone.trim() },
+      {
+        onSuccess: ({ id }) => {
+          setSomeone("");
+          if (withLink) inviteLink.share(id);
+        },
+        onError,
+      },
+    );
+  }
+
   function addSomeone() {
     const value = someone.trim();
     if (!value) return;
-    const done = { onSuccess: () => setSomeone(""), onError };
-    if (!value.includes("@")) return add.mutate({ groupId, name: value }, done);
+    if (!value.includes("@")) return addGuest(false);
     invite.mutate(
       { groupId, email: value },
       {
@@ -161,6 +175,7 @@ export function GroupSettingsScreen() {
             <PersonSettingsRow
               key={person.id}
               person={person}
+              groupName={data.name}
               members={members.data ?? []}
               takenUserIds={taken}
             />
@@ -170,7 +185,7 @@ export function GroupSettingsScreen() {
         <View style={styles.section}>
           <Field
             label="Add someone"
-            hint="A name adds a guest. With an e-mail the person sees the group and their own balance."
+            hint="A name adds a guest. With a link or an e-mail the person sees the group and their own balance. A link works once, for 7 days."
             placeholder="Name or e-mail"
             value={someone}
             onChangeText={setSomeone}
@@ -185,6 +200,14 @@ export function GroupSettingsScreen() {
             disabled={!someone.trim()}
             onPress={addSomeone}
           />
+          {someone.includes("@") ? null : (
+            <Button
+              label="Add and share an invite link"
+              busy={inviteLink.isPending}
+              disabled={!someone.trim() || add.isPending}
+              onPress={() => addGuest(true)}
+            />
+          )}
         </View>
 
         {missing.length ? (
