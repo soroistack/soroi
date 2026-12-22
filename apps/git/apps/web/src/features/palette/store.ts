@@ -15,6 +15,7 @@ interface State {
   filesKey: string;
   matches: CodeMatch[] | null;
   searching: boolean;
+  allApps: boolean;
 }
 
 let state: State = {
@@ -26,6 +27,7 @@ let state: State = {
   filesKey: "",
   matches: null,
   searching: false,
+  allApps: false,
 };
 const listeners = new Set<() => void>();
 
@@ -100,10 +102,15 @@ export function openPalette(
   mode: PaletteMode = "commands",
   query = "",
 ) {
-  set({ open: true, mode, query });
+  set({ open: true, mode, query, allApps: false });
   if (mode === "commands") loadRepos();
   if (mode === "commands" || mode === "files") loadFiles(ctx);
   if (mode === "code") searchCode(ctx, query, 0);
+}
+
+// Lists every Soroi app instead of only the pinned ones, until the palette opens again.
+export function showAllApps() {
+  set({ allApps: true });
 }
 
 export function closePalette() {

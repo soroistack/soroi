@@ -29,7 +29,7 @@ export function AppShell() {
             <NavTab to="/details">Get paid</NavTab>
           </>
         }
-        actions={<CommandPalette />}
+        actions={<CommandPalette pinnedApps={session.user.pinnedApps} />}
         user={session.user}
         onSignOut={signOut}
       />

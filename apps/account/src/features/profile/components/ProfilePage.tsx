@@ -1,4 +1,5 @@
 import { getRouteApi } from "@tanstack/react-router";
+import { PinnedAppsRow } from "~/features/pinned-apps/components/PinnedAppsRow";
 import { DeleteAccountRow } from "~/features/profile/components/DeleteAccountRow";
 import { EmailRow } from "~/features/profile/components/EmailRow";
 import { NameRow } from "~/features/profile/components/NameRow";
@@ -33,6 +34,7 @@ export function ProfilePage() {
       </Section>
       <Section title="Preferences">
         <TimeFormatRow timeFormat={profile.timeFormat} />
+        <PinnedAppsRow />
       </Section>
       <Section title="Delete account" tone="danger">
         <DeleteAccountRow

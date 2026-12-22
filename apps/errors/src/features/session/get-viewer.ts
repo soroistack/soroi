@@ -1,3 +1,4 @@
+import { readPinnedApps } from "@soroi/suite";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { projectCounts } from "~/features/projects/server/workspace-counts";
@@ -6,15 +7,17 @@ import {
   viewerFromHeaders,
   workspacesFromHeaders,
 } from "~/platform/auth";
+import { pool } from "~/platform/postgres";
 
 // Route guards call this. Null means signed out.
 export const getViewer = createServerFn().handler(async () => {
   const headers = getRequestHeaders();
   const viewer = await viewerFromHeaders(headers);
   if (!viewer) return null;
-  const [workspaces, color] = await Promise.all([
+  const [workspaces, color, pinnedApps] = await Promise.all([
     workspacesFromHeaders(headers),
     colorFromHeaders(headers, viewer),
+    readPinnedApps(pool, viewer.id),
   ]);
   const counts = await projectCounts(
     workspaces.map((workspace) => workspace.id),
@@ -22,6 +25,7 @@ export const getViewer = createServerFn().handler(async () => {
   return {
     ...viewer,
     color,
+    pinnedApps,
     workspaces: workspaces.map((workspace) => ({
       ...workspace,
       itemCount: counts.get(workspace.id) ?? 0,

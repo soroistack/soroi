@@ -17,7 +17,7 @@ export function AppShell() {
           onSwitch: openWorkspace,
           reloadTo: "/",
         }}
-        actions={<CommandPalette />}
+        actions={<CommandPalette pinnedApps={session.user.pinnedApps} />}
         user={session.user}
         onSignOut={signOut}
         sticky

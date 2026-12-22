@@ -29,12 +29,21 @@ describe("emoji names", () => {
 
   it("reads :name: in messages but not in links or code", () => {
     expect(parseMessage("hi :party: `:code:` https://x.ee/:a:/b")).toEqual([
-      { kind: "text", text: "hi " },
-      { kind: "emoji", name: "party" },
-      { kind: "text", text: " " },
-      { kind: "code", text: ":code:" },
-      { kind: "text", text: " " },
-      { kind: "link", href: "https://x.ee/:a:/b", text: "https://x.ee/:a:/b" },
+      {
+        kind: "line",
+        children: [
+          { kind: "text", text: "hi " },
+          { kind: "emoji", name: "party" },
+          { kind: "text", text: " " },
+          { kind: "code", text: ":code:" },
+          { kind: "text", text: " " },
+          {
+            kind: "link",
+            href: "https://x.ee/:a:/b",
+            children: [{ kind: "text", text: "https://x.ee/:a:/b" }],
+          },
+        ],
+      },
     ]);
   });
 });

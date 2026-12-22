@@ -5,7 +5,7 @@ import { activityQuery } from "~/features/activity/activity-query";
 import { shortStamp } from "~/features/clock/format";
 import { useMembers } from "~/features/members/components/use-members";
 import { AuthorAvatar } from "~/features/messages/components/AuthorAvatar";
-import { decodeMentions } from "~/features/messages/mentions";
+import { messagePlainText } from "~/features/messages/message-text";
 import { useSession } from "~/features/session/components/use-session";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -61,7 +61,7 @@ export function ActivityPage() {
                         </span>
                       </p>
                       <p className="line-clamp-4 text-sm leading-6 break-words whitespace-pre-wrap">
-                        {decodeMentions(item.body, nameOf)}
+                        {messagePlainText(item.body, nameOf)}
                       </p>
                       {item.attachments.length ? (
                         <p className="text-fg-subtle text-caption">
