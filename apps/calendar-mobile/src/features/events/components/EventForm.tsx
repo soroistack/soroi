@@ -26,7 +26,6 @@ import {
 } from "~/features/events/notes-markdown";
 import {
   presetFields,
-  presetLabel,
   presetOf,
   REPEAT_PRESETS,
   ruleOfForm,
@@ -43,6 +42,15 @@ import { Field } from "~/features/ui/components/Field";
 import { SwitchRow } from "~/features/ui/components/SwitchRow";
 import { TextHeaderButton } from "~/features/ui/components/TextHeaderButton";
 import { addMonths } from "~/features/views/days";
+
+const repeatLabels = {
+  none: "Once",
+  daily: "Every day",
+  weekly: "Every week",
+  weekdays: "Weekdays",
+  monthly: "Every month",
+  yearly: "Every year",
+};
 
 /** Makes or changes a timed or whole-day event. A change applies to the whole series. */
 export function EventForm({
@@ -220,7 +228,7 @@ export function EventForm({
               row === "custom" ? null : (
                 <Choice
                   key={row}
-                  label={presetLabel(row, form.startDate)}
+                  label={repeatLabels[row]}
                   selected={preset === row}
                   onPress={() => change(presetFields(row))}
                 />
@@ -275,15 +283,19 @@ export function EventForm({
           )}
         </View>
 
-        <Field
-          label="Place"
-          value={form.location}
-          onChangeText={(location) => change({ location })}
-          placeholder="Optional"
-          maxLength={200}
-          returnKeyType="done"
-        />
-        {form.location.trim() ? <PlaceLink place={form.location} /> : null}
+        <View style={styles.place}>
+          <View style={styles.grow}>
+            <Field
+              label="Place"
+              value={form.location}
+              onChangeText={(location) => change({ location })}
+              placeholder="Optional"
+              maxLength={200}
+              returnKeyType="done"
+            />
+          </View>
+          {form.location.trim() ? <PlaceLink place={form.location} /> : null}
+        </View>
 
         {editsNotes ? (
           <Field
@@ -350,6 +362,7 @@ const styles = StyleSheet.create({
   },
   rowLabel: { width: 56, fontFamily: fonts.medium, fontSize: 15 },
   choices: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  place: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   notesBar: { flexDirection: "row", alignItems: "center" },
   grow: { flex: 1 },
   notes: { minHeight: 96, paddingTop: 12, textAlignVertical: "top" },
