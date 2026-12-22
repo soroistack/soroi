@@ -38,7 +38,7 @@ function RouteComponent() {
   const setSearch = (patch: Partial<BoardSearch>) =>
     navigate({
       search: (prev) => ({ ...prev, ...patch }),
-      replace: "q" in patch || "backlog" in patch,
+      replace: "q" in patch || "backlog" in patch || "newTitle" in patch,
     });
   if (landing) return <Landing />;
   return (

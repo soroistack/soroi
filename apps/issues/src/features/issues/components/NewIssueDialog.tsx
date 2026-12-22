@@ -17,6 +17,8 @@ import { Select } from "~/ui/Select";
 export interface NewIssueDefaults {
   stateId?: string;
   teamId?: string;
+  title?: string;
+  description?: string;
 }
 
 export function NewIssueDialog({
@@ -79,8 +81,8 @@ function NewIssueForm({
   const [priority, setPriority] = useState<Priority>(0);
   const [assigneeId, setAssigneeId] = useState<string | null>(null);
   const [labelIds, setLabelIds] = useState<string[]>([]);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  const [title, setTitle] = useState(defaults.title ?? "");
+  const [description, setDescription] = useState(defaults.description ?? "");
   const [uploading, setUploading] = useState(false);
   const { create } = useIssueMutations();
   const preloadPage = usePreloadIssuePage();
