@@ -85,7 +85,6 @@ export default function RootLayout() {
               headerStyle: { backgroundColor: colors.canvas },
             }}
           >
-            <Stack.Screen name="connect" options={{ headerShown: false }} />
             <Stack.Protected guard={!signedIn}>
               <Stack.Screen name="welcome" options={{ headerShown: false }} />
             </Stack.Protected>
@@ -115,6 +114,7 @@ export default function RootLayout() {
                 }}
               />
             </Stack.Protected>
+            <Stack.Screen name="connect" options={{ headerShown: false }} />
           </Stack>
         </QueryClientProvider>
       </ThemeProvider>

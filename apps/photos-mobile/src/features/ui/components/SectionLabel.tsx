@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingTop: 16,
     paddingBottom: 6,
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
   },
   label: { fontFamily: fonts.medium, fontSize: 13 },
   value: { fontFamily: fonts.mono, fontSize: 13 },

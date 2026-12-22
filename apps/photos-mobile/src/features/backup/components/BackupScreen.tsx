@@ -12,7 +12,7 @@ type Row =
   | { type: "item"; key: string; item: RollItem; reason?: string };
 
 function takenLabel(item: RollItem) {
-  return new Date(item.created).toLocaleString([], {
+  return new Date(item.created).toLocaleString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
