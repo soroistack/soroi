@@ -178,7 +178,7 @@ export function EventDialog({
             maxLength={200}
             className={cn(inputClasses, "h-11 text-base font-medium")}
           />
-          <div className="grid grid-cols-[1fr_auto] items-end gap-x-3 gap-y-3">
+          <div className="grid grid-cols-[1fr_auto] items-end gap-2 sm:gap-3">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="event-start" className="text-sm font-medium">
                 Starts{" "}
@@ -206,7 +206,7 @@ export function EventDialog({
                 onChange={(startTime) =>
                   setForm((current) => moveStartTime(current, startTime))
                 }
-                className="w-32"
+                className="w-28 sm:w-32"
               />
             )}
             <div className="flex flex-col gap-1.5">
@@ -233,7 +233,7 @@ export function EventDialog({
                 hour12={hour12}
                 value={form.endTime}
                 onChange={(endTime) => set({ endTime })}
-                className="w-32"
+                className="w-28 sm:w-32"
               />
             )}
           </div>
@@ -357,10 +357,11 @@ export function EventDialog({
               : null}
           </p>
         ) : (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap-reverse items-center gap-2 sm:flex-nowrap">
             {eventId ? (
               <ConfirmButton
                 variant="ghost"
+                className="max-sm:w-full"
                 loading={remove.isPending}
                 confirmLabel={
                   form.repeat === "none"
@@ -375,16 +376,25 @@ export function EventDialog({
             {eventId && canMakeTask && initial.repeat === "none" ? (
               <Button
                 variant="ghost"
+                className="max-sm:flex-1"
                 loading={toTask.isPending}
                 onClick={() => toTask.mutate({ eventId, timeZone })}
               >
                 Make it a task
               </Button>
             ) : null}
-            <Button onClick={onClose} className="ml-auto">
+            <Button
+              onClick={onClose}
+              className={cn("ml-auto", eventId && "max-sm:flex-1")}
+            >
               Cancel
             </Button>
-            <Button type="submit" variant="primary" loading={saving}>
+            <Button
+              type="submit"
+              variant="primary"
+              className={cn(eventId && "max-sm:w-full")}
+              loading={saving}
+            >
               Save
             </Button>
           </div>

@@ -195,10 +195,11 @@ export function BirthdayDialog({
           )}
         </fieldset>
         {readOnly ? null : (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap-reverse items-center gap-2 sm:flex-nowrap">
             {eventId ? (
               <ConfirmButton
                 variant="ghost"
+                className="max-sm:w-full"
                 loading={remove.isPending}
                 confirmLabel="Delete birthday"
                 onConfirm={() => remove.mutate({ eventId })}
@@ -206,12 +207,16 @@ export function BirthdayDialog({
                 Delete
               </ConfirmButton>
             ) : null}
-            <Button onClick={onClose} className="ml-auto">
+            <Button
+              onClick={onClose}
+              className={cn("ml-auto", eventId && "max-sm:flex-1")}
+            >
               Cancel
             </Button>
             <Button
               type="submit"
               variant="primary"
+              className={cn(eventId && "max-sm:w-full")}
               disabled={!dayFits}
               loading={create.isPending || update.isPending}
             >
