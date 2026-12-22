@@ -3,6 +3,7 @@ import type { Actor } from "~/platform/actor";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, gt, isNull, lte, or, sql } from "drizzle-orm";
+import { chatCall } from "~/features/calls/server/schema";
 import { newMeetingCode } from "~/features/meetings/code";
 import { meetingInput } from "~/features/meetings/meeting-input";
 import { meeting } from "~/features/meetings/server/schema";
@@ -143,13 +144,18 @@ export async function deleteMeeting(db: DbOrTx, actor: Actor, id: string) {
     throw new TRPCError({ code: "NOT_FOUND", message: "No such meeting." });
 }
 
-// Public: anyone with the link may look a meeting up.
+// Public: anyone with the link may look a meeting up. A call from Soroi Chat opens the same way.
 export async function meetingByCode(db: DbOrTx, code: string) {
   const [row] = await db
     .select()
     .from(meeting)
     .where(eq(meeting.code, code.trim().toLowerCase()));
-  return row ?? null;
+  if (row) return row;
+  const [call] = await db
+    .select()
+    .from(chatCall)
+    .where(eq(chatCall.code, code.trim().toLowerCase()));
+  return call ? { ...call, startsAt: null, endsAt: null } : null;
 }
 
 export async function markJoined(db: DbOrTx, id: string, now = new Date()) {

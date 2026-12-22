@@ -1,13 +1,17 @@
 import { createHmac } from "node:crypto";
+import { guestOf } from "~/features/room/participant";
 import { env } from "~/platform/env";
 
 export type ParticipantInfo = { guest: boolean };
+
+export type PersonInCall = { userId: string | null; name: string };
 
 // LiveKit's grants, as in its access tokens. Only the ones Meet uses.
 type VideoGrant = {
   room?: string;
   roomJoin?: boolean;
   roomList?: boolean;
+  roomAdmin?: boolean;
   canPublish?: boolean;
   canSubscribe?: boolean;
   canPublishData?: boolean;
@@ -83,33 +87,36 @@ function apiUrl() {
   return env.LIVEKIT_API_URL ?? env.LIVEKIT_URL.replace(/^ws/, "http");
 }
 
+// LiveKit's RoomService: Twirp with JSON.
+function roomService(method: string, video: VideoGrant, body: unknown) {
+  const token = signLiveKitToken(keys(), { ttlSeconds: 60, video });
+  return fetch(`${apiUrl()}/twirp/livekit.RoomService/${method}`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${token}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(2000),
+  });
+}
+
 type ListedRoom = {
   name?: string;
   numParticipants?: number;
   num_participants?: number;
 };
 
-// How many people are in each meeting now, from LiveKit's RoomService (Twirp with JSON).
+// How many people are in each meeting now, from LiveKit.
 // The list still shows when LiveKit is down.
 export async function peopleInRooms(meetingIds: string[]) {
   const counts = new Map<string, number>();
   if (meetingIds.length === 0) return counts;
   try {
-    const token = signLiveKitToken(keys(), {
-      ttlSeconds: 60,
-      video: { roomList: true },
-    });
-    const response = await fetch(
-      `${apiUrl()}/twirp/livekit.RoomService/ListRooms`,
-      {
-        method: "POST",
-        headers: {
-          authorization: `Bearer ${token}`,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({ names: meetingIds }),
-        signal: AbortSignal.timeout(2000),
-      },
+    const response = await roomService(
+      "ListRooms",
+      { roomList: true },
+      { names: meetingIds },
     );
     if (!response.ok) throw new Error(`LiveKit answered ${response.status}`);
     const body = (await response.json()) as { rooms?: ListedRoom[] };
@@ -124,4 +131,35 @@ export async function peopleInRooms(meetingIds: string[]) {
     console.warn("Could not read the LiveKit rooms", error);
   }
   return counts;
+}
+
+type ListedParticipant = {
+  identity?: string;
+  name?: string;
+  metadata?: string;
+};
+
+/** Who is in one room now, each person once. Throws when LiveKit does not answer. */
+export async function peopleInRoom(room: string): Promise<PersonInCall[]> {
+  const response = await roomService(
+    "ListParticipants",
+    { roomAdmin: true, room },
+    { room },
+  );
+  // LiveKit has no room before the first person joins and after the last one leaves.
+  if (response.status === 404) return [];
+  if (!response.ok) throw new Error(`LiveKit answered ${response.status}`);
+  const body = (await response.json()) as {
+    participants?: ListedParticipant[];
+  };
+  const people = new Map<string, PersonInCall>();
+  for (const item of body.participants ?? []) {
+    if (!item.identity) continue;
+    // The identity is "<user id>-<random>", see room/server/router.ts.
+    const userId = guestOf(item.metadata)
+      ? null
+      : item.identity.slice(0, item.identity.lastIndexOf("-"));
+    people.set(userId ?? item.identity, { userId, name: item.name ?? "" });
+  }
+  return [...people.values()];
 }
