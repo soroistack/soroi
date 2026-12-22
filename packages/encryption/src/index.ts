@@ -55,7 +55,7 @@ export function keysFromEnv(env: Record<string, string | undefined>, setting: st
   const plain = parts[0] === "plain";
   const list = (plain ? parts.slice(1) : parts).map((part) => parseKey(setting, part));
   if (list.length === 0 && env.APP_ENV !== "development" && env.APP_ENV !== "test") {
-    throw new SealError(`${setting} is not set. The app does not start without a key, because it would store plain text.`);
+    throw new SealError(`${setting} is not set. The app does not start without a key, because it would store plain text. Make one with: openssl rand -base64 32`);
   }
   return {
     setting,

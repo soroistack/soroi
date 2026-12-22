@@ -55,6 +55,24 @@ backups: a backup with its key is a plain backup. Keep an old key as long as a b
 The server reads the pages of the workspace in steps of 200, newest first, opens them in memory and stops at 20 matches.
 There is no search index: an index of words or word hashes would tell much of the text again.
 
+## Measured
+
+5,000 pages of 2,600 characters in one workspace, on a busy laptop, old code and new code in turns (2026-12-22). Middle value of three runs
+with 30 calls each.
+
+| | Before | Encrypted |
+| --- | --- | --- |
+| Page list, all 5,000 | 88 ms | 202 ms |
+| Search, a common word | 6 ms | 15 ms |
+| Search, only the oldest page matches | 328 ms | 465 ms |
+| Search, nothing matches | 359 ms | 427 ms |
+| Open one page | 2.6 ms | 2.1 ms |
+| Table size | 22 MB | 50 MB |
+| Memory of the process after the runs | 103 MB | 323 MB |
+
+The table grows because Postgres can no longer compress the text. A workspace with a few hundred pages pays about 10 ms per list.
+If a workspace gets this large, keep opened titles in memory or load the list in parts.
+
 ## Existing rows, without downtime
 
 Reading takes plain and sealed values at any time, so both kinds can live in the table together.
