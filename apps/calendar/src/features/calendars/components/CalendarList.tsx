@@ -3,7 +3,7 @@ import { useState } from "react";
 import { cn } from "@soroi/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Plus, Repeat, Settings2, X } from "lucide-react";
+import { FileUp, Plus, Repeat, Settings2, X } from "lucide-react";
 import { hueStyle, NOTES_HUE } from "~/features/calendars/calendar-colors";
 import { AddCalendarDialog } from "~/features/calendars/components/AddCalendarDialog";
 import { CalendarRow } from "~/features/calendars/components/CalendarRow";
@@ -17,6 +17,9 @@ import { useTRPC } from "~/platform/trpc-client";
 
 const iconButton =
   "rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-7 shrink-0 cursor-pointer place-items-center [&_svg]:size-4";
+
+const pageLink =
+  "text-fg-muted hover:bg-raised/70 hover:text-fg rounded-control flex items-center gap-2.5 px-2 py-1.5 text-sm";
 
 export function CalendarList() {
   const list = useCalendarList();
@@ -170,14 +173,24 @@ export function CalendarList() {
           </button>
         ) : null}
       </section>
-      <Link
-        to="/repeating"
-        className="text-fg-muted hover:bg-raised/70 hover:text-fg rounded-control flex items-center gap-2.5 px-2 py-1.5 text-sm"
-        activeProps={{ className: "bg-raised text-fg" }}
-      >
-        <Repeat className="size-4 shrink-0" />
-        Repeating events and birthdays
-      </Link>
+      <div className="flex flex-col">
+        <Link
+          to="/repeating"
+          className={pageLink}
+          activeProps={{ className: "bg-raised text-fg" }}
+        >
+          <Repeat className="size-4 shrink-0" />
+          Repeating events and birthdays
+        </Link>
+        <Link
+          to="/import"
+          className={pageLink}
+          activeProps={{ className: "bg-raised text-fg" }}
+        >
+          <FileUp className="size-4 shrink-0" />
+          Import events
+        </Link>
+      </div>
       {dialog?.kind === "new" ? (
         <NewCalendarDialog onClose={() => setDialog(null)} />
       ) : null}

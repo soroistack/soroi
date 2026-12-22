@@ -42,10 +42,16 @@ export const event = calendarSchema.table(
     repeatCount: integer(),
     location: text().notNull().default(""),
     notes: text().notNull().default(""),
+    // The id in the app the event was imported from, so a second import updates it.
+    importId: text(),
+    importedAt: timestamp({ withTimezone: true }),
     createdBy: uuid().notNull(),
     updatedBy: uuid().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index().on(table.calendarId, table.startsAt)],
+  (table) => [
+    index().on(table.calendarId, table.startsAt),
+    index().on(table.calendarId, table.importId),
+  ],
 );
