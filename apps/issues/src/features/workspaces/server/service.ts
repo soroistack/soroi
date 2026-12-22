@@ -97,7 +97,7 @@ export async function workspaceOverview(workspaceId: string) {
 
 // Reads the suite's identity tables directly. `auth.workspaces.members` needs a signed-in session in the
 // workspace, and MCP calls come from Account's relay without one.
-// The colour is read through to_jsonb, so this works before Account's migration adds the column.
+// The colour, name and e-mail of the member are read through to_jsonb, so this works before Account's migration adds the columns.
 export async function workspaceMembers(workspaceId: string) {
   const { rows } = await pool.query<{
     id: string;
@@ -108,7 +108,7 @@ export async function workspaceMembers(workspaceId: string) {
     picked_color: string | null;
     joined_at: Date;
   }>(
-    `select u.id::text, u.email, coalesce(nullif(to_jsonb(m)->>'name', ''), u.name) as name, u.image, m.role,
+    `select u.id::text, coalesce(to_jsonb(m)->>'email', u.email) as email, coalesce(nullif(to_jsonb(m)->>'name', ''), u.name) as name, u.image, m.role,
        to_jsonb(m)->>'color' as picked_color,
        m.created_at as joined_at
      from auth.members m join auth.users u on u.id = m.user_id

@@ -126,6 +126,22 @@ describe("invites by e-mail", () => {
     );
   });
 
+  it("links an invite to an extra e-mail of the account", async () => {
+    const groupId = await emptyGroup();
+    const extra = `extra-${tag}@soroi.test`;
+    const made = await invitePerson(db, owner, groupId, { email: extra });
+    expect(made.invite).toBe("sent");
+    await db.execute(
+      sql`insert into auth.user_emails (email, user_id) values (${extra}, ${member.userId})`,
+    );
+    await claimInvites(db, member, { email: memberEmail, emailVerified: true });
+    const group = await getGroup(db, member, groupId);
+    expect(group.people.find((item) => item.id === made.id)).toMatchObject({
+      userId: member.userId,
+      isYou: true,
+    });
+  });
+
   it("invites an account whose e-mail is not verified, instead of linking it", async () => {
     const groupId = await emptyGroup();
     await addUser({ userId: randomUUID() }, unverifiedEmail, null, false);

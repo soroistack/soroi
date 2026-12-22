@@ -133,6 +133,21 @@ describe("invite", () => {
     }
   });
 
+  it("claims invites to two e-mails of one person as one access", async () => {
+    const made = await newPage();
+    const extra = `stranger-work-${tag}@soroi.test`;
+    const late = `stranger-club-${tag}@soroi.test`;
+    await invite(db, owner.id, workspaceId, made.id, extra);
+    await invite(db, owner.id, workspaceId, made.id, late);
+    await db.execute(
+      sql`insert into auth.user_emails (email, user_id) values (${extra}, ${stranger.id}), (${late}, ${stranger.id})`,
+    );
+    await claimInvites(db, viewer(stranger));
+    expect(await listAccess(db, made.id)).toEqual([
+      expect.objectContaining({ pending: false, userId: stranger.id }),
+    ]);
+  });
+
   it("sends an unverified account an invite and claims it only once verified", async () => {
     const made = await newPage();
     const sent = await invite(

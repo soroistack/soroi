@@ -44,12 +44,13 @@ A thrown `AuthException` that crosses a server function boundary arrives in the 
 | `password_too_long` | Longer than 256 characters |
 | `invalid_credentials` | Wrong e-mail or password, or a wrong current password |
 | `email_not_verified` | Sign-in before the e-mail is verified (a new link was sent), or linking or inviting by an unverified user |
-| `email_taken` | Sign-up without verification, or an e-mail change, to a used e-mail |
+| `email_taken` | Sign-up without verification, or an e-mail change, to a used e-mail. Also a provider sign-in with an extra e-mail of an account |
 | `signup_closed` | `access` does not allow sign-up for this e-mail |
 | `access_denied` | `access` does not allow this user to sign in |
 | `rate_limited` | Too many attempts |
 | `forbidden_origin` | The request came from another site |
 | `not_signed_in` | The function needs a session |
+| `main_email` | `removeEmail` with the main e-mail |
 | `email_unavailable` | The flow needs an e-mail, and none is set up |
 | `reauth_required` | A sensitive change needs a sign-in in the last 15 minutes, or the password |
 | `invalid_token` | The link or token is not valid, or was used |

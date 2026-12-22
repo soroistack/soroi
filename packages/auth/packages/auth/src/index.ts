@@ -76,6 +76,8 @@ type WorkspacesApi<Role extends string> = {
   members(input?: { workspaceId?: string }): Promise<(Omit<workspaces.Member, "role"> & { role: Role })[]>;
   invite(input: { email: string; role: Role; workspaceId?: string }): Promise<{ ok: true } | Fail<AuthError>>;
   invites(input?: { workspaceId?: string }): Promise<(Omit<workspaces.Invite, "role"> & { role: Role })[]>;
+  /** Picks which confirmed e-mail the members of the workspace see. Null follows the main one. */
+  setEmail: Change<typeof workspaces.setEmail>;
   revokeInvite: Change<typeof workspaces.revokeInvite>;
   /** Works signed out, for the invite page. Does not use the invite up. */
   inviteInfo(input: { token: string }): ReturnType<typeof workspaces.inviteInfo>;
@@ -109,6 +111,11 @@ type BaseApi = {
     reauthenticate: Change<typeof account.reauthenticate>;
     changePassword: Change<typeof account.changePassword>;
     changeEmail: Change<typeof account.changeEmail>;
+    /** `{ main, extra, pending }`. An extra e-mail signs in with the password and accepts invites. */
+    emails: Read<typeof account.emails>;
+    addEmail: Change<typeof account.addEmail>;
+    makeMainEmail: Change<typeof account.makeMainEmail>;
+    removeEmail: Change<typeof account.removeEmail>;
     linked: Read<typeof account.linkedAccounts>;
     unlink: Change<typeof account.unlink>;
     delete: Change<typeof account.deleteAccount>;
@@ -238,6 +245,10 @@ function buildApi(core: Core, getCtx: GetCtx, redirect: (to: string) => never): 
       reauthenticate: change(core, getCtx, account.reauthenticate),
       changePassword: change(core, getCtx, account.changePassword),
       changeEmail: change(core, getCtx, account.changeEmail),
+      emails: read(core, getCtx, account.emails),
+      addEmail: change(core, getCtx, account.addEmail),
+      makeMainEmail: change(core, getCtx, account.makeMainEmail),
+      removeEmail: change(core, getCtx, account.removeEmail),
       linked: read(core, getCtx, account.linkedAccounts),
       unlink: change(core, getCtx, account.unlink),
       delete: change(core, getCtx, account.deleteAccount),
@@ -280,6 +291,7 @@ function buildApi(core: Core, getCtx: GetCtx, redirect: (to: string) => never): 
       rename: change(core, getCtx, workspaces.rename),
       delete: change(core, getCtx, workspaces.remove),
       members: read(core, getCtx, workspaces.members),
+      setEmail: change(core, getCtx, workspaces.setEmail),
       invite: change(core, getCtx, workspaces.invite),
       invites: read(core, getCtx, workspaces.invites),
       revokeInvite: change(core, getCtx, workspaces.revokeInvite),
