@@ -15,7 +15,12 @@ import {
   markApprovalReauthUsed,
   usedApprovalReauth,
 } from "~/features/operations/server/approval-step-up";
+import {
+  MANAGERS_ONLY,
+  memberMayCall,
+} from "~/features/workspaces/member-access";
 import { workspaceAccess } from "~/features/workspaces/server/service";
+import { canManageWorkspace } from "~/features/workspaces/workspaces";
 import { db } from "~/platform/db";
 import {
   WORKSPACE_CONNECTION_PARAM,
@@ -84,9 +89,10 @@ const REFUSAL_MESSAGES: Record<WorkspaceRefusal, string> = {
 };
 
 // Resolves the workspace the request acts on: the one the request names, else the session's
-// active Soroi workspace. Every tenant query must go through this procedure.
+// active Soroi workspace. Every tenant query must go through this procedure. A member may call
+// only the mutations that member-access lists.
 const resolvedWorkspaceProcedure = protectedProcedure.use(
-  async ({ ctx, type, next }) => {
+  async ({ ctx, path, type, next }) => {
     const requested =
       ctx.headers.get(WORKSPACE_HEADER) ??
       (type === "subscription"
@@ -102,6 +108,13 @@ const resolvedWorkspaceProcedure = protectedProcedure.use(
         code: "FORBIDDEN",
         message: REFUSAL_MESSAGES[access.reason],
       });
+    }
+    if (
+      type === "mutation" &&
+      !canManageWorkspace(access.role) &&
+      !memberMayCall(path)
+    ) {
+      throw new TRPCError({ code: "FORBIDDEN", message: MANAGERS_ONLY });
     }
     return next({
       ctx: { workspace: access.workspace, workspaceRole: access.role },

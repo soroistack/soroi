@@ -12,6 +12,8 @@ export interface PaletteCommand {
   // Shown instead of `to` when the command does not navigate, e.g. "reboot".
   detail?: string;
   shortcut?: string;
+  // Hidden from members, who cannot do it.
+  managersOnly?: boolean;
 }
 
 // Actions navigate to their pages for now. Their routes come with the server and database features.
@@ -23,6 +25,7 @@ const ACTIONS: PaletteCommand[] = [
     icon: Plus,
     to: "/apps/new",
     keywords: ["create", "deploy", "repo", "github", "app"],
+    managersOnly: true,
   },
   {
     id: "action:launch-server",

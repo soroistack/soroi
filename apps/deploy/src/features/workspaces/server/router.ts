@@ -20,6 +20,7 @@ export const workspacesRouter = createTRPCRouter({
       listSoroiWorkspaces(ctx.db, ctx.user.id),
     ]);
     return {
+      userId: ctx.user.id,
       current: {
         id: ctx.workspace.id,
         name: ctx.workspace.name,

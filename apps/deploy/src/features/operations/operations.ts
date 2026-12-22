@@ -90,6 +90,7 @@ export interface Plan {
   effects: string[];
   destructive: boolean;
   paid: boolean;
+  sensitive: boolean;
   cost: PlanCost;
   checks: PlanChecks;
   status: PlanStatus;

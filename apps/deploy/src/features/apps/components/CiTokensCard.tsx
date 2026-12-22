@@ -10,6 +10,7 @@ import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reaut
 import { CiTokenAppPicker } from "~/features/apps/components/CiTokenAppPicker";
 import { CiTokenRow } from "~/features/apps/components/CiTokenRow";
 import { DeployTokenReveal } from "~/features/apps/components/DeployTokenReveal";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Card } from "~/ui/Card";
@@ -61,51 +62,53 @@ export function CiTokensCard() {
           ))}
         </ul>
       ) : null}
-      <Dialog
-        open={open}
-        onOpenChange={(next) => {
-          setOpen(next);
-          if (next) {
-            setName("");
-            setAppIds(imageApps);
+      <ManagersOnly note="Only owners and admins can make and revoke tokens.">
+        <Dialog
+          open={open}
+          onOpenChange={(next) => {
+            setOpen(next);
+            if (next) {
+              setName("");
+              setAppIds(imageApps);
+            }
+          }}
+          trigger={
+            <Button
+              variant="secondary"
+              className="self-start"
+              disabled={data.apps.length === 0}
+            >
+              <KeyRound />
+              New CI token
+            </Button>
           }
-        }}
-        trigger={
-          <Button
-            variant="secondary"
-            className="self-start"
-            disabled={data.apps.length === 0}
-          >
-            <KeyRound />
-            New CI token
-          </Button>
-        }
-        title="New CI deploy token"
-        description="Soroi Deploy shows the token once. Store it as the CI secret SOROI_WORKSPACE_TOKEN."
-        footer={
-          <Button
-            variant="primary"
-            loading={create.isPending}
-            disabled={!name.trim() || appIds.length === 0}
-            onClick={() => create.mutate({ name: name.trim(), appIds })}
-          >
-            Create token
-          </Button>
-        }
-      >
-        <Field label="Name" hint="Where it is used, e.g. the repository.">
-          <Input
-            autoComplete="off"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
+          title="New CI deploy token"
+          description="Soroi Deploy shows the token once. Store it as the CI secret SOROI_WORKSPACE_TOKEN."
+          footer={
+            <Button
+              variant="primary"
+              loading={create.isPending}
+              disabled={!name.trim() || appIds.length === 0}
+              onClick={() => create.mutate({ name: name.trim(), appIds })}
+            >
+              Create token
+            </Button>
+          }
+        >
+          <Field label="Name" hint="Where it is used, e.g. the repository.">
+            <Input
+              autoComplete="off"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </Field>
+          <CiTokenAppPicker
+            apps={data.apps}
+            value={appIds}
+            onChange={setAppIds}
           />
-        </Field>
-        <CiTokenAppPicker
-          apps={data.apps}
-          value={appIds}
-          onChange={setAppIds}
-        />
-      </Dialog>
+        </Dialog>
+      </ManagersOnly>
     </Card>
   );
 }

@@ -51,7 +51,6 @@ import {
 } from "~/features/operations/server/service";
 import { activeWorkspaceProcedure } from "~/features/workspaces/server/active-workspace-procedure";
 import { getWorkspaceRow } from "~/features/workspaces/server/service";
-import { canManageWorkspace } from "~/features/workspaces/workspaces";
 import {
   createTRPCRouter,
   trpcError,
@@ -65,16 +64,6 @@ function userActor(user: { id: string }) {
 function operatorActor(user: { id: string; email: string }) {
   return { type: "operator" as const, id: user.id, label: user.email };
 }
-
-const managerProcedure = activeWorkspaceProcedure.use(({ ctx, next }) => {
-  if (!canManageWorkspace(ctx.workspaceRole)) {
-    throw new TRPCError({
-      code: "FORBIDDEN",
-      message: "Only owners and admins can do this.",
-    });
-  }
-  return next();
-});
 
 // deps is the seam for tests. The app uses the env registrars and Stripe.
 export function createDomainsRouter(deps: DomainDeps = defaultDomainDeps) {
@@ -199,7 +188,7 @@ export function createDomainsRouter(deps: DomainDeps = defaultDomainDeps) {
       }),
 
     // The EPP code to move the domain to another registrar. Shown once, never stored.
-    revealAuthCode: managerProcedure
+    revealAuthCode: activeWorkspaceProcedure
       .input(z.object({ registrationId: z.uuid() }))
       .mutation(async ({ ctx, input }) => {
         const registration = await getOwnedRegistration(

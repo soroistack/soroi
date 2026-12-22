@@ -263,6 +263,24 @@ describe.skipIf(!databaseUrl)("MCP server (database)", () => {
     expect(destructive.text).toContain('"status": "awaiting_approval"');
   });
 
+  it("gives an agent the role of the person who connected it", async () => {
+    const { workspace } = await createMember();
+    const person = await identityPeople.createTestPerson();
+    userIds.push(person.id);
+    await identityPeople.addTestMember(workspace.id, person.id, "member");
+    const token = relayToken({ userId: person.id, workspace });
+
+    const free = await callTool(token, "test_rename_workspace", {
+      name: "Member name",
+    });
+    expect(free.isError).toBe(true);
+    expect(free.text).toContain("Only owners and admins");
+
+    const asked = await callTool(token, "test_buy_server", { cents: 900 });
+    expect(asked.isError).toBe(false);
+    expect(asked.text).toContain("Only an owner or admin");
+  });
+
   it("runs an approved plan only for the connection that created it", async () => {
     const member = await createMember();
     const first = relayToken(member, { connectionId: randomUUID() });

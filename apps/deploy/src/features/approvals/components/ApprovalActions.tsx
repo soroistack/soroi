@@ -1,9 +1,15 @@
 import type { Plan } from "~/features/operations/operations";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
 import { formatPlanCost } from "~/features/approvals/approvals";
+import { memberAccess } from "~/features/workspaces/member-access";
+import { canManageWorkspace } from "~/features/workspaces/workspaces";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
@@ -16,6 +22,11 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { data: me } = useSuspenseQuery(trpc.workspaces.me.queryOptions());
+  const mayApprove =
+    canManageWorkspace(me.current.role) ||
+    memberAccess(plan.operation, plan) === "run";
+  const own = plan.actor.type !== "system" && plan.actor.userId === me.userId;
   const approve = useMutation(trpc.operations.approve.mutationOptions());
   const execute = useMutation(trpc.operations.execute.mutationOptions());
   const reject = useMutation(trpc.operations.reject.mutationOptions());
@@ -62,13 +73,38 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
   async function rejectPlan() {
     try {
       await reject.mutateAsync({ planId: plan.id });
-      toast.success("Plan rejected. Nothing changed.");
+      toast.success(
+        mayApprove
+          ? "Plan rejected. Nothing changed."
+          : "Request withdrawn. Nothing changed.",
+      );
     } catch (error) {
       toast.error(message(error, "Reject failed. Try again."));
     }
     await refresh();
   }
 
+  if (!mayApprove) {
+    if (plan.status !== "pending" && plan.status !== "approved") return null;
+    return (
+      <div className="flex flex-col gap-2 sm:items-end">
+        <p className="text-fg-muted text-sm">
+          {plan.status === "pending"
+            ? "Waits for an owner or admin. Send them the link to this page."
+            : "Approved. An owner or admin can run it."}
+        </p>
+        {own ? (
+          <Button
+            variant="ghost"
+            loading={reject.isPending}
+            onClick={() => void rejectPlan()}
+          >
+            Withdraw request
+          </Button>
+        ) : null}
+      </div>
+    );
+  }
   if (plan.status === "approved") {
     return (
       <Button

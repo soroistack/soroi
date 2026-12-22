@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { bucketEnvKeys, bucketLocationLabel } from "~/features/buckets/buckets";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
 import { Button } from "~/ui/Button";
@@ -50,6 +51,7 @@ function EnvNames({
 
 function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const queryClient = useQueryClient();
   const { data: view } = useSuspenseQuery(
     trpc.buckets.forApp.queryOptions({ appId }),
@@ -80,18 +82,20 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
         title="Bucket"
         description={`Files in ${attachment.name} survive deploys and losing the server.`}
         actions={
-          <Button
-            variant="ghost"
-            loading={change.planning}
-            onClick={() =>
-              void change.start({
-                operation: "app.bucket_detach",
-                input: { appId },
-              })
-            }
-          >
-            Detach
-          </Button>
+          canManage ? (
+            <Button
+              variant="ghost"
+              loading={change.planning}
+              onClick={() =>
+                void change.start({
+                  operation: "app.bucket_detach",
+                  input: { appId },
+                })
+              }
+            >
+              Detach
+            </Button>
+          ) : undefined
         }
       >
         <dl className="grid gap-3 text-sm sm:grid-cols-3">
@@ -118,6 +122,15 @@ function AppBucketCardBody({ appId, appName, ownEnvKeys }: AppBucketCardProps) {
         </div>
         <PlanConfirmDialog change={change} confirmLabel="Detach bucket" />
       </Card>
+    );
+  }
+
+  if (!canManage) {
+    return (
+      <Card
+        title="Bucket"
+        description="No bucket yet. An owner or admin can attach one, so uploads survive losing the server."
+      />
     );
   }
 

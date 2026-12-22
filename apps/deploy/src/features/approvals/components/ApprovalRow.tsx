@@ -14,18 +14,21 @@ export function ApprovalRow({
   selected,
   onSelectedChange,
 }: {
-  plan: Plan;
+  plan: Plan & { actorName: string | null };
   agentNames: Record<string, string>;
   selected: boolean;
-  onSelectedChange: (selected: boolean) => void;
+  // Only for a person who may approve.
+  onSelectedChange?: (selected: boolean) => void;
 }) {
   return (
     <div className="hover:bg-raised/50 flex items-center gap-3 pl-4 transition-colors sm:pl-5">
-      <Checkbox
-        aria-label={`Select "${plan.summary}"`}
-        checked={selected}
-        onCheckedChange={(checked) => onSelectedChange(checked)}
-      />
+      {onSelectedChange ? (
+        <Checkbox
+          aria-label={`Select "${plan.summary}"`}
+          checked={selected}
+          onCheckedChange={(checked) => onSelectedChange(checked)}
+        />
+      ) : null}
       <Link
         to="/approvals/$planId"
         params={{ planId: plan.id }}
@@ -43,7 +46,11 @@ export function ApprovalRow({
             </span>
           </div>
           <div className="text-fg-muted flex flex-wrap items-center gap-2 text-sm">
-            <PlanActorBadge actor={plan.actor} agentNames={agentNames} />
+            <PlanActorBadge
+              actor={plan.actor}
+              agentNames={agentNames}
+              personName={plan.actorName}
+            />
             {plan.destructive ? <Badge tone="danger">Destructive</Badge> : null}
             {plan.paid ? <Badge tone="flare">Paid</Badge> : null}
             <ExpiryCountdown expiresAt={plan.expiresAt} />

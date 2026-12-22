@@ -10,6 +10,7 @@ import { DokkrAppRow } from "~/features/dokkr-host/components/DokkrAppRow";
 import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { ResizeServerDialog } from "~/features/servers/components/ResizeServerDialog";
 import { formatBytes } from "~/features/servers/format-metrics";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { buttonVariants } from "~/ui/button-variants";
@@ -43,14 +44,16 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
     ? data.advice.map((entry) => adviceView(entry, data.apps))
     : [];
   const newApp = (
-    <Link
-      to="/apps/new"
-      search={{ serverId: server.id }}
-      className={buttonVariants({ size: "sm", variant: "secondary" })}
-    >
-      <Plus />
-      New app
-    </Link>
+    <ManagersOnly>
+      <Link
+        to="/apps/new"
+        search={{ serverId: server.id }}
+        className={buttonVariants({ size: "sm", variant: "secondary" })}
+      >
+        <Plus />
+        New app
+      </Link>
+    </ManagersOnly>
   );
 
   return (
@@ -90,14 +93,16 @@ export function ServerAppsCard({ server, onPlanStarted }: ServerAppsCardProps) {
                 />
               ) : null}
               {entry.move ? (
-                <Link
-                  to="/apps/new"
-                  search={{ from: entry.move.appId }}
-                  className={buttonVariants({ size: "sm", variant: "ghost" })}
-                >
-                  <Truck />
-                  {entry.move.label}
-                </Link>
+                <ManagersOnly>
+                  <Link
+                    to="/apps/new"
+                    search={{ from: entry.move.appId }}
+                    className={buttonVariants({ size: "sm", variant: "ghost" })}
+                  >
+                    <Truck />
+                    {entry.move.label}
+                  </Link>
+                </ManagersOnly>
               ) : null}
             </div>
           ) : null}

@@ -2,7 +2,7 @@ import type { LinkProps } from "@tanstack/react-router";
 import type { PaletteCommand } from "~/features/command-palette/commands";
 import { useEffect, useMemo, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Command } from "cmdk";
 import { Clock, Search } from "lucide-react";
@@ -22,6 +22,7 @@ import {
 } from "~/features/command-palette/recent-commands";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { canManageWorkspace } from "~/features/workspaces/workspaces";
 import { useTRPC } from "~/platform/trpc-client";
 import { Kbd } from "~/ui/Kbd";
 
@@ -34,6 +35,12 @@ export function CommandPalette() {
   const [search, setSearch] = useState("");
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  // client-query: the palette is on every page, also signed out. App pages have this in the cache.
+  const { data: me } = useQuery({
+    ...trpc.workspaces.me.queryOptions(),
+    enabled: open,
+  });
+  const canManage = !me || canManageWorkspace(me.current.role);
   // Lives outside the palette dialog, so the confirm dialog and progress outlast it.
   const power = usePlannedChange(trpc.servers, {
     onExecuted: async ({ plan }) => {
@@ -176,23 +183,24 @@ export function CommandPalette() {
                     heading={group}
                     className={groupClasses}
                   >
-                    {PALETTE_COMMANDS.filter((c) => c.group === group).map(
-                      (command) => (
-                        <CommandPaletteItem
-                          key={command.id}
-                          value={command.id}
-                          command={command}
-                          onSelect={() => run(command)}
-                        />
-                      ),
-                    )}
+                    {PALETTE_COMMANDS.filter(
+                      (c) =>
+                        c.group === group && (canManage || !c.managersOnly),
+                    ).map((command) => (
+                      <CommandPaletteItem
+                        key={command.id}
+                        value={command.id}
+                        command={command}
+                        onSelect={() => run(command)}
+                      />
+                    ))}
                   </Command.Group>
                 ))}
                 {open ? (
                   <ResourceCommands
                     groupClassName={groupClasses}
                     onOpen={openResource}
-                    onReboot={reboot}
+                    onReboot={canManage ? reboot : null}
                     onDeploy={deployApp}
                     onLogs={openLogs}
                   />

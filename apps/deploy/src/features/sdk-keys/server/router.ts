@@ -14,16 +14,6 @@ function userActor(user: { id: string; name?: string | null }) {
   return { type: "user" as const, id: user.id, label: user.name ?? null };
 }
 
-const managerProcedure = activeWorkspaceProcedure.use(({ ctx, next }) => {
-  if (!canManageWorkspace(ctx.workspaceRole)) {
-    throw new TRPCError({
-      code: "FORBIDDEN",
-      message: "Owners and admins make and revoke keys.",
-    });
-  }
-  return next();
-});
-
 export const sdkKeysRouter = createTRPCRouter({
   list: workspaceProcedure.query(async ({ ctx }) => ({
     workspaceName: ctx.workspace.name,
@@ -31,7 +21,7 @@ export const sdkKeysRouter = createTRPCRouter({
     keys: await listSdkKeys(ctx.workspace.id),
   })),
 
-  create: managerProcedure
+  create: activeWorkspaceProcedure
     .input(
       z.object({
         name: z.string().trim().min(1, "Give the key a name.").max(80),
@@ -49,7 +39,7 @@ export const sdkKeysRouter = createTRPCRouter({
       }),
     ),
 
-  revoke: managerProcedure
+  revoke: activeWorkspaceProcedure
     .input(z.object({ id: z.uuid() }))
     .mutation(async ({ ctx, input }) => {
       const revoked = await revokeSdkKey(ctx.db, {

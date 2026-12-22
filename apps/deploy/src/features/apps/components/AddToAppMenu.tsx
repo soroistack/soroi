@@ -3,6 +3,7 @@ import type { AppTab } from "~/features/apps/components/app-tabs";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { buttonVariants } from "~/ui/button-variants";
@@ -20,6 +21,7 @@ export function AddToAppMenu({ label, icon: Icon, tab }: AddToAppMenuProps) {
   const trpc = useTRPC();
   const navigate = useNavigate();
   const { data: apps } = useSuspenseQuery(trpc.apps.list.queryOptions());
+  if (!useCanManage()) return null;
 
   if (apps.length === 0) {
     return (

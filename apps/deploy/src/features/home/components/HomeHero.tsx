@@ -8,6 +8,7 @@ import { useDokkrApp } from "~/features/dokkr-host/components/use-dokkr-app";
 import { LaunchPad } from "~/features/home/components/LaunchPad";
 import { StackCards } from "~/features/home/components/StackCards";
 import { StackHealthLine } from "~/features/home/components/StackHealthLine";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonVariants } from "~/ui/button-variants";
@@ -57,13 +58,15 @@ export function HomeHero() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {servers > 0 ? (
-            <Link
-              to="/apps/new"
-              className={buttonVariants({ variant: "primary", size: "lg" })}
-            >
-              <Plus />
-              New app
-            </Link>
+            <ManagersOnly>
+              <Link
+                to="/apps/new"
+                className={buttonVariants({ variant: "primary", size: "lg" })}
+              >
+                <Plus />
+                New app
+              </Link>
+            </ManagersOnly>
           ) : (
             <Link
               to="/servers/new"
