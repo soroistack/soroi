@@ -27,7 +27,7 @@ export function CallCard({ call }: { call: CallView }) {
         <p className="truncate text-sm font-semibold">{call.title || "Call"}</p>
         <div className="flex min-w-0 items-center gap-2">
           {people.length ? (
-            <span className="flex shrink-0 -space-x-1.5">
+            <span className="flex shrink-0 gap-1">
               {people.slice(0, 4).map((person, index) => (
                 <Avatar
                   key={index}

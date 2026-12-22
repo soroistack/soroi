@@ -24,6 +24,7 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 - Mentions with `@`, Activity for mentions, direct messages and replies in your threads.
 - Unread channels in bold, a count for notices, and a "New" line where you stopped reading.
 - Images and files up to 50 MB: pick, paste or drop them.
+- Calls on Soroi Meet from the channel header or with `/meet Title`. The card shows who is in the call, a Join button, and the length afterwards. A call in a direct message shows a notice on every page.
 - Live: new messages show at once in every open tab.
 - MCP tools for the user's own agent: list channels, read messages, post a message.
 

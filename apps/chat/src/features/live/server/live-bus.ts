@@ -16,8 +16,7 @@ export type LiveEvent = {
 const store = globalThis as { chatLiveBus?: EventEmitter };
 const bus = (store.chatLiveBus ??= new EventEmitter().setMaxListeners(0));
 
-export function publish(event: LiveEvent) {
-  bus.emit(event.workspaceId, event);
+export function publish(event: LiveEvent) {  bus.emit(event.workspaceId, event);
 }
 
 export function subscribe(

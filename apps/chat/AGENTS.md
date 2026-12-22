@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Chat is team chat in one workspace (KAA-58): channels, direct messages between two people (or a note to yourself), threads, mentions, unread state, files and images, live updates, MCP tools, webhooks (KAA-75), and workspace emojis and reactions (KAA-74). The desktop app is KAA-59 and the phone app KAA-60. Do not add private channels, group direct messages, search, presence, typing dots or browser notifications without a decision in KAA-58.
+Chat is team chat in one workspace (KAA-58): channels, direct messages between two people (or a note to yourself), threads, mentions, unread state, files and images, live updates, MCP tools, webhooks (KAA-75), workspace emojis and reactions (KAA-74), and calls on Soroi Meet (KAA-79). The desktop app is KAA-59 and the phone app KAA-60. Do not add private channels, group direct messages, search, presence, typing dots or browser notifications without a decision in KAA-58.
 
 ## Structure
 
@@ -59,6 +59,19 @@ KAA-75. Set up in channel settings by the channel's maker, owners and admins. Ch
 - Events are signed like Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature: v1,<base64 HMAC>`, key `whsec_...`). The id stays the same on retries.
 - The worker (`server-plugins/webhook-worker.ts`) polls every 15 seconds. 7 attempts: now, then 10 s, 1 min, 5 min, 30 min, 2 h, 6 h. Only 2xx counts; redirects fail. Finished rows go after 7 days.
 - Production refuses http and private, loopback and link-local receivers, also when DNS points there at send time. Development and test allow them.
+
+## Calls
+
+KAA-79. A call runs on Soroi Meet. Chat starts it, posts its card and follows who is in it.
+
+- `chat.call` belongs to one message, the card. The message body is plain text ("Started a call") for MCP, sync, webhooks and Activity. The card is not in `sync.pull` yet.
+- Only members of the channel get the card and the link: `calls/server/views.ts` joins `channel_member` on every read. Someone who reads a channel without being in it sees only the text. Never put the link in the message body.
+- One running call per channel (`call_one_open`). Starting a second one returns the first. No calls in a note to yourself.
+- Chat calls Meet's `/api/calls` as the person, with the relay token of `@soroi/mcp` (shared `AUTH_SECRET`, app `meet`).
+- `server-plugins/call-worker.ts` asks Meet every 5 seconds about the running calls. A call ends 30 seconds after the last person left, and its length counts to the last time someone was seen. A call that nobody joins ends after 10 minutes, and so does one that Meet stops telling about.
+- Deleting the card deletes the call's row. The meeting itself goes on for the people in it.
+- The direct message notice (`IncomingCalls`) comes from `calls.open`, not from the event, so it survives a reload and goes away when the call ends.
+- Without Meet in the suite (`meetRuns`) there is no call button, and `/meet` is plain text.
 
 ## Emojis and reactions
 
