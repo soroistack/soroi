@@ -4,7 +4,7 @@ import { appUrl } from "@soroi/suite";
 
 import type { WorkspaceItemNoun } from "./workspace-items";
 import { useDismiss } from "./use-dismiss";
-import { workspaceWithItems } from "./workspace-items";
+import { busiestOtherWorkspace, workspaceWithItems } from "./workspace-items";
 import { WorkspaceElsewhere } from "./WorkspaceElsewhere";
 import { WorkspaceOption } from "./WorkspaceOption";
 
@@ -18,6 +18,7 @@ export function WorkspaceSwitcher({
   onSwitch,
   reloadTo,
   itemNoun,
+  alertElsewhere,
 }: {
   workspaces: SuiteWorkspace[];
   currentId: string | null;
@@ -25,6 +26,7 @@ export function WorkspaceSwitcher({
   onSwitch: (workspaceId: string) => Promise<unknown>;
   reloadTo?: string;
   itemNoun?: WorkspaceItemNoun;
+  alertElsewhere?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -32,7 +34,11 @@ export function WorkspaceSwitcher({
   const root = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
   const current = workspaces.find((workspace) => workspace.id === currentId);
-  const elsewhere = itemNoun ? workspaceWithItems(workspaces, currentId) : null;
+  const elsewhere = !itemNoun
+    ? null
+    : alertElsewhere
+      ? busiestOtherWorkspace(workspaces, currentId)
+      : workspaceWithItems(workspaces, currentId);
 
   useDismiss(open, root, close);
 
@@ -71,6 +77,13 @@ export function WorkspaceSwitcher({
           <span className="truncate">
             {failed ? "Could not switch" : (current?.name ?? "Workspace")}
           </span>
+          {alertElsewhere && elsewhere ? (
+            <span className="bg-accent size-2 shrink-0 rounded-full">
+              <span className="sr-only">
+                {itemNoun?.other} in other workspaces
+              </span>
+            </span>
+          ) : null}
           <svg
             viewBox="0 0 16 16"
             aria-hidden

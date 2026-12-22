@@ -87,6 +87,11 @@ export const event = sqliteTable(
   },
   (table) => [
     index("event_issue_timestamp").on(table.issueId, table.timestamp),
+    index("event_project_environment").on(
+      table.projectId,
+      table.environment,
+      table.issueId,
+    ),
   ],
 );
 

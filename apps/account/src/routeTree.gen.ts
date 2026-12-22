@@ -13,11 +13,13 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as InviteRouteImport } from './routes/invite'
+import { Route as KeysRouteImport } from './routes/keys'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as ReauthRouteImport } from './routes/reauth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as UnlockRouteImport } from './routes/unlock'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as DotwellKnownOauthAuthorizationServerRouteImport } from './routes/[.]well-known.oauth-authorization-server'
 import { Route as DotwellKnownOauthProtectedResourceRouteImport } from './routes/[.]well-known.oauth-protected-resource'
@@ -29,8 +31,8 @@ import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
 import { Route as OauthRegisterRouteImport } from './routes/oauth.register'
 import { Route as OauthRevokeRouteImport } from './routes/oauth.revoke'
 import { Route as OauthTokenRouteImport } from './routes/oauth.token'
+import { Route as WelcomeAppsRouteImport } from './routes/welcome_.apps'
 import { Route as AppAgentsIndexRouteImport } from './routes/_app.agents.index'
-import { Route as AppKeysIndexRouteImport } from './routes/_app.keys.index'
 import { Route as AppPeopleIndexRouteImport } from './routes/_app.people.index'
 import { Route as AppProfileIndexRouteImport } from './routes/_app.profile.index'
 import { Route as AppSecurityIndexRouteImport } from './routes/_app.security.index'
@@ -57,6 +59,11 @@ const InviteRoute = InviteRouteImport.update({
   path: '/invite',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KeysRoute = KeysRouteImport.update({
+  id: '/keys',
+  path: '/keys',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -80,6 +87,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnlockRoute = UnlockRouteImport.update({
+  id: '/unlock',
+  path: '/unlock',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -139,14 +151,14 @@ const OauthTokenRoute = OauthTokenRouteImport.update({
   path: '/oauth/token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WelcomeAppsRoute = WelcomeAppsRouteImport.update({
+  id: '/welcome_/apps',
+  path: '/welcome/apps',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppAgentsIndexRoute = AppAgentsIndexRouteImport.update({
   id: '/agents/',
   path: '/agents/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppKeysIndexRoute = AppKeysIndexRouteImport.update({
-  id: '/keys/',
-  path: '/keys/',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPeopleIndexRoute = AppPeopleIndexRouteImport.update({
@@ -185,11 +197,13 @@ export interface FileRoutesByFullPath {
   '/connect': typeof ConnectRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/invite': typeof InviteRoute
+  '/keys': typeof KeysRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/reauth': typeof ReauthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/unlock': typeof UnlockRoute
   '/welcome': typeof WelcomeRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
@@ -200,10 +214,10 @@ export interface FileRoutesByFullPath {
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/revoke': typeof OauthRevokeRoute
   '/oauth/token': typeof OauthTokenRoute
+  '/welcome/apps': typeof WelcomeAppsRoute
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents/': typeof AppAgentsIndexRoute
-  '/keys/': typeof AppKeysIndexRoute
   '/people/': typeof AppPeopleIndexRoute
   '/profile/': typeof AppProfileIndexRoute
   '/security/': typeof AppSecurityIndexRoute
@@ -213,11 +227,13 @@ export interface FileRoutesByTo {
   '/connect': typeof ConnectRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/invite': typeof InviteRoute
+  '/keys': typeof KeysRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/reauth': typeof ReauthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/unlock': typeof UnlockRoute
   '/welcome': typeof WelcomeRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
@@ -228,11 +244,11 @@ export interface FileRoutesByTo {
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/revoke': typeof OauthRevokeRoute
   '/oauth/token': typeof OauthTokenRoute
+  '/welcome/apps': typeof WelcomeAppsRoute
   '/': typeof AppIndexRoute
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents': typeof AppAgentsIndexRoute
-  '/keys': typeof AppKeysIndexRoute
   '/people': typeof AppPeopleIndexRoute
   '/profile': typeof AppProfileIndexRoute
   '/security': typeof AppSecurityIndexRoute
@@ -244,11 +260,13 @@ export interface FileRoutesById {
   '/connect': typeof ConnectRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/invite': typeof InviteRoute
+  '/keys': typeof KeysRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/reauth': typeof ReauthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/unlock': typeof UnlockRoute
   '/welcome': typeof WelcomeRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
@@ -259,11 +277,11 @@ export interface FileRoutesById {
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/revoke': typeof OauthRevokeRoute
   '/oauth/token': typeof OauthTokenRoute
+  '/welcome_/apps': typeof WelcomeAppsRoute
   '/_app/': typeof AppIndexRoute
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/agents/': typeof AppAgentsIndexRoute
-  '/_app/keys/': typeof AppKeysIndexRoute
   '/_app/people/': typeof AppPeopleIndexRoute
   '/_app/profile/': typeof AppProfileIndexRoute
   '/_app/security/': typeof AppSecurityIndexRoute
@@ -276,11 +294,13 @@ export interface FileRouteTypes {
     | '/connect'
     | '/forgot-password'
     | '/invite'
+    | '/keys'
     | '/login'
     | '/mcp'
     | '/reauth'
     | '/reset-password'
     | '/signup'
+    | '/unlock'
     | '/welcome'
     | '/.well-known/oauth-authorization-server'
     | '/.well-known/oauth-protected-resource'
@@ -291,10 +311,10 @@ export interface FileRouteTypes {
     | '/oauth/register'
     | '/oauth/revoke'
     | '/oauth/token'
+    | '/welcome/apps'
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents/'
-    | '/keys/'
     | '/people/'
     | '/profile/'
     | '/security/'
@@ -304,11 +324,13 @@ export interface FileRouteTypes {
     | '/connect'
     | '/forgot-password'
     | '/invite'
+    | '/keys'
     | '/login'
     | '/mcp'
     | '/reauth'
     | '/reset-password'
     | '/signup'
+    | '/unlock'
     | '/welcome'
     | '/.well-known/oauth-authorization-server'
     | '/.well-known/oauth-protected-resource'
@@ -319,11 +341,11 @@ export interface FileRouteTypes {
     | '/oauth/register'
     | '/oauth/revoke'
     | '/oauth/token'
+    | '/welcome/apps'
     | '/'
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents'
-    | '/keys'
     | '/people'
     | '/profile'
     | '/security'
@@ -334,11 +356,13 @@ export interface FileRouteTypes {
     | '/connect'
     | '/forgot-password'
     | '/invite'
+    | '/keys'
     | '/login'
     | '/mcp'
     | '/reauth'
     | '/reset-password'
     | '/signup'
+    | '/unlock'
     | '/welcome'
     | '/.well-known/oauth-authorization-server'
     | '/.well-known/oauth-protected-resource'
@@ -349,11 +373,11 @@ export interface FileRouteTypes {
     | '/oauth/register'
     | '/oauth/revoke'
     | '/oauth/token'
+    | '/welcome_/apps'
     | '/_app/'
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/_app/agents/'
-    | '/_app/keys/'
     | '/_app/people/'
     | '/_app/profile/'
     | '/_app/security/'
@@ -365,11 +389,13 @@ export interface RootRouteChildren {
   ConnectRoute: typeof ConnectRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   InviteRoute: typeof InviteRoute
+  KeysRoute: typeof KeysRoute
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
   ReauthRoute: typeof ReauthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
+  UnlockRoute: typeof UnlockRoute
   WelcomeRoute: typeof WelcomeRoute
   DotwellKnownOauthAuthorizationServerRoute: typeof DotwellKnownOauthAuthorizationServerRoute
   DotwellKnownOauthProtectedResourceRoute: typeof DotwellKnownOauthProtectedResourceRoute
@@ -380,6 +406,7 @@ export interface RootRouteChildren {
   OauthRegisterRoute: typeof OauthRegisterRoute
   OauthRevokeRoute: typeof OauthRevokeRoute
   OauthTokenRoute: typeof OauthTokenRoute
+  WelcomeAppsRoute: typeof WelcomeAppsRoute
   ApiSdkEmailRoute: typeof ApiSdkEmailRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
@@ -412,6 +439,13 @@ declare module '@tanstack/react-router' {
       path: '/invite'
       fullPath: '/invite'
       preLoaderRoute: typeof InviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/keys': {
+      id: '/keys'
+      path: '/keys'
+      fullPath: '/keys'
+      preLoaderRoute: typeof KeysRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -447,6 +481,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unlock': {
+      id: '/unlock'
+      path: '/unlock'
+      fullPath: '/unlock'
+      preLoaderRoute: typeof UnlockRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -526,18 +567,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OauthTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/welcome_/apps': {
+      id: '/welcome_/apps'
+      path: '/welcome/apps'
+      fullPath: '/welcome/apps'
+      preLoaderRoute: typeof WelcomeAppsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/agents/': {
       id: '/_app/agents/'
       path: '/agents'
       fullPath: '/agents/'
       preLoaderRoute: typeof AppAgentsIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/keys/': {
-      id: '/_app/keys/'
-      path: '/keys'
-      fullPath: '/keys/'
-      preLoaderRoute: typeof AppKeysIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/people/': {
@@ -588,7 +629,6 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppAgentsIndexRoute: typeof AppAgentsIndexRoute
-  AppKeysIndexRoute: typeof AppKeysIndexRoute
   AppPeopleIndexRoute: typeof AppPeopleIndexRoute
   AppProfileIndexRoute: typeof AppProfileIndexRoute
   AppSecurityIndexRoute: typeof AppSecurityIndexRoute
@@ -598,7 +638,6 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppAgentsIndexRoute: AppAgentsIndexRoute,
-  AppKeysIndexRoute: AppKeysIndexRoute,
   AppPeopleIndexRoute: AppPeopleIndexRoute,
   AppProfileIndexRoute: AppProfileIndexRoute,
   AppSecurityIndexRoute: AppSecurityIndexRoute,
@@ -612,11 +651,13 @@ const rootRouteChildren: RootRouteChildren = {
   ConnectRoute: ConnectRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   InviteRoute: InviteRoute,
+  KeysRoute: KeysRoute,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
   ReauthRoute: ReauthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
+  UnlockRoute: UnlockRoute,
   WelcomeRoute: WelcomeRoute,
   DotwellKnownOauthAuthorizationServerRoute:
     DotwellKnownOauthAuthorizationServerRoute,
@@ -629,6 +670,7 @@ const rootRouteChildren: RootRouteChildren = {
   OauthRegisterRoute: OauthRegisterRoute,
   OauthRevokeRoute: OauthRevokeRoute,
   OauthTokenRoute: OauthTokenRoute,
+  WelcomeAppsRoute: WelcomeAppsRoute,
   ApiSdkEmailRoute: ApiSdkEmailRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }

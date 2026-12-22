@@ -159,6 +159,40 @@ json:
 - A `totp` field holds an `otpauth://totp/...` link (RFC 6238: `secret` in base32, `algorithm` SHA1/SHA256/SHA512, `digits` 6-10, `period`) or a bare base32 key. Clients write links. The code is made from the value on each device (`src/totp.ts`, `soroi-secrets/src/totp.rs`).
 - `env` items keep the file as one field `{"id": "env", "type": "secret"}` in dotenv format.
 - Unknown keys are kept on rewrite, so an older client does not drop a newer client's data.
+- `passkeys`: optional, login items only. See Passkeys.
+
+### Passkeys
+
+A login item keeps its WebAuthn passkeys in `passkeys`, next to the password and the 2FA code:
+
+```json
+"passkeys": [{
+  "credentialId": "<b64url>",
+  "rpId": "webauthn.io",
+  "rpName": "WebAuthn.io",
+  "userHandle": "<b64url>",
+  "userName": "kaarel",
+  "userDisplayName": "Kaarel",
+  "privateKey": "<b64url PKCS#8>",
+  "algorithm": -7,
+  "signCount": 0,
+  "createdAt": "2026-12-11T10:00:00.000Z"
+}]
+```
+
+- Algorithm ES256 (`-7`) only: a P-256 key. `privateKey` is PKCS#8 DER as WebCrypto exports it, with the public point (138 bytes). Readers also take the form without the public point (67 bytes). This is the CXF key format, so CXP import and export need no conversion.
+- `rpName` and `userDisplayName` are optional. Unknown keys in a passkey are kept on rewrite.
+- `signCount` stays 0. Every device signs, so a counter would go back after a sync and the site would refuse it. Sites treat 0 as "no counter".
+- One passkey per `rpId` + `userHandle` in a vault: a new passkey for the same account replaces the old one.
+- AAGUID `a3c0bed8-ea11-4e0b-9b34-96abd881a531` for every Soroi Secrets client. Attestation is `none`.
+- Flags: user present, user verified, backup eligible, backed up (`0x1d`). On create also attested credential data (`0x5d`). A client sets "user verified" only after the person unlocked the vault and approved the request.
+- `authenticatorData` = SHA-256(rpId) ‖ flags ‖ signCount (4 bytes, big-endian) ‖ on create: AAGUID ‖ credential id length (2 bytes) ‖ credential id ‖ COSE key (`{1: 2, 3: -7, -1: 1, -2: x, -3: y}`, canonical CBOR).
+- Signature: ECDSA P-256 over `authenticatorData ‖ clientDataHash`, SHA-256, RFC 6979 nonce, low S, DER. The same input gives the same bytes in every implementation.
+- The web app shows passkeys and deletes them. It never signs. Trash keeps them until the item is purged, but clients use passkeys only from items that are not in trash.
+- Merge: like `fields`, per passkey by `credentialId`.
+- A passkey is a secret value: adding, changing or removing one sets `valueChanged`.
+
+The browser extension and the desktop app share the request format in soroi-desktop `apps/soroi-secrets/extension/PROTOCOL.md`.
 
 ### Agent writes (write-only)
 
@@ -180,7 +214,7 @@ A push carries `baseVersion`. The server accepts only when `baseVersion` equals 
 
 ## Sync API
 
-Transport like Notes: tRPC over HTTP at `/api/trpc/<procedure>` with superjson bodies. Web uses its session cookie. Desktop and phone use a workspace-bound API token from `@soroi/auth` (`Authorization: Bearer ss_...`, prefix `ss`).
+Transport like Notes: tRPC over HTTP at `/api/trpc/<procedure>` with superjson bodies. Web uses its session cookie. Desktop and phone use a workspace-bound API token from `@soroi/auth` (`Authorization: Bearer sv_...`, prefix `sv`).
 
 | Procedure | Input | Output |
 |---|---|---|
@@ -210,7 +244,7 @@ Team vault names are plain text: admins manage access to vaults they cannot open
 
 ### Connecting an app
 
-The app gets an API token (prefix `ss`, scope `secrets`, 365 days, bound to the workspace picked on the web) through the browser. The token alone opens nothing: the vault still needs the master password and the secret key.
+The app gets an API token (prefix `sv`, scope `secrets`, 365 days, bound to the workspace picked on the web) through the browser. The token alone opens nothing: the vault still needs the master password and the secret key.
 
 - Desktop: open `https://secrets.soroi.dev/desktop?port=<loopback port>&state=<16-64 chars [\w-]>`. After "Connect" the page redirects to `http://127.0.0.1:<port>/callback?state&token&workspace&email`.
 - Phone (PKCE): open `/mobile?challenge=<S256 of verifier, base64url, 43 chars>&state&redirect=<soroisecrets://connect or exp://<host>/--/connect>`. Any other redirect falls back to `soroisecrets://connect`. The page redirects there with `?state&code`. Then `POST /api/connect/token` with `{ code, verifier }` returns `{ token, workspace, email }`. The code works once, for 2 minutes.
@@ -292,7 +326,7 @@ Items sealed to the inbox stay as they are until the next key rotation re-seals 
 
 Names are encrypted, so the server forwards these requests to a device that holds the vault keys:
 
-1. The device keeps `GET /api/relay/listen` open (server-sent events, cookie or `Bearer ss_...`). Events: `request` with `{ requestId, tool, input, agent, source, workspaceId }`, and `done` with `{ requestId }` when another device answered or the request timed out. A `: ping` comment comes every 25 seconds.
+1. The device keeps `GET /api/relay/listen` open (server-sent events, cookie or `Bearer sv_...`). Events: `request` with `{ requestId, tool, input, agent, source, workspaceId }`, and `done` with `{ requestId }` when another device answered or the request timed out. A `: ping` comment comes every 25 seconds.
 2. The device answers with `e2e.relay.respond({ requestId, output? , error? })`. Writes for a request go through `e2e.sync.push` with `relayRequestId`, so the server stores the agent as `source`. For `trash_item` and `undo_changes` it asks the person first; a refusal answers `error: "The person declined."`.
 3. With no device listening within 20 seconds, the tool answers "No device with your vault keys is online". A device has 50 seconds to answer.
 
@@ -313,4 +347,4 @@ A share link gives one item to a person without an account. The sharing client:
 
 ## Test vectors
 
-`test-vectors.json` has fixed inputs (keys, nonces, ephemeral keys) and expected outputs for: `kdf`, `auk`, `rk`, `sealSym`, `sealTo`, key bundle signature, secret key and recovery code text format. Implementations take the random parts as parameters in their test builds.
+`test-vectors.json` has fixed inputs (keys, nonces, ephemeral keys) and expected outputs for: `kdf`, `auk`, `rk`, `sealSym`, `sealTo`, key bundle signature, secret key and recovery code text format, and `passkey` (PKCS#8, COSE key, authenticator data, attestation object, signature, and an item box with a passkey). Implementations take the random parts as parameters in their test builds.

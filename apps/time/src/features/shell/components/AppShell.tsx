@@ -56,7 +56,7 @@ export function AppShell() {
             {page.count ? ` (${page.count})` : ""}
           </NavTab>
         ))}
-        actions={<CommandPalette />}
+        actions={<CommandPalette pinnedApps={session.user.pinnedApps} />}
         user={session.user}
         onSignOut={signOut}
         sticky

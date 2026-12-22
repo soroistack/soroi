@@ -59,7 +59,7 @@ export function DirectionsPanel({
               stopRef={stops[0]!}
               role="from"
               near={near}
-              onPick={(place) => setStop(0, place.id)}
+              onPick={(ref) => setStop(0, ref)}
               onUseLocation={async () => {
                 const here = await locate();
                 setLocationError(!here);
@@ -71,7 +71,7 @@ export function DirectionsPanel({
               stopRef={stops.at(-1)!}
               role="to"
               near={near}
-              onPick={(place) => setStop(stops.length - 1, place.id)}
+              onPick={(ref) => setStop(stops.length - 1, ref)}
             />
           </div>
           <button

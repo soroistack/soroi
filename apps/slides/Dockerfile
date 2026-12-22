@@ -14,6 +14,7 @@ WORKDIR /repo
 COPY packages/suite packages/suite
 COPY packages/ui packages/ui
 COPY packages/mcp packages/mcp
+COPY packages/sdk/src packages/sdk/src
 COPY --from=auth /repo/packages/auth/packages/auth packages/auth/packages/auth
 RUN cd packages/suite && pnpm install --frozen-lockfile
 RUN cd packages/ui && pnpm install --frozen-lockfile
@@ -25,7 +26,7 @@ ARG VITE_APP_ENV=production
 ENV VITE_APP_ENV=$VITE_APP_ENV
 ARG VITE_SOROI_DOMAIN=soroi.dev
 ENV VITE_SOROI_DOMAIN=$VITE_SOROI_DOMAIN
-RUN node scripts/copy-fonts.mjs && pnpm exec vite build
+RUN pnpm exec vite build
 RUN pnpm exec esbuild scripts/release.ts --bundle --platform=node --format=cjs --external:pg-native --outfile=.output/release.cjs
 
 FROM node:24-bookworm-slim

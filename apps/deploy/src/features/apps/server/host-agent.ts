@@ -124,7 +124,10 @@ export async function heartbeatHost(
   request: PollRequest,
   now: Date,
 ) {
-  const reported = request.hostMetrics ?? null;
+  // Security facts go to watchHostAgent and are not kept with the metrics.
+  const reported = request.hostMetrics
+    ? { ...request.hostMetrics, security: undefined }
+    : null;
   // The raw backup list is large and only arrives every few minutes. The shared Postgres keeps it parsed.
   const metrics = reported?.postgres
     ? {

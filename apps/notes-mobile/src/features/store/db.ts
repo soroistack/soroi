@@ -1,9 +1,11 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 import type { DocNode } from "~/features/doc/doc";
+import type { PagePlan } from "~/features/plan/plan";
 import type { LocalPage, SyncStore } from "~/features/sync/sync";
 import { randomUUID } from "expo-crypto";
 import { openDatabaseSync } from "expo-sqlite";
 import { docText, emptyDoc } from "~/features/doc/doc";
+import { readPlan } from "~/features/plan/plan";
 import { localImageFile } from "~/features/store/images";
 
 // Pages live on the phone first. Soroi sync is optional and works on the same rows.
@@ -24,6 +26,7 @@ const MIGRATIONS = [
   create table deleted_page (remote_id text primary key);
   create table upload (local text primary key, remote text not null);`,
   `create table setting (key text primary key, value text not null);`,
+  `alter table page add column plan text;`,
 ];
 
 let db: SQLiteDatabase | null = null;
@@ -88,7 +91,12 @@ type Row = {
   remote_at: string | null;
   dirty: number;
   version: number;
+  plan: string | null;
 };
+
+function planOf(json: string | null) {
+  return json ? readPlan(JSON.parse(json)) : null;
+}
 
 function fromRow(row: Row): LocalPage {
   return {
@@ -101,6 +109,7 @@ function fromRow(row: Row): LocalPage {
     remoteAt: row.remote_at,
     dirty: row.dirty === 1,
     version: row.version,
+    plan: planOf(row.plan),
   };
 }
 
@@ -110,6 +119,7 @@ export type PageSummary = {
   excerpt: string;
   updatedAt: string;
   dirty: boolean;
+  plan: PagePlan | null;
 };
 
 /** All pages, newest first. Search matches the title and the text. */
@@ -121,8 +131,9 @@ export function listPages(query = ""): PageSummary[] {
     body: string;
     updated_at: string;
     dirty: number;
+    plan: string | null;
   }>(
-    `select id, title, body, updated_at, dirty from page
+    `select id, title, body, updated_at, dirty, plan from page
      where ? = '%%' or title like ? escape '\\' or body like ? escape '\\'
      order by updated_at desc`,
     [q, q, q],
@@ -133,6 +144,7 @@ export function listPages(query = ""): PageSummary[] {
     excerpt: r.body.split("\n").find((l) => l.trim()) ?? "",
     updatedAt: r.updated_at,
     dirty: r.dirty === 1,
+    plan: planOf(r.plan),
   }));
 }
 
@@ -167,6 +179,7 @@ export function createPage(title = ""): LocalPage {
     remoteAt: null,
     dirty: true,
     version: 1,
+    plan: null,
   };
   insertRow(page);
   changed();
@@ -174,13 +187,16 @@ export function createPage(title = ""): LocalPage {
 }
 
 /** Saves an edit made on this phone. */
-export function editPage(id: string, edit: { title?: string; doc?: DocNode }) {
+export function editPage(
+  id: string,
+  edit: { title?: string; doc?: DocNode; plan?: PagePlan | null },
+) {
   const sets: string[] = [
     "updated_at = ?",
     "dirty = 1",
     "version = version + 1",
   ];
-  const params: (string | number)[] = [new Date().toISOString()];
+  const params: (string | number | null)[] = [new Date().toISOString()];
   if (edit.title !== undefined) {
     sets.push("title = ?");
     params.push(edit.title);
@@ -188,6 +204,10 @@ export function editPage(id: string, edit: { title?: string; doc?: DocNode }) {
   if (edit.doc !== undefined) {
     sets.push("doc = ?", "body = ?");
     params.push(JSON.stringify(edit.doc), bodyOf(edit.doc));
+  }
+  if (edit.plan !== undefined) {
+    sets.push("plan = ?");
+    params.push(edit.plan ? JSON.stringify(edit.plan) : null);
   }
   database().runSync(`update page set ${sets.join(", ")} where id = ?`, [
     ...params,
@@ -211,8 +231,8 @@ export function deletePage(id: string) {
 
 function insertRow(page: LocalPage) {
   database().runSync(
-    `insert into page (id, title, doc, body, updated_at, share_id, remote_id, remote_at, dirty, version)
-     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `insert into page (id, title, doc, body, updated_at, share_id, remote_id, remote_at, dirty, version, plan)
+     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       page.id,
       page.title,
@@ -224,6 +244,7 @@ function insertRow(page: LocalPage) {
       page.remoteAt,
       page.dirty ? 1 : 0,
       page.version,
+      page.plan ? JSON.stringify(page.plan) : null,
     ],
   );
 }
@@ -277,6 +298,9 @@ export const sqliteStore: SyncStore = {
       if (key === "doc") {
         sets.push("doc = ?", "body = ?");
         params.push(JSON.stringify(value), bodyOf(value as DocNode));
+      } else if (key === "plan") {
+        sets.push("plan = ?");
+        params.push(value ? JSON.stringify(value) : null);
       } else if (COLUMNS[key]) {
         sets.push(`${COLUMNS[key]} = ?`);
         params.push(

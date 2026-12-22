@@ -12,6 +12,8 @@ type Props = {
   editor: RefObject<EnrichedTextInputInstance | null>;
   state: OnChangeStateEvent | null;
   onImage: () => void;
+  /** Missing when the phone has no speech recognizer. */
+  onDictate?: () => void;
   onDone: () => void;
 };
 
@@ -26,7 +28,13 @@ function cycleHeading(
   else editor.toggleH1();
 }
 
-export function FormatBar({ editor, state, onImage, onDone }: Props) {
+export function FormatBar({
+  editor,
+  state,
+  onImage,
+  onDictate,
+  onDone,
+}: Props) {
   const colors = useColors();
   const run = (fn: (e: EnrichedTextInputInstance) => void) => () => {
     if (editor.current) fn(editor.current);
@@ -100,6 +108,9 @@ export function FormatBar({ editor, state, onImage, onDone }: Props) {
           onPress={run((e) => e.startMention(LINK_INDICATOR))}
         />
         <FormatButton icon="image" label="Add a photo" onPress={onImage} />
+        {onDictate ? (
+          <FormatButton icon="mic" label="Dictate" onPress={onDictate} />
+        ) : null}
       </ScrollView>
       <View style={[styles.divider, { backgroundColor: colors.line }]} />
       <FormatButton icon="done" label="Hide keyboard" onPress={onDone} />

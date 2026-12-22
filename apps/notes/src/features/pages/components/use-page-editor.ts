@@ -14,9 +14,14 @@ import { linkCandidates } from "~/features/pages/link-candidates";
 import { putInList } from "~/features/pages/page-cache";
 import { trpcClient, useTRPC } from "~/platform/trpc-client";
 
-function insertImages(view: EditorView, files: File[], at?: number) {
+function insertImages(
+  view: EditorView,
+  pageId: string,
+  files: File[],
+  at?: number,
+) {
   for (const file of files) {
-    uploadImage(file).then(
+    uploadImage(file, pageId).then(
       (src) => {
         const node = view.state.schema.nodes.image!.create({ src });
         const tr =
@@ -39,6 +44,7 @@ function imagesIn(data: DataTransfer | null) {
 
 export function usePageEditor(
   page: { id: string; doc: DocNode },
+  guest: boolean,
   onChange: (doc: DocNode) => void,
 ) {
   const trpc = useTRPC();
@@ -60,10 +66,12 @@ export function usePageEditor(
         Image,
         SlashCommand,
         Placeholder.configure({
-          placeholder:
-            "Write here. Type / for headings and lists, [[ to link a page.",
+          placeholder: guest
+            ? "Write here. Type / for headings and lists."
+            : "Write here. Type / for headings and lists, [[ to link a page.",
         }),
         PageLink.configure({
+          linking: !guest,
           candidates: (query) =>
             linkCandidates(
               queryClient.getQueryData(trpc.pages.list.queryKey())?.pages ?? [],
@@ -82,7 +90,7 @@ export function usePageEditor(
         handlePaste: (view, event) => {
           const files = imagesIn(event.clipboardData);
           if (files.length === 0) return false;
-          insertImages(view, files);
+          insertImages(view, page.id, files);
           return true;
         },
         handleDrop: (view, event, _slice, moved) => {
@@ -93,7 +101,7 @@ export function usePageEditor(
             left: event.clientX,
             top: event.clientY,
           })?.pos;
-          insertImages(view, files, at);
+          insertImages(view, page.id, files, at);
           return true;
         },
       },

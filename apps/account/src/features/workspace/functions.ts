@@ -2,9 +2,10 @@
 import type { MemberColorId } from "@soroi/suite";
 import { assignMemberColors, isMemberColor } from "@soroi/suite";
 import { createServerFn } from "@tanstack/react-start";
+import { memberColorRows } from "~/features/workspace/server/member-colors";
 import { auth } from "~/platform/auth";
 import { pool } from "~/platform/db";
-import { memberColorRows } from "~/features/workspace/server/member-colors";
+import { isSameOrigin } from "~/platform/same-origin";
 
 export const getWorkspace = createServerFn().handler(async () => {
   const [current, members] = await Promise.all([
@@ -13,7 +14,15 @@ export const getWorkspace = createServerFn().handler(async () => {
   ]);
   if (!current) throw new Error("forbidden");
   const user = await auth.user();
-  const rows = await memberColorRows(current.workspace.id);
+  const [rows, ownName] = await Promise.all([
+    memberColorRows(current.workspace.id),
+    user
+      ? pool.query<{ name: string | null }>(
+          "select name from auth.members where workspace_id = $1 and user_id = $2",
+          [current.workspace.id, user.id],
+        )
+      : null,
+  ]);
   const colors = assignMemberColors(current.workspace.id, rows);
   const picked = rows.find((row) => row.userId === user?.id)?.color;
   return {
@@ -23,6 +32,10 @@ export const getWorkspace = createServerFn().handler(async () => {
     myColor: {
       picked: isMemberColor(picked) ? picked : null,
       shown: (user && colors.get(user.id)) ?? null,
+    },
+    myName: {
+      own: ownName?.rows[0]?.name ?? null,
+      account: user?.name ?? null,
     },
     members: members.map((member) => ({
       id: member.user.id,
@@ -50,6 +63,28 @@ export const setMyColor = createServerFn({ method: "POST" })
     await pool.query(
       "update auth.members set color = $1 where workspace_id = $2 and user_id = $3",
       [data.color, current.workspace.id, user.id],
+    );
+    return { ok: true as const };
+  });
+
+// The person's own name in the active workspace. An empty name goes back to the account name.
+export const setMyName = createServerFn({ method: "POST" })
+  .validator((data: { name: string }) => data)
+  .handler(async ({ data }) => {
+    if (!isSameOrigin())
+      return { ok: false as const, error: "forbidden_origin" as const };
+    const [user, current] = await Promise.all([
+      auth.user(),
+      auth.workspaces.current(),
+    ]);
+    if (!user || !current)
+      return { ok: false as const, error: "not_signed_in" as const };
+    const name = data.name.trim();
+    if (name.length > 200)
+      return { ok: false as const, error: "invalid_input" as const };
+    await pool.query(
+      "update auth.members set name = $1 where workspace_id = $2 and user_id = $3",
+      [name || null, current.workspace.id, user.id],
     );
     return { ok: true as const };
   });

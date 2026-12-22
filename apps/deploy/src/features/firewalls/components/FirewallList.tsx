@@ -1,4 +1,6 @@
 import type { FirewallRow } from "~/features/firewalls/firewall-types";
+import { useState } from "react";
+import { ListFilter, matchesText } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldHalf } from "lucide-react";
 import { CreateFirewallDialog } from "~/features/firewalls/components/CreateFirewallDialog";
@@ -44,6 +46,10 @@ export function FirewallList() {
   const { data: firewalls } = useSuspenseQuery(
     trpc.firewalls.list.queryOptions(),
   );
+  const [query, setQuery] = useState("");
+  const shown = firewalls.filter((firewall) =>
+    matchesText(query, firewall.name),
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -51,7 +57,18 @@ export function FirewallList() {
         title="Firewalls"
         description="Rules for the traffic that reaches your servers."
         meta={`${firewalls.length} ${firewalls.length === 1 ? "firewall" : "firewalls"}`}
-        actions={firewalls.length > 0 ? <CreateFirewallDialog /> : undefined}
+        actions={
+          firewalls.length > 0 ? (
+            <>
+              <ListFilter
+                value={query}
+                onChange={setQuery}
+                placeholder="Filter firewalls"
+              />
+              <CreateFirewallDialog />
+            </>
+          ) : undefined
+        }
       />
       <EgressGuardNote />
       {firewalls.length === 0 ? (
@@ -67,7 +84,8 @@ export function FirewallList() {
         <DataTable
           caption="Firewalls"
           columns={columns}
-          data={firewalls}
+          data={shown}
+          empty="No firewall matches the filter."
           getRowId={(firewall) => firewall.id}
           rowLink={(firewall) => ({
             to: "/firewalls/$firewallId",

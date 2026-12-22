@@ -15,6 +15,13 @@ export function workspaceWithItems(
 ) {
   const current = workspaces.find((workspace) => workspace.id === currentId);
   if (current?.itemCount !== 0) return null;
+  return busiestOtherWorkspace(workspaces, currentId);
+}
+
+export function busiestOtherWorkspace(
+  workspaces: SuiteWorkspace[],
+  currentId: string | null,
+) {
   let best: SuiteWorkspace | null = null;
   for (const workspace of workspaces) {
     if (!workspace.itemCount || workspace.id === currentId) continue;

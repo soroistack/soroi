@@ -1,8 +1,8 @@
 import type { EventForm } from "~/features/events/event-form";
 import type { NotesTask, TaskDraft } from "~/features/tasks/plan";
-import type { DayKey, View } from "~/features/views/days";
+import type { DayKey, PointedSlot, View } from "~/features/views/days";
 import type { ShownEvent } from "~/features/views/layout";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Modal } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
@@ -87,7 +87,7 @@ export function CalendarPage() {
           : null;
       return age ? { ...row, title: `${row.title} (${age})` } : row;
     });
-  // Open tasks past their due day move to today, until someone ticks them off.
+  // Open tasks past their due day, and open tasks without a date, show on today until someone ticks them off.
   const lateIds = new Set(data.overdue.map((task) => task.pageId));
   const tasks = list.notesActive
     ? [
@@ -103,6 +103,18 @@ export function CalendarPage() {
           },
         })),
         ...data.tasks.filter((task) => !lateIds.has(task.pageId)),
+        ...data.undated.map((task) => ({
+          ...task,
+          done: false,
+          undated: true as const,
+          when: {
+            date: data.today,
+            time: null,
+            endDate: null,
+            endTime: null,
+            remind: null,
+          },
+        })),
       ]
     : [];
   const holidays = list.holidays.active ? data.holidays : [];
@@ -115,6 +127,8 @@ export function CalendarPage() {
     ) ?? list.listed.find((row) => row.role === "owner" && !row.feed)!;
 
   const [dialog, setDialog] = useState<Dialog>(null);
+  const pointed = useRef<PointedSlot | null>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
   // A link with a new event opens the dialog filled in. The Modal portals into document.body,
   // so it opens after the first render, not in the server render.
   useEffect(() => {
@@ -154,6 +168,13 @@ export function CalendarPage() {
       eventId: null,
       form: newEventForm({ calendarId: defaultCalendar.id, day, minutes }),
     });
+  }
+  // C and N open the new event at the spot under the pointer. Off the grid it is 09:00 on the shown day.
+  function openAtPointer() {
+    const slot = pointed.current;
+    const day = slot ? days[slot.dayIndex] : undefined;
+    if (slot && day) openNew(day, slot.minutes);
+    else openNew(anchor, 9 * 60);
   }
   // The other kind keeps the title, the day and the time that are filled in.
   function switchToEvent(draft: TaskDraft) {
@@ -204,7 +225,7 @@ export function CalendarPage() {
         return;
       const key = event.key.toLowerCase();
       if (key === "t") go({ date: today });
-      else if (key === "c" || key === "n") openNew(anchor, 9 * 60);
+      else if (key === "c" || key === "n") openAtPointer();
       else if (shortcutViews[key]) go({ view: shortcutViews[key] });
       else if (key === "r") void navigate({ to: "/repeating" });
       else if (key === "arrowleft" || key === "j")
@@ -234,6 +255,9 @@ export function CalendarPage() {
       }),
     onNew: openNew,
     onShowDay: (day: DayKey) => go({ view: "day", date: day }),
+    onPoint: (slot: PointedSlot | null) => {
+      pointed.current = slot;
+    },
   };
 
   return (
@@ -249,7 +273,27 @@ export function CalendarPage() {
         sideHidden={side.hidden}
         onSide={side.toggle}
       />
-      <div className="bg-canvas flex min-h-0 flex-1 flex-col">
+      <div
+        className="bg-canvas flex min-h-0 flex-1 flex-col"
+        onTouchStart={(event) => {
+          const finger = event.touches[0];
+          touch.current =
+            event.touches.length === 1 && finger
+              ? { x: finger.clientX, y: finger.clientY }
+              : null;
+        }}
+        onTouchEnd={(event) => {
+          const start = touch.current;
+          const finger = event.changedTouches[0];
+          touch.current = null;
+          if (!start || !finger) return;
+          const dx = finger.clientX - start.x;
+          const dy = finger.clientY - start.y;
+          // A sideways swipe pages the view. Mostly vertical moves are scrolls.
+          if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy))
+            go({ date: step(view, anchor, dx < 0 ? 1 : -1) });
+        }}
+      >
         {view === "month" ? (
           <MonthGrid {...viewProps} month={anchor.slice(0, 7)} />
         ) : (
@@ -268,14 +312,13 @@ export function CalendarPage() {
               ? undefined
               : (draft) => setDialog({ newTask: draft })
           }
+          canMakeTask={session.workspaces.length > 0}
           onClose={closeDialog}
         />
       ) : null}
       {dialog && "newTask" in dialog ? (
         <NewTaskDialog
           initial={dialog.newTask}
-          workspaces={session.workspaces}
-          workspaceId={session.workspace?.id ?? session.workspaces[0]?.id ?? ""}
           onEvent={switchToEvent}
           onClose={closeDialog}
         />
@@ -296,6 +339,10 @@ export function CalendarPage() {
         <TaskDialog
           key={dialog.task.pageId}
           task={dialog.task}
+          calendarId={
+            list.calendars.find((row) => row.role === "owner" && !row.feed)?.id
+          }
+          timeZone={timeZone}
           onClose={closeDialog}
         />
       ) : null}

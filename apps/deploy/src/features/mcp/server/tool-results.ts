@@ -1,10 +1,7 @@
 import type { McpToolOutput } from "~/features/mcp/server/define-mcp-tool";
 import type { Plan } from "~/features/operations/operations";
 import type { runOperation } from "~/features/operations/server/service";
-import {
-  approvalPath,
-  formatMonthlyCents,
-} from "~/features/approvals/approvals";
+import { approvalPath, formatPlanCost } from "~/features/approvals/approvals";
 import { formatCents } from "~/features/billing/format-money";
 
 export type RunOutcome = Awaited<ReturnType<typeof runOperation>>;
@@ -20,7 +17,7 @@ export function planForAgent(plan: Plan) {
     destructive: plan.destructive,
     paid: plan.paid,
     monthlyCents: plan.cost.monthlyCents,
-    monthlyCost: formatMonthlyCents(plan.cost.monthlyCents),
+    monthlyCost: formatPlanCost({ ...plan.cost, oneOffCents: 0 }),
     // Charged once when the plan runs, e.g. a domain's first year. Zero for most plans.
     oneOffCents: plan.cost.oneOffCents ?? 0,
     costLines: plan.cost.lines,
@@ -46,7 +43,7 @@ function awaitingApproval(
       `Plan: ${plan.summary}`,
       "Effects:",
       ...plan.effects.map((effect) => `- ${effect}`),
-      `Monthly cost: ${formatMonthlyCents(plan.cost.monthlyCents)}`,
+      `Monthly cost: ${formatPlanCost({ ...plan.cost, oneOffCents: 0 })}`,
       ...(plan.cost.oneOffCents
         ? [`Charged once now: ${formatCents(plan.cost.oneOffCents)}`]
         : []),

@@ -8,6 +8,7 @@ import {
 import {
   addComment,
   boardIssues,
+  boardTextMatches,
   createIssue,
   deleteComment,
   deleteIssue,
@@ -21,6 +22,10 @@ import { createTRPCRouter, workspaceProcedure } from "~/platform/trpc";
 
 export const issuesRouter = createTRPCRouter({
   board: workspaceProcedure.query(({ ctx }) => boardIssues(ctx.workspace.id)),
+
+  search: workspaceProcedure
+    .input(z.object({ text: z.string().max(200) }))
+    .query(({ ctx, input }) => boardTextMatches(ctx.workspace.id, input.text)),
 
   get: workspaceProcedure
     .input(z.object({ ref: z.string() }))

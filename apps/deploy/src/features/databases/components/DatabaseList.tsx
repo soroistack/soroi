@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ListFilter, matchesText } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Database, Plus } from "lucide-react";
@@ -19,6 +21,13 @@ export function DatabaseList() {
     trpc.appDatabases.list.queryOptions(),
   );
   const total = managed.length + shared.length;
+  const [query, setQuery] = useState("");
+  const shownManaged = managed.filter((database) =>
+    matchesText(query, database.name, database.location),
+  );
+  const sharedShown = shared.some((row) =>
+    matchesText(query, row.serverName, row.location),
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -28,6 +37,13 @@ export function DatabaseList() {
         meta={`${total} ${total === 1 ? "database" : "databases"}`}
         actions={
           <>
+            {total > 0 ? (
+              <ListFilter
+                value={query}
+                onChange={setQuery}
+                placeholder="Filter databases"
+              />
+            ) : null}
             <AddToAppMenu
               label="Add to an app"
               icon={Database}
@@ -61,10 +77,15 @@ export function DatabaseList() {
         </GlassPanel>
       ) : (
         <>
-          {managed.length > 0 ? (
-            <ManagedDatabaseTable databases={managed} />
+          {shownManaged.length > 0 ? (
+            <ManagedDatabaseTable databases={shownManaged} />
           ) : null}
-          {shared.length > 0 ? <SharedPostgresList /> : null}
+          {sharedShown ? <SharedPostgresList query={query} /> : null}
+          {shownManaged.length === 0 && !sharedShown ? (
+            <p className="text-fg-subtle text-sm">
+              No database matches the filter.
+            </p>
+          ) : null}
         </>
       )}
     </div>

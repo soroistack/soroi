@@ -7,8 +7,10 @@ import { ISSUE_TABS } from "~/features/issues/issue-tabs";
 import {
   getIssue,
   issueCounts,
+  listEnvironments,
   listIssues,
 } from "~/features/issues/server/queries";
+import { listReports } from "~/features/reports/server/reports";
 import { issue, project } from "~/platform/schema";
 import {
   createTRPCRouter,
@@ -22,13 +24,17 @@ export const issuesRouter = createTRPCRouter({
       z.object({
         tab: z.enum(ISSUE_TABS).default("inbox"),
         query: z.string().max(200).optional(),
+        environment: z.string().max(60).optional(),
       }),
     )
     .query(({ ctx, input }) => {
       const now = new Date();
+      const scope = { projectId: ctx.project.id };
       return {
         now,
-        issues: listIssues(ctx.db, { projectId: ctx.project.id }, input, now),
+        issues: listIssues(ctx.db, scope, input, now),
+        counts: issueCounts(ctx.db, scope, input.environment),
+        environments: listEnvironments(ctx.db, scope),
       };
     }),
 
@@ -37,6 +43,7 @@ export const issuesRouter = createTRPCRouter({
       z.object({
         tab: z.enum(ISSUE_TABS).default("inbox"),
         query: z.string().max(200).optional(),
+        environment: z.string().max(60).optional(),
       }),
     )
     .query(({ ctx, input }) => {
@@ -50,7 +57,9 @@ export const issuesRouter = createTRPCRouter({
       return {
         now,
         issues: listIssues(ctx.db, scope, input, now),
-        counts: issueCounts(ctx.db, scope),
+        counts: issueCounts(ctx.db, scope, input.environment),
+        environments: listEnvironments(ctx.db, scope),
+        reports: listReports(ctx.db, scope, 5),
         projectCount: projectCount?.count ?? 0,
       };
     }),

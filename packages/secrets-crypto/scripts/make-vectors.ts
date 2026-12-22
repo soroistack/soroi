@@ -1,5 +1,7 @@
 import { bytesToHex } from "@noble/hashes/utils.js";
 import {
+  attestationObject,
+  coseKey,
   deriveAuk,
   deriveRecoveryKey,
   fingerprint,
@@ -7,7 +9,14 @@ import {
   kdf,
   KDF_PARAMS,
   newKeypair,
+  newPasskey,
+  passkeyAuthData,
+  passkeyCreateAuthData,
+  passkeyPublicKey,
+  passkeySpki,
+  PASSKEY_AAGUID,
   sealItem,
+  signAssertion,
   sealKeyset,
   sealSym,
   sealTo,
@@ -57,6 +66,23 @@ const itemRef = {
   itemId: "0193b2a4-0000-7000-8000-000000000002",
   version: 3,
 };
+
+const passkey = newPasskey(
+  {
+    rpId: "webauthn.io",
+    rpName: "WebAuthn.io",
+    userHandle: fill(0x70, 16),
+    userName: "kaarel",
+    userDisplayName: "Kaarel",
+  },
+  fill(0x50, 32),
+  fill(0x90, 16),
+  "2026-12-11T10:00:00.000Z",
+);
+const passkeyItem: ItemData = { ...item, name: "WebAuthn.io", urls: ["https://webauthn.io"], fields: [], passkeys: [passkey] };
+const clientDataHash = fill(0xb0, 32);
+const createAuthData = passkeyCreateAuthData(passkey);
+const getAuthData = passkeyAuthData(passkey);
 
 const k1 = await kdf(masterPassword, salt);
 const auk = deriveAuk(k1, secretKey, accountId);
@@ -137,6 +163,25 @@ const vectors = {
     data: item,
     json: JSON.stringify(item),
     blob: sealItem(symKey, itemRef, item, nonce),
+  },
+  passkey: {
+    about: "ES256. privateKey is PKCS#8 base64url. Hex for the rest. Signatures are RFC 6979, low S, DER.",
+    scalar: bytesToHex(fill(0x50, 32)),
+    aaguid: PASSKEY_AAGUID,
+    passkey,
+    publicKey: bytesToHex(passkeyPublicKey(passkey)),
+    spki: bytesToHex(passkeySpki(passkeyPublicKey(passkey))),
+    coseKey: bytesToHex(coseKey(passkeyPublicKey(passkey))),
+    createAuthData: bytesToHex(createAuthData),
+    attestationObject: bytesToHex(attestationObject(createAuthData)),
+    getAuthData: bytesToHex(getAuthData),
+    clientDataHash: bytesToHex(clientDataHash),
+    signature: bytesToHex(signAssertion(passkey, getAuthData, clientDataHash)),
+    vaultKey: bytesToHex(symKey),
+    ...itemRef,
+    nonce: bytesToHex(nonce),
+    json: JSON.stringify(passkeyItem),
+    blob: sealItem(symKey, itemRef, passkeyItem, nonce),
   },
 };
 

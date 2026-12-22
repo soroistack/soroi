@@ -47,7 +47,14 @@ export function TopBar() {
         </>
       }
       user={
-        user ? { email: user.email, name: user.name, color: user.color } : null
+        user
+          ? {
+              email: user.email,
+              name: user.name,
+              color: user.color,
+              pinnedApps: user.pinnedApps,
+            }
+          : null
       }
       onSignOut={signOut}
       userMenuItems={items}

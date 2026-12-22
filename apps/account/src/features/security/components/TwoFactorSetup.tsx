@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { messages } from "@soroi/auth/errors";
+import { rememberForReauth, takeAfterReauth } from "@soroi/suite/reauth-resume";
 import { CodeForm } from "~/features/security/components/CodeForm";
 import { PasswordConfirm } from "~/features/security/components/PasswordConfirm";
 import { QrCode } from "~/features/security/components/QrCode";
@@ -40,6 +41,12 @@ export function TwoFactorSetup({
     }
     return result;
   }
+
+  // effect: after the Google sign-in the setup goes on by itself, so the person does not press
+  // the button again. sessionStorage is read once, in the browser.
+  useEffect(() => {
+    if (takeAfterReauth("two-factor-setup")) void start();
+  }, []);
 
   if (step.name === "start") {
     return (
@@ -85,7 +92,11 @@ export function TwoFactorSetup({
         </p>
         <div className="flex gap-2">
           {googleEnabled ? (
-            <a href="/auth/google?next=/security" className={buttonVariants()}>
+            <a
+              href="/auth/google?next=/security"
+              className={buttonVariants()}
+              onClick={() => rememberForReauth("two-factor-setup")}
+            >
               <GoogleMark />
               Continue with Google
             </a>

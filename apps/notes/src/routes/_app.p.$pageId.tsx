@@ -4,12 +4,21 @@ import { pageTitle } from "~/features/pages/page-cache";
 import { notFoundOnMissing } from "~/platform/not-found-on-missing";
 
 export const Route = createFileRoute("/_app/p/$pageId")({
-  loader: ({ context, params }) =>
-    notFoundOnMissing(
-      context.queryClient.ensureQueryData(
-        context.trpc.pages.get.queryOptions({ pageId: params.pageId }),
+  loader: async ({ context, params }) => {
+    const [data] = await Promise.all([
+      notFoundOnMissing(
+        context.queryClient.ensureQueryData(
+          context.trpc.pages.get.queryOptions({ pageId: params.pageId }),
+        ),
       ),
-    ),
+      notFoundOnMissing(
+        context.queryClient.ensureQueryData(
+          context.trpc.access.list.queryOptions({ pageId: params.pageId }),
+        ),
+      ),
+    ]);
+    return data;
+  },
   head: ({ loaderData }) => ({
     meta: [
       { title: `${pageTitle(loaderData?.page.title ?? "")} · Soroi Notes` },

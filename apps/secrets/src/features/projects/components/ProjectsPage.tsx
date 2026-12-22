@@ -1,4 +1,5 @@
-import { PageHeader } from "@soroi/ui";
+import { useState } from "react";
+import { ListFilter, matchesText, PageHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { FolderLock } from "lucide-react";
 import { NewProjectForm } from "~/features/projects/components/NewProjectForm";
@@ -8,6 +9,10 @@ import { useTRPC } from "~/platform/trpc-client";
 export function ProjectsPage() {
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.projects.list.queryOptions());
+  const [query, setQuery] = useState("");
+  const shown = data.projects.filter((project) =>
+    matchesText(query, project.name),
+  );
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-8">
       <PageHeader
@@ -16,6 +21,15 @@ export function ProjectsPage() {
           data.isAdmin
             ? "Every project in the workspace. You manage who has access, but you only read the secrets of projects you have access to."
             : "The projects you have access to. Ask an admin for access to others."
+        }
+        actions={
+          data.projects.length > 0 ? (
+            <ListFilter
+              value={query}
+              onChange={setQuery}
+              placeholder="Filter projects"
+            />
+          ) : undefined
         }
       />
       <NewProjectForm />
@@ -29,7 +43,12 @@ export function ProjectsPage() {
         </div>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {data.projects.map((project) => (
+          {shown.length === 0 ? (
+            <li className="text-fg-subtle text-sm">
+              No project matches the filter.
+            </li>
+          ) : null}
+          {shown.map((project) => (
             <li key={project.id}>
               <ProjectCard project={project} />
             </li>

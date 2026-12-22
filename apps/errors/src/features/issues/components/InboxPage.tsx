@@ -22,7 +22,12 @@ export function InboxPage() {
     !projectData.latestEvent &&
     counts.new + counts.regressed + counts.resolved + counts.ignored === 0;
   const { data } = useSuspenseQuery({
-    ...trpc.issues.list.queryOptions({ project, tab, query: search.q }),
+    ...trpc.issues.list.queryOptions({
+      project,
+      tab,
+      query: search.q,
+      environment: search.env,
+    }),
     refetchInterval: waiting ? 3000 : false,
   });
 
@@ -37,15 +42,18 @@ export function InboxPage() {
       ) : (
         <>
           <InboxToolbar
-            counts={projectData.counts}
+            counts={data.counts}
             tab={tab}
             query={search.q}
+            environments={data.environments}
+            environment={search.env}
           />
           {data.issues.length === 0 ? (
             <InboxEmpty
               tab={tab}
               query={search.q}
-              resolved={projectData.counts.resolved}
+              environment={search.env}
+              resolved={data.counts.resolved}
             />
           ) : (
             <ul className="rounded-panel bg-surface divide-line flex flex-col divide-y overflow-hidden">

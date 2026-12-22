@@ -24,6 +24,9 @@ export type HeaderWorkspaces = {
   reloadTo?: string;
   // Names what `itemCount` counts in this app, like { one: "open issue", other: "open issues" }.
   itemNoun?: WorkspaceItemNoun;
+  // `itemCount` counts things that wait for the person, like unread chats. The header then
+  // points at other workspaces that have some, also when this one has some too.
+  alertElsewhere?: boolean;
 };
 
 // The top bar of every Soroi app: app switcher, app name, workspace, pages, then the person.
@@ -54,6 +57,7 @@ export function AppHeader({
     email: string;
     name: string | null;
     color?: MemberColorId | null;
+    pinnedApps: SuiteAppId[];
   } | null;
   onSignOut?: () => Promise<unknown>;
   userMenuItems?: UserMenuItem[];
@@ -107,6 +111,7 @@ export function AppHeader({
               onSwitch={workspaces.onSwitch}
               reloadTo={workspaces.reloadTo}
               itemNoun={workspaces.itemNoun}
+              alertElsewhere={workspaces.alertElsewhere}
             />
           </>
         ) : null}
@@ -115,7 +120,11 @@ export function AppHeader({
         ) : null}
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {actions}
-          <AppsMenu current={app} domain={domain} />
+          <AppsMenu
+            current={app}
+            domain={domain}
+            pinnedApps={user?.pinnedApps}
+          />
           {user && onSignOut ? (
             <UserMenu
               user={user}

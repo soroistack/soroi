@@ -1,3 +1,4 @@
+import { readPinnedApps } from "@soroi/suite";
 import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
@@ -10,7 +11,7 @@ import {
   viewerFromHeaders,
   workspacesFromHeaders,
 } from "~/platform/auth";
-import { db } from "~/platform/db";
+import { db, pool } from "~/platform/db";
 
 // Server functions for route beforeLoad. They live outside server/ because route files import them.
 
@@ -26,16 +27,17 @@ export const getSignedInUser = createServerFn({ method: "GET" })
     if (!user && data.allowSignedOut) return null;
     if (!user) throw redirect({ href: accountLoginUrl(data.redirect) });
     if (!user.workspaceId) throw redirect({ href: accountUrl("/welcome") });
-    const [workspaces, color] = await Promise.all([
+    const [workspaces, color, pinnedApps] = await Promise.all([
       workspacesFromHeaders(headers),
       colorFromHeaders(headers, user),
+      readPinnedApps(pool, user.id),
     ]);
     const boards = await boardCounts(
       db,
       workspaces.map((workspace) => workspace.id),
     );
     return {
-      user: { ...user, color },
+      user: { ...user, color, pinnedApps },
       workspaces: workspaces.map((workspace) => ({
         ...workspace,
         itemCount: boards.get(workspace.id) ?? 0,

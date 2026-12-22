@@ -3,6 +3,7 @@ import { createOAuthServer, pg } from "@soroi/auth";
 import { MCP_PATH } from "~/features/mcp/mcp";
 import { hasActiveConnection } from "~/features/mcp/server/connections";
 import { auth } from "~/platform/auth";
+import { lockedRequest } from "~/platform/browser-lock";
 import { pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
@@ -26,7 +27,7 @@ export function mcpOAuth() {
     db: pg(pool),
     consentPage: "/connect",
     viewer: async (request) => {
-      const current = await auth.withRequest(request).session();
+      const current = await auth.withRequest(lockedRequest(request)).session();
       // An API token cannot connect agents: only a person in a browser can.
       return current && current.session.method !== "token"
         ? { id: current.user.id }

@@ -32,7 +32,7 @@ export function AppShell() {
           <>
             <SearchBox />
             <UploadButton />
-            <CommandPalette />
+            <CommandPalette pinnedApps={session.user.pinnedApps} />
           </>
         }
         user={session.user}

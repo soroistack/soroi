@@ -14,6 +14,7 @@ WORKDIR /repo
 COPY packages/suite packages/suite
 COPY packages/ui packages/ui
 COPY packages/mcp packages/mcp
+COPY packages/sdk/src packages/sdk/src
 COPY --from=auth /repo/packages/auth/packages/auth packages/auth/packages/auth
 RUN cd packages/suite && pnpm install --frozen-lockfile
 RUN cd packages/ui && pnpm install --frozen-lockfile
@@ -32,7 +33,10 @@ FROM node:24-bookworm-slim
 WORKDIR /app
 COPY --from=build /repo/apps/files/.output ./.output
 COPY --from=build /repo/apps/files/drizzle ./drizzle
-ENV NODE_ENV=production APP_ENV=production VITE_APP_ENV=production PORT=3000
+# Without a bucket, file bytes go here. Soroi Deploy keeps it as the app's persistent folder.
+RUN mkdir /data && chown node:node /data
+ENV NODE_ENV=production APP_ENV=production VITE_APP_ENV=production PORT=3000 FILES_DIR=/data/files
+VOLUME /data
 USER node
 EXPOSE 3000
 CMD ["node", ".output/server/index.mjs"]

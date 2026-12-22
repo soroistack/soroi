@@ -17,14 +17,15 @@ export function workspaceMembers(
   return db
     .select({
       userId: authMember.userId,
-      name: sql<string>`coalesce(${authUser.name}, '')`,
+      // A name set for this workspace in Account replaces the account name.
+      name: sql<string>`coalesce(nullif(to_jsonb(members.*)->>'name', ''), ${authUser.name}, '')`,
       email: authUser.email,
       role: authMember.role,
     })
     .from(authMember)
     .innerJoin(authUser, eq(authUser.id, authMember.userId))
     .where(eq(authMember.workspaceId, workspaceId))
-    .orderBy(asc(sql`lower(${authUser.name})`), asc(authUser.email));
+    .orderBy(asc(sql`lower(coalesce(nullif(to_jsonb(members.*)->>'name', ''), ${authUser.name}))`), asc(authUser.email));
 }
 
 export async function memberRole(

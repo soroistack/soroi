@@ -40,7 +40,7 @@ export function TopBar({
           <NavTab to="/settings">Settings</NavTab>
         </>
       }
-      user={viewer}
+      user={{ ...viewer, pinnedApps: viewer.pinnedApps ?? [] }}
       onSignOut={signOut}
     />
   );

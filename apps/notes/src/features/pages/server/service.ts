@@ -62,15 +62,18 @@ export function listPages(db: DbOrTx, workspaceId: string) {
     .orderBy(desc(page.updatedAt));
 }
 
-export async function getPage(db: DbOrTx, workspaceId: string, pageId: string) {
-  const found = await findPage(db, workspaceId, pageId);
-  const backlinks = await db
+export function backlinksOf(db: DbOrTx, pageId: string) {
+  return db
     .select(summary)
     .from(pageLink)
     .innerJoin(page, eq(page.id, pageLink.fromId))
-    .where(eq(pageLink.toId, found.id))
+    .where(eq(pageLink.toId, pageId))
     .orderBy(desc(page.updatedAt));
-  return { page: found, backlinks };
+}
+
+export async function getPage(db: DbOrTx, workspaceId: string, pageId: string) {
+  const found = await findPage(db, workspaceId, pageId);
+  return { page: found, backlinks: await backlinksOf(db, found.id) };
 }
 
 export async function createPage(

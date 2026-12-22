@@ -14,10 +14,12 @@ import { Route as DatabaseHostingRouteImport } from './routes/database-hosting'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as NotEnabledRouteImport } from './routes/not-enabled'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as UnlockRouteImport } from './routes/unlock'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppAuditRouteImport } from './routes/_app.audit'
 import { Route as AppBucketsRouteImport } from './routes/_app.buckets'
 import { Route as AppCostsRouteImport } from './routes/_app.costs'
+import { Route as AppSdkKeysRouteImport } from './routes/_app.sdk-keys'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppSshKeysRouteImport } from './routes/_app.ssh-keys'
 import { Route as AppVulnerabilitiesRouteImport } from './routes/_app.vulnerabilities'
@@ -73,6 +75,11 @@ const SignInRoute = SignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UnlockRoute = UnlockRouteImport.update({
+  id: '/unlock',
+  path: '/unlock',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -91,6 +98,11 @@ const AppBucketsRoute = AppBucketsRouteImport.update({
 const AppCostsRoute = AppCostsRouteImport.update({
   id: '/costs',
   path: '/costs',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSdkKeysRoute = AppSdkKeysRouteImport.update({
+  id: '/sdk-keys',
+  path: '/sdk-keys',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -252,9 +264,11 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/not-enabled': typeof NotEnabledRoute
   '/sign-in': typeof SignInRoute
+  '/unlock': typeof UnlockRoute
   '/audit': typeof AppAuditRoute
   '/buckets': typeof AppBucketsRoute
   '/costs': typeof AppCostsRoute
+  '/sdk-keys': typeof AppSdkKeysRoute
   '/settings': typeof AppSettingsRoute
   '/ssh-keys': typeof AppSshKeysRoute
   '/vulnerabilities': typeof AppVulnerabilitiesRoute
@@ -291,9 +305,11 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/not-enabled': typeof NotEnabledRoute
   '/sign-in': typeof SignInRoute
+  '/unlock': typeof UnlockRoute
   '/audit': typeof AppAuditRoute
   '/buckets': typeof AppBucketsRoute
   '/costs': typeof AppCostsRoute
+  '/sdk-keys': typeof AppSdkKeysRoute
   '/settings': typeof AppSettingsRoute
   '/ssh-keys': typeof AppSshKeysRoute
   '/vulnerabilities': typeof AppVulnerabilitiesRoute
@@ -333,9 +349,11 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/not-enabled': typeof NotEnabledRoute
   '/sign-in': typeof SignInRoute
+  '/unlock': typeof UnlockRoute
   '/_app/audit': typeof AppAuditRoute
   '/_app/buckets': typeof AppBucketsRoute
   '/_app/costs': typeof AppCostsRoute
+  '/_app/sdk-keys': typeof AppSdkKeysRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/ssh-keys': typeof AppSshKeysRoute
   '/_app/vulnerabilities': typeof AppVulnerabilitiesRoute
@@ -376,9 +394,11 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/not-enabled'
     | '/sign-in'
+    | '/unlock'
     | '/audit'
     | '/buckets'
     | '/costs'
+    | '/sdk-keys'
     | '/settings'
     | '/ssh-keys'
     | '/vulnerabilities'
@@ -415,9 +435,11 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/not-enabled'
     | '/sign-in'
+    | '/unlock'
     | '/audit'
     | '/buckets'
     | '/costs'
+    | '/sdk-keys'
     | '/settings'
     | '/ssh-keys'
     | '/vulnerabilities'
@@ -456,9 +478,11 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/not-enabled'
     | '/sign-in'
+    | '/unlock'
     | '/_app/audit'
     | '/_app/buckets'
     | '/_app/costs'
+    | '/_app/sdk-keys'
     | '/_app/settings'
     | '/_app/ssh-keys'
     | '/_app/vulnerabilities'
@@ -498,6 +522,7 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   NotEnabledRoute: typeof NotEnabledRoute
   SignInRoute: typeof SignInRoute
+  UnlockRoute: typeof UnlockRoute
   ApiDeployRoute: typeof ApiDeployRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiAgentAppLogsRoute: typeof ApiAgentAppLogsRoute
@@ -549,6 +574,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/unlock': {
+      id: '/unlock'
+      path: '/unlock'
+      fullPath: '/unlock'
+      preLoaderRoute: typeof UnlockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/': {
       id: '/_app/'
       path: '/'
@@ -575,6 +607,13 @@ declare module '@tanstack/react-router' {
       path: '/costs'
       fullPath: '/costs'
       preLoaderRoute: typeof AppCostsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sdk-keys': {
+      id: '/_app/sdk-keys'
+      path: '/sdk-keys'
+      fullPath: '/sdk-keys'
+      preLoaderRoute: typeof AppSdkKeysRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings': {
@@ -794,6 +833,7 @@ interface AppRouteChildren {
   AppAuditRoute: typeof AppAuditRoute
   AppBucketsRoute: typeof AppBucketsRoute
   AppCostsRoute: typeof AppCostsRoute
+  AppSdkKeysRoute: typeof AppSdkKeysRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppSshKeysRoute: typeof AppSshKeysRoute
   AppVulnerabilitiesRoute: typeof AppVulnerabilitiesRoute
@@ -819,6 +859,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAuditRoute: AppAuditRoute,
   AppBucketsRoute: AppBucketsRoute,
   AppCostsRoute: AppCostsRoute,
+  AppSdkKeysRoute: AppSdkKeysRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppSshKeysRoute: AppSshKeysRoute,
   AppVulnerabilitiesRoute: AppVulnerabilitiesRoute,
@@ -848,6 +889,7 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   NotEnabledRoute: NotEnabledRoute,
   SignInRoute: SignInRoute,
+  UnlockRoute: UnlockRoute,
   ApiDeployRoute: ApiDeployRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiAgentAppLogsRoute: ApiAgentAppLogsRoute,

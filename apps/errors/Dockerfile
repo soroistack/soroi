@@ -1,4 +1,4 @@
-# Builds Soroi Errors. The context is the repository root:
+# Builds Soroi Monitor (errors, uptime checks and status pages). The context is the repository root:
 # docker build -f apps/errors/Dockerfile .
 FROM oven/bun:1.4.4 AS auth
 WORKDIR /repo/packages/auth
@@ -28,11 +28,13 @@ ARG VITE_SOROI_DOMAIN=soroi.dev
 ENV VITE_SOROI_DOMAIN=$VITE_SOROI_DOMAIN
 RUN pnpm sdk:build
 RUN pnpm exec vite build
+RUN pnpm exec esbuild scripts/release.ts --bundle --platform=node --format=cjs --external:pg-native --outfile=.output/release.cjs
 
 FROM node:24-bookworm-slim
 WORKDIR /app
 COPY --from=build /repo/apps/errors/.output ./.output
 COPY --from=build /repo/apps/errors/drizzle ./drizzle
+COPY --from=build /repo/apps/errors/drizzle-status ./drizzle-status
 ENV NODE_ENV=production APP_ENV=production VITE_APP_ENV=production PORT=3000
 # The SQLite file. Mount a volume at /data.
 RUN mkdir /data && chown node /data
@@ -40,4 +42,5 @@ ENV DATABASE_PATH=/data/errors.db
 VOLUME /data
 USER node
 EXPOSE 3000
-CMD ["node", ".output/server/index.mjs"]
+# The "status" schema in Postgres migrates before the server starts. The SQLite file migrates on start.
+CMD ["sh", "-c", "node .output/release.cjs && exec node .output/server/index.mjs"]

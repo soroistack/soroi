@@ -225,6 +225,41 @@ describe("deployApp from git", () => {
     expect(host.lines().join("\n")).not.toContain("--mount");
   });
 
+  it("stops the old version first and publishes the public ports of an app that has them", async () => {
+    const host = dockerHost();
+    await deployApp(
+      host.runtime,
+      deployCommand({
+        app: {
+          ...APP,
+          publicPorts: [
+            { port: 7881, protocol: "tcp" },
+            { port: 7882, protocol: "udp" },
+          ],
+        },
+      }),
+    );
+    const lines = host.lines();
+    const start = lines.findIndex((line) =>
+      line.startsWith("docker run --detach"),
+    );
+    expect(lines[start]).toContain(
+      "--publish 7881:7881/tcp --publish 7882:7882/udp",
+    );
+    expect(lines.indexOf(`docker stop --time 30 ${OLD}`)).toBeLessThan(start);
+    expect(lines.indexOf("docker rm --force web-stale000")).toBeLessThan(start);
+  });
+
+  it("publishes nothing and keeps the old version live while the new one starts without public ports", async () => {
+    const host = dockerHost();
+    await deployApp(host.runtime, deployCommand());
+    const lines = host.lines();
+    expect(lines.join("\n")).not.toContain("--publish");
+    expect(lines.indexOf(`docker stop --time 30 ${OLD}`)).toBeGreaterThan(
+      lines.findIndex((line) => line.startsWith("docker run --detach")),
+    );
+  });
+
   it("clones, builds, releases, starts, checks health, switches Caddy and retires the old container", async () => {
     const host = dockerHost();
     const output = await deployApp(
@@ -466,7 +501,7 @@ describe("deployApp from git", () => {
       .lines()
       .find((line) => line.startsWith("docker buildx build"));
     expect(build).toContain(
-      "--build-arg BUILDKIT_SYNTAX=ghcr.io/railwayapp/railpack-frontend:v0.43.0",
+      "--build-arg BUILDKIT_SYNTAX=ghcr.io/railwayapp/railpack-frontend:v0.43.0@sha256:355ef61fae6f2551103cd8b10c710cb07167dd353d561f15c69b8d7ac1c676cc",
     );
     expect(build).toMatch(/--build-arg secrets-hash=[0-9a-f]{64}/);
     expect(build).toContain(`--file ${plan}`);

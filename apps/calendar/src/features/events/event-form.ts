@@ -46,7 +46,7 @@ export type StoredEvent = {
   seriesEnd: Date;
 };
 
-function zoned(day: DayKey, time: string, timeZone: string) {
+export function zoned(day: DayKey, time: string, timeZone: string) {
   const [y, m, d] = day.split("-").map(Number) as [number, number, number];
   const [h, min] = time.split(":").map(Number) as [number, number];
   return new Date(new TZDate(y, m - 1, d, h, min, timeZone).getTime());
@@ -63,7 +63,7 @@ const NO_REPEAT = {
 
 const localDay = (date: Date, timeZone: string) =>
   format(new TZDate(date, timeZone), "yyyy-MM-dd");
-const localTime = (date: Date, timeZone: string) =>
+export const localTime = (date: Date, timeZone: string) =>
   format(new TZDate(date, timeZone), "HH:mm");
 
 export function newEventForm(input: {

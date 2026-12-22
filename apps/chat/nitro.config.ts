@@ -6,6 +6,7 @@ export default defineConfig({
   scanDirs: ["."],
   plugins: [
     "./server-plugins/security-headers.ts",
+    "./server-plugins/errors.ts",
     "./server-plugins/webhook-worker.ts",
   ],
   routeRules: {

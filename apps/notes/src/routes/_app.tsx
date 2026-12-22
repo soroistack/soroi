@@ -6,14 +6,16 @@ import { AppShell } from "~/features/shell/components/AppShell";
 import { accountLoginUrl, accountUrl } from "~/platform/account-links";
 
 // Signed-out visitors go to the Soroi Account login, except at "/": there they see the landing page.
-// The shell and the pages under it render only with a session.
+// The shell and the pages under it render only with a session. A person with no workspace
+// gets in only when a page is shared with them.
 export const Route = createFileRoute("/_app")({
   beforeLoad: async ({ location, context }) => {
     const session = await context.queryClient.ensureQueryData(sessionQuery);
     if (!session && location.pathname === "/")
       return { session: null as unknown as SessionData, landing: true };
     if (!session) throw redirect({ href: accountLoginUrl(location.href) });
-    if (!session.workspace) throw redirect({ href: accountUrl("/welcome") });
+    if (!session.workspace && !session.hasShared)
+      throw redirect({ href: accountUrl("/welcome") });
     return { session, landing: false };
   },
   // The sidebar, ⌘K and page links all read the page list, so it loads with the shell.
@@ -27,6 +29,9 @@ export const Route = createFileRoute("/_app")({
           ),
           context.queryClient.ensureQueryData(
             context.trpc.tasks.settings.queryOptions(),
+          ),
+          context.queryClient.ensureQueryData(
+            context.trpc.access.withMe.queryOptions(),
           ),
         ]),
   component: RouteComponent,

@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ConfirmDialog } from "@soroi/ui";
 import {
   useMutation,
   useQueryClient,
@@ -17,6 +19,7 @@ export function BoardPage({ prototypeId }: { prototypeId: string }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const { data: board } = useSuspenseQuery(
     trpc.prototypes.get.queryOptions({ prototypeId }),
   );
@@ -100,18 +103,21 @@ export function BoardPage({ prototypeId }: { prototypeId: string }) {
               size="icon"
               variant="ghost"
               title="Delete board"
-              onClick={() => {
-                if (
-                  window.confirm(`Delete "${board.title}" and all its screens?`)
-                )
-                  remove.mutate({ prototypeId });
-              }}
+              onClick={() => setConfirmingDelete(true)}
             >
               <Trash2 />
             </Button>
           )}
         </div>
       </div>
+      {confirmingDelete && (
+        <ConfirmDialog
+          title={`Delete "${board.title}" and all its screens?`}
+          confirmLabel="Delete board"
+          onConfirm={() => remove.mutate({ prototypeId })}
+          onClose={() => setConfirmingDelete(false)}
+        />
+      )}
       <BoardCanvas
         board={board}
         share={null}

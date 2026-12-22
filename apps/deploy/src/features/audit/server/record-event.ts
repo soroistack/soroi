@@ -8,6 +8,7 @@ import type {
 } from "~/features/audit/audit";
 import type { DbOrTx } from "~/platform/db";
 import { AuditEvent } from "~/features/audit/server/schema";
+import { sendSecurityAlerts } from "~/features/audit/server/security-alerts";
 
 export interface AuditActor {
   type: AuditActorType;
@@ -113,25 +114,25 @@ function redactChanges(changes: AuditChanges): AuditChanges {
 
 export async function recordEvents(db: DbOrTx, events: AuditEventInput[]) {
   if (events.length === 0) return;
-  await db.insert(AuditEvent).values(
-    events.map((event) => ({
-      workspaceId: event.workspaceId,
-      actorType: event.actor.type,
-      actorId: event.actor.id,
-      actorLabel: event.actor.label?.slice(0, 256) ?? null,
-      type: event.type,
-      subjectType: event.subject.type,
-      subjectId: event.subject.id,
-      subjectLabel: event.subject.label.slice(0, 512),
-      changes:
-        event.changes && Object.keys(event.changes).length > 0
-          ? redactChanges(event.changes)
-          : null,
-      details: event.details ? redactDetails(event.details) : null,
-      ip: event.ip ?? null,
-      userAgent: event.userAgent?.slice(0, 512) ?? null,
-    })),
-  );
+  const rows = events.map((event) => ({
+    workspaceId: event.workspaceId,
+    actorType: event.actor.type,
+    actorId: event.actor.id,
+    actorLabel: event.actor.label?.slice(0, 256) ?? null,
+    type: event.type,
+    subjectType: event.subject.type,
+    subjectId: event.subject.id,
+    subjectLabel: event.subject.label.slice(0, 512),
+    changes:
+      event.changes && Object.keys(event.changes).length > 0
+        ? redactChanges(event.changes)
+        : null,
+    details: event.details ? redactDetails(event.details) : null,
+    ip: event.ip ?? null,
+    userAgent: event.userAgent?.slice(0, 512) ?? null,
+  }));
+  await db.insert(AuditEvent).values(rows);
+  sendSecurityAlerts(rows);
 }
 
 export function recordEvent(db: DbOrTx, event: AuditEventInput) {

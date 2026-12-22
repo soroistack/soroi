@@ -75,6 +75,22 @@ const migrations: Migration[] = [
       `alter table auth.users add column if not exists time_format text check (time_format in ('24h', '12h'))`,
     ],
   },
+  {
+    id: 5,
+    statements: [
+      // A member's own name in one workspace, null for the account name. Every app may read it.
+      `alter table auth.members add column if not exists name text`,
+    ],
+  },
+  {
+    id: 6,
+    statements: [
+      // App ids in the person's order, null or empty for no pins. Every app may read it.
+      `alter table auth.users add column if not exists pinned_apps text[]`,
+      // The answers to the sign-up question, empty when skipped, null when never asked. Only Account reads it.
+      `alter table auth.users add column if not exists signup_uses text[]`,
+    ],
+  },
 ];
 
 export function migrateMcp(pool: pg.Pool) {

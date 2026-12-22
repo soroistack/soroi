@@ -1,10 +1,16 @@
 import type { VulnerabilityAlert } from "~/features/vulnerabilities/vulnerabilities";
 import type {
+  PackageAdvisory,
+  PackageEcosystem,
+} from "~/providers/vulnerability-feeds/advisory-feeds";
+import type {
   CveRecord,
   CveVersionRange,
 } from "~/providers/vulnerability-feeds/cve-org";
 import type { VulnerabilityFeeds } from "~/providers/vulnerability-feeds/feeds";
 import {
+  MIN_DOWNLOADS,
+  PACKAGE_ECOSYSTEMS,
   WATCHED_ARCH,
   WATCHED_PRODUCTS,
   WATCHED_UBUNTU,
@@ -106,6 +112,41 @@ export function alertsFromCve(
   });
 }
 
+// One alert per popular package an advisory names. The download check runs once per advisory.
+export async function alertsFromPackageAdvisory(
+  feeds: VulnerabilityFeeds,
+  ecosystem: PackageEcosystem,
+  a: PackageAdvisory,
+): Promise<VulnerabilityAlert[]> {
+  const alerts: VulnerabilityAlert[] = [];
+  for (const name of new Set(a.packages.map((p) => p.name))) {
+    if ((await feeds.packageDownloads(ecosystem, name)) < MIN_DOWNLOADS)
+      continue;
+    const own = a.packages.filter((p) => p.name === name);
+    alerts.push({
+      watch: name,
+      ecosystem,
+      kind: a.malware ? "malware" : "advisory",
+      id: a.cveId ?? a.ghsaId,
+      title: a.summary,
+      detail: a.malware
+        ? "Do not install. Check lockfiles for the affected versions."
+        : undefined,
+      severity: "critical",
+      url: a.url,
+      cves: a.cveId ? [a.cveId] : [],
+      versions:
+        own.flatMap((p) => (p.range ? [p.range] : [])).join(", ") || undefined,
+      fix:
+        own.flatMap((p) => (p.patched ? [p.patched] : [])).join(", ") ||
+        undefined,
+      date: a.publishedAt,
+      published: a.publishedAt,
+    });
+  }
+  return alerts;
+}
+
 // CVE.org runs first, so an advisory for a CVE it just sent is skipped by the scan's dedupe.
 export function feedSources(
   feeds: VulnerabilityFeeds,
@@ -153,46 +194,23 @@ export function feedSources(
       },
     },
     {
-      // A hijacked release gets a MAL- record hours before any CVE.
-      name: "npm",
+      // A hijacked release gets a malware report hours before any CVE.
+      name: "packages",
       entries: async () => {
-        const entries = new Map<string, FeedEntry>();
-        for (const p of WATCHED_PRODUCTS) {
-          for (const pkg of p.npm ?? []) {
-            for (const v of await feeds.listNpmPackageVulns(pkg)) {
-              if (entries.has(v.id)) continue;
-              const malware = v.id.startsWith("MAL-");
-              entries.set(v.id, {
-                id: v.id,
-                date: v.published,
-                alerts: () => [
-                  {
-                    watch: p.name,
-                    kind: malware ? "malware" : "advisory",
-                    id: v.id,
-                    title: malware
-                      ? `Malicious release of ${pkg}`
-                      : firstSentence(
-                          [v.summary, v.details].find((t) => t?.trim()) ?? v.id,
-                          120,
-                        ),
-                    detail: malware
-                      ? "Do not install. Check lockfiles for the affected versions."
-                      : undefined,
-                    severity: malware ? "critical" : toSeverity(v.severity),
-                    url: v.id.startsWith("GHSA-")
-                      ? `https://github.com/advisories/${v.id}`
-                      : `https://osv.dev/vulnerability/${v.id}`,
-                    cves: v.aliases.filter((a) => a.startsWith("CVE-")),
-                    date: v.published,
-                    published: v.published,
-                  },
-                ],
+        const entries: FeedEntry[] = [];
+        for (const ecosystem of PACKAGE_ECOSYSTEMS)
+          for (const type of ["reviewed", "malware"] as const)
+            for (const a of await feeds.listCriticalAdvisories(
+              ecosystem,
+              type,
+              githubToken,
+            ))
+              entries.push({
+                id: a.ghsaId,
+                date: a.publishedAt,
+                alerts: () => alertsFromPackageAdvisory(feeds, ecosystem, a),
               });
-            }
-          }
-        }
-        return [...entries.values()];
+        return entries;
       },
     },
     {

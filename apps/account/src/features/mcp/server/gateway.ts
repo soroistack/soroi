@@ -27,7 +27,7 @@ const LIST_TIMEOUT_MS = 5_000;
 const CALL_TIMEOUT_MS = 60_000;
 
 const ABOUT =
-  "Soroi is a suite of dev tools: Deploy, Git, Issues, Notes, Design, Translate, Analytics, Posts, Secrets and Errors. Each tool name starts with its app, e.g. deploy_list_apps. Soroi apps have no AI of their own: you do the thinking, the apps store the results.";
+  "Soroi is a suite of apps for personal use and for teams. Each tool name starts with its app, e.g. deploy_list_apps. Soroi apps have no AI of their own: you do the thinking, the apps store the results.";
 
 function instructions(agent: Agent) {
   if (agent.workspaceId) {

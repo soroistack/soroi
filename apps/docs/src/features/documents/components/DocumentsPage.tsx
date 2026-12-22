@@ -2,7 +2,7 @@ import { PageHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { FileText, Globe } from "lucide-react";
-import { ImportDocxButton } from "~/features/documents/components/ImportDocxButton";
+import { ImportFileButton } from "~/features/documents/components/ImportFileButton";
 import { NewDocumentButton } from "~/features/documents/components/NewDocumentButton";
 import { documentTitle } from "~/features/documents/document-cache";
 import { pageSizes } from "~/features/documents/page-setup";
@@ -24,7 +24,7 @@ export function DocumentsPage() {
         }
         actions={
           <div className="flex items-center gap-2">
-            <ImportDocxButton />
+            <ImportFileButton />
             <NewDocumentButton />
           </div>
         }

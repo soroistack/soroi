@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { messages } from "@soroi/auth/errors";
-import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
+import { getRouteApi, Link } from "@tanstack/react-router";
 import { AuthLayout } from "~/features/session/components/AuthLayout";
 import { GoogleButton } from "~/features/session/components/GoogleButton";
 import { OrDivider } from "~/features/session/components/OrDivider";
@@ -13,7 +13,6 @@ const route = getRouteApi("/login");
 export function LoginPage() {
   const { next, error: linkError, verified } = route.useSearch();
   const options = route.useLoaderData();
-  const navigate = useNavigate();
   const [error, setError] = useState<string | null>(
     linkError ? messages.en[linkError] : null,
   );
@@ -61,12 +60,9 @@ export function LoginPage() {
           });
           setPending(false);
           if (!result.ok) return setError(messages.en[result.error]);
-          // redirectTo is safe: a path here or a page of another Soroi app.
-          if (/^https?:/.test(result.redirectTo)) {
-            window.location.assign(result.redirectTo);
-            return;
-          }
-          await navigate({ href: result.redirectTo });
+          // redirectTo is safe: a path here or a page of another Soroi app. A full page load,
+          // because server routes such as /unlock and /oauth/authorize have no page in the router.
+          window.location.assign(result.redirectTo);
         }}
       >
         <TextField

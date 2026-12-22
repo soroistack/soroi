@@ -1,4 +1,6 @@
 import type { BucketRowView } from "~/features/buckets/bucket-types";
+import { useState } from "react";
+import { ListFilter, matchesText } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Archive } from "lucide-react";
@@ -86,6 +88,10 @@ export function BucketList() {
   const trpc = useTRPC();
   const { data } = useSuspenseQuery(trpc.buckets.list.queryOptions());
   const { buckets, enabled, storageError } = data;
+  const [query, setQuery] = useState("");
+  const shown = buckets.filter((bucket) =>
+    matchesText(query, bucket.name, bucket.location),
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -94,7 +100,16 @@ export function BucketList() {
         description="S3 object storage for files your apps keep: uploads, images, exports. They survive losing a server."
         meta={`${buckets.length} ${buckets.length === 1 ? "bucket" : "buckets"}`}
         actions={
-          enabled && buckets.length > 0 ? <CreateBucketDialog /> : undefined
+          buckets.length > 0 ? (
+            <>
+              <ListFilter
+                value={query}
+                onChange={setQuery}
+                placeholder="Filter buckets"
+              />
+              {enabled ? <CreateBucketDialog /> : null}
+            </>
+          ) : undefined
         }
       />
       <p className="text-fg-subtle -mt-3 text-sm">
@@ -129,7 +144,8 @@ export function BucketList() {
         <DataTable
           caption="Buckets"
           columns={columns}
-          data={buckets}
+          data={shown}
+          empty="No bucket matches the filter."
           getRowId={(bucket) => bucket.id}
           initialSorting={[{ id: "name", desc: false }]}
         />
