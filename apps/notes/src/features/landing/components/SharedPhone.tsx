@@ -1,9 +1,9 @@
-import phoneDark from "~/features/landing/trail/shots/phone-dark.webp";
-import phoneLight from "~/features/landing/trail/shots/phone-light.webp";
+import phoneDark from "~/features/landing/shots/phone-dark.webp";
+import phoneLight from "~/features/landing/shots/phone-light.webp";
 
-export function TrailPhoneShot() {
+export function SharedPhone() {
   return (
-    <div className="bg-raised/60 rounded-panel trail-phone px-6 pt-8">
+    <div className="bg-raised/60 rounded-panel notes-phone px-6 pt-8">
       <picture>
         <source srcSet={phoneDark} media="(prefers-color-scheme: dark)" />
         <img

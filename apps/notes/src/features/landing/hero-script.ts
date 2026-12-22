@@ -8,7 +8,7 @@ export const LINES: { text: string; page: DemoPage; search: string }[] = [
   { text: "Dinner for five is ", page: soup, search: "per" },
 ];
 
-export type TrailScene = {
+export type HeroScene = {
   // The line being written. The lines before it are done.
   line: number;
   typed: number;
@@ -18,16 +18,16 @@ export type TrailScene = {
   shared: boolean;
 };
 
-function buildTrail() {
-  let scene: TrailScene = {
+function buildFrames() {
+  let scene: HeroScene = {
     line: 0,
     typed: 0,
     search: null,
     saving: false,
     shared: false,
   };
-  const frames: { ms: number; scene: TrailScene }[] = [];
-  function show(change: Partial<TrailScene>, ms: number) {
+  const frames: { ms: number; scene: HeroScene }[] = [];
+  function show(change: Partial<HeroScene>, ms: number) {
     scene = { ...scene, ...change };
     frames.push({ ms, scene });
   }
@@ -47,4 +47,4 @@ function buildTrail() {
   return frames;
 }
 
-export const trailFrames = buildTrail();
+export const heroFrames = buildFrames();

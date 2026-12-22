@@ -10,7 +10,7 @@ const TASKS = [
 ];
 
 // The task list of the app. A ticked task gets a line through it and leaves, like in the app.
-export function TrailTasks() {
+export function TasksDemo() {
   const [done, setDone] = useState<string[]>([]);
   const left = TASKS.length - done.length;
   return (
@@ -24,7 +24,7 @@ export function TrailTasks() {
           return (
             <li
               key={task.title}
-              className="trail-task"
+              className="notes-task"
               data-done={ticked || undefined}
             >
               <button

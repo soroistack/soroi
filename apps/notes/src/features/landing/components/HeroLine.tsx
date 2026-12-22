@@ -1,13 +1,13 @@
 import { cn } from "@soroi/ui";
 import { pageTitles, weekend } from "~/features/landing/demo-pages";
-import { LINES } from "~/features/landing/trail/trail-script";
+import { LINES } from "~/features/landing/hero-script";
 import { LinkMenu } from "~/features/pages/components/LinkMenu";
 import { linkCandidates } from "~/features/pages/link-candidates";
 
 const PAGES = pageTitles.map((title) => ({ id: title, title }));
 
 // One line of the page. Text that is not typed yet is invisible, so nothing moves while it fills.
-export function TrailHubLine({
+export function HeroLine({
   line,
   typed,
   search,

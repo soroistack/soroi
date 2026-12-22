@@ -9,7 +9,7 @@ const PAGES = demoPages.map((page) => ({
 }));
 
 // The ⌘K search of the app over the demo pages. The visitor types in it.
-export function TrailSearch() {
+export function SearchDemo() {
   const [query, setQuery] = useState("stove");
   const word = query.trim().toLowerCase();
   const rows = PAGES.filter(

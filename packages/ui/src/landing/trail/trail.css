@@ -108,35 +108,19 @@
     transition: scale 300ms cubic-bezier(0.2, 1.6, 0.4, 1) 850ms;
   }
 
-  .trail-desk {
-    display: flex;
-    flex-direction: column;
-  }
-
   .trail-page {
     display: grid;
     gap: 1.5rem;
   }
 
-  .trail-hub {
-    position: relative;
-    z-index: 1;
-  }
-
   .trail-sheet {
     position: relative;
     z-index: 2;
-    width: calc(100% - 1.75rem);
-    margin-top: -1rem;
     transform-origin: 0 0;
     transition:
       translate 900ms cubic-bezier(0.2, 1, 0.3, 1),
       scale 900ms cubic-bezier(0.2, 1, 0.3, 1),
       opacity 200ms ease-out;
-  }
-
-  .trail-sheet + .trail-sheet {
-    margin-top: -9rem;
   }
 
   .trail-sheet:not([data-out]) {
@@ -147,33 +131,6 @@
 
   .trail-sheet[data-front] {
     z-index: 4;
-  }
-
-  .trail-small .doc {
-    font-size: 0.9375rem;
-    line-height: 1.6;
-  }
-
-  .trail-small .doc pre {
-    font-size: 0.8125rem;
-  }
-
-  .trail-task {
-    display: grid;
-    grid-template-rows: 1fr;
-    transition:
-      grid-template-rows 300ms cubic-bezier(0.5, 0, 0.2, 1) 550ms,
-      opacity 200ms ease-out 550ms;
-  }
-
-  .trail-task[data-done] {
-    grid-template-rows: 0fr;
-    opacity: 0;
-  }
-
-  .trail-phone {
-    max-height: 34rem;
-    overflow: hidden;
   }
 
   @media (width < 40rem) {
@@ -189,37 +146,6 @@
   }
 
   @media (width >= 64rem) {
-    .trail-desk {
-      display: grid;
-      grid-template-columns: 11fr 10fr;
-      grid-template-rows: auto auto auto 1fr;
-      column-gap: 5rem;
-      align-items: start;
-    }
-
-    .trail-hub {
-      grid-row: 1 / -1;
-    }
-
-    .trail-sheet {
-      grid-column: 2;
-      justify-self: end;
-      width: 25rem;
-      max-width: 82%;
-      margin-top: 0;
-    }
-
-    .trail-sheet + .trail-sheet {
-      justify-self: start;
-      margin-top: -5rem;
-      margin-left: 4rem;
-    }
-
-    .trail-sheet + .trail-sheet + .trail-sheet {
-      margin-top: -3.5rem;
-      margin-left: 0;
-    }
-
     .trail-page {
       grid-template-columns: 2fr 3fr;
       grid-template-rows: auto 1fr;

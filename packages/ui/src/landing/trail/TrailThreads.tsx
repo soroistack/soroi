@@ -59,7 +59,7 @@ function drawThread(
   };
 }
 
-// Green threads from every link (data-link) to the sheet it opens (data-sheet).
+// Threads in the accent colour, from every link (data-link) to the sheet it opens (data-sheet).
 export function TrailThreads({
   root,
   shown,
