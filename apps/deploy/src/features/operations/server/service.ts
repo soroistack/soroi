@@ -117,6 +117,7 @@ function toPlan(row: PlanRow, now = new Date()): Plan {
     effects: row.plan.effects,
     destructive: row.plan.destructive,
     paid: row.plan.paid,
+    sensitive: row.plan.sensitive !== undefined,
     cost: row.plan.cost,
     checks: row.plan.checks,
     status: isExpired(row, now) ? "expired" : row.status,
@@ -155,7 +156,7 @@ async function actorAccess(
     actor: Actor;
     workspaceId: string;
     operation: string;
-    plan: { paid: boolean; destructive: boolean };
+    plan: { paid: boolean; destructive: boolean; sensitive?: string };
   },
 ): Promise<MemberAccess | null> {
   if (args.actor.type === "system") return "run";

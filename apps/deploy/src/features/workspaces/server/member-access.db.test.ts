@@ -216,6 +216,7 @@ const OPERATOR_MUTATIONS = [
 const FREE = { paid: false, destructive: false };
 const DELETES = { paid: false, destructive: true };
 const COSTS = { paid: true, destructive: false };
+const SENSITIVE = { ...FREE, sensitive: "Needs approval." };
 
 describe.skipIf(!databaseUrl)("workspace roles (database)", () => {
   let modules: Awaited<ReturnType<typeof loadModules>>;
@@ -260,7 +261,11 @@ describe.skipIf(!databaseUrl)("workspace roles (database)", () => {
           defineOperation({
             name,
             description: "Test operation.",
-            input: z.object({ paid: z.boolean(), destructive: z.boolean() }),
+            input: z.object({
+              paid: z.boolean(),
+              destructive: z.boolean(),
+              sensitive: z.string().optional(),
+            }),
             plan: (_ctx, input) =>
               Promise.resolve({
                 summary: name,
@@ -283,7 +288,7 @@ describe.skipIf(!databaseUrl)("workspace roles (database)", () => {
   async function plan(
     role: WorkspaceRole,
     operation: string,
-    input: typeof FREE,
+    input: typeof FREE & { sensitive?: string },
   ) {
     const workspace = await modules.db.query.Workspace.findFirst({
       where: modules.eq(modules.Workspace.id, workspaceId),
@@ -305,7 +310,7 @@ describe.skipIf(!databaseUrl)("workspace roles (database)", () => {
   async function outcomeOf(
     role: WorkspaceRole,
     operation: string,
-    input: typeof FREE,
+    input: typeof FREE & { sensitive?: string },
   ) {
     const { planned } = await plan(role, operation, input);
     return planned.ok ? planned.decision.outcome : planned.message;
@@ -438,6 +443,24 @@ describe.skipIf(!databaseUrl)("workspace roles (database)", () => {
         .soft(await outcomeOf("admin", operation, DELETES), operation)
         .toBe("confirm");
     }
+  });
+
+  // app.deploy with a chosen commit is sensitive: GitHub also serves the commits of forks.
+  it("holds a member's sensitive plan for an owner or admin", async () => {
+    const asked = await plan("member", "app.deploy", SENSITIVE);
+    if (!asked.planned.ok) throw new Error(asked.planned.message);
+    expect(asked.planned.decision.outcome).toBe("await_approval");
+    expect(
+      await modules.service.approvePlan(modules.db, {
+        workspace: asked.workspace,
+        user: asked.user,
+        planId: asked.planned.plan.id,
+      }),
+    ).toMatchObject({ ok: false, message: MANAGERS_ONLY });
+    expect(await outcomeOf("member", "app.create", SENSITIVE)).toBe(
+      MANAGERS_ONLY,
+    );
+    expect(await outcomeOf("admin", "app.deploy", SENSITIVE)).toBe("auto");
   });
 
   it("lets only owners and admins approve and run a member's plan", async () => {

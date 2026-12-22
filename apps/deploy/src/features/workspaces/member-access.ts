@@ -34,12 +34,15 @@ export function memberMayCall(mutationPath: string) {
 // run: like an owner or admin. ask: the plan waits for one of them. refuse: no plan is made.
 export type MemberAccess = "run" | "ask" | "refuse";
 
+// A sensitive deploy names its own commit. GitHub also serves the commits of forks, so it could
+// run code from outside the app's branch with the app's secrets.
 export function memberAccess(
   operation: string,
-  plan: { paid: boolean; destructive: boolean },
+  plan: { paid: boolean; destructive: boolean; sensitive?: string | boolean },
 ): MemberAccess {
   if (plan.paid || plan.destructive) {
     return NEVER_ASKED.has(operation) ? "refuse" : "ask";
   }
-  return MEMBER_OPERATIONS.has(operation) ? "run" : "refuse";
+  if (!MEMBER_OPERATIONS.has(operation)) return "refuse";
+  return plan.sensitive ? "ask" : "run";
 }
