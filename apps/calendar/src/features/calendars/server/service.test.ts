@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
+import type { Stored } from "@soroi/encryption";
 import type { RelayClaims } from "@soroi/mcp";
+import { openJson, openText } from "@soroi/encryption";
 import { signRelayToken } from "@soroi/mcp";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -32,6 +34,7 @@ import {
   setNotesPlan,
 } from "~/features/tasks/server/notes-tasks";
 import { db, pool } from "~/platform/db";
+import { keys } from "~/platform/encryption";
 import { env } from "~/platform/env";
 
 const workspaceId = randomUUID();
@@ -662,12 +665,23 @@ describe("Notes tasks", () => {
     });
     await expect(getEvent(db, owner, eventId)).rejects.toThrow("not found");
     const [page] = (
-      await db.execute<{ workspace_id: string; doc: unknown }>(
-        sql`select workspace_id, doc from notes.page where id = ${pageId}`,
+      await db.execute<{
+        workspace_id: string;
+        title: Stored<string>;
+        doc: Stored<object>;
+      }>(
+        sql`select workspace_id, title, doc from notes.page where id = ${pageId}`,
       )
     ).rows;
     expect(page!.workspace_id).toBe(secondWorkspace);
-    expect(JSON.stringify(page!.doc)).toContain("Winter tyres");
+    // Notes opens the page with its column names and the page id.
+    expect(JSON.stringify(page)).not.toMatch(/Tyre|Winter/);
+    expect(openText(keys, "notes.page.title", pageId, page!.title)).toBe(
+      "Tyre change",
+    );
+    expect(
+      JSON.stringify(openJson(keys, "notes.page.doc", pageId, page!.doc)),
+    ).toContain("Winter tyres");
     const [task] = await notesTasks(
       db,
       owner.userId,

@@ -63,6 +63,8 @@ Second wave, next to `SOROI_DOMAIN` and the shared `AUTH_SECRET`:
 - errors: `BASE_URL`, `IDENTITY_DATABASE_URL` with its role. Persistent folder `/data`.
 - git: `PLAINGIT_URL`, `SOROI_AUTH_DATABASE_URL` with its role, `SOROI_AUTH_SECRET`, `SOROI_GIT_ADMINS`. Dokkr sets `DATABASE_URL`. Persistent folder `/data`. HTTPS only, no SSH.
 
+Notes and Calendar also need the same `NOTES_ENCRYPTION_KEYS` (KAA-90, `docs/plans/encryption-at-rest.md`). They do not start without it. A lost key means lost notes: keep a copy outside the server.
+
 The image sets `APP_ENV`, `NODE_ENV` and `PORT`. The domain is baked in at build time (`VITE_SOROI_DOMAIN`, default soroi.dev). Never set `DEV_LOGIN`.
 
 ## Order

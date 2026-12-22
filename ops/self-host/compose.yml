@@ -82,6 +82,7 @@ services:
       <<: *env
       BASE_URL: https://notes.${SOROI_DOMAIN}
       POSTGRES_URL: postgres://soroi_notes:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      NOTES_ENCRYPTION_KEYS: ${NOTES_ENCRYPTION_KEYS:-}
 
   issues:
     <<: *app
@@ -136,6 +137,7 @@ services:
       <<: *env
       BASE_URL: https://calendar.${SOROI_DOMAIN}
       POSTGRES_URL: postgres://soroi_calendar:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      NOTES_ENCRYPTION_KEYS: ${NOTES_ENCRYPTION_KEYS:-}
 
   docs:
     <<: *app

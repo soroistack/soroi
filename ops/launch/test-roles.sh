@@ -80,6 +80,8 @@ createdb -O soroi_owner_test "$own"
 createdb -O soroi_owner_test "$gitdb"
 psql -d "$db" -qc "revoke all on database $db from public"
 secret=launch-test-secret-that-is-at-least-32-chars
+# Notes and Calendar do not start without it.
+export NOTES_ENCRYPTION_KEYS=$(openssl rand -base64 32)
 start() { # app port role url-variable [more env]
   (
     cd "$work/run/$1"
@@ -209,7 +211,7 @@ allowed "issues signing out" soroi_issues "delete from auth.sessions where id = 
 allowed "deploy reading people and roles" soroi_deploy "select u.email, m.role from auth.users u join auth.members m on m.user_id = u.id"
 allowed "calendar reading dated Notes pages" soroi_calendar "select id, workspace_id, title, plan from notes.page"
 allowed "calendar changing a page's date" soroi_calendar "update notes.page set plan = null, updated_at = now(), updated_by = gen_random_uuid() where id = gen_random_uuid() and workspace_id = gen_random_uuid()"
-allowed "calendar adding a task page" soroi_calendar "insert into notes.page (workspace_id, title, doc, plan, created_by, updated_by) select gen_random_uuid(), 'x', '{}', null, gen_random_uuid(), gen_random_uuid() where false"
+allowed "calendar adding a task page" soroi_calendar "insert into notes.page (id, workspace_id, title, doc, plan, created_by, updated_by) select gen_random_uuid(), gen_random_uuid(), 'x', '{}', null, gen_random_uuid(), gen_random_uuid() where false"
 allowed "files reading document titles" soroi_files "select id, workspace_id, title, updated_at from docs.document"
 allowed "files reading sheet titles" soroi_files "select id, workspace_id, title, updated_at from sheets.workbook"
 allowed "deploy renewing a session" soroi_deploy "update auth.sessions set expires_at = expires_at, last_seen_at = now() where id = '$hash'"
