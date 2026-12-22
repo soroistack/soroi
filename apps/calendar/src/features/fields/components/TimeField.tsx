@@ -82,7 +82,7 @@ export function TimeField({
           aria-label={aria["aria-label"]}
           ref={scrollToCurrent}
           onMouseDown={(event) => event.preventDefault()}
-          className="bg-raised shadow-menu rounded-panel absolute top-full left-0 z-20 mt-1 flex max-h-60 w-full min-w-32 flex-col overflow-y-auto p-1"
+          className="bg-raised shadow-menu rounded-panel absolute top-full left-0 z-20 mt-1 flex max-h-60 w-full flex-col overflow-y-auto p-1"
         >
           {STEPS.map((step) => (
             <button
