@@ -57,6 +57,19 @@ it("a second import updates, makes no duplicates and keeps edits made here", asy
     ]),
   );
 
+  const done = { name: "Done", kind: "completed" as const };
+  const closedAt = async () =>
+    (
+      await db
+        .select({ at: issue.completedAt })
+        .from(issue)
+        .where(eq(issue.id, first[0]?.id ?? ""))
+    )[0]?.at;
+  await send({ ...row(3, "Kett"), state: done });
+  const closed = await closedAt();
+  await send({ ...row(3, "Kett"), state: done });
+  expect(await closedAt()).toEqual(closed);
+
   await send(row(3, "Uus kett"), row(7, "Uus pidur"), row(5, "Hiljem"));
   expect((await issuesOf(workspace)).map((i) => [i.number, i.title])).toEqual([
     [3, "Uus kett"],

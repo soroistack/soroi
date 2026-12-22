@@ -73,6 +73,15 @@ Rida 2",PIN: 0042,0,"https://ladu.example.test,https://m.ladu.example.test",jaan
     expect(file.skipped.map((item) => item.name)).toEqual(["Tühi"]);
   });
 
+  it("refuses a file with a lost quote, which would put passwords into a note", () => {
+    const read = () =>
+      readPasswordsCsv(
+        'name,username,password,notes\nA,mari,p1,"Kodu\nB,jaan,hunter2,"Töö"\n',
+      );
+    expect(read).toThrow(/^The file is damaged: a quote in row 2 is out of/);
+    expect(read).not.toThrow(/hunter2|jaan|Kodu/);
+  });
+
   it("refuses a file without passwords and shows no value of it", () => {
     expect(() => readPasswordsCsv("hunter2,x\n1,2\n")).toThrow(
       /^This file has no password column\. Choose/,

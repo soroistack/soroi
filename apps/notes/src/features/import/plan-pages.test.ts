@@ -114,6 +114,23 @@ describe("a hostile zip", () => {
     ]);
   });
 
+  it("leaves out a page that cannot be read and keeps the others", async () => {
+    const files = await readNotesFiles([
+      zip("a.zip", {
+        "deep.md": ">".repeat(20_000) + " x",
+        "ok.md": "ok",
+        "spaces.md": "# a" + " ".repeat(20_000) + "b",
+        "utf16.md": "H\0i\0",
+      }),
+    ]);
+    const plan = planPages(files, []);
+    expect(plan.pages.map((page) => page.title)).toEqual(["ok", "spaces"]);
+    expect(plan.skipped).toEqual([
+      { name: "utf16.md", reason: "not a UTF-8 text file" },
+      { name: "deep.md", reason: "could not be read" },
+    ]);
+  });
+
   it("stops at the size a file states, also when the zip lies about it", async () => {
     const big = "a".repeat(3 * 1024 * 1024);
     const honest = await readNotesFiles([

@@ -1,4 +1,4 @@
-import type { NotesFiles } from "~/features/import/read-notes-files";
+import type { NotePage, NotesFiles } from "~/features/import/read-notes-files";
 import type { DocNode } from "~/features/pages/doc";
 import { plural } from "@soroi/ui";
 import { TITLE_MAX } from "~/features/import/import-input";
@@ -139,17 +139,7 @@ export function planPages(files: NotesFiles, known: KnownPage[]) {
     return { ...node, content };
   }
 
-  const pages: PlannedPage[] = [];
-  const skipped = [...files.skipped];
-  for (const file of files.pages) {
-    const old = before.get(file.importId);
-    if (old?.edited) {
-      skipped.push({
-        name: file.path,
-        reason: "changed here after the last import, so it stays as it is",
-      });
-      continue;
-    }
+  function readPage(file: NotePage) {
     const note = readNote(
       file.name,
       file.text,
@@ -163,7 +153,30 @@ export function planPages(files: NotesFiles, known: KnownPage[]) {
     const { doc: raw, missing } = markdownToDoc(note.markdown, wikiLink, true);
     lostLinks += missing.length;
     if (/^[ \t>]*\|?[ \t]*:?-{3,}:?[ \t]*\|/m.test(note.markdown)) tables++;
-    let doc = resolved(raw, file.path);
+    const doc = resolved(raw, file.path);
+    return { title: note.title, doc };
+  }
+
+  const pages: PlannedPage[] = [];
+  const skipped = [...files.skipped];
+  for (const file of files.pages) {
+    const old = before.get(file.importId);
+    if (old?.edited) {
+      skipped.push({
+        name: file.path,
+        reason: "changed here after the last import, so it stays as it is",
+      });
+      continue;
+    }
+    let page;
+    try {
+      page = readPage(file);
+    } catch {
+      // Thousands of quotes or lists inside each other overflow the call stack.
+      skipped.push({ name: file.path, reason: "could not be read" });
+      continue;
+    }
+    let { doc } = page;
     if (!opensInEditor(doc))
       doc = {
         type: "doc",
@@ -179,7 +192,7 @@ export function planPages(files: NotesFiles, known: KnownPage[]) {
       id: targets.get(file.path)!,
       isNew: !old,
       importId: file.importId,
-      title: note.title.slice(0, TITLE_MAX).trim(),
+      title: page.title.slice(0, TITLE_MAX).trim(),
       modifiedAt: file.modifiedAt,
       doc,
     });

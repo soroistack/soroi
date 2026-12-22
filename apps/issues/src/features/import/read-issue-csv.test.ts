@@ -98,5 +98,14 @@ describe("a Jira export", () => {
 
 it("refuses other CSV files and does not guess dates", () => {
   expect(() => readIssueCsv("name,url\na,b")).toThrow("not a CSV export");
+  // Without the check the rows after a lost quote become the text of one issue.
+  for (const rows of [
+    'VEL-1,"One,Todo\nVEL-2,Two,Done',
+    'VEL-1,"One,Todo\nVEL-2,"Two",Done',
+  ])
+    expect(() => readIssueCsv(`ID,Title,Status\n${rows}`)).toThrow("row 2");
+  expect(readIssueCsv("ID,Title,Status\nVEL-1,O\0ne,Todo").issues).toHaveLength(
+    1,
+  );
   expect(readDate("03/04/2026")).toBeNull();
 });

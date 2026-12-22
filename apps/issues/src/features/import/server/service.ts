@@ -135,7 +135,12 @@ export async function importIssues(
     const states = await statesFor(tx, workspaceId, issues);
     const labels = await labelsFor(tx, workspaceId, issues);
     const before = await tx
-      .select({ id: issue.id, importId: issue.importId, edited })
+      .select({
+        id: issue.id,
+        importId: issue.importId,
+        completedAt: issue.completedAt,
+        edited,
+      })
       .from(issue)
       .where(
         and(
@@ -172,7 +177,9 @@ export async function importIssues(
         assigneeId: members.some((m) => m.id === row.assigneeId)
           ? row.assigneeId
           : null,
-        completedAt: closed ? (row.completedAt ?? now) : null,
+        completedAt: closed
+          ? (row.completedAt ?? old?.completedAt ?? now)
+          : null,
         updatedAt: now,
         importedAt: now,
       };

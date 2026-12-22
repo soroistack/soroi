@@ -35,8 +35,12 @@ export function readNote(name: string, text: string, fromNotion: boolean) {
       "\n",
     ),
   );
-  const heading = /^\s*#[ \t]+(.+?)[ \t]*#*[ \t]*(?:\n|$)/.exec(body);
-  const isTitle = heading && (fromNotion || heading[1] === name);
+  const heading = /^\s*#[ \t]+(\S.*)(?:\n|$)/.exec(body);
+  const title = heading?.[1]
+    ?.trimEnd()
+    .replace(/(?<!#)#+$/, "")
+    .trimEnd();
+  const isTitle = heading && title && (fromNotion || title === name);
   const lines: string[] = [];
   let fence: string | null = null;
   for (const line of (isTitle ? body.slice(heading[0].length) : body).split(
@@ -51,7 +55,7 @@ export function readNote(name: string, text: string, fromNotion: boolean) {
   if (properties?.[1]?.trim())
     lines.push("", "```yaml", properties[1].trim(), "```");
   return {
-    title: isTitle ? heading[1]! : name,
+    title: isTitle ? title : name,
     markdown: lines.join("\n"),
   };
 }

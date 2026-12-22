@@ -45,7 +45,11 @@ const isPage = (path: string) => ["md", "markdown"].includes(endingOf(path));
 // Paths only name things here, nothing is written to a disk. A path that leaves the zip is still
 // refused, so a link can never reach a file under another name.
 function cleanPath(raw: string) {
-  const parts = raw.replaceAll("\\", "/").normalize("NFC").split("/");
+  const parts = raw
+    .replaceAll("\\", "/")
+    .replaceAll("\0", "")
+    .normalize("NFC")
+    .split("/");
   if (parts[0] === "" || /^[a-z]:$/i.test(parts[0]!) || parts.includes(".."))
     return null;
   return parts.filter((part) => part !== "" && part !== ".").join("/");
@@ -169,13 +173,19 @@ export async function readNotesFiles(files: File[]): Promise<NotesFiles> {
       );
       continue;
     }
+    const text = decoder.decode(await source.bytes());
+    // A UTF-16 or a binary file. Postgres takes no NUL characters.
+    if (text.includes("\0")) {
+      skipped.push({ name: path, reason: "not a UTF-8 text file" });
+      continue;
+    }
     const stem = fileName.replace(/\.[^.]+$/, "");
     const notionId = NOTION_ID.exec(stem)?.[1];
     pages.push({
       path,
       name: stem.replace(NOTION_ID, ""),
       importId: notionId ? `notion:${notionId}` : `files:${root}/${path}`,
-      text: decoder.decode(await source.bytes()),
+      text,
       modifiedAt: source.modifiedAt,
     });
   }

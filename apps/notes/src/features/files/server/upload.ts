@@ -14,7 +14,7 @@ function fail(status: number, message: string) {
 
 // An image goes to the workspace of its page, so everyone who sees the page sees the image.
 // A guest of a shared page uploads into the page's workspace.
-async function targetWorkspace(userId: string, pageId: string) {
+async function targetOf(userId: string, pageId: string) {
   const current = await auth.workspaces.current();
   const [found] = await db
     .select({ workspaceId: page.workspaceId, guest: pageAccess.id })
@@ -25,9 +25,15 @@ async function targetWorkspace(userId: string, pageId: string) {
     )
     .where(eq(page.id, pageId));
   if (!found) return null;
-  if (found.workspaceId === current?.workspace.id || found.guest)
-    return found.workspaceId;
-  return null;
+  const { workspaceId } = found;
+  if (workspaceId === current?.workspace.id)
+    return { workspaceId, guest: false };
+  return found.guest ? { workspaceId, guest: true } : null;
+}
+
+async function currentTarget() {
+  const current = await auth.workspaces.current();
+  return current && { workspaceId: current.workspace.id, guest: false };
 }
 
 // Stores one image and returns its URL for the doc. Without a page id it goes to the current workspace.
@@ -37,11 +43,11 @@ export async function uploadFile(request: Request) {
 
   const form = await request.formData().catch(() => null);
   const pageId = form?.get("pageId");
-  const workspaceId =
+  const target =
     typeof pageId === "string" && UUID.test(pageId)
-      ? await targetWorkspace(user.id, pageId)
-      : ((await auth.workspaces.current())?.workspace.id ?? null);
-  if (!workspaceId) return fail(403, "You cannot add images to this page.");
+      ? await targetOf(user.id, pageId)
+      : await currentTarget();
+  if (!target) return fail(403, "You cannot add images to this page.");
 
   const upload = form?.get("file");
   if (!(upload instanceof File)) return fail(400, "No file in the request.");
@@ -53,7 +59,9 @@ export async function uploadFile(request: Request) {
   }
 
   const bytes = Buffer.from(await upload.arrayBuffer());
-  // A second import sends the same images again. They keep one row.
+  const { workspaceId, guest } = target;
+  // A second import sends the same images again. They keep one row. A guest may not open other
+  // people's images, so theirs match only their own.
   const [same] = await db
     .select({ id: file.id })
     .from(file)
@@ -63,6 +71,7 @@ export async function uploadFile(request: Request) {
         eq(file.size, bytes.length),
         eq(file.mime, upload.type),
         eq(file.bytes, bytes),
+        guest ? eq(file.createdBy, user.id) : undefined,
       ),
     )
     .limit(1);
