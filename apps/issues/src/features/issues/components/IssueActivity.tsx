@@ -24,6 +24,7 @@ export function IssueActivity({
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [body, setBody] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
   const refresh = () =>
     Promise.all([
@@ -43,8 +44,9 @@ export function IssueActivity({
   const remove = useMutation(
     trpc.issues.deleteComment.mutationOptions({ onSuccess: refresh }),
   );
+  const canSubmit = body.trim() !== "" && !add.isPending && !uploading;
   const submit = () => {
-    if (body.trim() && !add.isPending) add.mutate({ issueId: issue.id, body });
+    if (canSubmit) add.mutate({ issueId: issue.id, body });
   };
 
   return (
@@ -112,17 +114,14 @@ export function IssueActivity({
           value={body}
           onChange={setBody}
           onSubmit={submit}
+          onUploading={setUploading}
           placeholder="Leave a comment…"
           label="New comment"
           className="bg-raised/60 rounded-control focus-within:bg-selected min-h-20 px-3 py-2 transition-colors"
         />
         <FormError message={add.error?.message ?? ""} />
         <div className="flex justify-end">
-          <Button
-            type="submit"
-            size="sm"
-            disabled={!body.trim() || add.isPending}
-          >
+          <Button type="submit" size="sm" disabled={!canSubmit}>
             {add.isPending ? "Sending…" : "Comment"}
           </Button>
         </div>
