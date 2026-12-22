@@ -54,28 +54,35 @@ export function alertEmail(
   const actor = row.actorLabel ?? row.actorId;
   const details = Object.entries(row.details ?? {})
     .filter(([key]) => key !== "planId")
-    .flatMap(([key, value]) => {
+    .flatMap(([key, value]): [string, string][] => {
       const text = Array.isArray(value)
         ? value.filter((item) => typeof item !== "object").join(", ")
         : value !== null && typeof value === "object"
           ? ""
           : String(value);
-      return text === "" ? [] : [`${key}: ${text.slice(0, 200)}`];
+      const label = key.charAt(0).toUpperCase() + key.slice(1);
+      return text === "" ? [] : [[label, text.slice(0, 200)]];
     })
     .slice(0, MAX_DETAIL_LINES);
+  const facts: [string, string][] = [
+    ["By", `${row.actorType}${actor ? ` ${actor}` : ""}`],
+    ...details,
+  ];
+  if (row.ip) facts.push(["IP", row.ip]);
+  if (row.userAgent) facts.push(["Device", row.userAgent]);
+  facts.push([
+    "Time",
+    `${at.toISOString().slice(0, 16).replace("T", " ")} UTC`,
+  ]);
   return {
     subject: `${title}: ${row.subjectLabel}`,
-    text: [
-      title,
+    title,
+    body: [
       workspaceName
         ? `${row.subjectLabel} (${workspaceName})`
         : row.subjectLabel,
-      `By ${row.actorType}${actor ? ` ${actor}` : ""}`,
-      ...details,
-      ...(row.ip ? [`IP: ${row.ip}`] : []),
-      ...(row.userAgent ? [`Device: ${row.userAgent}`] : []),
-      `${at.toISOString().slice(0, 16).replace("T", " ")} UTC`,
-    ].join("\n"),
+      { facts },
+    ],
   };
 }
 

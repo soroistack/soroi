@@ -142,14 +142,18 @@ describe("security alerts", () => {
       ),
     ).toEqual({
       subject: "SSH login: apps-fsn-1",
-      text: [
-        "SSH login",
+      title: "SSH login",
+      body: [
         "apps-fsn-1 (Kaarel)",
-        "By system",
-        "user: root",
-        "from: 203.0.113.7",
-        "2026-12-21 10:05 UTC",
-      ].join("\n"),
+        {
+          facts: [
+            ["By", "system"],
+            ["User", "root"],
+            ["From", "203.0.113.7"],
+            ["Time", "2026-12-21 10:05 UTC"],
+          ],
+        },
+      ],
     });
   });
 });
