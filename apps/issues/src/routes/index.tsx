@@ -7,6 +7,8 @@ import { Landing } from "~/features/landing/components/Landing";
 import { landingShots } from "~/features/landing/landing-shots";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
+import landingCss from "~/features/landing/landing.css?url";
+
 // The board of the active workspace. The root route has already sent everyone else to Soroi Account.
 export const Route = createFileRoute("/")({
   validateSearch: boardSearchSchema,
@@ -22,12 +24,14 @@ export const Route = createFileRoute("/")({
       queryClient.ensureQueryData(trpc.issues.board.queryOptions()),
     ]);
   },
-  head: ({ match }) =>
-    match.context.landing
-      ? landingHead("issues", SOROI_DOMAIN, landingShots)
-      : {
-          meta: [{ title: `${match.context.workspace.name} · Soroi Issues` }],
-        },
+  head: ({ match }) => {
+    if (!match.context.landing)
+      return {
+        meta: [{ title: `${match.context.workspace.name} · Soroi Issues` }],
+      };
+    const { meta, links } = landingHead("issues", SOROI_DOMAIN, landingShots);
+    return { meta, links: [...links, { rel: "stylesheet", href: landingCss }] };
+  },
   component: RouteComponent,
 });
 
