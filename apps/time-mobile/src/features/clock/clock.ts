@@ -102,11 +102,11 @@ export function dayLabel(day: string, today: string) {
   return formatDay(day);
 }
 
-/** "8 – 14 Dec" or "29 Dec – 4 Jan". */
+/** "8 to 14 Dec" or "29 Dec to 4 Jan". */
 export function weekLabel(monday: string) {
   const a = dayStart(monday);
   const b = dayStart(addDays(monday, 6));
   return a.getMonth() === b.getMonth()
-    ? `${a.getDate()} – ${b.getDate()} ${MONTHS[b.getMonth()]}`
-    : `${a.getDate()} ${MONTHS[a.getMonth()]} – ${b.getDate()} ${MONTHS[b.getMonth()]}`;
+    ? `${a.getDate()} to ${b.getDate()} ${MONTHS[b.getMonth()]}`
+    : `${a.getDate()} ${MONTHS[a.getMonth()]} to ${b.getDate()} ${MONTHS[b.getMonth()]}`;
 }

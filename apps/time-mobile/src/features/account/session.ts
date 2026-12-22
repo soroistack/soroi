@@ -5,7 +5,7 @@ import {
   loadAccount,
   saveAccount,
 } from "~/features/account/account";
-import { wipe } from "~/features/store/db";
+import { getValue, setValue, wipe, wipeCopy } from "~/features/store/db";
 import { resetData } from "~/features/sync/data";
 
 // The signed-in account, shared by the screens and the API client. Signing out deletes the phone's copy.
@@ -39,8 +39,11 @@ export async function startSession() {
   set({ account: await loadAccount(), expired: false });
 }
 
+/** Changes that waited when the access ended stay when the same person signs in to the same workspace. */
 export async function signIn(account: Account) {
-  wipe();
+  const owner = `${account.email} ${account.workspace}`;
+  if (getValue<string>("owner") !== owner) wipe();
+  setValue("owner", owner);
   await saveAccount(account);
   set({ account, expired: false });
 }
@@ -48,7 +51,8 @@ export async function signIn(account: Account) {
 /** `expired` is true when the server refused the token, so the welcome screen can say why. */
 export async function signOut(expired = false) {
   await forgetAccount();
-  wipe();
+  if (expired) wipeCopy();
+  else wipe();
   resetData();
   set({ account: null, expired });
 }

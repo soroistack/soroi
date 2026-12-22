@@ -7,6 +7,7 @@ import type {
   Recent,
 } from "~/features/sync/types";
 import { useSyncExternalStore } from "react";
+import { recentOf } from "~/features/projects/recent";
 import { getValue, loadEntries, pendingOps } from "~/features/store/db";
 import { withOps } from "~/features/sync/overlay";
 
@@ -15,8 +16,8 @@ export type Status = {
   // False after a sync failed for lack of a network. Null before the first try.
   online: boolean | null;
   lastSync: string | null;
-  // The server refused a change. Shown once, until the person closes it.
-  problem: string | null;
+  // The server answered with an error. The next good sync clears it.
+  failure: string | null;
 };
 
 export type Data = {
@@ -31,6 +32,8 @@ export type Data = {
   // The weeks the phone has from the server, as local days. Null before the first sync.
   range: PhoneState["range"] | null;
   pending: number;
+  // Changes the server refused, one line each. They stay until the person closes them.
+  refusals: string[];
   unread: number;
   status: Status;
 };
@@ -48,8 +51,9 @@ const empty: Data = {
   isAdmin: false,
   range: null,
   pending: 0,
+  refusals: [],
   unread: 0,
-  status: { syncing: false, online: null, lastSync: null, problem: null },
+  status: { syncing: false, online: null, lastSync: null, failure: null },
 };
 
 let data = empty;
@@ -69,13 +73,14 @@ export function refreshData() {
     entries,
     running: entries.find((entry) => !entry.endedAt) ?? null,
     projects: meta?.projects ?? [],
-    recent: meta?.recent ?? [],
+    recent: recentOf(entries, meta?.recent ?? [], meta?.projects ?? []),
     questions: meta?.questions ?? [],
     people: meta?.people ?? [],
     user: meta?.user ?? null,
     isAdmin: meta?.isAdmin ?? false,
     range: meta?.range ?? null,
     pending: ops.length,
+    refusals: getValue<string[]>("refusals") ?? [],
     unread: meta?.questions.filter((item) => item.unread).length ?? 0,
   };
   emit();

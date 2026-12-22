@@ -1,4 +1,4 @@
-import type { Entry, Op, Thread } from "~/features/sync/types";
+import type { Entry, Op, OpResult, Thread } from "~/features/sync/types";
 
 const later = (a: string, b: string) =>
   Date.parse(a) >= Date.parse(b) ? a : b;
@@ -86,6 +86,30 @@ export function withOps(entries: Entry[], ops: Op[]): Entry[] {
   return [...byId.values()].sort(
     (a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt),
   );
+}
+
+/**
+ * Moves changes made during a sync onto the version that sync saved. Else the server would take the
+ * phone's own earlier change for someone else's and refuse the new one.
+ */
+export function rebase(
+  waiting: Op[],
+  sent: Op[],
+  results: OpResult[],
+  entries: Entry[],
+): Op[] {
+  const saved = new Set(
+    results.filter((result) => result.ok).map((result) => result.op),
+  );
+  const changed = new Set(
+    sent.filter((op) => saved.has(op.op)).map((op) => op.id),
+  );
+  return waiting.map((op) => {
+    if (op.kind !== "update" && op.kind !== "delete") return op;
+    if (!op.base || !changed.has(op.id)) return op;
+    const entry = entries.find((item) => item.id === op.id);
+    return { ...op, base: entry?.updatedAt ?? op.base };
+  });
 }
 
 /** A question thread with the phone's unsent answers at the end. */

@@ -54,7 +54,7 @@ export function EntryRow({
             <Icon name="lock" color={colors.fgSubtle} size={11} />
           ) : null}
           <Text style={[styles.clock, { color: colors.fgSubtle }]}>
-            {clockOf(entry.startedAt)}–
+            {clockOf(entry.startedAt)} to{" "}
             {entry.endedAt ? clockOf(entry.endedAt) : "now"}
             {entry.pending ? " ·" : ""}
           </Text>

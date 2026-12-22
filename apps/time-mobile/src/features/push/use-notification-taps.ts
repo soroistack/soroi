@@ -4,7 +4,7 @@ import {
   useLastNotificationResponse,
 } from "expo-notifications";
 import { router } from "expo-router";
-import { stopTimer } from "~/features/timer/actions";
+import { stopEntry } from "~/features/timer/actions";
 
 /** Stop on the timer notification stops the timer. A tap on a question notice opens the question. */
 export function useNotificationTaps(ready: boolean) {
@@ -12,11 +12,12 @@ export function useNotificationTaps(ready: boolean) {
   useEffect(() => {
     if (!ready || !response) return;
     clearLastNotificationResponse();
+    const data = response.notification.request.content.data;
     if (response.actionIdentifier === "stop") {
-      stopTimer();
+      if (typeof data?.entryId === "string") stopEntry(data.entryId);
       return;
     }
-    const questionId = response.notification.request.content.data?.questionId;
+    const questionId = data?.questionId;
     if (typeof questionId === "string") {
       router.push({ pathname: "/question/[id]", params: { id: questionId } });
     }

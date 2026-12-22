@@ -1,18 +1,21 @@
 import type { Meta } from "~/features/sync/data";
 import type { SyncAnswer, Thread } from "~/features/sync/types";
 import { AppState } from "react-native";
+import { currentAccount } from "~/features/account/session";
 import { dayStart } from "~/features/clock/clock";
 import {
   getValue,
   pendingOps,
-  removeOps,
-  replaceEntries,
+  saveAnswer,
   setValue,
 } from "~/features/store/db";
 import { isApiError, request } from "~/features/sync/api";
 import { currentData, refreshData, setStatus } from "~/features/sync/data";
+import { refusalsOf } from "~/features/sync/refusals";
 
 const EVERY_MS = 30_000;
+// The server takes at most 500 changes in one request.
+const BATCH = 200;
 
 let running: Promise<void> | null = null;
 let again = false;
@@ -29,8 +32,10 @@ export function sync(): Promise<void> {
   }
   running = (async () => {
     setStatus({ syncing: true });
+    const account = currentAccount();
     try {
-      const ops = pendingOps();
+      const waiting = pendingOps();
+      const ops = waiting.slice(0, BATCH);
       const pushToken = getValue<string>("pushToken");
       const answer = await request<SyncAnswer>("/api/mobile/sync", {
         method: "POST",
@@ -43,27 +48,37 @@ export function sync(): Promise<void> {
               : undefined,
         },
       });
+      // The person signed out or switched the workspace during the request.
+      if (currentAccount() !== account) return;
       if (pushToken) setValue("pushSent", pushToken);
-      removeOps(answer.results.map((result) => result.op));
-      const failed = answer.results.find((result) => !result.ok);
+      const refusals = refusalsOf(ops, answer.results, currentData().entries);
+      if (refusals.length) {
+        setValue("refusals", [...currentData().refusals, ...refusals]);
+      }
       const { entries, ...meta } = answer.state;
-      replaceEntries(
-        dayStart(meta.range.from).toISOString(),
-        dayStart(meta.range.to).toISOString(),
+      saveAnswer({
+        sent: ops,
+        results: answer.results,
+        from: dayStart(meta.range.from).toISOString(),
+        to: dayStart(meta.range.to).toISOString(),
         entries,
-      );
-      setValue("meta", meta satisfies Meta);
+        meta: meta satisfies Meta,
+      });
       refreshData();
+      const all = answer.results.length === ops.length;
+      if (all && waiting.length > ops.length) again = true;
       setStatus({
         online: true,
         lastSync: new Date().toISOString(),
-        ...(failed && !failed.ok ? { problem: failed.error } : {}),
+        failure: all
+          ? null
+          : "Time could not save a change. The phone keeps it and tries again.",
       });
     } catch (error) {
       if (isApiError(error, "network")) setStatus({ online: false });
       else if (!isApiError(error, "unauthorized")) {
         setStatus({
-          problem: error instanceof Error ? error.message : "Sync failed.",
+          failure: error instanceof Error ? error.message : "Sync failed.",
         });
       }
     } finally {
@@ -121,7 +136,15 @@ export function startSyncLoop() {
   };
 }
 
-/** A question thread. Opening it clears its notice. Without a network the last copy shows. */
+export function closeRefusals() {
+  setValue("refusals", []);
+  refreshData();
+}
+
+/**
+ * A question thread. Opening it clears its notice. Without a network the last copy shows, or the
+ * question itself when the person never opened it.
+ */
 export async function loadThread(id: string) {
   try {
     const thread = await request<Thread>(
@@ -130,10 +153,31 @@ export async function loadThread(id: string) {
     setValue(`thread:${id}`, thread);
     return { thread, offline: false };
   } catch (error) {
-    const cached = getValue<Thread>(`thread:${id}`);
-    if (cached && isApiError(error, "network")) {
-      return { thread: cached, offline: true };
+    const copy = getValue<Thread>(`thread:${id}`) ?? firstMessageOf(id);
+    if (copy && isApiError(error, "network")) {
+      return { thread: copy, offline: true };
     }
     throw error;
   }
+}
+
+function firstMessageOf(id: string): Thread | null {
+  const question = currentData().questions.find((item) => item.id === id);
+  if (!question) return null;
+  const createdAt = question.activityAt;
+  return {
+    question: { ...question, createdAt },
+    messages: [
+      {
+        id,
+        authorId: question.askedBy,
+        body: question.firstMessage,
+        createdAt,
+      },
+    ],
+    entries: currentData().entries.filter(
+      (entry) => entry.id === question.entryId,
+    ),
+    changes: [],
+  };
 }

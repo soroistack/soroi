@@ -180,6 +180,7 @@ export function QuestionScreen() {
             placeholderTextColor={colors.fgSubtle}
             selectionColor={colors.accent}
             multiline
+            maxLength={4000}
             style={[
               styles.input,
               { color: colors.fg, backgroundColor: colors.surface },

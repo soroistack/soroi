@@ -1,6 +1,6 @@
 import type { LiveActivityEnvironment } from "expo-widgets";
 import type { TimerProps } from "~/features/live/timer-props";
-import { Image, Text, VStack } from "@expo/ui/swift-ui";
+import { HStack, Image, Text, VStack } from "@expo/ui/swift-ui";
 import {
   font,
   foregroundStyle,
@@ -35,11 +35,13 @@ const TimerActivity = (
         spacing={4}
         modifiers={[padding({ all: 16 })]}
       >
-        <Text modifiers={[font({ size: 12 }), foregroundStyle(muted)]}>
-          {props.detail
-            ? `${props.detail} · since ${props.since}`
-            : `Since ${props.since}`}
-        </Text>
+        <HStack
+          spacing={4}
+          modifiers={[font({ size: 12 }), foregroundStyle(muted), lineLimit(1)]}
+        >
+          <Text>{props.detail ? `${props.detail} · since` : "Since"}</Text>
+          <Text date={started} dateStyle="time" />
+        </HStack>
         {timer(30)}
         <Text modifiers={[font({ size: 15, weight: "medium" }), lineLimit(1)]}>
           {props.title}

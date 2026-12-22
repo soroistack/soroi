@@ -1,26 +1,39 @@
 import { Pressable, StyleSheet, Text } from "react-native";
-import { setStatus, useData } from "~/features/sync/data";
-import { sync } from "~/features/sync/engine";
+import { useData } from "~/features/sync/data";
+import { closeRefusals, sync } from "~/features/sync/engine";
 import { fonts, radius, useColors } from "~/features/theme/theme";
 import { Icon } from "~/features/ui/components/Icon";
 
-/** Says when the phone is offline, what waits to sync, and a change the server refused. */
+/** Says when the phone is offline, what waits to sync, and which changes the server refused. */
 export function SyncNote() {
   const colors = useColors();
-  const { status, pending } = useData();
+  const { status, pending, refusals } = useData();
   return (
     <>
-      {status.problem ? (
+      {refusals.length ? (
         <Pressable
           accessibilityRole="button"
           accessibilityHint="Closes the message"
-          onPress={() => setStatus({ problem: null })}
+          onPress={closeRefusals}
           style={[styles.note, { backgroundColor: colors.delSoft }]}
         >
           <Text style={[styles.text, { color: colors.del, flex: 1 }]}>
-            {status.problem}
+            {refusals.join("\n")}
           </Text>
           <Icon name="close" color={colors.del} size={14} />
+        </Pressable>
+      ) : null}
+      {status.failure && status.online !== false ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint="Tries to sync again"
+          onPress={() => void sync()}
+          style={[styles.note, { backgroundColor: colors.surface }]}
+        >
+          <Icon name="offline" color={colors.fgMuted} size={14} />
+          <Text style={[styles.text, { color: colors.fgMuted, flex: 1 }]}>
+            {status.failure}
+          </Text>
         </Pressable>
       ) : null}
       {status.online === false ? (

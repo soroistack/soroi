@@ -76,6 +76,7 @@ export function TimerPanel() {
             value={description}
             onChangeText={setDescription}
             placeholder="What are you working on?"
+            maxLength={500}
             placeholderTextColor={colors.fgSubtle}
             selectionColor={colors.accent}
             returnKeyType="go"

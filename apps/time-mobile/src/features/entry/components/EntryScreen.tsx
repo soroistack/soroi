@@ -1,5 +1,5 @@
-import type { Form } from "~/features/entry/draft";
-import { useState } from "react";
+import type { Form, Opened } from "~/features/entry/draft";
+import { useRef, useState } from "react";
 import {
   notificationAsync,
   NotificationFeedbackType,
@@ -10,12 +10,12 @@ import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { addDays, clockOf, dayLabel, dayOf } from "~/features/clock/clock";
-import { draftOf, formOf } from "~/features/entry/draft";
+import { changesOf, draftOf, formOf } from "~/features/entry/draft";
 import { ProjectLabel } from "~/features/projects/components/ProjectLabel";
 import { pickProject } from "~/features/projects/pick";
 import { useData } from "~/features/sync/data";
 import { fonts, radius, useColors } from "~/features/theme/theme";
-import { deleteEntry, saveEntry } from "~/features/timer/actions";
+import { addEntry, changeEntry, deleteEntry } from "~/features/timer/actions";
 import { Button } from "~/features/ui/components/Button";
 import { Field } from "~/features/ui/components/Field";
 import { Icon } from "~/features/ui/components/Icon";
@@ -30,17 +30,22 @@ export function EntryScreen() {
     ? (data.entries.find((item) => item.id === params.id) ?? null)
     : null;
   const today = dayOf(new Date());
-  const [form, setForm] = useState<Form>(() =>
-    entry
-      ? formOf(entry)
-      : {
-          description: "",
-          projectId: null,
-          day: params.day && params.day <= today ? params.day : today,
-          start: "09:00",
-          end: params.day && params.day < today ? "10:00" : clockOf(new Date()),
-        },
+  const [opened] = useState<Opened | null>(
+    () => entry && { entry, form: formOf(entry) },
   );
+  const [form, setForm] = useState<Form>(() => {
+    if (opened) return opened.form;
+    const past = params.day !== undefined && params.day < today;
+    const end = past ? "10:00" : clockOf(new Date());
+    return {
+      description: "",
+      projectId: null,
+      day: past ? params.day! : today,
+      start: end < "09:00" ? end : "09:00",
+      end,
+    };
+  });
+  const saved = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const running = Boolean(entry && !entry.endedAt);
   const locked = entry?.locked ?? false;
@@ -62,13 +67,20 @@ export function EntryScreen() {
   }
 
   function save() {
-    const result = draftOf(form, running);
+    // A second tap while the screen closes would add the entry twice.
+    if (saved.current) return;
+    const result = draftOf(form, opened);
     if ("error" in result) {
       setError(result.error);
       void notificationAsync(NotificationFeedbackType.Error);
       return;
     }
-    saveEntry(entry, result.draft);
+    saved.current = true;
+    if (entry && opened) {
+      changeEntry(entry, changesOf(opened.entry, result.draft));
+    } else {
+      addEntry(result.draft);
+    }
     void notificationAsync(NotificationFeedbackType.Success);
     router.back();
   }
@@ -116,6 +128,7 @@ export function EntryScreen() {
         value={form.description}
         onChangeText={(description) => set({ description })}
         placeholder="What did you work on?"
+        maxLength={500}
         editable={!locked}
         autoFocus={!entry}
       />

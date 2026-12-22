@@ -94,7 +94,8 @@ export type Op =
     };
 
 export type OpResult =
-  | { op: string; ok: true }
+  // `note` tells the person what the server changed to save it.
+  | { op: string; ok: true; note?: string }
   | { op: string; ok: false; error: string };
 
 export type SyncAnswer = { results: OpResult[]; state: PhoneState };

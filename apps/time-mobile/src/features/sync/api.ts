@@ -21,6 +21,9 @@ export function isApiError(
   );
 }
 
+// Android waits forever on a dead connection, and one waiting request would stop every later sync.
+const TIMEOUT_MS = 20_000;
+
 export async function request<T>(
   path: string,
   init: { method?: "GET" | "POST"; body?: unknown } = {},
@@ -28,6 +31,9 @@ export async function request<T>(
   const account = currentAccount();
   if (!account) throw apiError("unauthorized", "Sign in first.");
   let res: Response;
+  let text: string;
+  const abort = new AbortController();
+  const timeout = setTimeout(() => abort.abort(), TIMEOUT_MS);
   try {
     res = await fetch(`${account.base}${path}`, {
       method: init.method ?? "GET",
@@ -39,15 +45,18 @@ export async function request<T>(
           : { "Content-Type": "application/json" }),
       },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      signal: abort.signal,
     });
+    text = await res.text();
   } catch {
     throw apiError("network", "No connection to Time.");
+  } finally {
+    clearTimeout(timeout);
   }
-  const body = (await res.json().catch(() => null)) as
-    | (T & { error?: string })
-    | null;
-  // A revoked or expired token: back to the welcome screen with a reason.
-  if (res.status === 401 || res.status === 403) {
+  const body = parse<T & { error?: string }>(text);
+  // A revoked or expired token: back to the welcome screen with a reason. A page from a network
+  // in between has no JSON and signs nobody out.
+  if ((res.status === 401 || res.status === 403) && body?.error) {
     void signOut(true);
     throw apiError("unauthorized", "Sign in again.");
   }
@@ -61,4 +70,12 @@ export async function request<T>(
     );
   }
   return body;
+}
+
+function parse<T>(text: string): T | null {
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
 }

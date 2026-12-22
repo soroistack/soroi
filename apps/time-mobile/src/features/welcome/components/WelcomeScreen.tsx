@@ -3,6 +3,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSession } from "~/features/account/session";
 import { useConnect } from "~/features/account/use-connect";
+import { pendingOps } from "~/features/store/db";
 import { easeOut, fonts, radius, useColors } from "~/features/theme/theme";
 import { Button } from "~/features/ui/components/Button";
 
@@ -53,6 +54,9 @@ export function WelcomeScreen() {
         {expired ? (
           <Text style={[styles.note, { color: colors.del }]}>
             Your sign-in has expired. Sign in again.
+            {pendingOps().length
+              ? " Changes that did not sync yet wait on this phone."
+              : ""}
           </Text>
         ) : null}
         <Button

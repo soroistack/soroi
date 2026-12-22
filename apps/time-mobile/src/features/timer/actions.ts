@@ -17,11 +17,22 @@ function queue(op: OpInput) {
   syncSoon();
 }
 
+let lastTap = 0;
+
+// The button and the recent list change under the finger, so a fast second tap would hit something else.
+function isDoubleTap() {
+  const now = Date.now();
+  const double = Math.abs(now - lastTap) < 500;
+  lastTap = now;
+  return double;
+}
+
 /** Starts a timer now. A running one stops at the same moment. */
 export function startTimer(input: {
   description: string;
   projectId: string | null;
 }) {
+  if (isDoubleTap()) return;
   queue({
     kind: "start",
     id: randomUUID(),
@@ -33,8 +44,13 @@ export function startTimer(input: {
 
 export function stopTimer() {
   const running = currentData().running;
-  if (!running) return;
+  if (!running || isDoubleTap()) return;
   queue({ kind: "stop", id: running.id, at: new Date().toISOString() });
+}
+
+/** Stop on the notification stops the timer it shows, never one started since on another device. */
+export function stopEntry(id: string) {
+  queue({ kind: "stop", id, at: new Date().toISOString() });
 }
 
 export type EntryDraft = {
@@ -45,28 +61,22 @@ export type EntryDraft = {
   endedAt: string | null;
 };
 
-/** Adds a finished entry by hand, or changes one. */
-export function saveEntry(entry: Entry | null, draft: EntryDraft) {
-  if (!entry) {
-    queue({
-      kind: "create",
-      id: randomUUID(),
-      description: draft.description.trim(),
-      projectId: draft.projectId,
-      startedAt: draft.startedAt,
-      endedAt: draft.endedAt ?? new Date().toISOString(),
-    });
-    return;
-  }
+/** Adds a finished entry by hand. */
+export function addEntry(draft: EntryDraft) {
   queue({
-    kind: "update",
-    id: entry.id,
-    base: entry.updatedAt,
-    description: draft.description.trim(),
+    kind: "create",
+    id: randomUUID(),
+    description: draft.description,
     projectId: draft.projectId,
     startedAt: draft.startedAt,
-    endedAt: draft.endedAt,
+    endedAt: draft.endedAt ?? new Date().toISOString(),
   });
+}
+
+/** Sends only what the person changed, so a stop on another device meanwhile stays. */
+export function changeEntry(entry: Entry, changes: Partial<EntryDraft>) {
+  if (!Object.keys(changes).length) return;
+  queue({ kind: "update", id: entry.id, base: entry.updatedAt, ...changes });
 }
 
 export function deleteEntry(entry: Entry) {

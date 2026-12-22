@@ -9,7 +9,8 @@ import {
 import { createWidget } from "expo-widgets";
 
 // Runs in the widget runtime: no imports or values from outside the function reach it.
-// Android widgets cannot count up, so the widget shows when the timer started.
+// Android widgets cannot count up, so the widget shows when the timer started. They also cannot
+// change at midnight by themselves, so the hours carry their date.
 const TimerWidget = (props: TimerProps, environment: WidgetEnvironment) => {
   "widget";
   const dark = environment.colorScheme === "dark";
@@ -27,7 +28,7 @@ const TimerWidget = (props: TimerProps, environment: WidgetEnvironment) => {
       <Text color={props.running ? accent : muted} style={{ fontSize: 12 }}>
         {props.running
           ? `Running since ${props.since}`
-          : `Today ${props.today}`}
+          : `${props.day}: ${props.today}`}
       </Text>
       <Text color={fg} maxLines={1} style={{ fontSize: 16, fontWeight: "600" }}>
         {props.running ? props.title : "No timer running"}
@@ -43,9 +44,11 @@ const TimerWidget = (props: TimerProps, environment: WidgetEnvironment) => {
 
 export default createWidget("TimerWidget", TimerWidget, {
   running: false,
+  id: "",
   title: "",
   detail: "",
   startedAt: 0,
   since: "",
+  day: "Today",
   today: "0:00",
 });

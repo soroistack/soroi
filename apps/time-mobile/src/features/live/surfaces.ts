@@ -5,8 +5,14 @@ import {
   dismissNotificationAsync,
   scheduleNotificationAsync,
 } from "expo-notifications";
-import { Platform } from "react-native";
-import { clockOf, dayOf, entryMs, formatHours } from "~/features/clock/clock";
+import { AppState, Platform } from "react-native";
+import {
+  clockOf,
+  dayOf,
+  entryMs,
+  formatDay,
+  formatHours,
+} from "~/features/clock/clock";
 import { inExpoGo } from "~/features/live/expo-go";
 import { onDataChange, currentData } from "~/features/sync/data";
 
@@ -28,12 +34,14 @@ export function timerProps(data: Data, now = Date.now()): TimerProps {
     : null;
   return {
     running: Boolean(running),
+    id: running?.id ?? "",
     title: running ? running.description || "No description" : "",
     detail: project
       ? [project.name, project.client].filter(Boolean).join(" · ")
       : "",
     startedAt: running ? Date.parse(running.startedAt) : 0,
     since: running ? clockOf(running.startedAt) : "",
+    day: formatDay(today),
     today: formatHours(finished),
   };
 }
@@ -54,7 +62,7 @@ async function showAndroid(props: TimerProps) {
       sound: false,
       priority: AndroidNotificationPriority.LOW,
       categoryIdentifier: TIMER_NOTIFICATION,
-      data: { url: "/" },
+      data: { url: "/", entryId: props.id },
     },
     trigger: { channelId: TIMER_NOTIFICATION },
   });
@@ -77,9 +85,23 @@ function update() {
   }
 }
 
-/** Keeps the widget, the Live Activity and the Android notification in step with the timer. */
+/**
+ * Keeps the widget, the Live Activity and the Android notification in step with the timer. Opening
+ * the app shows them again: Android drops the notification after a restart or a swipe, and iOS ends
+ * a Live Activity after 8 hours.
+ */
 export function startSurfaces() {
-  shown = "";
-  update();
-  return onDataChange(update);
+  const showAgain = () => {
+    shown = "";
+    update();
+  };
+  showAgain();
+  const stopListening = onDataChange(update);
+  const subscription = AppState.addEventListener("change", (state) => {
+    if (state === "active") showAgain();
+  });
+  return () => {
+    stopListening();
+    subscription.remove();
+  };
 }

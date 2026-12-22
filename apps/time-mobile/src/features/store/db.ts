@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from "expo-sqlite";
-import type { Entry, Op } from "~/features/sync/types";
+import type { Entry, Op, OpResult } from "~/features/sync/types";
 import { openDatabaseSync } from "expo-sqlite";
+import { rebase } from "~/features/sync/overlay";
 
 // The phone keeps the server's last answer and the changes it has not sent yet. The screens show
 // both together (`features/sync/overlay.ts`), so the app works the same without a network.
@@ -61,12 +62,36 @@ export function loadEntries(): Entry[] {
 }
 
 /**
- * Puts the server's entries of a range in place of the phone's copy. The running timer is always
- * in the answer, so the old one goes too. Entries of older weeks stay for the week view.
+ * Takes the server's answer in one step, so an app closed halfway never loses a timer. Its entries
+ * of a range replace the phone's copy. The running timer is always in the answer, so the old one
+ * goes too. Entries of older weeks stay for the week view.
  */
-export function replaceEntries(from: string, to: string, entries: Entry[]) {
+export function saveAnswer({
+  sent,
+  results,
+  from,
+  to,
+  entries,
+  meta,
+}: {
+  sent: Op[];
+  results: OpResult[];
+  from: string;
+  to: string;
+  entries: Entry[];
+  meta: unknown;
+}) {
   const d = database();
   d.withTransactionSync(() => {
+    for (const { op } of results) {
+      d.runSync("delete from pending_op where id = ?", [op]);
+    }
+    for (const op of rebase(pendingOps(), sent, results, entries)) {
+      d.runSync("update pending_op set body = ? where id = ?", [
+        JSON.stringify(op),
+        op.op,
+      ]);
+    }
     d.runSync(
       "delete from entry where (started_at >= ? and started_at < ?) or running = 1",
       [from, to],
@@ -79,6 +104,7 @@ export function replaceEntries(from: string, to: string, entries: Entry[]) {
         JSON.stringify(entry),
       ]);
     }
+    setValue("meta", meta);
   });
 }
 
@@ -95,17 +121,16 @@ export function addOp(op: Op) {
   ]);
 }
 
-export function removeOps(ids: string[]) {
-  const d = database();
-  d.withTransactionSync(() => {
-    for (const id of ids)
-      d.runSync("delete from pending_op where id = ?", [id]);
-  });
-}
-
 /** Signing out leaves nothing of the account on the phone. */
 export function wipe() {
   database().execSync(
     "delete from entry; delete from pending_op; delete from kv;",
+  );
+}
+
+/** Ended access removes the copy of the hours. Unsent changes wait for the same account to sign in again. */
+export function wipeCopy() {
+  database().execSync(
+    "delete from entry; delete from kv where key <> 'owner';",
   );
 }

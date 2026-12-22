@@ -1,6 +1,6 @@
 import type { WidgetEnvironment } from "expo-widgets";
 import type { TimerProps } from "~/features/live/timer-props";
-import { Text, VStack } from "@expo/ui/swift-ui";
+import { HStack, Text, VStack } from "@expo/ui/swift-ui";
 import {
   containerBackground,
   font,
@@ -34,14 +34,18 @@ const TimerWidget = (props: TimerProps, environment: WidgetEnvironment) => {
         widgetURL("soroitime:///"),
       ]}
     >
-      <Text
+      <HStack
+        spacing={4}
         modifiers={[
           font({ size: 12, weight: "medium" }),
           foregroundStyle(muted),
         ]}
       >
-        {props.running ? `Since ${props.since}` : "Today"}
-      </Text>
+        <Text>{props.running ? "Since" : "Today"}</Text>
+        {props.running ? (
+          <Text date={new Date(props.startedAt)} dateStyle="time" />
+        ) : null}
+      </HStack>
       {props.running ? (
         <Text
           date={new Date(props.startedAt)}
@@ -83,9 +87,11 @@ const TimerWidget = (props: TimerProps, environment: WidgetEnvironment) => {
 
 export default createWidget("TimerWidget", TimerWidget, {
   running: false,
+  id: "",
   title: "",
   detail: "",
   startedAt: 0,
   since: "",
+  day: "",
   today: "0:00",
 });

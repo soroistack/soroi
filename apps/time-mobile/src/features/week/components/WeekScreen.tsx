@@ -93,7 +93,9 @@ export function WeekScreen() {
         <SyncNote />
         {!loaded && !entries.length ? (
           <Text style={[styles.empty, { color: colors.fgSubtle }]}>
-            Loading this week…
+            {data.status.online === false
+              ? "Offline. This week loads when you are back online."
+              : "Loading this week…"}
           </Text>
         ) : null}
         {days.map(({ day, entries: list }) =>

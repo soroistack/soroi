@@ -7,6 +7,7 @@ import { setBackgroundColorAsync } from "expo-system-ui";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { startSession, useSession } from "~/features/account/session";
+import { watchZone } from "~/features/clock/zone-change";
 import { startSurfaces } from "~/features/live/surfaces";
 import { setUpNotifications } from "~/features/push/push";
 import { useNotificationTaps } from "~/features/push/use-notification-taps";
@@ -54,6 +55,8 @@ export default function RootLayout() {
   useEffect(() => {
     void setBackgroundColorAsync(colors.canvas);
   }, [colors.canvas]);
+
+  useEffect(watchZone, []);
 
   // The phone's copy shows at once. Sync, the timer surfaces and notices run while signed in.
   useEffect(() => {
