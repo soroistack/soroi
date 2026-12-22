@@ -60,12 +60,14 @@ describe("SES events over SNS", () => {
         else controller.enqueue(new Uint8Array(100_000));
       },
     });
+    // TypeScript's fetch types do not know `duplex` yet, and Node asks for it.
+    const init: RequestInit & { duplex: "half" } = {
+      method: "POST",
+      body,
+      duplex: "half",
+    };
     const response = await handleSnsRequest(
-      new Request("http://send.soroi.localhost:3255/api/ses/events", {
-        method: "POST",
-        body,
-        ...{ duplex: "half" },
-      }),
+      new Request("http://send.soroi.localhost:3255/api/ses/events", init),
     );
     expect(response.status).toBe(413);
     expect(chunks).toBeLessThan(10);
