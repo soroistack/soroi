@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, PageHeader } from "@soroi/ui";
+import { Button, ListFilter, matchesText, PageHeader } from "@soroi/ui";
 import {
   useMutation,
   useQueryClient,
@@ -19,6 +19,7 @@ export function BrowsePage() {
   const navigate = useNavigate();
   const { data } = useSuspenseQuery(trpc.channels.browse.queryOptions());
   const [creating, setCreating] = useState(false);
+  const [query, setQuery] = useState("");
   const join = useMutation(
     trpc.channels.join.mutationOptions({
       onSuccess: async (_result, input) => {
@@ -31,8 +32,11 @@ export function BrowsePage() {
       onError: (error) => toast.error(error.message),
     }),
   );
-  const live = data.filter((item) => !item.archivedAt);
-  const archived = data.filter((item) => item.archivedAt);
+  const shown = data.filter((item) =>
+    matchesText(query, item.name, item.topic),
+  );
+  const live = shown.filter((item) => !item.archivedAt);
+  const archived = shown.filter((item) => item.archivedAt);
 
   return (
     <div className="flex-1 overflow-y-auto">
@@ -44,12 +48,24 @@ export function BrowsePage() {
           title="All channels"
           description="Every channel in the workspace. Join one to see it in your list."
           actions={
-            <Button variant="primary" onClick={() => setCreating(true)}>
-              <Plus />
-              New channel
-            </Button>
+            <>
+              <ListFilter
+                value={query}
+                onChange={setQuery}
+                placeholder="Filter channels"
+              />
+              <Button variant="primary" onClick={() => setCreating(true)}>
+                <Plus />
+                New channel
+              </Button>
+            </>
           }
         />
+        {query.trim() && shown.length === 0 ? (
+          <p className="text-fg-subtle px-3 text-sm">
+            No channel matches the filter.
+          </p>
+        ) : null}
         <ul className="flex flex-col gap-1">
           {live.map((item) => (
             <li

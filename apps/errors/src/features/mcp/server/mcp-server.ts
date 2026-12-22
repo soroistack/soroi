@@ -3,12 +3,20 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { relayClaimsFromRequest, relayRefused } from "@soroi/mcp";
 import { TRPCError } from "@trpc/server";
-import { tools } from "~/features/mcp/server/tools";
+import { z } from "zod/v4";
+import { statusTools } from "~/features/mcp/server/status-tools";
+import { tools as errorTools } from "~/features/mcp/server/tools";
+import { memberRole } from "~/features/members/server/members";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
+import { statusDb } from "~/platform/postgres";
+
+const tools = [...errorTools, ...statusTools];
 
 const INSTRUCTIONS =
-  "Soroi Errors collects errors from the workspace's apps and groups them into issues per project. Find projects with list_projects and errors with list_issues (inbox = new and regressed). get_issue returns the stack trace with code, the request and breadcrumbs: use it to find and fix the bug in the user's code. After a fix is deployed, mark the issue resolved with set_issue_status; it comes back as regressed if it happens again.";
+  "Soroi Monitor shows what goes wrong in the workspace's apps: errors from inside the code, and uptime checks from outside. " +
+  "Errors: the SDKs send errors, grouped into issues per project. Find projects with list_projects and errors with list_issues (inbox = new and regressed). get_issue returns the stack trace with code, the request and breadcrumbs: use it to find and fix the bug in the user's code. After a fix is deployed, mark the issue resolved with set_issue_status; it comes back as regressed if it happens again. " +
+  "Uptime: monitors check the workspace's URLs on an interval and show them on public status pages. A monitor is down after two failed checks in a row, degraded when it answers slower than its limit, and in maintenance during a scheduled window. Read with list_monitors, read_status, list_incidents and get_incident. When something breaks, open an incident (create_incident) and keep it current with post_incident_update until it is resolved; the text shows on the public page, so write it short, plain and calm. After an incident, draft the postmortem from get_incident and the user's notes, and save it with write_postmortem. Give the user the links from the answers.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =
@@ -23,7 +31,7 @@ function toCallToolResult(output: ToolOutput) {
 
 function createServer(ctx: ToolContext) {
   const server = new McpServer(
-    { name: "soroi-errors", title: "Soroi Errors", version: "0.1.0" },
+    { name: "soroi-monitor", title: "Soroi Monitor", version: "0.2.0" },
     { instructions: INSTRUCTIONS },
   );
   // With read access the write tools are not registered, so they are not listed and a call fails.
@@ -49,11 +57,17 @@ function createServer(ctx: ToolContext) {
           ) {
             return toCallToolResult({ isError: true, text: error.message });
           }
+          if (error instanceof z.ZodError) {
+            return toCallToolResult({
+              isError: true,
+              text: error.issues.map((issue) => issue.message).join(" "),
+            });
+          }
           // The raw error can hold internal details, so the agent gets a fixed text.
           console.error(`MCP tool ${tool.name} failed`, error);
           return toCallToolResult({
             isError: true,
-            text: "The tool failed. Errors logged the error.",
+            text: "The tool failed. Monitor logged the error.",
           });
         }
       },
@@ -70,8 +84,11 @@ export async function handleMcpRequest(request: Request) {
   if (request.method !== "POST") {
     return new Response(null, { status: 405, headers: { Allow: "POST" } });
   }
+  const role = await memberRole(statusDb, claims.workspaceId, claims.userId);
+  if (!role) return relayRefused();
   const server = createServer({
     db,
+    statusDb,
     actor: {
       userId: claims.userId,
       workspaceId: claims.workspaceId,

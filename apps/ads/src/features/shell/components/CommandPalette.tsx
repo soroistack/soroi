@@ -1,15 +1,16 @@
+import type { SuiteAppId } from "@soroi/suite";
 import type { Platform } from "~/features/platforms/platform";
 import { useEffect, useRef, useState } from "react";
-import { suiteLinks } from "@soroi/suite";
-import { Kbd, Modal, cn, onOpenSuiteSwitcher } from "@soroi/ui";
+import { Kbd, Modal, cn, onOpenSuiteSwitcher, useAppList } from "@soroi/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { CornerDownLeft, Search } from "lucide-react";
+import { CornerDownLeft, LayoutGrid, Search } from "lucide-react";
 import { PlatformMark } from "~/features/platforms/components/PlatformMark";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 
 type Row =
+  | { kind: "more"; id: string; name: string }
   | {
       kind: "campaign";
       id: string;
@@ -28,7 +29,7 @@ type Row =
     };
 
 // ⌘K: jump to a campaign by name, or switch to another Soroi app.
-export function CommandPalette() {
+export function CommandPalette({ pinnedApps }: { pinnedApps: SuiteAppId[] }) {
   const trpc = useTRPC();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -64,6 +65,7 @@ export function CommandPalette() {
   }, []);
 
   const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const apps = useAppList("ads", SOROI_DOMAIN, pinnedApps, words.length > 0);
   const rows: Row[] = [
     ...(table.data?.rows ?? [])
       .filter((row) =>
@@ -82,16 +84,18 @@ export function CommandPalette() {
         platform: row.platform,
         accountName: row.accountName,
       })),
-    ...suiteLinks("ads", SOROI_DOMAIN)
+    ...apps.links
       .filter(
         (link) =>
           !link.current &&
-          words.length > 0 &&
           words.every((word) =>
             `${link.name} ${link.job}`.toLowerCase().includes(word),
           ),
       )
       .map((link) => ({ kind: "app" as const, ...link })),
+    ...(apps.folded
+      ? [{ kind: "more" as const, id: "more", name: "More apps" }]
+      : []),
   ];
   const at = Math.min(index, rows.length - 1);
 
@@ -99,9 +103,11 @@ export function CommandPalette() {
     setOpen(false);
     setText("");
     setIndex(0);
+    apps.setExpanded(false);
   }
 
   function choose(row: Row) {
+    if (row.kind === "more") return apps.setExpanded(true);
     close();
     if (row.kind === "campaign") {
       void navigate({
@@ -171,6 +177,8 @@ export function CommandPalette() {
                 >
                   {row.kind === "campaign" ? (
                     <PlatformMark platform={row.platform} />
+                  ) : row.kind === "more" ? (
+                    <LayoutGrid className="text-fg-subtle size-4 shrink-0" />
                   ) : (
                     <img src={row.logo} alt="" className="size-5 rounded-md" />
                   )}
@@ -178,9 +186,11 @@ export function CommandPalette() {
                     <span className="truncate text-sm font-medium">
                       {row.name}
                     </span>
-                    <span className="text-fg-subtle text-caption truncate">
-                      {row.kind === "campaign" ? row.accountName : row.job}
-                    </span>
+                    {row.kind === "more" ? null : (
+                      <span className="text-fg-subtle text-caption truncate">
+                        {row.kind === "campaign" ? row.accountName : row.job}
+                      </span>
+                    )}
                   </span>
                   {i === at ? (
                     <CornerDownLeft className="text-fg-subtle size-3.5" />

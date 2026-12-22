@@ -46,6 +46,8 @@ export function useCreatePage() {
     if (open) {
       queryClient.setQueryData(trpc.pages.get.queryKey({ pageId: id }), {
         page: { id, title, doc: emptyDoc, shareId: null, plan, updatedAt: now },
+        guest: false,
+        sharedBy: null,
         backlinks: [],
         now,
       });

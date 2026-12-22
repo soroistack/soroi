@@ -91,6 +91,7 @@ function runtimeOf(app: AppRow, sharedDatabase: boolean): AppRuntime {
     cpus: app.cpus,
     healthCheckPath: app.healthCheckPath,
     dataPath: app.dataPath,
+    publicPorts: app.publicPorts,
     sharedDatabase,
   };
 }

@@ -143,14 +143,16 @@ export interface BoardCard {
   identifier: string;
 }
 
-// Matches a card against the search box: the id ("web-12"), or every word in the title.
+// Matches a card against the search box: the id ("web-12" or "12"), or every word in the title.
 export function matchesQuery(
   card: Pick<BoardCard, "title" | "identifier">,
   q: string,
 ) {
   const query = q.trim().toLowerCase();
   if (!query) return true;
-  if (card.identifier.toLowerCase() === query) return true;
+  const id = card.identifier.toLowerCase();
+  if (id === query || (/^\d+$/.test(query) && id.endsWith(`-${query}`)))
+    return true;
   const title = card.title.toLowerCase();
   return query.split(/\s+/).every((word) => title.includes(word));
 }

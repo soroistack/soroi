@@ -18,6 +18,7 @@ export default defineConfig({
   server: {
     port: 3017,
     strictPort: true,
+    fs: { allow: [".", "../../packages"] },
   },
   build: {
     rollupOptions: {

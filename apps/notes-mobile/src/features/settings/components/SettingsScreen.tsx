@@ -38,12 +38,7 @@ export function SettingsScreen() {
     <ScrollView contentContainerStyle={styles.content}>
       <Text style={[styles.heading, { color: colors.fg }]}>Settings</Text>
 
-      <View
-        style={[
-          styles.card,
-          { backgroundColor: colors.canvas, borderColor: colors.line },
-        ]}
-      >
+      <View style={[styles.card, { backgroundColor: colors.canvas }]}>
         <Text style={[styles.cardTitle, { color: colors.fg }]}>Soroi sync</Text>
         {sync.account && !sync.signedOut ? (
           <>
@@ -107,7 +102,6 @@ const styles = StyleSheet.create({
   heading: { fontFamily: fonts.display, fontSize: 24 },
   card: {
     borderRadius: radius.panel,
-    borderWidth: StyleSheet.hairlineWidth,
     padding: 16,
     gap: 12,
   },

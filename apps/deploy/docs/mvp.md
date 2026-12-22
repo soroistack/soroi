@@ -35,15 +35,17 @@ To move Deploy to another address: add its A record, change `BASE_URL`, add it t
 
 ## What was cut
 
-| Kept                                                                      | Cut                                                                 |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Home (server cards, recent deploys), Apps, Servers, Databases, Domains    | Billing, Stripe, spend caps, card checks, the unpaid power-off job  |
-| SSH keys, Firewalls (under Advanced), Audit log, Settings, MCP, Approvals | Sign-up, superadmin UI                                              |
-| GitHub App deploys, env vars, release command, rollbacks, deploy logs     | Domain buying (Porkbun, INWX), Hetzner DNS zones UI, GitLab         |
-| Shared Postgres per app server, one database and `DATABASE_URL` per app   | Managed database servers, load balancers, certificates, volumes UI, |
-| Persistent folder per app (new)                                           | networks, IPs, placement groups, snapshots, Storage Boxes UI        |
-| Paste a `.env` file into an app (new)                                     |                                                                     |
-| Landing page at `/` for signed-out visitors                               |                                                                     |
+| Kept                                                                      | Cut                                                                |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Home (server cards, recent deploys), Apps, Servers, Databases, Domains    | Billing, Stripe, spend caps, card checks, the unpaid power-off job |
+| SSH keys, Firewalls (under Advanced), Audit log, Settings, MCP, Approvals | Sign-up, superadmin UI                                             |
+| GitHub App deploys, env vars, release command, rollbacks, deploy logs     | Domain buying (Porkbun, INWX), Hetzner DNS zones UI, GitLab        |
+| Shared Postgres per app server, one database and `DATABASE_URL` per app   | Load balancers, certificates, volumes UI,                          |
+| Persistent folder per app (new)                                           | networks, IPs, placement groups, snapshots, Storage Boxes UI       |
+| Paste a `.env` file into an app (new)                                     |                                                                    |
+| Landing page at `/` for signed-out visitors                               |                                                                    |
+| Managed databases: create, connect, backups, restore (back since KAA-14)  |                                                                    |
+| Database hosting page at `/database-hosting` (KAA-14)                     |                                                                    |
 
 The cut features' server code is still in the repository. Only their pages, menu items and background jobs
 are gone, so they are easy to bring back.
@@ -98,6 +100,8 @@ IDENTITY_DATABASE_URL=postgres://deploy_reader:<password>@<identity host>:5432/s
 SOROI_DOMAIN=soroi.dev
 VITE_SOROI_DOMAIN=soroi.dev
 AUTH_SECRET=<openssl rand -base64 48>
+# Also set in Account's env (same value): Account signs Deploy's MCP relay tokens with it.
+DEPLOY_RELAY_SECRET=<openssl rand -base64 48>
 ENCRYPTION_KEYS=v1:<openssl rand -base64 32>
 # Prices in the UI are Hetzner's own. Hetzner bills you directly.
 DOKKR_MARKUP_PCT=0
@@ -222,7 +226,7 @@ github.com → Settings → Developer settings → GitHub Apps → New GitHub Ap
 
 | Field                                          | Value                                                                                        |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Name | `Soroi Deploy` (slug `soroi-deploy`, goes to `GITHUB_APP_SLUG`) |
+| Name                                           | `Soroi Deploy` (slug `soroi-deploy`, goes to `GITHUB_APP_SLUG`)                              |
 | Homepage URL                                   | `https://deploy.soroi.dev`                                                                   |
 | Callback URL                                   | `https://deploy.soroi.dev/api/git/github/setup`                                              |
 | Request user authorization during installation | on                                                                                           |
@@ -381,11 +385,12 @@ Agents connect to Soroi MCP, one server for all Soroi apps, at `https://account.
 Its AI agents page (`https://account.soroi.dev/agents`, linked from Deploy's Settings) shows the setup and
 sets what agents may do per workspace and app: off, read or write. Deploy has no OAuth server, consent page
 or Agents page of its own. Account forwards each tool call to Deploy's `/mcp` with a short relay token signed
-with the shared `AUTH_SECRET`:
+with `DEPLOY_RELAY_SECRET`, which only Account and Deploy hold:
 
 - Read: servers, apps, plans and the audit log.
-- Write: free changes run at once. Paid and destructive changes always wait in Approvals. An agent can never
-  approve a plan.
+- Write: free changes run at once. Paid and destructive changes wait in Approvals, as the workspace owner's
+  approval level in Settings says (All, All + 2FA; default All). An agent can never approve a
+  plan.
 
 Revoking an agent in Account stops it at once.
 

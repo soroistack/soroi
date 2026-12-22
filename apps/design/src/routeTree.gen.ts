@@ -21,7 +21,8 @@ import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as STokenIndexRouteImport } from './routes/s.$token.index'
 import { Route as STokenOptionIdRouteImport } from './routes/s.$token.$optionId'
 import { Route as AppPPrototypeIdIndexRouteImport } from './routes/_app.p.$prototypeId.index'
-import { Route as PPrototypeIdOOptionIdRouteImport } from './routes/p.$prototypeId.o.$optionId'
+import { Route as ApiLivePrototypeIdCursorRouteImport } from './routes/api.live.$prototypeId.cursor'
+import { Route as AppPPrototypeIdSScreenIdRouteImport } from './routes/_app.p.$prototypeId.s.$screenId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -82,11 +83,18 @@ const AppPPrototypeIdIndexRoute = AppPPrototypeIdIndexRouteImport.update({
   path: '/p/$prototypeId/',
   getParentRoute: () => AppRoute,
 } as any)
-const PPrototypeIdOOptionIdRoute = PPrototypeIdOOptionIdRouteImport.update({
-  id: '/p/$prototypeId/o/$optionId',
-  path: '/p/$prototypeId/o/$optionId',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const ApiLivePrototypeIdCursorRoute =
+  ApiLivePrototypeIdCursorRouteImport.update({
+    id: '/cursor',
+    path: '/cursor',
+    getParentRoute: () => ApiLivePrototypeIdRoute,
+  } as any)
+const AppPPrototypeIdSScreenIdRoute =
+  AppPPrototypeIdSScreenIdRouteImport.update({
+    id: '/p/$prototypeId/s/$screenId',
+    path: '/p/$prototypeId/s/$screenId',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -95,12 +103,13 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof SignUpRoute
   '/api/health': typeof ApiHealthRoute
   '/frame/$optionId': typeof FrameOptionIdRoute
-  '/api/live/$prototypeId': typeof ApiLivePrototypeIdRoute
+  '/api/live/$prototypeId': typeof ApiLivePrototypeIdRouteWithChildren
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/s/$token/$optionId': typeof STokenOptionIdRoute
   '/s/$token/': typeof STokenIndexRoute
-  '/p/$prototypeId/o/$optionId': typeof PPrototypeIdOOptionIdRoute
+  '/api/live/$prototypeId/cursor': typeof ApiLivePrototypeIdCursorRoute
   '/p/$prototypeId/': typeof AppPPrototypeIdIndexRoute
+  '/p/$prototypeId/s/$screenId': typeof AppPPrototypeIdSScreenIdRoute
 }
 export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
@@ -109,12 +118,13 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/frame/$optionId': typeof FrameOptionIdRoute
   '/': typeof AppIndexRoute
-  '/api/live/$prototypeId': typeof ApiLivePrototypeIdRoute
+  '/api/live/$prototypeId': typeof ApiLivePrototypeIdRouteWithChildren
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/s/$token/$optionId': typeof STokenOptionIdRoute
   '/s/$token': typeof STokenIndexRoute
-  '/p/$prototypeId/o/$optionId': typeof PPrototypeIdOOptionIdRoute
+  '/api/live/$prototypeId/cursor': typeof ApiLivePrototypeIdCursorRoute
   '/p/$prototypeId': typeof AppPPrototypeIdIndexRoute
+  '/p/$prototypeId/s/$screenId': typeof AppPPrototypeIdSScreenIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -125,12 +135,13 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/frame/$optionId': typeof FrameOptionIdRoute
   '/_app/': typeof AppIndexRoute
-  '/api/live/$prototypeId': typeof ApiLivePrototypeIdRoute
+  '/api/live/$prototypeId': typeof ApiLivePrototypeIdRouteWithChildren
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/s/$token/$optionId': typeof STokenOptionIdRoute
   '/s/$token/': typeof STokenIndexRoute
-  '/p/$prototypeId/o/$optionId': typeof PPrototypeIdOOptionIdRoute
+  '/api/live/$prototypeId/cursor': typeof ApiLivePrototypeIdCursorRoute
   '/_app/p/$prototypeId/': typeof AppPPrototypeIdIndexRoute
+  '/_app/p/$prototypeId/s/$screenId': typeof AppPPrototypeIdSScreenIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -145,8 +156,9 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/s/$token/$optionId'
     | '/s/$token/'
-    | '/p/$prototypeId/o/$optionId'
+    | '/api/live/$prototypeId/cursor'
     | '/p/$prototypeId/'
+    | '/p/$prototypeId/s/$screenId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/mcp'
@@ -159,8 +171,9 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/s/$token/$optionId'
     | '/s/$token'
-    | '/p/$prototypeId/o/$optionId'
+    | '/api/live/$prototypeId/cursor'
     | '/p/$prototypeId'
+    | '/p/$prototypeId/s/$screenId'
   id:
     | '__root__'
     | '/_app'
@@ -174,8 +187,9 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/s/$token/$optionId'
     | '/s/$token/'
-    | '/p/$prototypeId/o/$optionId'
+    | '/api/live/$prototypeId/cursor'
     | '/_app/p/$prototypeId/'
+    | '/_app/p/$prototypeId/s/$screenId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -185,11 +199,10 @@ export interface RootRouteChildren {
   SignUpRoute: typeof SignUpRoute
   ApiHealthRoute: typeof ApiHealthRoute
   FrameOptionIdRoute: typeof FrameOptionIdRoute
-  ApiLivePrototypeIdRoute: typeof ApiLivePrototypeIdRoute
+  ApiLivePrototypeIdRoute: typeof ApiLivePrototypeIdRouteWithChildren
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   STokenOptionIdRoute: typeof STokenOptionIdRoute
   STokenIndexRoute: typeof STokenIndexRoute
-  PPrototypeIdOOptionIdRoute: typeof PPrototypeIdOOptionIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -278,12 +291,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPPrototypeIdIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/p/$prototypeId/o/$optionId': {
-      id: '/p/$prototypeId/o/$optionId'
-      path: '/p/$prototypeId/o/$optionId'
-      fullPath: '/p/$prototypeId/o/$optionId'
-      preLoaderRoute: typeof PPrototypeIdOOptionIdRouteImport
-      parentRoute: typeof rootRouteImport
+    '/api/live/$prototypeId/cursor': {
+      id: '/api/live/$prototypeId/cursor'
+      path: '/cursor'
+      fullPath: '/api/live/$prototypeId/cursor'
+      preLoaderRoute: typeof ApiLivePrototypeIdCursorRouteImport
+      parentRoute: typeof ApiLivePrototypeIdRoute
+    }
+    '/_app/p/$prototypeId/s/$screenId': {
+      id: '/_app/p/$prototypeId/s/$screenId'
+      path: '/p/$prototypeId/s/$screenId'
+      fullPath: '/p/$prototypeId/s/$screenId'
+      preLoaderRoute: typeof AppPPrototypeIdSScreenIdRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
@@ -291,14 +311,27 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppPPrototypeIdIndexRoute: typeof AppPPrototypeIdIndexRoute
+  AppPPrototypeIdSScreenIdRoute: typeof AppPPrototypeIdSScreenIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppPPrototypeIdIndexRoute: AppPPrototypeIdIndexRoute,
+  AppPPrototypeIdSScreenIdRoute: AppPPrototypeIdSScreenIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
+interface ApiLivePrototypeIdRouteChildren {
+  ApiLivePrototypeIdCursorRoute: typeof ApiLivePrototypeIdCursorRoute
+}
+
+const ApiLivePrototypeIdRouteChildren: ApiLivePrototypeIdRouteChildren = {
+  ApiLivePrototypeIdCursorRoute: ApiLivePrototypeIdCursorRoute,
+}
+
+const ApiLivePrototypeIdRouteWithChildren =
+  ApiLivePrototypeIdRoute._addFileChildren(ApiLivePrototypeIdRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
@@ -307,11 +340,10 @@ const rootRouteChildren: RootRouteChildren = {
   SignUpRoute: SignUpRoute,
   ApiHealthRoute: ApiHealthRoute,
   FrameOptionIdRoute: FrameOptionIdRoute,
-  ApiLivePrototypeIdRoute: ApiLivePrototypeIdRoute,
+  ApiLivePrototypeIdRoute: ApiLivePrototypeIdRouteWithChildren,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   STokenOptionIdRoute: STokenOptionIdRoute,
   STokenIndexRoute: STokenIndexRoute,
-  PPrototypeIdOOptionIdRoute: PPrototypeIdOOptionIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

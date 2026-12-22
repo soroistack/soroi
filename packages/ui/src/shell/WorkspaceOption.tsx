@@ -1,14 +1,20 @@
 import type { SuiteWorkspace } from "@soroi/suite";
 
+import type { WorkspaceItemNoun } from "./workspace-items";
+import { workspaceItemLabel } from "./workspace-items";
+
 export function WorkspaceOption({
   workspace,
   current,
+  itemNoun,
   onPick,
 }: {
   workspace: SuiteWorkspace;
   current: boolean;
+  itemNoun?: WorkspaceItemNoun;
   onPick: () => void;
 }) {
+  const count = itemNoun ? workspace.itemCount : null;
   return (
     <li role="none">
       <button
@@ -21,7 +27,16 @@ export function WorkspaceOption({
         <span className="bg-raised text-fg-muted grid size-6 shrink-0 place-items-center rounded-md text-xs font-medium">
           {workspace.name.charAt(0).toUpperCase()}
         </span>
-        <span className="min-w-0 flex-1 truncate">{workspace.name}</span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate">{workspace.name}</span>
+          {itemNoun && count != null ? (
+            <span
+              className={`truncate text-xs ${count === 0 ? "text-fg-subtle" : "text-fg-muted"}`}
+            >
+              {workspaceItemLabel(count, itemNoun)}
+            </span>
+          ) : null}
+        </span>
         {workspace.role ? (
           <span className="text-fg-subtle text-xs capitalize">
             {workspace.role}

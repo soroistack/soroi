@@ -1,13 +1,19 @@
 import { AppHeader } from "@soroi/ui";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
 import { Sidebar } from "~/features/channels/components/Sidebar";
 import { useLiveUpdates } from "~/features/live/use-live-updates";
 import { openWorkspace, signOut } from "~/features/session/functions";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
+import { useTRPC } from "~/platform/trpc-client";
 
 export function AppShell() {
   const { session } = useRouteContext({ from: "/_app" });
+  const trpc = useTRPC();
+  const { data: unread } = useSuspenseQuery(
+    trpc.channels.unreadByWorkspace.queryOptions(),
+  );
   useLiveUpdates();
   return (
     <div className="flex h-dvh flex-col">
@@ -15,10 +21,15 @@ export function AppShell() {
         app="chat"
         domain={SOROI_DOMAIN}
         workspaces={{
-          workspaces: session.workspaces,
+          workspaces: session.workspaces.map((workspace) => ({
+            ...workspace,
+            itemCount: unread[workspace.id] ?? 0,
+          })),
           currentId: session.workspace?.id ?? null,
           onSwitch: openWorkspace,
           reloadTo: "/",
+          itemNoun: { one: "unread chat", other: "unread chats" },
+          alertElsewhere: true,
         }}
         actions={<CommandPalette />}
         user={session.user}

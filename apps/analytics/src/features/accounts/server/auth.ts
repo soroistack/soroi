@@ -7,7 +7,7 @@ import { env } from "~/platform/env";
 
 // The suite's identity database. Soroi Account signs people in and owns these tables;
 // Analytics only reads the shared session cookie, the user and the active workspace.
-const identityPool = new pgLib.Pool({
+export const identityPool = new pgLib.Pool({
   connectionString: env.IDENTITY_DATABASE_URL,
   options: "-c timezone=UTC",
   max: 5,

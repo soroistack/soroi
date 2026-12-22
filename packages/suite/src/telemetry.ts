@@ -33,11 +33,45 @@ const errorsDsns: Partial<Record<TelemetryAppId, string>> = {
   design: "https://e72ee0b67ba97d64563f4053651d50df@errors.soroi.dev/soroi-design",
   git: "https://4ef47cd1783e03dbf9ebcaf04c3c0b71@errors.soroi.dev/soroi-git",
   posts: "https://830e41fe24f9de83523b3e0a48213fe5@errors.soroi.dev/soroi-posts",
+  chat: "https://3f6d4e2d18352d4435d74eb30d0c0c06@errors.soroi.dev/soroi-chat",
+  slides: "https://9b7a8c32b84f8941e02ad647d1ea6d98@errors.soroi.dev/soroi-slides",
+  files: "https://70103477fbcb56881f2b558c3b125664@errors.soroi.dev/soroi-files",
+};
+
+// Soroi project keys (public, Errors + Analytics) of the Kaarel workspace. Apps with a key report
+// through @soroi/sdk (telemetry-client in the browser, telemetry-server on the server) instead of the
+// script tags. They keep their DSN project and site id, so the history stays in one place.
+const projectKeys: Partial<Record<TelemetryAppId, string>> = {
+  site: "pk_8b2b61495e0b166bc9eada2a4c9888a0",
+  account: "pk_96314fb2c3a14034da5296e3900a7570",
+  notes: "pk_95c65e6964caefe0f3716b15c548a8dd",
+  issues: "pk_954a2a89369970f8412eecc5a754eb04",
+  translate: "pk_bdbfce3c588d7fdda12e653096ad5787",
+  secrets: "pk_db01ea612c32cbe34beca4cf8e67bc58",
+  analytics: "pk_8dda87c3030f72ef8eb94f0a452549b6",
+  errors: "pk_71dcd43f7dfe8f1885709191a98ee6d4",
+  design: "pk_085c599fe8de0b0601de69b3f6aa8a5a",
+  git: "pk_5cceaad72db508dff571e207c670a637",
+  posts: "pk_fa7cc3ab8ff41a3e3ed11bba74238a5b",
+  // No DSN or site id: the key makes its own Errors project and Analytics site on the first event.
+  calendar: "pk_8f86b9593fa07e2d510c24080dba391e",
+  docs: "pk_6e92036c4471b467873d23562ed2583a",
+  sheets: "pk_136ad2f1297b3e7c786795c94c208a29",
+  split: "pk_d94d6f319d83bdf2a50695a14819a7ba",
+  photos: "pk_f8b87ae8b08117ec112b69f2ee177a30",
+  map: "pk_6114364ea143201d50ff4d6a2ab8b6ca",
+  time: "pk_650d353610c0e45acd1c9d55b5fc3f0d",
 };
 
 export type TelemetryConfig = {
   analyticsSite?: string;
   errorsDsn?: string;
+  // With a public key, the app boots the @soroi/sdk package and gets no script tags.
+  publicKey?: string;
+  // The Errors project id from the DSN, so the key keeps reporting to the same project.
+  errorsProject?: string;
+  errorsUrl: string;
+  analyticsUrl: string;
   environment: string;
   analyticsScript: string;
   errorsScript: string;
@@ -45,20 +79,29 @@ export type TelemetryConfig = {
 
 // import.meta.env is missing in plain Node scripts (migrations, seeds).
 const viteEnv = import.meta.env as
-  | { VITE_SOROI_ANALYTICS_SITE?: string; VITE_SOROI_ERRORS_DSN?: string }
+  | {
+      VITE_SOROI_ANALYTICS_SITE?: string;
+      VITE_SOROI_ERRORS_DSN?: string;
+      VITE_SOROI_PUBLIC_KEY?: string;
+    }
   | undefined;
 
 // Only the apps on soroi.dev report. Local dev and self-hosted copies send nothing,
-// unless VITE_SOROI_ANALYTICS_SITE or VITE_SOROI_ERRORS_DSN is set for a local test.
+// unless VITE_SOROI_ANALYTICS_SITE, VITE_SOROI_ERRORS_DSN or VITE_SOROI_PUBLIC_KEY is set for a local test.
 export function telemetryConfig(app: TelemetryAppId, domain: string): TelemetryConfig | null {
   const production = domain === PRODUCTION_DOMAIN;
   const analyticsSite =
     viteEnv?.VITE_SOROI_ANALYTICS_SITE || (production ? analyticsSites[app] : undefined);
   const errorsDsn = viteEnv?.VITE_SOROI_ERRORS_DSN || (production ? errorsDsns[app] : undefined);
-  if (!analyticsSite && !errorsDsn) return null;
+  const publicKey = viteEnv?.VITE_SOROI_PUBLIC_KEY || (production ? projectKeys[app] : undefined);
+  if (!analyticsSite && !errorsDsn && !publicKey) return null;
   return {
     analyticsSite,
     errorsDsn,
+    publicKey,
+    errorsProject: errorsDsn ? /\/([\w-]+)\/?$/.exec(errorsDsn)?.[1] : undefined,
+    errorsUrl: appUrl("errors", domain, ""),
+    analyticsUrl: appUrl("analytics", domain, ""),
     environment: production ? "production" : "development",
     analyticsScript: appUrl("analytics", domain, "/script.js"),
     errorsScript: appUrl("errors", domain, "/hibi.js"),
@@ -68,7 +111,7 @@ export function telemetryConfig(app: TelemetryAppId, domain: string): TelemetryC
 // <script> entries for a TanStack root route's head().
 export function telemetryScripts(app: TelemetryAppId, domain: string) {
   const config = telemetryConfig(app, domain);
-  if (!config) return [];
+  if (!config || config.publicKey) return [];
   const scripts: Record<string, string | boolean>[] = [];
   if (config.errorsDsn) {
     scripts.push({
@@ -84,3 +127,55 @@ export function telemetryScripts(app: TelemetryAppId, domain: string) {
   return scripts;
 }
 
+
+export type BugReport = { message: string; email?: string };
+
+type HibiGlobal = { sendReport?: (report: BugReport) => Promise<boolean> };
+type BugReporter = (report: BugReport) => Promise<boolean>;
+
+const BUG_REPORTER = Symbol.for("soroi.bugReporter");
+
+// Apps on the @soroi/sdk package hand their errors.sendReport here, because they have no Hibi global.
+export function registerBugReporter(reporter: BugReporter) {
+  (globalThis as { [BUG_REPORTER]?: BugReporter })[BUG_REPORTER] = reporter;
+}
+
+// Sends a "Report a bug" form to the app's Soroi Errors project. Returns false when it fails.
+export async function sendBugReport(
+  app: TelemetryAppId,
+  domain: string,
+  report: BugReport,
+): Promise<boolean> {
+  const registered = (globalThis as { [BUG_REPORTER]?: BugReporter })[BUG_REPORTER];
+  if (registered) return registered(report);
+  // The script-tag SDK adds breadcrumbs and the last error event, so the report links to it.
+  const hibi = (globalThis as { Hibi?: HibiGlobal }).Hibi;
+  if (hibi?.sendReport) return hibi.sendReport(report);
+  // Without the script (blocked or not loaded yet), post the report alone.
+  const dsn = telemetryConfig(app, domain)?.errorsDsn;
+  const match = dsn ? /^(https?):\/\/([^@/]+)@([^/]+)\/([\w-]+)\/?$/.exec(dsn) : null;
+  if (!match) return false;
+  const [, scheme, key, host, project] = match;
+  try {
+    const response = await fetch(`${scheme}://${host}/api/${project}/reports?key=${key}`, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({
+        message: report.message,
+        email: report.email || undefined,
+        environment: telemetryConfig(app, domain)?.environment,
+        platform: "javascript",
+        tags: { app, url: location.pathname },
+      }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+// The "Report a bug" menu item shows only where the app has an Errors project.
+export function canReportBugs(app: TelemetryAppId, domain: string) {
+  const config = telemetryConfig(app, domain);
+  return Boolean(config?.errorsDsn || config?.publicKey);
+}

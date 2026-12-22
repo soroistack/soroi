@@ -12,6 +12,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { normalizeChannelName } from "~/features/channels/channel-name";
 import { useMembers } from "~/features/members/components/use-members";
+import { WebhooksSection } from "~/features/webhooks/components/WebhooksSection";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function ChannelSettingsDialog({
@@ -53,7 +54,11 @@ export function ChannelSettingsDialog({
   const changed = clean !== channel.name || topic.trim() !== channel.topic;
 
   return (
-    <Modal title={`#${channel.name}`} onClose={onClose}>
+    <Modal
+      title={`#${channel.name}`}
+      onClose={onClose}
+      wide={channel.canManage}
+    >
       {channel.canManage ? (
         <form
           className="flex flex-col gap-4"
@@ -152,6 +157,7 @@ export function ChannelSettingsDialog({
           </>
         )}
       </div>
+      {channel.canManage ? <WebhooksSection channelId={channel.id} /> : null}
     </Modal>
   );
 }

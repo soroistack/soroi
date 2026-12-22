@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { KeyRound } from "lucide-react";
 import { toast } from "sonner";
+import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
 import { CiTokenAppPicker } from "~/features/apps/components/CiTokenAppPicker";
 import { CiTokenRow } from "~/features/apps/components/CiTokenRow";
 import { DeployTokenReveal } from "~/features/apps/components/DeployTokenReveal";
@@ -39,6 +40,10 @@ export function CiTokensCard() {
       },
       onError: (error) => toast.error(error.message),
     }),
+  );
+  useResumeAfterReauth<{ name: string; appIds: string[] }>(
+    trpc.apps.createCiToken.mutationKey(),
+    create.mutate,
   );
 
   return (

@@ -1,4 +1,4 @@
-import type { MemberColorId } from "@soroi/suite";
+import type { MemberColorId, SuiteAppId } from "@soroi/suite";
 
 export interface Viewer {
   id: string;
@@ -9,4 +9,6 @@ export interface Viewer {
   workspaceName: string | null;
   /** Set only in the page shell, for the header avatar. */
   color?: MemberColorId | null;
+  /** Set only in the page shell, for the app menu. */
+  pinnedApps?: SuiteAppId[];
 }

@@ -11,4 +11,13 @@ export type NotesTask = {
   done: boolean | null;
   // Set on an open task moved to today because its due day has passed: the real due day.
   lateSince?: string;
+  // Set on an open task without a date, shown on today.
+  undated?: true;
+};
+
+// What the new task dialog edits. The time is empty for a task on the whole day.
+export type TaskDraft = {
+  title: string;
+  date: string;
+  time: string;
 };

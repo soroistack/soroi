@@ -4,11 +4,17 @@ import superjson from "superjson";
 import { z, ZodError } from "zod/v4";
 import { viewerFromHeaders } from "~/features/accounts/server/auth";
 import {
+  assertApprovalStepUp,
   assertRecentSignIn,
+  isApprovalPath,
   isStepUpRequired,
   needsStepUp,
 } from "~/features/accounts/server/step-up";
 import { operatorAccessOf } from "~/features/admin/server/operator-role";
+import {
+  markApprovalReauthUsed,
+  usedApprovalReauth,
+} from "~/features/operations/server/approval-step-up";
 import { workspaceAccess } from "~/features/workspaces/server/service";
 import { db } from "~/platform/db";
 import {
@@ -79,7 +85,7 @@ const REFUSAL_MESSAGES: Record<WorkspaceRefusal, string> = {
 
 // Resolves the workspace the request acts on: the one the request names, else the session's
 // active Soroi workspace. Every tenant query must go through this procedure.
-export const workspaceProcedure = protectedProcedure.use(
+const resolvedWorkspaceProcedure = protectedProcedure.use(
   async ({ ctx, type, next }) => {
     const requested =
       ctx.headers.get(WORKSPACE_HEADER) ??
@@ -100,6 +106,24 @@ export const workspaceProcedure = protectedProcedure.use(
     return next({
       ctx: { workspace: access.workspace, workspaceRole: access.role },
     });
+  },
+);
+
+// Approving follows the workspace's approval level. On "all_2fa" a successful approval uses up
+// the session's Account check, so the next approval asks for a new code.
+export const workspaceProcedure = resolvedWorkspaceProcedure.use(
+  async ({ ctx, path, next }) => {
+    if (!isApprovalPath(path)) return next();
+    const level = ctx.workspace.approvalLevel;
+    const session = ctx.session.session;
+    const used =
+      level === "all_2fa" ? await usedApprovalReauth(ctx.db, session.id) : null;
+    assertApprovalStepUp(level, session, used);
+    const result = await next();
+    if (result.ok && level === "all_2fa" && session.reauthAt) {
+      await markApprovalReauthUsed(ctx.db, session.id, session.reauthAt);
+    }
+    return result;
   },
 );
 

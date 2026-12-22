@@ -1,4 +1,4 @@
-import type { MemberColorId } from "@soroi/suite";
+import type { MemberColorId, SuiteAppId } from "@soroi/suite";
 import type { Role } from "~/features/workspaces/workspaces";
 
 export interface Viewer {
@@ -7,6 +7,8 @@ export interface Viewer {
   name: string | null;
   image: string | null;
   color?: MemberColorId | null;
+  /** Set only in the page shell, for the app menu. */
+  pinnedApps?: SuiteAppId[];
 }
 
 export interface WorkspaceRef {

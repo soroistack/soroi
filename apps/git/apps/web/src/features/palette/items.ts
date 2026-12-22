@@ -118,8 +118,9 @@ export function commandItems(
   ctx: PaletteContext,
   a: PaletteActions,
   repos: string[] | null,
+  allApps: boolean,
 ): PaletteItem[] {
-  const { repo, viewer } = ctx;
+  const { repo, viewer, pinnedApps } = ctx;
   const items: PaletteItem[] = [];
   if (repo) {
     const base = `/${repo.namespace}/${repo.name}`;
@@ -247,9 +248,15 @@ export function commandItems(
   else items.push(go(a, "login", "Log in", "Account", "/login"));
   // The other Soroi apps. Leaving this app is a full page load, not a router navigation.
   // Account is settings, not an app, so it is not listed.
-  for (const app of suiteApps.filter(
+  const apps = suiteApps.filter(
     (app) => app.id !== "git" && app.id !== "account",
-  )) {
+  );
+  const pinned = pinnedApps.flatMap((id) =>
+    apps.filter((app) => app.id === id),
+  );
+  const more = apps.filter((app) => !pinnedApps.includes(app.id));
+  const folded = pinnedApps.length > 0 && !allApps;
+  for (const app of folded ? pinned : [...pinned, ...more]) {
     items.push({
       id: `soroi:${app.id}`,
       label: `Soroi ${app.name}`,
@@ -258,5 +265,13 @@ export function commandItems(
       run: () => window.location.assign(appUrl(app.id, SOROI_DOMAIN)),
     });
   }
+  if (folded)
+    items.push({
+      id: "more-apps",
+      label: "More apps",
+      group: "Soroi apps",
+      keepsOpen: true,
+      run: a.showAllApps,
+    });
   return items;
 }

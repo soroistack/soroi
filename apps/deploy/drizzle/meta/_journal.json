@@ -267,6 +267,41 @@
       "when": 1796174418956,
       "tag": "0037_app_database_access",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796849374557,
+      "tag": "0038_user_locale",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796851632750,
+      "tag": "0039_drop_user_locale",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797188626324,
+      "tag": "0040_approval_level",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797356669412,
+      "tag": "0041_app_public_ports",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797886397962,
+      "tag": "0042_security_alerts",
+      "breakpoints": true
     }
   ]
 }

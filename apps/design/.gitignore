@@ -10,3 +10,6 @@ dist/
 .claude/settings.local.json
 .claude/worktrees/
 
+
+# Built by `pnpm runtime`.
+public/runtime/

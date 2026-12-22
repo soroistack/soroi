@@ -1,0 +1,17 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Public+Sans:wght@400;500;600&display=swap");
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Public Sans", ui-sans-serif, sans-serif;
+  --color-crust-50: oklch(0.975 0.012 80);
+  --color-crust-100: oklch(0.94 0.025 78);
+  --color-crust-200: oklch(0.88 0.045 75);
+  --color-crust-700: oklch(0.45 0.08 55);
+  --color-crust-900: oklch(0.27 0.04 50);
+  --color-moss-600: oklch(0.48 0.08 145);
+  --color-moss-50: oklch(0.96 0.02 145);
+}
+
+body {
+  @apply bg-crust-50 text-crust-900 font-sans antialiased;
+}

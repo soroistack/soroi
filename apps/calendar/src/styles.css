@@ -9,6 +9,7 @@
   --accent: oklch(0.52 0.16 320);
   --accent-ink: oklch(0.98 0.01 320);
   --hour: 3rem;
+  --gutter: 2.75rem;
   --event-bg-l: 0.93;
   --event-bg-c: 0.05;
   --event-fg-l: 0.32;
@@ -23,6 +24,12 @@
     --event-bg-c: 0.07;
     --event-fg-l: 0.93;
     --event-edge-l: 0.75;
+  }
+}
+
+@media (width >= 40rem) {
+  :root {
+    --gutter: 3.5rem;
   }
 }
 

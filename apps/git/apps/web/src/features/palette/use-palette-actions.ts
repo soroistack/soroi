@@ -5,7 +5,7 @@ import type {
 import { useMemo } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { logOut } from "~/features/accounts/auth-actions";
-import { openPalette } from "~/features/palette/store";
+import { openPalette, showAllApps } from "~/features/palette/store";
 import {
   applyTheme,
   nextTheme,
@@ -20,6 +20,7 @@ export function usePaletteActions(ctx: PaletteContext): PaletteActions {
     () => ({
       go: (href) => void router.navigate({ href }),
       open: (mode, query) => openPalette(ctx, mode, query),
+      showAllApps,
       // A logged-in choice goes to the account, like the Appearance settings. A visitor's stays here.
       cycleTheme: () => {
         const t = nextTheme[ctx.viewer ? ctx.viewer.theme : storedTheme()];

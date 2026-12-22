@@ -7,13 +7,18 @@
   "exports": {
     ".": "./src/index.ts",
     "./apps": "./src/apps.ts",
+    "./browser-lock": "./src/browser-lock.ts",
     "./member-colors": "./src/member-colors.ts",
     "./security-headers": "./src/security-headers.ts",
     "./urls": "./src/urls-entry.ts",
     "./notes-plan": "./src/notes-plan.ts",
     "./runtime": "./src/runtime.ts",
     "./telemetry": "./src/telemetry.ts",
-    "./telemetry-server": "./src/telemetry-server.ts"
+    "./telemetry-client": "./src/telemetry-client.ts",
+    "./telemetry-server": "./src/telemetry-server.ts",
+    "./project-keys": "./src/project-keys.ts",
+    "./support-chat": "./src/support-chat.ts",
+    "./reauth-resume": "./src/reauth-resume.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -22,6 +27,6 @@
   "devDependencies": {
     "@types/node": "22.20.5",
     "typescript": "^5.9.3",
-    "vite": "7.1.12"
+    "vite": "7.3.8"
   }
 }

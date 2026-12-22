@@ -15,13 +15,19 @@ import {
 } from "~/features/calendars/server/service";
 import { ageOn } from "~/features/events/kind";
 import {
+  checkNote,
   createEvent,
+  getEvent,
   listOccurrences,
   listSeries,
   updateEvent,
 } from "~/features/events/server/service";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
+import { eventToTask, taskToEvent } from "~/features/tasks/server/convert";
 import {
+  allNotesTasks,
+  createNotesTask,
+  notesTasks,
   overdueNotesTasks,
   setNotesPlan,
 } from "~/features/tasks/server/notes-tasks";
@@ -69,7 +75,8 @@ beforeAll(async () => {
     sql`create table if not exists notes.page (id uuid primary key, workspace_id uuid not null, title text not null default '', plan jsonb)`,
   );
   await db.execute(
-    sql`alter table notes.page add column if not exists updated_at timestamptz not null default now(), add column if not exists updated_by uuid`,
+    sql`alter table notes.page add column if not exists updated_at timestamptz not null default now(), add column if not exists updated_by uuid,
+      add column if not exists doc jsonb, add column if not exists created_by uuid, alter column id set default gen_random_uuid()`,
   );
   await db.execute(
     sql`create table if not exists notes.task_setting (user_id uuid primary key, backlog_days integer not null default 30, updated_at timestamptz not null default now())`,
@@ -208,6 +215,25 @@ describe("events", () => {
     await expect(
       updateEvent(db, friend, created.id, { title: "Changed" }),
     ).rejects.toThrow("only see");
+
+    await updateEvent(db, owner, created.id, {
+      notes: "- [ ] Milk\n- [ ] Eggs",
+    });
+    const eggs = { line: 1, text: "Eggs", done: true };
+    await expect(checkNote(db, friend, created.id, eggs)).rejects.toThrow(
+      "only see",
+    );
+    await setShare(db, owner, id, friend.userId, "edit");
+    await Promise.all([
+      checkNote(db, friend, created.id, eggs),
+      checkNote(db, owner, created.id, { line: 0, text: "Milk", done: true }),
+    ]);
+    expect((await getEvent(db, owner, created.id)).notes).toBe(
+      "- [x] Milk\n- [x] Eggs",
+    );
+    await expect(
+      checkNote(db, owner, created.id, { line: 0, text: "Bread", done: true }),
+    ).rejects.toThrow("notes have changed");
   });
 
   it("refuses an end before the start and whole days that do not start at midnight", async () => {
@@ -381,6 +407,71 @@ describe("birthdays and repeating events", () => {
   });
 });
 
+describe("custom repeats", () => {
+  it("keeps the custom rule when a change leaves it out, as older apps do", async () => {
+    const { id } = await createCalendar(db, owner, {
+      name: "Custom",
+      color: "teal",
+    });
+    const created = await createEvent(db, owner, {
+      calendarId: id,
+      kind: "event",
+      birthYearKnown: false,
+      title: "Swimming",
+      startsAt: new Date("2026-12-02T16:00:00Z"),
+      endsAt: new Date("2026-12-02T17:00:00Z"),
+      allDay: false,
+      repeat: "weekly",
+      repeatUntil: null,
+      repeatEvery: 2,
+      repeatWeekdays: [3, 1, 3],
+      repeatCount: 4,
+      location: "",
+      notes: "",
+    });
+    await updateEvent(db, owner, created.id, { title: "Swim" });
+    expect(await getEvent(db, owner, created.id)).toMatchObject({
+      title: "Swim",
+      repeatEvery: 2,
+      repeatWeekdays: [1, 3],
+      repeatCount: 4,
+    });
+    const shown = await listOccurrences(db, owner, {
+      start: "2026-11-30",
+      end: "2027-02-01",
+      timeZone: "UTC",
+    });
+    expect(
+      shown
+        .filter((row) => row.id === created.id)
+        .map((row) => row.start.toISOString().slice(0, 10)),
+    ).toEqual(["2026-12-02", "2026-12-14", "2026-12-16", "2026-12-28"]);
+  });
+
+  it("refuses an end date together with a number of times", async () => {
+    const { id } = await createCalendar(db, owner, {
+      name: "Both ends",
+      color: "teal",
+    });
+    await expect(
+      createEvent(db, owner, {
+        calendarId: id,
+        kind: "event",
+        birthYearKnown: false,
+        title: "Course",
+        startsAt: new Date("2026-12-02T16:00:00Z"),
+        endsAt: new Date("2026-12-02T17:00:00Z"),
+        allDay: false,
+        repeat: "daily",
+        repeatUntil: "2027-01-01",
+        repeatCount: 5,
+        location: "",
+        notes: "",
+      }),
+    ).rejects.toThrow("not both");
+  });
+});
+
 describe("Notes tasks", () => {
   it("changes a page's date and task state by the Notes rules and keeps the reminder", async () => {
     const pageId = randomUUID();
@@ -423,6 +514,35 @@ describe("Notes tasks", () => {
     expect(cleared!.plan).toBeNull();
   });
 
+  it("moves a late task ticked off to the day it was ticked", async () => {
+    const pageId = randomUUID();
+    await db.execute(
+      sql`insert into notes.page (id, workspace_id, title, plan) values (${pageId}, ${workspaceId}, 'Renew passport',
+        ${JSON.stringify({ when: { date: "2026-12-01", time: "14:00", endDate: null, endTime: null, remind: 30 }, done: false })}::jsonb)`,
+    );
+    await setNotesPlan(db, owner, pageId, {
+      when: { date: "2026-12-01", time: "14:00", endDate: null, endTime: null },
+      done: true,
+      today: "2026-12-07",
+    });
+    const [after] = (
+      await db.execute<{ plan: unknown }>(
+        sql`select plan from notes.page where id = ${pageId}`,
+      )
+    ).rows;
+    expect(after!.plan).toEqual({
+      when: {
+        date: "2026-12-07",
+        time: "14:00",
+        endDate: null,
+        endTime: null,
+        remind: 30,
+      },
+      done: true,
+    });
+    await db.execute(sql`delete from notes.page where id = ${pageId}`);
+  });
+
   it("lists open tasks whose due day has passed, and only those", async () => {
     const plan = (date: string, endDate: string | null, done: boolean | null) =>
       JSON.stringify({
@@ -453,6 +573,14 @@ describe("Notes tasks", () => {
       "UTC",
     );
     expect(overdue.map((task) => task.pageId)).toEqual([late]);
+    // The desktop app gets the late task once, marked, so it shows it on today.
+    const all = await allNotesTasks(db, owner.userId, "2026-11-30", {
+      today: "2026-12-07",
+      timeZone: "UTC",
+    });
+    expect(all.filter((task) => task.pageId === late)).toEqual([
+      expect.objectContaining({ late: true }),
+    ]);
     expect(
       await overdueNotesTasks(db, outsider.userId, "2026-12-07", "UTC"),
     ).toEqual([]);
@@ -504,6 +632,91 @@ describe("Notes tasks", () => {
       setNotesPlan(db, owner, pageId, { when: null, done: false }),
     ).rejects.toThrow("Page not found");
     await db.execute(sql`delete from notes.page where id = ${pageId}`);
+  });
+
+  it("turns a single event into a task and back, with the same times", async () => {
+    const { id: calendarId } = await createCalendar(db, owner, {
+      name: "Errands",
+      color: "amber",
+    });
+    const { id: eventId } = await createEvent(db, owner, {
+      calendarId,
+      kind: "event",
+      birthYearKnown: false,
+      title: "Tyre change",
+      startsAt: new Date("2026-12-10T08:30:00Z"),
+      endsAt: new Date("2026-12-10T10:00:00Z"),
+      allDay: false,
+      repeat: "none",
+      repeatUntil: null,
+      location: "Aiandi tee 19/1",
+      notes: "Winter tyres",
+    });
+    // The task goes to the person's own workspace.
+    await db.execute(
+      sql`update auth.members set role = 'owner' where workspace_id = ${secondWorkspace} and user_id = ${owner.userId}`,
+    );
+    const { pageId } = await eventToTask(db, owner, {
+      eventId,
+      timeZone: week.timeZone,
+    });
+    await expect(getEvent(db, owner, eventId)).rejects.toThrow("not found");
+    const [page] = (
+      await db.execute<{ workspace_id: string; doc: unknown }>(
+        sql`select workspace_id, doc from notes.page where id = ${pageId}`,
+      )
+    ).rows;
+    expect(page!.workspace_id).toBe(secondWorkspace);
+    expect(JSON.stringify(page!.doc)).toContain("Winter tyres");
+    const [task] = await notesTasks(
+      db,
+      owner.userId,
+      "2026-12-10",
+      "2026-12-11",
+    );
+    expect(task).toMatchObject({
+      pageId,
+      title: "Tyre change",
+      done: false,
+      when: { date: "2026-12-10", time: "10:30", endTime: "12:00" },
+    });
+    // A friend in the first workspace cannot see the page in the second one.
+    await expect(
+      taskToEvent(db, friend, { pageId, calendarId, timeZone: week.timeZone }),
+    ).rejects.toThrow("Task not found");
+    const { eventId: back } = await taskToEvent(db, owner, {
+      pageId,
+      calendarId,
+      timeZone: week.timeZone,
+    });
+    expect(await getEvent(db, owner, back)).toMatchObject({
+      title: "Tyre change",
+      startsAt: new Date("2026-12-10T08:30:00Z"),
+      endsAt: new Date("2026-12-10T10:00:00Z"),
+      allDay: false,
+    });
+    expect(
+      await notesTasks(db, owner.userId, "2026-12-10", "2026-12-11"),
+    ).toEqual([]);
+    const [kept] = (
+      await db.execute(sql`select id from notes.page where id = ${pageId}`)
+    ).rows;
+    expect(kept).toBeDefined();
+    // A task page with nothing written on it goes when it becomes an event.
+    const empty = await createNotesTask(db, owner, {
+      workspaceId: secondWorkspace,
+      title: "Call the bank",
+      when: { date: "2026-12-11", time: null, endDate: null, endTime: null },
+    });
+    await taskToEvent(db, owner, {
+      pageId: empty.pageId,
+      calendarId,
+      timeZone: week.timeZone,
+    });
+    const gone = await db.execute(
+      sql`select id from notes.page where id = ${empty.pageId}`,
+    );
+    expect(gone.rows).toEqual([]);
   });
 });
 

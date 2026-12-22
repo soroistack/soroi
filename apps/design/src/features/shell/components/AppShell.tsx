@@ -16,6 +16,7 @@ export function AppShell() {
           currentId: user.workspaceId,
           onSwitch: openWorkspace,
           reloadTo: "/",
+          itemNoun: { one: "board", other: "boards" },
         }}
         actions={
           <a

@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 const MORE = [
   {
-    name: "Soroi Desktop",
+    name: "Desktop",
     job: "20 desktop apps for Linux and macOS",
     summary:
       "A launcher, file browser, status bar, lock screen and more. Free, open source, no account.",
@@ -12,7 +12,7 @@ const MORE = [
     link: "desktop.soroi.dev",
   },
   {
-    name: "Soroi Auth",
+    name: "Auth",
     job: "Login for any TypeScript server",
     summary:
       "The package behind every Soroi login: passwords, Google, two-factor, workspaces, API tokens and MCP sign-in. MIT license.",

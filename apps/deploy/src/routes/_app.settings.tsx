@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AccountSettings } from "~/features/accounts/components/AccountSettings";
 import { CiTokensCard } from "~/features/apps/components/CiTokensCard";
 import { AiAgentsCard } from "~/features/mcp/components/AiAgentsCard";
+import { ApprovalLevelCard } from "~/features/workspaces/components/ApprovalLevelCard";
 import { WorkspaceSettings } from "~/features/workspaces/components/WorkspaceSettings";
 import { PageHeader } from "~/ui/PageHeader";
 
@@ -32,6 +33,7 @@ function RouteComponent() {
       />
       <AccountSettings name={user.name} email={user.email} />
       <WorkspaceSettings />
+      <ApprovalLevelCard />
       <CiTokensCard />
       <AiAgentsCard />
     </main>

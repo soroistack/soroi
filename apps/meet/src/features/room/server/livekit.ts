@@ -1,0 +1,127 @@
+import { createHmac } from "node:crypto";
+import { env } from "~/platform/env";
+
+export type ParticipantInfo = { guest: boolean };
+
+// LiveKit's grants, as in its access tokens. Only the ones Meet uses.
+type VideoGrant = {
+  room?: string;
+  roomJoin?: boolean;
+  roomList?: boolean;
+  canPublish?: boolean;
+  canSubscribe?: boolean;
+  canPublishData?: boolean;
+  canUpdateOwnMetadata?: boolean;
+};
+
+const base64url = (value: string | Buffer) =>
+  Buffer.from(value).toString("base64url");
+
+// A LiveKit access token: a JWT signed with HS256 by the API secret. Written here instead of
+// livekit-server-sdk, whose protobuf code took the build over the 2 GB of Deploy's builder.
+export function signLiveKitToken(
+  keys: { apiKey: string; apiSecret: string },
+  claims: {
+    identity?: string;
+    name?: string;
+    metadata?: string;
+    ttlSeconds: number;
+    video: VideoGrant;
+  },
+  now = Date.now(),
+) {
+  const issuedAt = Math.floor(now / 1000);
+  const header = base64url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+  const payload = base64url(
+    JSON.stringify({
+      iss: keys.apiKey,
+      sub: claims.identity,
+      name: claims.name,
+      metadata: claims.metadata,
+      nbf: issuedAt,
+      exp: issuedAt + claims.ttlSeconds,
+      video: claims.video,
+    }),
+  );
+  const signature = createHmac("sha256", keys.apiSecret)
+    .update(`${header}.${payload}`)
+    .digest("base64url");
+  return `${header}.${payload}.${signature}`;
+}
+
+const keys = () => ({
+  apiKey: env.LIVEKIT_API_KEY,
+  apiSecret: env.LIVEKIT_API_SECRET,
+});
+
+// One LiveKit room per meeting, named by the meeting id. LiveKit makes the room on the first join
+// and closes it when the last person leaves.
+export function joinToken(input: {
+  meetingId: string;
+  identity: string;
+  name: string;
+  guest: boolean;
+}) {
+  return signLiveKitToken(keys(), {
+    identity: input.identity,
+    name: input.name,
+    metadata: JSON.stringify({ guest: input.guest } satisfies ParticipantInfo),
+    // Only for joining. A call goes on after the token expires.
+    ttlSeconds: 600,
+    video: {
+      room: input.meetingId,
+      roomJoin: true,
+      canPublish: true,
+      canSubscribe: true,
+      canPublishData: true,
+      canUpdateOwnMetadata: false,
+    },
+  });
+}
+
+function apiUrl() {
+  return env.LIVEKIT_API_URL ?? env.LIVEKIT_URL.replace(/^ws/, "http");
+}
+
+type ListedRoom = {
+  name?: string;
+  numParticipants?: number;
+  num_participants?: number;
+};
+
+// How many people are in each meeting now, from LiveKit's RoomService (Twirp with JSON).
+// The list still shows when LiveKit is down.
+export async function peopleInRooms(meetingIds: string[]) {
+  const counts = new Map<string, number>();
+  if (meetingIds.length === 0) return counts;
+  try {
+    const token = signLiveKitToken(keys(), {
+      ttlSeconds: 60,
+      video: { roomList: true },
+    });
+    const response = await fetch(
+      `${apiUrl()}/twirp/livekit.RoomService/ListRooms`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ names: meetingIds }),
+        signal: AbortSignal.timeout(2000),
+      },
+    );
+    if (!response.ok) throw new Error(`LiveKit answered ${response.status}`);
+    const body = (await response.json()) as { rooms?: ListedRoom[] };
+    for (const room of body.rooms ?? []) {
+      if (room.name)
+        counts.set(
+          room.name,
+          room.numParticipants ?? room.num_participants ?? 0,
+        );
+    }
+  } catch (error) {
+    console.warn("Could not read the LiveKit rooms", error);
+  }
+  return counts;
+}

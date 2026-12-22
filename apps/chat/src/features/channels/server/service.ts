@@ -4,6 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { normalizeChannelName } from "~/features/channels/channel-name";
 import { channel, channelMember } from "~/features/channels/server/schema";
+import { authMember } from "~/features/members/server/auth-tables";
 import { memberRole } from "~/features/members/server/members";
 import { message } from "~/features/messages/server/schema";
 
@@ -446,4 +447,41 @@ export async function markRead(
         sql`${channelMember.lastReadSeq} < ${seq}`,
       ),
     );
+}
+
+/** How many conversations per workspace have messages the person has not read, in every workspace they are in. */
+export async function unreadChannelCounts(db: DbOrTx, userId: string) {
+  const rows = await db
+    .select({
+      workspaceId: channel.workspaceId,
+      unread: sql<number>`count(*)::int`,
+    })
+    .from(channel)
+    .innerJoin(
+      channelMember,
+      and(
+        eq(channelMember.channelId, channel.id),
+        eq(channelMember.userId, userId),
+      ),
+    )
+    .where(
+      and(
+        inArray(
+          channel.workspaceId,
+          db
+            .select({ id: authMember.workspaceId })
+            .from(authMember)
+            .where(eq(authMember.userId, userId)),
+        ),
+        isNull(channel.archivedAt),
+        sql`exists (
+          select 1 from ${message} x
+          where x.channel_id = ${channel.id} and x.parent_id is null and x.deleted_at is null
+            and x.seq > ${channelMember.lastReadSeq} and x.author_id <> ${userId})`,
+      ),
+    )
+    .groupBy(channel.workspaceId);
+  return Object.fromEntries(
+    rows.map((row) => [row.workspaceId, row.unread]),
+  ) as Record<string, number>;
 }

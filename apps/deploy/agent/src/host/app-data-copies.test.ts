@@ -39,10 +39,12 @@ function scene(
       call: HostCall,
     ) => { code?: number; stderr?: string } | undefined;
     uploads?: (number | null)[];
+    links?: Record<string, string>;
   } = {},
 ) {
   return createHostTestContext({
     uploads: options.uploads,
+    links: options.links,
     sqlite: {
       [MOUNT]: [{ path: "db/errors.sqlite", sizeBytes: 50 * 1024 ** 2 }],
     },
@@ -104,7 +106,7 @@ describe("uploadAppData", () => {
     const tar = lines.findIndex((line) => line.startsWith("tar "));
     expect(tar).toBeGreaterThan(unpause);
     expect(lines[copy]).toBe(
-      `cp --parents --preserve=all --sparse=always -- ${MOUNT}/db/errors.sqlite ${MOUNT}/db/errors.sqlite-wal ${DIR}/snapshot`,
+      `cp --parents --no-dereference --preserve=all --sparse=always -- ${MOUNT}/db/errors.sqlite ${MOUNT}/db/errors.sqlite-wal ${DIR}/snapshot`,
     );
 
     expect(host.files.get(`${DIR}/exclude`)).toBeUndefined();
@@ -134,6 +136,19 @@ describe("uploadAppData", () => {
       { url: ERRORS_URL, path: `${DIR}/data.tar.gpg` },
     ]);
     expect(host.removed).toContain(DIR);
+  });
+
+  it("leaves out a -wal file the app pointed at a host file", async () => {
+    const host = scene({
+      links: {
+        [`${MOUNT}/db/errors.sqlite-wal`]: "/root/soroi/apps/deploy/.env",
+      },
+    });
+    await uploadAppData(host.ctx, command());
+
+    expect(host.lines().find((line) => line.startsWith("cp "))).toBe(
+      `cp --parents --no-dereference --preserve=all --sparse=always -- ${MOUNT}/db/errors.sqlite ${DIR}/snapshot`,
+    );
   });
 
   it("never pauses an app without SQLite files and archives its folder as it is", async () => {

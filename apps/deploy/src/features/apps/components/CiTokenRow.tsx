@@ -2,6 +2,7 @@ import type { CiTokensData } from "~/features/apps/components/app-detail-types";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
 import { CiTokenAppPicker } from "~/features/apps/components/CiTokenAppPicker";
 import { TimeAgo } from "~/features/databases/components/TimeAgo";
 import { useTRPC } from "~/platform/trpc-client";
@@ -33,6 +34,11 @@ export function CiTokenRow({
       },
       onError: (error) => toast.error(error.message),
     }),
+  );
+  useResumeAfterReauth<{ tokenId: string; appIds: string[] }>(
+    trpc.apps.setCiTokenApps.mutationKey(),
+    setApps.mutate,
+    (input) => input.tokenId === token.id,
   );
   const revoke = useMutation(trpc.apps.revokeCiToken.mutationOptions());
   const names = apps

@@ -1,12 +1,22 @@
 import { TRPCError } from "@trpc/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod/v4";
 import { ingestEvent } from "~/features/events/server/ingest";
 import { buildAiPrompt } from "~/features/issues/ai-prompt";
 import { ISSUE_TABS } from "~/features/issues/issue-tabs";
-import { getIssue, listIssues } from "~/features/issues/server/queries";
-import { issue } from "~/platform/schema";
-import { createTRPCRouter, projectProcedure } from "~/platform/trpc";
+import {
+  getIssue,
+  issueCounts,
+  listEnvironments,
+  listIssues,
+} from "~/features/issues/server/queries";
+import { listReports } from "~/features/reports/server/reports";
+import { issue, project } from "~/platform/schema";
+import {
+  createTRPCRouter,
+  memberProcedure,
+  projectProcedure,
+} from "~/platform/trpc";
 
 export const issuesRouter = createTRPCRouter({
   list: projectProcedure
@@ -14,11 +24,44 @@ export const issuesRouter = createTRPCRouter({
       z.object({
         tab: z.enum(ISSUE_TABS).default("inbox"),
         query: z.string().max(200).optional(),
+        environment: z.string().max(60).optional(),
       }),
     )
     .query(({ ctx, input }) => {
       const now = new Date();
-      return { now, issues: listIssues(ctx.db, ctx.project.id, input, now) };
+      const scope = { projectId: ctx.project.id };
+      return {
+        now,
+        issues: listIssues(ctx.db, scope, input, now),
+        counts: issueCounts(ctx.db, scope, input.environment),
+        environments: listEnvironments(ctx.db, scope),
+      };
+    }),
+
+  listAll: memberProcedure
+    .input(
+      z.object({
+        tab: z.enum(ISSUE_TABS).default("inbox"),
+        query: z.string().max(200).optional(),
+        environment: z.string().max(60).optional(),
+      }),
+    )
+    .query(({ ctx, input }) => {
+      const now = new Date();
+      const scope = { workspaceId: ctx.workspaceId };
+      const projectCount = ctx.db
+        .select({ count: sql<number>`count(*)` })
+        .from(project)
+        .where(eq(project.workspaceId, ctx.workspaceId))
+        .get();
+      return {
+        now,
+        issues: listIssues(ctx.db, scope, input, now),
+        counts: issueCounts(ctx.db, scope, input.environment),
+        environments: listEnvironments(ctx.db, scope),
+        reports: listReports(ctx.db, scope, 5),
+        projectCount: projectCount?.count ?? 0,
+      };
     }),
 
   get: projectProcedure

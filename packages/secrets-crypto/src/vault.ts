@@ -1,6 +1,7 @@
 import { isSealed, openSealed, openSym, sealSym, sealTo } from "./box";
 import type { Keypair } from "./types";
 import { fromUtf8 } from "./encoding";
+import type { Passkey } from "./passkeys";
 
 export const contexts = {
   vaultKey: (vaultId: string, keyVersion: number) =>
@@ -35,6 +36,7 @@ export interface ItemData {
   fields: ItemField[];
   notes: string;
   tags: string[];
+  passkeys?: Passkey[];
   [extra: string]: unknown;
 }
 

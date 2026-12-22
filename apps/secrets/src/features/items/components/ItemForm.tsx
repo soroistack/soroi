@@ -1,14 +1,19 @@
 import type { ItemData, ItemKind } from "@soroi/secrets-crypto";
-import { newOtpField, normalizeOtp, otpField } from "@soroi/secrets-crypto";
 import { useId, useState } from "react";
+import {
+  newOtpField,
+  normalizeOtp,
+  otpField,
+  passkeysOf,
+} from "@soroi/secrets-crypto";
 import { Button, cn, inputClasses, Modal, TextField } from "@soroi/ui";
 import { Dices } from "lucide-react";
+import { generatePassword } from "~/features/items/generate-password";
 import {
   ITEM_KIND_LIST,
   ITEM_KINDS,
   primaryValue,
 } from "~/features/items/item-kinds";
-import { generatePassword } from "~/features/items/generate-password";
 import { OtpField } from "~/features/otp/components/OtpField";
 
 export function ItemForm({
@@ -28,6 +33,8 @@ export function ItemForm({
   const [saving, setSaving] = useState(false);
   const config = ITEM_KINDS[kind];
   const secretId = useId();
+  // A login made with a passkey may have no password.
+  const secretRequired = !(initial && passkeysOf(initial).length > 0);
 
   async function submit(form: FormData) {
     const text = (name: string) => String(form.get(name) ?? "").trim();
@@ -145,7 +152,7 @@ export function ItemForm({
               id={secretId}
               value={secret}
               onChange={(event) => setSecret(event.target.value)}
-              required
+              required={secretRequired}
               rows={6}
               spellCheck={false}
               className={cn(inputClasses, "min-h-32 py-2 font-mono")}
@@ -155,7 +162,7 @@ export function ItemForm({
               id={secretId}
               value={secret}
               onChange={(event) => setSecret(event.target.value)}
-              required
+              required={secretRequired}
               autoComplete="off"
               spellCheck={false}
               className={cn(inputClasses, "h-10 font-mono")}

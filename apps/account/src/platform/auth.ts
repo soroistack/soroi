@@ -1,6 +1,7 @@
 import { createAuth, google, password, pg } from "@soroi/auth";
 import { tanstackStart } from "@soroi/auth/tanstack";
 import { suiteOrigins } from "@soroi/suite/urls";
+import { lockToBrowser } from "~/platform/browser-lock";
 import { pool } from "~/platform/db";
 import { accountEmail } from "~/platform/email";
 import { env } from "~/platform/env";
@@ -22,7 +23,7 @@ export const auth = createAuth({
   url: env.BASE_URL,
   secret: env.AUTH_SECRET,
   db: pg(pool),
-  framework: tanstackStart(),
+  framework: lockToBrowser(tanstackStart()),
   appName: "Soroi",
   methods: [
     password({ verifyEmail: true }),

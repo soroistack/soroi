@@ -18,7 +18,7 @@ cd soroi/ops/self-host
 cp .env.example .env
 ```
 
-In `.env`, set your domain, the apps and three secrets. Make each secret with `openssl rand -base64 32`. The apps are: notes, issues, translate, secrets, design, posts, calendar, docs, sheets, photos, split, map, time, chat, analytics, errors. Calendar starts Notes too, because it shows the dated pages of Notes.
+In `.env`, set your domain, the apps and three secrets. Make each secret with `openssl rand -base64 32`. The apps are: notes, issues, translate, secrets, design, posts, calendar, docs, files, pdf, slides, sheets, photos, split, map, time, chat, support, meet, analytics, errors (Soroi Monitor: errors, uptime checks and status pages on status.<domain>). Calendar starts Notes too, because it shows the dated pages of Notes.
 
 ```sh
 SOROI_DOMAIN=example.com
@@ -48,7 +48,10 @@ Open https://account.example.com, sign in and create a workspace. Change the pas
 | `SOROI_DB_PASSWORD` | The password of the apps' own database roles. |
 | `SOROI_VERSION` | Optional. An image tag: a commit of this repository. Default: `main`. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Sign-in with Google. Redirect URL: `https://account.<domain>/auth/google/callback`. |
+| `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Soroi Meet only. The keys of its LiveKit media server. Make the secret with `openssl rand -base64 32`. |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Optional. E-mail through Resend. It turns on sign-up, invites by e-mail and password reset. |
+
+Soroi Meet runs its own media server, LiveKit, next to it. Open ports 7881 (TCP) and 7882 (UDP) on the server's firewall: audio and video go straight there. Browsers find it at `livekit.<domain>`, which the wildcard record covers.
 
 To add an app later, add it to `COMPOSE_PROFILES` and run `docker compose up -d` again.
 
@@ -61,7 +64,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Back up the database with `pg_dumpall`. Photos keeps the originals in the `photos` volume, Chat its files in the `chat` volume, and Errors keeps its data in the `errors` volume. Copy those too.
+Back up the database with `pg_dumpall`. Photos keeps the originals in the `photos` volume, Chat its files in the `chat` volume, and Monitor keeps its error data in the `errors` volume. Copy those too.
 
 ```sh
 docker compose exec postgres pg_dumpall -U postgres > soroi.sql

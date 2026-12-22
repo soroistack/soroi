@@ -19,6 +19,7 @@ export function AppShell() {
           currentId: session.workspace?.id ?? null,
           onSwitch: openWorkspace,
           reloadTo: "/",
+          itemNoun: { one: "page", other: "pages" },
         }}
         actions={<CommandPalette />}
         user={session.user}

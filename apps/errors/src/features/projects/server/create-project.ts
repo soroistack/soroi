@@ -15,13 +15,22 @@ function slugify(name: string) {
   );
 }
 
+// /api/sdk/events is the SDK's route, so no project may be called "sdk".
+const RESERVED = new Set(["sdk"]);
+
 // Project ids are unique across workspaces, so a taken slug gets a number.
 export function createProject(
   db: Db,
-  input: { workspaceId: string; name: string; platform: PlatformId },
+  input: {
+    workspaceId: string;
+    name: string;
+    platform: PlatformId;
+    soroiKeyId?: string;
+  },
 ) {
   const base = slugify(input.name);
   const exists = (candidate: string) =>
+    RESERVED.has(candidate) ||
     db
       .select({ id: project.id })
       .from(project)
@@ -37,6 +46,7 @@ export function createProject(
       name: input.name,
       platform: input.platform,
       publicKey,
+      soroiKeyId: input.soroiKeyId,
     })
     .run();
   return { id, publicKey };

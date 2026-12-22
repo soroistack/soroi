@@ -1,8 +1,10 @@
 import type { ShareAccess } from "~/features/prototypes/prototypes";
+import { appUrl } from "@soroi/suite/urls";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Copy, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { copyText } from "~/features/sharing/clipboard";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -12,12 +14,12 @@ const ROWS: { access: ShareAccess; title: string; text: string }[] = [
   {
     access: "view",
     title: "View link",
-    text: "Anyone with the link sees the options and can copy their HTML into their own AI. No account needed.",
+    text: "Anyone with the link sees the board and the cursors on it. No account needed.",
   },
   {
     access: "edit",
     title: "Edit link",
-    text: "People who open it signed in to Soroi can tweak the options, and their own agent can change them.",
+    text: "People who open it signed in to Soroi can have their own agent change the board over MCP.",
   },
 ];
 
@@ -43,7 +45,7 @@ export function ShareDialog({
 
   return (
     <Dialog
-      title="Share this prototype"
+      title="Share this board"
       description="Turning a link off ends it for good, and takes the access away from the people who came in with it."
       trigger={
         <Button size="sm">
@@ -58,7 +60,9 @@ export function ShareDialog({
           const pending =
             setShare.isPending && setShare.variables.access === row.access;
           const on = pending ? setShare.variables.on : token !== null;
-          const url = token ? `${window.location.origin}/s/${token}` : null;
+          const url = token
+            ? appUrl("design", SOROI_DOMAIN, `/s/${token}`)
+            : null;
           return (
             <div key={row.access} className="flex flex-col gap-2">
               <label className="flex cursor-pointer items-start gap-3">

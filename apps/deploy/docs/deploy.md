@@ -253,7 +253,7 @@ github.com → Settings → Developer settings → GitHub Apps → New (under th
 
 | Field                                                  | Value                                                                                                                      |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Name | `Soroi Deploy` (slug `soroi-deploy` → `GITHUB_APP_SLUG`) |
+| Name                                                   | `Soroi Deploy` (slug `soroi-deploy` → `GITHUB_APP_SLUG`)                                                                   |
 | Homepage URL                                           | `https://deploy.soroi.dev`                                                                                                 |
 | Callback URL                                           | `https://deploy.soroi.dev/api/git/github/setup`                                                                            |
 | Request user authorization (OAuth) during installation | **on** (production requires it: it proves the person owns the installation)                                                |

@@ -1,14 +1,21 @@
 import type { QueryClient } from "@tanstack/react-query";
+import { readPinnedApps } from "@soroi/suite";
 import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod/v4";
-import { accountLoginUrl, accountUrl } from "~/features/accounts/accounts";
+import {
+  accountLoginUrl,
+  accountUrl,
+  unlockUrl,
+} from "~/features/accounts/accounts";
 import {
   colorFromHeaders,
+  sessionViewer,
   soroiAuth,
-  viewerFromHeaders,
 } from "~/features/accounts/server/auth";
+import { isUnlockedBrowser } from "~/features/accounts/server/browser-lock";
+import { identityConnection } from "~/features/accounts/server/identity-db";
 import { getIdentityWorkspace } from "~/features/accounts/server/service";
 import {
   listSoroiWorkspaces,
@@ -20,14 +27,14 @@ import { db } from "~/platform/db";
 // The Start compiler replaces the handlers with RPC calls in the client bundle.
 
 // Sends signed-out visitors to the Soroi Account login and brings them back to `redirect` afterwards.
-// A workspace without Deploy goes to /not-enabled. With `allowSignedOut` ("/" and its landing page)
+// A workspace without Deploy goes to /not-enabled, a browser that Account has not confirmed to /unlock. With `allowSignedOut` ("/" and its landing page)
 // a signed-out visitor gets `user: null`.
 export const requireUser = createServerFn({ method: "GET" })
   .validator(
     z.object({ redirect: z.string(), allowSignedOut: z.boolean().optional() }),
   )
   .handler(async ({ data }) => {
-    const viewer = await viewerFromHeaders(getRequestHeaders());
+    const viewer = await sessionViewer(getRequestHeaders());
     if (!viewer) {
       if (data.allowSignedOut) return { user: null };
       throw redirect({ href: accountLoginUrl(data.redirect) });
@@ -42,13 +49,16 @@ export const requireUser = createServerFn({ method: "GET" })
         throw redirect({ to: "/not-enabled" });
       throw redirect({ href: accountUrl("/welcome") });
     }
+    if (!isUnlockedBrowser(getRequestHeaders())) {
+      throw redirect({ href: unlockUrl(data.redirect), reloadDocument: true });
+    }
     const { id, name, email } = viewer.user;
-    const color = await colorFromHeaders(
-      getRequestHeaders(),
-      viewer.session.workspaceId,
-      id,
-    );
-    return { user: { id, name, email, color } };
+    const { pool } = await identityConnection();
+    const [color, pinnedApps] = await Promise.all([
+      colorFromHeaders(getRequestHeaders(), viewer.session.workspaceId, id),
+      readPinnedApps(pool, id),
+    ]);
+    return { user: { id, name, email, color, pinnedApps } };
   });
 
 type SignedIn = Awaited<ReturnType<typeof requireUser>>;
@@ -77,7 +87,7 @@ export async function cachedUser(
 // For /not-enabled. Sends the visitor on when Deploy is on for the active workspace after all.
 export const getNotEnabledWorkspace = createServerFn({ method: "GET" }).handler(
   async () => {
-    const viewer = await viewerFromHeaders(getRequestHeaders());
+    const viewer = await sessionViewer(getRequestHeaders());
     if (!viewer) throw redirect({ href: accountLoginUrl("/") });
     const workspaceId = viewer.session.workspaceId;
     const access = await workspaceAccess(db, viewer.user.id, workspaceId);
@@ -87,7 +97,7 @@ export const getNotEnabledWorkspace = createServerFn({ method: "GET" }).handler(
     }
     const [workspace, workspaces] = await Promise.all([
       getIdentityWorkspace(workspaceId),
-      listSoroiWorkspaces(viewer.user.id),
+      listSoroiWorkspaces(db, viewer.user.id),
     ]);
     return {
       email: viewer.user.email,

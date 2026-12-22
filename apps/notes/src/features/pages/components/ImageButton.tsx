@@ -6,7 +6,13 @@ import { toast } from "sonner";
 import { IMAGE_TYPES } from "~/features/files/file-limits";
 import { uploadImage } from "~/features/files/upload-image";
 
-export function ImageButton({ editor }: { editor: Editor | null }) {
+export function ImageButton({
+  editor,
+  pageId,
+}: {
+  editor: Editor | null;
+  pageId: string;
+}) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
@@ -29,7 +35,7 @@ export function ImageButton({ editor }: { editor: Editor | null }) {
           const files = Array.from(event.target.files ?? []);
           event.target.value = "";
           for (const file of files) {
-            uploadImage(file).then(
+            uploadImage(file, pageId).then(
               (src) => editor?.chain().focus().setImage({ src }).run(),
               (error: Error) => toast.error(error.message),
             );

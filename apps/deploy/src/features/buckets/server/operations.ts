@@ -18,6 +18,7 @@ import {
   appsUsingBucket,
   assertBucketsAllowed,
   findAppBucket,
+  countAllBuckets,
   findBucketByName,
   getOwnedBucket,
   requireStorage,
@@ -27,8 +28,11 @@ import {
   FREE,
 } from "~/features/operations/server/define-operation";
 
-const BILLING_LINE =
-  "Object Storage is billed separately, by its own price list. This plan shows no price for it";
+// Soroi Deploy cannot quote Object Storage, so the plan names the fee instead of calling it free.
+const FIRST_BUCKET_LINE =
+  "Starts the Object Storage base fee: app storage has no bucket yet. It is billed by its own price list while any bucket exists, also when the bucket stays empty";
+const MORE_BUCKETS_LINE =
+  "No new base fee: app storage already has a bucket. Storage and traffic over the included amount are billed by the Object Storage price list";
 
 const SHARED_KEYS_LINE =
   "The app's keys open every bucket in app storage. Folders keep apps apart by convention, not by access rules";
@@ -97,16 +101,17 @@ export function createBucketOperations(deps: BucketDeps = {}) {
       await assertBucketsAllowed(actor);
       await requireStorage(deps);
       await assertNameFree(db, input.name);
+      const first = (await countAllBuckets(db)) === 0;
       return {
         summary: `Create bucket "${input.name}"`,
         effects: [
           `Create the private bucket "${input.name}" in ${bucketLocationLabel(input.location)}`,
           "Nothing in it is public. Apps reach it with S3 keys after you attach it",
-          BILLING_LINE,
+          first ? FIRST_BUCKET_LINE : MORE_BUCKETS_LINE,
         ],
         destructive: false,
         paid: true,
-        cost: FREE,
+        cost: first ? { ...FREE, billedSeparately: true } : FREE,
         subject: bucketSubject(input),
       };
     },
@@ -118,7 +123,9 @@ export function createBucketOperations(deps: BucketDeps = {}) {
       // "owned" means the project has it, perhaps for another workspace. Dokkr never claims it.
       if (!created.ok) {
         throw conflict(
-          `The bucket name "${input.name}" is taken. Choose another.`,
+          created.reason === "full"
+            ? `${bucketLocationLabel(input.location)} has no room for new buckets right now. Pick another location or try again later.`
+            : `The bucket name "${input.name}" is taken. Choose another.`,
         );
       }
       const [row] = await db

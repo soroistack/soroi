@@ -3,8 +3,8 @@ import type { Actor } from "~/features/operations/operations";
 
 export type McpActor = Extract<Actor, { type: "mcp" }>;
 
-// The agent acts as the person, through the connection Account names. Paid plans always wait for
-// a person: Account has no per-agent auto-approve cap yet.
+// The agent acts as the person, through the connection Account names. Paid plans wait for a
+// person in Deploy: Account has no per-agent auto-approve cap yet.
 export function actorFromRelay(
   claims: Pick<
     RelayClaims,

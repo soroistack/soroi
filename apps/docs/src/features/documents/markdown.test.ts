@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { docToMarkdown, markdownToDoc } from "~/features/documents/markdown";
+import {
+  docToMarkdown,
+  importMarkdown,
+  markdownToDoc,
+} from "~/features/documents/markdown";
 
 const roundTrip = (markdown: string) => docToMarkdown(markdownToDoc(markdown));
 
@@ -86,5 +90,18 @@ describe("docToMarkdown", () => {
     };
     expect(docToMarkdown(doc)).toBe("a\\*b\\_c \\[x\\]");
     expect(roundTrip("a\\*b\\_c \\[x\\]")).toBe("a\\*b\\_c \\[x\\]");
+  });
+});
+
+describe("importMarkdown", () => {
+  it("takes the title from the file name and drops images next to the file", async () => {
+    const file = new File(
+      ["# Notes\n\n![shot](shot.png)\n\n![logo](https://soroi.dev/logo.png)"],
+      "meeting notes.md",
+    );
+    const { title, body } = await importMarkdown(file);
+    expect(title).toBe("meeting notes");
+    expect(body.content?.map((node) => node.type)).toEqual(["heading", "image"]);
+    expect(body.content?.[1]?.attrs?.src).toBe("https://soroi.dev/logo.png");
   });
 });

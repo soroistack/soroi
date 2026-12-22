@@ -68,7 +68,7 @@ export function AppActions({ app, onDeployStarted }: AppActionsProps) {
               ? `Deploy ${app.pendingImage.image}, which waits for a deploy`
               : canDeploy
                 ? "Deploy the current image again"
-                : "Image apps deploy from CI. See the CI tab."
+                : "Image apps deploy from CI. See the Deploy method tab."
         }
         onClick={() =>
           void deploy.start({

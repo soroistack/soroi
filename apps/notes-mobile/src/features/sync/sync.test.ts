@@ -75,6 +75,7 @@ function fakeServer(): Remote & {
         updatedAt: at(),
         doc: { type: "doc", content: [] },
         shareId: null,
+        plan: null,
       };
       pages.set(id, page);
       return { id, title, updatedAt: page.updatedAt };
@@ -87,6 +88,11 @@ function fakeServer(): Remote & {
       const next = { ...p, title, doc: structuredClone(doc), updatedAt: at() };
       pages.set(id, next);
       return { id, title, updatedAt: next.updatedAt };
+    },
+    setPlan: async (id, plan) => {
+      const p = pages.get(id);
+      if (!p) throw apiError("server", "Page not found.");
+      pages.set(id, { ...p, plan: structuredClone(plan), updatedAt: at() });
     },
     remove: async (id) => void pages.delete(id),
     upload: async (file) => `/files/${file.name}`,
@@ -107,6 +113,7 @@ const local = (
   remoteAt: null,
   dirty: true,
   version: 1,
+  plan: null,
 });
 
 const linkTo = (id: string, src?: string): DocNode => ({
@@ -117,7 +124,39 @@ const linkTo = (id: string, src?: string): DocNode => ({
   ],
 });
 
+const meeting = {
+  when: {
+    date: "2026-12-08",
+    time: "10:00",
+    endDate: null,
+    endTime: null,
+    remind: 10,
+  },
+  done: false,
+};
+
 describe("sync", () => {
+  it("sends the plan up and brings Calendar's change down", async () => {
+    const store = memoryStore();
+    const server = fakeServer();
+    await store.insert({ ...local("a", "Dentist"), plan: meeting });
+    await runSync(store, server);
+    const a = store.all[0]!;
+    const remote = server.pages.get(a.remoteId!)!;
+    expect(remote.plan).toEqual(meeting);
+    // The update after setPlan gives the newest time, so the next sync downloads nothing.
+    expect(a.remoteAt).toBe(remote.updatedAt);
+    expect(a.dirty).toBe(false);
+
+    server.pages.set(a.remoteId!, {
+      ...remote,
+      plan: { ...meeting, done: true },
+      updatedAt: "2026-12-03T11:00:00.000Z",
+    });
+    await runSync(store, server);
+    expect(store.all[0]!.plan?.done).toBe(true);
+  });
+
   it("pushes new pages with links and images in server terms", async () => {
     const store = memoryStore();
     const server = fakeServer();

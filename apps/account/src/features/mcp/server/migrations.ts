@@ -1,9 +1,11 @@
 import type pg from "pg";
+import type { Migration } from "~/platform/schema-migrations";
+import { migrateSchema } from "~/platform/schema-migrations";
 
 // Account's own tables for the Soroi MCP, in schema "mcp" of the identity database.
 // The OAuth clients and tokens stay in "auth", where @soroi/auth makes them.
 // Append only. Never edit a migration that has shipped; add a new one.
-const migrations: { id: number; statements: string[] }[] = [
+const migrations: Migration[] = [
   {
     id: 1,
     statements: [
@@ -66,34 +68,31 @@ const migrations: { id: number; statements: string[] }[] = [
          and (select count(*) from auth.members o where o.user_id = c.user_id) = 1`,
     ],
   },
+  {
+    id: 4,
+    statements: [
+      // The person's clock: '24h' or '12h', null for the default 24-hour. Every app may read it.
+      `alter table auth.users add column if not exists time_format text check (time_format in ('24h', '12h'))`,
+    ],
+  },
+  {
+    id: 5,
+    statements: [
+      // A member's own name in one workspace, null for the account name. Every app may read it.
+      `alter table auth.members add column if not exists name text`,
+    ],
+  },
+  {
+    id: 6,
+    statements: [
+      // App ids in the person's order, null or empty for no pins. Every app may read it.
+      `alter table auth.users add column if not exists pinned_apps text[]`,
+      // The answers to the sign-up question, empty when skipped, null when never asked. Only Account reads it.
+      `alter table auth.users add column if not exists signup_uses text[]`,
+    ],
+  },
 ];
 
-export async function migrateMcp(pool: pg.Pool) {
-  const client = await pool.connect();
-  try {
-    await client.query("begin");
-    await client.query("create schema if not exists mcp");
-    await client.query(
-      "create table if not exists mcp.migrations (id integer primary key, applied_at timestamptz not null default now())",
-    );
-    // Two deploys that start at once must not run a migration twice.
-    await client.query("lock table mcp.migrations in exclusive mode");
-    const { rows } = await client.query<{ id: number }>(
-      "select coalesce(max(id), 0) as id from mcp.migrations",
-    );
-    const applied = rows[0]?.id ?? 0;
-    for (const migration of migrations.filter((m) => m.id > applied)) {
-      for (const statement of migration.statements)
-        await client.query(statement);
-      await client.query("insert into mcp.migrations (id) values ($1)", [
-        migration.id,
-      ]);
-    }
-    await client.query("commit");
-  } catch (error) {
-    await client.query("rollback");
-    throw error;
-  } finally {
-    client.release();
-  }
+export function migrateMcp(pool: pg.Pool) {
+  return migrateSchema(pool, "mcp", migrations);
 }

@@ -4,7 +4,15 @@ import { suiteLinks } from "@soroi/suite";
 import { cn, Kbd, Modal, onOpenSuiteSwitcher } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { AtSign, CornerDownLeft, Hash, List, Search, User } from "lucide-react";
+import {
+  AtSign,
+  CornerDownLeft,
+  Hash,
+  List,
+  Search,
+  Smile,
+  User,
+} from "lucide-react";
 import { useMembers } from "~/features/members/components/use-members";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
@@ -84,6 +92,13 @@ export function CommandPalette() {
       label: "All channels",
       icon: List,
       to: "/channels",
+    },
+    {
+      kind: "page" as const,
+      id: "emojis",
+      label: "Emojis",
+      icon: Smile,
+      to: "/emojis",
     },
   ].filter((row) => matches(row.label));
   const apps = suiteLinks("chat", SOROI_DOMAIN)

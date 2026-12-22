@@ -10,6 +10,11 @@ const searchSchema = z.object({
   // Week when missing, so plain links to "/" need no search params.
   view: z.enum(VIEWS).optional().catch(undefined),
   date: z.string().refine(isDayKey).optional().catch(undefined),
+  // A new event to fill in, from a link of another app (Soroi Meet's "Calendar" button).
+  title: z.string().max(200).optional().catch(undefined),
+  start: z.iso.datetime({ offset: true }).optional().catch(undefined),
+  end: z.iso.datetime({ offset: true }).optional().catch(undefined),
+  place: z.string().max(200).optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/_app/")({

@@ -8,7 +8,7 @@ import { accountDatabaseRole, suiteApps } from "@soroi/suite/apps";
 // Apps see who is signed in. They never see password hashes, second factors or e-mail links.
 const READ_AUTH = [
   "grant usage on schema auth to {role}",
-  "grant select (id, email, email_verified_at, name, image, has_password, created_at) on auth.users to {role}",
+  "grant select (id, email, email_verified_at, name, image, has_password, created_at, time_format, pinned_apps) on auth.users to {role}",
   "grant select on auth.workspaces, auth.members to {role}",
   // Apps read and renew sessions, switch the workspace and sign out. They cannot make a session.
   "grant select, delete on auth.sessions to {role}",
@@ -18,7 +18,7 @@ const READ_AUTH = [
 // Tenants keep their migration journals in the shared "drizzle" schema, one table each.
 const TENANT = ["grant usage, create on schema drizzle to {role}"];
 
-// Calendar, Docs, Secrets, Sheets, Split and Time make API tokens for their desktop and phone apps and read them on each call.
+// Calendar, Docs, PDF, Secrets, Sheets, Split and Time make API tokens for their desktop and phone apps and read them on each call.
 // Each app's token prefix keeps its tokens out of the other apps.
 const API_TOKENS = [
   "grant select, insert, delete on auth.api_tokens to {role}",
@@ -26,14 +26,37 @@ const API_TOKENS = [
   "grant select, insert, update, delete on auth.rate_limits to {role}",
 ];
 
+// Errors, Analytics and Issues check Soroi project keys from the SDK. They see the secret key's hash only.
+// The update reads last_used_at in its WHERE, so select needs that column too.
+const PROJECT_KEYS = [
+  "grant usage on schema keys to {role}",
+  "grant select (id, workspace_id, name, public_key, secret_hash, products, created_by, revoked_at, last_used_at) on keys.project_keys to {role}",
+  "grant update (last_used_at) on keys.project_keys to {role}",
+];
+
+// Deploy shows the SDK keys page: it makes and revokes keys. Account keeps the migrations and the e-mail sends.
+const MANAGE_PROJECT_KEYS = [
+  "grant usage on schema keys to {role}",
+  "grant select, insert on keys.project_keys to {role}",
+  "grant update (revoked_at, last_used_at) on keys.project_keys to {role}",
+];
+
 const EXTRA: Partial<Record<string, string[]>> = {
   // Deleting a workspace deletes its secrets.
-  secrets: [...API_TOKENS, "grant references (id) on auth.workspaces to {role}"],
+  secrets: [
+    ...API_TOKENS,
+    "grant references (id) on auth.workspaces to {role}",
+  ],
   calendar: API_TOKENS,
   docs: API_TOKENS,
+  pdf: API_TOKENS,
   sheets: API_TOKENS,
   split: API_TOKENS,
   time: API_TOKENS,
+  errors: PROJECT_KEYS,
+  analytics: PROJECT_KEYS,
+  issues: PROJECT_KEYS,
+  deploy: MANAGE_PROJECT_KEYS,
 };
 
 export async function grantAppAccess(pool: pg.Pool) {

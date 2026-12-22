@@ -1,4 +1,5 @@
 import type { Db } from "~/platform/db";
+import type { StatusDbOrTx } from "~/platform/postgres";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod/v4";
 import { PLATFORM_IDS } from "~/features/docs/platform-ids";
@@ -10,6 +11,7 @@ import {
   projectDsn,
 } from "~/features/projects/server/create-project";
 import { projectSummaries } from "~/features/projects/server/summaries";
+import { getReport, listReports } from "~/features/reports/server/reports";
 import { issue, project } from "~/platform/schema";
 
 // The person and agent behind one MCP call, from Account's relay token.
@@ -21,6 +23,7 @@ export interface McpActor {
 
 export interface ToolContext {
   db: Db;
+  statusDb: StatusDbOrTx;
   actor: McpActor;
   baseUrl: string;
 }
@@ -41,11 +44,11 @@ export interface McpTool<TInput = unknown> {
   run(ctx: ToolContext, input: TInput): Promise<ToolOutput>;
 }
 
-function defineTool<TInput>(tool: McpTool<TInput>) {
+export function defineTool<TInput>(tool: McpTool<TInput>) {
   return tool as McpTool;
 }
 
-const fail = (text: string): ToolOutput => ({ isError: true, text });
+export const fail = (text: string): ToolOutput => ({ isError: true, text });
 
 const issueUrl = (ctx: ToolContext, projectId: string, issueId: number) =>
   `${ctx.baseUrl}/p/${projectId}/issues/${issueId}`;
@@ -141,10 +144,12 @@ export const tools: McpTool[] = [
     name: "list_issues",
     title: "List issues",
     description:
-      "Lists a project's error issues, regressions first, then by last seen. inbox holds new and regressed issues.",
+      "Lists error issues. With a project: regressions first, then by last seen. Without one: every project of the workspace, newest first. inbox holds new and regressed issues.",
     write: false,
     input: z.object({
-      project: projectRef,
+      project: projectRef
+        .optional()
+        .describe("Project name or id. Leave it out for all projects."),
       tab: z.enum(ISSUE_TABS).default("inbox"),
       query: z
         .string()
@@ -153,23 +158,31 @@ export const tools: McpTool[] = [
         .describe("Words in the title, message or culprit."),
     }),
     run: async (ctx, input) => {
-      const found = projectByRef(ctx, input.project);
-      if (!found) return noProject(input.project);
+      const found =
+        input.project === undefined
+          ? undefined
+          : projectByRef(ctx, input.project);
+      if (input.project !== undefined && !found)
+        return noProject(input.project);
       const rows = listIssues(
         ctx.db,
-        found.id,
+        found
+          ? { projectId: found.id }
+          : { workspaceId: ctx.actor.workspaceId },
         { tab: input.tab, query: input.query },
         new Date(),
       );
+      const where = found ? found.name : "all projects";
       return {
         text:
           rows.length === 0
-            ? `No ${input.tab} issues in ${found.name}.`
-            : `${rows.length} issue${rows.length === 1 ? "" : "s"} in ${found.name}.`,
+            ? `No ${input.tab} issues in ${where}.`
+            : `${rows.length} issue${rows.length === 1 ? "" : "s"} in ${where}.`,
         data:
           rows.length === 0
             ? undefined
             : rows.map((row) => ({
+                project: row.projectId,
                 issue: row.id,
                 title: row.title,
                 message: row.subtitle,
@@ -180,8 +193,63 @@ export const tools: McpTool[] = [
                 users: row.userCount,
                 firstSeen: row.firstSeen,
                 lastSeen: row.lastSeen,
-                url: issueUrl(ctx, found.id, row.id),
+                url: issueUrl(ctx, row.projectId, row.id),
               })),
+      };
+    },
+  }),
+  defineTool({
+    name: "list_reports",
+    title: "List bug reports",
+    description:
+      "Lists the bug reports that people wrote in a project's app, newest first, with their breadcrumbs and the issue of the last error before the report.",
+    write: false,
+    input: z.object({
+      project: projectRef,
+      limit: z.number().int().min(1).max(100).default(20),
+    }),
+    run: async (ctx, input) => {
+      const found = projectByRef(ctx, input.project);
+      if (!found) return noProject(input.project);
+      const rows = listReports(ctx.db, { projectId: found.id }, input.limit);
+      const details = rows.map((row) => getReport(ctx.db, found.id, row.id));
+      return {
+        text:
+          rows.length === 0
+            ? `No bug reports in ${found.name}.`
+            : `${rows.length} bug report${rows.length === 1 ? "" : "s"} in ${found.name}, newest first.`,
+        data:
+          rows.length === 0
+            ? undefined
+            : details.flatMap((row) =>
+                row
+                  ? [
+                      {
+                        report: row.id,
+                        message: row.message,
+                        email: row.email,
+                        release: row.release,
+                        environment: row.environment,
+                        platform: row.platform,
+                        tags: row.tags,
+                        breadcrumbs: row.breadcrumbs.slice(-20),
+                        createdAt: row.createdAt,
+                        lastError: row.linkedIssue
+                          ? {
+                              issue: row.linkedIssue.issueId,
+                              title: row.linkedIssue.title,
+                              url: issueUrl(
+                                ctx,
+                                found.id,
+                                row.linkedIssue.issueId,
+                              ),
+                            }
+                          : null,
+                        url: `${ctx.baseUrl}/p/${found.id}/reports/${row.id}`,
+                      },
+                    ]
+                  : [],
+              ),
       };
     },
   }),

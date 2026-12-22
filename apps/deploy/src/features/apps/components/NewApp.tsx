@@ -235,7 +235,7 @@ export function NewApp({ initial }: { initial: NewAppState }) {
           ) : (
             <Field
               label="First image (optional)"
-              hint="Your CI sends later images to Soroi Deploy's deploy hook. The app's CI tab has the snippet."
+              hint="Your CI sends later images to Soroi Deploy's deploy hook. The app's Deploy method tab has the workflow file."
               error={shown.image}
             >
               <Input

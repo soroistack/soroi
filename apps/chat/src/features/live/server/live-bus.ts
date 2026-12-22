@@ -2,10 +2,11 @@ import { EventEmitter } from "node:events";
 
 export type LiveEvent = {
   workspaceId: string;
+  // Empty for workspace-wide changes, like a new emoji.
   channelId: string;
   // Only these people get the event. Null: everyone in the workspace.
   audience: string[] | null;
-  kind: "message" | "channel" | "read";
+  kind: "message" | "channel" | "read" | "emoji";
   messageId?: string;
   parentId?: string | null;
 };

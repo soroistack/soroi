@@ -55,20 +55,20 @@ describe("MCP over the Soroi relay", () => {
   it("lists all tools for write access without initialize", async () => {
     const token = signRelayToken(env.AUTH_SECRET, await claims("write"));
     const names = await toolNames(await rpc("tools/list", {}, token));
-    expect(names).toContain("list_prototypes");
-    expect(names).toContain("add_options");
+    expect(names).toContain("list_boards");
+    expect(names).toContain("push_board");
   });
 
   it("hides and refuses the write tools for read access", async () => {
     const token = signRelayToken(env.AUTH_SECRET, await claims("read"));
     const names = await toolNames(await rpc("tools/list", {}, token));
-    expect(names).toContain("list_prototypes");
-    expect(names).not.toContain("add_options");
-    expect(names).not.toContain("create_prototype");
+    expect(names).toContain("list_boards");
+    expect(names).not.toContain("push_board");
+    expect(names).not.toContain("push_board");
 
     const call = await rpc(
       "tools/call",
-      { name: "create_prototype", arguments: { title: "Sneaky" } },
+      { name: "push_board", arguments: { title: "Sneaky" } },
       token,
     );
     const body = (await call.json()) as {
@@ -82,14 +82,14 @@ describe("MCP over the Soroi relay", () => {
     const token = signRelayToken(env.AUTH_SECRET, await claims("read"));
     const response = await rpc(
       "tools/call",
-      { name: "list_prototypes", arguments: {} },
+      { name: "list_boards", arguments: {} },
       token,
     );
     expect(response.status).toBe(200);
     const body = (await response.json()) as {
       result: { content: { text: string }[] };
     };
-    expect(body.result.content[0]?.text).toContain("1 prototypes");
+    expect(body.result.content[0]?.text).toContain("1 boards");
   });
 
   it("refuses a call without a relay token or with another app's token", async () => {

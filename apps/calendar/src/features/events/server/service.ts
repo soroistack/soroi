@@ -11,12 +11,18 @@ import {
   visibleCalendars,
 } from "~/features/calendars/server/service";
 import { BIRTHDAY_BASE_YEAR } from "~/features/events/kind";
-import { occurrenceStarts } from "~/features/events/repeat";
+import { checkText, setCheck } from "~/features/events/notes-markdown";
+import {
+  MAX_REPEAT_COUNT,
+  MAX_REPEAT_EVERY,
+  occurrenceStarts,
+} from "~/features/events/repeat";
 import { event } from "~/features/events/server/schema";
 import { holidaysBetween } from "~/features/holidays/server/holidays";
 import {
   notesTasks,
   overdueNotesTasks,
+  undatedNotesTasks,
 } from "~/features/tasks/server/notes-tasks";
 import {
   addDays,
@@ -37,9 +43,19 @@ export type EventFields = {
   allDay: boolean;
   repeat: Repeat;
   repeatUntil: string | null;
+  repeatEvery: number;
+  repeatWeekdays: number[];
+  repeatCount: number | null;
   location: string;
   notes: string;
 };
+
+// What callers send. Repeat details they leave out get the plain defaults.
+export type EventInput = Omit<
+  EventFields,
+  "repeatEvery" | "repeatWeekdays" | "repeatCount"
+> &
+  Partial<Pick<EventFields, "repeatEvery" | "repeatWeekdays" | "repeatCount">>;
 
 export type Occurrence = Omit<EventFields, "startsAt" | "endsAt"> & {
   id: string;
@@ -78,11 +94,34 @@ export function checkFields(fields: EventFields) {
     if (fields.repeat === "none" && fields.repeatUntil !== null)
       return "Repeat until needs a repeat.";
     if (
+      !Number.isInteger(fields.repeatEvery) ||
+      fields.repeatEvery < 1 ||
+      fields.repeatEvery > MAX_REPEAT_EVERY
+    )
+      return `Repeat every must be a whole number from 1 to ${MAX_REPEAT_EVERY}.`;
+    if (
+      fields.repeatWeekdays.some(
+        (day) => !Number.isInteger(day) || day < 1 || day > 7,
+      )
+    )
+      return "Weekdays are numbers from 1 (Monday) to 7 (Sunday).";
+    if (
+      fields.repeatCount !== null &&
+      (!Number.isInteger(fields.repeatCount) ||
+        fields.repeatCount < 1 ||
+        fields.repeatCount > MAX_REPEAT_COUNT)
+    )
+      return `The number of times must be from 1 to ${MAX_REPEAT_COUNT}.`;
+    if (fields.repeatCount !== null && fields.repeatUntil !== null)
+      return "Give an end date or a number of times, not both.";
+    if (
       fields.kind === "birthday" &&
       !(
         fields.allDay &&
         fields.repeat === "yearly" &&
         fields.repeatUntil === null &&
+        fields.repeatEvery === 1 &&
+        fields.repeatCount === null &&
         fields.endsAt.getTime() - fields.startsAt.getTime() === 86_400_000
       )
     )
@@ -98,8 +137,16 @@ export function checkFields(fields: EventFields) {
     return null;
   })();
   if (problem) throw new TRPCError({ code: "BAD_REQUEST", message: problem });
+  const repeats = fields.repeat !== "none";
   return {
     ...fields,
+    // A single event keeps no repeat details, and only a weekly series keeps weekdays.
+    repeatEvery: repeats ? fields.repeatEvery : 1,
+    repeatWeekdays:
+      fields.repeat === "weekly"
+        ? [...new Set(fields.repeatWeekdays)].sort((a, b) => a - b)
+        : [],
+    repeatCount: repeats ? fields.repeatCount : null,
     title: fields.title.trim(),
     // A birthday has only a name and a day.
     location: fields.kind === "birthday" ? "" : fields.location.trim(),
@@ -126,9 +173,14 @@ export async function getEvent(db: DbOrTx, actor: Actor, eventId: string) {
 export async function createEvent(
   db: DbOrTx,
   actor: Actor,
-  fields: EventFields,
+  fields: EventInput,
 ) {
-  const checked = checkFields(fields);
+  const checked = checkFields({
+    ...fields,
+    repeatEvery: fields.repeatEvery ?? 1,
+    repeatWeekdays: fields.repeatWeekdays ?? [],
+    repeatCount: fields.repeatCount ?? null,
+  });
   await requireCalendar(db, actor, checked.calendarId, "edit");
   const [created] = await db
     .insert(event)
@@ -154,6 +206,41 @@ export async function updateEvent(
     .update(event)
     .set({ ...checked, updatedBy: actor.userId, updatedAt: new Date() })
     .where(eq(event.id, eventId));
+}
+
+/**
+ * Ticks one checkbox line of the notes. It changes only that line under a row lock, so two people
+ * can tick the same list at once. text is the line the person saw.
+ */
+export async function checkNote(
+  db: DbOrTx,
+  actor: Actor,
+  eventId: string,
+  input: { line: number; text: string; done: boolean },
+) {
+  const { found } = await findEvent(db, actor, eventId);
+  await requireCalendar(db, actor, found.calendarId, "edit");
+  await db.transaction(async (tx) => {
+    const [current] = await tx
+      .select({ notes: event.notes })
+      .from(event)
+      .where(eq(event.id, eventId))
+      .for("update");
+    if (!current || checkText(current.notes, input.line) !== input.text) {
+      throw new TRPCError({
+        code: "CONFLICT",
+        message: "The notes have changed. Close the event and open it again.",
+      });
+    }
+    await tx
+      .update(event)
+      .set({
+        notes: setCheck(current.notes, input.line, input.done),
+        updatedBy: actor.userId,
+        updatedAt: new Date(),
+      })
+      .where(eq(event.id, eventId));
+  });
 }
 
 export async function deleteEvent(db: DbOrTx, actor: Actor, eventId: string) {
@@ -219,6 +306,9 @@ export async function listOccurrences(
         allDay: row.allDay,
         repeat: row.repeat,
         repeatUntil: row.repeatUntil,
+        repeatEvery: row.repeatEvery,
+        repeatWeekdays: row.repeatWeekdays,
+        repeatCount: row.repeatCount,
         location: row.location,
         notes: row.notes,
         start,
@@ -242,17 +332,20 @@ export async function agenda(
   // Like inactive calendars, hidden holidays still come along, so the toggle needs no new request.
   const today = todayIn(range.timeZone);
   const showsToday = range.start <= today && today < range.end;
-  const [occurrences, tasks, overdue, holidays] = await Promise.all([
+  const [occurrences, tasks, overdue, undated, holidays] = await Promise.all([
     listOccurrences(db, actor, range),
     notesTasks(db, actor.userId, range.start, range.end),
     showsToday
       ? overdueNotesTasks(db, actor.userId, today, range.timeZone)
       : [],
+    showsToday
+      ? undatedNotesTasks(db, actor.userId, today, range.timeZone)
+      : [],
     settings.holidayCountry
       ? holidaysBetween(db, settings.holidayCountry, range.start, range.end)
       : [],
   ]);
-  return { occurrences, tasks, overdue, today, holidays };
+  return { occurrences, tasks, overdue, undated, today, holidays };
 }
 
 /**
@@ -284,6 +377,9 @@ export async function listEvents(db: DbOrTx, actor: Actor, since: Date) {
     allDay: row.allDay,
     repeat: row.repeat,
     repeatUntil: row.repeatUntil,
+    repeatEvery: row.repeatEvery,
+    repeatWeekdays: row.repeatWeekdays,
+    repeatCount: row.repeatCount,
     location: row.location,
     notes: row.notes,
   }));
@@ -327,6 +423,9 @@ export async function listSeries(
         allDay: row.allDay,
         repeat: row.repeat,
         repeatUntil: row.repeatUntil,
+        repeatEvery: row.repeatEvery,
+        repeatWeekdays: row.repeatWeekdays,
+        repeatCount: row.repeatCount,
         location: row.location,
         notes: row.notes,
         seriesStart: row.startsAt,

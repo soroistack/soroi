@@ -146,6 +146,39 @@ services:
       BASE_URL: https://docs.${SOROI_DOMAIN}
       POSTGRES_URL: postgres://soroi_docs:${SOROI_DB_PASSWORD}@postgres:5432/soroi
 
+  files:
+    <<: *app
+    image: ghcr.io/soroistack/files:${SOROI_VERSION:-main}
+    profiles: [files]
+    environment:
+      <<: *env
+      BASE_URL: https://files.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_files:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      FILES_DIR: /data/files
+    volumes:
+      - files:/data
+
+  pdf:
+    <<: *app
+    image: ghcr.io/soroistack/pdf:${SOROI_VERSION:-main}
+    profiles: [pdf]
+    environment:
+      <<: *env
+      BASE_URL: https://pdf.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_pdf:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      PDF_DIR: /data/pdf
+    volumes:
+      - pdf:/data
+
+  slides:
+    <<: *app
+    image: ghcr.io/soroistack/slides:${SOROI_VERSION:-main}
+    profiles: [slides]
+    environment:
+      <<: *env
+      BASE_URL: https://slides.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_slides:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
   sheets:
     <<: *app
     image: ghcr.io/soroistack/sheets:${SOROI_VERSION:-main}
@@ -193,6 +226,34 @@ services:
       BASE_URL: https://time.${SOROI_DOMAIN}
       POSTGRES_URL: postgres://soroi_time:${SOROI_DB_PASSWORD}@postgres:5432/soroi
 
+  meet:
+    <<: *app
+    image: ghcr.io/soroistack/meet:${SOROI_VERSION:-main}
+    profiles: [meet]
+    environment:
+      <<: *env
+      BASE_URL: https://meet.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_meet:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      LIVEKIT_URL: wss://livekit.${SOROI_DOMAIN}
+      LIVEKIT_API_URL: http://livekit:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-soroi}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+
+  # The media server (SFU) of Soroi Meet. Signalling goes through Caddy; audio and video use
+  # 7881/tcp and 7882/udp, which must be open on the server's firewall.
+  livekit:
+    image: livekit/livekit-server:v1.13
+    restart: unless-stopped
+    profiles: [meet]
+    command: ["--config", "/etc/livekit.yaml"]
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:-soroi}: ${LIVEKIT_API_SECRET:-}"
+    ports:
+      - "7881:7881"
+      - "7882:7882/udp"
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+
   chat:
     <<: *app
     image: ghcr.io/soroistack/chat:${SOROI_VERSION:-main}
@@ -203,6 +264,19 @@ services:
       POSTGRES_URL: postgres://soroi_chat:${SOROI_DB_PASSWORD}@postgres:5432/soroi
     volumes:
       - chat:/data
+
+  support:
+    <<: *app
+    image: ghcr.io/soroistack/support:${SOROI_VERSION:-main}
+    profiles: [support]
+    environment:
+      <<: *env
+      BASE_URL: https://support.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_support:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-Soroi <no-reply@soroi.dev>}
+      INBOUND_EMAIL_DOMAIN: support.${SOROI_DOMAIN}
+      RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
 
   # Analytics keeps the visits in its own database and reads only who is signed in from Account's.
   analytics:
@@ -221,11 +295,10 @@ services:
     <<: *app
     image: ghcr.io/soroistack/errors:${SOROI_VERSION:-main}
     profiles: [errors]
-    command: ["node", ".output/server/index.mjs"]
     environment:
       <<: *env
       BASE_URL: https://errors.${SOROI_DOMAIN}
-      IDENTITY_DATABASE_URL: postgres://soroi_errors:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      POSTGRES_URL: postgres://soroi_errors:${SOROI_DB_PASSWORD}@postgres:5432/soroi
     volumes:
       - errors:/data
 
@@ -233,5 +306,7 @@ volumes:
   postgres:
   caddy:
   photos:
+  files:
+  pdf:
   chat:
   errors:

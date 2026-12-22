@@ -1,4 +1,5 @@
-import { LandingPage } from "@soroi/ui";
+import { buttonVariants, LandingPage } from "@soroi/ui";
+import { Link } from "@tanstack/react-router";
 import { accountLoginUrl } from "~/features/accounts/accounts";
 import { landingShots } from "~/features/landing/landing-shots";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
@@ -10,6 +11,17 @@ export function Landing() {
       domain={SOROI_DOMAIN}
       signInHref={accountLoginUrl("/")}
       shots={landingShots}
+      extraAction={
+        <Link
+          to="/database-hosting"
+          className={buttonVariants({
+            variant: "ghost",
+            className: "h-11 px-4 text-base",
+          })}
+        >
+          Database hosting
+        </Link>
+      }
     />
   );
 }

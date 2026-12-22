@@ -105,7 +105,11 @@ function RootComponent() {
             <Outlet />
           </main>
         </div>
-        <SuiteSwitcher current="issues" domain={SOROI_DOMAIN} />
+        <SuiteSwitcher
+          current="issues"
+          domain={SOROI_DOMAIN}
+          pinnedApps={viewer.pinnedApps}
+        />
       </NowProvider>
     </RootDocument>
   );

@@ -1,0 +1,37 @@
+{
+  "title": "Kalda bakery site",
+  "brief": "A new site for kalda.ee: a small sourdough bakery in Kalamaja. Opening hours, the Saturday market stall, pre-orders for the evening. Warm, not rustic kitsch.",
+  "components": ["Button", "NavBar", "LoafCard", "HoursList"],
+  "screens": [
+    {
+      "name": "Home",
+      "file": "screens/Home.tsx",
+      "section": "Desktop",
+      "width": 1440,
+      "note": "Fraunces for the loaves' names: soft serifs like a chalk menu board."
+    },
+    {
+      "name": "Pre-order",
+      "file": "screens/Order.tsx",
+      "section": "Desktop",
+      "width": 1440,
+      "note": "Tomorrow's bake as a short list, pickup slot on the right."
+    },
+    {
+      "name": "Home, phone",
+      "file": "screens/HomePhone.tsx",
+      "section": "Phone",
+      "width": 390,
+      "height": 844,
+      "note": "Hours first: most phone visits ask if the shop is open."
+    },
+    {
+      "name": "Pre-order, phone",
+      "file": "screens/OrderPhone.tsx",
+      "section": "Phone",
+      "width": 390,
+      "height": 844,
+      "note": "One column, sticky total at the bottom."
+    }
+  ]
+}

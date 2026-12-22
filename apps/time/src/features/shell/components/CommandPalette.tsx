@@ -1,7 +1,7 @@
+import type { SuiteAppId } from "@soroi/suite";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { suiteLinks } from "@soroi/suite";
-import { cn, Kbd, Modal, onOpenSuiteSwitcher } from "@soroi/ui";
+import { cn, Kbd, Modal, onOpenSuiteSwitcher, useAppList } from "@soroi/ui";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -10,6 +10,7 @@ import {
   FolderKanban,
   MessageCircleQuestion,
   Play,
+  LayoutGrid,
   Search,
   Sparkles,
   Square,
@@ -25,6 +26,7 @@ import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 
 type Row =
+  | { kind: "more"; id: string; label: string }
   | {
       kind: "action";
       id: string;
@@ -43,7 +45,7 @@ type Row =
     };
 
 // ⌘K: start or stop the timer, start it on a project, open a page, or switch to another Soroi app.
-export function CommandPalette() {
+export function CommandPalette({ pinnedApps }: { pinnedApps: SuiteAppId[] }) {
   const trpc = useTRPC();
   const navigate = useNavigate();
   const refresh = useRefresh();
@@ -156,6 +158,7 @@ export function CommandPalette() {
       run: go("/questions"),
     },
   ];
+  const apps = useAppList("time", SOROI_DOMAIN, pinnedApps, words.length > 0);
   const rows: Row[] = [
     ...actions.filter((row) => matches(row.label)),
     ...projects
@@ -172,9 +175,12 @@ export function CommandPalette() {
         label: item.name,
         color: item.color,
       })),
-    ...suiteLinks("time", SOROI_DOMAIN)
+    ...apps.links
       .filter((link) => !link.current && matches(`${link.name} ${link.job}`))
       .map((link) => ({ kind: "app" as const, ...link })),
+    ...(apps.folded
+      ? [{ kind: "more" as const, id: "more", label: "More apps" }]
+      : []),
   ];
   const at = Math.min(index, rows.length - 1);
 
@@ -182,9 +188,11 @@ export function CommandPalette() {
     setOpen(false);
     setText("");
     setIndex(0);
+    apps.setExpanded(false);
   }
 
   function choose(row: Row) {
+    if (row.kind === "more") return apps.setExpanded(true);
     close();
     if (row.kind === "action") row.run();
     else if (row.kind === "project") start.mutate({ projectId: row.id });
@@ -250,6 +258,8 @@ export function CommandPalette() {
                     <span className="grid size-4 place-items-center">
                       <ProjectDot color={row.color} />
                     </span>
+                  ) : row.kind === "more" ? (
+                    <LayoutGrid className="text-fg-subtle size-4 shrink-0" />
                   ) : (
                     <img src={row.logo} alt="" className="size-5 rounded-md" />
                   )}

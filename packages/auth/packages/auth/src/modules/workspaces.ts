@@ -156,9 +156,11 @@ export async function remove(core: Core, ctx: RequestContext, input: { workspace
 
 export async function members(core: Core, ctx: RequestContext, input: { workspaceId?: string } = {}): Promise<Member[]> {
   const { workspace } = await resolve(core, ctx, input?.workspaceId);
-  // Soroi Account adds the color column. to_jsonb reads it, and gives null where it does not exist.
+  // Soroi Account adds the color and name columns. to_jsonb reads them, and gives null where they do not exist.
+  // A name set for the workspace replaces the account name.
   const rows = await core.db.query<{ id: string; email: string; name: string | null; image: string | null; role: string; created_at: string; color: string | null }>(
-    `select u.id::text, u.email, u.name, u.image, m.role, m.created_at, to_jsonb(m)->>'color' as color from ${core.s}.members m
+    `select u.id::text, u.email, coalesce(nullif(to_jsonb(m)->>'name', ''), u.name) as name, u.image, m.role, m.created_at,
+     to_jsonb(m)->>'color' as color from ${core.s}.members m
      join ${core.s}.users u on u.id = m.user_id where m.workspace_id = $1::uuid order by m.created_at`,
     [workspace.id],
   );

@@ -38,6 +38,8 @@ export function createHostTestContext(
     sqlite?: Record<string, SqliteFile[]>;
     // realPath answers null for paths this returns false for. Every path exists by default.
     exists?: (path: string) => boolean;
+    // Symlinks: realPath answers the target.
+    links?: Record<string, string>;
   } = {},
 ) {
   const calls: HostCall[] = [];
@@ -119,7 +121,11 @@ export function createHostTestContext(
         return Promise.resolve();
       },
       realPath: (path) =>
-        Promise.resolve(options.exists && !options.exists(path) ? null : path),
+        Promise.resolve(
+          options.exists && !options.exists(path)
+            ? null
+            : (options.links?.[path] ?? path),
+        ),
       symlinks: () => Promise.resolve([]),
     },
     now: () => new Date(time),

@@ -1,10 +1,7 @@
-import type { Editor } from "@tiptap/react";
 import type { Priority } from "~/features/issues/issues";
-import type { Overview } from "~/features/issues/use-board-data";
-import { useRef, useState } from "react";
-import { DictateButton } from "@soroi/ui";
+import type { IssueDetail, Overview } from "~/features/issues/use-board-data";
+import { useState } from "react";
 import { RichTextEditor } from "~/features/editor/components/RichTextEditor";
-import { insertDictation } from "~/features/editor/insert-dictation";
 import { AssigneePicker } from "~/features/issues/components/AssigneePicker";
 import { LabelsPicker } from "~/features/issues/components/LabelsPicker";
 import { PriorityPicker } from "~/features/issues/components/PriorityPicker";
@@ -29,6 +26,7 @@ export function NewIssueDialog({
   defaults,
   viewerId,
   onCreated,
+  onCreatedStay,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -36,6 +34,7 @@ export function NewIssueDialog({
   defaults: NewIssueDefaults;
   viewerId: string;
   onCreated: (identifier: string) => void;
+  onCreatedStay?: (created: IssueDetail) => void;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="New issue" size="lg">
@@ -44,8 +43,10 @@ export function NewIssueDialog({
           overview={overview}
           defaults={defaults}
           viewerId={viewerId}
-          onDone={(identifier) => {
-            onCreated(identifier);
+          canStay={onCreatedStay !== undefined}
+          onDone={(created, stay) => {
+            if (stay) onCreatedStay?.(created);
+            else onCreated(created.identifier);
             onOpenChange(false);
           }}
         />
@@ -58,12 +59,14 @@ function NewIssueForm({
   overview,
   defaults,
   viewerId,
+  canStay,
   onDone,
 }: {
   overview: Overview;
   defaults: NewIssueDefaults;
   viewerId: string;
-  onDone: (identifier: string) => void;
+  canStay: boolean;
+  onDone: (created: IssueDetail, stay: boolean) => void;
 }) {
   const firstTodo =
     overview.states.find((s) => s.kind === "unstarted") ?? overview.states[0];
@@ -78,16 +81,15 @@ function NewIssueForm({
   const [labelIds, setLabelIds] = useState<string[]>([]);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const editor = useRef<Editor | null>(null);
   const { create } = useIssueMutations();
   const preloadPage = usePreloadIssuePage();
 
-  const submit = () => {
+  const submit = (stay: boolean) => {
     if (!title.trim() || create.isPending) return;
     preloadPage();
     create.mutate(
       { teamId, title, description, stateId, priority, assigneeId, labelIds },
-      { onSuccess: (created) => onDone(created.identifier) },
+      { onSuccess: (created) => onDone(created, stay && canStay) },
     );
   };
 
@@ -96,14 +98,14 @@ function NewIssueForm({
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        submit();
+        submit(false);
       }}
       onKeyDown={(e) => {
         // The description editor sends its own Cmd+Enter and marks the event handled.
         if (e.defaultPrevented) return;
         if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
           e.preventDefault();
-          submit();
+          submit(e.shiftKey);
         }
       }}
     >
@@ -119,11 +121,10 @@ function NewIssueForm({
       <RichTextEditor
         value={description}
         onChange={setDescription}
-        onSubmit={submit}
+        onSubmit={(e) => submit(e.shiftKey)}
         placeholder="Add a description…"
         label="Description"
         className="max-h-80 min-h-24 overflow-y-auto"
-        editorRef={editor}
       />
       <div className="flex flex-wrap items-center gap-2">
         {overview.teams.length > 1 && (
@@ -159,13 +160,23 @@ function NewIssueForm({
         />
       </div>
       <FormError message={create.error?.message ?? ""} />
-      <div className="flex items-center justify-end gap-3 pt-2">
-        <DictateButton
-          className="mr-auto"
-          onText={(text) =>
-            editor.current && insertDictation(editor.current, text)
-          }
-        />
+      <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+        {canStay && (
+          <>
+            <span className="text-fg-subtle hidden items-center gap-1 text-xs sm:inline-flex">
+              <Kbd>Ctrl</Kbd>
+              <Kbd>Shift</Kbd>
+              <Kbd>Enter</Kbd>
+            </span>
+            <Button
+              disabled={!title.trim() || create.isPending}
+              onClick={() => submit(true)}
+              type="button"
+            >
+              Create and stay
+            </Button>
+          </>
+        )}
         <span className="text-fg-subtle hidden items-center gap-1 text-xs sm:inline-flex">
           <Kbd>Ctrl</Kbd>
           <Kbd>Enter</Kbd>
@@ -175,7 +186,7 @@ function NewIssueForm({
           variant="primary"
           disabled={!title.trim() || create.isPending}
         >
-          {create.isPending ? "Creating…" : "Create issue"}
+          {create.isPending ? "Creating…" : "Create and open"}
         </Button>
       </div>
     </form>

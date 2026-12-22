@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PrototypePage } from "~/features/prototypes/components/PrototypePage";
+import { BoardPage } from "~/features/board/components/BoardPage";
 
 export const Route = createFileRoute("/_app/p/$prototypeId/")({
   loader: async ({ context, params }) => {
@@ -11,12 +11,12 @@ export const Route = createFileRoute("/_app/p/$prototypeId/")({
     return { title: prototype.title };
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.title ?? "Prototype"} · Soroi Design` }],
+    meta: [{ title: `${loaderData?.title ?? "Board"} · Soroi Design` }],
   }),
   component: PrototypeRoute,
 });
 
 function PrototypeRoute() {
   const { prototypeId } = Route.useParams();
-  return <PrototypePage key={prototypeId} prototypeId={prototypeId} />;
+  return <BoardPage key={prototypeId} prototypeId={prototypeId} />;
 }

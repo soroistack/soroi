@@ -1,12 +1,13 @@
-import { viewerColor } from "@soroi/suite";
+import { readPinnedApps, viewerColor } from "@soroi/suite";
 // Server functions. Pages import them. In the browser, the TanStack Start compiler turns each body into an RPC call.
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { isAdminRole } from "~/features/members/roles";
 import { resolveTimeZone } from "~/features/people/server/service";
 import { timeZoneFromCookie } from "~/features/people/time-zone-cookie";
+import { projectCounts } from "~/features/projects/server/workspace-counts";
 import { auth } from "~/platform/auth";
-import { db } from "~/platform/db";
+import { db, pool } from "~/platform/db";
 
 // The guard of every signed-in page. Null means signed out.
 export const getSession = createServerFn().handler(async () => {
@@ -21,18 +22,28 @@ export const getSession = createServerFn().handler(async () => {
       timeZoneFromCookie(getRequestHeaders().get("cookie")),
     ),
   ]);
-  const color = await viewerColor(
-    auth.workspaces,
-    current?.workspace.id,
-    user.id,
-  );
+  const [color, pinnedApps, counts] = await Promise.all([
+    viewerColor(auth.workspaces, current?.workspace.id, user.id),
+    readPinnedApps(pool, user.id),
+    projectCounts(workspaces.map((row) => row.workspace.id)),
+  ]);
   return {
-    user: { id: user.id, email: user.email, name: user.name, color },
+    user: {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      color,
+      pinnedApps,
+    },
     workspace: current?.workspace ?? null,
     role: current?.role ?? null,
     isAdmin: isAdminRole(current?.role),
     timeZone,
-    workspaces: workspaces.map((row) => ({ ...row.workspace, role: row.role })),
+    workspaces: workspaces.map((row) => ({
+      ...row.workspace,
+      role: row.role,
+      itemCount: counts.get(row.workspace.id) ?? 0,
+    })),
   };
 });
 

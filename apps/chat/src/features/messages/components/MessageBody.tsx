@@ -1,59 +1,80 @@
+import type { MessageBlock } from "~/features/messages/message-text";
 import { cn } from "@soroi/ui";
-import { useMembers } from "~/features/members/components/use-members";
+import { useEmojis } from "~/features/emojis/components/use-emojis";
+import { InlineText } from "~/features/messages/components/InlineText";
+import { messageProse } from "~/features/messages/components/message-prose";
 import { parseMessage } from "~/features/messages/message-text";
-import { useSession } from "~/features/session/components/use-session";
+
+// Spaces and standard emojis only. Built with RegExp: the "v" flag is newer than the TypeScript target.
+const EMOJI_TEXT = new RegExp("^(?:\\p{RGI_Emoji}|\\s)*$", "v");
+const MAX_BIG = 12;
 
 export function MessageBody({ body }: { body: string }) {
-  const { nameOf } = useMembers();
-  const session = useSession();
+  const { emojiOf } = useEmojis();
+  const blocks = parseMessage(body);
+  const big = isFewEmojis(blocks, (name) => emojiOf(name) !== null);
   return (
-    <div className="text-sm leading-6 break-words whitespace-pre-wrap">
-      {parseMessage(body).map((part, index) => {
-        if (part.kind === "text") return part.text;
-        if (part.kind === "mention")
+    <div
+      className={cn(
+        messageProse,
+        "[&_:not(pre)>code]:bg-raised [&_pre]:bg-raised",
+        big && "text-3xl leading-10",
+      )}
+    >
+      {blocks.map((block, index) => {
+        if (block.kind === "line")
           return (
-            <span
-              key={index}
-              className={cn(
-                "rounded-chip px-0.5 font-medium",
-                part.userId === session.user.id
-                  ? "bg-accent/20 text-fg"
-                  : "bg-accent/10 text-accent",
+            <div key={index}>
+              {block.children.length ? (
+                <InlineText parts={block.children} big={big} />
+              ) : (
+                <br />
               )}
-            >
-              @{nameOf(part.userId)}
-            </span>
+            </div>
           );
-        if (part.kind === "link")
+        if (block.kind === "block") return <pre key={index}>{block.text}</pre>;
+        if (block.kind === "quote")
           return (
-            <a
-              key={index}
-              href={part.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-accent underline decoration-current/30 underline-offset-2 hover:decoration-current"
-            >
-              {part.text}
-            </a>
+            <blockquote key={index}>
+              {block.lines.map((line, at) => (
+                <div key={at}>
+                  {line.length ? <InlineText parts={line} /> : <br />}
+                </div>
+              ))}
+            </blockquote>
           );
-        if (part.kind === "code")
-          return (
-            <code
-              key={index}
-              className="bg-raised rounded-chip text-caption px-1 py-0.5 font-mono"
-            >
-              {part.text}
-            </code>
-          );
-        return (
-          <pre
-            key={index}
-            className="bg-raised rounded-control text-caption my-1 overflow-x-auto px-3 py-2 font-mono whitespace-pre"
-          >
-            {part.text}
-          </pre>
+        const items = block.items.map((item, at) => (
+          <li key={at}>
+            <InlineText parts={item} />
+          </li>
+        ));
+        return block.start === null ? (
+          <ul key={index}>{items}</ul>
+        ) : (
+          <ol key={index} start={block.start}>
+            {items}
+          </ol>
         );
       })}
     </div>
   );
+}
+
+// A message of a few emojis and nothing else shows them big.
+function isFewEmojis(
+  blocks: MessageBlock[],
+  exists: (name: string) => boolean,
+) {
+  const segmenter = new Intl.Segmenter();
+  let count = 0;
+  for (const block of blocks) {
+    if (block.kind !== "line") return false;
+    for (const part of block.children) {
+      if (part.kind === "emoji" && exists(part.name)) count++;
+      else if (part.kind === "text" && EMOJI_TEXT.test(part.text))
+        count += [...segmenter.segment(part.text.replace(/\s/g, ""))].length;
+      else return false;
+    }
+  }
+  return count > 0 && count <= MAX_BIG;
 }

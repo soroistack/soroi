@@ -6,7 +6,7 @@ export function AiAgentsCard() {
   return (
     <Card
       title="AI agents"
-      description="Agents such as Claude Code connect to all Soroi apps at once. Paid and destructive changes wait for your approval here. Connect an agent and choose what it may do in Soroi Account."
+      description="Agents such as Claude Code connect to all Soroi apps at once. What waits for your approval is set under Approvals. Connect an agent and choose what it may do in Soroi Account."
     >
       <a
         href={aiAgentsUrl()}

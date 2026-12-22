@@ -34,12 +34,15 @@ export function createFakeS3(
     secretKey?: string;
     // Names some other project owns. Creating them answers BucketAlreadyExists.
     takenNames?: string[];
+    // Locations without room. Creating a bucket there answers 507 InsufficientCapacity.
+    fullLocations?: string[];
     now?: () => Date;
   } = {},
 ) {
   const accessKey = options.accessKey ?? FAKE_S3_ACCESS_KEY;
   const secretKey = options.secretKey ?? FAKE_S3_SECRET_KEY;
   const taken = new Set(options.takenNames ?? []);
+  const full = new Set(options.fullLocations ?? []);
   const now = options.now ?? (() => new Date());
   const buckets = new Map<string, FakeBucket>();
 
@@ -134,6 +137,8 @@ export function createFakeS3(
         if (taken.has(bucketName)) {
           return { status: 409, body: errorXml("BucketAlreadyExists") };
         }
+        if (full.has(region))
+          return { status: 507, body: errorXml("InsufficientCapacity") };
         buckets.set(bucketName, {
           location: region,
           createdAt: now().toISOString(),

@@ -1,4 +1,6 @@
 import type { DocNode } from "~/features/doc/doc";
+import type { PagePlan } from "~/features/plan/plan";
+import { readPlan } from "~/features/plan/plan";
 
 // The Soroi Notes web API: tRPC over HTTP with superjson bodies, and the file routes.
 // Every request carries the phone's API token (`sn_…`) as `Authorization: Bearer`.
@@ -23,7 +25,11 @@ export function isApiError(
 
 export type Summary = { id: string; title: string; updatedAt: string };
 
-export type RemotePage = Summary & { doc: DocNode; shareId: string | null };
+export type RemotePage = Summary & {
+  doc: DocNode;
+  shareId: string | null;
+  plan: PagePlan | null;
+};
 
 export type ImageFile = { uri: string; mime: string; name: string };
 
@@ -32,6 +38,8 @@ export type Remote = {
   get(id: string): Promise<RemotePage>;
   create(title: string): Promise<Summary>;
   update(id: string, title: string, doc: DocNode): Promise<Summary>;
+  /** Sets the date, reminder and task state. Null removes them. */
+  setPlan(id: string, plan: PagePlan | null): Promise<void>;
   remove(id: string): Promise<void>;
   /** Uploads an image and returns its server source, like `/files/<id>`. */
   upload(file: ImageFile): Promise<string>;
@@ -114,6 +122,7 @@ export function createApi(
         ...summary(p),
         doc: (p.doc as DocNode | undefined) ?? { type: "doc", content: [] },
         shareId: typeof p.shareId === "string" ? p.shareId : null,
+        plan: readPlan(p.plan),
       };
     },
     async create(title) {
@@ -121,6 +130,9 @@ export function createApi(
     },
     async update(id, title, doc) {
       return summary(await mutate("pages.update", { pageId: id, title, doc }));
+    },
+    async setPlan(id, plan) {
+      await mutate("pages.setPlan", { pageId: id, plan });
     },
     async remove(id) {
       await mutate("pages.remove", { pageId: id });

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppMapRouteImport } from './routes/_app.map'
@@ -17,6 +18,7 @@ import { Route as AppPrivateRouteImport } from './routes/_app.private'
 import { Route as AppSearchRouteImport } from './routes/_app.search'
 import { Route as AppTrashRouteImport } from './routes/_app.trash'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
+import { Route as ApiKnownRouteImport } from './routes/api.known'
 import { Route as ApiUploadRouteImport } from './routes/api.upload'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as STokenRouteImport } from './routes/s.$token'
@@ -27,6 +29,11 @@ import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesktopRoute = DesktopRouteImport.update({
+  id: '/desktop',
+  path: '/desktop',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -62,6 +69,11 @@ const AppTrashRoute = AppTrashRouteImport.update({
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiKnownRoute = ApiKnownRouteImport.update({
+  id: '/api/known',
+  path: '/api/known',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiUploadRoute = ApiUploadRouteImport.update({
@@ -102,12 +114,14 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/map': typeof AppMapRoute
   '/private': typeof AppPrivateRoute
   '/search': typeof AppSearchRoute
   '/trash': typeof AppTrashRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/known': typeof ApiKnownRoute
   '/api/upload': typeof ApiUploadRoute
   '/auth/$': typeof AuthSplatRoute
   '/s/$token': typeof STokenRoute
@@ -117,12 +131,14 @@ export interface FileRoutesByFullPath {
   '/albums/': typeof AppAlbumsIndexRoute
 }
 export interface FileRoutesByTo {
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/map': typeof AppMapRoute
   '/private': typeof AppPrivateRoute
   '/search': typeof AppSearchRoute
   '/trash': typeof AppTrashRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/known': typeof ApiKnownRoute
   '/api/upload': typeof ApiUploadRoute
   '/auth/$': typeof AuthSplatRoute
   '/s/$token': typeof STokenRoute
@@ -135,12 +151,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/_app/map': typeof AppMapRoute
   '/_app/private': typeof AppPrivateRoute
   '/_app/search': typeof AppSearchRoute
   '/_app/trash': typeof AppTrashRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/known': typeof ApiKnownRoute
   '/api/upload': typeof ApiUploadRoute
   '/auth/$': typeof AuthSplatRoute
   '/s/$token': typeof STokenRoute
@@ -154,12 +172,14 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/desktop'
     | '/mcp'
     | '/map'
     | '/private'
     | '/search'
     | '/trash'
     | '/api/health'
+    | '/api/known'
     | '/api/upload'
     | '/auth/$'
     | '/s/$token'
@@ -169,12 +189,14 @@ export interface FileRouteTypes {
     | '/albums/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/desktop'
     | '/mcp'
     | '/map'
     | '/private'
     | '/search'
     | '/trash'
     | '/api/health'
+    | '/api/known'
     | '/api/upload'
     | '/auth/$'
     | '/s/$token'
@@ -186,12 +208,14 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/desktop'
     | '/mcp'
     | '/_app/map'
     | '/_app/private'
     | '/_app/search'
     | '/_app/trash'
     | '/api/health'
+    | '/api/known'
     | '/api/upload'
     | '/auth/$'
     | '/s/$token'
@@ -204,8 +228,10 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  DesktopRoute: typeof DesktopRoute
   McpRoute: typeof McpRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiKnownRoute: typeof ApiKnownRoute
   ApiUploadRoute: typeof ApiUploadRoute
   AuthSplatRoute: typeof AuthSplatRoute
   STokenRoute: typeof STokenRoute
@@ -219,6 +245,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/desktop': {
+      id: '/desktop'
+      path: '/desktop'
+      fullPath: '/desktop'
+      preLoaderRoute: typeof DesktopRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -268,6 +301,13 @@ declare module '@tanstack/react-router' {
       path: '/api/health'
       fullPath: '/api/health'
       preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/known': {
+      id: '/api/known'
+      path: '/api/known'
+      fullPath: '/api/known'
+      preLoaderRoute: typeof ApiKnownRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/upload': {
@@ -348,8 +388,10 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  DesktopRoute: DesktopRoute,
   McpRoute: McpRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiKnownRoute: ApiKnownRoute,
   ApiUploadRoute: ApiUploadRoute,
   AuthSplatRoute: AuthSplatRoute,
   STokenRoute: STokenRoute,

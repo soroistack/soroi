@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { Button, cn, inputClasses, PageHeader } from "@soroi/ui";
+import {
+  Button,
+  cn,
+  inputClasses,
+  ListFilter,
+  matchesText,
+  PageHeader,
+} from "@soroi/ui";
 import { useMutation } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -18,6 +25,7 @@ export function ProjectsPage() {
   const [projectName, setProjectName] = useState("");
   const [projectClient, setProjectClient] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
+  const [query, setQuery] = useState("");
   const onError = (error: { message: string }) => toast.error(error.message);
   const createProject = useMutation(
     trpc.projects.createProject.mutationOptions({
@@ -42,7 +50,7 @@ export function ProjectsPage() {
   const archivedCount =
     projects.filter((item) => item.archived).length +
     clients.filter((item) => item.archived).length;
-  const sections = [
+  const allSections = [
     { client: null, projects: visible.filter((item) => !item.clientId) },
     ...clients
       .filter((client) => showArchived || !client.archived)
@@ -51,6 +59,21 @@ export function ProjectsPage() {
         projects: visible.filter((item) => item.clientId === client.id),
       })),
   ];
+  // A client that matches the filter shows all its projects.
+  const sections = query.trim()
+    ? allSections
+        .map((section) =>
+          section.client && matchesText(query, section.client.name)
+            ? section
+            : {
+                ...section,
+                projects: section.projects.filter((item) =>
+                  matchesText(query, item.name),
+                ),
+              },
+        )
+        .filter((section) => section.projects.length > 0)
+    : allSections;
 
   return (
     <>
@@ -60,6 +83,15 @@ export function ProjectsPage() {
           isAdmin
             ? "Clients and their projects. The export adds up hours per client."
             : "The projects you can track time on. Owners and admins change them."
+        }
+        actions={
+          projects.length > 0 ? (
+            <ListFilter
+              value={query}
+              onChange={setQuery}
+              placeholder="Filter projects and clients"
+            />
+          ) : undefined
         }
       />
       {isAdmin ? (
@@ -139,6 +171,11 @@ export function ProjectsPage() {
               canEdit={isAdmin}
             />
           ))}
+        {query.trim() && sections.length === 0 ? (
+          <p className="text-fg-subtle text-sm">
+            No project or client matches the filter.
+          </p>
+        ) : null}
       </div>
       {archivedCount ? (
         <button
