@@ -1,4 +1,5 @@
 import type { DbOrTx } from "~/platform/db";
+import { readExtraEmails } from "@soroi/suite/extra-emails";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { authMember, authUser } from "~/features/access/server/auth-tables";
@@ -6,6 +7,7 @@ import { pageAccess } from "~/features/access/server/schema";
 import { pageTitle } from "~/features/pages/page-cache";
 import { page } from "~/features/pages/server/schema";
 import { accountUrl } from "~/platform/account-links";
+import { pool } from "~/platform/db";
 import { escapeHtml as escape, sendEmail } from "~/platform/email";
 import { env } from "~/platform/env";
 
@@ -210,15 +212,18 @@ export function sharedWithMe(db: DbOrTx, userId: string) {
     .orderBy(desc(page.updatedAt));
 }
 
-// Turns invites to the viewer's verified e-mail into access. A page the viewer has already keeps one row.
+// Turns invites to any confirmed e-mail of the viewer into access. A page the viewer has already keeps one row.
 export async function claimInvites(db: DbOrTx, viewer: Viewer) {
   if (!viewer.emailVerified) return;
-  const email = normalizeEmail(viewer.email);
+  const emails = [
+    normalizeEmail(viewer.email),
+    ...(await readExtraEmails(pool, viewer.id)),
+  ];
   await db.transaction(async (tx) => {
     const waiting = await tx
       .select({ id: pageAccess.id, pageId: pageAccess.pageId })
       .from(pageAccess)
-      .where(and(eq(pageAccess.email, email), isNull(pageAccess.userId)));
+      .where(and(inArray(pageAccess.email, emails), isNull(pageAccess.userId)));
     if (waiting.length === 0) return;
     const had = await tx
       .select({ pageId: pageAccess.pageId })
@@ -232,9 +237,12 @@ export async function claimInvites(db: DbOrTx, viewer: Viewer) {
           ),
         ),
       );
+    // Two of the viewer's e-mails can be invited to one page. The first invite becomes the access.
     const hadIds = new Set(had.map((row) => row.pageId));
-    const drop = waiting.filter((row) => hadIds.has(row.pageId));
-    const link = waiting.filter((row) => !hadIds.has(row.pageId));
+    const link = waiting.filter(
+      (row) => !hadIds.has(row.pageId) && hadIds.add(row.pageId),
+    );
+    const drop = waiting.filter((row) => !link.includes(row));
     if (drop.length > 0)
       await tx.delete(pageAccess).where(
         inArray(

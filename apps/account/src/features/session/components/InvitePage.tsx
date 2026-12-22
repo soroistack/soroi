@@ -9,13 +9,14 @@ import {
   useSearch,
 } from "@tanstack/react-router";
 import { AuthLayout } from "~/features/session/components/AuthLayout";
+import { InviteAddEmail } from "~/features/session/components/InviteAddEmail";
 import { acceptInvite } from "~/features/session/functions";
 import { Button } from "~/ui/Button";
 import { buttonVariants } from "~/ui/button-variants";
 
 export function InvitePage() {
-  const { token, next } = useSearch({ from: "/invite" });
-  const { info, signedInAs } = useLoaderData({ from: "/invite" });
+  const { token, next, error: linkError } = useSearch({ from: "/invite" });
+  const { info, invitee } = useLoaderData({ from: "/invite" });
   const router = useRouter();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -41,9 +42,16 @@ export function InvitePage() {
       title={`Join ${info.workspace}`}
       description={`${info.invitedBy ?? "A teammate"} invited ${info.email} as ${info.role}. You join it in every Soroi app at once.`}
     >
-      {signedInAs ? (
+      {invitee && ![invitee.main, ...invitee.extra].includes(info.email) ? (
+        <InviteAddEmail
+          email={info.email}
+          invitee={invitee}
+          here={here}
+          linkError={linkError}
+        />
+      ) : invitee ? (
         <div className="flex flex-col gap-3">
-          <p className="text-fg-muted text-sm">Signed in as {signedInAs}.</p>
+          <p className="text-fg-muted text-sm">Signed in as {invitee.main}.</p>
           {error ? <p className="text-danger text-sm">{error}</p> : null}
           <Button
             variant="primary"
