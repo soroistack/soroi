@@ -78,5 +78,9 @@ const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0 },
   name: { fontSize: 16, lineHeight: 22 },
   detail: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
-  stamp: { fontFamily: fonts.mono, fontSize: 12 },
+  stamp: {
+    fontFamily: fonts.body,
+    fontSize: 13,
+    fontVariant: ["tabular-nums"],
+  },
 });

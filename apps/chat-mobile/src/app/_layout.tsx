@@ -85,7 +85,6 @@ export default function RootLayout() {
               headerShown: false,
             }}
           >
-            <Stack.Screen name="connect" />
             <Stack.Protected guard={!signedIn}>
               <Stack.Screen name="welcome" />
             </Stack.Protected>
@@ -106,6 +105,7 @@ export default function RootLayout() {
                 options={{ ...formSheet, sheetAllowedDetents: [0.7, 1] }}
               />
             </Stack.Protected>
+            <Stack.Screen name="connect" />
           </Stack>
           <NoticeLine />
         </KeyboardProvider>

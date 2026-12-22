@@ -1,6 +1,10 @@
-// Expo web is for testing only and gets no notices.
+import { setPushState } from "~/features/push/push-state";
 
-export async function startPush() {}
+// Expo web is for testing only and gets no notifications.
+
+export async function startPush() {
+  setPushState("unavailable");
+}
 
 export async function stopPush() {}
 
