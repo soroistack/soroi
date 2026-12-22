@@ -12,6 +12,7 @@ import {
   signInLink,
 } from "./core.js";
 import { safeEqual } from "./crypto.js";
+import type { Db } from "./db.js";
 import { AuthException } from "./errors.js";
 import { hashPassword, verifyPassword } from "./password-hash.js";
 import { browserHash, checkEmail, checkPassword, verifyLink } from "./password.js";
@@ -124,7 +125,8 @@ export async function addEmail(core: Core, ctx: RequestContext, input: { email: 
   const email = checkEmail(input?.email);
   await requireRecent(core, current, input?.password);
   await limit(core, `add-email:${user.id}`, 5, 3600);
-  if (await getUser(core, core.db, "email", email)) throw new AuthException("email_taken");
+  const owner = await getUser(core, core.db, "email", email);
+  if (owner && (owner.emailVerified || !core.password?.verifyEmail)) throw new AuthException("email_taken");
   const token = await issueEmailToken(core, core.db, "add_email", user.id, email, CHANGE_EMAIL_SECONDS);
   const next = safeNext(core, input.next, "") || undefined;
   core.background(() => core.sendEmail("changeEmail", email, { appName: core.appName, url: verifyLink(core, token, next), email, name: user.name }));
@@ -175,10 +177,25 @@ export async function removeEmail(core: Core, ctx: RequestContext, input: { emai
       if (!left) throw new AuthException("last_sign_in_method");
     }
     await tx.query(`delete from ${core.s}.sessions where user_id = $1::uuid and provider_email = $2 and id <> $3`, [user.id, email, session.id]);
+    await tx.query(`delete from ${core.s}.challenges where user_id = $1::uuid and provider_email = $2`, [user.id, email]);
     await tx.query(`update ${core.s}.members set email = null where user_id = $1::uuid and email = $2`, [user.id, email]);
   });
   core.background(() => core.sendEmail("emailRemoved", email, { appName: core.appName, email, name: user.name }));
   return { ok: true as const };
+}
+
+/**
+ * Anyone can sign up with an address that is not theirs. The add link proves who owns it, so a sign-up that waits
+ * for its own link gives way. Nobody can sign in to such an account while `verifyEmail` is on.
+ */
+async function dropUnconfirmedSignUp(core: Core, tx: Db, email: string): Promise<boolean> {
+  if (!core.password?.verifyEmail) return false;
+  const dropped = await tx.query(
+    `delete from ${core.s}.users u where email = $1 and email_verified_at is null
+     and not exists (select 1 from ${core.s}.members where user_id = u.id) returning id`,
+    [email],
+  );
+  return dropped.length > 0;
 }
 
 /** Handles `/auth/verify?token=` for sign-up, e-mail change and extra e-mail links. Returns where to redirect. */
@@ -200,7 +217,9 @@ export async function verifyEmailLink(core: Core, ctx: RequestContext, token: st
     const consumed = await consumeEmailToken(core, tx, ["verify_email", "change_email", "add_email"], token);
     if (typeof consumed === "string") return consumed;
     if (consumed.kind === "add_email") {
-      if (!(await claimEmail(core, tx, consumed.email))) return "email_taken" as const;
+      if (!(await claimEmail(core, tx, consumed.email)) && !(await dropUnconfirmedSignUp(core, tx, consumed.email))) {
+        return "email_taken" as const;
+      }
       const [user] = await tx.query<{ email: string; name: string | null }>(
         `select email, name from ${core.s}.users where id = $1::uuid`,
         [consumed.userId],

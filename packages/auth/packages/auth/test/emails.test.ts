@@ -101,6 +101,28 @@ describe("adding an e-mail", () => {
     expect((await auth.users.byEmail("late@work.test"))?.id).toBe(late.id);
   });
 
+  test("a sign-up that nobody confirmed does not keep the address from its owner", async () => {
+    const { b, user } = await person("own@home.test");
+    const stranger = new Browser(auth);
+    await stranger.call((a) => a.password.signUp({ email: "own@work.test", password: "a stranger's pw" }));
+    const planted = linkFrom(lastTo("own@work.test")).url;
+    await addTo(b, "own@work.test");
+    expect((await emails(b)).extra).toEqual(["own@work.test"]);
+    expect((await auth.users.byEmail("own@work.test"))?.id).toBe(user.id);
+    expect((await open(stranger, planted)).headers.get("location")).toContain("error=invalid_token");
+    expect(await stranger.call((a) => a.password.signIn({ email: "own@work.test", password: "a stranger's pw" }))).toEqual({
+      ok: false,
+      error: "invalid_credentials",
+    });
+
+    const { b: other } = await person("own2@home.test");
+    const link = await askFor(other, "own2@work.test");
+    const late = new Browser(auth);
+    await late.call((a) => a.password.signUp({ email: "own2@work.test", password: PASSWORD }));
+    await open(late, linkFrom(lastTo("own2@work.test")).url);
+    expect((await open(other, link)).headers.get("location")).toContain("/profile?error=email_taken");
+  });
+
   test("an extra e-mail cannot start a second account or join another one", async () => {
     const { b, user } = await person("one@home.test");
     await addTo(b, "one@work.test");
@@ -170,7 +192,14 @@ describe("removing an e-mail", () => {
     await googleLogin(b, "g-gone", "Gone@work.test", "link=1&next=/security");
     const viaGoogle = new Browser(auth);
     await googleLogin(viaGoogle, "g-gone", "Gone@work.test");
+    const codeStep = () => db.query(`select 1 from ${s}.challenges where provider_email = 'gone@work.test'`);
+    await db.query(
+      `insert into ${s}.challenges (id, user_id, method, next, expires_at, provider_email)
+       select 'gone', id, 'google', '/app', now() + interval '10 minutes', 'gone@work.test' from ${s}.users where email = 'gone@home.test'`,
+    );
+    expect(await codeStep()).toHaveLength(1);
     expect(await b.call((a) => a.account.removeEmail({ email: "gone@work.test", password: PASSWORD }))).toEqual({ ok: true });
+    expect(await codeStep()).toEqual([]);
     expect(lastTo("gone@work.test")?.subject).toContain("removed");
     expect(await viaGoogle.call((a) => a.user(), { method: "GET" })).toBeNull();
     expect((await b.call((a) => a.account.linked(), { method: "GET" })).accounts).toEqual([]);
