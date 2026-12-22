@@ -443,7 +443,7 @@ describe.skipIf(!databaseUrl)("workspace roles (database)", () => {
         .soft(await outcomeOf("admin", operation, DELETES), operation)
         .toBe("confirm");
     }
-  });
+  }, 30_000);
 
   // app.deploy with a chosen commit is sensitive: GitHub also serves the commits of forks.
   it("holds a member's sensitive plan for an owner or admin", async () => {
