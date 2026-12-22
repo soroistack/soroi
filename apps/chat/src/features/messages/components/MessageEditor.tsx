@@ -4,6 +4,7 @@ import { Button } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useMembers } from "~/features/members/components/use-members";
+import { MessageField } from "~/features/messages/components/MessageField";
 import { decodeMentions, mentionLabel } from "~/features/messages/mentions";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -18,7 +19,7 @@ export function MessageEditor({
   const queryClient = useQueryClient();
   const { memberOf } = useMembers();
   // A mention of someone who left the workspace stays a token, so saving keeps it.
-  const [text, setText] = useState(() =>
+  const [body, setBody] = useState(() =>
     decodeMentions(message.body, (userId) => {
       const member = memberOf(userId);
       return member ? mentionLabel(member) : null;
@@ -40,35 +41,23 @@ export function MessageEditor({
       onError: (error) => toast.error(error.message),
     }),
   );
-  const save = () => edit.mutate({ id: message.id, body: text });
+  const save = (text: string) => edit.mutate({ id: message.id, body: text });
   return (
     <div className="flex flex-col gap-2 py-1">
-      <textarea
+      <MessageField
         autoFocus
-        value={text}
-        aria-label="Edit message"
-        onChange={(event) => setText(event.target.value)}
-        onFocus={(event) =>
-          event.currentTarget.setSelectionRange(text.length, text.length)
-        }
-        onKeyDown={(event) => {
-          if (event.key === "Escape") onDone();
-          if (
-            event.key === "Enter" &&
-            !event.shiftKey &&
-            !event.nativeEvent.isComposing
-          ) {
-            event.preventDefault();
-            save();
-          }
-        }}
-        className="rounded-control bg-raised field-sizing-content max-h-60 min-h-10 resize-none px-3 py-2 text-sm leading-6 outline-none"
+        label="Edit message"
+        initialBody={body}
+        onChange={setBody}
+        onSubmit={save}
+        onEscape={onDone}
+        className="rounded-control bg-raised"
       />
       <div className="flex items-center gap-2">
         <Button
           size="sm"
           variant="primary"
-          onClick={save}
+          onClick={() => save(body)}
           loading={edit.isPending}
         >
           Save

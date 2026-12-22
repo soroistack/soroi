@@ -42,7 +42,7 @@ export function RichTextEditor({
   value: string;
   onChange?: (markdown: string) => void;
   onBlur?: (markdown: string) => void;
-  onSubmit?: () => void;
+  onSubmit?: (event: KeyboardEvent) => void;
   placeholder?: string;
   label: string;
   autoFocus?: boolean;
@@ -154,7 +154,7 @@ export function RichTextEditor({
           return true;
         }
         if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-          handlers.current.onSubmit?.();
+          handlers.current.onSubmit?.(event);
           return Boolean(handlers.current.onSubmit);
         }
         return false;

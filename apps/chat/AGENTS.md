@@ -16,7 +16,7 @@ Chat is team chat in one workspace (KAA-58): channels, direct messages between t
 - One React component per `.tsx` file, routes included. Plain functions, no classes.
 - UI code imports only types from `server/`.
 - Page data comes from route loaders (`ensureQueryData`, `ensureInfiniteQueryData`) and suspense queries. No data fetching in effects.
-- `features/messages/mentions.ts` and `message-text.ts` are pure and shared by the browser, the server and the MCP tools.
+- `features/messages/mentions.ts`, `message-text.ts` and `message-doc.ts` are pure. The first two are shared by the browser, the server and the MCP tools.
 
 ## Data rules
 
@@ -31,6 +31,16 @@ Chat is team chat in one workspace (KAA-58): channels, direct messages between t
 - Deleting a message sets `deleted_at`, clears the body and deletes its files. A deleted root with replies stays as a placeholder.
 - `messages.send` takes an id the client makes. A resent id returns the stored message and changes nothing.
 - Changes over MCP keep the agent's client name in `message.via`.
+
+## Formatted text
+
+KAA-77. The body is plain text with a small, strict Markdown (`message-text.ts`): `**bold**`, `_italic_`, `~~strike~~`, `` `code` ``, ``` blocks, `[text](link)`, `> ` quotes, `- ` and `1. ` lists. MCP, sync and webhooks carry it as it is.
+
+- What is not clear markup stays as typed: a single `*`, `_` inside a word, `x**2`, marks without an end. Messages from before KAA-77 must look the same. There is no escape character.
+- One level only: no nested lists, no lists in quotes, no headings.
+- Links are `http(s)` and `mailto` only. Messages render as React nodes. Never use `dangerouslySetInnerHTML` for them.
+- The composer and the message editor are one Tiptap field (`MessageField`). `message-doc.ts` turns the body into its document and back. Every line is its own paragraph. A new format needs both directions and a round-trip test.
+- A mention is plain `@Name` in the field; the server makes the token.
 
 ## Files
 

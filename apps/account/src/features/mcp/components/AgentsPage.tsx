@@ -1,7 +1,7 @@
 import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AgentSection } from "~/features/mcp/components/AgentSection";
-import { ConnectCommand } from "~/features/mcp/components/ConnectCommand";
+import { ConnectAgent } from "~/features/mcp/components/ConnectAgent";
 import { revokeAgent } from "~/features/mcp/functions";
 import { Page } from "~/ui/Page";
 import { PageHeader } from "~/ui/PageHeader";
@@ -29,9 +29,9 @@ export function AgentsPage() {
       />
       <Section
         title="Connect an agent"
-        description="Run this in your terminal, then sign in with Soroi in the browser window that opens and pick the workspace. Other MCP clients take the same URL."
+        description="Pick your agent and follow the steps. When you sign in with Soroi, you pick the workspace and what the agent may do."
       >
-        <ConnectCommand url={page.mcpUrl} />
+        <ConnectAgent url={page.mcpUrl} />
       </Section>
       {page.agents.length === 0 ? (
         <Section title="Connected agents">
