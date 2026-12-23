@@ -11,6 +11,7 @@ import {
 } from "~/features/channels/server/service";
 import { attachment } from "~/features/files/server/schema";
 import { removeFiles } from "~/features/files/server/storage";
+import { authUser } from "~/features/members/server/auth-tables";
 import { personalPeople } from "~/features/members/server/members";
 import { block, isBlocked } from "~/features/personal/server/blocks";
 import { contactIds } from "~/features/personal/server/chats";
@@ -30,13 +31,19 @@ function cleanName(input: string) {
 
 /** The group, for a person in it. The lock makes invites, joins and leaves of one group wait for each other. */
 async function lockGroup(tx: DbOrTx, actor: Actor, channelId: string) {
-  const { channel: row } = await readableChannel(tx, actor, channelId);
-  if (row.kind !== "group") throw badRequest("This is not a group.");
+  // First the lock, then the check: the person may be leaving in another tab.
   await tx
     .select({ id: channel.id })
     .from(channel)
-    .where(eq(channel.id, row.id))
+    .where(
+      and(
+        eq(channel.id, channelId),
+        eq(channel.workspaceId, actor.workspaceId),
+      ),
+    )
     .for("update");
+  const { channel: row } = await readableChannel(tx, actor, channelId);
+  if (row.kind !== "group") throw badRequest("This is not a group.");
   return row;
 }
 
@@ -188,6 +195,8 @@ async function openInvites(db: DbOrTx, actor: Actor, channelId?: string) {
     })
     .from(personalInvite)
     .innerJoin(channel, eq(channel.id, personalInvite.channelId))
+    // An invite from a deleted account is closed.
+    .innerJoin(authUser, eq(authUser.id, personalInvite.invitedBy))
     .where(
       and(
         eq(personalInvite.userId, actor.userId),

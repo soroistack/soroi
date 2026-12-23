@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { CallPerson } from "~/features/calls/server/schema";
 import type { Actor } from "~/platform/actor";
 import { relayClaimsFromRequest } from "@soroi/mcp";
+import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { call } from "~/features/calls/server/schema";
@@ -11,6 +12,7 @@ import {
   createChannel,
   joinChannel,
   leaveChannel,
+  ensureDirect,
   openDirect,
 } from "~/features/channels/server/service";
 import {
@@ -19,6 +21,8 @@ import {
   getMessage,
   listMessages,
 } from "~/features/messages/server/service";
+import { block, unblock } from "~/features/personal/server/blocks";
+import { answerInvite, createGroup } from "~/features/personal/server/groups";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
@@ -44,7 +48,8 @@ const meet = vi.fn(async (url: string, init: RequestInit) => {
     env.AUTH_SECRET,
     "meet",
   );
-  if (claims?.workspaceId !== workspaceId || gone.has(claims.userId))
+  const known = [workspaceId, PERSONAL_SPACE];
+  if (!claims || !known.includes(claims.workspaceId) || gone.has(claims.userId))
     return Response.json({}, { status: 401 });
   if (init.method === "GET")
     return people === "down"
@@ -228,4 +233,53 @@ it("lets nobody edit the card, also after its author left the channel", async ()
   await expect(change()).rejects.toThrow("cannot be edited");
   await leaveChannel(db, mari, room.id);
   await expect(change()).rejects.toThrow("cannot be edited");
+});
+
+const atHome = (who: Actor): Actor => ({
+  ...who,
+  workspaceId: PERSONAL_SPACE,
+});
+
+it("follows a call in a personal chat, where nobody has a workspace", async () => {
+  const room = await ensureDirect(db, atHome(mari), jaan.userId);
+  try {
+    await startCall(db, atHome(mari), { channelId: room.id });
+    people = [{ userId: jaan.userId, name: "Jaan" }];
+    await refreshOpenCalls(db);
+    expect((await cardIn(atHome(jaan), room.id)).call?.people).toEqual(people);
+    people = [];
+    await db
+      .update(call)
+      .set({ seenAt: new Date(Date.now() - 60_000) })
+      .where(eq(call.channelId, room.id));
+    await refreshOpenCalls(db);
+    expect((await cardIn(atHome(jaan), room.id)).call?.endedAt).toBeTruthy();
+  } finally {
+    await db.execute(sql`delete from chat.channel where id = ${room.id}`);
+  }
+});
+
+it("does not ring for a call from a blocked person", async () => {
+  const chat = await ensureDirect(db, atHome(mari), jaan.userId);
+  const { id: groupId } = await createGroup(db, atHome(mari), {
+    name: "Hike",
+    userIds: [jaan.userId],
+  });
+  const rings = async (who: Actor) =>
+    (await openCalls(db, atHome(who))).filter((item) => item.direct).length;
+  try {
+    await answerInvite(db, atHome(jaan), {
+      channelId: groupId,
+      answer: "accept",
+    });
+    await startCall(db, atHome(mari), { channelId: chat.id });
+    await startCall(db, atHome(mari), { channelId: groupId });
+    expect(await rings(jaan)).toBe(2);
+    await block(db, atHome(jaan), mari.userId);
+    expect(await rings(jaan)).toBe(0);
+  } finally {
+    await unblock(db, atHome(jaan), mari.userId);
+    for (const id of [chat.id, groupId])
+      await db.execute(sql`delete from chat.channel where id = ${id}`);
+  }
 });
