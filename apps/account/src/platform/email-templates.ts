@@ -22,6 +22,7 @@ export const emailTemplates: Templates = {
     email(`Confirm your new e-mail for ${appName}`, "new e-mail", [
       "Open the link to use this address for your account. The link works for 24 hours.",
       { button: "Confirm new e-mail", url },
+      "If you did not ask for this, ignore this e-mail.",
     ]),
   emailChanged: ({ appName, newEmail }) =>
     email(`Your ${appName} e-mail changed`, "e-mail", [
