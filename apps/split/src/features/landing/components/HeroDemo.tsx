@@ -81,7 +81,11 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
     <TrailHero
       title={
         <>
-          Someone <TrailWord>pays,</TrailWord> all end up even
+          Someone{" "}
+          <span className="whitespace-nowrap">
+            <TrailWord>pays</TrailWord>,
+          </span>{" "}
+          all end up even
         </>
       }
       lead="Add the bill and say who shares it. Split knows who owes whom, and finds the fewest payments back."

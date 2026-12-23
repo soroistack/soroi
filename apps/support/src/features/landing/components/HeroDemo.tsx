@@ -23,7 +23,11 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
     <TrailHero
       title={
         <>
-          They <TrailWord>left</TrailWord>, your answer follows
+          They{" "}
+          <span className="whitespace-nowrap">
+            <TrailWord>left</TrailWord>,
+          </span>{" "}
+          your answer follows
         </>
       }
       lead="Customers ask in a chat on your site or by e-mail. Your team answers from one inbox, and if the page is closed by then, the answer arrives by e-mail."

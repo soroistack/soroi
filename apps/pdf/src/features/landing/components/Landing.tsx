@@ -30,7 +30,7 @@ export function Landing() {
           id="sign"
           title="Sign it"
           sheet={PageSheet}
-          back={{ id: "print", label: "Continued from Print it" }}
+          back={{ id: "print", label: "Page before: Print it" }}
           side="left"
           text="Type your name, then sign with the mouse or a finger. The download is a real PDF, and your own browser makes it."
           next={
@@ -46,7 +46,7 @@ export function Landing() {
           id="lease"
           title="The lease"
           sheet={PageSheet}
-          back={{ id: "sign", label: "Continued from Sign it" }}
+          back={{ id: "sign", label: "Page before: Sign it" }}
           side="right"
           text="Five pages, and you need one line. Type a word and pick a match. Look for the deposit, the sauna or the cat."
           next={
@@ -62,7 +62,7 @@ export function Landing() {
           id="pages"
           title="The pages"
           sheet={PageSheet}
-          back={{ id: "lease", label: "Continued from The lease" }}
+          back={{ id: "lease", label: "Page before: The lease" }}
           side="left"
           text="Pick a page, then turn it or take it out. With a mouse you can also drag the pages into another order."
           next={
@@ -101,7 +101,7 @@ export function Landing() {
           id="changes"
           title="Changes"
           sheet={PageSheet}
-          back={{ id: "app", label: "Continued from Your PDFs" }}
+          back={{ id: "app", label: "Page before: Your PDFs" }}
           side="right"
           text="What is new in PDF, latest first."
           next={
