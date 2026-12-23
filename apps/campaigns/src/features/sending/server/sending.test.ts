@@ -273,20 +273,18 @@ describe("leaving", () => {
       .set({ status: "posting" })
       .where(eq(recipient.id, unanswered.id));
 
-    // Another campaign of the same workspace carries the link they press.
-    for (const row of [inQueue, unanswered]) {
-      const other = await draft();
-      const [link] = await db
-        .insert(recipient)
-        .values({
-          campaignId: other,
-          workspaceId: actor.workspaceId,
-          address: row.address,
-          status: "delivered",
-        })
-        .returning();
-      expect(await unsubscribe(db, link!.id)).toBe(true);
-    }
+    // One presses the link of an earlier campaign, the other the link of this one.
+    const [earlier] = await db
+      .insert(recipient)
+      .values({
+        campaignId: await draft(),
+        workspaceId: actor.workspaceId,
+        address: inQueue.address,
+        status: "delivered",
+      })
+      .returning();
+    for (const link of [earlier!, unanswered])
+      expect(await unsubscribe(db, link.id)).toBe(true);
     fake.flush();
     expect(fake.sent).toEqual([person(2)]);
     expect((await rowOf(id, person(0))).status).toBe("skipped");

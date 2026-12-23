@@ -9,7 +9,7 @@ const MAX_ROWS = 50_000;
 
 export function ImportPage() {
   const [table, setTable] = useState<string[][] | null>(null);
-  const [fileName, setFileName] = useState("");
+  const [fileId, setFileId] = useState("");
 
   async function read(file: File | undefined) {
     if (!file) return;
@@ -25,7 +25,7 @@ export function ImportPage() {
       return;
     }
     setTable(rows);
-    setFileName(file.name);
+    setFileId(`${file.name} ${file.lastModified}`);
   }
 
   return (
@@ -43,7 +43,7 @@ export function ImportPage() {
           "file:bg-accent file:text-accent-ink file:rounded-chip h-auto cursor-pointer p-2 file:mr-3 file:cursor-pointer file:px-3 file:py-1.5 file:text-sm file:font-medium",
         )}
       />
-      {table ? <ImportForm key={fileName} table={table} /> : null}
+      {table ? <ImportForm key={fileId} table={table} /> : null}
     </Page>
   );
 }

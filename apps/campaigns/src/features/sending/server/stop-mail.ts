@@ -1,5 +1,5 @@
 import type { Db, DbOrTx } from "~/platform/db";
-import { and, eq, inArray, lt, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, lt, sql } from "drizzle-orm";
 import { recipient } from "~/features/campaigns/server/schema";
 import { findSender, sendClientOf } from "~/features/settings/server/service";
 
@@ -15,7 +15,6 @@ export async function stopMail(
   workspaceId: string,
   address: string,
   reason: string,
-  exceptId?: string,
 ) {
   const rows = await tx
     .update(recipient)
@@ -29,7 +28,6 @@ export async function stopMail(
         eq(recipient.workspaceId, workspaceId),
         eq(recipient.address, address),
         inArray(recipient.status, ["waiting", "posting", "accepted"]),
-        exceptId ? ne(recipient.id, exceptId) : undefined,
       ),
     )
     .returning({ id: recipient.id, status: recipient.status });

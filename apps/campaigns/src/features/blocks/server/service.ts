@@ -21,13 +21,12 @@ export async function blockAddress(
   workspaceId: string,
   address: string,
   reason: BlockReason,
-  exceptId?: string,
 ) {
   await tx
     .insert(block)
     .values({ workspaceId, address, reason })
     .onConflictDoNothing();
-  return stopMail(tx, workspaceId, address, STOP_TEXT[reason], exceptId);
+  return stopMail(tx, workspaceId, address, STOP_TEXT[reason]);
 }
 
 /** The person behind an unsubscribe link. The link needs no login: its id cannot be guessed. */
@@ -60,13 +59,7 @@ export async function unsubscribe(db: Db, recipientId: string) {
         unsubscribedAt: sql`coalesce(${recipient.unsubscribedAt}, now())`,
       })
       .where(eq(recipient.id, row.id));
-    return blockAddress(
-      tx,
-      row.workspaceId,
-      row.address,
-      "unsubscribed",
-      row.id,
-    );
+    return blockAddress(tx, row.workspaceId, row.address, "unsubscribed");
   });
   await cancelMail(db, stopped);
   return true;

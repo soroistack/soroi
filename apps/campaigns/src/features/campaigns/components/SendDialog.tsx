@@ -41,7 +41,7 @@ export function SendDialog({
             <li key={problem}>{problem}</li>
           ))}
         </ul>
-        <Button className="self-end" onClick={onClose}>
+        <Button autoFocus className="self-end" onClick={onClose}>
           Back to the campaign
         </Button>
       </Modal>
@@ -83,6 +83,7 @@ export function SendDialog({
             <input
               type="radio"
               name="when"
+              autoFocus
               checked={!isLater}
               onChange={() => setIsLater(false)}
               className="accent-accent size-4"

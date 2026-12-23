@@ -5,6 +5,7 @@ import { useMoment } from "~/features/clock/use-moment";
 export function StateNote({ campaign }: { campaign: CampaignView }) {
   const moment = useMoment();
   const { status, results, note, holdUntil } = campaign;
+  const people = `${results.total} ${results.total === 1 ? "person" : "people"}`;
   const lines = {
     draft: "",
     scheduled: campaign.scheduledAt
@@ -12,10 +13,10 @@ export function StateNote({ campaign }: { campaign: CampaignView }) {
       : "",
     sending: holdUntil
       ? `${note} Goes on ${moment(holdUntil)}.`
-      : `To ${results.total} people`,
+      : `To ${people}`,
     paused: note || "Nobody new gets it until you go on.",
     sent: campaign.startedAt
-      ? `${moment(campaign.startedAt)}, to ${results.total} people`
+      ? `${moment(campaign.startedAt)}, to ${people}`
       : "",
   };
   return <p className="text-fg-muted text-sm tabular-nums">{lines[status]}</p>;

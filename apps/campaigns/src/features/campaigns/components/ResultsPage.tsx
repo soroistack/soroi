@@ -48,7 +48,7 @@ export function ResultsPage({ campaign }: { campaign: CampaignView }) {
       query,
     }),
     placeholderData: keepPreviousData,
-    refetchInterval: 2_000,
+    refetchInterval: results.underway ? 2_000 : false,
   });
   const move = useMutation(
     trpc.campaigns.move.mutationOptions({
@@ -85,7 +85,9 @@ export function ResultsPage({ campaign }: { campaign: CampaignView }) {
       </header>
       <div className="grid gap-10 lg:grid-cols-2">
         {status === "scheduled" ? (
-          <EmptyNote>The results show here once it goes out.</EmptyNote>
+          <p className="text-fg-muted">
+            The results show here once it goes out.
+          </p>
         ) : (
           <section className="flex min-w-0 flex-col gap-5">
             <div className="-mx-3 flex flex-wrap gap-1">

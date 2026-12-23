@@ -92,7 +92,8 @@ export async function getCampaign(db: DbOrTx, actor: Actor, id: string) {
     scheduledAt: row.scheduledAt,
     startedAt: row.startedAt,
     finishedAt: row.finishedAt,
-    holdUntil: row.holdUntil,
+    holdUntil:
+      row.holdUntil && row.holdUntil > new Date() ? row.holdUntil : null,
     note: row.note,
     results: results!,
   };
@@ -248,31 +249,37 @@ export async function listRecipients(
   input: { id: string; group?: ResultGroup | "unsubscribed"; query?: string },
 ) {
   const text = input.query?.trim().toLowerCase();
-  return db
-    .select({
-      id: recipient.id,
-      address: recipient.address,
-      status: recipient.status,
-      reason: recipient.reason,
-      unsubscribedAt: recipient.unsubscribedAt,
-    })
-    .from(recipient)
-    .where(
-      and(
-        eq(recipient.campaignId, input.id),
-        eq(recipient.workspaceId, actor.workspaceId),
-        input.group === "unsubscribed"
-          ? sql`${recipient.unsubscribedAt} is not null`
-          : input.group
-            ? inArray(recipient.status, [
-                ...RESULT_GROUPS[input.group].statuses,
-              ])
-            : undefined,
-        text ? sql`position(${text} in ${recipient.address}) > 0` : undefined,
-      ),
-    )
-    .orderBy(asc(recipient.address))
-    .limit(PEOPLE_LIMIT);
+  return (
+    db
+      .select({
+        id: recipient.id,
+        address: recipient.address,
+        status: recipient.status,
+        reason: recipient.reason,
+        unsubscribedAt: recipient.unsubscribedAt,
+      })
+      .from(recipient)
+      .where(
+        and(
+          eq(recipient.campaignId, input.id),
+          eq(recipient.workspaceId, actor.workspaceId),
+          input.group === "unsubscribed"
+            ? sql`${recipient.unsubscribedAt} is not null`
+            : input.group
+              ? inArray(recipient.status, [
+                  ...RESULT_GROUPS[input.group].statuses,
+                ])
+              : undefined,
+          text ? sql`position(${text} in ${recipient.address}) > 0` : undefined,
+        ),
+      )
+      // The people whose mail did not arrive come first.
+      .orderBy(
+        desc(inArray(recipient.status, ["bounced", "complained", "failed"])),
+        asc(recipient.address),
+      )
+      .limit(PEOPLE_LIMIT)
+  );
 }
 
 export type RecipientItem = Awaited<ReturnType<typeof listRecipients>>[number];

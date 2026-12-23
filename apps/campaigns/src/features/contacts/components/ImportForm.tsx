@@ -9,7 +9,7 @@ import { useTRPC } from "~/platform/trpc-client";
 const COLUMNS = {
   address: { label: "E-mail", names: /mail|post|aadress/i },
   name: { label: "Name", names: /name|nimi/i },
-  tags: { label: "Tags", names: /tag|silt|group|grupp|list|segment/i },
+  tags: { label: "Tags", names: /tag|sil[dt]|group|grupp|list|segment/i },
   consentAt: {
     label: "Date they agreed",
     names: /consent|agreed|nõusolek|opt.?in/i,
@@ -37,7 +37,9 @@ export function ImportForm({ table }: { table: string[][] }) {
     };
   });
   const [extraTags, setExtraTags] = useState("");
-  const [consent, setConsent] = useState<Consent | null>(null);
+  const [consent, setConsent] = useState<Consent | null>(
+    columns.consentAt >= 0 ? "column" : null,
+  );
   const [source, setSource] = useState("");
 
   const cell = (line: string[], column: Column) =>
