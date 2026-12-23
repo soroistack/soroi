@@ -310,7 +310,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
   },
   design: {
     title: "Every screen on one board",
-    lead: "Your AI agent designs the screens in React and Tailwind and pushes them here. Pan and zoom across all of them, with everyone's cursors.",
+    lead: "Your own agent designs them and pushes them here. You look at them side by side, together.",
     description:
       "Soroi Design is a board for the screens your AI agent designs: React and Tailwind over MCP, side by side like on a Figma board, with live cursors and share links.",
     mainAlt: "Desktop and phone screens of a bakery site side by side on a Soroi Design board",
@@ -329,11 +329,11 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   posts: {
-    title: "Social posts and ads, in every size",
-    lead: "Design posts on an open canvas in your brand's style. Your AI agent makes designs and copies through MCP, and every size exports in one zip.",
+    title: "Get every size from one post",
+    lead: "Put it together on an open canvas, in the look of your brand. Then download it for Instagram, Facebook and Google Ads in one zip.",
     description:
       "Soroi Posts makes social posts and ads on an open canvas, with brand design languages, MCP for AI agents and export in every size.",
-    mainAlt: "The Soroi Posts editor with a post and a snap guide",
+    mainAlt: "The posts of a bakery in Soroi Posts, each with its picked design",
     features: [
       ["Open canvas", "Text, boxes and circles anywhere. No fixed templates."],
       ["Snapping", "Elements snap to edges, centres and equal gaps. Click a gap to set it."],
