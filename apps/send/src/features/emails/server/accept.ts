@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import type { EmailInput } from "~/features/emails/server/email-input";
 import type { Db, DbOrTx } from "~/platform/db";
-import { and, eq, lt } from "drizzle-orm";
+import { and, eq, inArray, lt, ne } from "drizzle-orm";
 import { apiError } from "~/features/api/server/api-error";
 import { isConfirmedDomain } from "~/features/domains/server/service";
 import { parseMailbox, recipientsOf } from "~/features/emails/server/address";
+import { cancelQueued } from "~/features/emails/server/cancel";
 import { htmlToText } from "~/features/emails/server/html-text";
 import {
   email,
@@ -56,6 +57,39 @@ async function claimKey(
     );
   }
   return earlier.emailIds;
+}
+
+/**
+ * Stops the e-mails of an idempotency key that still wait. A call with the key that comes later
+ * sends nothing, so the caller can cancel a send whose answer it never got. `canceled` is false
+ * when an e-mail is on its way already.
+ */
+export async function cancelByKey(db: Db, workspaceId: string, key: string) {
+  return db.transaction(async (tx) => {
+    // Waits for a running call with the same key.
+    const [unused] = await tx
+      .insert(idempotencyKey)
+      .values({ workspaceId, key, bodyHash: "canceled", emailIds: [] })
+      .onConflictDoNothing()
+      .returning();
+    if (unused) return { canceled: true };
+    const [used] = await tx
+      .select()
+      .from(idempotencyKey)
+      .where(
+        and(
+          eq(idempotencyKey.workspaceId, workspaceId),
+          eq(idempotencyKey.key, key),
+        ),
+      );
+    const ids = used?.emailIds ?? [];
+    for (const emailId of ids) await cancelQueued(tx, { emailId, workspaceId });
+    const gone = await tx
+      .select({ id: email.id })
+      .from(email)
+      .where(and(inArray(email.id, ids), ne(email.status, "canceled")));
+    return { canceled: gone.length === 0 };
+  });
 }
 
 /**
@@ -123,6 +157,7 @@ export async function acceptEmails(
         html: input.html ?? null,
         headers: input.headers ?? {},
         tags: input.tags ?? [],
+        sendOnce: input.send_once ?? false,
         scheduledAt: input.scheduled_at ?? null,
         nextAttemptAt: input.scheduled_at ?? now,
       })),

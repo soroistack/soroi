@@ -1,6 +1,6 @@
 import type { EmailRow } from "~/features/emails/server/schema";
 import type { Db } from "~/platform/db";
-import { and, eq, inArray, lte, sql } from "drizzle-orm";
+import { and, eq, inArray, lte, not, sql } from "drizzle-orm";
 import { isConfirmedDomain } from "~/features/domains/server/service";
 import {
   addressKey,
@@ -14,7 +14,7 @@ import { isRevoked } from "~/features/keys/server/service";
 import { mayUseSend } from "~/features/limits/server/allowed-workspaces";
 import { isPaused } from "~/features/limits/server/pause";
 import { ses } from "~/features/ses/server/ses";
-import { canRetry } from "~/features/ses/server/ses-error";
+import { canRetry, surelyNotSent } from "~/features/ses/server/ses-error";
 import { suppressedAmong } from "~/features/suppressions/server/service";
 import { env } from "~/platform/env";
 
@@ -28,8 +28,27 @@ const RETRY_DELAYS_MS = [
   6 * 3_600_000,
 ];
 
+const cutOff = and(eq(email.status, "sending"), eq(email.sendOnce, true));
+
+/** Ends the send-once e-mails that a restart cut off. SES may have them already. */
+async function failCutOff(db: Db) {
+  const rows = await db
+    .select()
+    .from(email)
+    .where(and(cutOff, lte(email.nextAttemptAt, sql`now()`)))
+    .limit(100);
+  for (const row of rows) {
+    await fail(
+      db,
+      row,
+      "The server stopped while this e-mail went out. It is not sent again, because it may have arrived.",
+    );
+  }
+}
+
 // Takes due e-mails and hides them for 10 minutes. An e-mail that is still "sending" after that
 // was cut off by a restart and goes again: twice is better than never for a password reset.
+// A send-once e-mail does not.
 async function claimDue(db: Db) {
   const due = db
     .select({ id: email.id })
@@ -37,6 +56,7 @@ async function claimDue(db: Db) {
     .where(
       and(
         inArray(email.status, ["queued", "sending"]),
+        not(cutOff!),
         lte(email.nextAttemptAt, sql`now()`),
       ),
     )
@@ -128,7 +148,8 @@ async function sendOne(db: Db, row: EmailRow) {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const delay = RETRY_DELAYS_MS[row.attempts - 1];
-    if (!canRetry(error) || delay === undefined) return fail(db, row, message);
+    const again = row.sendOnce ? surelyNotSent(error) : canRetry(error);
+    if (!again || delay === undefined) return fail(db, row, message);
     await db
       .update(email)
       .set({
@@ -157,6 +178,7 @@ async function sendOne(db: Db, row: EmailRow) {
 
 /** Sends every due e-mail, at most SES_MAX_PER_SECOND in a second. */
 export async function sendDueEmails(db: Db) {
+  await failCutOff(db);
   let total = 0;
   for (;;) {
     const started = Date.now();

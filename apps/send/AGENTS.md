@@ -37,7 +37,8 @@ Send is our own Resend on Amazon SES (KAA-19): apps send e-mail over an API, and
 - API keys: only the sha256 is stored. Nothing logs or returns the key after it is made. Revoking a key cancels its waiting e-mails.
 - Bodies can hold password reset links. They are deleted after 30 days, MCP tools never return them, and attachments go once SES has the e-mail.
 - `email.status` follows `EVENT_RANK`: a late "delivered" never hides a bounce or complaint.
-- An e-mail goes out at least once. A restart in the middle can send it twice.
+- An e-mail goes out at least once. A restart in the middle can send it twice. With `send_once` it goes out at most once: after a cut-off attempt it fails instead (`failCutOff`). Newsletters use it.
+- `POST /api/emails/cancel` cancels by idempotency key. It also uses the key up, so an e-mail that arrives later with that key never goes out.
 
 ## The API
 

@@ -8,7 +8,10 @@ import { createKey } from "~/features/keys/server/service";
 import { madeUpEvent } from "~/features/ses/server/made-up-event";
 import { applySesEvent } from "~/features/ses/server/ses-events";
 import { addSuppression } from "~/features/suppressions/server/service";
-import { createWebhook } from "~/features/webhooks/server/service";
+import {
+  createWebhook,
+  listWebhooks,
+} from "~/features/webhooks/server/service";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
@@ -196,9 +199,12 @@ await db.execute(
 await createWebhook(db, owner, {
   url:
     process.env.SEED_WEBHOOK_URL ?? "https://pood.kaskjatamm.test/hooks/send",
-  events: ["delivered", "bounced", "complained"],
+  events: ["delivered", "bounced", "complained", "suppressed", "failed"],
 });
+
+const [hook] = await listWebhooks(db, owner);
 
 await pool.end();
 console.info(`Seeded Send in ${workspaceName}.`);
 console.info(`API key of "Accounting": ${accountsKey.key}`);
+console.info(`Signing secret of the webhook: ${hook!.secret}`);

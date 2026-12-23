@@ -166,6 +166,8 @@ export const emailInputSchema = z
       .nullish(),
     attachments: z.array(attachment).max(20).nullish(),
     scheduled_at: scheduledAt.nullish(),
+    // Not in Resend's API. For newsletters: rather lost than sent twice.
+    send_once: z.boolean().nullish(),
     template: z
       .undefined("Templates are not supported yet. Send html or text.")
       .optional(),

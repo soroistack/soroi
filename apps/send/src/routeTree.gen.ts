@@ -23,6 +23,7 @@ import { Route as AppEmailsIndexRouteImport } from './routes/_app.emails.index'
 import { Route as AppEmailsEmailIdRouteImport } from './routes/_app.emails.$emailId'
 import { Route as ApiEmailsIndexRouteImport } from './routes/api.emails.index'
 import { Route as ApiEmailsBatchRouteImport } from './routes/api.emails.batch'
+import { Route as ApiEmailsCancelRouteImport } from './routes/api.emails.cancel'
 import { Route as ApiSesEventsRouteImport } from './routes/api.ses.events'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as ApiEmailsIdIndexRouteImport } from './routes/api.emails.$id.index'
@@ -97,6 +98,11 @@ const ApiEmailsBatchRoute = ApiEmailsBatchRouteImport.update({
   path: '/api/emails/batch',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiEmailsCancelRoute = ApiEmailsCancelRouteImport.update({
+  id: '/api/emails/cancel',
+  path: '/api/emails/cancel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSesEventsRoute = ApiSesEventsRouteImport.update({
   id: '/api/ses/events',
   path: '/api/ses/events',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/domains/$domainId': typeof AppDomainsDomainIdRoute
   '/emails/$emailId': typeof AppEmailsEmailIdRoute
   '/api/emails/batch': typeof ApiEmailsBatchRoute
+  '/api/emails/cancel': typeof ApiEmailsCancelRoute
   '/api/ses/events': typeof ApiSesEventsRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/domains/': typeof AppDomainsIndexRoute
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/domains/$domainId': typeof AppDomainsDomainIdRoute
   '/emails/$emailId': typeof AppEmailsEmailIdRoute
   '/api/emails/batch': typeof ApiEmailsBatchRoute
+  '/api/emails/cancel': typeof ApiEmailsCancelRoute
   '/api/ses/events': typeof ApiSesEventsRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/domains': typeof AppDomainsIndexRoute
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/_app/domains/$domainId': typeof AppDomainsDomainIdRoute
   '/_app/emails/$emailId': typeof AppEmailsEmailIdRoute
   '/api/emails/batch': typeof ApiEmailsBatchRoute
+  '/api/emails/cancel': typeof ApiEmailsCancelRoute
   '/api/ses/events': typeof ApiSesEventsRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/domains/': typeof AppDomainsIndexRoute
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/domains/$domainId'
     | '/emails/$emailId'
     | '/api/emails/batch'
+    | '/api/emails/cancel'
     | '/api/ses/events'
     | '/api/trpc/$'
     | '/domains/'
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/domains/$domainId'
     | '/emails/$emailId'
     | '/api/emails/batch'
+    | '/api/emails/cancel'
     | '/api/ses/events'
     | '/api/trpc/$'
     | '/domains'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/_app/domains/$domainId'
     | '/_app/emails/$emailId'
     | '/api/emails/batch'
+    | '/api/emails/cancel'
     | '/api/ses/events'
     | '/api/trpc/$'
     | '/_app/domains/'
@@ -244,6 +256,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
   ApiEmailsBatchRoute: typeof ApiEmailsBatchRoute
+  ApiEmailsCancelRoute: typeof ApiEmailsCancelRoute
   ApiSesEventsRoute: typeof ApiSesEventsRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   ApiEmailsIndexRoute: typeof ApiEmailsIndexRoute
@@ -351,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiEmailsBatchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/emails/cancel': {
+      id: '/api/emails/cancel'
+      path: '/api/emails/cancel'
+      fullPath: '/api/emails/cancel'
+      preLoaderRoute: typeof ApiEmailsCancelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/ses/events': {
       id: '/api/ses/events'
       path: '/api/ses/events'
@@ -412,6 +432,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
   ApiEmailsBatchRoute: ApiEmailsBatchRoute,
+  ApiEmailsCancelRoute: ApiEmailsCancelRoute,
   ApiSesEventsRoute: ApiSesEventsRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   ApiEmailsIndexRoute: ApiEmailsIndexRoute,

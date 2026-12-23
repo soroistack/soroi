@@ -1,4 +1,5 @@
 import {
+  boolean,
   customType,
   index,
   integer,
@@ -36,6 +37,8 @@ export const email = sendSchema.table(
     html: text(),
     headers: jsonb().$type<Record<string, string>>().notNull(),
     tags: jsonb().$type<EmailTag[]>().notNull(),
+    // Never tried again when it may have gone out already.
+    sendOnce: boolean().notNull().default(false),
     status: text({ enum: EMAIL_STATUSES }).notNull().default("queued"),
     scheduledAt: timestamp({ withTimezone: true }),
     nextAttemptAt: timestamp({ withTimezone: true }).notNull(),

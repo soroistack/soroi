@@ -35,6 +35,8 @@ An app that calls `https://api.resend.com/emails` itself changes that URL to `ht
 | `scheduled_at` as an ISO time                                                      | `scheduled_at` as words ("in 1 hour")                |
 | Webhooks with `svix-*` or `webhook-*` headers                                      | Opens, clicks and received e-mail                    |
 
+Not in Resend: `send_once: true` in the body never repeats an e-mail that a restart of Send cut off, and `POST /emails/cancel` with an `Idempotency-Key` header cancels the e-mail sent with that key, also when it has not arrived yet. Soroi Campaigns uses both.
+
 Limits, counted in recipients: a key sends to 200 a minute and 5,000 a day, a workspace to 500 a minute and 20,000 a day. Over the limit the API answers 429 with `retry-after`.
 
 ## Amazon SES

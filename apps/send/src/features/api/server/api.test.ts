@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   handleBatch,
   handleCancel,
+  handleCancelByKey,
   handleGet,
   handleSend,
 } from "~/features/api/server/api";
@@ -198,6 +199,45 @@ describe("sending", () => {
     expect(changed.status).toBe(409);
     await sendDueEmails(db);
     expect(testOutbox).toHaveLength(1);
+  });
+
+  it("never repeats a send-once e-mail that a restart cut off", async () => {
+    const cutOff = async (sendOnce: boolean) => {
+      const { body } = await send(mail({ send_once: sendOnce }));
+      await db
+        .update(email)
+        .set({ status: "sending", attempts: 1, nextAttemptAt: new Date(0) })
+        .where(eq(email.id, body.id));
+      return body.id;
+    };
+    const newsletter = await cutOff(true);
+    const receipt = await cutOff(false);
+    await sendDueEmails(db);
+    expect(testOutbox.map((item) => item.emailId)).toEqual([receipt]);
+    expect((await getEmail(db, shop.owner, newsletter)).status).toBe("failed");
+  });
+
+  it("cancels by idempotency key, also before the send arrives", async () => {
+    const cancel = async (key: string, token = shop.key) => {
+      const headers = { "idempotency-key": key };
+      const answer = await handleCancelByKey(request(null, token, headers));
+      return answer.json();
+    };
+    const [waiting, late, gone] = [randomUUID(), randomUUID(), randomUUID()];
+    await send(mail(), shop.key, { "idempotency-key": waiting });
+    expect(await cancel(waiting, other.key)).toEqual({ canceled: true });
+    expect(await cancel(waiting)).toEqual({ canceled: true });
+    expect(await cancel(waiting)).toEqual({ canceled: true });
+
+    expect(await cancel(late)).toEqual({ canceled: true });
+    const refused = await send(mail(), shop.key, { "idempotency-key": late });
+    expect(refused.status).toBe(409);
+    await sendDueEmails(db);
+    expect(testOutbox).toHaveLength(0);
+
+    await send(mail(), shop.key, { "idempotency-key": gone });
+    await sendDueEmails(db);
+    expect(await cancel(gone)).toEqual({ canceled: false });
   });
 
   it("limits a key and gives the count of a refused call back", async () => {
