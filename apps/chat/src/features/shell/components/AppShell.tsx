@@ -4,6 +4,7 @@ import { Outlet, useRouteContext } from "@tanstack/react-router";
 import { IncomingCalls } from "~/features/calls/components/IncomingCalls";
 import { Sidebar } from "~/features/channels/components/Sidebar";
 import { useLiveUpdates } from "~/features/live/use-live-updates";
+import { SpaceSwitch } from "~/features/personal/components/SpaceSwitch";
 import { openWorkspace, signOut } from "~/features/session/functions";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
@@ -32,6 +33,14 @@ export function AppShell() {
           itemNoun: { one: "unread chat", other: "unread chats" },
           alertElsewhere: true,
         }}
+        mobileNav={
+          session.workspace ? (
+            <SpaceSwitch
+              workspace={session.workspace}
+              className="mx-2 my-1.5 flex-1"
+            />
+          ) : null
+        }
         actions={<CommandPalette />}
         user={session.user}
         onSignOut={signOut}

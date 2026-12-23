@@ -4,8 +4,8 @@ import type {
 } from "~/features/messages/server/service";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { PENDING_SEQ } from "~/features/messages/messages-query";
+import { useSpaceApi } from "~/features/personal/components/use-space-api";
 import { useSession } from "~/features/session/components/use-session";
-import { useTRPC } from "~/platform/trpc-client";
 
 export type SendArgs = {
   body: string;
@@ -14,7 +14,7 @@ export type SendArgs = {
 
 // Shows the message at once, before the server answers. The live update or the answer replaces it.
 export function useSendMessage(channelId: string, parentId: string | null) {
-  const trpc = useTRPC();
+  const trpc = useSpaceApi();
   const queryClient = useQueryClient();
   const session = useSession();
   const listKey = trpc.messages.list.infiniteQueryKey({ channelId });

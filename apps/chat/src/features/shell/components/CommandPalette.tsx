@@ -5,20 +5,35 @@ import { cn, Kbd, Modal, onOpenSuiteSwitcher } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
+  ArrowLeft,
   AtSign,
   CornerDownLeft,
   Hash,
   List,
+  MessageCircle,
   Search,
   Smile,
   User,
+  UserPlus,
+  Users,
 } from "lucide-react";
 import { useMembers } from "~/features/members/components/use-members";
+import { useSpace } from "~/features/personal/components/space-context";
+import { useRoomLink } from "~/features/personal/components/use-room-link";
+import { useSpaceApi } from "~/features/personal/components/use-space-api";
+import { useSession } from "~/features/session/components/use-session";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
-import { useTRPC } from "~/platform/trpc-client";
+
+type PageRow = {
+  kind: "page";
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  to: string;
+};
 
 type Row =
-  | { kind: "page"; id: string; label: string; icon: LucideIcon; to: string }
+  | PageRow
   | { kind: "channel"; id: string; label: string; icon: LucideIcon }
   | {
       kind: "app";
@@ -29,10 +44,55 @@ type Row =
       logo: string;
     };
 
+const workspacePages: PageRow[] = [
+  {
+    kind: "page",
+    id: "activity",
+    label: "Activity",
+    icon: AtSign,
+    to: "/activity",
+  },
+  {
+    kind: "page",
+    id: "channels",
+    label: "All channels",
+    icon: List,
+    to: "/channels",
+  },
+  { kind: "page", id: "emojis", label: "Emojis", icon: Smile, to: "/emojis" },
+  {
+    kind: "page",
+    id: "personal",
+    label: "Personal chats",
+    icon: MessageCircle,
+    to: "/personal",
+  },
+];
+
+const personalPages: PageRow[] = [
+  {
+    kind: "page",
+    id: "personal",
+    label: "People and requests",
+    icon: UserPlus,
+    to: "/personal",
+  },
+  {
+    kind: "page",
+    id: "activity",
+    label: "Activity",
+    icon: AtSign,
+    to: "/personal/activity",
+  },
+];
+
 // ⌘K: jump to a channel, a direct message or a page, or switch to another Soroi app.
 export function CommandPalette() {
-  const trpc = useTRPC();
+  const trpc = useSpaceApi();
   const navigate = useNavigate();
+  const space = useSpace();
+  const roomLink = useRoomLink();
+  const { workspace } = useSession();
   const { data } = useSuspenseQuery(trpc.channels.sidebar.queryOptions());
   const { nameOf } = useMembers();
   const [open, setOpen] = useState(false);
@@ -76,30 +136,24 @@ export function CommandPalette() {
     ...data.directs.map((item) => ({
       kind: "channel" as const,
       id: item.id,
-      label: item.people.map(nameOf).join(", "),
-      icon: User,
+      label:
+        item.kind === "group"
+          ? (item.name ?? "")
+          : item.people.map(nameOf).join(", "),
+      icon: item.kind === "group" ? Users : User,
     })),
-    {
-      kind: "page" as const,
-      id: "activity",
-      label: "Activity",
-      icon: AtSign,
-      to: "/activity",
-    },
-    {
-      kind: "page" as const,
-      id: "channels",
-      label: "All channels",
-      icon: List,
-      to: "/channels",
-    },
-    {
-      kind: "page" as const,
-      id: "emojis",
-      label: "Emojis",
-      icon: Smile,
-      to: "/emojis",
-    },
+    ...(space === "personal" ? personalPages : workspacePages),
+    ...(space === "personal" && workspace
+      ? [
+          {
+            kind: "page" as const,
+            id: "workspace",
+            label: workspace.name,
+            icon: ArrowLeft,
+            to: "/" as const,
+          },
+        ]
+      : []),
   ].filter((row) => matches(row.label));
   const apps = suiteLinks("chat", SOROI_DOMAIN)
     .filter(
@@ -120,8 +174,7 @@ export function CommandPalette() {
 
   function choose(row: Row) {
     close();
-    if (row.kind === "channel")
-      void navigate({ to: "/c/$channelId", params: { channelId: row.id } });
+    if (row.kind === "channel") void navigate(roomLink(row.id));
     else if (row.kind === "page") void navigate({ to: row.to });
     else window.location.assign(row.href);
   }

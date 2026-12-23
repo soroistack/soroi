@@ -27,6 +27,7 @@ import { GifPopover } from "~/features/gifs/components/GifPopover";
 import { gifBody } from "~/features/gifs/gif-message";
 import { MessageField } from "~/features/messages/components/MessageField";
 import { useSendMessage } from "~/features/messages/components/use-send-message";
+import { useSpace } from "~/features/personal/components/space-context";
 import { useSession } from "~/features/session/components/use-session";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
@@ -53,6 +54,7 @@ export function Composer({
   ref?: Ref<ComposerHandle>;
 }) {
   const send = useSendMessage(channelId, parentId);
+  const space = useSpace();
   const { hasGifs } = useSession();
   const { startCall } = useStartCall(channelId);
   const [body, setBody] = useState("");
@@ -155,7 +157,8 @@ export function Composer({
             >
               <Paperclip className="size-4" />
             </button>
-            {appRuns("files", isLocal(SOROI_DOMAIN)) ? (
+            {space === "workspace" &&
+            appRuns("files", isLocal(SOROI_DOMAIN)) ? (
               <button
                 type="button"
                 aria-label="Attach from Files"

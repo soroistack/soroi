@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MobileRouteImport } from './routes/mobile'
+import { Route as PersonalRouteImport } from './routes/personal'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as AppChannelsRouteImport } from './routes/_app.channels'
@@ -22,6 +23,10 @@ import { Route as ApiFilesRouteImport } from './routes/api.files'
 import { Route as ApiFromFilesRouteImport } from './routes/api.from-files'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
+import { Route as PersonalIndexRouteImport } from './routes/personal.index'
+import { Route as PersonalChannelIdRouteImport } from './routes/personal.$channelId'
+import { Route as PersonalActivityRouteImport } from './routes/personal.activity'
+import { Route as PersonalJoinRouteImport } from './routes/personal.join'
 import { Route as AppCChannelIdRouteImport } from './routes/_app.c.$channelId'
 import { Route as ApiHooksSecretRouteImport } from './routes/api.hooks.$secret'
 import { Route as ApiMobileTokenRouteImport } from './routes/api.mobile.token'
@@ -43,6 +48,11 @@ const McpRoute = McpRouteImport.update({
 const MobileRoute = MobileRouteImport.update({
   id: '/mobile',
   path: '/mobile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalRoute = PersonalRouteImport.update({
+  id: '/personal',
+  path: '/personal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -95,6 +105,26 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
   path: '/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PersonalIndexRoute = PersonalIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PersonalRoute,
+} as any)
+const PersonalChannelIdRoute = PersonalChannelIdRouteImport.update({
+  id: '/$channelId',
+  path: '/$channelId',
+  getParentRoute: () => PersonalRoute,
+} as any)
+const PersonalActivityRoute = PersonalActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => PersonalRoute,
+} as any)
+const PersonalJoinRoute = PersonalJoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => PersonalRoute,
+} as any)
 const AppCChannelIdRoute = AppCChannelIdRouteImport.update({
   id: '/c/$channelId',
   path: '/c/$channelId',
@@ -141,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
+  '/personal': typeof PersonalRouteWithChildren
   '/activity': typeof AppActivityRoute
   '/channels': typeof AppChannelsRoute
   '/emojis': typeof AppEmojisRoute
@@ -150,6 +181,10 @@ export interface FileRoutesByFullPath {
   '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/personal/$channelId': typeof PersonalChannelIdRoute
+  '/personal/activity': typeof PersonalActivityRoute
+  '/personal/join': typeof PersonalJoinRoute
+  '/personal/': typeof PersonalIndexRoute
   '/c/$channelId': typeof AppCChannelIdRoute
   '/api/hooks/$secret': typeof ApiHooksSecretRoute
   '/api/mobile/token': typeof ApiMobileTokenRoute
@@ -171,7 +206,11 @@ export interface FileRoutesByTo {
   '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/personal/$channelId': typeof PersonalChannelIdRoute
+  '/personal/activity': typeof PersonalActivityRoute
+  '/personal/join': typeof PersonalJoinRoute
   '/': typeof AppIndexRoute
+  '/personal': typeof PersonalIndexRoute
   '/c/$channelId': typeof AppCChannelIdRoute
   '/api/hooks/$secret': typeof ApiHooksSecretRoute
   '/api/mobile/token': typeof ApiMobileTokenRoute
@@ -186,6 +225,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
+  '/personal': typeof PersonalRouteWithChildren
   '/_app/activity': typeof AppActivityRoute
   '/_app/channels': typeof AppChannelsRoute
   '/_app/emojis': typeof AppEmojisRoute
@@ -195,7 +235,11 @@ export interface FileRoutesById {
   '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/personal/$channelId': typeof PersonalChannelIdRoute
+  '/personal/activity': typeof PersonalActivityRoute
+  '/personal/join': typeof PersonalJoinRoute
   '/_app/': typeof AppIndexRoute
+  '/personal/': typeof PersonalIndexRoute
   '/_app/c/$channelId': typeof AppCChannelIdRoute
   '/api/hooks/$secret': typeof ApiHooksSecretRoute
   '/api/mobile/token': typeof ApiMobileTokenRoute
@@ -211,6 +255,7 @@ export interface FileRouteTypes {
     | '/'
     | '/mcp'
     | '/mobile'
+    | '/personal'
     | '/activity'
     | '/channels'
     | '/emojis'
@@ -220,6 +265,10 @@ export interface FileRouteTypes {
     | '/api/from-files'
     | '/api/health'
     | '/auth/$'
+    | '/personal/$channelId'
+    | '/personal/activity'
+    | '/personal/join'
+    | '/personal/'
     | '/c/$channelId'
     | '/api/hooks/$secret'
     | '/api/mobile/token'
@@ -241,7 +290,11 @@ export interface FileRouteTypes {
     | '/api/from-files'
     | '/api/health'
     | '/auth/$'
+    | '/personal/$channelId'
+    | '/personal/activity'
+    | '/personal/join'
     | '/'
+    | '/personal'
     | '/c/$channelId'
     | '/api/hooks/$secret'
     | '/api/mobile/token'
@@ -255,6 +308,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/mcp'
     | '/mobile'
+    | '/personal'
     | '/_app/activity'
     | '/_app/channels'
     | '/_app/emojis'
@@ -264,7 +318,11 @@ export interface FileRouteTypes {
     | '/api/from-files'
     | '/api/health'
     | '/auth/$'
+    | '/personal/$channelId'
+    | '/personal/activity'
+    | '/personal/join'
     | '/_app/'
+    | '/personal/'
     | '/_app/c/$channelId'
     | '/api/hooks/$secret'
     | '/api/mobile/token'
@@ -279,6 +337,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   McpRoute: typeof McpRoute
   MobileRoute: typeof MobileRoute
+  PersonalRoute: typeof PersonalRouteWithChildren
   ApiEmojisRoute: typeof ApiEmojisRoute
   ApiEventsRoute: typeof ApiEventsRoute
   ApiFilesRoute: typeof ApiFilesRoute
@@ -315,6 +374,13 @@ declare module '@tanstack/react-router' {
       path: '/mobile'
       fullPath: '/mobile'
       preLoaderRoute: typeof MobileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personal': {
+      id: '/personal'
+      path: '/personal'
+      fullPath: '/personal'
+      preLoaderRoute: typeof PersonalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -386,6 +452,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth/$'
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/personal/': {
+      id: '/personal/'
+      path: '/'
+      fullPath: '/personal/'
+      preLoaderRoute: typeof PersonalIndexRouteImport
+      parentRoute: typeof PersonalRoute
+    }
+    '/personal/$channelId': {
+      id: '/personal/$channelId'
+      path: '/$channelId'
+      fullPath: '/personal/$channelId'
+      preLoaderRoute: typeof PersonalChannelIdRouteImport
+      parentRoute: typeof PersonalRoute
+    }
+    '/personal/activity': {
+      id: '/personal/activity'
+      path: '/activity'
+      fullPath: '/personal/activity'
+      preLoaderRoute: typeof PersonalActivityRouteImport
+      parentRoute: typeof PersonalRoute
+    }
+    '/personal/join': {
+      id: '/personal/join'
+      path: '/join'
+      fullPath: '/personal/join'
+      preLoaderRoute: typeof PersonalJoinRouteImport
+      parentRoute: typeof PersonalRoute
     }
     '/_app/c/$channelId': {
       id: '/_app/c/$channelId'
@@ -464,10 +558,29 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface PersonalRouteChildren {
+  PersonalChannelIdRoute: typeof PersonalChannelIdRoute
+  PersonalActivityRoute: typeof PersonalActivityRoute
+  PersonalJoinRoute: typeof PersonalJoinRoute
+  PersonalIndexRoute: typeof PersonalIndexRoute
+}
+
+const PersonalRouteChildren: PersonalRouteChildren = {
+  PersonalChannelIdRoute: PersonalChannelIdRoute,
+  PersonalActivityRoute: PersonalActivityRoute,
+  PersonalJoinRoute: PersonalJoinRoute,
+  PersonalIndexRoute: PersonalIndexRoute,
+}
+
+const PersonalRouteWithChildren = PersonalRoute._addFileChildren(
+  PersonalRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   McpRoute: McpRoute,
   MobileRoute: MobileRoute,
+  PersonalRoute: PersonalRouteWithChildren,
   ApiEmojisRoute: ApiEmojisRoute,
   ApiEventsRoute: ApiEventsRoute,
   ApiFilesRoute: ApiFilesRoute,

@@ -1,14 +1,10 @@
 import type { ComposerHandle } from "~/features/messages/components/Composer";
 import { useRef, useState } from "react";
 import { Button } from "@soroi/ui";
-import {
-  useMutation,
-  useQueryClient,
-  useSuspenseInfiniteQuery,
-} from "@tanstack/react-query";
-import { Hash } from "lucide-react";
-import { toast } from "sonner";
+import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
+import { Hash, MessageCircle } from "lucide-react";
 import { ChannelHeader } from "~/features/channels/components/ChannelHeader";
+import { JoinBar } from "~/features/channels/components/JoinBar";
 import { ThreadPanel } from "~/features/channels/components/ThreadPanel";
 import { useChannel } from "~/features/channels/components/use-channel";
 import { useMarkRead } from "~/features/channels/components/use-mark-read";
@@ -16,8 +12,11 @@ import { useMembers } from "~/features/members/components/use-members";
 import { Composer } from "~/features/messages/components/Composer";
 import { MessageList } from "~/features/messages/components/MessageList";
 import { messagesQuery, PENDING_SEQ } from "~/features/messages/messages-query";
+import { BlockedBar } from "~/features/personal/components/BlockedBar";
+import { PersonalHeader } from "~/features/personal/components/PersonalHeader";
+import { useSpace } from "~/features/personal/components/space-context";
+import { useSpaceApi } from "~/features/personal/components/use-space-api";
 import { useSession } from "~/features/session/components/use-session";
-import { useTRPC } from "~/platform/trpc-client";
 
 export function ChannelPage({
   channelId,
@@ -26,8 +25,8 @@ export function ChannelPage({
   channelId: string;
   threadId: string | null;
 }) {
-  const trpc = useTRPC();
-  const queryClient = useQueryClient();
+  const trpc = useSpaceApi();
+  const space = useSpace();
   const session = useSession();
   const channel = useChannel(channelId);
   const { nameOf } = useMembers();
@@ -49,29 +48,18 @@ export function ChannelPage({
   );
   useMarkRead(channelId, newest, channel.joined);
 
-  const join = useMutation(
-    trpc.channels.join.mutationOptions({
-      // Only people in the channel see its calls, so the messages load again too.
-      onSuccess: () =>
-        Promise.all([
-          queryClient.invalidateQueries(trpc.channels.pathFilter()),
-          queryClient.invalidateQueries(trpc.calls.pathFilter()),
-          queryClient.invalidateQueries(
-            trpc.messages.list.infiniteQueryFilter({ channelId }),
-          ),
-        ]),
-      onError: (error) => toast.error(error.message),
-    }),
-  );
-
   const canWrite =
-    !channel.archivedAt && (channel.joined || channel.kind === "direct");
+    !channel.archivedAt &&
+    !channel.blocked &&
+    (channel.joined || channel.kind !== "channel");
   const title =
     channel.kind === "direct"
       ? channel.people[0] === session.user.id
         ? "your notes"
         : channel.people.map(nameOf).join(", ")
-      : `#${channel.name}`;
+      : channel.kind === "group"
+        ? channel.name!
+        : `#${channel.name}`;
 
   return (
     <div className="flex min-h-0 flex-1">
@@ -92,7 +80,11 @@ export function ChannelPage({
           composer.current?.addFiles([...event.dataTransfer.files]);
         }}
       >
-        <ChannelHeader channel={channel} />
+        {space === "personal" ? (
+          <PersonalHeader channel={channel} />
+        ) : (
+          <ChannelHeader channel={channel} />
+        )}
         <MessageList
           messages={messages}
           readUpTo={readUpTo}
@@ -123,26 +115,10 @@ export function ChannelPage({
             channelId={channelId}
             placeholder={`Message ${title}`}
           />
+        ) : channel.blocked ? (
+          <BlockedBar channel={channel} />
         ) : (
-          <div className="bg-surface/70 rounded-panel mx-4 mb-4 flex min-h-14 items-center justify-between gap-4 px-4 py-3">
-            {channel.archivedAt ? (
-              <p className="text-fg-muted text-sm">
-                This channel is archived. You can read it, but not write.
-              </p>
-            ) : (
-              <>
-                <p className="text-fg-muted text-sm">You are not in {title}.</p>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  loading={join.isPending}
-                  onClick={() => join.mutate({ channelId })}
-                >
-                  Join channel
-                </Button>
-              </>
-            )}
-          </div>
+          <JoinBar channel={channel} />
         )}
         {dragging ? (
           <div className="bg-accent/10 text-fg pointer-events-none absolute inset-2 grid place-items-center rounded-2xl text-sm font-medium">
@@ -173,10 +149,15 @@ function ChannelStart({
   topic: string;
   direct: boolean;
 }) {
+  const space = useSpace();
   return (
     <div className="flex flex-col gap-1 px-4 pb-2">
       <span className="bg-raised text-fg-subtle grid size-10 place-items-center rounded-xl">
-        <Hash className="size-5" />
+        {space === "personal" ? (
+          <MessageCircle className="size-5" />
+        ) : (
+          <Hash className="size-5" />
+        )}
       </span>
       <h2 className="font-display mt-2 text-lg font-medium tracking-tight">
         {direct

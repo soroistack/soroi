@@ -35,6 +35,7 @@ import {
   sentRequests,
   withdrawRequest,
 } from "~/features/personal/server/requests";
+import { env } from "~/platform/env";
 import { createTRPCRouter, personalProcedure } from "~/platform/trpc";
 
 const channelId = z.object({ channelId: z.uuid() });
@@ -121,8 +122,19 @@ export const personalRouter = {
       }),
   }),
   link: createTRPCRouter({
-    mine: personalProcedure.query(({ ctx }) => myLink(ctx.db, ctx.actor)),
-    make: personalProcedure.mutation(({ ctx }) => makeLink(ctx.db, ctx.actor)),
+    mine: personalProcedure.query(async ({ ctx }) => {
+      const link = await myLink(ctx.db, ctx.actor);
+      return (
+        link && {
+          url: `${env.BASE_URL}/personal/join?code=${link.code}`,
+          expiresAt: link.expiresAt,
+        }
+      );
+    }),
+    make: personalProcedure.mutation(async ({ ctx }) => {
+      await makeLink(ctx.db, ctx.actor);
+      return { ok: true };
+    }),
     remove: personalProcedure.mutation(async ({ ctx }) => {
       await removeLink(ctx.db, ctx.actor);
       return { ok: true };
