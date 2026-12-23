@@ -9,12 +9,13 @@ import {
 } from "~/features/calls/server/meet-client";
 import { call } from "~/features/calls/server/schema";
 import { openCalls } from "~/features/calls/server/views";
-import { channel } from "~/features/channels/server/schema";
+import { channel, channelMember } from "~/features/channels/server/schema";
 import {
   audienceOf,
   readableChannel,
 } from "~/features/channels/server/service";
 import { publish } from "~/features/live/server/live-bus";
+import { authMember } from "~/features/members/server/auth-tables";
 import {
   displayName,
   workspaceMembers,
@@ -150,11 +151,29 @@ export function nextCallState(
 const peopleKey = (people: CallPerson[]) =>
   people.map((person) => `${person.userId} ${person.name}`).join("\n");
 
-async function refreshCall(db: Db, row: CallRow) {
-  const people = await peopleInMeetCall(
-    { userId: row.startedBy, workspaceId: row.workspaceId },
+// Meet answers only a member of the workspace, and the person who started the call may have left it.
+async function peopleInCall(db: Db, row: CallRow) {
+  const [asker] = await db
+    .select({ userId: authMember.userId })
+    .from(authMember)
+    .innerJoin(
+      channelMember,
+      and(
+        eq(channelMember.userId, authMember.userId),
+        eq(channelMember.channelId, row.channelId),
+      ),
+    )
+    .where(eq(authMember.workspaceId, row.workspaceId))
+    .limit(1);
+  if (!asker) return null;
+  return peopleInMeetCall(
+    { userId: asker.userId, workspaceId: row.workspaceId },
     row.meetId,
-  ).catch((error: unknown) => {
+  );
+}
+
+async function refreshCall(db: Db, row: CallRow) {
+  const people = await peopleInCall(db, row).catch((error: unknown) => {
     console.warn("Could not read who is in a call", error);
     return null;
   });

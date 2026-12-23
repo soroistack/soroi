@@ -344,7 +344,11 @@ export async function editMessage(
       code: "FORBIDDEN",
       message: "You can edit only your own messages.",
     });
-  if ((await callsOfMessages(db, actor, [row.id])).size)
+  const [card] = await db
+    .select({ messageId: call.messageId })
+    .from(call)
+    .where(eq(call.messageId, row.id));
+  if (card)
     throw new TRPCError({
       code: "BAD_REQUEST",
       message: "The card of a call cannot be edited.",

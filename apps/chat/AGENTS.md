@@ -67,7 +67,7 @@ KAA-79. A call runs on Soroi Meet. Chat starts it, posts its card and follows wh
 - `chat.call` belongs to one message, the card. The message body is plain text ("Started a call") for MCP, sync, webhooks and Activity. The card is not in `sync.pull` yet.
 - Only members of the channel get the card and the link: `calls/server/views.ts` joins `channel_member` on every read. Someone who reads a channel without being in it sees only the text. Never put the link in the message body.
 - One running call per channel (`call_one_open`). Starting a second one returns the first. No calls in a note to yourself.
-- Chat calls Meet's `/api/calls` as the person, with the relay token of `@soroi/mcp` (shared `AUTH_SECRET`, app `meet`).
+- Chat calls Meet's `/api/calls` as the person, with the relay token of `@soroi/mcp` (shared `AUTH_SECRET`, app `meet`). The worker asks as any current member of the channel, so a call goes on when its starter leaves the workspace.
 - `server-plugins/call-worker.ts` asks Meet every 5 seconds about the running calls. A call ends 30 seconds after the last person left, and its length counts to the last time someone was seen. A call that nobody joins ends after 10 minutes, and so does one that Meet stops telling about.
 - Deleting the card deletes the call's row. The meeting itself goes on for the people in it.
 - The direct message notice (`IncomingCalls`) comes from `calls.open`, not from the event, so it survives a reload and goes away when the call ends.
