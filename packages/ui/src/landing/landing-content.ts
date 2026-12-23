@@ -227,11 +227,11 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "A small window and a timer in the tray or menu bar, with no account. Connect it to Soroi to use the same timer here.",
   },
   meet: {
-    title: "Video meetings from a link",
-    lead: "Start a meeting and send the link. People in your workspace join with their account, guests with just a name.",
+    title: "Send a link and talk",
+    lead: "Video meetings in the browser. Open the link, say who you are and you are in.",
     description:
       "Soroi Meet runs video meetings in the browser: camera, microphone, screen share and a grid of everyone in the call, on a media server you host.",
-    mainAlt: "A Soroi Meet call with four people in a grid and the call controls below",
+    mainAlt: "The list of meetings in Soroi Meet: planned ones first, then the ones used before",
     features: [
       ["One link", "Start a meeting at once, or plan one ahead. The link stays the same."],
       ["Guests", "People without an account join with a name. Nothing to install."],
