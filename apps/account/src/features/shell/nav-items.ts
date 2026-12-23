@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Bot,
   Building2,
+  CreditCard,
   House,
   ShieldCheck,
   UserRound,
@@ -14,7 +15,8 @@ export type NavPath =
   | "/security"
   | "/agents"
   | "/workspace"
-  | "/people";
+  | "/people"
+  | "/billing";
 
 export const NAV_ITEMS: { to: NavPath; label: string; icon: LucideIcon }[] = [
   { to: "/", label: "Home", icon: House },
@@ -24,3 +26,10 @@ export const NAV_ITEMS: { to: NavPath; label: string; icon: LucideIcon }[] = [
   { to: "/workspace", label: "Workspace", icon: Building2 },
   { to: "/people", label: "People", icon: UsersRound },
 ];
+
+// Only for people who may see billing.
+export const BILLING_NAV_ITEM = {
+  to: "/billing",
+  label: "Billing",
+  icon: CreditCard,
+} as const;

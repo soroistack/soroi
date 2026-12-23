@@ -33,10 +33,12 @@ import { Route as OauthRevokeRouteImport } from './routes/oauth.revoke'
 import { Route as OauthTokenRouteImport } from './routes/oauth.token'
 import { Route as WelcomeAppsRouteImport } from './routes/welcome_.apps'
 import { Route as AppAgentsIndexRouteImport } from './routes/_app.agents.index'
+import { Route as AppBillingIndexRouteImport } from './routes/_app.billing.index'
 import { Route as AppPeopleIndexRouteImport } from './routes/_app.people.index'
 import { Route as AppProfileIndexRouteImport } from './routes/_app.profile.index'
 import { Route as AppSecurityIndexRouteImport } from './routes/_app.security.index'
 import { Route as AppWorkspaceIndexRouteImport } from './routes/_app.workspace.index'
+import { Route as ApiBillingChargesRouteImport } from './routes/api.billing.charges'
 import { Route as ApiSdkEmailRouteImport } from './routes/api.sdk.email'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
@@ -161,6 +163,11 @@ const AppAgentsIndexRoute = AppAgentsIndexRouteImport.update({
   path: '/agents/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBillingIndexRoute = AppBillingIndexRouteImport.update({
+  id: '/billing/',
+  path: '/billing/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPeopleIndexRoute = AppPeopleIndexRouteImport.update({
   id: '/people/',
   path: '/people/',
@@ -180,6 +187,11 @@ const AppWorkspaceIndexRoute = AppWorkspaceIndexRouteImport.update({
   id: '/workspace/',
   path: '/workspace/',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiBillingChargesRoute = ApiBillingChargesRouteImport.update({
+  id: '/api/billing/charges',
+  path: '/api/billing/charges',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSdkEmailRoute = ApiSdkEmailRouteImport.update({
   id: '/api/sdk/email',
@@ -215,9 +227,11 @@ export interface FileRoutesByFullPath {
   '/oauth/revoke': typeof OauthRevokeRoute
   '/oauth/token': typeof OauthTokenRoute
   '/welcome/apps': typeof WelcomeAppsRoute
+  '/api/billing/charges': typeof ApiBillingChargesRoute
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents/': typeof AppAgentsIndexRoute
+  '/billing/': typeof AppBillingIndexRoute
   '/people/': typeof AppPeopleIndexRoute
   '/profile/': typeof AppProfileIndexRoute
   '/security/': typeof AppSecurityIndexRoute
@@ -246,9 +260,11 @@ export interface FileRoutesByTo {
   '/oauth/token': typeof OauthTokenRoute
   '/welcome/apps': typeof WelcomeAppsRoute
   '/': typeof AppIndexRoute
+  '/api/billing/charges': typeof ApiBillingChargesRoute
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents': typeof AppAgentsIndexRoute
+  '/billing': typeof AppBillingIndexRoute
   '/people': typeof AppPeopleIndexRoute
   '/profile': typeof AppProfileIndexRoute
   '/security': typeof AppSecurityIndexRoute
@@ -279,9 +295,11 @@ export interface FileRoutesById {
   '/oauth/token': typeof OauthTokenRoute
   '/welcome_/apps': typeof WelcomeAppsRoute
   '/_app/': typeof AppIndexRoute
+  '/api/billing/charges': typeof ApiBillingChargesRoute
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/agents/': typeof AppAgentsIndexRoute
+  '/_app/billing/': typeof AppBillingIndexRoute
   '/_app/people/': typeof AppPeopleIndexRoute
   '/_app/profile/': typeof AppProfileIndexRoute
   '/_app/security/': typeof AppSecurityIndexRoute
@@ -312,9 +330,11 @@ export interface FileRouteTypes {
     | '/oauth/revoke'
     | '/oauth/token'
     | '/welcome/apps'
+    | '/api/billing/charges'
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents/'
+    | '/billing/'
     | '/people/'
     | '/profile/'
     | '/security/'
@@ -343,9 +363,11 @@ export interface FileRouteTypes {
     | '/oauth/token'
     | '/welcome/apps'
     | '/'
+    | '/api/billing/charges'
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents'
+    | '/billing'
     | '/people'
     | '/profile'
     | '/security'
@@ -375,9 +397,11 @@ export interface FileRouteTypes {
     | '/oauth/token'
     | '/welcome_/apps'
     | '/_app/'
+    | '/api/billing/charges'
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/_app/agents/'
+    | '/_app/billing/'
     | '/_app/people/'
     | '/_app/profile/'
     | '/_app/security/'
@@ -407,6 +431,7 @@ export interface RootRouteChildren {
   OauthRevokeRoute: typeof OauthRevokeRoute
   OauthTokenRoute: typeof OauthTokenRoute
   WelcomeAppsRoute: typeof WelcomeAppsRoute
+  ApiBillingChargesRoute: typeof ApiBillingChargesRoute
   ApiSdkEmailRoute: typeof ApiSdkEmailRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
@@ -581,6 +606,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAgentsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/billing/': {
+      id: '/_app/billing/'
+      path: '/billing'
+      fullPath: '/billing/'
+      preLoaderRoute: typeof AppBillingIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/people/': {
       id: '/_app/people/'
       path: '/people'
@@ -609,6 +641,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWorkspaceIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/billing/charges': {
+      id: '/api/billing/charges'
+      path: '/api/billing/charges'
+      fullPath: '/api/billing/charges'
+      preLoaderRoute: typeof ApiBillingChargesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/sdk/email': {
       id: '/api/sdk/email'
       path: '/api/sdk/email'
@@ -629,6 +668,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppAgentsIndexRoute: typeof AppAgentsIndexRoute
+  AppBillingIndexRoute: typeof AppBillingIndexRoute
   AppPeopleIndexRoute: typeof AppPeopleIndexRoute
   AppProfileIndexRoute: typeof AppProfileIndexRoute
   AppSecurityIndexRoute: typeof AppSecurityIndexRoute
@@ -638,6 +678,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppAgentsIndexRoute: AppAgentsIndexRoute,
+  AppBillingIndexRoute: AppBillingIndexRoute,
   AppPeopleIndexRoute: AppPeopleIndexRoute,
   AppProfileIndexRoute: AppProfileIndexRoute,
   AppSecurityIndexRoute: AppSecurityIndexRoute,
@@ -671,6 +712,7 @@ const rootRouteChildren: RootRouteChildren = {
   OauthRevokeRoute: OauthRevokeRoute,
   OauthTokenRoute: OauthTokenRoute,
   WelcomeAppsRoute: WelcomeAppsRoute,
+  ApiBillingChargesRoute: ApiBillingChargesRoute,
   ApiSdkEmailRoute: ApiSdkEmailRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }

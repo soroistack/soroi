@@ -25,6 +25,7 @@ Every seeded user has the password `soroi-demo-2026`. Mari (`mari@soroi.test`) o
 | `/security`                                                                      | Two-factor sign-in (authenticator app, recovery codes) and signed-in devices with sign-out |
 | `/workspace`                                                                     | Rename, members summary, transfer ownership, leave (members) or delete (owner)             |
 | `/people`                                                                        | Members, roles, invites                                                                    |
+| `/billing`                                                                       | Costs per app, card, company details and invoices, for owners and admins                   |
 | `/login`, `/signup`, `/invite`, `/welcome`, `/welcome/apps`, `/login/two-factor` | Sign-in flows                                                                              |
 
 The workspace switcher in the header is the shared one from `@soroi/suite`. Switching changes the session's active workspace, so every app follows.

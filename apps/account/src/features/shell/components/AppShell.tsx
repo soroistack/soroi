@@ -1,12 +1,16 @@
 import { AppHeader, NavTab, SuiteSwitcher } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
+import { canSeeBilling } from "~/features/billing/billing";
 import { signOut, switchWorkspace } from "~/features/session/functions";
 import { NavItem } from "~/features/shell/components/NavItem";
-import { NAV_ITEMS } from "~/features/shell/nav-items";
+import { BILLING_NAV_ITEM, NAV_ITEMS } from "~/features/shell/nav-items";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export function AppShell() {
   const { session } = useRouteContext({ from: "/_app" });
+  const navItems = canSeeBilling(session.role)
+    ? [...NAV_ITEMS, BILLING_NAV_ITEM]
+    : NAV_ITEMS;
   return (
     <div className="flex min-h-dvh flex-col">
       <AppHeader
@@ -18,7 +22,7 @@ export function AppShell() {
           currentId: session.workspace?.id ?? null,
           onSwitch: (workspaceId) => switchWorkspace({ data: { workspaceId } }),
         }}
-        mobileNav={NAV_ITEMS.map((item) => (
+        mobileNav={navItems.map((item) => (
           <NavTab key={item.to} to={item.to} exact={item.to === "/"}>
             {item.label}
           </NavTab>
@@ -29,7 +33,7 @@ export function AppShell() {
       <div className="flex flex-1">
         <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-60 shrink-0 flex-col overflow-y-auto px-3 py-6 md:flex">
           <nav aria-label="Account" className="flex flex-col gap-0.5">
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <NavItem key={item.to} {...item} />
             ))}
           </nav>

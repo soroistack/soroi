@@ -2,6 +2,7 @@ import { createAuth, password, pg } from "@soroi/auth";
 import { Pool } from "pg";
 
 import { grantAppAccess } from "../src/features/app-access/server/grants";
+import { migrateBilling } from "../src/features/billing/server/migrations";
 import { migrateKeys } from "../src/features/keys/server/migrations";
 import { migrateMcp } from "../src/features/mcp/server/migrations";
 
@@ -23,6 +24,7 @@ async function release() {
   await auth.migrate();
   await migrateMcp(pool);
   await migrateKeys(pool);
+  await migrateBilling(pool);
   await grantAppAccess(pool);
   await pool.end();
   console.info("Migrated.");
