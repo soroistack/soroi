@@ -217,3 +217,17 @@ export function fieldsOfForm(form: EventForm, timeZone: string) {
     notes: form.notes,
   };
 }
+
+/**
+ * The changes to a saved event. savedNotes is the text the server has: the text the form opened with,
+ * and the ticks made since. Notes that still match it stay out, so a save never undoes what
+ * another person wrote there.
+ */
+export function changesOfForm(
+  form: EventForm,
+  savedNotes: string,
+  timeZone: string,
+) {
+  const { notes, ...fields } = fieldsOfForm(form, timeZone);
+  return notes === savedNotes ? fields : { ...fields, notes };
+}

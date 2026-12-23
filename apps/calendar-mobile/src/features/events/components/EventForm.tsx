@@ -13,6 +13,7 @@ import { NotesView } from "~/features/events/components/NotesView";
 import { PickerField } from "~/features/events/components/PickerField";
 import { PlaceLink } from "~/features/events/components/PlaceLink";
 import {
+  changesOfForm,
   fieldsOfForm,
   formOfEvent,
   moveStartDate,
@@ -80,6 +81,7 @@ export function EventForm({
   // Opened notes with formatting show it. Plain notes stay a text field, as on the web.
   const [formatted] = useState(occurrence ? hasFormatting(form.notes) : false);
   const [editsNotes, setEditsNotes] = useState(!formatted);
+  const [savedNotes, setSavedNotes] = useState(form.notes);
   const event = useSaveEvent();
   const checkNote = useCheckNote();
   const remove = useConfirmDelete(occurrence);
@@ -93,30 +95,33 @@ export function EventForm({
       Alert.alert("Not saved yet", "Give the event a title.");
       return;
     }
-    const { notes, ...rest } = fieldsOfForm(form, timeZone);
-    const fields = { ...rest, kind: "event" as const, birthYearKnown: false };
-    // Notes that were only ticked are saved already. Sending them again could undo another person's ticks.
+    const kind = { kind: "event" as const, birthYearKnown: false };
     if (occurrence)
       event.change(occurrence.id, {
-        ...fields,
-        ...(editsNotes ? { notes } : {}),
+        ...changesOfForm(form, savedNotes, timeZone),
+        ...kind,
       });
-    else event.add({ ...fields, notes });
+    else event.add({ ...fieldsOfForm(form, timeZone), ...kind });
+  }
+
+  function tick(line: number, done: boolean) {
+    setForm((current) => ({
+      ...current,
+      notes: setCheck(current.notes, line, done),
+    }));
+    setSavedNotes((current) => setCheck(current, line, done));
   }
 
   function check(line: number, done: boolean) {
     const text = checkText(form.notes, line);
     if (!occurrence || text === null) return;
     void selectionAsync();
-    change({ notes: setCheck(form.notes, line, done) });
+    tick(line, done);
     checkNote.mutate(
       { eventId: occurrence.id, line, text, done },
       {
         onError: (error) => {
-          setForm((current) => ({
-            ...current,
-            notes: setCheck(current.notes, line, !done),
-          }));
+          tick(line, !done);
           Alert.alert("Could not save the tick", error.message);
         },
       },

@@ -195,17 +195,25 @@ export async function updateEvent(
   eventId: string,
   changes: Partial<EventFields>,
 ) {
-  const { found } = await findEvent(db, actor, eventId);
-  await requireCalendar(db, actor, found.calendarId, "edit");
-  const checked = checkFields({ ...found, ...changes });
-  // Moving an event to another calendar needs the right to change that one too.
-  if (checked.calendarId !== found.calendarId) {
-    await requireCalendar(db, actor, checked.calendarId, "edit");
-  }
-  await db
-    .update(event)
-    .set({ ...checked, updatedBy: actor.userId, updatedAt: new Date() })
-    .where(eq(event.id, eventId));
+  await db.transaction(async (tx) => {
+    // The fields left out are written back as read here, so a tick must not land in between.
+    await tx
+      .select({ id: event.id })
+      .from(event)
+      .where(eq(event.id, eventId))
+      .for("update");
+    const { found } = await findEvent(tx, actor, eventId);
+    await requireCalendar(tx, actor, found.calendarId, "edit");
+    const checked = checkFields({ ...found, ...changes });
+    // Moving an event to another calendar needs the right to change that one too.
+    if (checked.calendarId !== found.calendarId) {
+      await requireCalendar(tx, actor, checked.calendarId, "edit");
+    }
+    await tx
+      .update(event)
+      .set({ ...checked, updatedBy: actor.userId, updatedAt: new Date() })
+      .where(eq(event.id, eventId));
+  });
 }
 
 /**

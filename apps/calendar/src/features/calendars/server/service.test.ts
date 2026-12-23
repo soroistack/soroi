@@ -236,6 +236,38 @@ describe("events", () => {
     ).rejects.toThrow("notes have changed");
   });
 
+  it("keeps a tick that lands while a save without notes is on its way", async () => {
+    const [own] = await visibleCalendars(db, owner);
+    const created = await createEvent(db, owner, {
+      calendarId: own!.id,
+      kind: "event",
+      birthYearKnown: false,
+      title: "Shopping",
+      startsAt: new Date("2026-12-03T00:00:00Z"),
+      endsAt: new Date("2026-12-04T00:00:00Z"),
+      allDay: true,
+      repeat: "none",
+      repeatUntil: null,
+      location: "",
+      notes: "- [ ] Milk",
+    });
+    // The tick holds the row while the save reads the event, so the save has seen the old notes.
+    const save = await db.transaction(async (tx) => {
+      await checkNote(tx, owner, created.id, {
+        line: 0,
+        text: "Milk",
+        done: true,
+      });
+      const saving = updateEvent(db, owner, created.id, { title: "Groceries" });
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      return { saving };
+    });
+    await save.saving;
+    const stored = await getEvent(db, owner, created.id);
+    expect(stored.title).toBe("Groceries");
+    expect(stored.notes).toBe("- [x] Milk");
+  });
+
   it("refuses an end before the start and whole days that do not start at midnight", async () => {
     const [own] = await visibleCalendars(db, owner);
     const base = {

@@ -18,6 +18,7 @@ import { useCalendarList } from "~/features/calendars/components/use-calendar-li
 import { NotesView } from "~/features/events/components/NotesView";
 import { RepeatFields } from "~/features/events/components/RepeatFields";
 import {
+  changesOfForm,
   fieldsOfForm,
   moveStartDate,
   moveStartTime,
@@ -64,6 +65,7 @@ export function EventDialog({
   const [form, setForm] = useState(initial);
   const formatted = eventId !== null && hasFormatting(initial.notes);
   const [editsNotes, setEditsNotes] = useState(!formatted);
+  const [savedNotes, setSavedNotes] = useState(initial.notes);
   const writable = calendars.filter(
     (row) => row.role !== "view" && !row.feed && row.listed,
   );
@@ -116,10 +118,7 @@ export function EventDialog({
     trpc.events.checkNote.mutationOptions({
       onSuccess: reload,
       onError: (error, { line, done: ticked }) => {
-        setForm((current) => ({
-          ...current,
-          notes: setCheck(current.notes, line, !ticked),
-        }));
+        tick(line, !ticked);
         toast.error(error.message);
       },
     }),
@@ -127,17 +126,23 @@ export function EventDialog({
   const saving = create.isPending || update.isPending;
 
   function save() {
-    const { notes, ...fields } = fieldsOfForm(form, timeZone);
-    // Notes that were only ticked are saved already. Sending them again could undo another person's ticks.
     if (eventId)
-      update.mutate({ eventId, ...fields, ...(editsNotes ? { notes } : {}) });
-    else create.mutate({ ...fields, notes });
+      update.mutate({ eventId, ...changesOfForm(form, savedNotes, timeZone) });
+    else create.mutate(fieldsOfForm(form, timeZone));
+  }
+
+  function tick(line: number, ticked: boolean) {
+    setForm((current) => ({
+      ...current,
+      notes: setCheck(current.notes, line, ticked),
+    }));
+    setSavedNotes((current) => setCheck(current, line, ticked));
   }
 
   function check(line: number, ticked: boolean) {
     const text = checkText(form.notes, line);
     if (!eventId || text === null) return;
-    set({ notes: setCheck(form.notes, line, ticked) });
+    tick(line, ticked);
     checkNote.mutate({ eventId, line, text, done: ticked });
   }
 
