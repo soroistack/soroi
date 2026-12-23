@@ -49,6 +49,10 @@ export type ComposerHandle = {
 };
 
 const MAX_FILES = 10;
+// On a phone the focus would open the keyboard over the chat.
+const hasKeyboard = () =>
+  typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches;
+
 export function Composer({
   channelId,
   parentId = null,
@@ -188,6 +192,7 @@ export function Composer({
         onFiles={addFiles}
         onEscape={onReplyDone}
         slim={slim}
+        autoFocus={slim && hasKeyboard()}
         className="rounded-panel bg-raised/70 focus-within:bg-raised transition-colors"
         start={
           <>

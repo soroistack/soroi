@@ -30,7 +30,9 @@ export function useHeaderWorkspaces(): HeaderWorkspaces {
       space === "personal" ? PERSONAL_SPACE : (session.workspace?.id ?? null),
     onSwitch: async (id) => {
       rememberSpace(id === PERSONAL_SPACE ? "personal" : "workspace");
-      return id === PERSONAL_SPACE ? null : openWorkspace(id);
+      // The session still has the workspace the person left for their own chats.
+      const open = id === PERSONAL_SPACE || id === session.workspace?.id;
+      return open ? null : openWorkspace(id);
     },
     reloadTo: (id) => (id === PERSONAL_SPACE ? "/personal" : "/"),
     itemNoun: { one: "unread chat", other: "unread chats" },
