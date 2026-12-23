@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { HOST_PROTOCOL_VERSION } from "~/features/apps/host-protocol";
 import { useEdgeTestWorkspace } from "~/features/load-balancers/server/edge-test-workspace";
 import { createEncryption } from "~/platform/encryption";
 
@@ -295,7 +296,7 @@ describe.skipIf(!databaseUrl)("locked copies of app folders (database)", () => {
       target,
       running: [],
       now,
-      skipTypes: heldBackTypes(8),
+      skipTypes: heldBackTypes(HOST_PROTOCOL_VERSION),
     });
     expect(claimed.map((row) => row.id)).toContain(command?.id);
 

@@ -1,15 +1,19 @@
+import type { CSSProperties, ReactNode } from "react";
 import type { RemoteCursor } from "~/features/live/use-live-board";
 import type { ScreenSummary } from "~/features/prototypes/prototypes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { layoutBoard } from "~/features/board/board-layout";
 import { BoardScreenFrame } from "~/features/board/components/BoardScreenFrame";
-import { RemoteCursorMark } from "~/features/board/components/RemoteCursorMark";
+import { BoardStage } from "~/features/board/components/BoardStage";
 import { ZoomControls } from "~/features/board/components/ZoomControls";
 import { useCamera } from "~/features/board/use-camera";
 import { frameKey, frameUrl } from "~/features/frames/frames";
 import { cn } from "~/ui/class-names";
 
-type Screen = Omit<ScreenSummary, "updatedAt">;
+type Screen = Pick<
+  ScreenSummary,
+  "id" | "name" | "section" | "width" | "height" | "version"
+>;
 
 // A click that moves less than this is a click, not a pan.
 const CLICK_SLOP = 4;
@@ -21,15 +25,23 @@ export function BoardCanvas({
   cursors,
   onCursor,
   onOpen,
+  renderScreen,
 }: {
   board: { componentsVersion: number; screens: Screen[] };
   share: string | null;
   cursors: RemoteCursor[];
   onCursor: (x: number | null, y: number | null) => void;
   onOpen: (screenId: string) => void;
+  // Draws a screen without a server frame. Such a board is only a part of a page: it leaves plain
+  // wheel scrolling to the page and takes keys only while it has the focus.
+  renderScreen?: (screenId: string) => ReactNode;
 }) {
+  const embedded = renderScreen !== undefined;
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
-  const { camera, panBy, zoomCenter, setZoom, fit } = useCamera(viewport);
+  const { camera, panBy, zoomCenter, setZoom, fit } = useCamera(
+    viewport,
+    embedded,
+  );
   const [measured, setMeasured] = useState<Record<string, number>>({});
   const [selected, setSelected] = useState<string | null>(null);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
@@ -41,6 +53,10 @@ export function BoardCanvas({
   );
   const byId = useMemo(
     () => new Map(board.screens.map((screen) => [screen.id, screen])),
+    [board.screens],
+  );
+  const names = useMemo(
+    () => new Map(board.screens.map((screen) => [screen.id, screen.name])),
     [board.screens],
   );
 
@@ -71,7 +87,10 @@ export function BoardCanvas({
   }, [viewport, fitAll]);
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
+    const keys = embedded ? viewport : window;
+    if (!keys) return;
+    const onKey = (event: Event) => {
+      if (!(event instanceof KeyboardEvent)) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, [contenteditable]")) return;
       if (event.shiftKey && event.code === "Digit1") fitAll();
@@ -95,15 +114,17 @@ export function BoardCanvas({
       } else return;
       event.preventDefault();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    keys.addEventListener("keydown", onKey);
+    return () => keys.removeEventListener("keydown", onKey);
   }, [
+    embedded,
     fitAll,
     fitScreen,
     layout.screens,
     onOpen,
     selected,
     setZoom,
+    viewport,
     zoomCenter,
   ]);
 
@@ -130,17 +151,17 @@ export function BoardCanvas({
   }
 
   const zoom = camera?.zoom ?? 1;
-  const toScreen = (x: number, y: number) => ({
-    left: x * zoom + (camera?.x ?? 0),
-    top: y * zoom + (camera?.y ?? 0),
-  });
   const grid = 24 * zoom;
 
   return (
     <div
       ref={setViewport}
+      tabIndex={embedded ? 0 : undefined}
+      role={embedded ? "group" : undefined}
+      aria-label={embedded ? "Board" : undefined}
       className={cn(
-        "bg-board relative min-h-0 flex-1 touch-none overflow-hidden select-none",
+        "bg-board relative min-h-0 flex-1 overflow-hidden select-none",
+        embedded ? "touch-pan-y -outline-offset-2" : "touch-none",
         panning ? "cursor-grabbing" : "cursor-default",
       )}
       style={{
@@ -185,87 +206,53 @@ export function BoardCanvas({
       }}
     >
       <div
-        className={cn(
-          "absolute top-0 left-0 origin-top-left",
-          !camera && "invisible",
-        )}
-        style={{
-          transform: camera
-            ? `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`
-            : undefined,
-        }}
+        className={cn("absolute inset-0", !camera && "invisible")}
+        style={
+          {
+            "--x": `${camera?.x ?? 0}px`,
+            "--y": `${camera?.y ?? 0}px`,
+            "--zoom": zoom,
+          } as CSSProperties
+        }
       >
-        {layout.screens.map((placed) => {
-          const screen = byId.get(placed.id)!;
-          return (
-            <BoardScreenFrame
-              key={placed.id}
-              id={placed.id}
-              src={frameUrl(screen.id, frameKey(screen, board), share)}
-              title={screen.name}
-              x={placed.x}
-              y={placed.y}
-              width={placed.width}
-              height={placed.height}
-              onHeight={onHeight}
-            />
-          );
-        })}
-      </div>
-
-      {camera ? (
-        <div className="pointer-events-none absolute inset-0">
-          {layout.sections.map((section) => {
-            const at = toScreen(section.x, section.y);
-            return (
-              <h2
-                key={section.name}
-                className="text-fg absolute text-sm font-semibold whitespace-nowrap"
-                style={{ left: at.left, top: at.top - 56 }}
-              >
-                {section.name}
-              </h2>
-            );
-          })}
-          {layout.screens.map((placed) => {
+        <BoardStage
+          layout={layout}
+          names={names}
+          widths={zoom > 0.3}
+          selected={selected}
+          cursors={cursors}
+          renderScreen={(placed) => {
             const screen = byId.get(placed.id)!;
-            const at = toScreen(placed.x, placed.y);
-            const active = selected === placed.id;
+            const { id, ...box } = placed;
+            if (renderScreen)
+              return (
+                <div
+                  key={id}
+                  inert
+                  className="absolute"
+                  style={{
+                    left: box.x,
+                    top: box.y,
+                    width: box.width,
+                    height: box.height,
+                  }}
+                >
+                  {renderScreen(id)}
+                </div>
+              );
             return (
-              <p
-                key={placed.id}
-                className={cn(
-                  "text-caption absolute truncate rounded-md px-1.5 py-0.5",
-                  active ? "bg-select text-white" : "text-fg-muted",
-                )}
-                style={{
-                  left: at.left - 6,
-                  top: at.top - 26,
-                  maxWidth: Math.max(48, placed.width * zoom + 12),
-                }}
-              >
-                {screen.name}
-                {zoom > 0.3 ? (
-                  <span className={active ? "text-white/70" : "text-fg-subtle"}>
-                    {" "}
-                    {screen.width}
-                  </span>
-                ) : null}
-              </p>
-            );
-          })}
-          {cursors.map((cursor) =>
-            cursor.x === null || cursor.y === null ? null : (
-              <RemoteCursorMark
-                key={cursor.session}
-                name={cursor.name}
-                hue={cursor.hue}
-                {...toScreen(cursor.x, cursor.y)}
+              <BoardScreenFrame
+                key={id}
+                id={id}
+                src={frameUrl(id, frameKey(screen, board), share)}
+                title={screen.name}
+                {...box}
+                onHeight={onHeight}
               />
-            ),
-          )}
-        </div>
-      ) : null}
+            );
+          }}
+        />
+      </div>
 
       {board.screens.length === 0 ? (
         <p className="text-fg-subtle absolute inset-0 grid place-items-center text-sm">

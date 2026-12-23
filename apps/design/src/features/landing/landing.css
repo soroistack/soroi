@@ -1,0 +1,371 @@
+@import "@soroi/ui/trail.css";
+
+@property --zoom {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --x {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --y {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@layer components {
+  .mahl {
+    --juice: oklch(0.82 0.155 78);
+    --leaf: oklch(0.29 0.055 155);
+    --cream: oklch(0.98 0.015 92);
+    --pale: oklch(0.935 0.035 90);
+    --apple: oklch(0.57 0.2 27);
+    --green: oklch(0.7 0.16 128);
+    --wood: oklch(0.93 0.06 88);
+    --corner: 999px;
+    --heading: "IBM Plex Sans Variable", sans-serif;
+    height: 100%;
+    overflow: hidden;
+    background: var(--cream);
+    color: var(--leaf);
+    font-size: 1rem;
+    line-height: 1.5;
+    color-scheme: light;
+  }
+
+  [data-looks~="green"] .mahl {
+    --juice: oklch(0.84 0.165 125);
+    --green: oklch(0.93 0.13 112);
+  }
+
+  [data-looks~="square"] .mahl {
+    --corner: 0px;
+  }
+
+  [data-looks~="typed"] .mahl {
+    --heading: "IBM Plex Mono", monospace;
+  }
+
+  .design-three .mahl * {
+    transition:
+      background-color 250ms ease-out,
+      border-radius 250ms ease-out,
+      fill 250ms ease-out;
+  }
+
+  .design-board {
+    --grid-line: light-dark(
+      oklch(0.35 0.02 50 / 0.12),
+      oklch(0.85 0.02 70 / 0.09)
+    );
+    --cursor-glide: 700ms;
+    background-color: var(--board);
+    background-image: radial-gradient(
+      circle,
+      var(--grid-line) 1px,
+      transparent 1px
+    );
+    background-size: 12px 12px;
+  }
+
+  .design-stage {
+    --bar: 48px;
+    --canvas: 272px;
+    --overlap: 24px;
+    --start-x: 6px;
+    --all-x: -348px;
+    --all-zoom: 0.2;
+    --open-x: var(--all-x);
+    --open-y: 56px;
+    --open-zoom: var(--all-zoom);
+    --x: var(--start-x);
+    --y: 56px;
+    --zoom: var(--all-zoom);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    transition:
+      --x 900ms cubic-bezier(0.4, 0, 0.2, 1),
+      --y 900ms cubic-bezier(0.4, 0, 0.2, 1),
+      --zoom 900ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .design-stage[data-landed] {
+    --x: var(--all-x);
+  }
+
+  .design-stage[data-open] {
+    --x: var(--open-x);
+    --y: var(--open-y);
+    --zoom: var(--open-zoom);
+  }
+
+  .design-stage > [data-sheet="hub"] {
+    width: 100%;
+  }
+
+  .design-hero-board {
+    height: var(--canvas);
+    overflow: hidden;
+  }
+
+  .design-land {
+    animation: design-land 600ms cubic-bezier(0.2, 1.3, 0.4, 1);
+  }
+
+  .design-anchor {
+    position: absolute;
+    top: calc(var(--bar) + var(--open-y) + 280px * var(--open-zoom));
+    left: calc(var(--open-x) + 3468px * var(--open-zoom) - 2px);
+    width: 2px;
+    height: 1px;
+  }
+
+  .design-agent {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    margin-top: calc(-1 * var(--overlap));
+  }
+
+  .design-push {
+    position: absolute;
+    bottom: 100%;
+    left: calc(var(--all-x) + 1782px * var(--all-zoom) + 24px);
+    width: 2px;
+    height: calc(
+      var(--canvas) - var(--overlap) - var(--y) - 820px * var(--zoom)
+    );
+    background: var(--accent);
+    transform-origin: bottom;
+    scale: 1 0;
+  }
+
+  .design-push::before {
+    position: absolute;
+    top: -5px;
+    left: -4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    content: "";
+  }
+
+  .design-push[data-drawn] {
+    scale: 1 1;
+    transition: scale 450ms cubic-bezier(0.5, 0, 0.2, 1);
+  }
+
+  [data-thread="open"][data-drawn] path {
+    transition-delay: 600ms;
+  }
+
+  [data-thread="open"][data-drawn] circle {
+    transition-delay: 1450ms;
+  }
+
+  .design-terminal {
+    background: light-dark(oklch(0.25 0.015 50), oklch(0.3 0.014 60));
+    color: oklch(0.95 0.008 70);
+  }
+
+  .design-ask {
+    transition: background-color 150ms ease-out;
+  }
+
+  .design-ask:hover {
+    background: oklch(1 0 0 / 0.08);
+  }
+
+  .design-prompt {
+    color: oklch(0.74 0.16 38);
+  }
+
+  .design-light {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: oklch(0.78 0.16 150);
+  }
+
+  .design-light[data-state="running"] {
+    background: oklch(0.8 0.15 80);
+    animation: trail-blink 500ms steps(1) infinite;
+  }
+
+  .design-open {
+    width: calc(100% - 1.75rem);
+    margin-top: 2.5rem;
+  }
+
+  .design-windows {
+    position: relative;
+    padding-bottom: 12.5rem;
+  }
+
+  .design-mine {
+    --x: 14px;
+    --y: 48px;
+    --zoom: 0.17;
+    height: 16rem;
+    cursor: default;
+  }
+
+  .design-jaan {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: min(17rem, 90%);
+  }
+
+  .design-his {
+    --x: 12px;
+    --y: 34px;
+    --zoom: 0.145;
+    --cursor-glide: 80ms;
+    height: 11rem;
+  }
+
+  .design-three {
+    --x: 10px;
+    --y: 40px;
+    --zoom: 0.135;
+    height: 10.5rem;
+  }
+
+  @media (width >= 40rem) {
+    .design-stage {
+      --canvas: 400px;
+      --all-zoom: 0.3;
+      --start-x: 20px;
+      --all-x: -486px;
+    }
+
+    .design-agent {
+      width: 18rem;
+    }
+
+    .design-open {
+      width: 390px;
+      margin-left: auto;
+    }
+
+    .design-mine {
+      --x: 24px;
+      --y: 56px;
+      --zoom: 0.32;
+      height: 24rem;
+    }
+
+    .design-windows {
+      padding-bottom: 10rem;
+    }
+
+    .design-jaan {
+      width: 19rem;
+    }
+
+    .design-his {
+      --x: 16px;
+      --y: 38px;
+      --zoom: 0.16;
+      height: 12.5rem;
+    }
+
+    .design-three {
+      --x: 24px;
+      --y: 52px;
+      --zoom: 0.26;
+      height: 19rem;
+    }
+  }
+
+  @media (width >= 48rem) {
+    .design-stage {
+      --all-zoom: 0.37;
+      --all-x: -600px;
+      --canvas: 440px;
+    }
+
+    .design-open {
+      margin-top: -5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .design-stage {
+      --all-x: 36px;
+      --start-x: var(--all-x);
+      --all-zoom: 0.262;
+      --open-x: 24px;
+      --open-y: 72px;
+      --open-zoom: 0.13;
+      --canvas: 440px;
+      --overlap: 64px;
+      --y: 46px;
+      display: block;
+    }
+
+    .design-agent {
+      width: 18rem;
+      left: calc(var(--x) + 1782px * var(--zoom) - 16px);
+    }
+
+    .design-push {
+      left: 40px;
+    }
+
+    .design-open {
+      position: absolute;
+      top: -36px;
+      right: 14px;
+      width: 390px;
+      margin-top: 0;
+    }
+  }
+
+  @media (width >= 80rem) {
+    .design-stage {
+      --all-zoom: 0.335;
+      --all-x: 43px;
+      --open-zoom: 0.2;
+      --open-x: 32px;
+    }
+
+    .design-agent {
+      width: 26rem;
+    }
+  }
+
+  @media (width >= 90rem) {
+    .design-stage {
+      --all-zoom: 0.37;
+      --all-x: 46px;
+      --open-zoom: 0.247;
+      --open-x: 36px;
+    }
+  }
+
+  @media (width >= 96rem) {
+    .design-stage {
+      --all-zoom: 0.405;
+      --all-x: 53px;
+      --open-zoom: 0.275;
+      --open-x: 40px;
+    }
+  }
+}
+
+@keyframes design-land {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
