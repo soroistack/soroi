@@ -1,0 +1,82 @@
+import { z } from "zod/v4";
+import { searchThreads } from "~/features/search/server/search";
+import {
+  createLabel,
+  deleteLabel,
+  deleteThreads,
+  getThread,
+  listLabels,
+  listThreads,
+  mailCounts,
+  renameLabel,
+  updateThreads,
+} from "~/features/threads/server/service";
+import { createTRPCRouter, mailboxProcedure } from "~/platform/trpc";
+
+const cursor = z.object({ at: z.date(), id: z.uuid() });
+const ids = z.array(z.uuid()).min(1).max(200);
+const labelName = z.string().trim().min(1).max(100);
+
+export const threadsRouter = createTRPCRouter({
+  list: mailboxProcedure
+    .input(
+      z.object({
+        folder: z.enum(["inbox", "archive", "trash", "sent"]),
+        labelId: z.uuid().optional(),
+        cursor: cursor.nullish(),
+      }),
+    )
+    .query(({ ctx, input }) =>
+      listThreads(ctx.db, ctx.mailbox, {
+        ...input,
+        before: input.cursor ?? undefined,
+      }),
+    ),
+  search: mailboxProcedure
+    .input(
+      z.object({
+        query: z.string().trim().min(1).max(300),
+        cursor: cursor.nullish(),
+      }),
+    )
+    .query(({ ctx, input }) =>
+      searchThreads(
+        ctx.db,
+        ctx.mailbox,
+        input.query,
+        input.cursor ?? undefined,
+      ),
+    ),
+  counts: mailboxProcedure.query(({ ctx }) => mailCounts(ctx.db, ctx.mailbox)),
+  get: mailboxProcedure
+    .input(z.object({ id: z.uuid() }))
+    .query(({ ctx, input }) => getThread(ctx.db, ctx.mailbox, input.id)),
+  update: mailboxProcedure
+    .input(
+      z.object({
+        ids,
+        place: z.enum(["inbox", "archive", "trash"]).optional(),
+        unread: z.boolean().optional(),
+        addLabels: z.array(z.uuid()).max(50).optional(),
+        removeLabels: z.array(z.uuid()).max(50).optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) => updateThreads(ctx.db, ctx.mailbox, input)),
+  deleteForever: mailboxProcedure
+    .input(z.object({ ids }))
+    .mutation(({ ctx, input }) =>
+      deleteThreads(ctx.db, ctx.mailbox, input.ids),
+    ),
+  labels: mailboxProcedure.query(({ ctx }) => listLabels(ctx.db, ctx.mailbox)),
+  createLabel: mailboxProcedure
+    .input(z.object({ name: labelName }))
+    .mutation(({ ctx, input }) => createLabel(ctx.db, ctx.mailbox, input.name)),
+  renameLabel: mailboxProcedure
+    .input(z.object({ id: z.uuid(), name: labelName }))
+    .mutation(({ ctx, input }) =>
+      renameLabel(ctx.db, ctx.mailbox, input.id, input.name),
+    ),
+  deleteLabel: mailboxProcedure
+    .input(z.object({ id: z.uuid() }))
+    .mutation(({ ctx, input }) => deleteLabel(ctx.db, ctx.mailbox, input.id)),
+});

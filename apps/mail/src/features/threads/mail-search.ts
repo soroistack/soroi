@@ -1,0 +1,17 @@
+import { z } from "zod/v4";
+
+export const FOLDERS = [
+  { id: "inbox", name: "Inbox" },
+  { id: "sent", name: "Sent" },
+  { id: "archive", name: "Archive" },
+  { id: "trash", name: "Trash" },
+] as const;
+
+/** What the list shows, in the address of the page. Without anything it is the inbox. */
+export const mailSearchSchema = z.object({
+  folder: z.enum(["sent", "archive", "trash"]).optional().catch(undefined),
+  label: z.uuid().optional().catch(undefined),
+  q: z.string().trim().min(1).max(300).optional().catch(undefined),
+});
+
+export type MailSearch = z.infer<typeof mailSearchSchema>;
