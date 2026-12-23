@@ -21,6 +21,9 @@ import { Route as ChatKeyRouteImport } from './routes/chat.$key'
 import { Route as AppInboxIndexRouteImport } from './routes/_app.inbox.index'
 import { Route as AppInboxNumberRouteImport } from './routes/_app.inbox.$number'
 import { Route as ApiEmailInboundRouteImport } from './routes/api.email.inbound'
+import { Route as ApiMetaCallbackRouteImport } from './routes/api.meta.callback'
+import { Route as ApiMetaConnectRouteImport } from './routes/api.meta.connect'
+import { Route as ApiMetaWebhookRouteImport } from './routes/api.meta.webhook'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as ApiWidgetKeyActionRouteImport } from './routes/api.widget.$key.$action'
 
@@ -83,6 +86,21 @@ const ApiEmailInboundRoute = ApiEmailInboundRouteImport.update({
   path: '/api/email/inbound',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMetaCallbackRoute = ApiMetaCallbackRouteImport.update({
+  id: '/api/meta/callback',
+  path: '/api/meta/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMetaConnectRoute = ApiMetaConnectRouteImport.update({
+  id: '/api/meta/connect',
+  path: '/api/meta/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMetaWebhookRoute = ApiMetaWebhookRouteImport.update({
+  id: '/api/meta/webhook',
+  path: '/api/meta/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -105,6 +123,9 @@ export interface FileRoutesByFullPath {
   '/chat/$key': typeof ChatKeyRoute
   '/inbox/$number': typeof AppInboxNumberRoute
   '/api/email/inbound': typeof ApiEmailInboundRoute
+  '/api/meta/callback': typeof ApiMetaCallbackRoute
+  '/api/meta/connect': typeof ApiMetaConnectRoute
+  '/api/meta/webhook': typeof ApiMetaWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/inbox/': typeof AppInboxIndexRoute
   '/api/widget/$key/$action': typeof ApiWidgetKeyActionRoute
@@ -119,6 +140,9 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/inbox/$number': typeof AppInboxNumberRoute
   '/api/email/inbound': typeof ApiEmailInboundRoute
+  '/api/meta/callback': typeof ApiMetaCallbackRoute
+  '/api/meta/connect': typeof ApiMetaConnectRoute
+  '/api/meta/webhook': typeof ApiMetaWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/inbox': typeof AppInboxIndexRoute
   '/api/widget/$key/$action': typeof ApiWidgetKeyActionRoute
@@ -136,6 +160,9 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/inbox/$number': typeof AppInboxNumberRoute
   '/api/email/inbound': typeof ApiEmailInboundRoute
+  '/api/meta/callback': typeof ApiMetaCallbackRoute
+  '/api/meta/connect': typeof ApiMetaConnectRoute
+  '/api/meta/webhook': typeof ApiMetaWebhookRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/inbox/': typeof AppInboxIndexRoute
   '/api/widget/$key/$action': typeof ApiWidgetKeyActionRoute
@@ -153,6 +180,9 @@ export interface FileRouteTypes {
     | '/chat/$key'
     | '/inbox/$number'
     | '/api/email/inbound'
+    | '/api/meta/callback'
+    | '/api/meta/connect'
+    | '/api/meta/webhook'
     | '/api/trpc/$'
     | '/inbox/'
     | '/api/widget/$key/$action'
@@ -167,6 +197,9 @@ export interface FileRouteTypes {
     | '/'
     | '/inbox/$number'
     | '/api/email/inbound'
+    | '/api/meta/callback'
+    | '/api/meta/connect'
+    | '/api/meta/webhook'
     | '/api/trpc/$'
     | '/inbox'
     | '/api/widget/$key/$action'
@@ -183,6 +216,9 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/inbox/$number'
     | '/api/email/inbound'
+    | '/api/meta/callback'
+    | '/api/meta/connect'
+    | '/api/meta/webhook'
     | '/api/trpc/$'
     | '/_app/inbox/'
     | '/api/widget/$key/$action'
@@ -196,6 +232,9 @@ export interface RootRouteChildren {
   AuthSplatRoute: typeof AuthSplatRoute
   ChatKeyRoute: typeof ChatKeyRoute
   ApiEmailInboundRoute: typeof ApiEmailInboundRoute
+  ApiMetaCallbackRoute: typeof ApiMetaCallbackRoute
+  ApiMetaConnectRoute: typeof ApiMetaConnectRoute
+  ApiMetaWebhookRoute: typeof ApiMetaWebhookRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   ApiWidgetKeyActionRoute: typeof ApiWidgetKeyActionRoute
 }
@@ -286,6 +325,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiEmailInboundRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/meta/callback': {
+      id: '/api/meta/callback'
+      path: '/api/meta/callback'
+      fullPath: '/api/meta/callback'
+      preLoaderRoute: typeof ApiMetaCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/meta/connect': {
+      id: '/api/meta/connect'
+      path: '/api/meta/connect'
+      fullPath: '/api/meta/connect'
+      preLoaderRoute: typeof ApiMetaConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/meta/webhook': {
+      id: '/api/meta/webhook'
+      path: '/api/meta/webhook'
+      fullPath: '/api/meta/webhook'
+      preLoaderRoute: typeof ApiMetaWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -339,6 +399,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthSplatRoute: AuthSplatRoute,
   ChatKeyRoute: ChatKeyRoute,
   ApiEmailInboundRoute: ApiEmailInboundRoute,
+  ApiMetaCallbackRoute: ApiMetaCallbackRoute,
+  ApiMetaConnectRoute: ApiMetaConnectRoute,
+  ApiMetaWebhookRoute: ApiMetaWebhookRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   ApiWidgetKeyActionRoute: ApiWidgetKeyActionRoute,
 }

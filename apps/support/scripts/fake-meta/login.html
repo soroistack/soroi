@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fake Facebook login</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#eef0f3, #16181c);
+        --panel: light-dark(#fff, #1f2228);
+        --soft: light-dark(#e4e7ec, #2b2f37);
+        --fg: light-dark(#1c1f24, #e9ebef);
+        --muted: light-dark(#5b6370, #9aa3b2);
+        --accent: light-dark(#1f5fbf, #8ab4f8);
+        --ink: light-dark(#fff, #10151f);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          15px/1.5 "Geist",
+          "Segoe UI",
+          system-ui,
+          sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 14px;
+        background: var(--soft);
+        cursor: pointer;
+        transition:
+          filter 150ms,
+          background-color 150ms;
+      }
+      button:hover {
+        filter: brightness(0.94);
+      }
+      button.main {
+        background: var(--accent);
+        color: var(--ink);
+      }
+      input[type="text"],
+      input[type="password"],
+      textarea,
+      select {
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: var(--soft);
+        color: var(--fg);
+      }
+      option {
+        background: var(--panel);
+        color: var(--fg);
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .note {
+        background: light-dark(#fff3d6, #3a3220);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+      main {
+        max-width: 440px;
+        margin: 8vh auto;
+        background: var(--panel);
+        border-radius: 14px;
+        padding: 24px;
+        display: grid;
+        gap: 16px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0;
+      }
+      label {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        background: var(--soft);
+        border-radius: 8px;
+        padding: 10px 12px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Soroi Support wants to use your Pages</h1>
+      <p class="note">This is a test page on your computer, not Facebook.</p>
+      <form id="pages" style="display: grid; gap: 8px"></form>
+      <div class="row">
+        <button id="cancel">Cancel</button>
+        <button id="go" class="main">Continue</button>
+      </div>
+    </main>
+    <script>
+      const query = new URLSearchParams(location.search);
+      const back = (values) => {
+        const url = new URL(query.get("redirect_uri"));
+        for (const [name, value] of Object.entries({
+          ...values,
+          state: query.get("state"),
+        }))
+          url.searchParams.set(name, value);
+        location.href = url.href;
+      };
+      fetch("/login/accounts")
+        .then((answer) => answer.json())
+        .then((pages) => {
+          for (const page of pages) {
+            const label = document.createElement("label");
+            const box = Object.assign(document.createElement("input"), {
+              type: "checkbox",
+              name: "page",
+              value: page.id,
+              checked: true,
+            });
+            const text = document.createElement("span");
+            text.textContent = page.instagram
+              ? page.name + " and Instagram @" + page.instagram.username
+              : page.name;
+            label.append(box, text);
+            document.getElementById("pages").append(label);
+          }
+        });
+      document.getElementById("cancel").onclick = () =>
+        back({ error: "access_denied", error_reason: "user_denied" });
+      document.getElementById("go").onclick = async () => {
+        const picked = new URLSearchParams(
+          new FormData(document.getElementById("pages")),
+        );
+        picked.set("redirect_uri", query.get("redirect_uri"));
+        const { code } = await (await fetch("/login/code?" + picked)).json();
+        back({ code });
+      };
+    </script>
+  </body>
+</html>

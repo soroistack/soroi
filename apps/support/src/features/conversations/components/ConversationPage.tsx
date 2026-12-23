@@ -20,7 +20,7 @@ export function ConversationPage() {
           ))}
         </ol>
       </div>
-      <ReplyBox key={conversation.number} conversation={conversation} />
+      <ReplyBox key={conversation.number} />
     </div>
   );
 }

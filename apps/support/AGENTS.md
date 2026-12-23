@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. Customers are people outside the workspace. They write in the chat widget or by e-mail; the team answers from one inbox. Team chat is Soroi Chat, bug and crash reports are Soroi Errors. No AI of its own: the user's agent reads and answers over MCP. Do not add help-center articles, canned answers, tags, SLAs, ratings or several inboxes per workspace without a decision in KAA-91.
+Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. Customers are people outside the workspace. They write in the chat widget, by e-mail or on a connected channel (Messenger); the team answers from one inbox. Team chat is Soroi Chat, bug and crash reports are Soroi Errors. No AI of its own: the user's agent reads and answers over MCP. Channels never include personal Messenger accounts or marketing broadcasts (KAA-10). Do not add help-center articles, canned answers, tags, SLAs, ratings or several inboxes per workspace without a decision in KAA-91.
 
 ## Structure
 
@@ -42,6 +42,18 @@ Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. 
 - Every answer has Reply-To `<email_name>+<reply_key>@INBOUND_EMAIL_DOMAIN`. A reply there continues the conversation only when it comes from the conversation's customer; anyone else starts a new one.
 - In: Resend Receiving posts `email.received` to `POST /api/email/inbound`, signed Svix-style with `RESEND_WEBHOOK_SECRET` (`webhook-signature.ts`). The webhook has no body, so `fetchReceivedEmail` reads it from Resend's API. The envelope recipients (`received_for`) come first, so a forwarded support address still finds the inbox. The same Message-ID twice is filed once.
 - New conversations are e-mailed to `inbox.notify_email` (the person who opened Support first, changeable in Settings).
+
+## Channels (Meta)
+
+- `features/channels`. A `channel` row is one connected account. `external_id` is its id in the webhooks, `account_id` the Page that sends and holds the webhook subscription. A connected account belongs to one workspace: `connectChannel` checks it under an advisory lock, a unique index backs it up.
+- Only owners and admins connect and disconnect (`adminProcedure`, `currentAdmin`). A disconnect empties `token_encrypted` and keeps the row, so the conversations go on after a new connect.
+- Tokens are encrypted with `CHANNEL_TOKEN_KEY` (AES-256-GCM). They never go to the browser, a log or an MCP answer. Between the Facebook login and the pick of a Page the person's token lives in an encrypted cookie for ten minutes.
+- In: `POST /api/meta/webhook`. The signature check runs over the raw bytes. A message is filed once, by Meta's message id in `message.external_id`. Unknown events and accounts get a 200, else Meta repeats them and then turns the webhook off. Names and pictures load after the answer to Meta.
+- One open conversation per customer and account. A closed one stays closed: the next message starts a new one.
+- `replyWindow` counts from `last_customer_message_at`: 24 hours, and 7 days for people when `META_HUMAN_AGENT` is on. Meta forbids agents after 24 hours, so an answer over MCP is refused then.
+- An answer goes to Meta first and is saved only when Meta takes it.
+- Files stay at Meta. `/api/channels/media/<message>/<index>` passes them on to members, only from Meta's hosts.
+- `scripts/fake-meta` is a small Meta for local work and tests: login dialog, Graph API, signed webhooks and a page to write as a customer. It follows Graph API v27.0; when `GRAPH_VERSION` changes, change both.
 
 ## Live updates
 

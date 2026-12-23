@@ -5,6 +5,9 @@ import type {
 import { Avatar, cn } from "@soroi/ui";
 import { Mail } from "lucide-react";
 import { shortStamp } from "~/features/clock/format";
+import { AttachmentItem } from "~/features/conversations/components/AttachmentItem";
+import { customerName } from "~/features/conversations/components/customer-name";
+import { CustomerAvatar } from "~/features/conversations/components/CustomerAvatar";
 import { useMembers } from "~/features/members/components/use-members";
 import { useSession } from "~/features/session/components/use-session";
 
@@ -19,17 +22,19 @@ export function MessageItem({
   const { memberOf, nameOf } = useMembers();
   const team = item.author === "team";
   const member = team && item.authorId ? memberOf(item.authorId) : null;
-  const name = team
-    ? nameOf(item.authorId)
-    : conversation.customerName || conversation.customerEmail || "Visitor";
+  const name = team ? nameOf(item.authorId) : customerName(conversation);
   return (
     <li className={cn("flex gap-3", team && "flex-row-reverse")}>
-      <Avatar
-        name={team ? (member?.name ?? null) : conversation.customerName}
-        email={team ? (member?.email ?? null) : conversation.customerEmail}
-        color={member?.color}
-        className="mt-5"
-      />
+      {team ? (
+        <Avatar
+          name={member?.name ?? null}
+          email={member?.email ?? null}
+          color={member?.color}
+          className="mt-5"
+        />
+      ) : (
+        <CustomerAvatar conversation={conversation} className="mt-5" />
+      )}
       <div
         className={cn(
           "flex max-w-4/5 min-w-0 flex-col gap-1",
@@ -52,14 +57,22 @@ export function MessageItem({
             </span>
           ) : null}
         </div>
-        <div
-          className={cn(
-            "rounded-panel px-4 py-2.5 text-sm leading-6 break-words whitespace-pre-wrap",
-            team ? "bg-accent/12 text-fg" : "bg-raised text-fg",
-          )}
-        >
-          {item.body}
-        </div>
+        {item.attachments.map((attachment, index) => (
+          <AttachmentItem key={index} item={attachment} />
+        ))}
+        {item.body || item.deletedAt ? (
+          <div
+            className={cn(
+              "rounded-panel px-4 py-2.5 text-sm leading-6 break-words whitespace-pre-wrap",
+              team ? "bg-accent/12 text-fg" : "bg-raised text-fg",
+              item.deletedAt && "text-fg-subtle",
+            )}
+          >
+            {item.deletedAt
+              ? "The customer took this message back."
+              : item.body}
+          </div>
+        ) : null}
       </div>
     </li>
   );

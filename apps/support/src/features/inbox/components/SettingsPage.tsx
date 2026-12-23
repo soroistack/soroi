@@ -14,6 +14,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { ChannelsSection } from "~/features/channels/components/ChannelsSection";
 import { CopyField } from "~/features/inbox/components/CopyField";
 import { SettingsSection } from "~/features/inbox/components/SettingsSection";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
@@ -71,6 +72,8 @@ export function SettingsPage() {
             you know who writes.
           </p>
         </SettingsSection>
+
+        <ChannelsSection />
 
         <form
           className="flex flex-col gap-6"

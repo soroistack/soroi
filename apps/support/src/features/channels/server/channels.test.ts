@@ -1,0 +1,316 @@
+import { randomUUID } from "node:crypto";
+import type { Actor } from "~/platform/actor";
+import { sql } from "drizzle-orm";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import {
+  connectLoginAccount,
+  loginAccounts,
+} from "~/features/channels/server/login";
+import {
+  disconnectChannel,
+  listChannels,
+} from "~/features/channels/server/service";
+import { encryptText } from "~/features/channels/server/token-cipher";
+import {
+  confirmWebhook,
+  handleMetaWebhook,
+} from "~/features/channels/server/webhook";
+import {
+  getConversation,
+  listConversations,
+  replyToConversation,
+  updateConversation,
+} from "~/features/conversations/server/service";
+import { testOutbox } from "~/features/email/server/mailer";
+import { ensureInbox } from "~/features/inbox/server/service";
+import { db, pool } from "~/platform/db";
+import { env } from "~/platform/env";
+
+import { PAGES } from "../../../../scripts/fake-meta/accounts";
+import {
+  startFakeMeta,
+  type FakeMeta,
+} from "../../../../scripts/fake-meta/server";
+
+const WEBHOOK = `${env.BASE_URL}/api/meta/webhook`;
+const mari: Actor = {
+  userId: randomUUID(),
+  workspaceId: randomUUID(),
+  isAdmin: true,
+};
+const other: Actor = {
+  userId: randomUUID(),
+  workspaceId: randomUUID(),
+  isAdmin: true,
+};
+const liis = "25401177823094";
+const toomas = "25401190015526";
+const ene = "25401203377418";
+let meta: FakeMeta;
+
+const deliver = async (body: string, headers: Record<string, string>) =>
+  (
+    await handleMetaWebhook(
+      new Request(WEBHOOK, { method: "POST", headers, body }),
+    )
+  ).status;
+
+/** The cookie that the Facebook login leaves for the settings page. */
+function loginHeaders(actor: Actor, kind: string) {
+  const token = `fake-user-${randomUUID()}`;
+  meta.state.tokens[token] = { kind: "user" };
+  const login = {
+    kind,
+    userId: actor.userId,
+    workspaceId: actor.workspaceId,
+    until: Date.now() + 60_000,
+    token,
+  };
+  return new Headers({
+    cookie: `support_meta_login=${encodeURIComponent(encryptText(JSON.stringify(login)))}`,
+  });
+}
+
+const connect = (actor: Actor, kind: string, externalId: string) =>
+  connectLoginAccount(db, loginHeaders(actor, kind), actor, externalId);
+
+/** The customer's newest conversation. Their name comes a moment after the message. */
+async function chatOf(name: string) {
+  const row = await vi.waitFor(async () => {
+    const rows = await listConversations(db, mari, { status: "all" });
+    const own = rows.filter((item) => item.customerName === name);
+    expect(own).not.toEqual([]);
+    return own.sort((a, b) => b.number - a.number)[0]!;
+  });
+  return getConversation(db, mari, row.number);
+}
+
+beforeAll(async () => {
+  meta = await startFakeMeta({
+    url: env.META_FAKE_URL!,
+    appId: env.META_APP_ID!,
+    appSecret: env.META_APP_SECRET!,
+    deliver,
+  });
+  for (const who of [mari, other]) {
+    await db.execute(
+      sql`insert into auth.workspaces (id, name) values (${who.workspaceId}, 'Channels')`,
+    );
+    await ensureInbox(db, who.workspaceId, "team@acme.test");
+  }
+});
+
+beforeEach(() => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+afterAll(async () => {
+  for (const who of [mari, other]) {
+    await db.execute(
+      sql`delete from support.inbox where workspace_id = ${who.workspaceId}`,
+    );
+    await db.execute(
+      sql`delete from auth.workspaces where id = ${who.workspaceId}`,
+    );
+  }
+  await meta.stop();
+  await pool.end();
+});
+
+describe("webhook address", () => {
+  it("answers Meta's setup call only with the right token", async () => {
+    const call = (token: string) =>
+      confirmWebhook(
+        new Request(
+          `${WEBHOOK}?hub.mode=subscribe&hub.challenge=4711&hub.verify_token=${token}`,
+        ),
+      );
+    expect(await call(env.META_WEBHOOK_VERIFY_TOKEN!).text()).toBe("4711");
+    expect(call("wrong").status).toBe(403);
+  });
+
+  it("refuses a body that Meta did not sign", async () => {
+    expect(
+      await deliver('{"object":"page","entry":[]}', {
+        "x-hub-signature-256": `sha256=${"0".repeat(64)}`,
+      }),
+    ).toBe(401);
+    expect(await deliver('{"object":"page","entry":[]}', {})).toBe(401);
+  });
+});
+
+describe("Messenger", () => {
+  const page = PAGES[0]!;
+
+  it("connects a Page and keeps its token encrypted", async () => {
+    const accounts = await loginAccounts(loginHeaders(mari, "messenger"), mari);
+    expect(accounts.map((item) => item.name)).toEqual(
+      PAGES.map((item) => item.name),
+    );
+    await connect(mari, "messenger", page.id);
+    const { rows } = await db.execute<{ token_encrypted: string }>(
+      sql`select token_encrypted from support.channel where workspace_id = ${mari.workspaceId}`,
+    );
+    expect(rows[0]!.token_encrypted).toMatch(/^v1:/);
+    expect(rows[0]!.token_encrypted).not.toContain("fake-page");
+    expect(meta.state.subscribed).toContain(page.id);
+  });
+
+  it("gives a Page to one workspace only", async () => {
+    await expect(connect(other, "messenger", page.id)).rejects.toThrow(
+      /another Soroi workspace/,
+    );
+    expect(await listChannels(db, other.workspaceId)).toEqual([]);
+  });
+
+  it("ignores a login of another person or workspace", async () => {
+    await expect(
+      loginAccounts(loginHeaders(mari, "messenger"), other),
+    ).rejects.toThrow(/login is over/);
+  });
+
+  it("files a message once, with the customer's name", async () => {
+    testOutbox.length = 0;
+    const text = "Tere! Kas teil on Guji ube müügil? ☕";
+    const sent = await meta.write({
+      kind: "messenger",
+      customerId: liis,
+      text,
+      times: 3,
+    });
+    expect(sent.statuses).toEqual([200, 200, 200]);
+    await vi.waitFor(() => expect(testOutbox).toHaveLength(1));
+    expect(testOutbox[0]!.text).toContain("Liis Rebane asked");
+    const { conversation, messages } = await chatOf("Liis Rebane");
+    expect(conversation).toMatchObject({
+      subject: text,
+      customerName: "Liis Rebane",
+      waiting: true,
+    });
+    expect(messages.map((item) => item.body)).toEqual([text]);
+  });
+
+  it("keeps a photo in the same conversation, behind Support's own address", async () => {
+    await meta.write({ kind: "messenger", customerId: liis, photo: true });
+    const { conversation, messages } = await chatOf("Liis Rebane");
+    expect(conversation.preview).toBe("Photo");
+    expect(messages).toHaveLength(2);
+    expect(messages[1]!.attachments[0]).toMatchObject({
+      type: "image",
+      url: `/api/channels/media/${messages[1]!.id}/0`,
+    });
+  });
+
+  it("sends the answer to the customer", async () => {
+    const { conversation } = await chatOf("Liis Rebane");
+    await replyToConversation(db, mari, {
+      number: conversation.number,
+      body: "Jah, on.",
+      close: true,
+    });
+    expect(meta.thread("messenger", liis).at(-1)).toMatchObject({
+      from: "business",
+      text: "Jah, on.",
+    });
+  });
+
+  it("starts a new conversation after a closed one, and reopens the time in both", async () => {
+    const closed = await chatOf("Liis Rebane");
+    await meta.write({ kind: "messenger", customerId: liis, text: "Aitäh!" });
+    const fresh = await chatOf("Liis Rebane");
+    expect(fresh.conversation.number).not.toBe(closed.conversation.number);
+    expect(fresh.conversation.customerName).toBe("Liis Rebane");
+    const again = await getConversation(db, mari, closed.conversation.number);
+    expect(again.conversation.replyWindow).toEqual(
+      fresh.conversation.replyWindow,
+    );
+  });
+
+  it("lets only a person answer after 24 hours, and nobody after 7 days", async () => {
+    const write = (minutesAgo: number) =>
+      meta.write({
+        kind: "messenger",
+        customerId: toomas,
+        text: "Hi",
+        minutesAgo,
+      });
+    await write(8 * 24 * 60);
+    const { conversation, messages } = await chatOf("Toomas Lepik");
+    const answer = (via?: string) =>
+      replyToConversation(db, mari, {
+        number: conversation.number,
+        body: "Hello",
+        via,
+      });
+    await expect(answer()).rejects.toThrow(/time to answer .* is over/);
+    expect(messages).toHaveLength(1);
+    await write(2 * 24 * 60);
+    await expect(answer("Claude Code")).rejects.toThrow(/only a person/);
+    await answer();
+    expect(meta.thread("messenger", toomas).at(-1)).toMatchObject({
+      tag: "HUMAN_AGENT",
+    });
+  });
+
+  it("does not save an answer that Meta refuses", async () => {
+    await meta.write({ kind: "messenger", customerId: ene, text: "Hello?" });
+    const rows = await listConversations(db, mari, { query: "Hello?" });
+    const number = rows[0]!.number;
+    await expect(
+      replyToConversation(db, mari, { number, body: "Hi" }),
+    ).rejects.toThrow(/cannot get messages/);
+    await expect(
+      replyToConversation(db, mari, { number, body: "x".repeat(2001) }),
+    ).rejects.toThrow(/2000 characters/);
+    expect((await getConversation(db, mari, number)).messages).toHaveLength(1);
+  });
+
+  it("asks for a new connect when the access ends, and goes on after it", async () => {
+    const { conversation } = await chatOf("Toomas Lepik");
+    const { number } = conversation;
+    await updateConversation(db, mari, { number, status: "open" });
+    await meta.write({
+      kind: "messenger",
+      customerId: toomas,
+      text: "Still there?",
+    });
+    meta.endAccess();
+    await expect(
+      replyToConversation(db, mari, { number, body: "Yes" }),
+    ).rejects.toThrow(/lost its access/);
+    const [broken] = await listChannels(db, mari.workspaceId);
+    expect(broken!.problem).toMatch(/Connect it again/);
+    await connect(mari, "messenger", page.id);
+    expect(await listChannels(db, mari.workspaceId)).toMatchObject([
+      { id: broken!.id, problem: null },
+    ]);
+  });
+
+  it("stops after a disconnect and frees the Page", async () => {
+    const [row] = await listChannels(db, mari.workspaceId);
+    await expect(disconnectChannel(db, other, row!.id)).rejects.toThrow(
+      /no such channel/,
+    );
+    await disconnectChannel(db, mari, row!.id);
+    expect(meta.state.subscribed).toEqual([]);
+    const { conversation } = await chatOf("Toomas Lepik");
+    await expect(
+      replyToConversation(db, mari, {
+        number: conversation.number,
+        body: "Hi",
+      }),
+    ).rejects.toThrow(/not connected any more/);
+    await connect(other, "messenger", page.id);
+    await expect(connect(mari, "messenger", page.id)).rejects.toThrow(
+      /another Soroi workspace/,
+    );
+  });
+});

@@ -1,5 +1,10 @@
 import type { ConversationView } from "~/features/conversations/server/service";
-import { Mail, MessageCircle } from "lucide-react";
+import {
+  CHANNEL_NAMES,
+  isChannelKind,
+} from "~/features/channels/channel-kinds";
+import { ChannelIcon } from "~/features/channels/components/ChannelIcon";
+import { customerName } from "~/features/conversations/components/customer-name";
 
 function hostOf(url: string) {
   try {
@@ -15,10 +20,25 @@ export function CustomerLine({
 }: {
   conversation: ConversationView;
 }) {
-  const Channel = conversation.channel === "email" ? Mail : MessageCircle;
+  const { channel, customerHandle } = conversation;
+  if (isChannelKind(channel)) {
+    const name = customerName(conversation);
+    return (
+      <p className="text-fg-muted flex min-w-0 items-center gap-1.5 text-sm">
+        <ChannelIcon channel={channel} className="text-fg-subtle" />
+        <span className="truncate">
+          {name}
+          {customerHandle && customerHandle !== name
+            ? `, ${customerHandle}`
+            : ""}{" "}
+          on {CHANNEL_NAMES[channel]}
+        </span>
+      </p>
+    );
+  }
   return (
     <p className="text-fg-muted flex min-w-0 items-center gap-1.5 truncate text-sm">
-      <Channel className="text-fg-subtle size-3.5 shrink-0" />
+      <ChannelIcon channel={channel} className="text-fg-subtle" />
       <span className="truncate">
         {conversation.customerName ? `${conversation.customerName} ` : ""}
         {conversation.customerEmail ? (

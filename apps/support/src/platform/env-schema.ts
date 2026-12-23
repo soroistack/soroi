@@ -6,6 +6,11 @@ const appEnv = z
   .enum(["development", "test", "production"])
   .default("development");
 
+const optionalText = z
+  .string()
+  .optional()
+  .transform((value) => value || undefined);
+
 export const clientEnvSchema = z.object({
   VITE_APP_ENV: appEnv,
 });
@@ -33,11 +38,36 @@ export const serverEnvSchema = z.object({
   // and posts it to /api/email/inbound, signed with RESEND_WEBHOOK_SECRET.
   INBOUND_EMAIL_DOMAIN: z.string().default("support.soroi.localhost"),
   RESEND_WEBHOOK_SECRET: z.string().optional(),
+  // The Meta app behind Messenger. Without these four the channels are off.
+  META_APP_ID: optionalText,
+  META_APP_SECRET: optionalText,
+  // Any long random text. Meta sends it back once, when the webhook is set up.
+  META_WEBHOOK_VERIFY_TOKEN: optionalText,
+  // 32 random bytes in base64. Encrypts the channel tokens in the database.
+  CHANNEL_TOKEN_KEY: z
+    .string()
+    .optional()
+    .transform((value) => value || undefined)
+    .refine((value) => !value || Buffer.from(value, "base64").length === 32, {
+      message: "CHANNEL_TOKEN_KEY must be 32 bytes in base64",
+    }),
+  // The Facebook Login for Business configuration for Pages.
+  META_LOGIN_CONFIG_ID: optionalText,
+  // Set to "true" only after Meta approves the Human Agent feature.
+  META_HUMAN_AGENT: z
+    .string()
+    .optional()
+    .transform((value) => value === "true"),
+  // Local work and tests: the address of scripts/fake-meta. Takes the place of every Meta address.
+  META_FAKE_URL: optionalText,
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 export function parseServerEnv(source: Record<string, string | undefined>) {
-  return serverEnvSchema.parse(source);
+  const parsed = serverEnvSchema.parse(source);
+  if (parsed.APP_ENV === "production" && parsed.META_FAKE_URL)
+    throw new Error("META_FAKE_URL is for local work only.");
+  return parsed;
 }

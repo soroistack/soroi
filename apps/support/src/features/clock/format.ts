@@ -39,3 +39,14 @@ export function shortStamp(date: Date, timeZone: string, now = new Date()) {
   if (day === "Yesterday") return `Yesterday ${timeLabel(date, timeZone)}`;
   return `${new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "short" }).format(date)} ${timeLabel(date, timeZone)}`;
 }
+
+/** "3 days 4 h", "5 h 12 min", "8 min". */
+export function timeLeft(ms: number) {
+  const minutes = Math.max(1, Math.ceil(ms / 60_000));
+  const hours = Math.floor(minutes / 60);
+  const parts =
+    hours >= 48
+      ? [`${Math.floor(hours / 24)} days`, hours % 24 && `${hours % 24} h`]
+      : [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`];
+  return parts.filter(Boolean).join(" ");
+}

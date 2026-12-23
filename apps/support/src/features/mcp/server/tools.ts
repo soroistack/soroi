@@ -7,6 +7,10 @@ import type { Db } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 import {
+  CHANNEL_NAMES,
+  isChannelKind,
+} from "~/features/channels/channel-kinds";
+import {
   conversationCounts,
   getConversation,
   listConversations,
@@ -102,8 +106,12 @@ function conversationOut(
     customer: {
       name: item.customerName,
       email: item.customerEmail,
+      ...(item.customerHandle ? { handle: item.customerHandle } : {}),
     },
     channel: item.channel,
+    ...(item.replyWindow
+      ? { agentsCanReplyUntil: item.replyWindow.agentsUntil.toISOString() }
+      : {}),
     pageUrl: item.pageUrl,
     lastMessage: item.preview,
     lastMessageAt: item.lastMessageAt.toISOString(),
@@ -112,13 +120,23 @@ function conversationOut(
 }
 
 function messageOut(
+  ctx: ToolContext,
   nameOf: (userId: string | null) => string | null,
   item: MessageView,
 ) {
   return {
     from: item.author === "customer" ? "customer" : nameOf(item.authorId),
     at: item.createdAt.toISOString(),
-    text: item.body,
+    text: item.deletedAt ? "(the customer took this message back)" : item.body,
+    ...(item.attachments.length > 0
+      ? {
+          attachments: item.attachments.map(({ type, name, url }) => ({
+            type,
+            name,
+            url: url?.startsWith("/") ? `${ctx.baseUrl}${url}` : url,
+          })),
+        }
+      : {}),
     ...(item.via ? { via: item.via } : {}),
     ...(item.author === "team" && item.emailedAt ? { emailed: true } : {}),
   };
@@ -158,7 +176,7 @@ export const tools: McpTool[] = [
     name: "list_conversations",
     title: "List conversations",
     description:
-      "Lists customer conversations, newest activity first. `waitingForTeam` is true when the customer wrote last. Defaults to open conversations.",
+      "Lists customer conversations, newest activity first. `waitingForTeam` is true when the customer wrote last. Defaults to open conversations. `channel` is chat (the widget), email or messenger. On messenger an agent can answer only until `agentsCanReplyUntil`.",
     write: false,
     input: z.object({
       status: z.enum(["open", "closed", "all"]).optional(),
@@ -206,7 +224,7 @@ export const tools: McpTool[] = [
         text: `#${input.number}: ${found.conversation.subject}. ${link(ctx, input.number)}`,
         data: {
           ...conversationOut(ctx, nameOf, found.conversation),
-          messages: found.messages.map((item) => messageOut(nameOf, item)),
+          messages: found.messages.map((item) => messageOut(ctx, nameOf, item)),
         },
       };
     },
@@ -215,7 +233,7 @@ export const tools: McpTool[] = [
     name: "reply",
     title: "Answer a customer",
     description:
-      "Sends an answer to the customer as the person. It shows live in the chat widget, and goes out by e-mail when the customer wrote by e-mail or left an address and has the widget closed. Write plain text; the customer sees it as is. Pass close: true when the answer settles the question. The first answer takes an unassigned conversation.",
+      "Sends an answer to the customer as the person. It shows live in the chat widget, and goes out by e-mail when the customer wrote by e-mail or left an address and has the widget closed. A Messenger chat gets the answer in Messenger, until `agentsCanReplyUntil`. Write plain text; the customer sees it as is. Pass close: true when the answer settles the question. The first answer takes an unassigned conversation.",
     write: true,
     input: z.object({
       number,
@@ -231,7 +249,9 @@ export const tools: McpTool[] = [
       });
       const how = sent.emailed
         ? `It went out by e-mail to ${sent.conversation.customerEmail}.`
-        : "It shows in the customer's chat widget.";
+        : isChannelKind(sent.conversation.channel)
+          ? `It went out on ${CHANNEL_NAMES[sent.conversation.channel]}.`
+          : "It shows in the customer's chat widget.";
       return {
         text: `Answered #${input.number}${input.close ? " and closed it" : ""}. ${how} ${link(ctx, input.number)}`,
       };

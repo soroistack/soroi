@@ -58,3 +58,13 @@ export const memberProcedure = userProcedure.use(async ({ ctx, next }) => {
   };
   return next({ ctx: { workspace: current.workspace, actor } });
 });
+
+export const adminProcedure = memberProcedure.use(({ ctx, next }) => {
+  if (!ctx.actor.isAdmin) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Only admins of the workspace connect channels.",
+    });
+  }
+  return next();
+});

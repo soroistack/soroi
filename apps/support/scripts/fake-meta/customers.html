@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Test customers</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#eef0f3, #16181c);
+        --panel: light-dark(#fff, #1f2228);
+        --soft: light-dark(#e4e7ec, #2b2f37);
+        --fg: light-dark(#1c1f24, #e9ebef);
+        --muted: light-dark(#5b6370, #9aa3b2);
+        --accent: light-dark(#1f5fbf, #8ab4f8);
+        --ink: light-dark(#fff, #10151f);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          15px/1.5 "Geist",
+          "Segoe UI",
+          system-ui,
+          sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 14px;
+        background: var(--soft);
+        cursor: pointer;
+        transition:
+          filter 150ms,
+          background-color 150ms;
+      }
+      button:hover {
+        filter: brightness(0.94);
+      }
+      button.main {
+        background: var(--accent);
+        color: var(--ink);
+      }
+      input[type="text"],
+      input[type="password"],
+      textarea,
+      select {
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: var(--soft);
+        color: var(--fg);
+      }
+      option {
+        background: var(--panel);
+        color: var(--fg);
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .note {
+        background: light-dark(#fff3d6, #3a3220);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+      body {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        height: 100dvh;
+      }
+      nav {
+        background: var(--panel);
+        padding: 16px 10px;
+        overflow: auto;
+      }
+      nav h1 {
+        font-size: 17px;
+        margin: 0 8px 4px;
+      }
+      nav p {
+        margin: 0 8px 12px;
+      }
+      nav h2 {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 14px 8px 4px;
+        font-weight: 600;
+      }
+      nav button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: none;
+      }
+      nav button:hover {
+        background: var(--soft);
+        filter: none;
+      }
+      nav button.on {
+        background: var(--soft);
+        font-weight: 600;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+      }
+      #head {
+        padding: 14px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        align-items: baseline;
+      }
+      #chat {
+        flex: 1;
+        overflow: auto;
+        padding: 8px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .bubble {
+        max-width: 70%;
+        padding: 8px 12px;
+        border-radius: 14px;
+        background: var(--soft);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        align-self: flex-start;
+      }
+      .bubble.mine {
+        align-self: flex-end;
+        background: var(--accent);
+        color: var(--ink);
+      }
+      .bubble img {
+        max-width: 220px;
+        border-radius: 8px;
+        display: block;
+      }
+      .bubble button {
+        padding: 0;
+        background: none;
+        font-size: 12px;
+        text-decoration: underline;
+        display: block;
+        opacity: 0.8;
+      }
+      form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 14px 20px;
+        background: var(--panel);
+      }
+      form input {
+        flex: 1 1 220px;
+      }
+      @media (max-width: 700px) {
+        body {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto 1fr;
+        }
+        nav {
+          max-height: 34dvh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <h1>Test customers</h1>
+      <p class="muted">
+        A fake Meta on your computer. Write as a customer, answer in Soroi
+        Support.
+      </p>
+      <div id="list"></div>
+      <h2>Trouble</h2>
+      <button id="end">End Soroi's access</button>
+    </nav>
+    <main>
+      <div id="head"></div>
+      <div id="chat"></div>
+      <form id="form">
+        <input
+          type="text"
+          id="text"
+          placeholder="Write as this customer"
+          autocomplete="off"
+        />
+        <select id="when" aria-label="When">
+          <option value="0">now</option>
+          <option value="1435">23 h 55 min ago</option>
+          <option value="2880">2 days ago</option>
+          <option value="11520">8 days ago</option>
+        </select>
+        <button class="main">Send</button>
+        <button type="button" id="photo">Send a photo</button>
+        <button type="button" id="twice">Send, delivered twice</button>
+      </form>
+    </main>
+    <script>
+      const names = {
+        messenger: "Messenger",
+        instagram: "Instagram",
+        whatsapp: "WhatsApp",
+      };
+      let threads = [];
+      let picked = new URLSearchParams(location.search).get("customer");
+      let drawn = "";
+      const byId = (id) => document.getElementById(id);
+      const add = (parent, tag, props) => {
+        const node = Object.assign(document.createElement(tag), props);
+        parent.append(node);
+        return node;
+      };
+      const post = (path, body) =>
+        fetch(path, { method: "POST", body: JSON.stringify(body ?? {}) }).then(
+          (answer) => answer.json(),
+        );
+      const current = () =>
+        threads.find((item) => item.id === picked) ?? threads[0];
+      function draw() {
+        const state = JSON.stringify([threads, picked]);
+        if (state === drawn) return;
+        drawn = state;
+        const list = byId("list");
+        list.replaceChildren();
+        for (const kind of Object.keys(names)) {
+          add(list, "h2", { textContent: names[kind] });
+          for (const item of threads.filter((entry) => entry.kind === kind)) {
+            const button = add(list, "button", {
+              textContent:
+                item.name + (item.blocked ? " (gets no messages)" : ""),
+              className: item.id === current().id ? "on" : "",
+            });
+            button.onclick = () => {
+              picked = item.id;
+              draw();
+            };
+          }
+        }
+        const who = current();
+        const head = byId("head");
+        head.replaceChildren();
+        add(head, "strong", {
+          textContent: who.name + " on " + names[who.kind],
+        });
+        if (!who.connected)
+          add(head, "span", {
+            className: "note",
+            textContent:
+              "Not connected yet. Connect " +
+              names[who.kind] +
+              " in Soroi Support, Settings.",
+          });
+        const chat = byId("chat");
+        chat.replaceChildren();
+        for (const message of who.messages) {
+          const bubble = add(chat, "div", {
+            className: "bubble" + (message.from === "customer" ? " mine" : ""),
+          });
+          if (message.gone) {
+            bubble.textContent = "Taken back";
+            continue;
+          }
+          if (message.photo)
+            add(bubble, "img", { src: "/cdn/photo.png", alt: "Photo" });
+          add(bubble, "span", { textContent: message.text });
+          add(bubble, "div", {
+            style: "font-size: 12px; opacity: 0.75",
+            textContent:
+              new Date(message.at).toLocaleString("en-GB", {
+                day: "numeric",
+                month: "short",
+                hour: "2-digit",
+                minute: "2-digit",
+              }) + (message.tag ? ", sent with " + message.tag : ""),
+          });
+          if (message.from === "customer" && who.kind !== "messenger")
+            add(bubble, "button", { textContent: "Take back" }).onclick = () =>
+              post("/sim/unsend", {
+                kind: who.kind,
+                customerId: who.id,
+                id: message.id,
+              }).then(load);
+        }
+        chat.scrollTop = chat.scrollHeight;
+      }
+      const load = async () => {
+        threads = await (await fetch("/sim/threads")).json();
+        draw();
+      };
+      const write = async (more) => {
+        const who = current();
+        const text = byId("text").value.trim();
+        if (!text && !more.photo) return;
+        byId("text").value = "";
+        await post("/sim/write", {
+          kind: who.kind,
+          customerId: who.id,
+          text,
+          minutesAgo: Number(byId("when").value),
+          ...more,
+        });
+        await load();
+      };
+      byId("form").onsubmit = (event) => {
+        event.preventDefault();
+        void write({});
+      };
+      byId("photo").onclick = () => write({ photo: true });
+      byId("twice").onclick = () => write({ times: 2 });
+      byId("end").onclick = () => post("/sim/end-access").then(load);
+      void load();
+      setInterval(load, 1000);
+    </script>
+  </body>
+</html>

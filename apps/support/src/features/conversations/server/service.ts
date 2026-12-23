@@ -9,6 +9,9 @@ import type { Actor } from "~/platform/actor";
 import type { Db, DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
+import { isChannelKind, replyWindow } from "~/features/channels/channel-kinds";
+import { channel } from "~/features/channels/server/schema";
+import { sendToChannel } from "~/features/channels/server/send";
 import { conversation, message } from "~/features/conversations/server/schema";
 import { previewOf, subjectFrom } from "~/features/email/email-text";
 import {
@@ -18,6 +21,7 @@ import {
 import { findInbox } from "~/features/inbox/server/service";
 import { isVisitorOnline, publish } from "~/features/live/server/live-bus";
 import { memberRole } from "~/features/members/server/members";
+import { env } from "~/platform/env";
 
 export const MAX_BODY = 20_000;
 
@@ -30,7 +34,14 @@ export function conversationView(row: ConversationRow) {
     assigneeId: row.assigneeId,
     customerName: row.customerName,
     customerEmail: row.customerEmail,
+    customerHandle: row.customerHandle,
+    customerAvatarUrl: row.customerAvatarUrl,
     channel: row.channel,
+    // Null for the chat widget and e-mail: they take an answer at any time.
+    replyWindow:
+      isChannelKind(row.channel) && row.lastCustomerMessageAt
+        ? replyWindow(row.lastCustomerMessageAt, env.META_HUMAN_AGENT)
+        : null,
     pageUrl: row.pageUrl,
     waiting: row.waiting,
     preview: row.preview,
@@ -48,6 +59,18 @@ export function messageView(row: MessageRow) {
     via: row.via,
     source: row.source,
     body: row.body,
+    attachments: row.attachments.map((item, index) => ({
+      type: item.type,
+      name: item.name ?? null,
+      // Files load through Support, so only the workspace's members open them.
+      url:
+        item.type === "link"
+          ? (item.url ?? null)
+          : item.url
+            ? `/api/channels/media/${row.id}/${index}`
+            : null,
+    })),
+    deletedAt: row.deletedAt,
     emailedAt: row.emailedAt,
     createdAt: row.createdAt,
   };
@@ -70,7 +93,7 @@ function cleanBody(body: string) {
   return text;
 }
 
-function notify(row: ConversationRow, kind: "message" | "conversation") {
+export function notify(row: ConversationRow, kind: "message" | "conversation") {
   publish({
     workspaceId: row.workspaceId,
     conversationId: row.id,
@@ -116,6 +139,7 @@ export async function listConversations(
               ilike(conversation.subject, like),
               ilike(conversation.customerEmail, like),
               ilike(conversation.customerName, like),
+              ilike(conversation.customerHandle, like),
               ilike(conversation.preview, like),
               /^\d+$/.test(query!)
                 ? eq(conversation.number, Number(query))
@@ -178,8 +202,18 @@ export async function getConversation(
     .from(message)
     .where(eq(message.conversationId, row.id))
     .orderBy(asc(message.createdAt));
+  const [account] = row.channelId
+    ? await db
+        .select({
+          name: channel.name,
+          connected: sql<boolean>`${channel.tokenEncrypted} is not null`,
+        })
+        .from(channel)
+        .where(eq(channel.id, row.channelId))
+    : [];
   return {
     conversation: conversationView(row),
+    account: account ?? null,
     messages: messages.map(messageView),
   };
 }
@@ -193,13 +227,18 @@ export type TeamReply = {
 };
 
 // A team reply shows live in the customer's widget. It also goes out by e-mail when the
-// customer left an address and has no widget open, or wrote by e-mail.
+// customer left an address and has no widget open, or wrote by e-mail. On a connected channel it
+// goes to Meta first: a refused answer is not saved, so the person can change it and try again.
 export async function replyToConversation(
   db: Db,
   actor: Actor,
   input: TeamReply,
 ) {
   const body = cleanBody(input.body);
+  const target = await conversationByNumber(db, actor, input.number);
+  const externalId = isChannelKind(target.channel)
+    ? await sendToChannel(db, target, body, Boolean(input.via))
+    : null;
   const { row, saved } = await db.transaction(async (tx) => {
     const current = await conversationByNumber(tx, actor, input.number, true);
     const now = new Date();
@@ -213,6 +252,7 @@ export async function replyToConversation(
         via: input.via ?? null,
         source: "app",
         body,
+        externalId,
         createdAt: now,
       })
       .returning();
@@ -320,6 +360,52 @@ function replyKey() {
   return randomBytes(12).toString("hex");
 }
 
+type NewConversation = Omit<
+  typeof conversation.$inferInsert,
+  "workspaceId" | "inboxId" | "number" | "replyKey"
+>;
+
+export async function startConversation(
+  tx: DbOrTx,
+  inbox: Pick<InboxRow, "id" | "workspaceId">,
+  values: NewConversation,
+) {
+  // Numbers count up per workspace. The lock keeps two new questions from taking one number.
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtextextended(${inbox.workspaceId}::text, 91))`,
+  );
+  const [last] = await tx
+    .select({
+      number: sql<number>`coalesce(max(${conversation.number}), 0)::int`,
+    })
+    .from(conversation)
+    .where(eq(conversation.workspaceId, inbox.workspaceId));
+  const [made] = await tx
+    .insert(conversation)
+    .values({
+      ...values,
+      workspaceId: inbox.workspaceId,
+      inboxId: inbox.id,
+      number: (last?.number ?? 0) + 1,
+      replyKey: replyKey(),
+    })
+    .returning();
+  return made!;
+}
+
+export async function announceQuestion(
+  inbox: InboxRow,
+  row: ConversationRow,
+  first: MessageRow,
+) {
+  if (!inbox.notifyEmail) return;
+  try {
+    await emailNewQuestion(inbox, row, first);
+  } catch (error) {
+    console.error(`New question notice for #${row.number} failed`, error);
+  }
+}
+
 /** Stores a message from a customer, in a new or an open conversation. */
 export async function addCustomerMessage(
   db: Db,
@@ -345,33 +431,15 @@ export async function addCustomerMessage(
       if (!found) throw new Error("The conversation is gone.");
       current = found;
     } else {
-      // Numbers count up per workspace. The lock keeps two new questions from taking one number.
-      await tx.execute(
-        sql`select pg_advisory_xact_lock(hashtextextended(${inbox.workspaceId}::text, 91))`,
-      );
-      const [last] = await tx
-        .select({
-          number: sql<number>`coalesce(max(${conversation.number}), 0)::int`,
-        })
-        .from(conversation)
-        .where(eq(conversation.workspaceId, inbox.workspaceId));
-      const [made] = await tx
-        .insert(conversation)
-        .values({
-          workspaceId: inbox.workspaceId,
-          inboxId: inbox.id,
-          number: (last?.number ?? 0) + 1,
-          subject: input.subject?.trim() || subjectFrom(body),
-          channel: input.source,
-          customerName: input.customerName?.trim() || null,
-          customerEmail: input.customerEmail?.trim().toLowerCase() || null,
-          visitorHash: input.visitorHash ?? null,
-          pageUrl: input.pageUrl ?? null,
-          replyKey: replyKey(),
-          createdAt: now,
-        })
-        .returning();
-      current = made!;
+      current = await startConversation(tx, inbox, {
+        subject: input.subject?.trim() || subjectFrom(body),
+        channel: input.source,
+        customerName: input.customerName?.trim() || null,
+        customerEmail: input.customerEmail?.trim().toLowerCase() || null,
+        visitorHash: input.visitorHash ?? null,
+        pageUrl: input.pageUrl ?? null,
+        createdAt: now,
+      });
       created = true;
     }
     const [saved] = await tx
@@ -406,13 +474,7 @@ export async function addCustomerMessage(
     return { row: row!, saved: saved!, created };
   });
   notify(row, created ? "conversation" : "message");
-  if (created && inbox.notifyEmail) {
-    try {
-      await emailNewQuestion(inbox, row, saved);
-    } catch (error) {
-      console.error(`New question notice for #${row.number} failed`, error);
-    }
-  }
+  if (created) await announceQuestion(inbox, row, saved);
   return { conversation: row, message: saved, created };
 }
 

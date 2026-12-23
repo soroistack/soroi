@@ -1,8 +1,9 @@
 import type { ConversationView } from "~/features/conversations/server/service";
 import { Avatar, cn } from "@soroi/ui";
 import { Link } from "@tanstack/react-router";
-import { Mail, MessageCircle } from "lucide-react";
+import { ChannelIcon } from "~/features/channels/components/ChannelIcon";
 import { shortStamp } from "~/features/clock/format";
+import { customerName } from "~/features/conversations/components/customer-name";
 import { useMembers } from "~/features/members/components/use-members";
 import { useSession } from "~/features/session/components/use-session";
 
@@ -17,7 +18,6 @@ export function ConversationRow({
   const { memberOf } = useMembers();
   const assignee = item.assigneeId ? memberOf(item.assigneeId) : null;
   const waiting = item.waiting && item.status === "open";
-  const Channel = item.channel === "email" ? Mail : MessageCircle;
   return (
     <Link
       to="/inbox/$number"
@@ -41,14 +41,14 @@ export function ConversationRow({
             waiting ? "text-fg font-semibold" : "text-fg",
           )}
         >
-          {item.customerName || item.customerEmail || "Visitor"}
+          {customerName(item)}
         </span>
         <span className="text-fg-subtle text-2xs shrink-0 font-mono">
           {shortStamp(item.lastMessageAt, session.timeZone)}
         </span>
       </div>
       <div className="flex items-center gap-2">
-        <Channel className="text-fg-subtle size-3.5 shrink-0" />
+        <ChannelIcon channel={item.channel} className="text-fg-subtle" />
         <span className="text-fg-muted min-w-0 flex-1 truncate text-sm">
           <span className="text-fg-subtle font-mono">#{item.number}</span>{" "}
           {item.subject}

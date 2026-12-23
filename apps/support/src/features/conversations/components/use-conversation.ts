@@ -5,5 +5,8 @@ import { useTRPC } from "~/platform/trpc-client";
 export function useConversation() {
   const trpc = useTRPC();
   const { number } = useParams({ from: "/_app/inbox/$number" });
-  return useSuspenseQuery(trpc.conversations.get.queryOptions({ number })).data;
+  const { data, dataUpdatedAt } = useSuspenseQuery(
+    trpc.conversations.get.queryOptions({ number }),
+  );
+  return { ...data, loadedAt: dataUpdatedAt };
 }

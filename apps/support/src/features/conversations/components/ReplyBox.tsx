@@ -1,11 +1,21 @@
-import type { ConversationView } from "~/features/conversations/server/service";
 import { useState } from "react";
 import { Button, cn, inputClasses } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import {
+  CHANNEL_NAMES,
+  isChannelKind,
+} from "~/features/channels/channel-kinds";
+import { timeLeft } from "~/features/clock/format";
+import { useNow } from "~/features/clock/use-now";
+import { customerName } from "~/features/conversations/components/customer-name";
+import { ReplyClosed } from "~/features/conversations/components/ReplyClosed";
+import { useConversation } from "~/features/conversations/components/use-conversation";
 import { useTRPC } from "~/platform/trpc-client";
 
-export function ReplyBox({ conversation }: { conversation: ConversationView }) {
+export function ReplyBox() {
+  const { conversation, account, loadedAt } = useConversation();
+  const now = useNow(loadedAt);
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [body, setBody] = useState("");
@@ -26,12 +36,33 @@ export function ReplyBox({ conversation }: { conversation: ConversationView }) {
     if (!body.trim() || reply.isPending) return;
     reply.mutate({ number: conversation.number, body, close });
   };
+  const window = conversation.replyWindow;
+  const place = isChannelKind(conversation.channel)
+    ? CHANNEL_NAMES[conversation.channel]
+    : null;
+  if (window && !account?.connected)
+    return (
+      <ReplyClosed
+        text={`${account?.name ?? "This account"} is not connected to ${place} any more. An admin connects it again in Settings.`}
+        draft={body}
+      />
+    );
+  const left = window ? window.peopleUntil.getTime() - now : null;
+  if (left !== null && left <= 0)
+    return (
+      <ReplyClosed
+        text={`The time to answer on ${place} is over. It opens again when ${customerName(conversation)} writes.`}
+        draft={body}
+      />
+    );
   const hint =
-    conversation.channel === "email"
-      ? `Goes by e-mail to ${conversation.customerEmail}.`
-      : conversation.customerEmail
-        ? `Shows in the chat. Goes by e-mail to ${conversation.customerEmail} if the chat is closed.`
-        : "Shows in the chat. The visitor left no e-mail.";
+    left !== null
+      ? `Goes to ${place}. ${timeLeft(left)} left to answer${now >= window!.agentsUntil.getTime() ? ", only by a person" : ""}.`
+      : conversation.channel === "email"
+        ? `Goes by e-mail to ${conversation.customerEmail}.`
+        : conversation.customerEmail
+          ? `Shows in the chat. Goes by e-mail to ${conversation.customerEmail} if the chat is closed.`
+          : "Shows in the chat. The visitor left no e-mail.";
   return (
     <form
       className="bg-surface/40 px-4 py-3 sm:px-6"
