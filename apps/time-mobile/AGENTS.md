@@ -24,7 +24,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 - The sync runs at start, every 30 seconds while the app is open, when it comes back to the front, and 400 ms after a change. Older weeks load when the person opens them (`loadWeek`).
 - `features/sync/types.ts` copies the answers of `apps/time` `src/features/mobile/server`. Change both together. Project colours copy the web's (`features/projects/project-colors.ts`).
 - The server is `EXPO_PUBLIC_TIME_URL`, else `https://time.soroi.dev`.
-- Sign-in uses PKCE: the app opens `/mobile` in the system browser, the person picks a workspace, the app gets a one-time code back on `soroitime://connect` (Expo Go: `exp://…/--/connect`) and swaps it with the verifier at `POST /api/mobile/token`. The token (`tm_…`, scope `time`) is bound to that workspace, lives only in SecureStore and never goes in a URL. A 401 or 403 signs the phone out, deletes its copy and the welcome screen says the access ended.
+- Sign-in uses PKCE: the app opens `/mobile` in the system browser, the person picks a workspace, the app gets a one-time code back on `soroitime://connect` (Expo Go, only with a local server: `exp://…/--/connect`) and swaps it with the verifier at `POST /api/mobile/token`. The token (`tm_…`, scope `time`) is bound to that workspace, lives only in SecureStore and never goes in a URL. A 401 or 403 signs the phone out, deletes its copy and the welcome screen says the access ended.
 - Push: the phone sends its Expo push token with a sync. Time sends a notice for each new question message to the other side. Push needs the EAS project id in `app.json` and a build (or Expo Go on iOS).
 - Days count in the phone's own time zone; every request sends it as `X-Time-Zone`.
 

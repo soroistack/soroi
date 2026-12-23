@@ -9,7 +9,7 @@ import { createURL } from "expo-linking";
 import { openAuthSessionAsync } from "expo-web-browser";
 import { SHEETS_URL } from "~/features/account/account";
 
-// soroisheets://connect in a build, exp://<host>/--/connect in Expo Go. The server accepts only these two forms.
+// soroisheets://connect in a build, exp://<host>/--/connect in Expo Go. Only a local server accepts the second.
 const REDIRECT = createURL("connect");
 
 function base64url(bytes: Uint8Array) {

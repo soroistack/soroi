@@ -247,7 +247,7 @@ Team vault names are plain text: admins manage access to vaults they cannot open
 The app gets an API token (prefix `sv`, scope `secrets`, 365 days, bound to the workspace picked on the web) through the browser. The token alone opens nothing: the vault still needs the master password and the secret key.
 
 - Desktop: open `https://secrets.soroi.dev/desktop?port=<loopback port>&state=<16-64 chars [\w-]>`. After "Connect" the page redirects to `http://127.0.0.1:<port>/callback?state&token&workspace&email`.
-- Phone (PKCE): open `/mobile?challenge=<S256 of verifier, base64url, 43 chars>&state&redirect=<soroisecrets://connect or exp://<host>/--/connect>`. Any other redirect falls back to `soroisecrets://connect`. The page redirects there with `?state&code`. Then `POST /api/connect/token` with `{ code, verifier }` returns `{ token, workspace, email }`. The code works once, for 2 minutes.
+- Phone (PKCE): open `/mobile?challenge=<S256 of verifier, base64url, 43 chars>&state&redirect=<soroisecrets://connect, or exp://<host>/--/connect with a local server>`. Any other redirect falls back to `soroisecrets://connect`. The page redirects there with `?state&code`. Then `POST /api/connect/token` with `{ code, verifier }` returns `{ token, workspace, email }`. The code works once, for 2 minutes.
 
 ### Device list
 

@@ -23,7 +23,7 @@ The same lean scope as the web app (see `apps/calendar/AGENTS.md`). The phone sh
 - Online only. The server owns every calendar and event. The phone keeps nothing but the account in SecureStore. React Query caches answers in memory, polls the open month and the calendar list every 30 seconds and refetches when the app comes back to the front.
 - Calendars from an iCal link (`feed`) are read-only, like on the web. Adding a link stays on the web and in Dayglass; the server reads it, so the phone shows its events.
 - The server is `EXPO_PUBLIC_CALENDAR_URL`, else `https://calendar.soroi.dev`.
-- Sign-in uses PKCE: the app opens `/mobile` in the system browser, gets a one-time code back on `soroicalendar://connect` (Expo Go: `exp://…/--/connect`), and swaps it with the verifier at `POST /api/connect/token`. The token (`sc_…`) belongs to the person (calendars are personal, not per workspace), lives only in SecureStore and never goes in a URL. A 401 signs the phone out and the welcome screen says the access ended.
+- Sign-in uses PKCE: the app opens `/mobile` in the system browser, gets a one-time code back on `soroicalendar://connect` (Expo Go, only with a local server: `exp://…/--/connect`), and swaps it with the verifier at `POST /api/connect/token`. The token (`sc_…`) belongs to the person (calendars are personal, not per workspace), lives only in SecureStore and never goes in a URL. A 401 signs the phone out and the welcome screen says the access ended.
 - Requests and answers are superjson, so event times stay `Date` objects both ways.
 - Timed events show in the phone's time zone (`phoneTimeZone()`), as the web uses the browser's.
 - `features/api/types.ts` copies the router outputs of `apps/calendar`. Change it when the server output changes.

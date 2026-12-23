@@ -9,7 +9,7 @@ import { createURL } from "expo-linking";
 import { openAuthSessionAsync } from "expo-web-browser";
 import { SPLIT_URL } from "~/features/account/account";
 
-// soroisplit://connect in a build, exp://<host>/--/connect in Expo Go. The server accepts only these two forms.
+// soroisplit://connect in a build, exp://<host>/--/connect in Expo Go. Only a local server accepts the second.
 const REDIRECT = createURL("connect");
 
 function base64url(bytes: Uint8Array) {

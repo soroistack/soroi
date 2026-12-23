@@ -52,7 +52,7 @@ Split keeps shared expenses in groups: people, expenses split four ways (equal, 
 
 - The phone app signs in with PKCE: `/mobile` shows the consent page, `POST /api/connect/token` swaps the one-time code (2 minutes, in memory) and the verifier for an API token.
 - The token has the prefix `sp_` and the scope `split`. @soroi/auth binds it to the active workspace, so `/mobile` still needs one; Split reads only the person. Other suite apps do not accept it. The token is named "Soroi Split phone".
-- `appRedirect` allows only `soroisplit://connect` and Expo Go's `exp://…/--/connect`. Every other redirect becomes `soroisplit://connect`.
+- `appRedirect` allows only `soroisplit://connect`, and Expo Go's `exp://…/--/connect` with a local server. Every other redirect becomes `soroisplit://connect`.
 
 ## Sync
 
