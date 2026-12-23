@@ -4,6 +4,7 @@ import { addBreadcrumb, captureException, setupClient } from "./core.js";
 import { browserTags } from "./browser-tags.js";
 import { errorsProduct } from "./product.js";
 import { contextFromLines } from "./stack.js";
+import { pageUrl } from "../shared.js";
 
 export {
   addBreadcrumb,
@@ -66,9 +67,10 @@ function describeTarget(target: EventTarget | null) {
       ? target.closest("button, a, [role=button], input, label")
       : null;
   if (!element) return null;
+  // The label first: the text of a button can be a secret, like the 2FA codes in Soroi Secrets.
   const text = element.textContent?.trim().replace(/\s+/g, " ").slice(0, 80);
   return (
-    text || element.getAttribute("aria-label") || element.tagName.toLowerCase()
+    element.getAttribute("aria-label") || text || element.tagName.toLowerCase()
   );
 }
 
@@ -154,7 +156,7 @@ const platform: Platform = {
     hasWindow
       ? {
           method: "GET",
-          url: location.href,
+          url: pageUrl(),
           headers: { "user-agent": navigator.userAgent },
         }
       : undefined,
