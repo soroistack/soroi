@@ -74,6 +74,30 @@ jobs:
 
       - run: pnpm exec tauri build ${{ matrix.args }}
 
+      # Installs the app from the .dmg and waits until it has loaded a page from soroi.dev.
+      - name: Start the app
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach -nobrowse -mountpoint /tmp/soroi src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          cp -R /tmp/soroi/Soroi.app /Applications/
+          codesign --verify --deep --strict /Applications/Soroi.app
+          lipo -archs /Applications/Soroi.app/Contents/MacOS/soroi
+          plutil -p /Applications/Soroi.app/Contents/Info.plist
+          open /Applications/Soroi.app
+          last_url="$HOME/Library/Application Support/dev.soroi.suite/last-url"
+          for _ in $(seq 30); do [ -s "$last_url" ] && break; sleep 2; done
+          sleep 5
+          screencapture -x soroi.png
+          cat "$last_url"
+          pgrep -x soroi
+
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'macOS' && !cancelled()
+        with:
+          name: soroi-macos-screenshot
+          path: apps/mac/soroi.png
+          if-no-files-found: ignore
+
       - uses: actions/upload-artifact@v7
         with:
           name: soroi-${{ matrix.name }}
