@@ -10,15 +10,19 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
   <application>
+    <!-- directBootAware: after a restart these also run before the first unlock. -->
     <receiver
         android:name="dev.soroi.alarm.AlarmReceiver"
+        android:directBootAware="true"
         android:exported="false" />
 
     <!-- Exported so the system can deliver these protected broadcasts. Other apps cannot send them. -->
     <receiver
         android:name="dev.soroi.alarm.RearmReceiver"
+        android:directBootAware="true"
         android:exported="true">
       <intent-filter>
+        <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
         <action android:name="android.intent.action.BOOT_COMPLETED" />
         <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
         <action android:name="android.intent.action.TIME_SET" />
@@ -29,11 +33,13 @@
 
     <service
         android:name="dev.soroi.alarm.AlarmService"
+        android:directBootAware="true"
         android:exported="false"
         android:foregroundServiceType="mediaPlayback" />
 
     <activity
         android:name="dev.soroi.alarm.AlarmActivity"
+        android:directBootAware="true"
         android:exported="false"
         android:excludeFromRecents="true"
         android:launchMode="singleInstance"

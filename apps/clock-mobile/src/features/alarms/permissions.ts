@@ -21,6 +21,11 @@ async function askNotifications() {
     openAlarmSettings("notifications");
     return;
   }
+  // Allowed, but the "Ringing alarms" category is off or quiet: only the settings can change that.
+  if (await PermissionsAndroid.check("android.permission.POST_NOTIFICATIONS")) {
+    openAlarmSettings("notifications");
+    return;
+  }
   const result = await PermissionsAndroid.request(
     "android.permission.POST_NOTIFICATIONS",
   );

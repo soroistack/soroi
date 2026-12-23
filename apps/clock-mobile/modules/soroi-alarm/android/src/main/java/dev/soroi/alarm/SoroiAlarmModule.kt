@@ -42,8 +42,18 @@ class SoroiAlarmModule : Module() {
       AlarmScheduler.cancel(context, id)
     }
 
+    // Arms them again first. "Force stop" takes the alarms out of the system but not out of our store.
     AsyncFunction("scheduledIds") {
+      AlarmScheduler.rearmAll(context)
       AlarmScheduler.scheduledIds(context)
+    }
+
+    // With notifications off nothing else shows Stop and Snooze, so opening the app does.
+    // No spec in the intent: an alarm that stops just now must not start again.
+    OnActivityEntersForeground {
+      if (AlarmService.ringing != null) {
+        context.startActivity(Intent(context, AlarmActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      }
     }
 
     // Notifications are asked for in JS with PermissionsAndroid. The other two are settings screens.
@@ -93,9 +103,13 @@ class SoroiAlarmModule : Module() {
   private fun permissions(): Map<String, Any> {
     val notifications = context.getSystemService(NotificationManager::class.java)
     val alarms = context.getSystemService(AlarmManager::class.java)
+    // The person can also turn off or quieten only the "Ringing alarms" category.
+    AlarmService.ensureChannel(context)
+    val shows = Build.VERSION.SDK_INT < 26 ||
+      notifications.getNotificationChannel(AlarmService.CHANNEL).importance >= NotificationManager.IMPORTANCE_HIGH
     return mapOf(
       "alarms" to "granted",
-      "notifications" to notifications.areNotificationsEnabled(),
+      "notifications" to (notifications.areNotificationsEnabled() && shows),
       "fullScreen" to (Build.VERSION.SDK_INT < 34 || notifications.canUseFullScreenIntent()),
       "exactAlarms" to (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()),
     )

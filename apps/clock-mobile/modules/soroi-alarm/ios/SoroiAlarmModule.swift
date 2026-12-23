@@ -47,8 +47,9 @@ public class SoroiAlarmModule: Module {
     }
 
     // AlarmKit drops a one-time alarm after it rang, and keeps a snoozed one until it is stopped.
-    AsyncFunction("scheduledIds") { () -> [String] in
-      let alarms = (try? AlarmManager.shared.alarms) ?? []
+    // An error must reach the app: an empty list would mean that every one-time alarm rang.
+    AsyncFunction("scheduledIds") { () throws -> [String] in
+      let alarms = try AlarmManager.shared.alarms
       return alarms.map { $0.id.uuidString.lowercased() }
     }
 
@@ -106,8 +107,12 @@ public class SoroiAlarmModule: Module {
     guard let id = UUID(uuidString: alarm.id) else {
       throw NSError(domain: "SoroiAlarm", code: 1, userInfo: [NSLocalizedDescriptionKey: "Bad alarm id"])
     }
-    if AlarmManager.shared.authorizationState == .notDetermined {
-      _ = try await AlarmManager.shared.requestAuthorization()
+    var state = AlarmManager.shared.authorizationState
+    if state == .notDetermined {
+      state = try await AlarmManager.shared.requestAuthorization()
+    }
+    guard state == .authorized else {
+      throw NSError(domain: "SoroiAlarm", code: 2, userInfo: [NSLocalizedDescriptionKey: "Alarms are off. Allow them for Clock in Settings."])
     }
     try? AlarmManager.shared.cancel(id: id)
 

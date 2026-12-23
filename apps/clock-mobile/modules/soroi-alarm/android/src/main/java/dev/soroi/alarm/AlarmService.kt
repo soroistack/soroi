@@ -30,7 +30,8 @@ class AlarmService : Service() {
     const val ACTION_STOP = "dev.soroi.alarm.STOP"
     const val ACTION_SNOOZE = "dev.soroi.alarm.SNOOZE"
     const val EXTRA_SPEC = "spec"
-    private const val CHANNEL = "soroi_alarm_ringing"
+    const val CHANNEL = "soroi_alarm_ringing"
+    private const val LOUD_CHANNEL = "soroi_alarm_without_service"
     private const val NOTIFICATION_ID = 7301
     // Stops ringing after 10 minutes, like the stock clock apps.
     private const val TIMEOUT_MS = 10 * 60_000L
@@ -46,14 +47,25 @@ class AlarmService : Service() {
       try {
         if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent) else context.startService(intent)
       } catch (_: IllegalStateException) {
-        // The system refused a background start (no exact alarm permission). The full-screen
-        // notification opens AlarmActivity, which starts the service from the front.
+        // The system refused a background start (no exact alarm permission). The notification rings
+        // itself until the person opens it. AlarmActivity then starts the service from the front.
         notifyOnly(context, spec)
       }
     }
 
     fun command(context: Context, action: String): Intent =
       Intent(context, AlarmService::class.java).setAction(action)
+
+    private fun ensureLoudChannel(context: Context) {
+      if (Build.VERSION.SDK_INT < 26) return
+      val channel = NotificationChannel(LOUD_CHANNEL, "Alarms without exact timing", NotificationManager.IMPORTANCE_HIGH).apply {
+        // By name, not by id: the channel keeps this address, and ids change with app updates.
+        setSound(Uri.parse("android.resource://${context.packageName}/raw/soroi_bell"), alarmAudio)
+        enableVibration(true)
+        lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+      }
+      context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+    }
 
     fun ensureChannel(context: Context) {
       if (Build.VERSION.SDK_INT < 26) return
@@ -69,7 +81,7 @@ class AlarmService : Service() {
       manager.createNotificationChannel(channel)
     }
 
-    fun notification(context: Context, spec: AlarmSpec): Notification {
+    fun notification(context: Context, spec: AlarmSpec, channel: String = CHANNEL): Notification {
       ensureChannel(context)
       val screen = Intent(context, AlarmActivity::class.java)
         .putExtra(EXTRA_SPEC, spec.toJson().toString())
@@ -77,7 +89,7 @@ class AlarmService : Service() {
       val screenIntent = PendingIntent.getActivity(
         context, 0, screen, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
       )
-      val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, CHANNEL)
+      val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, channel)
       else @Suppress("DEPRECATION") Notification.Builder(context).setPriority(Notification.PRIORITY_MAX)
       builder
         .setSmallIcon(R.drawable.soroi_alarm_small)
@@ -91,21 +103,25 @@ class AlarmService : Service() {
         .setFullScreenIntent(screenIntent, true)
       if (spec.snoozeMinutes > 0) {
         builder.addAction(
-          Notification.Action.Builder(null, "Snooze", serviceIntent(context, ACTION_SNOOZE)).build(),
+          Notification.Action.Builder(null, "Snooze", serviceIntent(context, ACTION_SNOOZE, spec)).build(),
         )
       }
-      builder.addAction(Notification.Action.Builder(null, "Stop", serviceIntent(context, ACTION_STOP)).build())
+      builder.addAction(Notification.Action.Builder(null, "Stop", serviceIntent(context, ACTION_STOP, spec)).build())
       return builder.build()
     }
 
-    private fun serviceIntent(context: Context, action: String): PendingIntent =
+    // Carries the alarm, because the service may not run yet when only the notification rang.
+    private fun serviceIntent(context: Context, action: String, spec: AlarmSpec): PendingIntent =
       PendingIntent.getService(
-        context, action.hashCode(), command(context, action),
+        context, action.hashCode(), command(context, action).putExtra(EXTRA_SPEC, spec.toJson().toString()),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
       )
 
     private fun notifyOnly(context: Context, spec: AlarmSpec) {
-      context.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(context, spec))
+      ensureLoudChannel(context)
+      val loud = notification(context, spec, LOUD_CHANNEL)
+      loud.flags = loud.flags or Notification.FLAG_INSISTENT
+      context.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, loud)
     }
 
     fun soundUri(context: Context, sound: String): Uri? =
@@ -147,7 +163,8 @@ class AlarmService : Service() {
         }
       }
       ACTION_SNOOZE -> {
-        ringing?.let { AlarmScheduler.snooze(this, it) }
+        val spec = ringing ?: AlarmSpec.fromString(intent.getStringExtra(EXTRA_SPEC))
+        spec?.let { AlarmScheduler.snooze(this, it) }
         finish()
       }
       else -> finish()
@@ -177,7 +194,8 @@ class AlarmService : Service() {
 
   // Tries the picked sound, then the bundled bell, so a missing system ringtone never leaves it silent.
   private fun play(spec: AlarmSpec) {
-    val candidates = listOfNotNull(soundUri(this, spec.sound), rawUri(this, "soroi_bell"))
+    val picked = runCatching { soundUri(this, spec.sound) }.getOrNull()
+    val candidates = listOfNotNull(picked, rawUri(this, "soroi_bell"))
     for (uri in candidates) {
       val next = MediaPlayer()
       try {

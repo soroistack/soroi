@@ -5,12 +5,14 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import java.util.Calendar
+import java.util.TimeZone
 
 object AlarmScheduler {
   const val ACTION_FIRE = "dev.soroi.alarm.FIRE"
   const val EXTRA_ID = "id"
   const val EXTRA_SNOOZE = "snooze"
+  // A missed alarm goes through AlarmManager too: Android 15 lets no media service start from a boot broadcast.
+  private const val SOON_MS = 1000L
 
   fun schedule(context: Context, spec: AlarmSpec) {
     cancel(context, spec.id)
@@ -33,12 +35,25 @@ object AlarmScheduler {
   fun scheduledIds(context: Context): List<String> =
     (AlarmStore.alarms(context).map { it.id } + AlarmStore.snoozes(context).map { it.first.id }).distinct()
 
-  /** The system drops every alarm on reboot. The clock or time zone can also move. */
+  /**
+   * The system drops every alarm on reboot and on "Force stop". The clock or time zone can also move.
+   * An alarm or snooze that was just missed rings now.
+   */
   fun rearmAll(context: Context) {
     val now = System.currentTimeMillis()
-    AlarmStore.alarms(context).forEach { arm(context, it) }
+    val zone = TimeZone.getDefault()
+    AlarmStore.alarms(context).forEach { spec ->
+      val planned = AlarmStore.plannedDay(context, spec.id)
+      val at = AlarmTimes.again(spec.hour, spec.minute, spec.days, planned, now, zone)
+      if (at > now) arm(context, spec, at) else armAt(context, spec.id, now + SOON_MS, snooze = false)
+    }
     AlarmStore.snoozes(context).forEach { (spec, at) ->
-      if (at > now) armAt(context, spec.id, at, snooze = true) else AlarmStore.removeSnooze(context, spec.id)
+      when {
+        // The clock can move back. A snooze never waits longer than its own minutes.
+        at > now -> armAt(context, spec.id, minOf(at, now + spec.snoozeMinutes * 60_000L), snooze = true)
+        now - at <= AlarmTimes.LATE_MS -> armAt(context, spec.id, now + SOON_MS, snooze = true)
+        else -> AlarmStore.removeSnooze(context, spec.id)
+      }
     }
   }
 
@@ -60,29 +75,14 @@ object AlarmScheduler {
     return spec
   }
 
-  fun nextTrigger(spec: AlarmSpec, from: Long): Long {
-    val calendar = Calendar.getInstance().apply {
-      timeInMillis = from
-      set(Calendar.HOUR_OF_DAY, spec.hour)
-      set(Calendar.MINUTE, spec.minute)
-      set(Calendar.SECOND, 0)
-      set(Calendar.MILLISECOND, 0)
-    }
-    if (calendar.timeInMillis <= from) calendar.add(Calendar.DAY_OF_YEAR, 1)
-    if (spec.days.isEmpty()) return calendar.timeInMillis
-    repeat(7) {
-      // Calendar counts Sunday as 1. ISO counts Monday as 1 and Sunday as 7.
-      val iso = (calendar.get(Calendar.DAY_OF_WEEK) + 5) % 7 + 1
-      if (iso in spec.days) return calendar.timeInMillis
-      calendar.add(Calendar.DAY_OF_YEAR, 1)
-      calendar.set(Calendar.HOUR_OF_DAY, spec.hour)
-      calendar.set(Calendar.MINUTE, spec.minute)
-    }
-    return calendar.timeInMillis
+  private fun arm(context: Context, spec: AlarmSpec) {
+    val now = System.currentTimeMillis()
+    arm(context, spec, AlarmTimes.next(spec.hour, spec.minute, spec.days, now, TimeZone.getDefault()))
   }
 
-  private fun arm(context: Context, spec: AlarmSpec) {
-    armAt(context, spec.id, nextTrigger(spec, System.currentTimeMillis()), snooze = false)
+  private fun arm(context: Context, spec: AlarmSpec, at: Long) {
+    AlarmStore.putPlannedDay(context, spec.id, AlarmTimes.day(at, TimeZone.getDefault()))
+    armAt(context, spec.id, at, snooze = false)
   }
 
   // setAlarmClock wakes the phone from Doze, shows the alarm icon and the next alarm on the lock screen.

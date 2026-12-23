@@ -7,15 +7,17 @@ import org.json.JSONObject
 
 /**
  * The alarms the phone must ring, kept natively so they ring and re-arm without the JS app.
- * The app keeps its own list; it sends every change here.
+ * The app keeps its own list; it sends every change here. Device-protected storage opens before the
+ * first unlock, so alarms also ring after a restart in the night.
  */
 object AlarmStore {
   private const val ALARMS = "alarms"
   private const val SNOOZES = "snoozes"
+  private const val PLANNED = "planned"
   private const val THEME = "theme"
 
   private fun prefs(context: Context): SharedPreferences =
-    context.getSharedPreferences("soroi_alarm", Context.MODE_PRIVATE)
+    context.createDeviceProtectedStorageContext().getSharedPreferences("soroi_alarm", Context.MODE_PRIVATE)
 
   private fun read(context: Context, key: String): JSONObject =
     runCatching { JSONObject(prefs(context).getString(key, "{}") ?: "{}") }.getOrDefault(JSONObject())
@@ -44,6 +46,18 @@ object AlarmStore {
     val all = read(context, ALARMS)
     all.remove(id)
     write(context, ALARMS, all)
+    val planned = read(context, PLANNED)
+    planned.remove(id)
+    write(context, PLANNED, planned)
+  }
+
+  /** The day of the next ring as yyyymmdd, or 0. It tells after a restart if the alarm was missed. */
+  @Synchronized
+  fun plannedDay(context: Context, id: String): Int = read(context, PLANNED).optInt(id, 0)
+
+  @Synchronized
+  fun putPlannedDay(context: Context, id: String, day: Int) {
+    write(context, PLANNED, read(context, PLANNED).put(id, day))
   }
 
   /** A snoozed alarm keeps its own copy of the alarm, as a one-time alarm is gone after it rang. */
