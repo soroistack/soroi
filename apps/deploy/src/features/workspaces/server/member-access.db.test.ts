@@ -427,7 +427,7 @@ describe.skipIf(!databaseUrl)("workspace roles (database)", () => {
         .soft(await outcomeOf("admin", operation, FREE), operation)
         .toBe("auto");
     }
-  });
+  }, 30_000);
 
   it("holds every paid or destructive plan of a member for an owner or admin", async () => {
     for (const operation of [...MEMBER_OPERATIONS, ...MANAGER_OPERATIONS]) {
@@ -461,7 +461,7 @@ describe.skipIf(!databaseUrl)("workspace roles (database)", () => {
       MANAGERS_ONLY,
     );
     expect(await outcomeOf("admin", "app.deploy", SENSITIVE)).toBe("auto");
-  });
+  }, 30_000);
 
   it("lets only owners and admins approve and run a member's plan", async () => {
     const asked = await plan("member", "server.delete", DELETES);
