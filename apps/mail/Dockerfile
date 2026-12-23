@@ -35,8 +35,11 @@ WORKDIR /app
 COPY --from=build /repo/apps/mail/.output ./.output
 COPY --from=build /repo/apps/mail/drizzle ./drizzle
 ENV NODE_ENV=production APP_ENV=production VITE_APP_ENV=production PORT=3000 SMTP_PORT=2525 FILES_DIR=/data/files
+ENV SMTP_TLS_CERT=/tmp/smtp-cert.pem SMTP_TLS_KEY=/tmp/smtp-key.pem
+RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
 RUN mkdir /data && chown node:node /data
 VOLUME /data
 USER node
 EXPOSE 3000 2525
-CMD ["node", ".output/server/index.mjs"]
+# Mail servers encrypt to any certificate and do not check who signed it, so each start makes its own.
+CMD ["sh", "-c", "openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj /CN=mail -keyout $SMTP_TLS_KEY -out $SMTP_TLS_CERT 2>/dev/null; exec node .output/server/index.mjs"]

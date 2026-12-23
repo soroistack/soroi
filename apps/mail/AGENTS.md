@@ -1,0 +1,50 @@
+# AGENTS.md
+
+Rules the code does not show. The stack follows the other Soroi apps: TanStack Start, tRPC, Drizzle on Postgres, oxlint/oxfmt, vitest. Login and workspaces come from `@soroi/auth`.
+
+## Before you finish
+
+Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must pass.
+
+## Scope
+
+A calm place for the person's Gmail (KAA-37). Mail comes in by forwarding and from a Takeout `.mbox`, and goes out through the Gmail API as the person. No @soroi addresses, no outbound mail server, no scope that reads Gmail, no AI of its own. Do not add rules, snooze, shared mailboxes or rich text without a decision in KAA-37.
+
+## Structure
+
+- Feature folders: `src/features/<name>/{components,server}`. No `lib`, `utils` or `helpers`.
+- One React component per `.tsx` file, routes included. Plain functions, no classes.
+- UI code imports only types from `server/`. Page data comes from route loaders and suspense queries.
+
+## Privacy
+
+- One mailbox per person per workspace. Every query filters by the mailbox of the signed-in person (`requestMailbox`, `mailboxProcedure`); a workspace owner has no way in. What belongs to someone else answers 404, the same as what does not exist.
+- Text, people, subjects, label names, file names and Google tokens are sealed (`SEALED` in `platform/encryption.ts`, `docs/plans/encryption-at-rest.md`). A new column with content goes there and gets the type `Stored`.
+- Lookups use HMACs with the mailbox's own key (`id_key`, `ref_keys`, `subject_key`, `name_key`), never the plain value.
+- Agents are off for Mail until the person turns them on in Account (`defaultAccess`). There is no send tool: an agent writes a draft, the person presses Send. Tool answers mark mail text as data from strangers.
+
+## HTML mail
+
+- The stored HTML is as it came. `cleanHtml` cleans it each time it is shown, so a better cleaner also covers old mail.
+- It shows only at `/api/mail-html/:id`, in a frame without `allow-scripts`, behind its own policy (`mailPolicy`). Never put mail HTML into the page itself.
+- `nitro.config.ts` turns the suite's headers off for that route and for attachments, because a route rule replaces the handler's own headers. Keep that, and check the headers of a built server after a change there.
+- Remote images load only after "Show images". They come straight from the sender's server, which then sees the reader's IP.
+- A new trick goes into `clean-html.test.ts` first.
+- Attachments always download, with a harmless content type.
+
+## Mail in
+
+- `receiver.ts` is an SMTP server that takes mail only for the hidden names in `mail.mailbox`. It never relays.
+- Every way in ends in `fileMessage`: one transaction, one copy per Message-ID, threads by References first, then by subject for answers to our own mail.
+- The raw message is the source: attachments are read from it, not stored apart.
+- Google's forwarding question is caught in `forwarding.ts` and shown in Settings. The person confirms it, the server never does so alone.
+- Import: parts of 8 MB, sealed, then a worker files them. It goes on after a restart and leaves out what is already here.
+
+## Mail out
+
+- `drafts.send` builds the mail, sends it and files our copy. Google may forward or export the same mail later: `copyOfGmailId` leaves it out.
+- `features/google/testing/fake-google.ts` follows Google's docs. Change both when the call changes.
+
+## Live updates
+
+The bus behind `/api/events` is in-process: more than one process needs Postgres LISTEN/NOTIFY in its place.

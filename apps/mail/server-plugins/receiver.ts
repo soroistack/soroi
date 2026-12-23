@@ -7,7 +7,7 @@ import { env } from "../src/platform/env";
 // The state lives on globalThis, so a dev reload closes the old receiver first.
 const store = globalThis as { mailReceiver?: SMTPServer };
 
-export default definePlugin((nitroApp) => {
+export default definePlugin(() => {
   store.mailReceiver?.close();
   if (!env.SMTP_PORT) return;
   const receiver = createReceiver();
@@ -15,5 +15,7 @@ export default definePlugin((nitroApp) => {
   receiver.listen(env.SMTP_PORT, env.SMTP_HOST, () =>
     console.info(`Mail receiver listens on port ${env.SMTP_PORT}.`),
   );
-  nitroApp.hooks.hook("close", () => receiver.close());
+  // Nitro stops only its own web server on a deploy. An open receiver would keep the process alive.
+  process.once("SIGTERM", () => receiver.close());
+  process.once("SIGINT", () => receiver.close());
 });

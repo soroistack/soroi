@@ -294,8 +294,6 @@ services:
       MAIL_ENCRYPTION_KEYS: ${MAIL_ENCRYPTION_KEYS:-}
       MAIL_INBOUND_DOMAIN: in.mail.${SOROI_DOMAIN}
       SMTP_PORT: 2525
-      SMTP_TLS_CERT: /data/smtp/cert.pem
-      SMTP_TLS_KEY: /data/smtp/key.pem
       GOOGLE_CLIENT_ID: ${MAIL_GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${MAIL_GOOGLE_CLIENT_SECRET:-}
     volumes:

@@ -53,7 +53,7 @@ export function ThreadRow({
               {item.messages}
             </span>
           ) : null}
-          <span className="text-fg-subtle text-2xs ml-auto shrink-0 font-mono transition-opacity md:group-focus-within:opacity-0 md:group-hover:opacity-0">
+          <span className="text-fg-subtle text-2xs ml-auto shrink-0 font-mono transition-opacity md:group-hover:opacity-0 md:group-has-focus-visible:opacity-0">
             {shortStamp(item.at, timeZone)}
           </span>
         </span>
@@ -87,7 +87,7 @@ export function ThreadRow({
           </span>
         ) : null}
       </Link>
-      <span className="bg-raised rounded-chip absolute top-1.5 right-1.5 hidden gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 md:flex">
+      <span className="bg-raised rounded-chip absolute top-1.5 right-1.5 hidden gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-has-focus-visible:opacity-100 md:flex">
         {item.place === "inbox" ? (
           <RowAction
             icon={Archive}

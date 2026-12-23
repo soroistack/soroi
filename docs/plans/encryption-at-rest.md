@@ -107,6 +107,20 @@ Backups made before step 3 still hold plain text until they expire.
 - One damaged value does not hide the rest: the lists show that page as "This page cannot be read".
 - Backups of the whole database with their own key belong to Soroi Deploy, not to this change.
 
+## Mail
+
+Mail seals from its first day, so it has no plain rows to convert. The setting is `MAIL_ENCRYPTION_KEYS`.
+
+| Where | What |
+| --- | --- |
+| `mail.mailbox` | the key of the lookup hashes, the Google connection, the forwarding question |
+| `mail.thread.head`, `mail.message.{head,text,html,files}` | subject, people, ids, preview, text, HTML, file names |
+| `mail.label.name`, `mail.draft.content`, `mail.draft_file.head`, `mail.import.name` | names and drafts |
+| `FILES_DIR` or the bucket | the raw mails, draft files and import parts, each sealed with its file name |
+
+Readable: ids, times, sizes, unread, place, Gmail's own ids and keyed hashes of Message-IDs, subjects and label names.
+Rotation goes as above, and `node .output/reseal.cjs` does step 3 for the rows and the files.
+
 ## The next app
 
 1. Link `@soroi/encryption`, add `COPY packages/encryption` to its Dockerfile and name its setting `<APP>_ENCRYPTION_KEYS`.
