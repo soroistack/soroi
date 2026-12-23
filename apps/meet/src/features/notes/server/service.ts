@@ -9,15 +9,22 @@ import {
   eq,
   exists,
   gt,
+  gte,
   isNotNull,
+  lte,
   or,
   sql,
 } from "drizzle-orm";
 import { meetingTitle } from "~/features/meetings/meeting-input";
 import { meeting } from "~/features/meetings/server/schema";
 import { EMPTY_BOARD } from "~/features/notes/board";
-import { call, callLine, person } from "~/features/notes/server/schema";
-import { peopleInRoom } from "~/features/room/server/livekit";
+import {
+  call,
+  callLine,
+  callPerson,
+  person,
+} from "~/features/notes/server/schema";
+import { isInRoom, peopleInRoom } from "~/features/room/server/livekit";
 
 export type CallRow = typeof call.$inferSelect;
 export type Line = Pick<
@@ -95,12 +102,84 @@ export async function callById(db: DbOrTx, id: string) {
   return row;
 }
 
-// The newest lines, oldest first.
-export async function lastLines(db: DbOrTx, callId: string, limit: number) {
+// Only the newest call of a meeting can go on.
+export async function callIsLive(db: DbOrTx, row: CallRow) {
+  const [newest] = await db
+    .select({ id: call.id })
+    .from(call)
+    .where(eq(call.meetingId, row.meetingId))
+    .orderBy(desc(call.startedAt))
+    .limit(1);
+  return (
+    newest?.id === row.id && callGoesOn(row, await peopleInRoom(row.meetingId))
+  );
+}
+
+export async function addPerson(
+  db: DbOrTx,
+  values: Pick<typeof callPerson.$inferInsert, "identity" | "callId" | "guest">,
+) {
+  await db.insert(callPerson).values(values);
+}
+
+// Covers a short LiveKit outage, and the last sentence, which comes after its speaker left.
+const recentlySeen = sql<boolean>`coalesce(${callPerson.lastSeenAt} > now() - interval '30 seconds', false)`;
+
+// Whether the people in the call see this person there. A link or a ticket alone gives nothing:
+// nobody reads along unseen. Someone who was away starts again and does not get the words between.
+export async function inCall(db: DbOrTx, callId: string, identity: string) {
+  const { meetingId } = await callById(db, callId);
+  const me = and(
+    eq(callPerson.identity, identity),
+    eq(callPerson.callId, callId),
+  );
+  if (await isInRoom(meetingId, identity)) {
+    await db
+      .update(callPerson)
+      .set({
+        firstSeenAt: sql`case when ${recentlySeen} then ${callPerson.firstSeenAt} else now() end`,
+        lastSeenAt: sql`now()`,
+      })
+      .where(me);
+  }
+  const [row] = await db
+    .select({ here: recentlySeen })
+    .from(callPerson)
+    .where(me);
+  return row?.here ?? false;
+}
+
+// The lines said while this person was in the call. Members also get the ones from before they
+// came: they can read all of it on the notes page.
+const heardBy = (db: DbOrTx, identity: string) =>
+  exists(
+    db
+      .select({ one: sql`1` })
+      .from(callPerson)
+      .where(
+        and(
+          eq(callPerson.identity, identity),
+          eq(callPerson.callId, callLine.callId),
+          or(
+            eq(callPerson.guest, false),
+            gte(callLine.saidAt, callPerson.firstSeenAt),
+          ),
+          lte(callLine.saidAt, callPerson.lastSeenAt),
+        ),
+      ),
+  );
+
+// The newest lines this person heard, oldest first.
+export async function lastLines(
+  db: DbOrTx,
+  callId: string,
+  identity: string,
+  limit: number,
+) {
   const rows: Line[] = await db
     .select(lineColumns)
     .from(callLine)
-    .where(eq(callLine.callId, callId))
+    .where(and(eq(callLine.callId, callId), heardBy(db, identity)))
     .orderBy(desc(callLine.id))
     .limit(limit);
   return rows.reverse();
@@ -111,11 +190,18 @@ export async function linesAfter(
   callId: string,
   after: number,
   limit: number,
+  identity?: string,
 ): Promise<Line[]> {
   return db
     .select(lineColumns)
     .from(callLine)
-    .where(and(eq(callLine.callId, callId), gt(callLine.id, after)))
+    .where(
+      and(
+        eq(callLine.callId, callId),
+        gt(callLine.id, after),
+        identity ? heardBy(db, identity) : undefined,
+      ),
+    )
     .orderBy(asc(callLine.id))
     .limit(limit);
 }

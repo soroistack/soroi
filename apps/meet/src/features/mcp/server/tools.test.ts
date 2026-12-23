@@ -223,6 +223,7 @@ describe("notes of a call over MCP", () => {
     const ticket = signTicket({
       kind: "agent",
       callId: other.call.id,
+      identity: "guest-1",
       name: "Gus",
     });
     const read = await guestRun(ticket, "read_transcript", {
@@ -231,15 +232,16 @@ describe("notes of a call over MCP", () => {
     expect(read.status).toBe(200);
     expect(read.text).not.toContain("Our secret.");
     const expired = signTicket(
-      { kind: "agent", callId: mine.call.id, name: "Gus" },
+      { kind: "agent", callId: mine.call.id, identity: "guest-1", name: "Gus" },
       Date.now() - 25 * 3_600_000,
     );
     const person = signTicket({
       kind: "person",
       callId: mine.call.id,
+      identity: "guest-1",
       name: "Gus",
     });
-    const forged = `${signTicket({ kind: "agent", callId: mine.call.id, name: "Gus" }).split(".")[0]}.${ticket.split(".")[1]}`;
+    const forged = `${signTicket({ kind: "agent", callId: mine.call.id, identity: "guest-1", name: "Gus" }).split(".")[0]}.${ticket.split(".")[1]}`;
     for (const bad of [expired, person, forged, "x"])
       expect((await guestRun(bad, "read_transcript", {})).status).toBe(404);
   });

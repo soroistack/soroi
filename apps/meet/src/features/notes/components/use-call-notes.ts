@@ -17,8 +17,8 @@ export function useCallNotes(ticket: string, panelOpen: boolean) {
     "meet:speech-language",
     speechLanguageFor(navigator.languages),
   );
-  // "yes" or "no" after the person chose. Nobody's words are written before that.
-  const [choice, setChoice] = useStored("meet:write-my-words", null);
+  // Nobody's words are written before they chose, in each call again: other people read them.
+  const [choice, setChoice] = useState<"yes" | "no" | null>(null);
   const [failed, setFailed] = useState(false);
   const supported = speechRecognition() !== null;
 
@@ -30,7 +30,13 @@ export function useCallNotes(ticket: string, panelOpen: boolean) {
   });
   const refresh = { onSuccess: () => void live.refetch() };
   const onError = (error: { message: string }) => toast.error(error.message);
-  const say = useMutation(trpc.notes.say.mutationOptions({ retry: 2 }));
+  const say = useMutation(
+    trpc.notes.say.mutationOptions({
+      retry: 2,
+      onError: () =>
+        toast.error("Your last words were not written.", { id: "say" }),
+    }),
+  );
   const setTranscript = useMutation(
     trpc.notes.setTranscript.mutationOptions({ ...refresh, onError }),
   );
@@ -52,8 +58,11 @@ export function useCallNotes(ticket: string, panelOpen: boolean) {
     isMicrophoneEnabled;
   useSpeech({
     track: writing ? (microphoneTrack?.track?.mediaStreamTrack ?? null) : null,
-    lang: lang!,
-    onText: (text) => say.mutate({ ticket, text }),
+    lang,
+    // The recognizer still sends a last sentence after someone clicks "Leave me out".
+    onText: (text) => {
+      if (choice === "yes") say.mutate({ ticket, text });
+    },
     onFail: () => setFailed(true),
   });
 
@@ -62,7 +71,7 @@ export function useCallNotes(ticket: string, panelOpen: boolean) {
     boardOn: live.data?.boardOn ?? false,
     board: live.data?.board ?? null,
     lines: lines.data ?? [],
-    lang: lang!,
+    lang,
     setLang: (next: string) => {
       setFailed(false);
       setLang(next);

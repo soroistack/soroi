@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 // A small choice this browser remembers. Only for parts that render in the browser alone.
-export function useStored(key: string, fallback: string | null) {
+export function useStored(key: string, fallback: string) {
   const [value, setValue] = useState(
     () => localStorage.getItem(key) ?? fallback,
   );

@@ -1,10 +1,12 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
+import { oneLine } from "~/features/meetings/meeting-input";
 import {
   addLine,
   alwaysTranscribes,
   callById,
   deleteCall,
+  inCall,
   lastLines,
   meetingNotes,
   setAlwaysTranscribe,
@@ -32,39 +34,55 @@ const callProcedure = publicProcedure
     return next({ ctx: { ticket } });
   });
 
+// To change something, the person must be in the call now.
+const presentProcedure = callProcedure.use(async ({ ctx, next }) => {
+  if (!(await inCall(ctx.db, ctx.ticket.callId, ctx.ticket.identity)))
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "You are not in this call. Join the meeting again.",
+    });
+  return next();
+});
+
 export const notesRouter = createTRPCRouter({
   live: callProcedure.query(async ({ ctx }) => {
-    const row = await callById(ctx.db, ctx.ticket.callId);
+    const { callId, identity } = ctx.ticket;
+    const here = await inCall(ctx.db, callId, identity);
+    const row = await callById(ctx.db, callId);
     return {
       transcriptOn: row.transcriptOn,
       boardOn: row.boardOn,
-      board: row.boardOn ? row.board : null,
+      board: here && row.boardOn ? row.board : null,
     };
   }),
-  lines: callProcedure.query(({ ctx }) =>
-    lastLines(ctx.db, ctx.ticket.callId, 200),
-  ),
-  say: callProcedure
-    .input(z.object({ text: z.string().trim().min(1).max(2000) }))
+  lines: callProcedure.query(async ({ ctx }) => {
+    const { callId, identity } = ctx.ticket;
+    await inCall(ctx.db, callId, identity);
+    return lastLines(ctx.db, callId, identity, 200);
+  }),
+  say: presentProcedure
+    .input(
+      z.object({ text: z.string().overwrite(oneLine).trim().min(1).max(2000) }),
+    )
     .mutation(({ ctx, input }) =>
       addLine(ctx.db, ctx.ticket.callId, {
         speaker: ctx.ticket.name,
         text: input.text,
       }),
     ),
-  setTranscript: callProcedure
+  setTranscript: presentProcedure
     .input(z.object({ on: z.boolean() }))
     .mutation(({ ctx, input }) =>
       setCallSwitch(ctx.db, ctx.ticket.callId, { transcriptOn: input.on }),
     ),
-  setBoard: callProcedure
+  setBoard: presentProcedure
     .input(z.object({ on: z.boolean() }))
     .mutation(({ ctx, input }) =>
       setCallSwitch(ctx.db, ctx.ticket.callId, { boardOn: input.on }),
     ),
   // An MCP address for this call only, for an AI without Soroi MCP.
   agentLink: callProcedure.query(({ ctx }) => ({
-    url: `${env.BASE_URL}/mcp/${signTicket({ kind: "agent", callId: ctx.ticket.callId, name: ctx.ticket.name })}`,
+    url: `${env.BASE_URL}/mcp/${signTicket({ ...ctx.ticket, kind: "agent" })}`,
   })),
   always: userProcedure.query(({ ctx }) =>
     alwaysTranscribes(ctx.db, ctx.user.id),

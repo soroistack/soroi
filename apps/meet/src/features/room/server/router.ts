@@ -6,7 +6,11 @@ import { CODE_PATTERN } from "~/features/meetings/code";
 import { guestName, meetingTitle } from "~/features/meetings/meeting-input";
 import { markJoined, meetingByCode } from "~/features/meetings/server/service";
 import { memberRole } from "~/features/members/server/members";
-import { alwaysTranscribes, joinCall } from "~/features/notes/server/service";
+import {
+  addPerson,
+  alwaysTranscribes,
+  joinCall,
+} from "~/features/notes/server/service";
 import { signTicket } from "~/features/notes/server/ticket";
 import { joinToken } from "~/features/room/server/livekit";
 import { auth } from "~/platform/auth";
@@ -54,21 +58,29 @@ export const roomRouter = createTRPCRouter({
       // A random part lets one person join from two tabs or devices. LiveKit drops an older
       // connection with the same identity.
       const identity = `${viewer?.id ?? "guest"}-${randomBytes(4).toString("hex")}`;
+      const guest = !viewer?.member;
       const token = joinToken({
         meetingId: row.id,
         identity,
         name: input.name,
-        guest: !viewer?.member,
+        guest,
       });
       const { id: callId } = await joinCall(ctx.db, row.id, {
         transcribe: viewer ? await alwaysTranscribes(ctx.db, viewer.id) : false,
       });
+      await addPerson(ctx.db, { identity, callId, guest });
       await markJoined(ctx.db, row.id);
       return {
         serverUrl: env.LIVEKIT_URL,
         token,
         identity,
-        ticket: signTicket({ kind: "person", callId, name: input.name }),
+        ticket: signTicket({
+          kind: "person",
+          callId,
+          identity,
+          // Guests pick any name, so the transcript says who is one.
+          name: guest ? `${input.name} (guest)` : input.name,
+        }),
       };
     }),
 });

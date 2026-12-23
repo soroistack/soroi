@@ -46,7 +46,7 @@ export function ConnectAgent({
               up for you.
             </>
           ) : (
-            "Connect an agent to this call, then give it the prompt. The address works for this call only, for 24 hours. Keep it to yourself."
+            "Connect an agent to this call, then give it the prompt. The address works only for this call, while you are in it. Keep it to yourself."
           )}
         </p>
       </div>

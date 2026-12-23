@@ -3,11 +3,13 @@ import { z } from "zod/v4";
 import { env } from "~/platform/env";
 
 // Proof that someone joined a call. Guests have no account, so the browser and a guest's AI
-// show this signed text instead. It opens one call and nothing else.
+// show this signed text instead. It opens one call, while that person is in it, and nothing else.
 const ticketSchema = z.object({
   // "person": the browser of someone in the call. "agent": an AI. Only a person speaks.
   kind: z.enum(["person", "agent"]),
   callId: z.uuid(),
+  // The person's LiveKit identity.
+  identity: z.string(),
   name: z.string(),
   expiresAt: z.number(),
 });

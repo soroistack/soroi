@@ -9,7 +9,7 @@ function textOf(notes: CallNotes) {
     return "The transcript is on, but this browser refused to turn your speech into text. Try another language or browser.";
   if (notes.choice === "yes") return "The transcript is on, with your words.";
   if (notes.choice === "no") return "The transcript is on, without your words.";
-  return "The transcript is on. May your browser write what you say? Most browsers send the sound to their maker's speech service, for example Google for Chrome. Everyone in this call can read the text.";
+  return "The transcript is on. May your browser write what you say? Most browsers send the sound to their maker's speech service, for example Google for Chrome. Everyone in this call and in the meeting's workspace can read the text. It stays there until someone in the workspace deletes it.";
 }
 
 // Always visible while the transcript is on, so nobody is written down without knowing it.

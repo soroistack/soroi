@@ -8,6 +8,7 @@ type VideoGrant = {
   room?: string;
   roomJoin?: boolean;
   roomList?: boolean;
+  roomAdmin?: boolean;
   canPublish?: boolean;
   canSubscribe?: boolean;
   canPublishData?: boolean;
@@ -89,25 +90,32 @@ type ListedRoom = {
   num_participants?: number;
 };
 
-async function countPeople(meetingIds: string[]) {
-  const token = signLiveKitToken(keys(), {
-    ttlSeconds: 60,
-    video: { roomList: true },
-  });
+async function roomService(method: string, video: VideoGrant, body: unknown) {
+  const token = signLiveKitToken(keys(), { ttlSeconds: 60, video });
   const response = await fetch(
-    `${apiUrl()}/twirp/livekit.RoomService/ListRooms`,
+    `${apiUrl()}/twirp/livekit.RoomService/${method}`,
     {
       method: "POST",
       headers: {
         authorization: `Bearer ${token}`,
         "content-type": "application/json",
       },
-      body: JSON.stringify({ names: meetingIds }),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(2000),
     },
   );
+  // LiveKit's answer for the people in an empty room.
+  if (response.status === 404 && method === "ListParticipants") return {};
   if (!response.ok) throw new Error(`LiveKit answered ${response.status}`);
-  const body = (await response.json()) as { rooms?: ListedRoom[] };
+  return response.json() as Promise<unknown>;
+}
+
+async function countPeople(meetingIds: string[]) {
+  const body = (await roomService(
+    "ListRooms",
+    { roomList: true },
+    { names: meetingIds },
+  )) as { rooms?: ListedRoom[] };
   return new Map(
     (body.rooms ?? []).map((room) => [
       room.name ?? "",
@@ -135,5 +143,20 @@ export async function peopleInRoom(meetingId: string) {
   } catch (error) {
     console.warn("Could not read the LiveKit room", error);
     return null;
+  }
+}
+
+// False also when LiveKit does not answer.
+export async function isInRoom(meetingId: string, identity: string) {
+  try {
+    const { participants = [] } = (await roomService(
+      "ListParticipants",
+      { roomAdmin: true, room: meetingId },
+      { room: meetingId },
+    )) as { participants?: { identity?: string }[] };
+    return participants.some((person) => person.identity === identity);
+  } catch (error) {
+    console.warn("Could not read the people in the LiveKit room", error);
+    return false;
   }
 }

@@ -12,6 +12,8 @@ import {
 interface GuestContext {
   db: DbOrTx;
   callId: string;
+  // The person this AI takes notes for.
+  identity: string;
 }
 
 export const guestTools = [
@@ -21,7 +23,8 @@ export const guestTools = [
     description: READ_DESCRIPTION,
     write: false,
     input: readInput,
-    run: (ctx: GuestContext, input) => readCall(ctx.db, ctx.callId, input),
+    run: (ctx: GuestContext, input) =>
+      readCall(ctx.db, ctx.callId, input, ctx.identity),
   }),
   defineTool({
     name: "update_whiteboard",
@@ -29,6 +32,7 @@ export const guestTools = [
     description: BOARD_DESCRIPTION,
     write: true,
     input: boardInput,
-    run: (ctx: GuestContext, input) => drawBoard(ctx.db, ctx.callId, input),
+    run: (ctx: GuestContext, input) =>
+      drawBoard(ctx.db, ctx.callId, input, ctx.identity),
   }),
 ];

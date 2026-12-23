@@ -47,6 +47,18 @@ export const callLine = meetSchema.table(
   (table) => [index("call_line_call_idx").on(table.callId, table.id)],
 );
 
+// One join of a call, by LiveKit identity. Guests read only the words between the two times.
+export const callPerson = meetSchema.table("call_person", {
+  identity: text().primaryKey(),
+  callId: uuid()
+    .notNull()
+    .references(() => call.id, { onDelete: "cascade" }),
+  guest: boolean().notNull(),
+  // When LiveKit showed them in the room. Null until they are in.
+  firstSeenAt: timestamp({ withTimezone: true }),
+  lastSeenAt: timestamp({ withTimezone: true }),
+});
+
 // A person's own choice, for every workspace.
 export const person = meetSchema.table("person", {
   userId: uuid().primaryKey(),
