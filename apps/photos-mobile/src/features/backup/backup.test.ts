@@ -23,6 +23,8 @@ const phone = vi.hoisted(() => ({
   /** Runs when the first half of an upload is on its way. */
   halfway: null as null | (() => void),
   saysNo: false,
+  /** An iPhone hides some files of an item from the app, so it may not delete there. */
+  canFreeUp: true,
   asked: [] as string[][],
 }));
 
@@ -47,6 +49,9 @@ vi.mock("~/features/backup/camera-roll", () => {
     return bytes;
   };
   return {
+    get canFreeUp() {
+      return phone.canFreeUp;
+    },
     rollAccess: async () => "all",
     listRoll: async () =>
       [...phone.items].map(([id, { modified }]) => ({
@@ -119,6 +124,8 @@ const library = {
   answer: null as null | ((name: string) => number | "cut" | "login" | null),
   /** Runs when the phone has told its hashes, before it uploads. */
   asked: null as null | (() => void),
+  /** Takes the hashes and never answers. */
+  silent: false,
 };
 
 async function handle(req: IncomingMessage, res: ServerResponse) {
@@ -145,6 +152,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       stored: boolean;
     };
     library.asked?.();
+    if (library.silent) return;
     const known = hashes.filter((hash) => {
       const file = library.files.get(hash);
       return file && !(stored && file.trashed);
@@ -206,8 +214,11 @@ afterEach(() => {
   phone.connection = "wifi";
   phone.halfway = null;
   phone.saysNo = false;
+  phone.canFreeUp = true;
   library.answer = null;
   library.asked = null;
+  library.silent = false;
+  vi.useRealTimers();
 });
 
 describe("backup", () => {
@@ -265,6 +276,37 @@ describe("backup", () => {
     expect(library.files.size).toBe(0);
     expect(waitingIds()).toEqual(["a"]);
     phone.halfway = null;
+    await pass();
+    expect(onServer("a")).toBe(true);
+  });
+
+  it("stops when asked while the server does not answer", async () => {
+    photo("a");
+    library.silent = true;
+    const asked = new Promise<void>((done) => (library.asked = done));
+    const running = pass();
+    await asked;
+    await stopBackup();
+    await running;
+    expect(backupStatus().phase).toBe("idle");
+    expect(waitingIds()).toEqual(["a"]);
+  });
+
+  it("gives up on a server that does not answer, and tries again later", async () => {
+    photo("a");
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    library.silent = true;
+    const asked = new Promise<void>((done) => (library.asked = done));
+    const running = pass();
+    await asked;
+    vi.advanceTimersByTime(60_000);
+    await running;
+    expect(backupStatus()).toMatchObject({
+      phase: "error",
+      message: "Soroi Photos did not answer.",
+    });
+    vi.useRealTimers();
+    library.silent = false;
     await pass();
     expect(onServer("a")).toBe(true);
   });
@@ -384,6 +426,16 @@ describe("free up space", () => {
     retryNow();
     await pass();
     expect((await offer()).map((item) => item.id)).toEqual(["live"]);
+  });
+
+  it("offers and deletes nothing on a phone that hides files from the app", async () => {
+    photo("a");
+    await pass();
+    const items = await offer();
+    phone.canFreeUp = false;
+    expect(await offer()).toEqual([]);
+    expect(await freeUp(items, () => undefined)).toEqual([]);
+    expect(phone.asked).toEqual([]);
   });
 
   it("deletes nothing when the person or the server says no", async () => {

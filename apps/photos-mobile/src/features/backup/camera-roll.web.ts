@@ -15,7 +15,7 @@ export type {
 
 const ROLL = process.env.EXPO_PUBLIC_TEST_ROLL ?? "";
 
-export const phoneAsksBeforeDelete = true;
+export const canFreeUp = true;
 
 async function ask<T>(path: string, init?: RequestInit) {
   const res = await fetch(`${ROLL}${path}`, init);

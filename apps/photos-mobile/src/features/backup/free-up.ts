@@ -2,6 +2,7 @@ import type { RollItem } from "~/features/backup/camera-roll.shared";
 import { readAccount, signOut } from "~/features/account/session";
 import { storedHashes, TokenRefused } from "~/features/backup/api";
 import {
+  canFreeUp,
   deleteFromPhone,
   hashOf,
   listRoll,
@@ -32,6 +33,7 @@ async function confirmed(hashes: string[]) {
 
 /** The items to offer, oldest first. */
 export async function findFreeable(): Promise<Freeable[]> {
+  if (!canFreeUp) return [];
   const backedUp = (await listRoll()).flatMap((item) => {
     const done = doneFor(item);
     return done && !done.exported ? [{ item, done }] : [];
@@ -69,6 +71,7 @@ export async function freeUp(
   items: RollItem[],
   onChecked: (count: number) => void,
 ) {
+  if (!canFreeUp) return [];
   const same: RollItem[] = [];
   for (const [index, item] of items.entries()) {
     if (await unchanged(item).catch(() => false)) same.push(item);

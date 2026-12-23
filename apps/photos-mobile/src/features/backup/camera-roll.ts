@@ -26,9 +26,11 @@ export type {
 
 const PAGE = 500;
 
-// Android asks the person before an app deletes photos since Android 11. iOS always asks.
-export const phoneAsksBeforeDelete =
-  Platform.OS === "ios" || Number(Platform.Version) >= 30;
+// expo-media-library does not show every file of an iPhone item: the RAW of a RAW+JPEG pair and the
+// other pictures of a burst stay hidden, so they are not backed up, but a delete takes them too.
+// Android asks the person before an app deletes photos only since Android 11.
+export const canFreeUp =
+  Platform.OS === "android" && Number(Platform.Version) >= 30;
 
 function accessOf(permission: PermissionResponse): Access {
   if (!permission.granted) return "none";

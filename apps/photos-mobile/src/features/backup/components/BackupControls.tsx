@@ -1,9 +1,6 @@
 import { router } from "expo-router";
 import { Linking, StyleSheet, Text, View } from "react-native";
-import {
-  askRollAccess,
-  phoneAsksBeforeDelete,
-} from "~/features/backup/camera-roll";
+import { askRollAccess, canFreeUp } from "~/features/backup/camera-roll";
 import { NetworkChoice } from "~/features/backup/components/NetworkChoice";
 import { useBackupStatus } from "~/features/backup/engine";
 import { backUpNow, chooseBackup } from "~/features/backup/loop";
@@ -77,7 +74,7 @@ export function BackupControls() {
           disabled={busy || phase === "no-permission" || !waiting.length}
           onPress={() => void backUpNow()}
         />
-        {phoneAsksBeforeDelete ? (
+        {canFreeUp ? (
           <Button
             grow
             label="Free up space"

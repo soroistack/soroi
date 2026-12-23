@@ -23,6 +23,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 - A failed file waits longer each time (`retryDelay`) and the pass goes on with the next. Three failures in a row end the pass. An upload that breaks starts from the first byte again.
 - "Free up space" (`free-up.ts`) is the only code that deletes on the phone. It needs three things for each item: the ledger, the same hash read from the phone again, and a fresh `/api/known` answer with `stored: true`. Then the app asks, and the phone asks. It counts what is really gone, not what the phone answered.
 - Slow-motion and trimmed iPhone videos are exported on each read, so their hash never matches twice. They are backed up but never offered for deletion.
+- "Free up space" is off on iPhone (`canFreeUp` in `camera-roll.ts`): `expo-media-library` hides the RAW of a RAW+JPEG pair and the other pictures of a burst, so they are not backed up, and a delete would take them too. Turn it on only when the app can list every file of an item, checked on a real iPhone.
 - Android before 11 does not ask before a delete, so the app does not offer "Free up space" there.
 - `backup.test.ts` runs the backup against an HTTP server that breaks on command. Add a case there for each new way to fail.
 
@@ -34,7 +35,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 
 ## Sign-in
 
-PKCE as in `apps/sheets-mobile`: `/mobile` in the system browser, a one-time code back on `soroiphotos://connect`, then `POST /api/mobile/token`. The `ph_` token lives only in SecureStore and never goes in a URL. A 401 signs the phone out. The server is `EXPO_PUBLIC_PHOTOS_URL`, else `https://photos.soroi.dev`.
+PKCE as in `apps/sheets-mobile`: `/mobile` in the system browser, a one-time code back on `soroiphotos://connect`, then `POST /api/mobile/token`. The `ph_` token lives only in SecureStore and never goes in a URL. It is readable after the first unlock, because iOS runs the background backup mostly on a locked phone. A 401 signs the phone out. The server is `EXPO_PUBLIC_PHOTOS_URL`, else `https://photos.soroi.dev`.
 
 ## Expo
 
