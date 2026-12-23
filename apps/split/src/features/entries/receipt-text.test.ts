@@ -140,12 +140,41 @@ Pangakaart          10,17`);
     ["Pasta 8,90 € x 2", 1780],
     ["Leib....1,29", 129],
     ["Pizza\n9,50 €\n7,60 €\nKokku 7,60 €", 760],
+    ["Bensiin 95 40,00 l x 1,739 €/l", 6956],
+    ["Kurk 0,145 kg x 1,00 €/kg", 15],
+    ["Kiirnuudlid 0,456 €", 46],
   ])("reads the price in %s", (text, amount) => {
     expect(read(text).sum).toBe(amount);
   });
 
-  it("names another currency than the group's", () => {
-    expect(read("Lunch £12.50").otherCurrency).toBe("GBP");
+  it.each([
+    ["Lunch £12.50", "EUR", "GBP"],
+    ["Total $12.50", "EUR", "$"],
+    ["Kaffe 45 kr", "EUR", "kr"],
+    ["Total $12.50", "CAD", null],
+    ["Kaffe 45 kr", "SEK", null],
+    ["Lunch 12,50 €", "EUR", null],
+  ])(
+    "names another currency than the group's: %s in %s",
+    (text, cur, other) => {
+      expect(read(text, cur).otherCurrency).toBe(other);
+    },
+  );
+
+  it("takes the change off the cash that was paid", () => {
+    const items = "Kohv 3,50\nKook 4,00\n";
+    const total = (text: string) => read(items + text).total;
+    expect(total("Kokku 7,50\nMakstud 10,00\nTagasi 2,50")).toBe(750);
+    expect(total("Paid 10.00\nChange 2.50")).toBe(750);
+    expect(total("Kokku 7,50\nSularaha 10,00\nTagasi 2,50")).toBe(750);
+  });
+
+  it("reads a very long line without freezing the page", () => {
+    const start = performance.now();
+    const dots = `Leib ${". ".repeat(20_000)}x 5,00`;
+    const digits = `1${" 234".repeat(12_000)}`;
+    expect(read(`${dots}\n${digits}\nPiim 1,00`).sum).toBe(100);
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 
   it("reads a typed line amount below zero", () => {
