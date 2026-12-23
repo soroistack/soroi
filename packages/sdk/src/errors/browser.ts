@@ -97,7 +97,7 @@ function install() {
     addBreadcrumb({ category: "navigation", message: location.pathname }),
   );
   const originalFetch = window.fetch.bind(window);
-  window.fetch = async (input, init) => {
+  const loggedFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url =
       typeof input === "string"
         ? input
@@ -128,6 +128,8 @@ function install() {
       throw error;
     }
   };
+  // Keeps what a runtime or another script put on fetch, such as Bun's preconnect.
+  window.fetch = Object.assign(loggedFetch, window.fetch);
   const originalError = console.error.bind(console);
   console.error = (...args: unknown[]) => {
     addBreadcrumb({
