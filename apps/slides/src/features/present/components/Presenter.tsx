@@ -37,6 +37,7 @@ const BACK_KEYS = ["ArrowLeft", "ArrowUp", "PageUp", "Backspace", "h", "k"];
  * Shows the slides one at a time. "fullscreen" covers the screen and closes with Esc.
  * "inline" sits in the page, for the public link, and can go full screen from there.
  * With a deckId it follows and drives the speaker view of the same deck.
+ * takesKey leaves some keys to the page around the deck.
  */
 export function Presenter({
   slides,
@@ -44,6 +45,7 @@ export function Presenter({
   start = 0,
   mode,
   deckId,
+  takesKey,
   onSpeaker,
   onClose,
 }: {
@@ -52,6 +54,7 @@ export function Presenter({
   start?: number;
   mode: "fullscreen" | "inline";
   deckId?: string;
+  takesKey?: (event: KeyboardEvent) => boolean;
   onSpeaker?: () => void;
   onClose?: () => void;
 }) {
@@ -145,6 +148,7 @@ export function Presenter({
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (takesKey && !takesKey(event)) return;
       if (NEXT_KEYS.includes(event.key)) go(forward(slides, position));
       else if (BACK_KEYS.includes(event.key)) go(backward(slides, position));
       else if (event.key === "Home") go(jump(slides, 0));

@@ -2,6 +2,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { AppRouter } from "~/platform/root-router";
+import slideFont from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import sansFont from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
 import monoFont from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import displayFont from "@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url";
@@ -25,7 +26,7 @@ export const Route = createRootRouteWithContext<{
     links: [
       { rel: "stylesheet", href: appCss },
       // The Latin fonts load with the page, so text does not reflow when they swap in.
-      ...[displayFont, sansFont, monoFont].map((href) => ({
+      ...[displayFont, sansFont, monoFont, slideFont].map((href) => ({
         rel: "preload",
         href,
         as: "font",

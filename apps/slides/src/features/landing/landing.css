@@ -1,0 +1,280 @@
+@import "@soroi/ui/trail.css";
+
+@layer components {
+  .slides-stage {
+    container-type: inline-size;
+    margin-inline: -1rem;
+  }
+
+  .slides-desk {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-top: calc(100cqi * 9 / 16 + 1rem);
+  }
+
+  .slides-hub {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 21rem;
+    height: 1px;
+  }
+
+  .slides-fields {
+    margin-inline: 1rem;
+  }
+
+  .slides-strip {
+    display: none;
+  }
+
+  .slides-thumb {
+    border-radius: var(--radius-chip);
+    padding: 0.25rem;
+    opacity: 0.6;
+  }
+
+  .slides-thumb[data-current] {
+    background: color-mix(in oklch, var(--accent) 30%, transparent);
+    opacity: 1;
+  }
+
+  .slides-field {
+    border-radius: var(--radius-control);
+  }
+
+  .slides-dark {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    background: #000;
+    opacity: 0;
+    transition: opacity 350ms ease-out;
+  }
+
+  .slides-room {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    container-type: size;
+  }
+
+  .slides-screen {
+    width: 100cqw;
+    overflow: hidden;
+    box-shadow: var(--shadow-menu);
+    transform-origin: 0 0;
+    transition:
+      translate 550ms cubic-bezier(0.4, 0, 0.2, 1),
+      scale 550ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .slides-live .slide .c-bar {
+    transition:
+      x 220ms ease-out,
+      y 220ms ease-out,
+      width 220ms ease-out,
+      height 220ms ease-out,
+      fill 300ms ease-out;
+  }
+
+  .trail-threads.slides-threads {
+    z-index: 7;
+  }
+
+  .slides-pill {
+    position: absolute;
+    top: calc(100cqi * 9 / 16 + 5rem);
+    right: 1rem;
+    z-index: 8;
+    display: flex;
+    height: 2.5rem;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background: oklch(0.27 0 0);
+    padding-inline: 0.75rem;
+    color: oklch(0.97 0 0);
+    opacity: 0;
+    transition: opacity 250ms ease-out;
+  }
+
+  .slides-next {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 9999px;
+    transition: background-color 150ms ease-out;
+  }
+
+  .slides-next[data-pressed] {
+    background: rgb(255 255 255 / 0.3);
+  }
+
+  .slides-desk[data-presenting] .slides-dark {
+    opacity: 1;
+  }
+
+  .slides-desk[data-presenting] .slides-pill {
+    opacity: 1;
+    transition-delay: 350ms;
+  }
+
+  .slides-desk[data-presenting] .slides-screen {
+    translate: 0 4rem;
+  }
+
+  .slides-frame {
+    background: var(--raised);
+    transition: background-color 400ms ease-out;
+  }
+
+  .slides-frame[data-selected] {
+    background: color-mix(in oklab, var(--accent) 34%, var(--canvas));
+  }
+
+  .slides-notes {
+    min-height: 3lh;
+  }
+
+  .slides-pages {
+    transition: opacity 250ms ease-out;
+  }
+
+  .slides-pages[data-off] {
+    opacity: 0.35;
+  }
+
+  @media (width >= 40rem) {
+    .slides-stage {
+      margin-inline: 0;
+    }
+
+    .slides-fields {
+      margin-inline: 0;
+    }
+
+    .slides-cover {
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  @media (width < 64rem) {
+    .slides-threads {
+      display: none;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .slides-desk {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 21rem;
+      min-height: 41.7cqi;
+      gap: 0;
+      padding-top: 0;
+    }
+
+    .slides-fields {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: start;
+    }
+
+    .slides-dark {
+      border-radius: var(--radius-panel);
+    }
+
+    .slides-pill {
+      top: auto;
+      bottom: 1rem;
+    }
+
+    .slides-strip {
+      display: grid;
+      grid-column: 1;
+      grid-row: 1;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.25rem;
+      width: 62cqi;
+      margin-top: calc(62cqi * 9 / 16 + 0.75rem);
+      margin-inline: -0.25rem;
+      align-self: start;
+    }
+
+    .slides-screen {
+      width: 62cqw;
+      border-radius: var(--radius-control);
+    }
+
+    .slides-desk[data-presenting] .slides-screen {
+      translate: 13cqw calc(50cqh - 74cqw * 9 / 32);
+      scale: calc(74 / 62);
+    }
+  }
+}
+
+.slides-field :is(input, textarea, select) {
+  resize: none;
+}
+
+.slides-field[data-active] :is(input, textarea, select, button) {
+  background-color: color-mix(in oklab, var(--accent) 8%, var(--surface));
+  box-shadow: var(--shadow-focus);
+}
+
+.slides-field[data-active] button {
+  background-color: var(--accent);
+  scale: 0.96;
+}
+
+.slides-look > div {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.slides-look > div > :nth-child(2) {
+  width: 11rem;
+}
+
+.slides-look > div > :nth-child(2) > [aria-checked="true"] {
+  background: var(--surface);
+}
+
+.slides-presenter > div:not(:fullscreen) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: transparent;
+}
+
+.slides-presenter > div:not(:fullscreen) > div:first-child {
+  border-radius: var(--radius-chip);
+}
+
+.slides-presenter > div:not(:fullscreen) > div:last-child {
+  position: static;
+  opacity: 1;
+  box-shadow: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .slides-follow .slide {
+    --s-bg: #111215;
+    --s-ink: #f2f2ef;
+    --s-ink-2: #a5aab4;
+    --s-ink-3: #6d737e;
+    --s-line: #2a2d33;
+    --s-grey: #474c55;
+    --s-surface: #1b1d21;
+    --s-tint: color-mix(in srgb, var(--s-accent) 16%, transparent);
+    --s-accent: #f2ad48 !important;
+  }
+}
