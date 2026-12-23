@@ -1,5 +1,10 @@
 import type { Account } from "~/features/account/account.shared";
-import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store";
+import {
+  AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
+  deleteItemAsync,
+  getItemAsync,
+  setItemAsync,
+} from "expo-secure-store";
 
 export type { Account } from "~/features/account/account.shared";
 export { PHOTOS_URL } from "~/features/account/account.shared";
@@ -17,7 +22,10 @@ export async function loadAccount(): Promise<Account | null> {
 }
 
 export async function saveAccount(account: Account) {
-  await setItemAsync(KEY, JSON.stringify(account));
+  // iOS runs the background backup mostly while the phone is locked, and it needs the token then.
+  await setItemAsync(KEY, JSON.stringify(account), {
+    keychainAccessible: AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
+  });
 }
 
 export async function forgetAccount() {
