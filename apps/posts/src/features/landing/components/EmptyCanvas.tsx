@@ -64,7 +64,7 @@ export function EmptyCanvas({ signInHref }: { signInHref: string }) {
         <a
           ref={button}
           href={signInHref}
-          className="posts-first bg-accent text-accent-ink rounded-control inline-flex h-16 items-center px-10 text-xl font-semibold"
+          className="posts-first bg-accent text-accent-ink rounded-control inline-flex h-14 items-center px-8 text-lg font-semibold"
         >
           Sign in
         </a>
