@@ -1,6 +1,6 @@
 import type { SuiteAppId } from "@soroi/suite";
 
-export type LandingAppId = Exclude<SuiteAppId, "account" | "git">;
+export type LandingAppId = Exclude<SuiteAppId, "account" | "git" | "campaigns">;
 
 export type LandingContent = {
   title: string;

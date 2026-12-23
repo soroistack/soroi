@@ -2,6 +2,7 @@ import type { SuiteAppId } from "./apps";
 import account from "./logos/account.svg?url";
 import analytics from "./logos/analytics.svg?url";
 import calendar from "./logos/calendar.svg?url";
+import campaigns from "./logos/campaigns.svg?url";
 import chat from "./logos/chat.svg?url";
 import deploy from "./logos/deploy.svg?url";
 import design from "./logos/design.svg?url";
@@ -30,6 +31,7 @@ export const appLogos: Record<SuiteAppId, string> = {
   account,
   analytics,
   calendar,
+  campaigns,
   chat,
   deploy,
   design,
