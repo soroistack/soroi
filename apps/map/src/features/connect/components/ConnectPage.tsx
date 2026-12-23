@@ -1,10 +1,10 @@
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 import { messages } from "@soroi/auth/errors";
+import { appLogos } from "@soroi/suite";
 import { rememberForReauth, takeAfterReauth } from "@soroi/suite/reauth-resume";
 import { Button } from "@soroi/ui";
 import { connectApp } from "~/features/connect/functions";
-import { Logo } from "~/features/shell/components/Logo";
 import { accountUrl } from "~/platform/account-links";
 
 type Step = "ask" | "busy" | "done";
@@ -77,7 +77,7 @@ export function ConnectPage({
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-16">
-      <Logo className="size-10" />
+      <img src={appLogos.map} alt="" className="size-10" />
       <div className="flex flex-col gap-2">
         <h1 className="font-display text-title font-medium tracking-tight">
           Connect the phone app

@@ -1,8 +1,8 @@
 import type { Contact } from "~/features/find/find";
 import { useState } from "react";
+import { appLogos } from "@soroi/suite";
 import { Button, buttonVariants } from "@soroi/ui";
 import { acceptInviteFn } from "~/features/find/functions";
-import { Logo } from "~/features/shell/components/Logo";
 
 type Step = "ask" | "busy" | "done";
 
@@ -41,7 +41,7 @@ export function InvitePage({
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-16">
-      <Logo className="size-10" />
+      <img src={appLogos.map} alt="" className="size-10" />
       {!owner ? (
         <div className="flex flex-col gap-2">
           <h1 className="font-display text-title font-medium tracking-tight">
