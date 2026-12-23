@@ -10,17 +10,28 @@ import { syncLinks } from "~/features/pages/server/service";
 
 const edited = sql<boolean>`${page.updatedAt} > ${page.importedAt}`;
 
-export function knownPages(
+// Two people can have a vault with the same name and files, so an id made of names counts only for
+// the person who imports. Notion's own ids are the same page for everyone.
+const storedId = (userId: string, importId: string) =>
+  importId.startsWith("notion:") ? importId : `${userId}/${importId}`;
+
+export async function knownPages(
   db: DbOrTx,
   workspaceId: string,
+  userId: string,
   importIds: string[],
 ): Promise<KnownPage[]> {
-  return db
+  const asked = new Map(importIds.map((id) => [storedId(userId, id), id]));
+  const rows = await db
     .select({ importId: sql<string>`${page.importId}`, id: page.id, edited })
     .from(page)
     .where(
-      and(eq(page.workspaceId, workspaceId), inArray(page.importId, importIds)),
+      and(
+        eq(page.workspaceId, workspaceId),
+        inArray(page.importId, [...asked.keys()]),
+      ),
     );
+  return rows.map((row) => ({ ...row, importId: asked.get(row.importId)! }));
 }
 
 /** Adds the new pages empty. Every page exists before the texts come, so links between them hold. */
@@ -41,7 +52,7 @@ export async function createImportedPages(
           workspaceId,
           title,
           doc: emptyDoc,
-          importId,
+          importId: storedId(userId, importId),
           importedAt: now,
           createdBy: userId,
           updatedBy: userId,
@@ -65,6 +76,7 @@ export async function fillImportedPages(
     await db.transaction(async (tx) => {
       const now = new Date();
       const json = JSON.stringify(doc);
+      const isEmpty = sql`${page.doc} = ${JSON.stringify(emptyDoc)}::jsonb`;
       const [saved] = await tx
         .update(page)
         .set({
@@ -72,9 +84,10 @@ export async function fillImportedPages(
           doc,
           text: docText(doc),
           updatedBy: userId,
-          // The first text and an unchanged page keep their place in the list.
-          updatedAt: sql`case when ${page.title} = ${title} and (${page.doc} = ${json}::jsonb or ${page.doc} = ${JSON.stringify(emptyDoc)}::jsonb) then ${page.updatedAt} else ${now.toISOString()}::timestamptz end`,
-          importedAt: now,
+          // An unchanged page and the first text keep their place in the list. The first text moves the time
+          // by 1 ms, because the desktop and phone apps read a page again only when its time changed.
+          updatedAt: sql`case when ${page.title} = ${title} and ${page.doc} = ${json}::jsonb then ${page.updatedAt} when ${page.title} = ${title} and ${isEmpty} then ${page.updatedAt} + interval '1 millisecond' else ${now.toISOString()}::timestamptz end`,
+          importedAt: sql`greatest(${now.toISOString()}::timestamptz, ${page.updatedAt} + interval '1 millisecond')`,
         })
         .where(
           and(

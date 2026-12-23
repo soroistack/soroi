@@ -53,12 +53,13 @@ it("a second import updates pages in place and keeps edits made here", async () 
   expect(await fill(a, "A", doc("Esimene", b))).toEqual([]);
   expect(await fill(b, "B", doc("Teine"))).toEqual([]);
   expect((await backlinksOf(db, b)).map((row) => row.id)).toEqual([a]);
+  // A synced app that saw the page empty reads it again only when the time changed.
   expect((await getPage(db, workspaceId, a)).page.updatedAt).toEqual(
-    modifiedAt,
+    new Date(modifiedAt.getTime() + 1),
   );
 
   await savePage(db, workspaceId, userId, b, { doc: doc("Minu muudatus") });
-  const known = await knownPages(db, workspaceId, ids);
+  const known = await knownPages(db, workspaceId, userId, ids);
   expect(known.find((row) => row.id === a)?.edited).toBe(false);
   expect(known.find((row) => row.id === b)?.edited).toBe(true);
 
@@ -68,8 +69,23 @@ it("a second import updates pages in place and keeps edits made here", async () 
   expect((await getPage(db, workspaceId, b)).page.text).toBe("Minu muudatus");
   expect(await listPages(db, workspaceId)).toHaveLength(2);
 
+  // A colleague's vault with the same name and file is another page. A Notion page is the same for all.
+  const colleague = randomUUID();
+  expect(await knownPages(db, workspaceId, colleague, ids)).toEqual([]);
+  await createImportedPages(db, workspaceId, colleague, {
+    pages: [{ id: randomUUID(), importId: ids[0]!, title: "A", modifiedAt }],
+  });
+  expect(await listPages(db, workspaceId)).toHaveLength(3);
+  const notion = "notion:0123456789abcdef0123456789abcdef";
+  await createImportedPages(db, workspaceId, userId, {
+    pages: [{ id: randomUUID(), importId: notion, title: "N", modifiedAt }],
+  });
+  expect(await knownPages(db, workspaceId, colleague, [notion])).toEqual([
+    expect.objectContaining({ importId: notion, edited: false }),
+  ]);
+
   // Another workspace can neither see nor write the page.
-  expect(await knownPages(db, randomUUID(), ids)).toEqual([]);
+  expect(await knownPages(db, randomUUID(), userId, ids)).toEqual([]);
   expect(
     await fillImportedPages(db, randomUUID(), userId, [
       { id: a, title: "X", doc: doc("X") },

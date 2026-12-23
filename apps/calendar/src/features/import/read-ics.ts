@@ -89,6 +89,8 @@ export function readIcs(
       if (!allDay) empty.add(uid);
       duration = allDay ? DAY_MS : EMPTY_MS;
     }
+    // A broken file can end a whole-day event in the middle of a day.
+    if (allDay) duration = Math.ceil(duration / DAY_MS) * DAY_MS;
     const title = item.summary?.trim() || "No title";
     if (duration > MAX_DURATION_MS) {
       skipped.push({ name: title, reason: "it lasts longer than a year" });

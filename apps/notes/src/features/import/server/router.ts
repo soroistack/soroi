@@ -18,7 +18,7 @@ export const importRouter = createTRPCRouter({
   known: memberProcedure
     .input(knownPagesInput)
     .mutation(({ ctx, input }) =>
-      knownPages(ctx.db, ctx.workspace.id, input.importIds),
+      knownPages(ctx.db, ctx.workspace.id, ctx.user.id, input.importIds),
     ),
 
   create: memberProcedure

@@ -52,10 +52,13 @@ function found<T>(row: T | undefined): T {
 }
 
 async function teamsFor(tx: Tx, workspaceId: string, issues: ImportedIssue[]) {
+  // The lock keeps a new issue or feedback from taking a number this batch gives out.
   const teams = await tx
     .select()
     .from(team)
-    .where(eq(team.workspaceId, workspaceId));
+    .where(eq(team.workspaceId, workspaceId))
+    .orderBy(team.id)
+    .for("update");
   const byKey = new Map(teams.map((row) => [row.key, row]));
   for (const { team: wanted } of issues) {
     if (byKey.has(wanted.key)) continue;
@@ -151,7 +154,9 @@ export async function importIssues(
             issues.map((row) => row.importId),
           ),
         ),
-      );
+      )
+      // An edit saved while this batch runs shows in `edited`.
+      .for("update");
     const existing = new Map(before.map((row) => [row.importId, row]));
     const tops = new Map(
       (
