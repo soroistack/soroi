@@ -267,15 +267,15 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   translate: {
-    title: "Your app's texts, in every language",
-    lead: "One sheet with a row per text and a column per language. Every change keeps its reason.",
+    title: "Say the same in every language",
+    lead: "One sheet for the texts of your app, a column per language. Change one, and the others are marked until someone checks them.",
     description:
-      "Soroi Translate keeps an app's texts in one sheet, with history, drafts, a command line tool and MCP.",
+      "Soroi Translate keeps an app's texts in one sheet, with history, branches, a command line tool and MCP.",
     mainAlt: "The Soroi Translate sheet with a row per text and a column per language",
     features: [
       ["Sheet", "Edit texts in place, then save them together with a message."],
       ["History", "Every save is a numbered change set. Every text shows its own past, word by word."],
-      ["Drafts", "Prepare texts for a release. They go live when someone publishes them."],
+      ["Branches", "Prepare texts for a release on a branch, then merge them into main."],
       ["Command line", "translate pull writes your JSON files, and translate check stops CI when a text is missing."],
       ["MCP", "Your AI client reads keys and writes texts as change sets with a reason."],
       ["Out of sync", "When one language changes, the others are marked until someone checks them."],
