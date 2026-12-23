@@ -1,8 +1,8 @@
 import type { MethodData } from "~/features/payments/payments-data";
 import { useState } from "react";
-import { Button, PageHeader } from "@soroi/ui";
+import { Button, cn, PageHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link, useRouteContext } from "@tanstack/react-router";
+import { Link, useHydrated, useRouteContext } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { MethodDialog } from "~/features/payments/components/MethodDialog";
 import { MethodRow } from "~/features/payments/components/MethodRow";
@@ -20,6 +20,8 @@ export function PaymentDetailsPage() {
   const trpc = useTRPC();
   const { session } = useRouteContext({ from: "/_app" });
   const { data } = useSuspenseQuery(trpc.payments.mine.queryOptions());
+  // The server does not know the visitor's time zone, so times show after hydration.
+  const hydrated = useHydrated();
   const [editing, setEditing] = useState<MethodData | "new" | null>(null);
 
   return (
@@ -103,8 +105,13 @@ export function PaymentDetailsPage() {
                       <span className="text-fg-subtle"> via {item.via}</span>
                     ) : null}
                   </span>
-                  <span className="text-fg-subtle text-caption shrink-0 tabular-nums">
-                    {when(item.createdAt)}
+                  <span
+                    className={cn(
+                      "text-fg-subtle text-caption shrink-0 tabular-nums",
+                      !hydrated && "invisible",
+                    )}
+                  >
+                    {hydrated ? when(item.createdAt) : "10 Jan, 00:00"}
                   </span>
                 </li>
               ))}

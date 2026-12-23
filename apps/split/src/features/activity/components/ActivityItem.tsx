@@ -1,9 +1,8 @@
 import type { ActivityItemData } from "~/features/activity/activity-data";
-import { Avatar } from "@soroi/ui";
-import { Link } from "@tanstack/react-router";
+import { Avatar, cn } from "@soroi/ui";
+import { Link, useHydrated } from "@tanstack/react-router";
 import { Bot } from "lucide-react";
 
-// Local time: the server renders its own zone, so the text may change once the page loads.
 function timeText(at: Date) {
   return at.toLocaleString("en", {
     month: "short",
@@ -23,6 +22,8 @@ export function ActivityItem({
   showGroup: boolean;
   onOpenEntry?: (entryId: string) => void;
 }) {
+  // The server does not know the visitor's time zone, so times show after hydration.
+  const hydrated = useHydrated();
   const canOpen = Boolean(onOpenEntry && item.entryId);
   const body = (
     <>
@@ -52,9 +53,9 @@ export function ActivityItem({
         <span className="text-fg-subtle text-caption flex flex-wrap items-center gap-x-2">
           <time
             dateTime={item.createdAt.toISOString()}
-            suppressHydrationWarning
+            className={cn(!hydrated && "invisible")}
           >
-            {timeText(item.createdAt)}
+            {hydrated ? timeText(item.createdAt) : "Jan 10, 00:00"}
           </time>
           {showGroup ? (
             <Link
