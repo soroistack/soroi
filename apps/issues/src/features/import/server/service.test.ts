@@ -136,7 +136,10 @@ it("keeps an edit that is saved while the import runs", async () => {
   const user = randomUUID();
   await ensureWorkspaceSetup(workspace, "Pood");
   const send = (title: string) =>
-    importIssues(workspace, user, { source: "linear", issues: [row(1, title)] });
+    importIssues(workspace, user, {
+      source: "linear",
+      issues: [row(1, title)],
+    });
   await send("Failist");
   let running: Promise<void> | undefined;
   await db.transaction(async (tx) => {

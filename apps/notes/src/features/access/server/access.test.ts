@@ -154,7 +154,10 @@ describe("invite", () => {
 
   it("knows an account by an extra e-mail and never shows its main one", async () => {
     const made = await newPage();
-    const [work, club] = [`c-work-${tag}@soroi.test`, `f-club-${tag}@soroi.test`];
+    const [work, club] = [
+      `c-work-${tag}@soroi.test`,
+      `f-club-${tag}@soroi.test`,
+    ];
     await db.execute(
       sql`insert into auth.user_emails (email, user_id) values (${work}, ${colleague.id}), (${club}, ${friend.id})`,
     );

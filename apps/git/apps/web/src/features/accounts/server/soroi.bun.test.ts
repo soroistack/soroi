@@ -76,9 +76,10 @@ describe.skipIf(!pgUrl)("syncSoroiUser", () => {
       .select()
       .from(namespaces)
       .where(eq(namespaces.soroiWorkspaceId, workspace));
-    expect(await pickedEmail(space!.id, bob)).toBeNull();
+    const id = space?.id ?? 0;
+    expect(await pickedEmail(id, bob)).toBeNull();
     await client`update auth.members set email = 'bob@club.test' where user_id = ${bob}::uuid`;
-    expect(await pickedEmail(space!.id, bob)).toBe("bob@club.test");
+    expect(await pickedEmail(id, bob)).toBe("bob@club.test");
   });
 
   test("an address that moves to another account moves here too", async () => {
