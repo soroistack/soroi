@@ -247,8 +247,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   issues: {
-    title: "Issues on boards, for small teams",
-    lead: "One board, one column per status. Drag a card, or press a key.",
+    title: "Write it down, see it done",
+    lead: "An issue board for small teams. Press C, write one line, and move the card until the work is finished.",
     description:
       "Soroi Issues is a fast issue board for small teams, with teams, labels, priorities and comments.",
     mainAlt: "A Soroi Issues board with a column per status and issue cards",

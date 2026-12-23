@@ -29,7 +29,8 @@ export function DateField({
   id?: string;
 }) {
   const { session } = useRouteContext({ from: "/_app" });
-  const today = todayIn(session.timeZone);
+  // The repeat demo on the landing page has no session.
+  const today = todayIn(session?.timeZone ?? "UTC");
   const [typed, setTyped] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
 
