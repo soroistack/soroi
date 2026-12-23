@@ -1,6 +1,7 @@
 import type {
   AttachmentView,
   MessageView,
+  ReplyView,
 } from "~/features/messages/server/service";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { PENDING_SEQ } from "~/features/messages/messages-query";
@@ -10,6 +11,7 @@ import { useSession } from "~/features/session/components/use-session";
 export type SendArgs = {
   body: string;
   attachments: AttachmentView[];
+  replyTo?: ReplyView | null;
 };
 
 // Shows the message at once, before the server answers. The live update or the answer replaces it.
@@ -59,6 +61,7 @@ export function useSendMessage(channelId: string, parentId: string | null) {
       reactions: [],
       attachments: args.attachments,
       call: null,
+      replyTo: args.replyTo ?? null,
     };
     if (threadKey) {
       queryClient.setQueryData(threadKey, (old) =>
@@ -82,6 +85,7 @@ export function useSendMessage(channelId: string, parentId: string | null) {
         id,
         channelId,
         parentId,
+        replyToId: args.replyTo?.id,
         body: args.body,
         attachmentIds: args.attachments.map((file) => file.id),
       },

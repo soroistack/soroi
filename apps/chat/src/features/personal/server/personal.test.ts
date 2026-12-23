@@ -128,8 +128,12 @@ async function connect(a: Person, b: Person) {
   return (await acceptLink(db, b.me, code)).channelId;
 }
 
-const say = (who: Person, channelId: string, body: string, parentId?: string) =>
-  sendMessage(db, who.me, { channelId, body, parentId });
+const say = (
+  who: Person,
+  channelId: string,
+  body: string,
+  replyToId?: string,
+) => sendMessage(db, who.me, { channelId, body, replyToId });
 
 async function group(name: string, maker: Person, others: Person[]) {
   for (const other of others) await connect(maker, other);
@@ -479,6 +483,40 @@ describe("blocking", () => {
     await say(siim, id, "@Liis Lepp look");
     expect((await activity(db, liis.me, {})).items).toEqual([]);
     expect((await activity(db, mari.me, {})).items).toHaveLength(1);
+  });
+});
+
+describe("replies", () => {
+  it("quotes a message of the same chat, and never one of another chat", async () => {
+    const chat = await connect(mari, liis);
+    const asked = await say(liis, chat, "Dinner on Sunday?");
+    await say(mari, chat, "Yes", asked.id);
+    const newest = async () =>
+      (await listMessages(db, liis.me, { channelId: chat })).messages.at(-1);
+    expect(await newest()).toMatchObject({
+      body: "Yes",
+      replyTo: { id: asked.id, body: "Dinner on Sunday?", deleted: false },
+    });
+    expect((await personalChats(db, liis.me)).directs).toMatchObject([
+      { id: chat, last: { authorId: mari.me.userId, body: "Yes" } },
+    ]);
+
+    const other = await connect(mari, siim);
+    await expect(say(mari, other, "Look", asked.id)).rejects.toThrow(
+      "not there any more",
+    );
+    await expect(
+      sendMessage(db, mari.me, {
+        channelId: chat,
+        body: "In a thread",
+        parentId: asked.id,
+      }),
+    ).rejects.toThrow("cannot answer like this");
+
+    await deleteMessage(db, liis.me, asked.id);
+    expect(await newest()).toMatchObject({
+      replyTo: { body: "", deleted: true },
+    });
   });
 });
 

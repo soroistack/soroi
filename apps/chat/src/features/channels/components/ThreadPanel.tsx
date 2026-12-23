@@ -6,8 +6,7 @@ import { Composer } from "~/features/messages/components/Composer";
 import { MessageItem } from "~/features/messages/components/MessageItem";
 import { MessageList } from "~/features/messages/components/MessageList";
 import { PENDING_SEQ } from "~/features/messages/messages-query";
-import { useRoomLink } from "~/features/personal/components/use-room-link";
-import { useSpaceApi } from "~/features/personal/components/use-space-api";
+import { useTRPC } from "~/platform/trpc-client";
 
 export function ThreadPanel({
   channelId,
@@ -22,8 +21,7 @@ export function ThreadPanel({
   joined: boolean;
   readUpTo: number | null;
 }) {
-  const trpc = useSpaceApi();
-  const roomLink = useRoomLink();
+  const trpc = useTRPC();
   const { data } = useSuspenseQuery(
     trpc.messages.thread.queryOptions({ rootId }),
   );
@@ -40,7 +38,9 @@ export function ThreadPanel({
           Thread
         </h2>
         <Link
-          {...roomLink(channelId)}
+          to="/c/$channelId"
+          params={{ channelId }}
+          search={{}}
           aria-label="Close thread"
           className="rounded-control text-fg-subtle hover:bg-raised hover:text-fg grid size-9 place-items-center"
         >

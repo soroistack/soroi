@@ -7,7 +7,6 @@ import { NewChannelDialog } from "~/features/channels/components/NewChannelDialo
 import { NewDirectDialog } from "~/features/channels/components/NewDirectDialog";
 import { NoticeCount } from "~/features/channels/components/NoticeCount";
 import { useMembers } from "~/features/members/components/use-members";
-import { SpaceSwitch } from "~/features/personal/components/SpaceSwitch";
 import { useSession } from "~/features/session/components/use-session";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -35,7 +34,6 @@ export function Sidebar() {
 
   return (
     <nav className="flex flex-col gap-5 px-2 py-4" aria-label="Channels">
-      {session.workspace ? <SpaceSwitch workspace={session.workspace} /> : null}
       <div className="flex flex-col">
         <Link
           to="/activity"

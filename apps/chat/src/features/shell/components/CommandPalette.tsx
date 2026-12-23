@@ -14,13 +14,12 @@ import {
   Search,
   Smile,
   User,
-  UserPlus,
   Users,
 } from "lucide-react";
 import { useMembers } from "~/features/members/components/use-members";
 import { useSpace } from "~/features/personal/components/space-context";
-import { useRoomLink } from "~/features/personal/components/use-room-link";
 import { useSpaceApi } from "~/features/personal/components/use-space-api";
+import { rememberSpace } from "~/features/personal/last-space";
 import { useSession } from "~/features/session/components/use-session";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
@@ -69,29 +68,11 @@ const workspacePages: PageRow[] = [
   },
 ];
 
-const personalPages: PageRow[] = [
-  {
-    kind: "page",
-    id: "personal",
-    label: "People and requests",
-    icon: UserPlus,
-    to: "/personal",
-  },
-  {
-    kind: "page",
-    id: "activity",
-    label: "Activity",
-    icon: AtSign,
-    to: "/personal/activity",
-  },
-];
-
 // ⌘K: jump to a channel, a direct message or a page, or switch to another Soroi app.
 export function CommandPalette() {
   const trpc = useSpaceApi();
   const navigate = useNavigate();
   const space = useSpace();
-  const roomLink = useRoomLink();
   const { workspace } = useSession();
   const { data } = useSuspenseQuery(trpc.channels.sidebar.queryOptions());
   const { nameOf } = useMembers();
@@ -142,7 +123,7 @@ export function CommandPalette() {
           : item.people.map(nameOf).join(", "),
       icon: item.kind === "group" ? Users : User,
     })),
-    ...(space === "personal" ? personalPages : workspacePages),
+    ...(space === "workspace" ? workspacePages : []),
     ...(space === "personal" && workspace
       ? [
           {
@@ -174,9 +155,16 @@ export function CommandPalette() {
 
   function choose(row: Row) {
     close();
-    if (row.kind === "channel") void navigate(roomLink(row.id));
-    else if (row.kind === "page") void navigate({ to: row.to });
-    else window.location.assign(row.href);
+    if (row.kind === "channel")
+      void navigate({
+        to: space === "personal" ? "/personal/$channelId" : "/c/$channelId",
+        params: { channelId: row.id },
+      });
+    else if (row.kind === "page") {
+      if (row.id === "personal") rememberSpace("personal");
+      if (row.id === "workspace") rememberSpace("workspace");
+      void navigate({ to: row.to });
+    } else window.location.assign(row.href);
   }
 
   return (

@@ -25,7 +25,6 @@ import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as PersonalIndexRouteImport } from './routes/personal.index'
 import { Route as PersonalChannelIdRouteImport } from './routes/personal.$channelId'
-import { Route as PersonalActivityRouteImport } from './routes/personal.activity'
 import { Route as PersonalJoinRouteImport } from './routes/personal.join'
 import { Route as AppCChannelIdRouteImport } from './routes/_app.c.$channelId'
 import { Route as ApiHooksSecretRouteImport } from './routes/api.hooks.$secret'
@@ -115,11 +114,6 @@ const PersonalChannelIdRoute = PersonalChannelIdRouteImport.update({
   path: '/$channelId',
   getParentRoute: () => PersonalRoute,
 } as any)
-const PersonalActivityRoute = PersonalActivityRouteImport.update({
-  id: '/activity',
-  path: '/activity',
-  getParentRoute: () => PersonalRoute,
-} as any)
 const PersonalJoinRoute = PersonalJoinRouteImport.update({
   id: '/join',
   path: '/join',
@@ -182,7 +176,6 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/personal/$channelId': typeof PersonalChannelIdRoute
-  '/personal/activity': typeof PersonalActivityRoute
   '/personal/join': typeof PersonalJoinRoute
   '/personal/': typeof PersonalIndexRoute
   '/c/$channelId': typeof AppCChannelIdRoute
@@ -207,7 +200,6 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/personal/$channelId': typeof PersonalChannelIdRoute
-  '/personal/activity': typeof PersonalActivityRoute
   '/personal/join': typeof PersonalJoinRoute
   '/': typeof AppIndexRoute
   '/personal': typeof PersonalIndexRoute
@@ -236,7 +228,6 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/personal/$channelId': typeof PersonalChannelIdRoute
-  '/personal/activity': typeof PersonalActivityRoute
   '/personal/join': typeof PersonalJoinRoute
   '/_app/': typeof AppIndexRoute
   '/personal/': typeof PersonalIndexRoute
@@ -266,7 +257,6 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/personal/$channelId'
-    | '/personal/activity'
     | '/personal/join'
     | '/personal/'
     | '/c/$channelId'
@@ -291,7 +281,6 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/personal/$channelId'
-    | '/personal/activity'
     | '/personal/join'
     | '/'
     | '/personal'
@@ -319,7 +308,6 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/personal/$channelId'
-    | '/personal/activity'
     | '/personal/join'
     | '/_app/'
     | '/personal/'
@@ -467,13 +455,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PersonalChannelIdRouteImport
       parentRoute: typeof PersonalRoute
     }
-    '/personal/activity': {
-      id: '/personal/activity'
-      path: '/activity'
-      fullPath: '/personal/activity'
-      preLoaderRoute: typeof PersonalActivityRouteImport
-      parentRoute: typeof PersonalRoute
-    }
     '/personal/join': {
       id: '/personal/join'
       path: '/join'
@@ -560,14 +541,12 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface PersonalRouteChildren {
   PersonalChannelIdRoute: typeof PersonalChannelIdRoute
-  PersonalActivityRoute: typeof PersonalActivityRoute
   PersonalJoinRoute: typeof PersonalJoinRoute
   PersonalIndexRoute: typeof PersonalIndexRoute
 }
 
 const PersonalRouteChildren: PersonalRouteChildren = {
   PersonalChannelIdRoute: PersonalChannelIdRoute,
-  PersonalActivityRoute: PersonalActivityRoute,
   PersonalJoinRoute: PersonalJoinRoute,
   PersonalIndexRoute: PersonalIndexRoute,
 }

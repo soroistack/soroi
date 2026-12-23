@@ -1,9 +1,10 @@
 import type { Actor } from "~/platform/actor";
 import type { DbOrTx } from "~/platform/db";
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { channel, channelMember } from "~/features/channels/server/schema";
 import { joinedChannels } from "~/features/channels/server/service";
+import { attachment } from "~/features/files/server/schema";
 import { personalPeople } from "~/features/members/server/members";
 import { message } from "~/features/messages/server/schema";
 import { personalBlock } from "~/features/personal/server/schema";
@@ -20,7 +21,29 @@ export async function blockedPeople(db: DbOrTx, actor: Actor) {
   );
 }
 
-/** The person's chats and groups, newest first. A chat with someone they blocked is left out. */
+async function lastMessages(db: DbOrTx, channelIds: string[]) {
+  const rows = await db
+    .selectDistinctOn([message.channelId], {
+      channelId: message.channelId,
+      authorId: message.authorId,
+      body: message.body,
+      createdAt: message.createdAt,
+      fileName: sql<string | null>`(
+        select a.name from ${attachment} a
+        where a.message_id = ${message.id} order by a.created_at limit 1)`,
+    })
+    .from(message)
+    .where(
+      and(inArray(message.channelId, channelIds), isNull(message.deletedAt)),
+    )
+    .orderBy(message.channelId, desc(message.seq));
+  return new Map(rows.map(({ channelId, ...row }) => [channelId, row]));
+}
+
+/**
+ * The person's chats and groups with their last message, newest first.
+ * A chat with someone they blocked is left out.
+ */
 export async function personalChats(db: DbOrTx, actor: Actor) {
   const { directs } = await joinedChannels(db, actor);
   const hidden = new Set(
@@ -28,11 +51,18 @@ export async function personalChats(db: DbOrTx, actor: Actor) {
   );
   const lastAt = (row: (typeof directs)[number]) =>
     (row.lastMessageAt ?? row.createdAt).getTime();
+  const shown = directs
+    .filter((row) => row.kind === "group" || !hidden.has(row.people[0]!))
+    .sort((a, b) => lastAt(b) - lastAt(a));
+  const last = shown.length
+    ? await lastMessages(
+        db,
+        shown.map((row) => row.id),
+      )
+    : null;
   return {
     channels: [] as typeof directs,
-    directs: directs
-      .filter((row) => row.kind === "group" || !hidden.has(row.people[0]!))
-      .sort((a, b) => lastAt(b) - lastAt(a)),
+    directs: shown.map((row) => ({ ...row, last: last?.get(row.id) ?? null })),
   };
 }
 

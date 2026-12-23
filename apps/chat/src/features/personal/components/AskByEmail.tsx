@@ -1,33 +1,13 @@
 import { useState } from "react";
 import { Button, inputClasses } from "@soroi/ui";
-import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { toast } from "sonner";
-import { usePersonalChange } from "~/features/personal/components/use-personal-change";
-import { useTRPC } from "~/platform/trpc-client";
+import { useAskToChat } from "~/features/personal/components/use-ask-to-chat";
 
-export function AskByEmail() {
-  const trpc = useTRPC();
-  const navigate = useNavigate();
-  const { refresh, onError } = usePersonalChange();
+export function AskByEmail({ onDone }: { onDone: () => void }) {
   const [email, setEmail] = useState("");
-  const send = useMutation(
-    trpc.personal.requests.send.mutationOptions({
-      onSuccess: async ({ channelId }) => {
-        setEmail("");
-        await refresh();
-        if (channelId)
-          await navigate({ to: "/personal/$channelId", params: { channelId } });
-        else toast.success("Request saved. The chat opens when they accept.");
-      },
-      onError,
-    }),
-  );
+  const send = useAskToChat(onDone);
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="font-display text-base font-medium tracking-tight">
-        Start a chat by e-mail
-      </h2>
+      <h3 className="text-sm font-semibold">By e-mail</h3>
       <form
         className="flex gap-2"
         onSubmit={(event) => {
@@ -50,7 +30,7 @@ export function AskByEmail() {
         </Button>
       </form>
       <p className="text-fg-subtle text-caption">
-        If they use Soroi, they see the request here with your name and e-mail
+        If they use Soroi, they see your request with your name and e-mail
         address. We cannot tell you if an address has an account, and we send no
         e-mail. To invite someone new, send them your link.
       </p>

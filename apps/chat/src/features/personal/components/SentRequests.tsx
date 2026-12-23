@@ -19,9 +19,7 @@ export function SentRequests() {
   if (!data.sent.length) return null;
   return (
     <section className="flex flex-col gap-1">
-      <h2 className="font-display text-base font-medium tracking-tight">
-        No answer yet
-      </h2>
+      <h3 className="text-sm font-semibold">No answer yet</h3>
       <ul className="flex flex-col">
         {data.sent.map((request) => (
           <li key={request.id} className="flex h-10 items-center gap-3 text-sm">

@@ -19,10 +19,8 @@ import { BotMark } from "~/features/messages/components/BotMark";
 import { MessageBody } from "~/features/messages/components/MessageBody";
 import { MessageEditor } from "~/features/messages/components/MessageEditor";
 import { PENDING_SEQ } from "~/features/messages/messages-query";
-import { useSpace } from "~/features/personal/components/space-context";
-import { useRoomLink } from "~/features/personal/components/use-room-link";
-import { useSpaceApi } from "~/features/personal/components/use-space-api";
 import { useSession } from "~/features/session/components/use-session";
+import { useTRPC } from "~/platform/trpc-client";
 
 export function MessageItem({
   message,
@@ -35,9 +33,7 @@ export function MessageItem({
   newReplies?: boolean;
   inThread?: boolean;
 }) {
-  const trpc = useSpaceApi();
-  const roomLink = useRoomLink();
-  const space = useSpace();
+  const trpc = useTRPC();
   const queryClient = useQueryClient();
   const session = useSession();
   const { nameOf } = useMembers();
@@ -148,7 +144,9 @@ export function MessageItem({
           </EmojiPopover>
           {!inThread ? (
             <Link
-              {...roomLink(message.channelId, message.id)}
+              to="/c/$channelId"
+              params={{ channelId: message.channelId }}
+              search={{ thread: message.id }}
               aria-label="Reply in thread"
               title="Reply in thread"
               className="text-fg-subtle hover:text-fg hover:bg-raised rounded-control grid size-8 place-items-center"
@@ -167,7 +165,7 @@ export function MessageItem({
               <Pencil className="size-4" />
             </button>
           ) : null}
-          {mine || (space === "workspace" && session.isAdmin) ? (
+          {mine || session.isAdmin ? (
             <button
               type="button"
               aria-label={armed ? "Click again to delete" : "Delete"}
@@ -202,11 +200,12 @@ function ThreadLink({
   isNew: boolean;
 }) {
   const session = useSession();
-  const roomLink = useRoomLink();
   if (!message.replyCount) return null;
   return (
     <Link
-      {...roomLink(message.channelId, message.id)}
+      to="/c/$channelId"
+      params={{ channelId: message.channelId }}
+      search={{ thread: message.id }}
       className="text-caption rounded-control hover:bg-raised -ml-1.5 flex w-fit items-center gap-2 px-1.5 py-0.5"
     >
       <span className="text-accent font-semibold">

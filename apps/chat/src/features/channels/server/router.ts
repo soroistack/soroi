@@ -13,7 +13,11 @@ import {
   updateChannel,
 } from "~/features/channels/server/service";
 import { publish } from "~/features/live/server/live-bus";
-import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
+import {
+  createTRPCRouter,
+  memberProcedure,
+  userProcedure,
+} from "~/platform/trpc";
 
 const channelId = z.object({ channelId: z.uuid() });
 
@@ -40,8 +44,9 @@ export const openChannel = (procedure: SpaceProcedure) => ({
 export const channelsRouter = createTRPCRouter({
   ...openChannel(memberProcedure),
   sidebar: memberProcedure.query(({ ctx }) => sidebar(ctx.db, ctx.actor)),
-  unreadByWorkspace: memberProcedure.query(({ ctx }) =>
-    unreadChannelCounts(ctx.db, ctx.actor.userId),
+  // The header shows it in personal chats too, also to a person without a workspace.
+  unreadByWorkspace: userProcedure.query(({ ctx }) =>
+    unreadChannelCounts(ctx.db, ctx.user.id),
   ),
   browse: memberProcedure.query(({ ctx }) => browseChannels(ctx.db, ctx.actor)),
   create: memberProcedure

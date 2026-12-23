@@ -1,6 +1,7 @@
 import type { CallView } from "~/features/calls/server/views";
 import type { Actor } from "~/platform/actor";
 import type { Db, DbOrTx } from "~/platform/db";
+import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { queueBridgeJobs, wakeBridges } from "~/features/bridges/server/jobs";
@@ -38,7 +39,21 @@ export type AttachmentView = {
   height: number | null;
 };
 
-function view(row: MessageRow, files: AttachmentView[], call: CallView | null) {
+/** The message that a message in a personal chat answers. */
+export type ReplyView = {
+  id: string;
+  authorId: string;
+  body: string;
+  fileName: string | null;
+  deleted: boolean;
+};
+
+function view(
+  row: MessageRow,
+  files: AttachmentView[],
+  call: CallView | null,
+  replyTo: ReplyView | null,
+) {
   const deleted = Boolean(row.deletedAt);
   return {
     id: row.id,
@@ -59,14 +74,34 @@ function view(row: MessageRow, files: AttachmentView[], call: CallView | null) {
     reactions: deleted ? [] : row.reactions,
     attachments: deleted ? [] : files,
     call,
+    replyTo,
   };
 }
 
 export type MessageView = ReturnType<typeof view>;
 
+async function quotedMessages(db: DbOrTx, rows: MessageRow[]) {
+  const ids = rows.flatMap((row) => (row.replyToId ? [row.replyToId] : []));
+  if (!ids.length) return new Map<string, ReplyView>();
+  const quoted = await db
+    .select({
+      id: message.id,
+      authorId: message.authorId,
+      body: message.body,
+      deleted: sql<boolean>`${message.deletedAt} is not null`,
+      fileName: sql<string | null>`(
+        select a.name from ${attachment} a
+        where a.message_id = ${message.id} order by a.created_at limit 1)`,
+    })
+    .from(message)
+    .where(inArray(message.id, ids));
+  return new Map(quoted.map((row) => [row.id, row]));
+}
+
 async function viewsOf(db: DbOrTx, actor: Actor, rows: MessageRow[]) {
   const ids = rows.map((row) => row.id);
   const calls = await callsOfMessages(db, actor, ids);
+  const quoted = await quotedMessages(db, rows);
   const files = ids.length
     ? await db
         .select({
@@ -89,6 +124,7 @@ async function viewsOf(db: DbOrTx, actor: Actor, rows: MessageRow[]) {
         .filter((file) => file.messageId === row.id)
         .map(({ messageId: _messageId, ...file }) => file),
       calls.get(row.id) ?? null,
+      quoted.get(row.replyToId ?? "") ?? null,
     ),
   );
 }
@@ -177,6 +213,8 @@ export type SendInput = {
   id?: string;
   channelId: string;
   parentId?: string | null;
+  /** The message this one answers. Personal chats have this in place of threads. */
+  replyToId?: string | null;
   body: string;
   attachmentIds?: string[];
   via?: string | null;
@@ -233,6 +271,13 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
     });
   if (!member) await joinChannel(db, actor, room.id);
 
+  const personal = room.workspaceId === PERSONAL_SPACE;
+  if (personal ? input.parentId : input.replyToId)
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "You cannot answer like this here.",
+    });
+
   let root: MessageRow | null = null;
   if (input.parentId) {
     const [found] = await db
@@ -244,6 +289,24 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
     if (!found || found.parentId || found.deletedAt)
       throw new TRPCError({ code: "NOT_FOUND", message: "No such thread." });
     root = found;
+  }
+
+  if (input.replyToId) {
+    const [found] = await db
+      .select({ id: message.id })
+      .from(message)
+      .where(
+        and(
+          eq(message.id, input.replyToId),
+          eq(message.channelId, room.id),
+          isNull(message.deletedAt),
+        ),
+      );
+    if (!found)
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "The message you answer is not there any more.",
+      });
   }
 
   // In a direct message or group only its people can be mentioned: nobody else may read it.
@@ -260,10 +323,9 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
   ]);
   notify.delete(actor.userId);
   if (room.kind === "group") {
-    // Someone who wrote in the thread may have left the group. Someone who blocked the author gets no notice.
-    const blockers = await blockersOf(db, actor.userId, audience!);
-    for (const id of notify)
-      if (!audience!.includes(id) || blockers.includes(id)) notify.delete(id);
+    // Someone who blocked the author gets no notice.
+    for (const id of await blockersOf(db, actor.userId, audience!))
+      notify.delete(id);
   }
 
   let queued = 0;
@@ -276,6 +338,7 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
         workspaceId: actor.workspaceId,
         channelId: room.id,
         parentId: root?.id ?? null,
+        replyToId: input.replyToId ?? null,
         authorId: actor.userId,
         body,
         mentions,

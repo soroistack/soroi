@@ -140,6 +140,13 @@ export async function sidebar(db: DbOrTx, actor: Actor) {
   return joinedChannels(db, actor);
 }
 
+export type LastMessage = {
+  authorId: string;
+  body: string;
+  createdAt: Date;
+  fileName: string | null;
+};
+
 /** Everything the person is in, in their workspace or in the personal space. Groups come with the directs. */
 export async function joinedChannels(db: DbOrTx, actor: Actor) {
   const me = actor.userId;
@@ -199,6 +206,8 @@ export async function joinedChannels(db: DbOrTx, actor: Actor) {
     ...row,
     unread: row.unread || row.notices > 0,
     people: row.kind === "channel" ? [] : peopleOf(row.id),
+    // Only the list of personal chats shows it (`personalChats`).
+    last: null as LastMessage | null,
   }));
   return {
     channels: items.filter((row) => row.kind === "channel"),

@@ -16,9 +16,7 @@ export function BlockedPeople() {
   if (!data.length) return null;
   return (
     <section className="flex flex-col gap-1">
-      <h2 className="font-display text-base font-medium tracking-tight">
-        Blocked people
-      </h2>
+      <h3 className="text-sm font-semibold">Blocked people</h3>
       <ul className="flex flex-col">
         {data.map((person) => (
           <li

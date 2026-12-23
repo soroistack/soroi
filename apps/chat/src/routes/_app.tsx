@@ -13,7 +13,11 @@ export const Route = createFileRoute("/_app")({
     if (!session && location.pathname === "/")
       return { session: null as unknown as SessionData, landing: true };
     if (!session) throw redirect({ href: accountLoginUrl(location.href) });
-    if (!session.workspace) throw redirect({ to: "/personal" });
+    if (
+      !session.workspace ||
+      (location.pathname === "/" && session.lastSpace === "personal")
+    )
+      throw redirect({ to: "/personal" });
     return { session, landing: false };
   },
   loader: async ({ context }) => {

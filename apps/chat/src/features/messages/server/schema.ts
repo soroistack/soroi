@@ -29,6 +29,8 @@ export const message = chatSchema.table(
       .references(() => channel.id, { onDelete: "cascade" }),
     // The thread's first message. Null for a message in the channel itself.
     parentId: uuid(),
+    // The message this one answers, in a personal chat. Both are in the chat itself.
+    replyToId: uuid(),
     authorId: uuid().notNull(),
     // Plain text. A mention is stored as <@user-id>, so a renamed person shows the new name.
     body: text().notNull(),

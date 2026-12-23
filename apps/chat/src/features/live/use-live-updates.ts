@@ -39,19 +39,11 @@ export function useLiveUpdates() {
           );
           void queryClient.invalidateQueries(personal.waiting.pathFilter());
         }
-        if (event.kind !== "read") {
+        if (event.kind !== "read")
           void queryClient.invalidateQueries(
             personal.messages.list.infiniteQueryFilter({
               channelId: event.channelId,
             }),
-          );
-          void queryClient.invalidateQueries(
-            personal.messages.thread.pathFilter(),
-          );
-        }
-        if (event.kind === "message")
-          void queryClient.invalidateQueries(
-            personal.messages.activity.pathFilter(),
           );
         return;
       }

@@ -29,51 +29,44 @@ export function ReceivedRequests() {
   );
   if (!data.received.length && !data.invites.length) return null;
   return (
-    <section className="flex flex-col gap-1">
-      <h2 className="font-display text-base font-medium tracking-tight">
-        Waiting for you
-      </h2>
-      <ul className="flex flex-col">
-        {data.received.map((request) => (
-          <AnswerRow
-            key={request.id}
-            from={request.from}
-            busy={answer.isPending}
-            onAnswer={(value) =>
-              answer.mutate({ id: request.id, answer: value })
-            }
-          >
-            <p>
-              <span className="font-semibold">{request.from.name}</span> wants
-              to chat with you
-            </p>
-            <p className="text-fg-subtle text-caption break-all">
-              {request.email}
-            </p>
-          </AnswerRow>
-        ))}
-        {data.invites.map((invite) => (
-          <AnswerRow
-            key={invite.channelId}
-            from={invite.from}
-            busy={answerGroup.isPending}
-            onAnswer={(value) =>
-              answerGroup.mutate({
-                channelId: invite.channelId,
-                answer: value,
-              })
-            }
-          >
-            <p>
-              <span className="font-semibold">{invite.from.name}</span> invites
-              you to <span className="font-semibold">{invite.name}</span>
-            </p>
-            <p className="text-fg-subtle text-caption">
-              In the group: {invite.people.map((item) => item.name).join(", ")}
-            </p>
-          </AnswerRow>
-        ))}
-      </ul>
-    </section>
+    <ul className="mb-2 flex flex-col gap-1.5" aria-label="Waiting for you">
+      {data.received.map((request) => (
+        <AnswerRow
+          key={request.id}
+          from={request.from}
+          busy={answer.isPending}
+          onAnswer={(value) => answer.mutate({ id: request.id, answer: value })}
+        >
+          <p>
+            <span className="font-semibold">{request.from.name}</span> wants to
+            chat with you
+          </p>
+          <p className="text-fg-subtle text-caption break-all">
+            {request.email}
+          </p>
+        </AnswerRow>
+      ))}
+      {data.invites.map((invite) => (
+        <AnswerRow
+          key={invite.channelId}
+          from={invite.from}
+          busy={answerGroup.isPending}
+          onAnswer={(value) =>
+            answerGroup.mutate({
+              channelId: invite.channelId,
+              answer: value,
+            })
+          }
+        >
+          <p>
+            <span className="font-semibold">{invite.from.name}</span> invites
+            you to <span className="font-semibold">{invite.name}</span>
+          </p>
+          <p className="text-fg-subtle text-caption">
+            In the group: {invite.people.map((item) => item.name).join(", ")}
+          </p>
+        </AnswerRow>
+      ))}
+    </ul>
   );
 }

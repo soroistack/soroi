@@ -30,6 +30,7 @@ export const messagesRouter = (procedure: SpaceProcedure) =>
           id: z.uuid().optional(),
           channelId: z.uuid(),
           parentId: z.uuid().nullish(),
+          replyToId: z.uuid().nullish(),
           body: z.string().max(MAX_BODY + 1000),
           attachmentIds: z.array(z.uuid()).max(10).optional(),
         }),

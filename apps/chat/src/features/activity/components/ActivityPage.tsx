@@ -6,14 +6,12 @@ import { shortStamp } from "~/features/clock/format";
 import { useMembers } from "~/features/members/components/use-members";
 import { AuthorAvatar } from "~/features/messages/components/AuthorAvatar";
 import { messagePlainText } from "~/features/messages/message-text";
-import { useRoomLink } from "~/features/personal/components/use-room-link";
-import { useSpaceApi } from "~/features/personal/components/use-space-api";
 import { useSession } from "~/features/session/components/use-session";
+import { useTRPC } from "~/platform/trpc-client";
 
 // Mentions, direct messages and replies in your threads, newest first.
 export function ActivityPage() {
-  const trpc = useSpaceApi();
-  const roomLink = useRoomLink();
+  const trpc = useTRPC();
   const session = useSession();
   const { nameOf } = useMembers();
   const list = useSuspenseInfiniteQuery(activityQuery(trpc));
@@ -37,13 +35,13 @@ export function ActivityPage() {
                 ? "mentioned you"
                 : item.parentId
                   ? "replied in a thread"
-                  : item.channelKind === "group"
-                    ? "wrote"
-                    : "wrote to you";
+                  : "wrote to you";
               return (
                 <li key={item.id}>
                   <Link
-                    {...roomLink(item.channelId, item.parentId ?? undefined)}
+                    to="/c/$channelId"
+                    params={{ channelId: item.channelId }}
+                    search={item.parentId ? { thread: item.parentId } : {}}
                     className="rounded-panel bg-surface/70 hover:bg-surface flex gap-3 px-4 py-3 transition-colors"
                   >
                     <AuthorAvatar message={item} />
@@ -56,9 +54,7 @@ export function ActivityPage() {
                         {reason}
                         {item.channelKind === "channel"
                           ? ` in #${item.channelName}`
-                          : item.channelKind === "group"
-                            ? ` in ${item.channelName}`
-                            : ""}
+                          : ""}
                         <span className="text-fg-subtle">
                           {" "}
                           · {shortStamp(item.createdAt, session.timeZone)}

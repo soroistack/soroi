@@ -1,46 +1,23 @@
 import { AppHeader } from "@soroi/ui";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
 import { IncomingCalls } from "~/features/calls/components/IncomingCalls";
 import { Sidebar } from "~/features/channels/components/Sidebar";
 import { useLiveUpdates } from "~/features/live/use-live-updates";
-import { SpaceSwitch } from "~/features/personal/components/SpaceSwitch";
-import { openWorkspace, signOut } from "~/features/session/functions";
+import { signOut } from "~/features/session/functions";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
+import { useHeaderWorkspaces } from "~/features/shell/components/use-header-workspaces";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
-import { useTRPC } from "~/platform/trpc-client";
 
 export function AppShell() {
   const { session } = useRouteContext({ from: "/_app" });
-  const trpc = useTRPC();
-  const { data: unread } = useSuspenseQuery(
-    trpc.channels.unreadByWorkspace.queryOptions(),
-  );
+  const workspaces = useHeaderWorkspaces();
   useLiveUpdates();
   return (
     <div className="flex h-dvh flex-col">
       <AppHeader
         app="chat"
         domain={SOROI_DOMAIN}
-        workspaces={{
-          workspaces: session.workspaces.map((workspace) => ({
-            ...workspace,
-            itemCount: unread[workspace.id] ?? 0,
-          })),
-          currentId: session.workspace?.id ?? null,
-          onSwitch: openWorkspace,
-          reloadTo: "/",
-          itemNoun: { one: "unread chat", other: "unread chats" },
-          alertElsewhere: true,
-        }}
-        mobileNav={
-          session.workspace ? (
-            <SpaceSwitch
-              workspace={session.workspace}
-              className="mx-2 my-1.5 flex-1"
-            />
-          ) : null
-        }
+        workspaces={workspaces}
         actions={<CommandPalette />}
         user={session.user}
         onSignOut={signOut}

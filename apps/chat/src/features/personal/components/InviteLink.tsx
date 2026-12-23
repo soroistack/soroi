@@ -21,9 +21,7 @@ export function InviteLink() {
   );
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="font-display text-base font-medium tracking-tight">
-        Your invite link
-      </h2>
+      <h3 className="text-sm font-semibold">Your invite link</h3>
       {link ? (
         <>
           <div className="flex items-center gap-2">
