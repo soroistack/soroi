@@ -369,6 +369,20 @@ export async function soroiWorkspaceSlug(userId: string, workspaceId: string) {
   return find();
 }
 
+/** The e-mail a person picked for the workspace of a namespace, or null. Commits show it to everyone. */
+export async function workspaceEmail(namespaceId: number, userId: string) {
+  const [namespace] = await db
+    .select({ workspaceId: namespaces.soroiWorkspaceId })
+    .from(namespaces)
+    .where(eq(namespaces.id, namespaceId));
+  if (!namespace?.workspaceId) return null;
+  const [member] = (await soroi().client`
+    select to_jsonb(m) ->> 'email' as email from auth.members m
+    where m.workspace_id = ${namespace.workspaceId}::uuid and m.user_id::text = ${userId}
+  `) as { email: string | null }[];
+  return member?.email ?? null;
+}
+
 /** The Soroi workspace id of a Git workspace slug, or null for a namespace made in Git. */
 export async function soroiWorkspaceIdOf(slug: string) {
   const [row] = await db

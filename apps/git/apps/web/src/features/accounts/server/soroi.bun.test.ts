@@ -30,10 +30,11 @@ describe.skipIf(!pgUrl)("syncSoroiUser", () => {
     process.env.PLAINGIT_URL = "http://git.soroi.localhost:3000";
     process.env.SOROI_AUTH_DATABASE_URL = pgUrl;
     process.env.SOROI_AUTH_SECRET = "test-secret-test-secret-test-secret";
-    const { syncSoroiUser } = await import("~/features/accounts/server/soroi");
+    const { syncSoroiUser, workspaceEmail } =
+      await import("~/features/accounts/server/soroi");
     const { user } = await import("~/features/accounts/server/auth-schema");
     const { db } = await import("~/platform/db");
-    return { syncSoroiUser, user, db };
+    return { syncSoroiUser, workspaceEmail, user, db };
   }
 
   const emailOf = async (id: string) => {
@@ -50,7 +51,7 @@ describe.skipIf(!pgUrl)("syncSoroiUser", () => {
       create schema auth;
       create table auth.users (id uuid primary key, email text not null, name text);
       create table auth.workspaces (id uuid primary key, name text not null);
-      create table auth.members (workspace_id uuid not null, user_id uuid not null, role text not null);
+      create table auth.members (workspace_id uuid not null, user_id uuid not null, role text not null, email text);
     `);
     await client`insert into auth.workspaces values (${workspace}::uuid, 'Work')`;
     for (const [id, email] of [
@@ -64,8 +65,19 @@ describe.skipIf(!pgUrl)("syncSoroiUser", () => {
 
   const join = async (id: string, email: string) => {
     await client`insert into auth.users values (${id}::uuid, ${email}, null)`;
-    await client`insert into auth.members values (${workspace}::uuid, ${id}::uuid, 'member')`;
+    await client`insert into auth.members (workspace_id, user_id, role) values (${workspace}::uuid, ${id}::uuid, 'member')`;
   };
+
+  test("a merge commit gets the e-mail picked for the workspace", async () => {
+    const { syncSoroiUser, workspaceEmail, db } = await load();
+    const { namespaces } = await import("~/features/repos/server/schema");
+    await syncSoroiUser(ann, 0);
+    const [namespace] = await db.select().from(namespaces);
+    const id = namespace?.id ?? 0;
+    expect(await workspaceEmail(id, ann)).toBeNull();
+    await client`update auth.members set email = 'ann@picked.test' where user_id = ${ann}::uuid`;
+    expect(await workspaceEmail(id, ann)).toBe("ann@picked.test");
+  });
 
   test("an address that moves to another account moves here too", async () => {
     const { syncSoroiUser } = await load();

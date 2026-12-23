@@ -8,6 +8,7 @@ import type { Role } from "~/features/repos/repos";
 import type { Failure, Repo } from "~/features/repos/server/service";
 import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { user } from "~/features/accounts/server/auth-schema";
+import { workspaceEmail } from "~/features/accounts/server/soroi";
 import { rangeLog } from "~/features/browse/server/log";
 import { renderComment } from "~/features/browse/server/markdown";
 import { branchSha, mergeBase } from "~/features/browse/server/refs";
@@ -20,6 +21,7 @@ import {
 import { roleAtLeast } from "~/features/repos/repos";
 import { repos } from "~/features/repos/server/schema";
 import { db, first, run, withTransaction } from "~/platform/db";
+import { suiteMode } from "~/platform/env";
 import { git } from "~/platform/git";
 
 export const ZERO_SHA = "0000000000000000000000000000000000000000";
@@ -322,13 +324,25 @@ export async function checkMerge(
   return { state: "ok", ...shas, tree };
 }
 
-async function identity(userId: string) {
+async function commitEmail(repo: Repo, userId: string, email: string) {
+  const picked = suiteMode
+    ? await workspaceEmail(repo.namespaceId, userId)
+    : null;
+  return picked ?? email;
+}
+
+async function identity(repo: Repo, userId: string) {
   const [row] = await db
     .select({ username: user.username, email: user.email })
     .from(user)
     .where(eq(user.id, userId))
     .limit(1);
-  return row ? { name: row.username ?? "", email: row.email } : null;
+  return row
+    ? {
+        name: row.username ?? "",
+        email: await commitEmail(repo, userId, row.email),
+      }
+    : null;
 }
 
 export interface MergeInput {
@@ -362,7 +376,10 @@ export async function mergeMr(
   if (check.state === "merged")
     return fail(400, "The target branch already has these commits");
 
-  const merger = { name: viewer.username, email: viewer.email };
+  const merger = {
+    name: viewer.username,
+    email: await commitEmail(repo, viewer.id, viewer.email),
+  };
   let author = merger;
   let message = `Merge branch '${mr.sourceBranch}' into '${mr.targetBranch}'\n\n${mr.title}\n\nMerge request !${mr.number}\n`;
   let parents = ["-p", check.targetSha, "-p", check.headSha];
@@ -374,7 +391,7 @@ export async function mergeMr(
     if (subjects.length > 0)
       message += `\n${subjects.map((c) => `* ${c.subject}`).join("\n")}\n`;
     parents = ["-p", check.targetSha];
-    const original = mr.authorId ? await identity(mr.authorId) : null;
+    const original = mr.authorId ? await identity(repo, mr.authorId) : null;
     if (original) author = original;
   }
   const commit = await git(repo.dir, ["commit-tree", check.tree, ...parents], {
