@@ -2,6 +2,7 @@ import type { AuditActor } from "~/features/audit/server/service";
 import type { ChargeGateway } from "~/features/billing/server/service";
 import type { OrderStatus } from "~/features/domains/domains";
 import type { DomainDeps } from "~/features/domains/server/domain-deps";
+import type { DeployEmail } from "~/features/email/server/send-email";
 import type { DbOrTx } from "~/platform/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { recordEvent } from "~/features/audit/server/service";
@@ -154,7 +155,19 @@ export async function refundOrder(
     });
     await alertOperators(deps, {
       subject: `Soroi Deploy: refund failed for ${order.domain}`,
-      text: `Soroi Deploy could not refund domain order ${order.id} (${order.domain}, ${order.amountCents} cents excl. VAT, invoice ${order.invoiceId}). Create a credit note with a refund for the invoice in Stripe by hand.\n\nReason for the refund: ${input.reason}`,
+      title: `Refund failed for ${order.domain}`,
+      mark: order.domain,
+      body: [
+        "Create a credit note with a refund for the invoice in Stripe by hand.",
+        {
+          facts: [
+            ["Order", order.id],
+            ["Invoice", order.invoiceId],
+            ["Amount", `${order.amountCents} cents excl. VAT`],
+            ["Reason for the refund", input.reason],
+          ],
+        },
+      ],
     });
     return failed;
   }
@@ -200,7 +213,7 @@ export async function releaseUnpaidOrder(
 
 export async function alertOperators(
   deps: Pick<DomainDeps, "config" | "sendEmail">,
-  email: { subject: string; text: string },
+  email: DeployEmail,
 ) {
   const { operatorEmails } = await deps.config();
   for (const to of operatorEmails) {
