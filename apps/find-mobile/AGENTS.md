@@ -23,13 +23,14 @@ The point of the app. Read `docs/battery.md` before you change anything in `feat
 - Android: a killed app does not wake for a geofence, so a foreground service runs `startLocationUpdatesAsync` with Balanced priority (Wi-Fi and cell, no GPS), 5 minutes and 100 m between fixes, and batches of 15 minutes and 300 m in the background.
 - GPS (`Accuracy.High`) runs only for a ping: a viewer opened the map and the server sent a silent push. At most one push per phone in 2 minutes (`PING_GAP_MS` on the server).
 - Opening the app sends one cheap fix and restarts a watch the system dropped (`use-open-fix.ts`).
-- Uploads that fail wait in `state.ts` (kv-store) and go with the next one.
+- iOS: put up the next fence before the upload. iOS may stop the app during a slow upload, and without a fence the chain ends.
+- Uploads that fail wait in `state.ts` (kv-store) and go with the next one. A refused upload (4xx) is dropped, or it would block every later one.
 - `state.ts` counts wake-ups, fixes, GPS fixes, uploads and pings per day. Settings shows them, for the battery test.
 
 ## Data rules
 
-- Sign-in uses PKCE like Split: the app opens Map's `/mobile` in the browser, gets a one-time code on `soroifind://connect` and swaps it at `POST /api/connect/token` for a Map API token (`mf_…`, scope `find`). The token lives in SecureStore with `AFTER_FIRST_UNLOCK`, because background tasks run while the phone is locked. A 401 signs the phone out and stops all location work.
-- The server keeps only the newest fix per person. No history. Turning sharing off (pause) drops the stored location at once. Sign-out drops it and the push token.
+- Sign-in uses PKCE like Split: the app opens Map's `/mobile` in the browser, gets a one-time code on `soroifind://connect` and swaps it at `POST /api/connect/token` for a Map API token (`mf_…`, scope `find`). The token lives in SecureStore with `AFTER_FIRST_UNLOCK`, because background tasks run while the phone is locked. A 401 signs the phone out, stops all location work and drops the waiting fixes, so the next account never sends them. Expo Go cannot sign in.
+- The server keeps only the newest fix per person. No history. Turning sharing off (pause) drops the stored location at once. Sign-out drops it and the push token, so it needs the server's answer. `live` in the shares answer says that the server still holds a location: then the switch shows on, also when this phone sends nothing.
 - Sharing is one way per row: an invite link (`/share/<code>`, one use, 7 days) lets the person who opens it see the sender. "Share my location back" adds the other direction.
 - `features/api/types.ts` copies `apps/map/src/features/find/find.ts`. `shared.test.ts` fails when they drift.
 - Pings go through the Expo push service. The message holds only `{ type: "fix" }`. Push tokens need an EAS project id (`extra.eas.projectId`, from `eas init`) and push credentials (APNs key, FCM). Without them Settings says "no push setup" and viewers see the last move.

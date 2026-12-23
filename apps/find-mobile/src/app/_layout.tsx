@@ -9,6 +9,7 @@ import { View } from "react-native";
 import { startSession, useSession } from "~/features/account/session";
 import { queryClient } from "~/features/api/queries";
 import { fonts, useColors, useIsDark } from "~/features/theme/theme";
+import { clearTracking } from "~/features/tracking/state";
 import { stopLocal } from "~/features/tracking/tracker";
 import { useOpenFix } from "~/features/tracking/use-open-fix";
 
@@ -59,6 +60,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (session.account === null) {
       queryClient.clear();
+      clearTracking();
       void stopLocal();
     }
   }, [session.account]);

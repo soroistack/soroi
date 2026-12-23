@@ -66,7 +66,8 @@ export function HomeScreen() {
   }
 
   const sharingWith = shares.data?.sharingWith.length ?? 0;
-  const mine = useSharingOn() && !shares.data?.paused;
+  const sharing = useSharingOn();
+  const mine = (sharing || shares.data?.live) && !shares.data?.paused;
   const status = !mine
     ? "Your location is off"
     : sharingWith === 0

@@ -1,5 +1,5 @@
 import type { LocationObject } from "expo-location";
-import type { Fix, FixSource } from "~/features/api/types";
+import type { Fix, FixSource, SaveResult } from "~/features/api/types";
 import type { Activity } from "~/features/tracking/plan";
 import { getBatteryLevelAsync } from "expo-battery";
 import {
@@ -21,7 +21,7 @@ import {
   stopLocationUpdatesAsync,
 } from "expo-location";
 import { Platform } from "react-native";
-import { call } from "~/features/api/client";
+import { call, isApiError } from "~/features/api/client";
 import {
   fenceRadius,
   mergeQueue,
@@ -29,6 +29,7 @@ import {
 } from "~/features/tracking/plan";
 import { registerPush, unregisterPush } from "~/features/tracking/push";
 import {
+  clearTracking,
   count,
   isSharing,
   lastSent,
@@ -70,16 +71,22 @@ const ANDROID_UPDATES = {
 // A precise fix for a viewer who waits. GPS may need a while outdoors and never comes indoors.
 const PRECISE_TIMEOUT_MS = 20_000;
 
+// iOS reports fractions of a millisecond. The server takes whole ones.
 const toFix = (location: LocationObject): Fix => ({
   lng: location.coords.longitude,
   lat: location.coords.latitude,
   accuracy: location.coords.accuracy ?? 100,
-  time: location.timestamp,
+  time: Math.round(location.timestamp),
 });
 
 async function balancedFix() {
   count("fixes");
-  return toFix(await getCurrentPositionAsync({ accuracy: Accuracy.Balanced }));
+  // On iOS a failed fix would end the fence chain, so an old one is better than none.
+  const location = await getCurrentPositionAsync({
+    accuracy: Accuracy.Balanced,
+  }).catch(() => getLastKnownPositionAsync());
+  if (!location) throw new Error("The phone does not know where it is.");
+  return toFix(location);
 }
 
 async function preciseFix() {
@@ -122,11 +129,11 @@ async function activity(): Promise<Activity | null> {
   return null;
 }
 
-/** Sends the fixes with any that waited for a network. Returns false when they must wait again. */
+/** Sends the fixes with any that waited for a network. Without a network they wait again. */
 async function send(fixes: Fix[], source: FixSource) {
   const all = mergeQueue(queued(), fixes);
   try {
-    await call("POST", "fixes", {
+    const { paused, kept } = await call<SaveResult>("POST", "fixes", {
       fixes: all,
       source,
       battery: await battery(),
@@ -134,12 +141,13 @@ async function send(fixes: Fix[], source: FixSource) {
     count("uploads");
     setQueued([]);
     const newest = all[all.length - 1];
-    if (newest) setLastSent(newest);
-    return true;
-  } catch {
+    if (kept && newest) setLastSent(newest);
+    // Turned off from another phone, or signed out there.
+    if (paused) await stopLocal();
+  } catch (error) {
     count("failedUploads");
-    setQueued(all);
-    return false;
+    if (isApiError(error, "unauthorized")) await stopLocal();
+    else setQueued(isApiError(error, "refused") || !isSharing() ? [] : all);
   }
 }
 
@@ -179,34 +187,34 @@ export async function startSharing(): Promise<StartResult> {
   if (!background.granted) return "no-background";
   // Optional: without it, fences size by speed.
   await requestMotionActivityPermissionsAsync().catch(() => null);
-  setSharing(true);
   await call("POST", "pause", { paused: false });
+  setSharing(true);
   await registerPush();
   const fix = await balancedFix();
-  await send([fix], "open");
   await ensureWatching(fix);
+  await send([fix], "open");
   return "on";
 }
 
 /** Stops all location work. The server drops the stored location at once. */
 export async function stopSharing() {
-  setSharing(false);
-  await stopWatching();
+  await stopLocal();
   await call("POST", "pause", { paused: true });
 }
 
-/** The phone is signed out (also when the server refused the token): no more location work. */
+/** No more location work, and no fixes left on the phone for the next upload or the next account. */
 export async function stopLocal() {
   setSharing(false);
+  setQueued([]);
   await stopWatching().catch(() => null);
 }
 
-/** Turns everything off on sign-out, before the token is gone. */
+/** Turns everything off on sign-out, before the token is gone. Throws when the server did not hear it. */
 export async function forgetTracking() {
-  setSharing(false);
-  await stopWatching().catch(() => null);
+  await stopLocal();
+  await call("POST", "forget");
   await unregisterPush().catch(() => null);
-  await call("POST", "forget").catch(() => null);
+  clearTracking();
 }
 
 /** iOS: the phone left the fence. One Wi-Fi fix, then a new fence around it. */
@@ -215,8 +223,11 @@ export async function onFenceExit() {
   count("wakes");
   const previous = lastSent();
   const fix = await balancedFix();
-  const [motion] = await Promise.all([activity(), send([fix], "move")]);
+  const motion = await activity();
+  if (!isSharing()) return;
+  // The fence first: iOS may stop the app while a slow upload runs, and the chain would end.
   await fenceAround(fix, fenceRadius(previous, fix, motion));
+  await send([fix], "move");
 }
 
 /** Android: a batch from the fused provider. Small moves inside the fix error stay on the phone. */
@@ -235,11 +246,16 @@ export async function onMoves(locations: LocationObject[]) {
 
 /** A viewer opened the map and the fix on the server was old. */
 export async function onPing() {
-  if (!isSharing()) return;
+  if (!isSharing()) {
+    // The server does not ask a paused phone, so it missed the "off". Tell it again.
+    await call("POST", "pause", { paused: true });
+    return;
+  }
   count("pings");
   const fix = await preciseFix();
-  await send([fix], "ping");
+  if (!isSharing()) return;
   if (Platform.OS === "ios") await fenceAround(fix, fenceRadius(null, fix));
+  await send([fix], "ping");
 }
 
 /** The owner opened the app. A cheap fix, and the watch starts again if the phone dropped it. */
@@ -248,7 +264,8 @@ export async function onOpen() {
   const permission = await getBackgroundPermissionsAsync();
   if (!permission.granted) return;
   const fix = await balancedFix();
+  if (!isSharing()) return;
+  await ensureWatching(fix);
   if (worthSending(lastSent(), fix) || queued().length)
     await send([fix], "open");
-  await ensureWatching(fix);
 }

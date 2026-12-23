@@ -3,8 +3,9 @@ import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { signOut, useSession } from "~/features/account/session";
+import { isApiError } from "~/features/api/client";
 import { fonts, radius, useColors } from "~/features/theme/theme";
-import { clearTracking, dayLogs, pushState } from "~/features/tracking/state";
+import { dayLogs, pushState } from "~/features/tracking/state";
 import { forgetTracking } from "~/features/tracking/tracker";
 import { Button } from "~/features/ui/components/Button";
 import { SectionLabel } from "~/features/ui/components/SectionLabel";
@@ -43,8 +44,18 @@ export function SettingsScreen() {
           style: "destructive",
           onPress: async () => {
             setBusy(true);
-            await forgetTracking();
-            clearTracking();
+            try {
+              await forgetTracking();
+            } catch (error) {
+              // A refused token signs the phone out by itself.
+              if (!isApiError(error, "unauthorized"))
+                Alert.alert(
+                  "Could not sign out",
+                  "Soroi did not answer, so people may still see your last location. Try again with a network.",
+                );
+              setBusy(false);
+              return;
+            }
             await signOut();
           },
         },

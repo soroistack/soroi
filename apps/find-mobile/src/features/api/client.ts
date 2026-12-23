@@ -5,7 +5,8 @@ import { currentAccount, signOut } from "~/features/account/session";
 // (`mf_…`) as `Authorization: Bearer`. Background tasks run without the screens, so they
 // read the account from SecureStore.
 
-export type ApiErrorKind = "unauthorized" | "network" | "server";
+// "refused": the server answered 4xx, so the same request will never work.
+export type ApiErrorKind = "unauthorized" | "refused" | "network" | "server";
 export type ApiError = Error & { kind: ApiErrorKind };
 
 export function apiError(kind: ApiErrorKind, message: string): ApiError {
@@ -55,7 +56,7 @@ export async function call<T>(
   }
   if (!res.ok)
     throw apiError(
-      "server",
+      res.status < 500 ? "refused" : "server",
       data.error ?? `The server answered ${res.status}.`,
     );
   return data;

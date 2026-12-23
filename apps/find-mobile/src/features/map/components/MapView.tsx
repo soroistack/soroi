@@ -10,6 +10,10 @@ const RefWebView = NativeWebView as unknown as ComponentType<
   ComponentProps<typeof NativeWebView> & { ref?: Ref<WebViewHandle | null> }
 >;
 
+// The app keeps sending people's positions to the page in the WebView, so it must stay our page.
+// Other links, like the map credits, open in the browser.
+const OWN_PAGES = [MAP_URL];
+
 // The map page of the Soroi Map server, full screen. The page draws the people, so the app
 // needs no map SDK.
 export function MapView({
@@ -28,7 +32,7 @@ export function MapView({
         source={{ uri: `${MAP_URL}/embed?theme=${dark ? "dark" : "light"}` }}
         onMessage={(event) => onMessage(event.nativeEvent.data)}
         style={{ backgroundColor: colors.canvas }}
-        originWhitelist={["https://*", "http://*"]}
+        originWhitelist={OWN_PAGES}
         javaScriptEnabled
         geolocationEnabled={false}
         bounces={false}

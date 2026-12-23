@@ -1,3 +1,4 @@
+import type { Shares } from "~/features/api/types";
 import type { StartResult } from "~/features/tracking/tracker";
 import { useState } from "react";
 import { getStringAsync } from "expo-clipboard";
@@ -24,7 +25,7 @@ import {
 import { ContactRow } from "~/features/people/components/ContactRow";
 import { inviteCode } from "~/features/people/invite-code";
 import { fonts, radius, useColors } from "~/features/theme/theme";
-import { useSharingOn } from "~/features/tracking/state";
+import { isSharing, useSharingOn } from "~/features/tracking/state";
 import { startSharing, stopSharing } from "~/features/tracking/tracker";
 import { Button } from "~/features/ui/components/Button";
 import { ScreenState } from "~/features/ui/components/ScreenState";
@@ -45,7 +46,7 @@ export function PeopleScreen() {
   const [switching, setSwitching] = useState(false);
   const [denied, setDenied] = useState<string | null>(null);
   const [link, setLink] = useState("");
-  const [shareBack, setShareBack] = useState(true);
+  const [shareBack, setShareBack] = useState(false);
   const invite = useCreateInvite();
   const accept = useAcceptInvite();
   const stop = useStopSharing();
@@ -59,6 +60,10 @@ export function PeopleScreen() {
         const result = await startSharing();
         if (result !== "on") setDenied(DENIED[result]);
       } else await stopSharing();
+      queryClient.setQueryData<Shares>(
+        ["shares"],
+        (old) => old && { ...old, paused: !isSharing(), live: isSharing() },
+      );
       void queryClient.invalidateQueries({ queryKey: ["shares"] });
     } catch (error) {
       Alert.alert(
@@ -119,7 +124,9 @@ export function PeopleScreen() {
     );
 
   const { sharingWith, seeing } = shares.data;
-  const on = sharing && !shares.data.paused;
+  // The server can still show a location when this phone is off: it did not hear the "off",
+  // another phone shares, or the app was installed again.
+  const on = (sharing || shares.data.live) && !shares.data.paused;
 
   return (
     <ScrollView
@@ -137,9 +144,11 @@ export function PeopleScreen() {
               Share my location
             </Text>
             <Text style={[styles.muted, { color: colors.fgMuted }]}>
-              {on
-                ? "Sent when you move, and when someone opens the map."
-                : "Off. Nobody sees where you are."}
+              {!on
+                ? "Off. Nobody sees where you are."
+                : sharing
+                  ? "Sent when you move, and when someone opens the map."
+                  : "Not sent from this phone, but people still see your last location. Turn off to remove it."}
             </Text>
           </View>
           <Switch
