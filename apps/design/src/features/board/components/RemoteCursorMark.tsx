@@ -1,4 +1,4 @@
-// Another person's pointer on the board, drawn at screen size like in Figma.
+// Another person's pointer on the board, drawn at screen size like in Figma. left and top are CSS lengths.
 export function RemoteCursorMark({
   name,
   hue,
@@ -7,14 +7,14 @@ export function RemoteCursorMark({
 }: {
   name: string;
   hue: number;
-  left: number;
-  top: number;
+  left: string;
+  top: string;
 }) {
   const color = `oklch(0.62 0.17 ${hue})`;
   return (
     <div
-      className="pointer-events-none absolute top-0 left-0 transition-transform duration-100 ease-linear"
-      style={{ transform: `translate(${left}px, ${top}px)` }}
+      className="pointer-events-none absolute top-0 left-0 transition-transform duration-(--cursor-glide,100ms) ease-out"
+      style={{ transform: `translate(${left}, ${top})` }}
     >
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
         <path
