@@ -349,8 +349,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   errors: {
-    title: "What breaks in your apps, in one place",
-    lead: "Errors from inside your code, uptime checks from outside, and a public status page that tells your customers what you are fixing.",
+    title: "What broke, where, and when",
+    lead: "Soroi Monitor checks your sites, catches the errors in your code and gives your customers a status page.",
     description:
       "Soroi Monitor collects errors from your apps, checks your sites on an interval, and shows public status pages with incidents and postmortems.",
     mainAlt: "The Soroi Monitor inbox of a project with its issues",
