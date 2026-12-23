@@ -183,8 +183,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   sheets: {
-    title: "Spreadsheets for the whole team",
-    lead: "Tabs, formulas and the keys you already know. Paste from any other spreadsheet.",
+    title: "Watch the total keep up",
+    lead: "Type what things cost and click the cells to add up. Change a price later, and every sum that needs it is right again.",
     description:
       "Soroi Sheets keeps your workspace's spreadsheets: tabs, formulas, CSV files and copy and paste with other spreadsheet apps.",
     mainAlt: "A budget in Soroi Sheets with sums in the last row",
