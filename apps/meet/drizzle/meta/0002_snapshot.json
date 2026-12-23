@@ -1,68 +1,9 @@
 {
-  "id": "bc58da46-2587-42bb-b1ba-540df1d51234",
+  "id": "43d384e3-1f0a-452e-84cf-caf57c29fae8",
   "prevId": "1cae7940-46a1-4812-b858-10863118e832",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "meet.chat_call": {
-      "name": "chat_call",
-      "schema": "meet",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "workspace_id": {
-          "name": "workspace_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "code": {
-          "name": "code",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "title": {
-          "name": "title",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "chat_call_code_unique": {
-          "name": "chat_call_code_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "code"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "meet.meeting": {
       "name": "meeting",
       "schema": "meet",
@@ -215,19 +156,25 @@
           "notNull": true,
           "default": "now()"
         },
-        "transcript_on": {
-          "name": "transcript_on",
+        "summary_on": {
+          "name": "summary_on",
           "type": "boolean",
           "primaryKey": false,
-          "notNull": true,
-          "default": false
+          "notNull": false
         },
-        "board_on": {
-          "name": "board_on",
-          "type": "boolean",
+        "language": {
+          "name": "language",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": false
+          "default": "'en-US'"
+        },
+        "summary": {
+          "name": "summary",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
         },
         "board": {
           "name": "board",
@@ -235,12 +182,23 @@
           "primaryKey": false,
           "notNull": false
         },
-        "board_revision": {
-          "name": "board_revision",
-          "type": "integer",
+        "agent_id": {
+          "name": "agent_id",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true,
-          "default": 0
+          "notNull": false
+        },
+        "agent_name": {
+          "name": "agent_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "agent_seen_at": {
+          "name": "agent_seen_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -379,12 +337,19 @@
           "primaryKey": true,
           "notNull": true
         },
-        "always_transcribe": {
-          "name": "always_transcribe",
+        "always_summarize": {
+          "name": "always_summarize",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
           "default": false
+        },
+        "language": {
+          "name": "language",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'en-US'"
         }
       },
       "indexes": {},

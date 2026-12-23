@@ -27,7 +27,8 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 - New meeting opens a call at once. Plan makes a meeting with a time; its Calendar button opens Soroi Calendar with the event filled in and the link as the place.
 - The page before the call shows the camera, the microphone and camera toggles and the name. Guests type a name; nothing to install, no account.
 - In the call: a grid of everyone, who is talking, who has the microphone off, who is a guest. A shared screen fills the main area.
-- MCP tools for the user's own agent: `list_meetings`, `create_meeting`.
+- AI summary: a host turns it on in the call, and the host's own agent writes a summary and draws a whiteboard while people talk. Click the AI's tile to see both; later they are on the meeting's page.
+- MCP tools for the user's own agent: `list_meetings`, `create_meeting`, `follow_call`, `write_summary`, `draw_whiteboard`, `read_summary`.
 
 ## Media server
 

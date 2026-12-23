@@ -10,7 +10,8 @@ import { useTRPC } from "~/platform/trpc-client";
 export type JoinedCall = {
   serverUrl: string;
   token: string;
-  // Opens the notes of this call. See features/notes/server/ticket.ts. A call from Chat has no notes.
+  // Shows who this browser is in this call. See features/summary/server/ticket.ts.
+  // A call from Soroi Chat has none, because it has no AI summary.
   ticket: string | null;
   camera: boolean;
   microphone: boolean;
