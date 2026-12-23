@@ -1,9 +1,10 @@
 // The places outside Soroi where customers write.
-export const CHANNEL_KINDS = ["messenger"] as const;
+export const CHANNEL_KINDS = ["messenger", "instagram"] as const;
 export type ChannelKind = (typeof CHANNEL_KINDS)[number];
 
 export const CHANNEL_NAMES: Record<ChannelKind, string> = {
   messenger: "Messenger",
+  instagram: "Instagram",
 };
 
 export function isChannelKind(value: string): value is ChannelKind {

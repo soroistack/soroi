@@ -314,3 +314,66 @@ describe("Messenger", () => {
     );
   });
 });
+
+describe("Instagram", () => {
+  const page = PAGES[0]!;
+  const instagram = page.instagram!;
+  const hanna = "1784630071925513";
+
+  it("connects only Pages with an Instagram account, and guards the Page across both", async () => {
+    const accounts = await loginAccounts(loginHeaders(mari, "instagram"), mari);
+    expect(accounts).toEqual([
+      {
+        externalId: instagram.id,
+        name: instagram.name,
+        handle: `@${instagram.username}`,
+      },
+    ]);
+    // The other workspace has this Page on Messenger.
+    await expect(connect(mari, "instagram", instagram.id)).rejects.toThrow(
+      /another Soroi workspace/,
+    );
+    const [taken] = await listChannels(db, other.workspaceId);
+    await disconnectChannel(db, other, taken!.id);
+    await connect(mari, "instagram", instagram.id);
+  });
+
+  it("carries a chat both ways and clears a message that the customer took back", async () => {
+    const { id } = await meta.write({
+      kind: "instagram",
+      customerId: hanna,
+      text: "Is this still in stock?",
+    });
+    const { conversation } = await chatOf("Hanna Vaher");
+    expect(conversation).toMatchObject({
+      channel: "instagram",
+      customerHandle: "@hanna.brews",
+    });
+    const answer = (body: string) =>
+      replyToConversation(db, mari, { number: conversation.number, body });
+    await answer("It is.");
+    expect(meta.thread("instagram", hanna).at(-1)!.text).toBe("It is.");
+    await expect(answer("õ".repeat(501))).rejects.toThrow(/two parts/);
+
+    await meta.unsend("instagram", hanna, id);
+    const after = await chatOf("Hanna Vaher");
+    expect(after.messages[0]).toMatchObject({
+      body: "",
+      deletedAt: expect.any(Date),
+    });
+    expect(JSON.stringify(after)).not.toContain("in stock");
+  });
+
+  it("leaves out the answers that Instagram sends back", async () => {
+    const before = await chatOf("Hanna Vaher");
+    await meta.post(
+      meta.pageEvent("instagram", {
+        sender: { id: instagram.id },
+        recipient: { id: hanna },
+        timestamp: Date.now(),
+        message: { mid: "echo-1", text: "It is.", is_echo: true },
+      }),
+    );
+    expect((await chatOf("Hanna Vaher")).messages).toEqual(before.messages);
+  });
+});

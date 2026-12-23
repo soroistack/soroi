@@ -2,7 +2,7 @@ import type { IncomingMessage } from "~/features/channels/server/receive";
 import type { MessageAttachment } from "~/features/conversations/server/schema";
 import { z } from "zod/v4";
 
-// The webhook events of Pages. Only the fields Support reads; Meta adds new ones without notice.
+// The webhook events of Pages and Instagram accounts. Only the fields Support reads; Meta adds new ones without notice.
 const attachmentSchema = z.object({
   type: z.string(),
   payload: z
@@ -18,6 +18,8 @@ const eventSchema = z.object({
       mid: z.string(),
       text: z.string().nullish(),
       is_echo: z.boolean().nullish(),
+      is_deleted: z.boolean().nullish(),
+      is_unsupported: z.boolean().nullish(),
       attachments: z.array(attachmentSchema).nullish(),
     })
     .nullish(),
@@ -34,6 +36,15 @@ const FILE_TYPES: Record<string, MessageAttachment["type"]> = {
   file: "file",
 };
 
+const SHARED: Record<string, string> = {
+  share: "Shared post",
+  post: "Shared post",
+  ig_post: "Shared post",
+  reel: "Shared reel",
+  ig_reel: "Shared reel",
+  story_mention: "Mention in a story",
+};
+
 function isWebLink(url: string) {
   return /^https?:\/\//i.test(url);
 }
@@ -43,7 +54,7 @@ function readAttachment(
   text: string,
 ): MessageAttachment[] {
   const url = item.payload?.url ?? undefined;
-  const name = item.payload?.title ?? undefined;
+  const name = item.payload?.title ?? SHARED[item.type];
   const type = FILE_TYPES[item.type];
   if (type && url) return [{ type, url, name }];
   if (url && isWebLink(url))
@@ -52,30 +63,40 @@ function readAttachment(
   return text ? [] : [{ type: "unsupported" }];
 }
 
+export type PageEvent =
+  | { type: "message"; message: IncomingMessage }
+  | { type: "unsend"; externalId: string };
+
 /** Reads one messaging event. Null for echoes, reads, reactions and everything else without a customer message. */
-export function readPageEvent(value: unknown): IncomingMessage | null {
+export function readPageEvent(value: unknown): PageEvent | null {
   const parsed = eventSchema.safeParse(value);
   if (!parsed.success) return null;
   const { sender, timestamp, message, postback } = parsed.data;
   const base = { customerRef: sender.id, at: new Date(timestamp) };
-  if (message && !message.is_echo) {
+  if (message?.is_echo) return null;
+  if (message?.is_deleted) return { type: "unsend", externalId: message.mid };
+  if (message) {
     const body = message.text ?? "";
+    const attachments = (message.attachments ?? []).flatMap((item) =>
+      readAttachment(item, body),
+    );
+    if (message.is_unsupported && !body && attachments.length === 0)
+      attachments.push({ type: "unsupported" });
     return {
-      ...base,
-      externalId: message.mid,
-      body,
-      attachments: (message.attachments ?? []).flatMap((item) =>
-        readAttachment(item, body),
-      ),
+      type: "message",
+      message: { ...base, externalId: message.mid, body, attachments },
     };
   }
   // A tap on a button, like Get started.
   if (postback?.title)
     return {
-      ...base,
-      externalId: postback.mid ?? `postback:${sender.id}:${timestamp}`,
-      body: postback.title,
-      attachments: [],
+      type: "message",
+      message: {
+        ...base,
+        externalId: postback.mid ?? `postback:${sender.id}:${timestamp}`,
+        body: postback.title,
+        attachments: [],
+      },
     };
   return null;
 }

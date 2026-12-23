@@ -1,4 +1,4 @@
-import { buttonVariants, cn } from "@soroi/ui";
+import { buttonVariants } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useHydrated, useNavigate, useSearch } from "@tanstack/react-router";
 import { ChannelIcon } from "~/features/channels/components/ChannelIcon";
@@ -6,6 +6,11 @@ import { ChannelItem } from "~/features/channels/components/ChannelItem";
 import { PickAccountDialog } from "~/features/channels/components/PickAccountDialog";
 import { SettingsSection } from "~/features/inbox/components/SettingsSection";
 import { useTRPC } from "~/platform/trpc-client";
+
+const CONNECTS = [
+  { kind: "messenger", label: "Connect Facebook Page" },
+  { kind: "instagram", label: "Connect Instagram" },
+] as const;
 
 const LOGIN_RESULTS = {
   off: "Meta is not set up on this server yet.",
@@ -25,7 +30,7 @@ export function ChannelsSection() {
   return (
     <SettingsSection
       title="Channels"
-      text="Messages to your Facebook Page come to this inbox, and your answers go back to the same chat. Meta takes answers for 24 hours after the customer's last message."
+      text="Messages to your Facebook Page and Instagram come to this inbox, and your answers go back to the same chat. Meta takes answers for 24 hours after the customer's last message."
     >
       {search.channels ? (
         <p
@@ -48,17 +53,20 @@ export function ChannelsSection() {
       ) : null}
       {!data.ready ? (
         <p className="text-fg-muted bg-raised/60 rounded-control px-3 py-2 text-sm">
-          Messenger is not set up on this server yet.
+          Messenger and Instagram are not set up on this server yet.
         </p>
       ) : data.canConnect ? (
         <div className="flex flex-wrap gap-2">
-          <a
-            href="/api/meta/connect?channel=messenger"
-            className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}
-          >
-            <ChannelIcon channel="messenger" />
-            Connect Facebook Page
-          </a>
+          {CONNECTS.map((item) => (
+            <a
+              key={item.kind}
+              href={`/api/meta/connect?channel=${item.kind}`}
+              className={buttonVariants({ variant: "secondary", size: "sm" })}
+            >
+              <ChannelIcon channel={item.kind} />
+              {item.label}
+            </a>
+          ))}
         </div>
       ) : (
         <p className="text-fg-muted text-sm">

@@ -31,14 +31,22 @@ export function PickAccountDialog({
   );
   return (
     <Modal title={`Connect ${CHANNEL_NAMES[kind]}`} onClose={onClose}>
+      {kind === "instagram" ? (
+        <p className="text-fg-muted text-sm">
+          Instagram gives messages only after one switch in its phone app:
+          Settings, Messages and story replies, Message controls, Connected
+          Tools, Allow Access to Messages.
+        </p>
+      ) : null}
       {accounts.isPending ? (
         <p className="text-fg-muted text-sm">Asking Facebook...</p>
       ) : accounts.isError ? (
         <p className="text-fg-muted text-sm">{accounts.error.message}</p>
       ) : accounts.data.length === 0 ? (
         <p className="text-fg-muted text-sm">
-          Facebook shared no Page with Soroi. Connect again and pick your Page
-          in the Facebook window.
+          {kind === "instagram"
+            ? "None of the Pages you shared has an Instagram account. Link a professional Instagram account to your Page first, then connect again."
+            : "Facebook shared no Page with Soroi. Connect again and pick your Page in the Facebook window."}
         </p>
       ) : (
         <ul className="flex flex-col gap-2">

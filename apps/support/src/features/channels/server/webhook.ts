@@ -11,6 +11,7 @@ import { updateProfile } from "~/features/channels/server/profile";
 import {
   announceChannelQuestion,
   receiveChannelMessage,
+  unsendChannelMessage,
 } from "~/features/channels/server/receive";
 import { channel } from "~/features/channels/server/schema";
 import { db as defaultDb } from "~/platform/db";
@@ -18,6 +19,11 @@ import { env } from "~/platform/env";
 
 // Meta's biggest batches are 3 MB.
 const MAX_BYTES = 4 * 1024 * 1024;
+
+const KINDS: Record<string, ChannelKind> = {
+  page: "messenger",
+  instagram: "instagram",
+};
 
 const webhookSchema = z.object({
   object: z.string(),
@@ -109,16 +115,18 @@ export async function handleMetaWebhook(request: Request, db: Db = defaultDb) {
     return new Response("Not JSON.", { status: 400 });
   }
   const parsed = webhookSchema.safeParse(json);
-  if (!parsed.success || parsed.data.object !== "page")
-    return Response.json({ ignored: true });
+  const kind = parsed.success ? KINDS[parsed.data.object] : undefined;
+  if (!parsed.success || !kind) return Response.json({ ignored: true });
 
   for (const entry of parsed.data.entry) {
-    const account = await connectedChannel(db, "messenger", entry.id);
+    const account = await connectedChannel(db, kind, entry.id);
     if (!account) continue;
     for (const event of entry.messaging ?? []) {
-      const incoming = readPageEvent(event);
-      if (!incoming) continue;
-      const received = await receiveChannelMessage(db, account, incoming);
+      const read = readPageEvent(event);
+      if (read?.type === "unsend")
+        await unsendChannelMessage(db, account, read.externalId);
+      if (read?.type !== "message") continue;
+      const received = await receiveChannelMessage(db, account, read.message);
       if (received) void finish(db, account, received);
     }
   }

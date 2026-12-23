@@ -158,7 +158,12 @@ function loginFailed(error: unknown, cookie: string) {
   return toSettings("channels=failed", cookie);
 }
 
-type Page = { id: string; name: string; access_token: string };
+type Page = {
+  id: string;
+  name: string;
+  access_token: string;
+  instagram_business_account?: { id: string; username?: string; name?: string };
+};
 
 async function pagesOf(token: string) {
   const pages: Page[] = [];
@@ -170,7 +175,8 @@ async function pagesOf(token: string) {
     }>("me/accounts", {
       token,
       query: {
-        fields: "id,name,access_token",
+        fields:
+          "id,name,access_token,instagram_business_account{id,username,name}",
         limit: "100",
         ...(after ? { after } : {}),
       },
@@ -200,14 +206,51 @@ function requireLogin(headers: Headers, actor: Actor) {
   return { kind: login.kind, token: login.token };
 }
 
+type LoginAccount = { account: ChannelAccount; pageToken: string };
+
+// An Instagram account sends and gets its messages through the Page it is linked to.
+async function accountsOf(kind: ChannelKind, token: string) {
+  const pages = await pagesOf(token);
+  return pages.flatMap((page): LoginAccount[] => {
+    const pageToken = page.access_token;
+    if (kind === "messenger")
+      return [
+        {
+          account: {
+            kind,
+            externalId: page.id,
+            accountId: page.id,
+            name: page.name,
+            handle: null,
+          },
+          pageToken,
+        },
+      ];
+    const instagram = page.instagram_business_account;
+    if (!instagram) return [];
+    return [
+      {
+        account: {
+          kind,
+          externalId: instagram.id,
+          accountId: page.id,
+          name: instagram.name || instagram.username || page.name,
+          handle: instagram.username ? `@${instagram.username}` : null,
+        },
+        pageToken,
+      },
+    ];
+  });
+}
+
 /** The accounts the admin gave Soroi in the Facebook dialog. */
 export async function loginAccounts(headers: Headers, actor: Actor) {
-  const { token } = requireLogin(headers, actor);
-  const pages = await pagesOf(token);
-  return pages.map((page) => ({
-    externalId: page.id,
-    name: page.name,
-    handle: null as string | null,
+  const { kind, token } = requireLogin(headers, actor);
+  const accounts = await accountsOf(kind, token);
+  return accounts.map(({ account }) => ({
+    externalId: account.externalId,
+    name: account.name,
+    handle: account.handle,
   }));
 }
 
@@ -218,23 +261,18 @@ export async function connectLoginAccount(
   externalId: string,
 ) {
   const { kind, token } = requireLogin(headers, actor);
-  const page = (await pagesOf(token)).find((item) => item.id === externalId);
-  if (!page)
+  const accounts = await accountsOf(kind, token);
+  const found = accounts.find((item) => item.account.externalId === externalId);
+  if (!found)
     throw new TRPCError({
       code: "NOT_FOUND",
       message:
-        "Facebook did not give Soroi this Page. Connect again and pick it.",
+        "Facebook did not give Soroi this account. Connect again and pick it.",
     });
-  const account: ChannelAccount = {
-    kind,
-    externalId: page.id,
-    accountId: page.id,
-    name: page.name,
-    handle: null,
-  };
-  await connectChannel(db, actor, account, page.access_token, async () => {
-    const subscribed = await graph(`${page.id}/subscribed_apps`, {
-      token: page.access_token,
+  const { account, pageToken } = found;
+  await connectChannel(db, actor, account, pageToken, async () => {
+    const subscribed = await graph(`${account.accountId}/subscribed_apps`, {
+      token: pageToken,
       method: "POST",
       query: { subscribed_fields: "messages,messaging_postbacks" },
     });
@@ -242,7 +280,7 @@ export async function connectLoginAccount(
     console.error("Meta did not subscribe the Page", subscribed.error);
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: `Facebook did not let Soroi read the messages of ${page.name}: ${subscribed.error.message}`,
+      message: `Facebook did not let Soroi read the messages of ${account.name}: ${subscribed.error.message}`,
     });
   });
 }

@@ -1,3 +1,4 @@
+import type { ChannelKind } from "~/features/channels/channel-kinds";
 import type { GraphError } from "~/features/channels/server/graph";
 import type { ChannelRow } from "~/features/channels/server/schema";
 import type { ConversationRow } from "~/features/conversations/server/schema";
@@ -10,7 +11,17 @@ import { channel } from "~/features/channels/server/schema";
 import { decryptText } from "~/features/channels/server/token-cipher";
 import { env } from "~/platform/env";
 
-const MESSENGER_LIMIT = 2000;
+/** Meta counts Messenger texts in characters and Instagram texts in bytes, where õ takes two. */
+function checkLength(kind: ChannelKind, body: string) {
+  if (kind === "messenger" && body.length > 2000)
+    refuse(
+      `Messenger takes 2000 characters at most. This answer has ${body.length}.`,
+    );
+  if (kind === "instagram" && Buffer.byteLength(body) > 1000)
+    refuse(
+      "Instagram takes about 1000 characters at most. Send this answer in two parts.",
+    );
+}
 
 function refuse(message: string): never {
   throw new TRPCError({ code: "BAD_REQUEST", message });
@@ -45,10 +56,7 @@ export async function sendToChannel(
     refuse(
       `Agents can answer on ${name} for 24 hours. Now only a person can answer, in Soroi Support.`,
     );
-  if (body.length > MESSENGER_LIMIT)
-    refuse(
-      `${name} takes ${MESSENGER_LIMIT} characters at most. This answer has ${body.length}.`,
-    );
+  checkLength(account.kind, body);
 
   const sent = await graph<{ message_id: string }>(
     `${account.accountId}/messages`,
@@ -101,7 +109,10 @@ function refusalText(error: GraphError, account: ChannelRow, customer: string) {
     case 2018001:
       return `${customer} cannot get messages right now.`;
     case 2018300:
+    case 2534037:
       return "Another app answers this chat now. Take it over in the Page's inbox at Facebook first.";
+    case 2534041:
+      return "Instagram keeps its messages from Soroi. In the Instagram app, turn on Allow access to messages.";
   }
   return `${name} refused the message: ${error.message}`;
 }

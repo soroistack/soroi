@@ -10,6 +10,8 @@ import { notify } from "~/features/conversations/server/service";
 type Profile = {
   first_name?: string;
   last_name?: string;
+  name?: string;
+  username?: string;
   profile_pic?: string;
 };
 
@@ -25,20 +27,27 @@ export async function updateProfile(
   if (!created || !account.tokenEncrypted || !row.customerRef) return row;
   const found = await graph<Profile>(row.customerRef, {
     token: decryptText(account.tokenEncrypted),
-    query: { fields: "first_name,last_name,profile_pic" },
+    query: {
+      fields:
+        account.kind === "instagram"
+          ? "name,username,profile_pic"
+          : "first_name,last_name,profile_pic",
+    },
     timeoutMs: 4000,
   });
   if (!found.ok) {
     console.error("The customer's profile did not load", found.error);
     return row;
   }
-  const { first_name, last_name, profile_pic } = found.data;
-  const name = [first_name, last_name].filter(Boolean).join(" ");
-  if (!name && !profile_pic) return row;
+  const { first_name, last_name, username, profile_pic } = found.data;
+  const name =
+    found.data.name || [first_name, last_name].filter(Boolean).join(" ");
+  if (!name && !username && !profile_pic) return row;
   const rows = await db
     .update(conversation)
     .set({
       customerName: name || undefined,
+      customerHandle: username ? `@${username}` : undefined,
       customerAvatarUrl: profile_pic || undefined,
     })
     .where(
