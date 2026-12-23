@@ -87,7 +87,7 @@ export function RotationList({
                 return (
                 <li
                   key={item.itemId}
-                  className="border-line flex flex-wrap items-center gap-3 border-b px-4 py-2.5 last:border-b-0"
+                  className="border-line flex flex-wrap items-center justify-end gap-3 border-b px-4 py-2.5 last:border-b-0"
                 >
                   {label ? (
                     <KindIcon kind={label.kind} />
@@ -96,7 +96,7 @@ export function RotationList({
                       <LockKeyhole className="size-4" />
                     </span>
                   )}
-                  <div className="flex min-w-0 flex-1 flex-col">
+                  <div className="flex min-w-3/4 flex-1 flex-col sm:min-w-0">
                     <Link
                       to="/p/$projectId"
                       params={{ projectId: item.projectId }}
