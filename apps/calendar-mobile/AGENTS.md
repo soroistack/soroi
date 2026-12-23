@@ -27,7 +27,8 @@ The same lean scope as the web app (see `apps/calendar/AGENTS.md`). The phone sh
 - Requests and answers are superjson, so event times stay `Date` objects both ways.
 - Timed events show in the phone's time zone (`phoneTimeZone()`), as the web uses the browser's.
 - `features/api/types.ts` copies the router outputs of `apps/calendar`. Change it when the server output changes.
-- `features/views/{days,format}.ts` and `features/events/{kind,repeat,repeat.test,event-form,series-label}.ts` are copies of the web files. `shared.test.ts` fails when they drift. Change both together.
+- `features/views/{days,format}.ts` and `features/events/{kind,repeat,repeat.test,repeat-presets,event-form,series-label}.ts` are copies of the web files. `shared.test.ts` fails when they drift. Change both together.
+- A custom repeat made on the web shows its rule and stays as it is on save. The phone offers only the presets.
 
 ## Home screen widget
 

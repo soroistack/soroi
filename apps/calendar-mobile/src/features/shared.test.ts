@@ -21,6 +21,7 @@ describe("copies of the web app's code", () => {
     "events/kind.ts",
     "events/repeat.ts",
     "events/repeat.test.ts",
+    "events/repeat-presets.ts",
     "events/event-form.ts",
     "events/series-label.ts",
   ])("%s is the same", (path) => {

@@ -105,4 +105,95 @@ describe("occurrenceStarts", () => {
     );
     expect(starts).toHaveLength(7);
   });
+
+  it("repeats every second week on the chosen weekdays", () => {
+    // Wednesday 2 December 2026, 10:00 in UTC. Mondays and Wednesdays every two weeks.
+    const event = {
+      startsAt: new Date("2026-12-02T10:00:00Z"),
+      endsAt: new Date("2026-12-02T11:00:00Z"),
+      allDay: false,
+      repeat: "weekly" as const,
+      repeatUntil: null,
+      repeatEvery: 2,
+      repeatWeekdays: [3, 1],
+    };
+    const starts = occurrenceStarts(
+      event,
+      new Date("2026-11-30T00:00:00Z"),
+      new Date("2026-12-31T00:00:00Z"),
+      "UTC",
+    );
+    expect(iso(starts)).toEqual([
+      "2026-12-02T10:00:00.000Z",
+      "2026-12-14T10:00:00.000Z",
+      "2026-12-16T10:00:00.000Z",
+      "2026-12-28T10:00:00.000Z",
+      "2026-12-30T10:00:00.000Z",
+    ]);
+  });
+
+  it("jumps ahead for an old series every three days", () => {
+    const event = {
+      startsAt: new Date("2000-01-01T07:00:00Z"),
+      endsAt: new Date("2000-01-01T08:00:00Z"),
+      allDay: false,
+      repeat: "daily" as const,
+      repeatUntil: null,
+      repeatEvery: 3,
+    };
+    const starts = occurrenceStarts(
+      event,
+      new Date("2026-12-01T00:00:00Z"),
+      new Date("2026-12-10T00:00:00Z"),
+      "UTC",
+    );
+    expect(starts).toHaveLength(3);
+    for (const start of starts) {
+      const days = (start.getTime() - event.startsAt.getTime()) / 86_400_000;
+      expect(days % 3).toBeCloseTo(0);
+    }
+  });
+
+  it("stops after the given number of times, counted from the first start", () => {
+    const event = {
+      startsAt: new Date("2026-01-31T00:00:00Z"),
+      endsAt: new Date("2026-02-01T00:00:00Z"),
+      allDay: true,
+      repeat: "monthly" as const,
+      repeatUntil: null,
+      repeatEvery: 2,
+      repeatCount: 3,
+    };
+    const starts = occurrenceStarts(
+      event,
+      new Date("2026-03-01T00:00:00Z"),
+      new Date("2027-12-31T00:00:00Z"),
+      ZONE,
+    );
+    // January is the first time and lies before the range, so two are left.
+    expect(iso(starts)).toEqual([
+      "2026-03-31T00:00:00.000Z",
+      "2026-05-31T00:00:00.000Z",
+    ]);
+  });
+
+  it("counts every weekday of a weekly series", () => {
+    const event = {
+      startsAt: new Date("2026-12-07T09:00:00Z"),
+      endsAt: new Date("2026-12-07T10:00:00Z"),
+      allDay: false,
+      repeat: "weekly" as const,
+      repeatUntil: null,
+      repeatWeekdays: [1, 2, 3, 4, 5],
+      repeatCount: 7,
+    };
+    const starts = occurrenceStarts(
+      event,
+      new Date("2026-12-01T00:00:00Z"),
+      new Date("2027-01-31T00:00:00Z"),
+      "UTC",
+    );
+    expect(starts).toHaveLength(7);
+    expect(starts.at(-1)?.toISOString()).toBe("2026-12-15T09:00:00.000Z");
+  });
 });
