@@ -79,8 +79,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   docs: {
-    title: "Documents on real pages",
-    lead: "Write letters, offers and reports the way they will print. Open a Word file and carry on.",
+    title: "See where the page ends",
+    lead: "Write offers, letters and contracts on real A4 pages. Open a Word file, and send one back.",
     description:
       "Soroi Docs writes documents on A4 or Letter pages, opens and saves Word files, and prints to PDF.",
     mainAlt: "A two-page offer in Soroi Docs with a heading, a table and a page break",
