@@ -5,9 +5,9 @@ export const GRAPH_VERSION = "v27.0";
 
 const GRAPH_URL = env.META_FAKE_URL ?? "https://graph.facebook.com";
 
-// Code 0: Meta gave no answer in time, so nobody knows if the call worked.
+// Code null: Meta gave no answer in time, so nobody knows if the call worked. 0 is a code of Meta's.
 export type GraphError = {
-  code: number;
+  code: number | null;
   subcode: number | null;
   message: string;
 };
@@ -69,6 +69,6 @@ export async function graph<T>(
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : "No answer";
-    return { ok: false, error: { code: 0, subcode: null, message } };
+    return { ok: false, error: { code: null, subcode: null, message } };
   }
 }

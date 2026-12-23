@@ -137,13 +137,18 @@ export async function sendToChannel(
     return sent.data;
   }
   console.error(`Sending on ${account.kind} failed`, sent.error);
-  if (sent.error.code === 190) {
+  if (accessEnded(sent.error)) {
     await db
       .update(channel)
       .set({ problem: "Meta ended the access. Connect it again." })
       .where(eq(channel.id, account.id));
   }
   refuse(refusalText(sent.error, account, customer));
+}
+
+// WhatsApp also uses code 0 for a token that stopped working.
+function accessEnded({ code }: GraphError) {
+  return code === 190 || code === 0;
 }
 
 /** Why WhatsApp did not deliver, for its answers and for its later reports. */
@@ -164,14 +169,20 @@ export function undeliveredText(code: number) {
 // Meta's own error texts are for developers. These say what the person can do.
 function refusalText(error: GraphError, account: ChannelRow, customer: string) {
   const name = CHANNEL_NAMES[account.kind];
+  if (accessEnded(error))
+    return `Soroi lost its access to ${account.name}. An admin connects it again in Settings.`;
   switch (error.code) {
-    case 0:
+    case null:
       return `Meta did not answer. The message may still arrive: look in ${name} before you send it again.`;
-    case 190:
-      return `Soroi lost its access to ${account.name}. An admin connects it again in Settings.`;
     case 551:
       return `${customer} cannot get messages right now.`;
+    case 4:
+    case 17:
+    case 32:
     case 613:
+    case 80002:
+    case 80006:
+    case 80007:
     case 130429:
     case 131056:
       return "Too many messages at once. Try again in a minute.";
@@ -183,6 +194,7 @@ function refusalText(error: GraphError, account: ChannelRow, customer: string) {
   }
   switch (error.subcode) {
     case 2018278:
+    case 2534022:
       return `The time to answer on ${name} is over. It opens again when ${customer} writes.`;
     case 2018001:
       return `${customer} cannot get messages right now.`;

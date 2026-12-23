@@ -3,7 +3,7 @@ import type { ChannelRow } from "~/features/channels/server/schema";
 import type { Actor } from "~/platform/actor";
 import type { Db, DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, asc, eq, isNotNull, ne, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, ne, or, sql } from "drizzle-orm";
 import { graph } from "~/features/channels/server/graph";
 import { channel } from "~/features/channels/server/schema";
 import {
@@ -51,14 +51,23 @@ async function takenByOther(
       and(
         // A Page goes whole, with its Instagram account. The numbers of one WhatsApp Business
         // account may go to different workspaces.
-        kind === "whatsapp"
-          ? eq(channel.externalId, externalId)
-          : eq(channel.accountId, accountId),
+        or(
+          and(eq(channel.kind, kind), eq(channel.externalId, externalId)),
+          kind === "whatsapp" ? undefined : eq(channel.accountId, accountId),
+        ),
         ne(channel.workspaceId, actor.workspaceId),
         isNotNull(channel.tokenEncrypted),
       ),
     );
   return Boolean(other);
+}
+
+// One connect or disconnect of an account at a time. Without it a slow disconnect would turn off
+// the events of the workspace that connects the account next.
+async function lockAccount(tx: DbOrTx, accountId: string) {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtextextended(${accountId}, 11))`,
+  );
 }
 
 export type ChannelAccount = {
@@ -81,10 +90,7 @@ export async function connectChannel(
   activate: () => Promise<void>,
 ) {
   return db.transaction(async (tx) => {
-    // Two workspaces that connect one account at the same moment: the second one waits and is refused.
-    await tx.execute(
-      sql`select pg_advisory_xact_lock(hashtextextended(${account.accountId}, 11))`,
-    );
+    await lockAccount(tx, account.accountId);
     if (await takenByOther(tx, actor, account))
       throw new TRPCError({
         code: "CONFLICT",
@@ -131,25 +137,28 @@ export async function disconnectChannel(db: Db, actor: Actor, id: string) {
     });
   if (!row.tokenEncrypted) return;
   const token = decryptText(row.tokenEncrypted);
-  await db
-    .update(channel)
-    .set({ tokenEncrypted: null, problem: null })
-    .where(eq(channel.id, row.id));
-  const [sharing] = await db
-    .select({ id: channel.id })
-    .from(channel)
-    .where(
-      and(
-        eq(channel.accountId, row.accountId),
-        isNotNull(channel.tokenEncrypted),
-      ),
-    );
-  if (sharing) return;
-  // Meta stops sending. A failure does no harm: events for a disconnected account are dropped.
-  const stopped = await graph(`${row.accountId}/subscribed_apps`, {
-    token,
-    method: "DELETE",
+  await db.transaction(async (tx) => {
+    await lockAccount(tx, row.accountId);
+    await tx
+      .update(channel)
+      .set({ tokenEncrypted: null, problem: null })
+      .where(eq(channel.id, row.id));
+    const [sharing] = await tx
+      .select({ id: channel.id })
+      .from(channel)
+      .where(
+        and(
+          eq(channel.accountId, row.accountId),
+          isNotNull(channel.tokenEncrypted),
+        ),
+      );
+    if (sharing) return;
+    // Meta stops sending. A failure does no harm: events for a disconnected account are dropped.
+    const stopped = await graph(`${row.accountId}/subscribed_apps`, {
+      token,
+      method: "DELETE",
+    });
+    if (!stopped.ok)
+      console.error(`Meta still sends events for ${row.kind}`, stopped.error);
   });
-  if (!stopped.ok)
-    console.error(`Meta still sends events for ${row.kind}`, stopped.error);
 }

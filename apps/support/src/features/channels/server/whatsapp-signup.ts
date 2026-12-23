@@ -107,7 +107,7 @@ export async function connectWhatsApp(
   );
 }
 
-function registerText(code: number, message: string) {
+function registerText(code: number | null, message: string) {
   switch (code) {
     case 133005:
       return "This number has another PIN already. Type that one, or turn off two-step verification in WhatsApp Manager.";

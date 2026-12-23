@@ -1,6 +1,13 @@
 import type { ChannelKind } from "~/features/channels/channel-kinds";
 import { sql } from "drizzle-orm";
-import { index, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  index,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { inbox } from "~/features/inbox/server/schema";
 import { supportSchema } from "~/platform/support-schema";
 
@@ -35,6 +42,19 @@ export const channel = supportSchema.table(
     uniqueIndex().on(table.workspaceId, table.kind, table.externalId),
     index().on(table.accountId),
   ],
+);
+
+// Messages that the customer took back before they came in: Meta does not keep the order.
+export const channelUnsent = supportSchema.table(
+  "channel_unsent",
+  {
+    channelId: uuid()
+      .notNull()
+      .references(() => channel.id, { onDelete: "cascade" }),
+    // The message id at Meta.
+    externalId: text().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.channelId, table.externalId] })],
 );
 
 export type ChannelRow = typeof channel.$inferSelect;

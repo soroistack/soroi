@@ -257,6 +257,21 @@ describe("Messenger", () => {
     );
   });
 
+  it("keeps the time to answer when an older message comes late", async () => {
+    const { conversation } = await chatOf("Liis Rebane");
+    const { number, replyWindow } = conversation;
+    await updateConversation(db, mari, { number, status: "closed" });
+    await meta.write({
+      kind: "messenger",
+      customerId: liis,
+      text: "Sent long ago",
+      minutesAgo: 8 * 24 * 60,
+    });
+    const late = await chatOf("Liis Rebane");
+    expect(late.conversation.number).not.toBe(number);
+    expect(late.conversation.replyWindow).toEqual(replyWindow);
+  });
+
   it("lets only a person answer after 24 hours, and nobody after 7 days", async () => {
     const write = (minutesAgo: number) =>
       meta.write({
@@ -361,6 +376,39 @@ describe("Instagram", () => {
     await connect(mari, "instagram", instagram.id);
   });
 
+  it("guards the account also when it moves to another Page", async () => {
+    const second = PAGES[1]!;
+    page.instagram = null;
+    second.instagram = instagram;
+    try {
+      await expect(connect(other, "instagram", instagram.id)).rejects.toThrow(
+        /another Soroi workspace/,
+      );
+    } finally {
+      page.instagram = instagram;
+      second.instagram = null;
+    }
+  });
+
+  it("keeps the events of a Page that connects while the last disconnect still runs", async () => {
+    const realFetch = globalThis.fetch;
+    const slow = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async (input, init) => {
+        if (init?.method === "DELETE")
+          await new Promise((resolve) => setTimeout(resolve, 300));
+        return realFetch(input, init);
+      });
+    const [own] = await listChannels(db, mari.workspaceId);
+    const leaving = disconnectChannel(db, mari, own!.id);
+    await vi.waitFor(() => expect(slow).toHaveBeenCalled());
+    await connect(mari, "instagram", instagram.id);
+    await leaving;
+    slow.mockRestore();
+    expect(meta.state.subscribed).toContain(page.id);
+    expect(await listChannels(db, mari.workspaceId)).toHaveLength(1);
+  });
+
   it("carries a chat both ways and clears a message that the customer took back", async () => {
     const { id } = await meta.write({
       kind: "instagram",
@@ -385,6 +433,37 @@ describe("Instagram", () => {
       deletedAt: expect.any(Date),
     });
     expect(JSON.stringify(after)).not.toContain("in stock");
+  });
+
+  it("never shows a message that the customer took back before it came", async () => {
+    const id = `m-${randomUUID()}`;
+    await meta.unsend("instagram", hanna, id);
+    await meta.post(
+      meta.pageEvent("instagram", {
+        sender: { id: hanna },
+        recipient: { id: instagram.id },
+        timestamp: Date.now(),
+        message: { mid: id, text: "Wrong chat, sorry" },
+      }),
+    );
+    expect(JSON.stringify(await chatOf("Hanna Vaher"))).not.toContain(
+      "Wrong chat",
+    );
+  });
+
+  it("says in plain words why Meta refused", async () => {
+    const { conversation } = await chatOf("Hanna Vaher");
+    const refused = async (code: number, subcode?: number) => {
+      meta.refuseNext(code, subcode);
+      const error: unknown = await replyToConversation(db, mari, {
+        number: conversation.number,
+        body: "Hi",
+      }).catch((reason: unknown) => reason);
+      return (error as Error).message;
+    };
+    for (const code of [4, 17, 32, 613, 80002, 80006, 80007])
+      expect(await refused(code)).toMatch(/Too many messages/);
+    expect(await refused(10, 2534022)).toMatch(/time to answer .* is over/);
   });
 
   it("leaves out the answers that Instagram sends back", async () => {
@@ -483,6 +562,64 @@ describe("WhatsApp", () => {
     );
   });
 
+  it("leaves a closed conversation closed when WhatsApp reports the same failure again", async () => {
+    const { conversation, messages } = await chatOf(blockedCustomer.name);
+    await updateConversation(db, mari, {
+      number: conversation.number,
+      status: "closed",
+    });
+    const { rows } = await db.execute<{ external_id: string }>(
+      sql`select external_id from support.message where id = ${messages.at(-1)!.id}`,
+    );
+    await meta.post(
+      meta.whatsAppEvent({
+        statuses: [
+          {
+            id: rows[0]!.external_id,
+            status: "failed",
+            errors: [{ code: 131026, title: "Message undeliverable" }],
+          },
+        ],
+      }),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect((await chatOf(blockedCustomer.name)).conversation.status).toBe(
+      "closed",
+    );
+  });
+
+  it("gives each customer of one event their own name", async () => {
+    const event = (id: string, name: string, username: string) => ({
+      contact: { profile: { name, username }, user_id: id },
+      message: {
+        from_user_id: id,
+        id: `wamid-${username}`,
+        timestamp: String(Math.floor(Date.now() / 1000)),
+        type: "text",
+        text: { body: `I am ${name}` },
+      },
+    });
+    const events = [
+      event("EE.881", "Piret Kuusk", "piretk"),
+      event("EE.882", "Rein Saar", "reinsaar"),
+    ];
+    await meta.post(
+      meta.whatsAppEvent({
+        contacts: events.map((item) => item.contact),
+        messages: events.map((item) => item.message),
+      }),
+    );
+    const rows = await listConversations(db, mari, { query: "I am" });
+    expect(
+      rows.map((row) => [row.subject, row.customerName, row.customerHandle]),
+    ).toEqual(
+      expect.arrayContaining([
+        ["I am Piret Kuusk", "Piret Kuusk", "@piretk"],
+        ["I am Rein Saar", "Rein Saar", "@reinsaar"],
+      ]),
+    );
+  });
+
   it("keeps the conversation when the customer changes the phone number", async () => {
     const before = await chatOf("Anu Mets");
     await meta.post(
@@ -512,5 +649,20 @@ describe("WhatsApp", () => {
     const after = await chatOf("Anu Mets");
     expect(after.conversation.number).toBe(before.conversation.number);
     expect(after.messages.at(-1)!.body).toBe("New number");
+  });
+
+  it("asks for a new connect when the token stops working", async () => {
+    const { conversation } = await chatOf("Karl Oja");
+    meta.endAccess();
+    await expect(
+      replyToConversation(db, mari, {
+        number: conversation.number,
+        body: "Hi",
+      }),
+    ).rejects.toThrow(/lost its access/);
+    const own = await listChannels(db, mari.workspaceId);
+    expect(own.find((item) => item.kind === "whatsapp")!.problem).toMatch(
+      /Connect it again/,
+    );
   });
 });

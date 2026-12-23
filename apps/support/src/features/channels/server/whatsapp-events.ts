@@ -83,7 +83,7 @@ const valueSchema = z.object({
 
 export type WhatsAppEvent =
   | { type: "message"; message: IncomingMessage }
-  | { type: "unsend"; externalId: string }
+  | { type: "unsend"; customerRef: string; externalId: string }
   | { type: "failed"; externalId: string; code: number; title: string }
   | { type: "newId"; from: string; to: string };
 
@@ -163,18 +163,19 @@ function readMessage(
     const { user_id: to, previous_user_id: from } = item.system ?? {};
     return from && to ? { type: "newId", from, to } : null;
   }
-  if (item.revoke)
-    return { type: "unsend", externalId: item.revoke.original_message_id };
   const customerRef = item.from_user_id ?? item.from;
-  if (
-    !customerRef ||
-    item.group_id ||
-    item.type === "reaction" ||
-    item.type === "edit"
-  )
+  if (!customerRef) return null;
+  if (item.revoke)
+    return {
+      type: "unsend",
+      customerRef,
+      externalId: item.revoke.original_message_id,
+    };
+  if (item.group_id || item.type === "reaction" || item.type === "edit")
     return null;
   const contact = contacts?.find(
-    (entry) => entry.user_id === customerRef || entry.wa_id === item.from,
+    (entry) =>
+      entry.user_id === customerRef || (item.from && entry.wa_id === item.from),
   );
   const username = contact?.profile?.username;
   return {

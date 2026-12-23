@@ -271,6 +271,11 @@ export async function startFakeMeta(options: FakeOptions) {
 
   // ------------------------------------------------------------ Graph API
 
+  // Refusals for the next messages, like a rate limit. They come in this order.
+  const refusals: GraphAnswer[] = [];
+  const refuseNext = (code: number, subcode?: number) =>
+    refusals.push(graphError(400, code, `(#${code}) Refused`, subcode));
+
   function lastFromCustomer(kind: FakeKind, customerId: string) {
     const times = thread(kind, customerId)
       .filter((item) => item.from === "customer")
@@ -306,7 +311,7 @@ export async function startFakeMeta(options: FakeOptions) {
         400,
         10,
         "(#10) This message is sent outside of allowed window.",
-        2018278,
+        customer.kind === "instagram" ? 2534022 : 2018278,
       );
     if (customer.blocked)
       return graphError(
@@ -442,8 +447,15 @@ export async function startFakeMeta(options: FakeOptions) {
   ): GraphAnswer {
     if (path === "oauth/access_token") return exchangeToken(query);
     const access = state.tokens[token];
+    // WhatsApp gives code 0 for a token that stopped working, the others 190.
     if (!access)
-      return graphError(401, 190, "Invalid OAuth access token.", 460);
+      return path.startsWith(PHONE.id)
+        ? graphError(
+            401,
+            0,
+            "We were unable to authenticate the app user. Please try again later.",
+          )
+        : graphError(401, 190, "Invalid OAuth access token.", 460);
     const proof = createHmac("sha256", appSecret).update(token).digest("hex");
     if (query.get("appsecret_proof") !== proof)
       return graphError(
@@ -475,10 +487,14 @@ export async function startFakeMeta(options: FakeOptions) {
     if (access.kind === "page" && edge && id !== access.pageId)
       return graphError(403, 200, "(#200) The token is for another Page.");
     if (edge === "subscribed_apps") {
+      const fields = query.get("subscribed_fields")?.split(",") ?? [];
+      if (method === "POST" && id !== WABA_ID && !fields.includes("messages"))
+        return graphError(400, 100, "Param subscribed_fields must be given");
       state.subscribed = state.subscribed.filter((item) => item !== id);
       if (method === "POST") state.subscribed.push(id);
       return ok({ success: true });
     }
+    if (edge === "messages" && refusals.length > 0) return refusals.shift()!;
     if (edge === "messages")
       return id === PHONE.id
         ? sendFromPhone(body as WhatsAppSend)
@@ -630,6 +646,7 @@ export async function startFakeMeta(options: FakeOptions) {
     write,
     unsend,
     endAccess,
+    refuseNext,
     thread,
     pageEvent,
     whatsAppEvent,

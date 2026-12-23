@@ -156,8 +156,7 @@ async function filePageEvents(
   if (!account) return;
   for (const event of events) {
     const read = readPageEvent(event);
-    if (read?.type === "unsend")
-      await unsendChannelMessage(db, account, read.externalId);
+    if (read?.type === "unsend") await unsendChannelMessage(db, account, read);
     if (read?.type !== "message") continue;
     const received = await receiveChannelMessage(db, account, read.message);
     if (received) void finish(db, account, received);
@@ -181,7 +180,7 @@ async function fileWhatsAppChange(db: Db, value: unknown) {
         break;
       }
       case "unsend":
-        await unsendChannelMessage(db, account, event.externalId);
+        await unsendChannelMessage(db, account, event);
         break;
       case "newId":
         await changeCustomerRef(db, account, event.from, event.to);

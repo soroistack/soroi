@@ -65,7 +65,7 @@ function readAttachment(
 
 export type PageEvent =
   | { type: "message"; message: IncomingMessage }
-  | { type: "unsend"; externalId: string };
+  | { type: "unsend"; customerRef: string; externalId: string };
 
 /** Reads one messaging event. Null for echoes, reads, reactions and everything else without a customer message. */
 export function readPageEvent(value: unknown): PageEvent | null {
@@ -74,7 +74,12 @@ export function readPageEvent(value: unknown): PageEvent | null {
   const { sender, timestamp, message, postback } = parsed.data;
   const base = { customerRef: sender.id, at: new Date(timestamp) };
   if (message?.is_echo) return null;
-  if (message?.is_deleted) return { type: "unsend", externalId: message.mid };
+  if (message?.is_deleted)
+    return {
+      type: "unsend",
+      customerRef: sender.id,
+      externalId: message.mid,
+    };
   if (message) {
     const body = message.text ?? "";
     const attachments = (message.attachments ?? []).flatMap((item) =>

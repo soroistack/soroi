@@ -4,9 +4,10 @@ import type {
   MessageAttachment,
   MessageRow,
 } from "~/features/conversations/server/schema";
-import type { Db } from "~/platform/db";
+import type { Db, DbOrTx } from "~/platform/db";
 import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { ATTACHMENT_LABELS } from "~/features/channels/channel-kinds";
+import { channelUnsent } from "~/features/channels/server/schema";
 import { conversation, message } from "~/features/conversations/server/schema";
 import {
   announceQuestion,
@@ -41,9 +42,21 @@ function shownText(body: string, attachments: MessageAttachment[]) {
   );
 }
 
+// Two events of one customer at the same moment run one after the other, so they start one
+// conversation, and a message and its take-back see each other.
+async function lockCustomer(
+  tx: DbOrTx,
+  account: ChannelRow,
+  customerRef: string,
+) {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtextextended(${`${account.id}:${customerRef}`}, 10))`,
+  );
+}
+
 /**
  * Files one message from a customer in their open conversation, or a new one. Returns null when
- * the message is there already: Meta repeats events.
+ * the message is there already, because Meta repeats events, or when the customer took it back.
  */
 export async function receiveChannelMessage(
   db: Db,
@@ -54,10 +67,7 @@ export async function receiveChannelMessage(
   const shown = shownText(body, incoming.attachments);
   if (!shown) return null;
   const result = await db.transaction(async (tx) => {
-    // Two events of one customer at the same moment must not start two conversations.
-    await tx.execute(
-      sql`select pg_advisory_xact_lock(hashtextextended(${`${account.id}:${incoming.customerRef}`}, 10))`,
-    );
+    await lockCustomer(tx, account, incoming.customerRef);
     const [seen] = await tx
       .select({ id: message.id })
       .from(message)
@@ -68,6 +78,16 @@ export async function receiveChannelMessage(
         ),
       );
     if (seen) return null;
+    const [unsent] = await tx
+      .select({ externalId: channelUnsent.externalId })
+      .from(channelUnsent)
+      .where(
+        and(
+          eq(channelUnsent.channelId, account.id),
+          eq(channelUnsent.externalId, incoming.externalId),
+        ),
+      );
+    if (unsent) return null;
     const ofCustomer = and(
       eq(conversation.channelId, account.id),
       eq(conversation.customerRef, incoming.customerRef),
@@ -94,6 +114,7 @@ export async function receiveChannelMessage(
             customerName: incoming.customerName ?? latest?.customerName,
             customerHandle: incoming.customerHandle ?? latest?.customerHandle,
             customerAvatarUrl: latest?.customerAvatarUrl,
+            lastCustomerMessageAt: latest?.lastCustomerMessageAt,
             lastMessageAt: at,
             createdAt: at,
           },
@@ -156,9 +177,10 @@ export async function receiveChannelMessage(
 export async function unsendChannelMessage(
   db: Db,
   account: ChannelRow,
-  externalId: string,
+  { customerRef, externalId }: { customerRef: string; externalId: string },
 ) {
   const row = await db.transaction(async (tx) => {
+    await lockCustomer(tx, account, customerRef);
     const [gone] = await tx
       .select()
       .from(message)
@@ -170,6 +192,11 @@ export async function unsendChannelMessage(
         ),
       )
       .for("update");
+    if (!gone)
+      await tx
+        .insert(channelUnsent)
+        .values({ channelId: account.id, externalId })
+        .onConflictDoNothing();
     if (!gone || gone.deletedAt) return null;
     await tx
       .update(message)
@@ -197,17 +224,20 @@ export async function unsendChannelMessage(
   if (row) notify(row, "message");
 }
 
-/** Marks an answer that WhatsApp took but did not deliver. The conversation waits for the team again. */
+/**
+ * Marks an answer that WhatsApp took but did not deliver. The conversation waits for the team
+ * again, but only once: Meta repeats events. Returns false when the answer is not saved yet.
+ */
 export async function markUndelivered(
   db: Db,
   account: ChannelRow,
   externalId: string,
   reason: string,
 ) {
-  const row = await db.transaction(async (tx) => {
+  const { found, row } = await db.transaction(async (tx) => {
     const [failed] = await tx
-      .update(message)
-      .set({ sendError: reason })
+      .select()
+      .from(message)
       .where(
         and(
           eq(message.workspaceId, account.workspaceId),
@@ -215,17 +245,22 @@ export async function markUndelivered(
           eq(message.author, "team"),
         ),
       )
-      .returning();
-    if (!failed) return null;
+      .for("update");
+    if (!failed) return { found: false, row: null };
+    if (failed.sendError) return { found: true, row: null };
+    await tx
+      .update(message)
+      .set({ sendError: reason })
+      .where(eq(message.id, failed.id));
     const [row] = await tx
       .update(conversation)
       .set({ waiting: true, status: "open", closedAt: null })
       .where(eq(conversation.id, failed.conversationId))
       .returning();
-    return row!;
+    return { found: true, row: row! };
   });
   if (row) notify(row, "message");
-  return Boolean(row);
+  return found;
 }
 
 /** WhatsApp gives a customer a new id when their phone number changes. */
