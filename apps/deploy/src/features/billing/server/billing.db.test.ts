@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
+import type { BillingInvoice } from "@soroi/suite/billing";
 import type { StripeGateway } from "~/features/billing/server/stripe";
 import type { Actor } from "~/features/operations/operations";
 import type { Db } from "~/platform/db";
 import type { TRPCContext } from "~/platform/trpc";
+import { signBillingMessage } from "@soroi/suite/billing";
 import { and, eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
@@ -51,6 +53,7 @@ async function loadModules() {
     registry: await import("~/features/operations/server/registry"),
     workspaces: await import("~/features/workspaces/server/service"),
     cards: await import("~/features/billing/server/cards"),
+    accountSummary: await import("~/features/billing/server/account-summary"),
     router: await import("~/features/billing/server/router"),
     trpc: await import("~/platform/trpc"),
   };
@@ -880,6 +883,157 @@ describe.skipIf(!databaseUrl)("billing (database)", () => {
     expect(oneOff[0]).toMatchObject({
       description: "launchdokkr.dev — registration, 1 year",
       totalCents: 1000,
+    });
+  });
+
+  describe("summary for Soroi Account", () => {
+    const secret = "test-relay-secret-0123456789-0123456789";
+    const now = new Date("2026-10-11T00:00:00Z");
+
+    async function ask(
+      person: { userId: string; workspaceId: string },
+      signedWith = secret,
+    ) {
+      const response = await m.accountSummary.handleBillingSummary(
+        new Request("http://deploy.test/api/billing/summary", {
+          method: "POST",
+          body: signBillingMessage(
+            signedWith,
+            "summary",
+            "deploy",
+            person,
+            now,
+          ),
+        }),
+        { db, secret, now },
+      );
+      return {
+        status: response.status,
+        body: (await response.json()) as { invoices?: BillingInvoice[] },
+      };
+    }
+
+    it("shows the bill to owners and admins of the workspace only", async () => {
+      const { userId, workspace } = await createMember();
+      const outsider = await createMember();
+      const people = { admin: randomUUID(), member: randomUUID() };
+      for (const [role, id] of Object.entries(people)) {
+        await identityPeople.createTestPerson({ id });
+        userIds.push(id);
+        await identityPeople.addTestMember(
+          workspace.id,
+          id,
+          role as "admin" | "member",
+        );
+      }
+      const as = (id: string) => ask({ userId: id, workspaceId: workspace.id });
+
+      expect((await as(userId)).status).toBe(200);
+      expect((await as(people.admin)).status).toBe(200);
+      expect(await as(people.member)).toEqual({
+        status: 403,
+        body: { error: "not_manager" },
+      });
+      expect(await as(outsider.userId)).toEqual({
+        status: 403,
+        body: { error: "not_member" },
+      });
+      expect(
+        await ask({ userId, workspaceId: workspace.id }, `${secret}x`),
+      ).toEqual({ status: 401, body: { error: "invalid_message" } });
+
+      const withoutDeploy = await identityPeople.createSoroiWorkspace({
+        id: userId,
+        name: "Billing test",
+      });
+      expect(await ask({ userId, workspaceId: withoutDeploy.id })).toEqual({
+        status: 404,
+        body: { error: "not_enabled" },
+      });
+
+      // Reading never makes a billing row, so it cannot change what the billing job sees.
+      expect(
+        await db
+          .select()
+          .from(WorkspaceBilling)
+          .where(eq(WorkspaceBilling.workspaceId, workspace.id)),
+      ).toHaveLength(0);
+    });
+
+    it("shows rounded costs, and the VAT where Stripe told it, without Stripe ids", async () => {
+      const { userId, workspace } = await createMember();
+      await m.workspaceBilling.updateWorkspaceBilling(db, workspace.id, {
+        stripeCustomerId: `cus_${workspace.id}`,
+        stripePaymentMethodId: "pm_secret",
+        cardStatus: "active",
+        cardBrand: "visa",
+        cardLast4: "4242",
+        companyName: "Põhjala Rehvid OÜ",
+        vatId: "EE102345678",
+        vatIdStatus: "verified",
+      });
+      await m.ledger.openUsage(db, {
+        workspaceId: workspace.id,
+        resourceRef: ref(),
+        line: serverLine,
+        at: new Date("2026-10-10T00:00:00Z"),
+      });
+      await db.insert(BillingPeriod).values({
+        workspaceId: workspace.id,
+        month: "2026-09",
+        status: "open",
+        totalCents: 612,
+        lines: [],
+      });
+      const paid = await m.service.chargeOneOffInvoice(
+        db,
+        createFakeChargeGateway().gateway,
+        {
+          workspaceId: workspace.id,
+          description: "pohjala.ee, 1 year",
+          amountCents: 1249,
+          metadata: {},
+          idempotencyKey: `order-${workspace.id}`,
+          invoiceId: null,
+          session: "off_session",
+        },
+      );
+      expect(paid.ok).toBe(true);
+
+      const { body } = await ask({ userId, workspaceId: workspace.id });
+      expect(body).toMatchObject({
+        card: { status: "active", brand: "visa", last4: "4242" },
+        company: {
+          name: "Põhjala Rehvid OÜ",
+          vatId: "EE102345678",
+          vatIdStatus: "verified",
+        },
+        pastDueSince: null,
+        // 24 h * 744 millicents = 17.856 cents.
+        monthToDateCents: 18,
+        // 528 h * 744 = 392.832 cents.
+        projectedMonthCents: 393,
+      });
+      expect(body.invoices).toHaveLength(2);
+      // 24 % of 1249 is 299.76 cents.
+      expect(body.invoices).toContainEqual(
+        expect.objectContaining({
+          description: "pohjala.ee, 1 year",
+          month: null,
+          status: "paid",
+          netCents: 1249,
+          taxCents: 300,
+        }),
+      );
+      expect(body.invoices).toContainEqual(
+        expect.objectContaining({
+          month: "2026-09",
+          status: "open",
+          netCents: 612,
+          taxCents: null,
+        }),
+      );
+      expect(JSON.stringify(body)).not.toMatch(/cus_|pm_|in_fake/);
     });
   });
 });

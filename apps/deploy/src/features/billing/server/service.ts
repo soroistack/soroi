@@ -469,6 +469,7 @@ function invoiceRows(
       date: monthStartOfKey(period.month),
       status: period.status,
       totalCents: period.totalCents,
+      taxCents: null,
       hostedInvoiceUrl: period.hostedInvoiceUrl,
     }));
   const once = oneOff
@@ -481,6 +482,7 @@ function invoiceRows(
       date: row.createdAt,
       status: row.status,
       totalCents: row.amountCents,
+      taxCents: row.taxCents,
       hostedInvoiceUrl: row.hostedInvoiceUrl,
     }));
   return [...monthly, ...once].sort(

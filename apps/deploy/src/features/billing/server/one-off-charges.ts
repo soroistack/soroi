@@ -275,6 +275,7 @@ export async function listOneOffInvoices(
       description: OneOffInvoice.description,
       status: OneOffInvoice.status,
       amountCents: OneOffInvoice.amountCents,
+      taxCents: OneOffInvoice.taxCents,
       totalCents: OneOffInvoice.totalCents,
       hostedInvoiceUrl: OneOffInvoice.hostedInvoiceUrl,
       createdAt: OneOffInvoice.createdAt,

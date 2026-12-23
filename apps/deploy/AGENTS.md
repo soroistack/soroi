@@ -156,6 +156,7 @@ src/
 - Stripe is reached only through `StripeGateway` (`features/billing/server/stripe.ts`). Tests inject a fake and never call Stripe.
 - The test card exists only when `APP_ENV=development` and `STRIPE_SECRET_KEY` is empty. The server enforces this.
 - Business details (`setBusinessDetails`, `business-details.ts`): the company name and one EU VAT ID go on the Stripe customer as an `eu_vat` tax ID. Stripe Tax then applies the reverse charge itself; Dokkr never sets tax rates. An Estonian (EE) VAT ID still gets Estonian VAT. Without a Stripe customer the values wait in `workspace_billing` and go to Stripe when the customer is created. `vatIdStatus` mirrors the VIES check (`customer.tax_id.updated` webhook).
+- Account's Billing page reads `POST /api/billing/summary` (`account-summary.ts`): a message signed with `DEPLOY_RELAY_SECRET` (`@soroi/suite/billing`), for owners and admins only, without Stripe ids. Billing moves to Account step by step (`docs/plans/account-billing.md`, repo root).
 
 ## MCP
 
