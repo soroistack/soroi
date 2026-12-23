@@ -1,0 +1,302 @@
+@import "@soroi/ui/trail.css";
+
+@layer components {
+  .pdf-fit {
+    position: relative;
+    width: 100%;
+    container-type: inline-size;
+    background: white;
+  }
+
+  .pdf-paper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    scale: tan(atan2(100cqw, var(--width)));
+  }
+
+  .pdf-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .pdf-hero-page {
+    position: relative;
+    grid-row: 2;
+    overflow: hidden;
+    box-shadow: 0 16px 48px -12px var(--menu-shadow);
+  }
+
+  .pdf-first-field {
+    position: absolute;
+    top: 13.8%;
+    left: 53.45%;
+    right: 6.05%;
+  }
+
+  .pdf-signature-line {
+    position: absolute;
+    bottom: 21.7%;
+    left: 53.45%;
+    right: 6.05%;
+    height: 1px;
+  }
+
+  .pdf-row-end {
+    position: absolute;
+    top: -1rem;
+    left: 0;
+    right: 0;
+  }
+
+  .pdf-slot {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 400ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 300ms ease-out 150ms;
+  }
+
+  .pdf-slot[data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .pdf-menu {
+    opacity: 0;
+    scale: 0.96;
+    transform-origin: 100% 0;
+    transition:
+      opacity 150ms ease-out,
+      scale 150ms ease-out;
+  }
+
+  .pdf-menu[data-open] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .pdf-well {
+    background: light-dark(
+      color-mix(in oklab, var(--raised) 70%, transparent),
+      color-mix(in oklab, var(--raised) 45%, transparent)
+    );
+  }
+
+  .pdf-sheet {
+    --edge: light-dark(
+      color-mix(in oklab, var(--surface), var(--fg) 7%),
+      color-mix(in oklab, var(--surface), var(--fg) 9%)
+    );
+    --under: light-dark(
+      color-mix(in oklab, var(--surface), var(--fg) 13%),
+      color-mix(in oklab, var(--surface), var(--fg) 5%)
+    );
+    position: relative;
+    border-radius: 3px;
+    background: var(--surface);
+  }
+
+  .pdf-sheet::before,
+  .pdf-sheet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 3px;
+    background: var(--edge);
+    translate: 0.4rem 0.4rem;
+  }
+
+  .pdf-sheet::after {
+    z-index: -2;
+    background: var(--under);
+    box-shadow: 0 16px 48px -12px var(--menu-shadow);
+    translate: 0.8rem 0.8rem;
+  }
+
+  #changes .pdf-sheet::after {
+    translate: 0.4rem 0.4rem;
+  }
+
+  #line .pdf-sheet::before {
+    display: none;
+  }
+
+  #line .pdf-sheet::after {
+    translate: 0 0;
+  }
+
+  .pdf-sign-here {
+    position: absolute;
+    inset: 63% 8.2% 13.4%;
+    display: flex;
+    align-items: end;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .pdf-sign-here span {
+    padding-bottom: 0.5rem;
+    color: oklch(0.55 0.03 255);
+    transition: opacity 150ms ease-out;
+  }
+
+  .pdf-sign-here span[data-hidden] {
+    opacity: 0;
+  }
+
+  .pdf-window {
+    --tall: 18rem;
+    height: var(--tall);
+    overflow: hidden;
+    border-radius: 3px;
+    container-type: inline-size;
+  }
+
+  .pdf-pan {
+    --wide: 190cqw;
+    width: var(--wide);
+    translate: clamp(100cqw - var(--wide), 50cqw - var(--x) * var(--wide), 0px)
+      clamp(
+        var(--tall) - 1.415 * var(--wide),
+        var(--tall) / 2 - var(--y) * 1.415 * var(--wide),
+        0px
+      );
+    transition: translate 500ms cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .pdf-pages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .pdf-thumb-frame {
+    position: relative;
+    display: grid;
+    width: 100%;
+    max-width: 8rem;
+    aspect-ratio: 1 / 1.415;
+    place-items: center;
+  }
+
+  .pdf-thumb-frame img {
+    width: 100%;
+    height: auto;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+    transition:
+      rotate 300ms cubic-bezier(0.3, 0, 0.2, 1),
+      scale 300ms cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .pdf-thumb-frame img[data-turned] {
+    scale: 0.707;
+  }
+
+  .pdf-drop-before::before,
+  .pdf-drop-after::before {
+    content: "";
+    position: absolute;
+    inset-block: 0.5rem;
+    left: -0.2rem;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  .pdf-drop-after::before {
+    right: -0.2rem;
+    left: auto;
+  }
+
+  .pdf-line {
+    background: radial-gradient(circle, var(--fg-subtle) 1.6px, transparent 2px)
+      0 100% / 9px 5px round no-repeat;
+  }
+
+  @media (width < 40rem) {
+    .pdf-camera {
+      transform-origin: 0 0;
+      transition:
+        scale 700ms cubic-bezier(0.4, 0, 0.2, 1),
+        transform-origin 700ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .pdf-camera[data-look="fields"] {
+      transform-origin: 98% 14%;
+      scale: 1.75;
+    }
+
+    .pdf-camera[data-look="text"] {
+      transform-origin: 4% 30%;
+      scale: 1.75;
+    }
+
+    .pdf-camera[data-look="signature"] {
+      transform-origin: 98% 78%;
+      scale: 1.75;
+    }
+
+    .pdf-camera[data-look="all"] {
+      transform-origin: 98% 78%;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .pdf-pan {
+      --wide: 122cqw;
+      --x: 0.5 !important;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .pdf-stage {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-rows: auto 1fr;
+      column-gap: 4.5rem;
+      row-gap: 1.5rem;
+    }
+
+    .pdf-hero-page {
+      grid-row: 1 / -1;
+    }
+
+    .pdf-hero-tools,
+    .pdf-hero-files {
+      grid-column: 2;
+    }
+
+    .pdf-hero-files {
+      grid-row: 2;
+    }
+  }
+}
+
+.pdf-search > aside {
+  width: 100%;
+  height: 15.5rem;
+  border-radius: 10px;
+}
+
+@media (width < 40rem) {
+  .pdf-files a > span:last-child > :first-child {
+    display: none;
+  }
+}
+
+@media (width >= 64rem) {
+  h1.trail-title + div > p {
+    max-width: calc(5.2 * clamp(2.25rem, 5vw, 5.25rem));
+  }
+}
+
+@media (64rem <= width < 85rem) {
+  .pdf-files a > span:last-child > :not(:last-child) {
+    display: none;
+  }
+}
