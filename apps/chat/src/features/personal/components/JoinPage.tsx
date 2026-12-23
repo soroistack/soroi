@@ -28,7 +28,7 @@ export function JoinPage({
     }),
   );
   return (
-    <div className="grid flex-1 place-items-center overflow-y-auto px-4 py-10">
+    <div className="bg-canvas grid flex-1 place-items-center overflow-y-auto px-4 py-10">
       <div className="flex w-full max-w-md flex-col items-start gap-4">
         {person ? (
           <Avatar
