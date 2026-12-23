@@ -59,8 +59,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   split: {
-    title: "Shared costs without the maths",
-    lead: "Add what you paid, pick who shares it, and see who owes whom. One tap settles up.",
+    title: "Someone pays, all end up even",
+    lead: "Add the bill and say who shares it. Split knows who owes whom, and finds the fewest payments back.",
     description:
       "Soroi Split keeps shared expenses for trips, flats and teams: split equally or by amounts, percentages or shares, and settle up with the fewest payments.",
     mainAlt: "A trip group in Soroi Split with expenses and balances",
