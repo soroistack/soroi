@@ -125,14 +125,22 @@ export function MapScreen() {
         app="map"
         domain={SOROI_DOMAIN}
         actions={
-          session ? null : (
+          <nav className="text-fg-muted flex text-sm font-medium">
             <a
-              href={accountLoginUrl("/")}
-              className="text-fg-muted hover:text-fg rounded-lg px-3 py-1.5 text-sm font-medium"
+              href="/about"
+              className="hover:text-fg rounded-lg px-3 py-1.5 transition-colors duration-150"
             >
-              Sign in
+              About
             </a>
-          )
+            {session ? null : (
+              <a
+                href={accountLoginUrl("/")}
+                className="hover:text-fg rounded-lg px-3 py-1.5 transition-colors duration-150"
+              >
+                Sign in
+              </a>
+            )}
+          </nav>
         }
         user={session?.user}
         onSignOut={session ? signOut : undefined}
