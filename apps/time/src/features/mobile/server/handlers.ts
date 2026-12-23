@@ -31,7 +31,7 @@ export async function getPhoneQuestion(request: Request) {
   }
 }
 
-// POST /api/mobile/signout { pushToken? }: the phone stops getting notices. The phone forgets its token itself.
+// POST /api/mobile/signout { pushToken? }: the phone stops getting notices. The phone ends its token with POST /auth/revoke.
 export async function postSignOut(request: Request) {
   const actor = await actorOf(request);
   if (actor instanceof Response) return actor;

@@ -6,7 +6,11 @@ export type Account = {
   email: string;
 };
 
+/** A sign-in that ended on this phone and not yet on the server. */
+export type SignOut = Pick<Account, "base" | "token">;
+
 const KEY = "soroi-account";
+const SIGN_OUTS_KEY = "soroi-sign-outs";
 
 /** The Split server. A dev build can point at a local server with EXPO_PUBLIC_SPLIT_URL. */
 export const SPLIT_URL = (
@@ -29,4 +33,12 @@ export async function saveAccount(account: Account) {
 
 export async function forgetAccount() {
   await deleteItemAsync(KEY);
+}
+
+export async function loadSignOuts(): Promise<SignOut[]> {
+  return JSON.parse((await getItemAsync(SIGN_OUTS_KEY)) ?? "[]") as SignOut[];
+}
+
+export async function saveSignOuts(signOuts: SignOut[]) {
+  await setItemAsync(SIGN_OUTS_KEY, JSON.stringify(signOuts));
 }

@@ -5,6 +5,7 @@ import {
   loadAccount,
   saveAccount,
 } from "~/features/account/account";
+import { endSignIn, resumeSignOuts } from "~/features/account/sign-outs";
 import { wipe } from "~/features/store/db";
 import { resetData } from "~/features/sync/data";
 
@@ -36,6 +37,7 @@ export function useSession() {
 }
 
 export async function startSession() {
+  void resumeSignOuts();
   set({ account: await loadAccount(), expired: false });
 }
 
@@ -47,6 +49,7 @@ export async function signIn(account: Account) {
 
 /** `expired` is true when the server refused the token, so the welcome screen can say why. */
 export async function signOut(expired = false) {
+  if (session.account) await endSignIn(session.account);
   await forgetAccount();
   wipe();
   resetData();

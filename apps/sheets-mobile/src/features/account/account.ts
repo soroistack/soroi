@@ -1,10 +1,11 @@
-import type { Account } from "~/features/account/account.shared";
+import type { Account, SignOut } from "~/features/account/account.shared";
 import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store";
 
-export type { Account } from "~/features/account/account.shared";
+export type { Account, SignOut } from "~/features/account/account.shared";
 export { SHEETS_URL } from "~/features/account/account.shared";
 
 const KEY = "soroi-account";
+const SIGN_OUTS_KEY = "soroi-sign-outs";
 
 export async function loadAccount(): Promise<Account | null> {
   const raw = await getItemAsync(KEY);
@@ -22,4 +23,12 @@ export async function saveAccount(account: Account) {
 
 export async function forgetAccount() {
   await deleteItemAsync(KEY);
+}
+
+export async function loadSignOuts(): Promise<SignOut[]> {
+  return JSON.parse((await getItemAsync(SIGN_OUTS_KEY)) ?? "[]") as SignOut[];
+}
+
+export async function saveSignOuts(signOuts: SignOut[]) {
+  await setItemAsync(SIGN_OUTS_KEY, JSON.stringify(signOuts));
 }

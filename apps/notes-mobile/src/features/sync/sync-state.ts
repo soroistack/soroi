@@ -6,6 +6,7 @@ import {
   loadAccount,
   saveAccount,
 } from "~/features/account/account";
+import { endSignIn, resumeSignOuts } from "~/features/account/sign-outs";
 import { docImages } from "~/features/doc/doc";
 import {
   disconnectPages,
@@ -108,6 +109,7 @@ function syncSoon() {
 }
 
 export async function startSync() {
+  void resumeSignOuts();
   const account = await loadAccount();
   set({ account, loading: false });
   onPagesChange(() => {
@@ -126,6 +128,7 @@ export async function signIn(account: Account) {
 }
 
 export async function disconnect() {
+  if (state.account) await endSignIn(state.account);
   await forgetAccount();
   disconnectPages();
   set({

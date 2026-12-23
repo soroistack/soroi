@@ -1,6 +1,7 @@
 import { verifyEmailLink } from "./account.js";
 import { type Core, type RequestContext, assertSameOrigin, createContext, link, normalizeEmail, safeNext, serializeCookie } from "./core.js";
 import { AuthException } from "./errors.js";
+import { revokePresented } from "./modules/tokens.js";
 import { oauthCallback, startOAuth } from "./oauth/flow.js";
 import { createSession, getUser, insertUser, signOut } from "./sessions.js";
 import type { OAuthProviderId } from "./types.js";
@@ -46,11 +47,15 @@ async function route(core: Core, ctx: RequestContext): Promise<Response> {
     const wantsJson = ctx.request.headers.get("accept")?.includes("application/json");
     return wantsJson ? new Response(null, { status: 204 }) : new Response(null, { status: 303, headers: { location: core.pages.afterSignOut } });
   }
+  if (method === "POST" && first === "revoke" && core.modules.tokens) {
+    await revokePresented(core, ctx);
+    return new Response(null, { status: 204 });
+  }
   if (method === "GET" && first === "dev") return devLogin(core, ctx);
   return notFound();
 }
 
-/** Serves `<basePath>/*`: OAuth start and callback, e-mail links, sign-out and dev login. */
+/** Serves `<basePath>/*`: OAuth start and callback, e-mail links, sign-out, token revoke and dev login. */
 export async function handle(core: Core, request: Request): Promise<Response> {
   const cookies: string[] = [];
   const ctx = createContext(core, request, (name, value, options) => {
@@ -64,7 +69,9 @@ export async function handle(core: Core, request: Request): Promise<Response> {
     response =
       error.code === "forbidden_origin"
         ? new Response("Forbidden", { status: 403 })
-        : redirect(link(core, core.pages.error, { error: error.code }));
+        : error.code === "not_signed_in"
+          ? new Response("Unauthorized", { status: 401 })
+          : redirect(link(core, core.pages.error, { error: error.code }));
   }
   const headers = new Headers(response.headers);
   for (const cookie of cookies) headers.append("set-cookie", cookie);

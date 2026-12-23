@@ -10,13 +10,20 @@ import { fonts, useColors } from "~/features/theme/theme";
 import { Button } from "~/features/ui/components/Button";
 import { Card } from "~/features/ui/components/Card";
 
-// Tells the server to stop sending notices to this phone. Signing out works offline too.
+const STOP_PUSH_MS = 3000;
+
+// Tells the server to stop sending notices to this phone. Signing out works offline too, and a
+// dead connection does not hold the person back.
 async function leave() {
   const pushToken = getValue<string>("pushToken");
-  await request("/api/mobile/signout", {
+  const stopped = request("/api/mobile/signout", {
     method: "POST",
     body: { pushToken },
   }).catch(() => undefined);
+  await Promise.race([
+    stopped,
+    new Promise((resolve) => setTimeout(resolve, STOP_PUSH_MS)),
+  ]);
   await signOut();
 }
 

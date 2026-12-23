@@ -107,11 +107,23 @@ export async function revoke(core: Core, ctx: RequestContext, input: { id: strin
   return { ok: true as const };
 }
 
+function bearerToken(ctx: RequestContext): string | null {
+  const header = ctx.request.headers.get("authorization");
+  return header?.startsWith("Bearer ") ? header.slice(7).trim() : null;
+}
+
+/** Ends the token that the request carries. Other tokens and sessions stay. A token that is already gone counts as ended. */
+export async function revokePresented(core: Core, ctx: RequestContext): Promise<void> {
+  assertSameOrigin(core, ctx);
+  const token = bearerToken(ctx);
+  if (!token) throw new AuthException("not_signed_in");
+  await core.db.query(`delete from ${core.s}.api_tokens where id = $1`, [sha256(token)]);
+}
+
 /** Resolves `Authorization: Bearer <token>`. Registered on the core when the module is on. */
 export async function bearer(core: Core, ctx: RequestContext): Promise<SessionWithUser | null> {
-  const header = ctx.request.headers.get("authorization");
-  if (!header?.startsWith("Bearer ")) return null;
-  const token = header.slice(7).trim();
+  const token = bearerToken(ctx);
+  if (!token) return null;
   if (!token.startsWith(`${core.tokenPrefix}_`) || token.length > 200) return null;
   const id = sha256(token);
   const [row] = await core.db.query(

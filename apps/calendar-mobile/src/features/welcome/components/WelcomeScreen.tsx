@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSession } from "~/features/account/session";
+import { useSignOutWaits } from "~/features/account/sign-outs";
 import { useConnect } from "~/features/account/use-connect";
 import { easeOut, fonts, radius, useColors } from "~/features/theme/theme";
 import { Button } from "~/features/ui/components/Button";
@@ -19,6 +20,7 @@ export function WelcomeScreen() {
   const insets = useSafeAreaInsets();
   const { connect, connecting } = useConnect();
   const { expired } = useSession();
+  const signOutWaits = useSignOutWaits();
 
   return (
     <View
@@ -52,6 +54,12 @@ export function WelcomeScreen() {
         {expired ? (
           <Text style={[styles.note, { color: colors.del }]}>
             Your sign-in has expired. Sign in again.
+          </Text>
+        ) : null}
+        {signOutWaits ? (
+          <Text style={[styles.note, { color: colors.fgMuted }]}>
+            You are signed out on this phone. Soroi did not answer, so the app
+            ends this sign-in on the server at the next connection.
           </Text>
         ) : null}
         <Button

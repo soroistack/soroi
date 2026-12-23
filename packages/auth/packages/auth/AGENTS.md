@@ -70,6 +70,7 @@ Routes it serves (all redirect, none render):
 | `GET /auth/{google,github}/callback` | Register this as the redirect URI |
 | `GET /auth/verify?token=` | Sign-up, e-mail change and extra e-mail links |
 | `POST /auth/sign-out` | `<form method="post" action="/auth/sign-out">` |
+| `POST /auth/revoke` | A phone or desktop app signs out: ends the API token in its `Authorization: Bearer` header |
 | `GET /auth/dev?next=/x` | Dev login (`devLogin`), local hosts only |
 
 ## API

@@ -217,6 +217,32 @@ describe("API tokens", () => {
     expect(await bearer(created.token).user()).toBeNull();
   });
 
+  test("an app that signs out ends only its own token", async () => {
+    await auth.users.create({ email: "phone@example.com", password: "long enough pw" });
+    const browser = new Browser(auth);
+    await browser.call((a) => a.password.signIn({ email: "phone@example.com", password: "long enough pw" }));
+    const connect = async (name: string) => {
+      const created = await browser.call((a) => a.tokens.create({ name, expiresInDays: 365 }));
+      if (!created.ok) throw new Error(created.error);
+      return { authorization: `Bearer ${created.token}` };
+    };
+    const phone = await connect("Phone");
+    const tablet = await connect("Tablet");
+    const user = (headers: HeadersInit) => auth.withRequest(new Request("https://app.example.test/api", { headers })).user();
+    const revoke = (headers: HeadersInit) => auth.handler(new Request("https://app.example.test/auth/revoke", { method: "POST", headers }));
+
+    expect((await revoke({ ...phone, origin: "https://evil.example" })).status).toBe(403);
+    expect((await revoke({})).status).toBe(401);
+    expect(await user(phone)).not.toBeNull();
+
+    expect((await revoke(phone)).status).toBe(204);
+    expect(await user(phone)).toBeNull();
+    expect((await revoke(phone)).status).toBe(204);
+
+    expect(await user(tablet)).toMatchObject({ email: "phone@example.com" });
+    expect((await browser.call((a) => a.tokens.list(), { method: "GET" })).map((token) => token.name)).toEqual(["Tablet"]);
+  });
+
   test("expired tokens fail", async () => {
     await auth.users.create({ email: "old-tok@example.com", password: "long enough pw" });
     const browser = new Browser(auth);

@@ -48,6 +48,10 @@ GET: async ({ request }) => {
 - The package does not check `scopes`. Check them in your routes.
 - A password reset and `auth.users.setPassword` delete all of the user's tokens.
 
+## Sign out an app
+
+An app that holds a token, such as a phone app, ends it with `POST /auth/revoke` and the same `Authorization: Bearer` header. The answer is `204`, also when the token is already gone. The person's other tokens and sessions stay.
+
 ## MCP servers
 
 An MCP server over HTTP can use the same check: read the bearer token, and answer 401 when `session()` is null. For clients that sign in through the browser, see [MCP sign-in](/docs/mcp-sign-in).

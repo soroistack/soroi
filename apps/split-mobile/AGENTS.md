@@ -17,6 +17,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 ## Data rules
 
 - Online only. The server owns every group, entry and balance. The phone keeps nothing but the account in SecureStore. React Query caches answers in memory, polls the open group every 10 seconds and refetches when the app comes back to the front.
+- Signing out works offline. `features/account/sign-outs.ts` ends the token on the server with `POST /auth/revoke` and keeps it in SecureStore until the server confirms. The file is the same in every Soroi phone app; change all copies together.
 - The server is `EXPO_PUBLIC_SPLIT_URL`, else `https://split.soroi.dev`.
 - Sign-in uses PKCE: the app opens `/mobile` in the system browser, gets a one-time code back on `soroisplit://connect` (Expo Go: `exp://…/--/connect`), and swaps it with the verifier at `POST /api/connect/token`. The token (`sp_…`) is bound to one workspace, lives only in SecureStore and never goes in a URL. A 401 signs the phone out and the welcome screen says the access ended.
 - `features/api/types.ts` copies the router outputs of `apps/split`. Change it when the server output changes.

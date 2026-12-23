@@ -1,5 +1,6 @@
 import Constants from "expo-constants";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSignOutWaits } from "~/features/account/sign-outs";
 import { useConnect } from "~/features/account/use-connect";
 import { when } from "~/features/pages/when";
 import { disconnect, syncNow, useSyncState } from "~/features/sync/sync-state";
@@ -9,6 +10,7 @@ import { Button } from "~/features/ui/components/Button";
 export function SettingsScreen() {
   const colors = useColors();
   const sync = useSyncState();
+  const signOutWaits = useSignOutWaits();
   const { connect, connecting } = useConnect();
 
   function confirmDisconnect() {
@@ -80,6 +82,12 @@ export function SettingsScreen() {
                 ? "Your Soroi sign-in has expired. Connect again to keep syncing."
                 : "Your pages live on this phone. Connect to Soroi to sync them with notes.soroi.dev and your other devices."}
             </Text>
+            {signOutWaits ? (
+              <Text style={[styles.note, { color: colors.fgMuted }]}>
+                This phone is disconnected. Soroi did not answer, so the app
+                ends this sign-in on the server at the next connection.
+              </Text>
+            ) : null}
             <Button
               label="Connect to Soroi"
               kind="primary"

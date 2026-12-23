@@ -20,6 +20,7 @@ const TENANT = ["grant usage, create on schema drizzle to {role}"];
 
 // Calendar, Docs, PDF, Secrets, Sheets, Split and Time make API tokens for their desktop and phone apps and read them on each call.
 // Each app's token prefix keeps its tokens out of the other apps.
+// Notes and Photos do the same. An app deletes a token when its phone app signs out.
 const API_TOKENS = [
   "grant select, insert, delete on auth.api_tokens to {role}",
   "grant update (last_used_at) on auth.api_tokens to {role}",
@@ -54,7 +55,8 @@ const EXTRA: Partial<Record<string, string[]>> = {
   docs: API_TOKENS,
   pdf: API_TOKENS,
   sheets: API_TOKENS,
-  notes: EXTRA_EMAILS,
+  notes: [...API_TOKENS, ...EXTRA_EMAILS],
+  photos: API_TOKENS,
   split: [...API_TOKENS, ...EXTRA_EMAILS],
   time: API_TOKENS,
   errors: PROJECT_KEYS,
