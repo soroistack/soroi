@@ -369,10 +369,10 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   analytics: {
-    title: "All your sites at a glance",
-    lead: "The traffic of every site side by side, so you see what grew and what dropped. No cookies, so no consent banner.",
+    title: "See which site grew and why",
+    lead: "The visitors of all your sites on one chart. When a line jumps, open the site and see who sent them. No cookies, so no consent banner.",
     description:
-      "Soroi Analytics shows the traffic of all your sites on one screen, without cookies or stored IP addresses.",
+      "Soroi Analytics shows the visitors of all your sites on one chart and who sent them, without cookies or stored IP addresses.",
     mainAlt: "The Soroi Analytics overview with a chart and a row per site",
     features: [
       ["Overview", "Visitors today and this week, the change and a 14-day trend for each site."],
