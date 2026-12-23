@@ -1,28 +1,15 @@
 import { useState } from "react";
-import { Avatar, cn } from "@soroi/ui";
+import { Avatar } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { AtSign, Hash, List, Plus, Smile } from "lucide-react";
+import { rowClass, rowState } from "~/features/channels/components/channel-row";
 import { NewChannelDialog } from "~/features/channels/components/NewChannelDialog";
 import { NewDirectDialog } from "~/features/channels/components/NewDirectDialog";
 import { NoticeCount } from "~/features/channels/components/NoticeCount";
 import { useMembers } from "~/features/members/components/use-members";
 import { useSession } from "~/features/session/components/use-session";
 import { useTRPC } from "~/platform/trpc-client";
-
-const rowClass =
-  "rounded-control flex h-8 items-center gap-2 px-2.5 text-sm transition-colors";
-
-function rowState(active: boolean, unread: boolean) {
-  return cn(
-    rowClass,
-    active
-      ? "bg-raised text-fg"
-      : unread
-        ? "text-fg hover:bg-raised/60 font-semibold"
-        : "text-fg-muted hover:bg-raised/60 hover:text-fg",
-  );
-}
 
 export function Sidebar() {
   const trpc = useTRPC();
