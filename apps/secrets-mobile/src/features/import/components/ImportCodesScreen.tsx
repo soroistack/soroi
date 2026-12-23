@@ -102,6 +102,12 @@ export function ImportCodesScreen() {
           That QR code is not a 2FA code.
         </Text>
       ) : null}
+      {missing ? (
+        <Text style={[styles.body, { color: colors.fg }]}>
+          {missing.read} of {missing.total} QR codes read. Scan the others too,
+          their codes are not in the list yet.
+        </Text>
+      ) : null}
       {plan.length > 0 ? (
         <View style={[styles.list, { backgroundColor: colors.surface }]}>
           {plan.map(({ code, held, target }) => (
@@ -124,12 +130,6 @@ export function ImportCodesScreen() {
             </View>
           ))}
         </View>
-      ) : null}
-      {missing ? (
-        <Text style={[styles.body, { color: colors.fg }]}>
-          {missing.read} of {missing.total} QR codes read. Scan the others too,
-          their codes are not in the list yet.
-        </Text>
       ) : null}
       {list.skipped > 0 ? (
         <Text style={[styles.meta, { color: colors.fgSubtle }]}>
