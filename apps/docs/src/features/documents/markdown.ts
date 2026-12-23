@@ -222,7 +222,8 @@ export async function importMarkdown(file: File) {
   const doc = markdownToDoc(await file.text());
   const content = doc.content?.filter(
     (node) =>
-      node.type !== "image" || LOADABLE_IMAGE.test(String(node.attrs?.src ?? "")),
+      node.type !== "image" ||
+      LOADABLE_IMAGE.test(String(node.attrs?.src ?? "")),
   );
   return {
     title: file.name.replace(/\.(md|markdown)$/i, "").slice(0, 200),
