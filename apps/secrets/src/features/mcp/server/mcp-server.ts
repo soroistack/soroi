@@ -8,7 +8,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Soroi Secrets keeps a team's shared secrets per project: logins, API keys, env files and notes. You see only the projects the person has access to. Find them with list_projects and list_secrets. reveal_secret returns hidden values and writes an entry to the project's activity log, so reveal only what the task needs and do not repeat values in chat unless asked. save_secret adds or changes a secret when the person can edit the project.";
+  "Soroi Secrets keeps passwords, API keys, env files and notes in vaults: the person's personal vault and team vaults. Vaults are end-to-end encrypted, so no tool returns a secret value. Find items with find_items and write their secret:// references into .env files; `soroi-secrets run -- <command>` on the person's computer fills in the values and masks them in the output as ***. save_item adds or changes items; every change is a version the person can restore, and undo_changes reverts this agent's changes. Ask the person for a value only when they want to type it in themselves.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =
@@ -23,7 +23,7 @@ function toCallToolResult(output: ToolOutput) {
 
 function createServer(ctx: ToolContext) {
   const server = new McpServer(
-    { name: "soroi-secrets", title: "Soroi Secrets", version: "0.1.0" },
+    { name: "soroi-secrets", title: "Soroi Secrets", version: "0.2.0" },
     { instructions: INSTRUCTIONS },
   );
   // With read access the write tools are not registered, so they are not listed and a call fails.
@@ -76,6 +76,8 @@ export async function handleMcpRequest(request: Request) {
       userId: claims.userId,
       workspaceId: claims.workspaceId,
       canWrite: claims.access === "write",
+      connectionId: claims.connectionId,
+      clientName: claims.clientName,
     },
     baseUrl: env.BASE_URL,
   });

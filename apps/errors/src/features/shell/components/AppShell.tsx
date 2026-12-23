@@ -2,8 +2,18 @@ import { AppHeader, NavLink, NavTab } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
 import { signOut } from "~/features/session/sign-out";
 import { openWorkspace } from "~/features/session/switch-workspace";
+import { CommandPalette } from "~/features/shell/components/CommandPalette";
 import { accountUrl } from "~/platform/account-links";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
+
+const PAGES = [
+  { to: "/", label: "Errors", exact: true },
+  { to: "/projects", label: "Projects" },
+  { to: "/monitors", label: "Monitors" },
+  { to: "/incidents", label: "Incidents" },
+  { to: "/pages", label: "Status pages" },
+  { to: "/docs", label: "Docs" },
+];
 
 export function AppShell() {
   const { viewer } = useRouteContext({ from: "/_app" });
@@ -19,27 +29,24 @@ export function AppShell() {
                 currentId: viewer.workspaceId,
                 onSwitch: openWorkspace,
                 reloadTo: "/",
+                itemNoun: { one: "project", other: "projects" },
               }
             : null
         }
-        nav={
-          <>
-            <NavLink to="/" exact>
-              Projects
-            </NavLink>
-            <NavLink to="/docs">Docs</NavLink>
-          </>
-        }
-        mobileNav={
-          <>
-            <NavTab to="/" exact>
-              Projects
-            </NavTab>
-            <NavTab to="/docs">Docs</NavTab>
-          </>
-        }
+        nav={PAGES.map((page) => (
+          <NavLink key={page.to} to={page.to} exact={page.exact}>
+            {page.label}
+          </NavLink>
+        ))}
+        mobileNav={PAGES.map((page) => (
+          <NavTab key={page.to} to={page.to} exact={page.exact}>
+            {page.label}
+          </NavTab>
+        ))}
         actions={
-          viewer ? null : (
+          viewer ? (
+            <CommandPalette pinnedApps={viewer.pinnedApps} />
+          ) : (
             <a
               href={accountUrl("/login")}
               className="rounded-control text-fg-muted hover:text-fg px-3 py-1.5 text-sm transition-colors"
@@ -50,7 +57,12 @@ export function AppShell() {
         }
         user={
           viewer
-            ? { email: viewer.email, name: null, color: viewer.color }
+            ? {
+                email: viewer.email,
+                name: null,
+                color: viewer.color,
+                pinnedApps: viewer.pinnedApps,
+              }
             : null
         }
         onSignOut={signOut}

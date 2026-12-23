@@ -69,8 +69,18 @@ export function useIssueMutations() {
     }),
   );
 
+  // The new issue goes into the cache before the page opens. The board refetch runs in the
+  // background, so the card does not show behind the dialog first.
   const create = useMutation(
-    trpc.issues.create.mutationOptions({ onSettled: refresh }),
+    trpc.issues.create.mutationOptions({
+      onSuccess: (created) => {
+        queryClient.setQueryData(
+          trpc.issues.get.queryKey({ ref: created.identifier }),
+          created,
+        );
+        void queryClient.invalidateQueries({ queryKey: boardKey });
+      },
+    }),
   );
 
   const remove = useMutation(

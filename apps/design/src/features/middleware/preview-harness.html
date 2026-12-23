@@ -1,0 +1,207 @@
+<!doctype html>
+<!--
+  Soroi Design local preview. Save as preview.html next to board.json and serve the folder:
+    npx serve .        or        python3 -m http.server
+  Open preview.html for the whole board, or preview.html?screen=<name> for one screen.
+  It renders screens like Soroi Design: React 19, Tailwind v4 (browser build), styles.css,
+  components/<Name>.tsx and the screen files listed in board.json.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Board preview</title>
+    <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      const REACT = "https://esm.sh/react@19.3.1";
+      const [React, ReactDOM, ReactDOMClient, JsxRuntime] = await Promise.all([
+        import(REACT),
+        import("https://esm.sh/react-dom@19.3.1?deps=react@19.3.1"),
+        import("https://esm.sh/react-dom@19.3.1/client?deps=react@19.3.1"),
+        import(`${REACT}/jsx-runtime`),
+      ]);
+      const plain = (mod) => mod.default ?? mod;
+      const packages = {
+        react: plain(React),
+        "react-dom": plain(ReactDOM),
+        "react-dom/client": plain(ReactDOMClient),
+        "react/jsx-runtime": JsxRuntime,
+      };
+
+      const text = async (path) => {
+        const response = await fetch(path, { cache: "no-store" });
+        if (!response.ok)
+          throw new Error(`Cannot read ${path} (${response.status}).`);
+        return response.text();
+      };
+      const board = JSON.parse(await text("board.json"));
+      const screens = board.screens ?? [];
+      const wanted = new URLSearchParams(location.search).get("screen");
+
+      function fail(error) {
+        const box = document.createElement("pre");
+        box.textContent = String(error?.stack ?? error);
+        box.style.cssText =
+          "margin:0;padding:24px;font:13px/1.5 monospace;white-space:pre-wrap;color:#9f1d1d;background:#fff1f1;min-height:100vh";
+        document.body.replaceChildren(box);
+      }
+
+      async function loadStyles() {
+        let css = "";
+        try {
+          css = await text("styles.css");
+        } catch {}
+        const imports = [];
+        css = css.replace(
+          /@import\s+url\([^)]*\)[^;]*;|@import\s+["']https?:[^"']*["'][^;]*;/g,
+          (rule) => (imports.push(rule), ""),
+        );
+        const plainStyle = document.createElement("style");
+        plainStyle.textContent = imports.join("\n");
+        const tailwindStyle = document.createElement("style");
+        tailwindStyle.type = "text/tailwindcss";
+        tailwindStyle.textContent = css;
+        document.head.append(plainStyle, tailwindStyle);
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5";
+        document.head.append(script);
+      }
+
+      function compile(code, name) {
+        return Babel.transform(code, {
+          filename: `${name}.tsx`,
+          presets: [
+            ["typescript", { isTSX: true, allExtensions: true }],
+            ["react", { runtime: "automatic" }],
+          ],
+          plugins: ["transform-modules-commonjs"],
+        }).code;
+      }
+
+      function componentOf(specifier) {
+        if (/^(\.{0,2}\/|@\/)?components$/.test(specifier)) return "*";
+        const match =
+          /^(?:\.{1,2}\/|@\/|components\/)(?:.*\/)?([^/]+?)(?:\.[jt]sx?)?$/.exec(
+            specifier,
+          );
+        return match?.[1] ?? null;
+      }
+
+      async function renderScreen(screen) {
+        await loadStyles();
+        const names = board.components ?? [];
+        const sources = Object.fromEntries(
+          await Promise.all(
+            names.map(async (name) => [
+              name,
+              await text(`components/${name}.tsx`),
+            ]),
+          ),
+        );
+        const cache = new Map();
+        const load = (name, code) => {
+          if (cache.has(name)) return cache.get(name);
+          if (code === undefined) {
+            if (!(name in sources))
+              throw new Error(
+                `No component "${name}". Add it to board.json "components".`,
+              );
+            code = sources[name];
+          }
+          const module = { exports: {} };
+          cache.set(name, module.exports);
+          new Function("module", "exports", "require", compile(code, name))(
+            module,
+            module.exports,
+            require,
+          );
+          cache.set(name, module.exports);
+          return module.exports;
+        };
+        function require(specifier) {
+          if (specifier in packages) return packages[specifier];
+          const name = componentOf(specifier);
+          if (name === "*") {
+            const all = {};
+            for (const each of names)
+              Object.defineProperty(all, each, {
+                enumerable: true,
+                get: () => load(each)[each] ?? load(each).default,
+              });
+            return all;
+          }
+          if (name) return load(name);
+          throw new Error(
+            `Cannot import "${specifier}". Only react, react-dom and the board's components.`,
+          );
+        }
+        const exports = load("__screen__", await text(screen.file));
+        const Screen =
+          exports.default ??
+          exports.Screen ??
+          Object.values(exports).find((value) => typeof value === "function");
+        if (!Screen) throw new Error(`${screen.file} has no default export.`);
+        packages["react-dom/client"]
+          .createRoot(document.getElementById("root"), {
+            onUncaughtError: fail,
+          })
+          .render(packages.react.createElement(Screen));
+      }
+
+      function renderBoard() {
+        document.body.style.cssText =
+          "margin:0;background:#e7e5e2;font:13px system-ui;color:#3a3633";
+        const root = document.getElementById("root");
+        root.style.cssText =
+          "display:flex;flex-direction:column;gap:64px;padding:48px;width:max-content";
+        const scale = Number(
+          new URLSearchParams(location.search).get("zoom") ?? 0.5,
+        );
+        const sections = [
+          ...new Set(screens.map((item) => item.section ?? "")),
+        ];
+        for (const section of sections) {
+          const row = document.createElement("section");
+          row.innerHTML = `<h2 style="margin:0 0 16px;font-size:15px">${section || "Screens"}</h2>`;
+          const list = document.createElement("div");
+          list.style.cssText = "display:flex;gap:40px;align-items:flex-start";
+          for (const screen of screens.filter(
+            (item) => (item.section ?? "") === section,
+          )) {
+            const width = screen.width ?? 1440;
+            const frame = document.createElement("iframe");
+            frame.src = `?screen=${encodeURIComponent(screen.name)}`;
+            frame.style.cssText = `border:0;background:#fff;width:${width}px;height:${screen.height ?? 900}px;zoom:${scale}`;
+            if (!screen.height)
+              frame.onload = () => {
+                const resize = () =>
+                  (frame.style.height = `${frame.contentDocument.documentElement.scrollHeight}px`);
+                new ResizeObserver(resize).observe(
+                  frame.contentDocument.documentElement,
+                );
+              };
+            const card = document.createElement("div");
+            card.innerHTML = `<p style="margin:0 0 8px">${screen.name} · ${width}px</p>`;
+            card.append(frame);
+            list.append(card);
+          }
+          row.append(list);
+          root.append(row);
+        }
+      }
+
+      try {
+        if (wanted) {
+          const screen = screens.find((item) => item.name === wanted);
+          if (!screen) throw new Error(`No screen "${wanted}" in board.json.`);
+          await renderScreen(screen);
+        } else renderBoard();
+      } catch (error) {
+        fail(error);
+      }
+    </script>
+  </body>
+</html>

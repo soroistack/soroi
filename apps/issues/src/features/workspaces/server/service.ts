@@ -1,6 +1,7 @@
+import type { Role, StateKind } from "~/features/workspaces/workspaces";
 import { assignMemberColors } from "@soroi/suite";
-import type { Role } from "~/features/workspaces/workspaces";
 import { and, asc, eq, sql } from "drizzle-orm";
+import { issue } from "~/features/issues/server/schema";
 import {
   label,
   team,
@@ -9,6 +10,9 @@ import {
 import {
   defaultLabels,
   defaultStates,
+  moveStateOrder,
+  orderStates,
+  stateKindLabels,
   teamKeyFromName,
 } from "~/features/workspaces/workspaces";
 import { db, pool } from "~/platform/db";
@@ -104,7 +108,8 @@ export async function workspaceMembers(workspaceId: string) {
     picked_color: string | null;
     joined_at: Date;
   }>(
-    `select u.id::text, u.email, u.name, u.image, m.role, to_jsonb(m)->>'color' as picked_color,
+    `select u.id::text, u.email, coalesce(nullif(to_jsonb(m)->>'name', ''), u.name) as name, u.image, m.role,
+       to_jsonb(m)->>'color' as picked_color,
        m.created_at as joined_at
      from auth.members m join auth.users u on u.id = m.user_id
      where m.workspace_id = $1 order by m.created_at`,
@@ -181,4 +186,106 @@ export async function deleteLabel(workspaceId: string, labelId: string) {
   await db
     .delete(label)
     .where(and(eq(label.id, labelId), eq(label.workspaceId, workspaceId)));
+}
+
+type StateTone = (typeof workflowState.$inferInsert)["tone"];
+
+async function statesOf(tx: Tx, workspaceId: string) {
+  return tx
+    .select()
+    .from(workflowState)
+    .where(eq(workflowState.workspaceId, workspaceId));
+}
+
+async function savePositions(tx: Tx, ids: string[]) {
+  for (const [position, id] of ids.entries())
+    await tx
+      .update(workflowState)
+      .set({ position })
+      .where(eq(workflowState.id, id));
+}
+
+function checkFreeName(
+  states: { id: string; name: string }[],
+  name: string,
+  ownId?: string,
+) {
+  const taken = states.some(
+    (s) => s.id !== ownId && s.name.toLowerCase() === name.toLowerCase(),
+  );
+  if (taken) throw badRequest(`There is already a ${name} status`);
+}
+
+export async function createState(
+  workspaceId: string,
+  input: { name: string; kind: StateKind; tone: StateTone },
+) {
+  return db.transaction(async (tx) => {
+    const states = await statesOf(tx, workspaceId);
+    checkFreeName(states, input.name);
+    const [created] = await tx
+      .insert(workflowState)
+      .values({
+        workspaceId,
+        ...input,
+        position: Math.max(-1, ...states.map((s) => s.position)) + 1,
+      })
+      .returning();
+    if (!created) throw badRequest("Could not add the status");
+    await savePositions(
+      tx,
+      orderStates([...states, created]).map((s) => s.id),
+    );
+    return { id: created.id };
+  });
+}
+
+export async function updateState(
+  workspaceId: string,
+  input: { id: string; name: string; tone: StateTone },
+) {
+  await db.transaction(async (tx) => {
+    checkFreeName(await statesOf(tx, workspaceId), input.name, input.id);
+    await tx
+      .update(workflowState)
+      .set({ name: input.name, tone: input.tone })
+      .where(
+        and(
+          eq(workflowState.id, input.id),
+          eq(workflowState.workspaceId, workspaceId),
+        ),
+      );
+  });
+}
+
+export async function moveState(
+  workspaceId: string,
+  input: { id: string; direction: "up" | "down" },
+) {
+  await db.transaction(async (tx) => {
+    const states = await statesOf(tx, workspaceId);
+    await savePositions(tx, moveStateOrder(states, input.id, input.direction));
+  });
+}
+
+// The board needs every kind, so the last status of a kind stays. Its issues move to the
+// next status of the same kind, so done issues stay done.
+export async function deleteState(workspaceId: string, stateId: string) {
+  await db.transaction(async (tx) => {
+    const states = orderStates(await statesOf(tx, workspaceId));
+    const gone = states.find((s) => s.id === stateId);
+    if (!gone) throw badRequest("Unknown status");
+    const next = states.find((s) => s.kind === gone.kind && s.id !== gone.id);
+    if (!next)
+      throw badRequest(
+        `Keep at least one ${stateKindLabels[gone.kind].toLowerCase()} status`,
+      );
+    await tx
+      .update(issue)
+      .set({ stateId: next.id })
+      .where(
+        and(eq(issue.workspaceId, workspaceId), eq(issue.stateId, gone.id)),
+      );
+    await tx.delete(workflowState).where(eq(workflowState.id, gone.id));
+  });
 }

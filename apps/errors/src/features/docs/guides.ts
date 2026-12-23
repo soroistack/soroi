@@ -4,6 +4,7 @@ import { fullstackGuides } from "~/features/docs/guides/fullstack";
 import { httpGuides } from "~/features/docs/guides/http";
 import { phpGuides } from "~/features/docs/guides/php";
 import { pythonGuides } from "~/features/docs/guides/python";
+import { rustGuides } from "~/features/docs/guides/rust";
 import { serverJsGuides } from "~/features/docs/guides/server-js";
 
 export const GUIDES: Guide[] = [
@@ -12,6 +13,7 @@ export const GUIDES: Guide[] = [
   ...serverJsGuides,
   ...phpGuides,
   ...pythonGuides,
+  ...rustGuides,
   ...httpGuides,
 ];
 

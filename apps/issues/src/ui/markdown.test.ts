@@ -24,7 +24,9 @@ describe("renderMarkdown", () => {
     expect(html).toContain(
       '<li data-type="taskItem" data-checked="false"><input type="checkbox" disabled>Pick one',
     );
-    expect(html).toContain('data-checked="true"><input type="checkbox" disabled checked>Done one');
+    expect(html).toContain(
+      'data-checked="true"><input type="checkbox" disabled checked>Done one',
+    );
     expect(html).toContain("<li>plain</li>");
     expect(html).not.toContain("[ ]");
   });

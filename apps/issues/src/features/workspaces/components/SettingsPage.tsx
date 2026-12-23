@@ -1,14 +1,18 @@
 import type { WorkspaceRef } from "~/features/accounts/accounts";
 import type { Tone } from "~/features/workspaces/workspaces";
 import { useState } from "react";
+import { ConfirmDialog } from "@soroi/ui";
 import {
   useMutation,
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
+import { shellQuery } from "~/features/accounts/session";
+import { GitSettings } from "~/features/git/components/GitSettings";
 import { LabelChip } from "~/features/issues/components/LabelChip";
 import { SettingsSection } from "~/features/workspaces/components/SettingsSection";
+import { StatusSettings } from "~/features/workspaces/components/StatusSettings";
 import {
   canManage,
   teamKeyFromName,
@@ -35,6 +39,7 @@ export function SettingsPage({ workspace }: { workspace: WorkspaceRef }) {
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: trpc.workspaces.pathKey() }),
+      queryClient.invalidateQueries({ queryKey: shellQuery.queryKey }),
       router.invalidate(),
     ]);
   const opts = { onSuccess: refresh };
@@ -53,6 +58,10 @@ export function SettingsPage({ workspace }: { workspace: WorkspaceRef }) {
   const [teamKey, setTeamKey] = useState("");
   const [labelName, setLabelName] = useState("");
   const [labelTone, setLabelTone] = useState<Tone>("banana");
+  const [deletingLabel, setDeletingLabel] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 sm:px-8">
@@ -76,10 +85,10 @@ export function SettingsPage({ workspace }: { workspace: WorkspaceRef }) {
         title="Teams"
         description="Each team has a key. Issue ids start with it, like WEB-12."
       >
-        <ul className={`${panel} divide-line divide-y`}>
+        <ul className={`${panel} py-1`}>
           {overview.teams.map((t) => (
             <li key={t.id} className="flex items-center gap-3 px-4 py-3">
-              <span className="rounded-chip border-line-strong bg-raised/60 min-w-12 border px-1.5 py-0.5 text-center font-mono text-xs">
+              <span className="rounded-chip bg-raised min-w-12 px-1.5 py-0.5 text-center font-mono text-xs">
                 {t.key}
               </span>
               <span className="text-sm">{t.name}</span>
@@ -126,6 +135,12 @@ export function SettingsPage({ workspace }: { workspace: WorkspaceRef }) {
         <FormError message={createTeam.error?.message ?? ""} />
       </SettingsSection>
 
+      <StatusSettings
+        states={overview.states}
+        manage={manage}
+        onChange={refresh}
+      />
+
       <SettingsSection
         title="Labels"
         description="Anyone can add a label. Admins can remove them."
@@ -138,14 +153,7 @@ export function SettingsPage({ workspace }: { workspace: WorkspaceRef }) {
                 <button
                   type="button"
                   aria-label={`Delete label ${l.name}`}
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        `Delete the ${l.name} label? Issues lose it.`,
-                      )
-                    )
-                      deleteLabel.mutate({ id: l.id });
-                  }}
+                  onClick={() => setDeletingLabel(l)}
                   className="rounded-chip text-fg-subtle hover:text-danger grid size-6 cursor-pointer place-items-center"
                 >
                   <Icon name="cross" className="size-3" />
@@ -197,7 +205,19 @@ export function SettingsPage({ workspace }: { workspace: WorkspaceRef }) {
             createLabel.error?.message ?? deleteLabel.error?.message ?? ""
           }
         />
+        {deletingLabel && (
+          <ConfirmDialog
+            title={`Delete the ${deletingLabel.name} label?`}
+            confirmLabel="Delete label"
+            onConfirm={() => deleteLabel.mutate({ id: deletingLabel.id })}
+            onClose={() => setDeletingLabel(null)}
+          >
+            Issues lose it.
+          </ConfirmDialog>
+        )}
       </SettingsSection>
+
+      {manage && <GitSettings />}
     </div>
   );
 }

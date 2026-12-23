@@ -14,7 +14,7 @@ export const FLOW_COLUMNS = 3;
 export const flowCalls: FlowCall[] = [
   { app: "time", tool: "start_timer" },
   { app: "notes", tool: "create_page" },
-  { app: "design", tool: "create_nodes" },
+  { app: "design", tool: "push_board" },
   { app: "issues", tool: "create_issue" },
   { app: "git", tool: "create_merge_request" },
   { app: "secrets", tool: "save_secret" },

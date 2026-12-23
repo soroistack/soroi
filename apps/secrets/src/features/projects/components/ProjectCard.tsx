@@ -8,7 +8,7 @@ export function ProjectCard({
   project: {
     id: string;
     name: string;
-    secrets: number;
+    items: number;
     people: number;
     hasAccess: boolean;
     canEdit: boolean | null;
@@ -36,7 +36,7 @@ export function ProjectCard({
       <div className="text-fg-muted text-caption mt-auto flex gap-4">
         <span className="flex items-center gap-1.5">
           <KeyRound className="size-3.5" />
-          {project.secrets} {project.secrets === 1 ? "secret" : "secrets"}
+          {project.items} {project.items === 1 ? "item" : "items"}
         </span>
         <span className="flex items-center gap-1.5">
           <Users className="size-3.5" />

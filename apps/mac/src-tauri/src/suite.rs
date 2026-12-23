@@ -93,7 +93,7 @@ impl Suite {
     let path = url.path();
     let issue = path.trim_matches('/');
     let page = if app.id == "issues" && is_issue_ref(issue) {
-      format!("/?issue={issue}")
+      format!("/issue/{issue}")
     } else {
       match url.query() {
         Some(query) => format!("{}?{query}", if path.is_empty() { "/" } else { path }),
@@ -125,8 +125,8 @@ mod tests {
     let ids: Vec<_> = prod().apps().iter().map(|a| a.id).collect();
     assert!(ids.contains(&"issues"));
     assert!(ids.contains(&"account"));
-    assert!(!ids.contains(&"deploy"), "deploy is not live yet");
-    assert!(Suite::new("soroi.localhost").apps().iter().any(|a| a.id == "deploy"));
+    assert!(!ids.contains(&"support"), "support is not live yet");
+    assert!(Suite::new("soroi.localhost").apps().iter().any(|a| a.id == "support"));
   }
 
   #[test]
@@ -154,7 +154,7 @@ mod tests {
   fn maps_deep_links() {
     let s = prod();
     let link = |l: &str| s.deep_link(l).map(|u| u.to_string());
-    assert_eq!(link("soroi://issues/KAA-12").as_deref(), Some("https://issues.soroi.dev/?issue=KAA-12"));
+    assert_eq!(link("soroi://issues/KAA-12").as_deref(), Some("https://issues.soroi.dev/issue/KAA-12"));
     assert_eq!(link("soroi://notes/p/abc?x=1").as_deref(), Some("https://notes.soroi.dev/p/abc?x=1"));
     assert_eq!(link("soroi://git").as_deref(), Some("https://git.soroi.dev/"));
     assert_eq!(link("https://errors.soroi.dev/i/9").as_deref(), Some("https://errors.soroi.dev/i/9"));

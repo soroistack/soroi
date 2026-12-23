@@ -6,6 +6,7 @@ import { ISSUE_TABS } from "~/features/issues/issue-tabs";
 const searchSchema = z.object({
   tab: z.enum(ISSUE_TABS).optional().catch(undefined),
   q: z.string().optional().catch(undefined),
+  env: z.string().optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/_app/p/$project/")({
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/_app/p/$project/")({
         project: params.project,
         tab: deps.tab ?? "inbox",
         query: deps.q,
+        environment: deps.env,
       }),
     ),
   component: InboxPage,

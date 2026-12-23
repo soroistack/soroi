@@ -2,11 +2,17 @@ import type { MemberColorId } from "@soroi/suite";
 import type { SuiteAppId, SuiteWorkspace } from "@soroi/suite";
 import type { ReactNode } from "react";
 import { appLogos, suiteApp } from "@soroi/suite";
+import { canAskQuestions, openSupportChat } from "@soroi/suite/support-chat";
+import { canReportBugs } from "@soroi/suite/telemetry";
 import { Link } from "@tanstack/react-router";
+import { Bug, LifeBuoy } from "lucide-react";
+import { useState } from "react";
 
 import type { UserMenuItem } from "./user-menu-item";
+import type { WorkspaceItemNoun } from "./workspace-items";
 import { cn } from "../class-names";
 import { AppsMenu } from "./AppsMenu";
+import { ReportBugDialog } from "./ReportBugDialog";
 import { SuiteButton } from "./SuiteButton";
 import { UserMenu } from "./UserMenu";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
@@ -16,11 +22,18 @@ export type HeaderWorkspaces = {
   currentId: string | null;
   onSwitch: (workspaceId: string) => Promise<unknown>;
   reloadTo?: string;
+  // Names what `itemCount` counts in this app, like { one: "open issue", other: "open issues" }.
+  itemNoun?: WorkspaceItemNoun;
+  // `itemCount` counts things that wait for the person, like unread chats. The header then
+  // points at other workspaces that have some, also when this one has some too.
+  alertElsewhere?: boolean;
 };
 
 // The top bar of every Soroi app: app switcher, app name, workspace, pages, then the person.
 // `nav` holds NavLinks for wide screens, `mobileNav` holds NavTabs for a second row on small ones.
-// `userMenuItems` adds the app's own entries to the avatar menu.
+// `userMenuItems` adds the app's own entries to the avatar menu. "Ask a question" (Soroi Support,
+// see support-chat.ts) and "Report a bug" (when the app has a Soroi Errors project, see
+// telemetry.ts) follow them.
 export function AppHeader({
   app,
   domain,
@@ -44,12 +57,29 @@ export function AppHeader({
     email: string;
     name: string | null;
     color?: MemberColorId | null;
+    pinnedApps: SuiteAppId[];
   } | null;
   onSignOut?: () => Promise<unknown>;
   userMenuItems?: UserMenuItem[];
   sticky?: boolean;
   className?: string;
 }) {
+  const [reporting, setReporting] = useState(false);
+  const menuItems: UserMenuItem[] = [
+    ...(userMenuItems ?? []),
+    ...(canAskQuestions(domain)
+      ? [
+          {
+            label: "Ask a question",
+            icon: LifeBuoy,
+            onSelect: () => openSupportChat(domain, user ?? undefined),
+          },
+        ]
+      : []),
+    ...(canReportBugs(app, domain)
+      ? [{ label: "Report a bug", icon: Bug, onSelect: () => setReporting(true) }]
+      : []),
+  ];
   return (
     <header
       className={cn(
@@ -80,6 +110,8 @@ export function AppHeader({
               domain={domain}
               onSwitch={workspaces.onSwitch}
               reloadTo={workspaces.reloadTo}
+              itemNoun={workspaces.itemNoun}
+              alertElsewhere={workspaces.alertElsewhere}
             />
           </>
         ) : null}
@@ -88,21 +120,33 @@ export function AppHeader({
         ) : null}
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {actions}
-          <AppsMenu current={app} domain={domain} />
+          <AppsMenu
+            current={app}
+            domain={domain}
+            pinnedApps={user?.pinnedApps}
+          />
           {user && onSignOut ? (
             <UserMenu
               user={user}
               domain={domain}
               onSignOut={onSignOut}
-              items={userMenuItems}
+              items={menuItems}
             />
           ) : null}
         </div>
       </div>
       {mobileNav ? (
-        <nav className="border-line flex overflow-x-auto border-t px-1 md:hidden">
+        <nav className="border-line flex [scrollbar-width:none] overflow-x-auto border-t px-1 md:hidden">
           {mobileNav}
         </nav>
+      ) : null}
+      {reporting ? (
+        <ReportBugDialog
+          app={app}
+          domain={domain}
+          email={user?.email}
+          onClose={() => setReporting(false)}
+        />
       ) : null}
     </header>
   );

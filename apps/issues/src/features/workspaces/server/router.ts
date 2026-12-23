@@ -1,16 +1,22 @@
 import { z } from "zod/v4";
 import {
   createLabel,
+  createState,
   createTeam,
   deleteLabel,
+  deleteState,
   deleteTeam,
+  moveState,
   renameTeam,
+  updateState,
   workspaceOverview,
 } from "~/features/workspaces/server/service";
 import {
+  createStateInput,
   createTeamInput,
   labelInput,
   nameSchema,
+  updateStateInput,
 } from "~/features/workspaces/workspaces";
 import {
   createTRPCRouter,
@@ -18,7 +24,7 @@ import {
   workspaceProcedure,
 } from "~/platform/trpc";
 
-// Workspace name, people, invites and deletion live in Soroi Account. Issues manages its teams and labels.
+// Workspace name, people, invites and deletion live in Soroi Account. Issues manages its teams, statuses and labels.
 export const workspacesRouter = createTRPCRouter({
   overview: workspaceProcedure.query(({ ctx }) =>
     workspaceOverview(ctx.workspace.id),
@@ -43,4 +49,20 @@ export const workspacesRouter = createTRPCRouter({
   deleteLabel: manageProcedure
     .input(z.object({ id: z.uuid() }))
     .mutation(({ ctx, input }) => deleteLabel(ctx.workspace.id, input.id)),
+
+  createState: manageProcedure
+    .input(createStateInput)
+    .mutation(({ ctx, input }) => createState(ctx.workspace.id, input)),
+
+  updateState: manageProcedure
+    .input(updateStateInput)
+    .mutation(({ ctx, input }) => updateState(ctx.workspace.id, input)),
+
+  moveState: manageProcedure
+    .input(z.object({ id: z.uuid(), direction: z.enum(["up", "down"]) }))
+    .mutation(({ ctx, input }) => moveState(ctx.workspace.id, input)),
+
+  deleteState: manageProcedure
+    .input(z.object({ id: z.uuid() }))
+    .mutation(({ ctx, input }) => deleteState(ctx.workspace.id, input.id)),
 });

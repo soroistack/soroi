@@ -9,6 +9,7 @@ export default defineConfig({
     "./server-plugins/exit-on-shutdown.ts",
     "./server-plugins/cli.ts",
     "./server-plugins/background-jobs.ts",
+    "./server-plugins/errors.ts",
   ],
   scanDirs: ["."],
   // No CSP here: raw files set their own sandbox.

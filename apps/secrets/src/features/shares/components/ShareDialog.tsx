@@ -1,47 +1,54 @@
+import type { ItemData } from "@soroi/secrets-crypto";
 import { useState } from "react";
 import { Button, Modal, cn, inputClasses } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { sealShare } from "~/features/shares/open-share";
 import {
   SHARE_HOUR_LABELS,
   SHARE_HOURS,
 } from "~/features/shares/share-options";
 import { useTRPC } from "~/platform/trpc-client";
-import { CodeBlock } from "~/ui/CodeBlock";
+import { CopyButton } from "~/ui/CopyButton";
 
 const VIEWS = [1, 3, 5] as const;
 
 export function ShareDialog({
-  projectId,
-  secretId,
-  secretName,
+  vaultId,
+  itemId,
+  data,
   onClose,
 }: {
-  projectId: string;
-  secretId: string;
-  secretName: string;
+  vaultId: string;
+  itemId: string;
+  data: ItemData;
   onClose: () => void;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [link, setLink] = useState<string | null>(null);
-  const create = useMutation(
-    trpc.shares.create.mutationOptions({
-      onSuccess: async ({ id, key }) => {
-        setLink(`${window.location.origin}/s/${id}#${key}`);
-        await queryClient.invalidateQueries(
-          trpc.shares.list.queryFilter({ projectId }),
-        );
-      },
-    }),
-  );
+  const create = useMutation(trpc.shares.create.mutationOptions());
+
+  async function submit(hours: (typeof SHARE_HOURS)[number], views: number) {
+    const { shareId, key, sealed } = sealShare(data);
+    await create.mutateAsync({ shareId, vaultId, itemId, sealed, hours, views });
+    setLink(`${window.location.origin}/s/${shareId}#${key}`);
+    await queryClient.invalidateQueries(
+      trpc.shares.list.queryFilter({ vaultId }),
+    );
+  }
 
   return (
-    <Modal title={`Share ${secretName}`} onClose={onClose}>
+    <Modal title={`Share ${data.name}`} onClose={onClose}>
       {link ? (
         <div className="flex flex-col gap-3">
-          <CodeBlock code={link} label="link" />
+          <div className="bg-raised rounded-control flex items-center gap-2 py-1 pr-1 pl-3">
+            <code className="min-w-0 flex-1 truncate font-mono text-sm">
+              {link}
+            </code>
+            <CopyButton value={link} label="link" />
+          </div>
           <p className="text-fg-muted text-sm">
-            Send it to one person. The key is the part after #. Kura does not
+            Send it to one person. The key is the part after #. Soroi does not
             keep it, so this is the only time you see the link.
           </p>
           <div className="flex justify-end">
@@ -54,16 +61,14 @@ export function ShareDialog({
           onSubmit={(event) => {
             event.preventDefault();
             const form = new FormData(event.currentTarget);
-            create.mutate({
-              projectId,
-              secretId,
-              hours: Number(form.get("hours")) as (typeof SHARE_HOURS)[number],
-              views: Number(form.get("views")),
-            });
+            void submit(
+              Number(form.get("hours")) as (typeof SHARE_HOURS)[number],
+              Number(form.get("views")),
+            ).catch(() => undefined);
           }}
         >
           <p className="text-fg-muted text-sm">
-            A link for someone outside the project, like a contractor. It stops
+            A link for someone without access, like a contractor. It stops
             working after it expires or after its last view.
           </p>
           <div className="grid grid-cols-2 gap-3">

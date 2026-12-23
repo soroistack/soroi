@@ -2,7 +2,7 @@ import type { Guide } from "~/features/docs/guide-types";
 
 const install = {
   title: "Install",
-  code: { language: "sh", code: "npm install @hibi/js" },
+  code: { language: "sh", code: "npm install @soroi/sdk" },
 };
 
 export const fullstackGuides: Guide[] = [
@@ -20,8 +20,8 @@ export const fullstackGuides: Guide[] = [
         code: {
           file: ".env.local",
           language: "sh",
-          code: `HIBI_DSN={DSN}
-NEXT_PUBLIC_HIBI_DSN={DSN}`,
+          code: `ERRORS_DSN={DSN}
+NEXT_PUBLIC_ERRORS_DSN={DSN}`,
         },
       },
       {
@@ -30,13 +30,13 @@ NEXT_PUBLIC_HIBI_DSN={DSN}`,
         code: {
           file: "instrumentation.ts",
           language: "ts",
-          code: `import * as Hibi from "@hibi/js";
+          code: `import * as Errors from "@soroi/sdk/errors";
 
 export function register() {
-  Hibi.init({ dsn: process.env.HIBI_DSN! });
+  Errors.init({ dsn: process.env.ERRORS_DSN! });
 }
 
-export const onRequestError = Hibi.captureRequestError;`,
+export const onRequestError = Errors.captureRequestError;`,
         },
       },
       {
@@ -44,9 +44,9 @@ export const onRequestError = Hibi.captureRequestError;`,
         code: {
           file: "instrumentation-client.ts",
           language: "ts",
-          code: `import * as Hibi from "@hibi/js";
+          code: `import * as Errors from "@soroi/sdk/errors";
 
-Hibi.init({ dsn: process.env.NEXT_PUBLIC_HIBI_DSN! });`,
+Errors.init({ dsn: process.env.NEXT_PUBLIC_ERRORS_DSN! });`,
         },
       },
       {
@@ -57,12 +57,12 @@ Hibi.init({ dsn: process.env.NEXT_PUBLIC_HIBI_DSN! });`,
           language: "tsx",
           code: `"use client";
 
-import * as Hibi from "@hibi/js";
+import * as Errors from "@soroi/sdk/errors";
 import { useEffect } from "react";
 
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => {
-    Hibi.captureException(error);
+    Errors.captureException(error);
   }, [error]);
 
   return (
@@ -88,33 +88,33 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
       {
         title: "Add the DSN",
         text: "One value for both sides: Vite gives VITE_ variables to the browser too.",
-        code: { file: ".env", language: "sh", code: "VITE_HIBI_DSN={DSN}" },
+        code: { file: ".env", language: "sh", code: "VITE_ERRORS_DSN={DSN}" },
       },
       {
-        title: "Start Hibi and catch server errors",
+        title: "Start Soroi Errors and catch server errors",
         text: "src/start.ts runs on the server and in the browser. The request middleware sends errors from API routes and SSR. The function middleware sends errors from server functions. Keep the CSRF middleware: a custom list replaces the default one.",
         code: {
           file: "src/start.ts",
           language: "ts",
           code: `import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start";
-import * as Hibi from "@hibi/js";
+import * as Errors from "@soroi/sdk/errors";
 
-Hibi.init({ dsn: import.meta.env.VITE_HIBI_DSN });
+Errors.init({ dsn: import.meta.env.VITE_ERRORS_DSN });
 
-const hibiRequestMiddleware = createMiddleware().server(async ({ next, request }) => {
+const errorsRequestMiddleware = createMiddleware().server(async ({ next, request }) => {
   try {
     return await next();
   } catch (error) {
-    Hibi.captureException(error, { request });
+    Errors.captureException(error, { request });
     throw error;
   }
 });
 
-const hibiFunctionMiddleware = createMiddleware({ type: "function" }).server(async ({ next }) => {
+const errorsFunctionMiddleware = createMiddleware({ type: "function" }).server(async ({ next }) => {
   try {
     return await next();
   } catch (error) {
-    Hibi.captureException(error);
+    Errors.captureException(error);
     throw error;
   }
 });
@@ -122,9 +122,9 @@ const hibiFunctionMiddleware = createMiddleware({ type: "function" }).server(asy
 export const startInstance = createStart(() => ({
   requestMiddleware: [
     createCsrfMiddleware({ filter: (ctx) => ctx.handlerType === "serverFn" }),
-    hibiRequestMiddleware,
+    errorsRequestMiddleware,
   ],
-  functionMiddleware: [hibiFunctionMiddleware],
+  functionMiddleware: [errorsFunctionMiddleware],
 }));`,
         },
       },
@@ -135,14 +135,14 @@ export const startInstance = createStart(() => ({
           file: "src/router.tsx",
           language: "tsx",
           code: `import { createRouter, ErrorComponent } from "@tanstack/react-router";
-import * as Hibi from "@hibi/js";
+import * as Errors from "@soroi/sdk/errors";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
   return createRouter({
     routeTree,
     defaultErrorComponent: ErrorComponent,
-    defaultOnCatch: (error) => Hibi.captureException(error),
+    defaultOnCatch: (error) => Errors.captureException(error),
   });
 }`,
         },
@@ -164,7 +164,7 @@ export function getRouter() {
           language: "ts",
           code: `export default defineNuxtConfig({
   runtimeConfig: {
-    public: { hibiDsn: "{DSN}" },
+    public: { errorsDsn: "{DSN}" },
   },
 });`,
         },
@@ -172,28 +172,28 @@ export function getRouter() {
       {
         title: "Catch Vue errors",
         code: {
-          file: "plugins/hibi.ts",
+          file: "plugins/soroi-errors.ts",
           language: "ts",
-          code: `import * as Hibi from "@hibi/js";
+          code: `import * as Errors from "@soroi/sdk/errors";
 
 export default defineNuxtPlugin((nuxtApp) => {
-  Hibi.init({ dsn: useRuntimeConfig().public.hibiDsn });
-  nuxtApp.hook("vue:error", (error) => Hibi.captureException(error));
-  nuxtApp.hook("app:error", (error) => Hibi.captureException(error));
+  Errors.init({ dsn: useRuntimeConfig().public.errorsDsn });
+  nuxtApp.hook("vue:error", (error) => Errors.captureException(error));
+  nuxtApp.hook("app:error", (error) => Errors.captureException(error));
 });`,
         },
       },
       {
         title: "Catch server errors",
         code: {
-          file: "server/plugins/hibi.ts",
+          file: "server/plugins/soroi-errors.ts",
           language: "ts",
-          code: `import * as Hibi from "@hibi/js";
+          code: `import * as Errors from "@soroi/sdk/errors";
 
 export default defineNitroPlugin((nitroApp) => {
-  Hibi.init({ dsn: useRuntimeConfig().public.hibiDsn });
+  Errors.init({ dsn: useRuntimeConfig().public.errorsDsn });
   nitroApp.hooks.hook("error", (error, { event }) => {
-    Hibi.captureException(error, { request: event?.node.req });
+    Errors.captureException(error, { request: event?.node.req });
   });
 });`,
         },
@@ -213,7 +213,7 @@ export default defineNitroPlugin((nitroApp) => {
         code: {
           file: ".env",
           language: "sh",
-          code: "PUBLIC_HIBI_DSN={DSN}",
+          code: "PUBLIC_ERRORS_DSN={DSN}",
         },
       },
       {
@@ -222,13 +222,13 @@ export default defineNitroPlugin((nitroApp) => {
           file: "src/hooks.server.ts",
           language: "ts",
           code: `import type { HandleServerError } from "@sveltejs/kit";
-import { PUBLIC_HIBI_DSN } from "$env/static/public";
-import * as Hibi from "@hibi/js";
+import { PUBLIC_ERRORS_DSN } from "$env/static/public";
+import * as Errors from "@soroi/sdk/errors";
 
-Hibi.init({ dsn: PUBLIC_HIBI_DSN });
+Errors.init({ dsn: PUBLIC_ERRORS_DSN });
 
 export const handleError: HandleServerError = ({ error, event, status }) => {
-  if (status !== 404) Hibi.captureException(error, { request: event.request });
+  if (status !== 404) Errors.captureException(error, { request: event.request });
 };`,
         },
       },
@@ -238,13 +238,13 @@ export const handleError: HandleServerError = ({ error, event, status }) => {
           file: "src/hooks.client.ts",
           language: "ts",
           code: `import type { HandleClientError } from "@sveltejs/kit";
-import { PUBLIC_HIBI_DSN } from "$env/static/public";
-import * as Hibi from "@hibi/js";
+import { PUBLIC_ERRORS_DSN } from "$env/static/public";
+import * as Errors from "@soroi/sdk/errors";
 
-Hibi.init({ dsn: PUBLIC_HIBI_DSN });
+Errors.init({ dsn: PUBLIC_ERRORS_DSN });
 
 export const handleError: HandleClientError = ({ error, status }) => {
-  if (status !== 404) Hibi.captureException(error);
+  if (status !== 404) Errors.captureException(error);
 };`,
         },
       },
@@ -264,12 +264,12 @@ export const handleError: HandleClientError = ({ error, status }) => {
         code: {
           file: "app/entry.server.tsx",
           language: "tsx",
-          code: `import * as Hibi from "@hibi/js";
+          code: `import * as Errors from "@soroi/sdk/errors";
 
-Hibi.init({ dsn: process.env.HIBI_DSN! });
+Errors.init({ dsn: process.env.ERRORS_DSN! });
 
 export function handleError(error: unknown, { request }: { request: Request }) {
-  if (!request.signal.aborted) Hibi.captureException(error, { request });
+  if (!request.signal.aborted) Errors.captureException(error, { request });
 }
 
 // ...the rest of the file stays as it is`,
@@ -280,18 +280,18 @@ export function handleError(error: unknown, { request }: { request: Request }) {
         code: {
           file: "app/root.tsx",
           language: "tsx",
-          code: `import * as Hibi from "@hibi/js";
+          code: `import * as Errors from "@soroi/sdk/errors";
 import { useEffect } from "react";
 import { isRouteErrorResponse, useRouteError } from "react-router";
 
 if (typeof window !== "undefined") {
-  Hibi.init({ dsn: import.meta.env.VITE_HIBI_DSN });
+  Errors.init({ dsn: import.meta.env.VITE_ERRORS_DSN });
 }
 
 export function ErrorBoundary() {
   const error = useRouteError();
   useEffect(() => {
-    if (!isRouteErrorResponse(error)) Hibi.captureException(error);
+    if (!isRouteErrorResponse(error)) Errors.captureException(error);
   }, [error]);
   return <h1>Something went wrong.</h1>;
 }`,
@@ -302,8 +302,8 @@ export function ErrorBoundary() {
         code: {
           file: ".env",
           language: "sh",
-          code: `HIBI_DSN={DSN}
-VITE_HIBI_DSN={DSN}`,
+          code: `ERRORS_DSN={DSN}
+VITE_ERRORS_DSN={DSN}`,
         },
       },
     ],
@@ -322,15 +322,15 @@ VITE_HIBI_DSN={DSN}`,
           file: "src/middleware.ts",
           language: "ts",
           code: `import { defineMiddleware } from "astro:middleware";
-import * as Hibi from "@hibi/js";
+import * as Errors from "@soroi/sdk/errors";
 
-Hibi.init({ dsn: import.meta.env.PUBLIC_HIBI_DSN });
+Errors.init({ dsn: import.meta.env.PUBLIC_ERRORS_DSN });
 
 export const onRequest = defineMiddleware(async (context, next) => {
   try {
     return await next();
   } catch (error) {
-    Hibi.captureException(error, { request: context.request });
+    Errors.captureException(error, { request: context.request });
     throw error;
   }
 });`,
@@ -343,14 +343,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
           file: "src/layouts/Layout.astro",
           language: "html",
           code: `<script>
-  import * as Hibi from "@hibi/js";
-  Hibi.init({ dsn: import.meta.env.PUBLIC_HIBI_DSN });
+  import * as Errors from "@soroi/sdk/errors";
+  Errors.init({ dsn: import.meta.env.PUBLIC_ERRORS_DSN });
 </script>`,
         },
       },
       {
         title: "Add the DSN",
-        code: { file: ".env", language: "sh", code: "PUBLIC_HIBI_DSN={DSN}" },
+        code: { file: ".env", language: "sh", code: "PUBLIC_ERRORS_DSN={DSN}" },
       },
     ],
   },

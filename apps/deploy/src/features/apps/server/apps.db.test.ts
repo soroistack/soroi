@@ -1,6 +1,9 @@
 import { generateKeyPairSync, randomUUID } from "node:crypto";
+import type { HostSecurity } from "~/features/apps/host-protocol";
 import type { GitProviders } from "~/features/apps/server/git-providers";
 import type { OperationsDeps } from "~/features/operations/server/service";
+import { blake2b } from "@noble/hashes/blake2.js";
+import nacl from "tweetnacl";
 import { beforeAll, describe, expect, it } from "vitest";
 import { HOST_PROTOCOL_VERSION } from "~/features/apps/host-protocol";
 import { useEdgeTestWorkspace } from "~/features/load-balancers/server/edge-test-workspace";
@@ -38,10 +41,29 @@ const { privateKey } = generateKeyPairSync("rsa", {
   publicKeyEncoding: { type: "spki", format: "pem" },
 });
 
-// A small fake of the GitHub REST API. It records every token it mints and every status.
+// The repository key pair the fake GitHub seals Actions secrets to.
+const repoKeys = nacl.box.keyPair();
+
+function openSealed(encryptedValue: string) {
+  const sealed = Buffer.from(encryptedValue, "base64");
+  const ephemeral = sealed.subarray(0, nacl.box.publicKeyLength);
+  const opened = nacl.box.open(
+    sealed.subarray(nacl.box.publicKeyLength),
+    blake2b(Buffer.concat([ephemeral, repoKeys.publicKey]), {
+      dkLen: nacl.box.nonceLength,
+    }),
+    ephemeral,
+    repoKeys.secretKey,
+  );
+  if (!opened) throw new Error("The secret does not open.");
+  return Buffer.from(opened).toString();
+}
+
+// A small fake of the GitHub REST API. It records every token it mints, status and secret.
 function fakeGithub() {
   const minted: string[] = [];
   const statuses: { sha: string; state: string }[] = [];
+  const secrets: { name: string; encryptedValue: string }[] = [];
   const fetch: typeof globalThis.fetch = (input, init) => {
     const url = urlOf(input);
     const path = new URL(url).pathname;
@@ -89,6 +111,22 @@ function fakeGithub() {
         }),
       );
     }
+    if (path === "/repos/acme/web/actions/secrets/public-key") {
+      return Promise.resolve(
+        Response.json({
+          key_id: "k1",
+          key: Buffer.from(repoKeys.publicKey).toString("base64"),
+        }),
+      );
+    }
+    const secret = /^\/repos\/acme\/web\/actions\/secrets\/(\w+)$/.exec(path);
+    if (method === "PUT" && secret?.[1]) {
+      const body = JSON.parse(bodyOf(init) ?? "") as {
+        encrypted_value: string;
+      };
+      secrets.push({ name: secret[1], encryptedValue: body.encrypted_value });
+      return Promise.resolve(new Response(null, { status: 201 }));
+    }
     const status = /^\/repos\/acme\/web\/statuses\/([0-9a-f]{40})$/.exec(path);
     if (method === "POST" && status?.[1]) {
       const body = JSON.parse(bodyOf(init) ?? "") as { state: string };
@@ -99,7 +137,7 @@ function fakeGithub() {
       Response.json({ message: "Not Found" }, { status: 404 }),
     );
   };
-  return { minted, statuses, fetch };
+  return { minted, statuses, secrets, fetch };
 }
 
 describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
@@ -300,7 +338,11 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     return { member, server, profile, agentToken, connection };
   }
 
-  function poll(agentToken: string, running: string[] = []) {
+  function poll(
+    agentToken: string,
+    running: string[] = [],
+    options: { security?: HostSecurity } = {},
+  ) {
     return mods().agentApi.poll(t.get().db, {
       authorization: `Bearer ${agentToken}`,
       body: {
@@ -324,6 +366,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
               restarts: 0,
             },
           ],
+          ...(options.security ? { security: options.security } : {}),
         },
         hostProtocol: HOST_PROTOCOL_VERSION,
         running,
@@ -825,6 +868,25 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     expect(await statusOf("app.deploy", {})).toBe("approved");
   });
 
+  it("keeps the first image of an image app created without a deploy, so deploy_app runs it", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server } = await appServerMember();
+    const { App } = mods().schema;
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "held",
+      source: { kind: "image", image: "ghcr.io/acme/held:1" },
+      deployNow: false,
+      deployOnPush: false,
+    });
+    expect(created.deployment).toBeNull();
+    const [row] = await db
+      .select({ pendingImage: App.pendingImage })
+      .from(App)
+      .where(drizzle.eq(App.id, String(created.id)));
+    expect(row?.pendingImage).toMatchObject({ image: "ghcr.io/acme/held:1" });
+  });
+
   it("sends registry credentials only to their own registry", async () => {
     const { db, drizzle } = t.get();
     const { member, server, agentToken } = await appServerMember();
@@ -1140,6 +1202,38 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     );
   }
 
+  it("saves a new deploy token only in the repository's Actions secrets", async () => {
+    const { member, server } = await appServerMember();
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "ci-img",
+      source: { kind: "image" },
+    });
+    const appId = String(created.id);
+    const input = { appId, repo: "acme/web" };
+
+    const fromAgent = await planOf(member, "app.connect_ci", input, "mcp");
+    if (!fromAgent.ok) throw new Error(fromAgent.message);
+    expect(fromAgent.plan.status).toBe("pending");
+    expect(fromAgent.plan.effects).toEqual([
+      'Make a new deploy token for app "ci-img"',
+      "Save it as the Actions secret DOKKR_DEPLOY_TOKEN_CI_IMG in acme/web. Nobody sees the token",
+    ]);
+
+    const result = await run(member, "app.connect_ci", input);
+    expect(result).toEqual({
+      appId,
+      repo: "acme/web",
+      secretName: "DOKKR_DEPLOY_TOKEN_CI_IMG",
+    });
+    const saved = github.secrets.at(-1);
+    expect(saved?.name).toBe("DOKKR_DEPLOY_TOKEN_CI_IMG");
+    const token = openSealed(saved?.encryptedValue ?? "");
+    expect(
+      (await ciCall(token, { image: "ghcr.io/acme/ci-img:1" })).status,
+    ).toBe(202);
+  });
+
   it("switches a git app to CI images and back without touching what runs", async () => {
     const { db, drizzle } = t.get();
     const { member, server, agentToken, connection } = await appServerMember();
@@ -1189,7 +1283,7 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       "Run the images your CI builds and sends to Soroi Deploy's deploy hook",
       "Stop using the build settings, because CI builds the images: build mode auto (Dockerfile, else detect the language). Soroi Deploy keeps them for a switch back to git",
       "Deploy each image CI sends at once",
-      "The app has no deploy token yet: create one on its CI tab. Soroi Deploy shows it once.",
+      "The app has no deploy token yet: create one on its Deploy method tab. Soroi Deploy shows it once.",
       "Keep the link to acme/web, so switching back is one step",
       "Nothing restarts: the running version keeps serving. Env vars, databases, domains and deploy history stay, and rollbacks still run earlier deployments.",
     ]);
@@ -2096,6 +2190,18 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     ).rejects.toThrow(/no longer available/);
   });
 
+  it("holds an agent's new app for a person's approval", async () => {
+    const { member, server } = await appServerMember();
+    const created = await planOf(
+      member,
+      "app.create",
+      { serverId: server.id, name: "agent-app", source: { kind: "image" } },
+      "mcp",
+    );
+    if (!created.ok) throw new Error(created.message);
+    expect(created.plan.status).toBe("pending");
+  });
+
   it("points a domain at the server, regenerates routes, and removes only Soroi Deploy's records", async () => {
     const { db, drizzle, cloud } = t.get();
     const { member, server, profile } = await appServerMember();
@@ -2249,6 +2355,71 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     const rows = await deploymentsOf(app?.id ?? "");
     expect(rows.map((row) => [row.commitSha, row.status])).toEqual([
       [HEAD, "building"],
+    ]);
+  });
+
+  it("records new SSH logins, changed security files and a silent agent", async () => {
+    const { db, drizzle } = t.get();
+    const { member, server, profile, agentToken } = await appServerMember();
+    const { AuditEvent } = await import("~/features/audit/server/schema");
+    const { alertSilentAgents } =
+      await import("~/features/apps/server/host-security");
+    const { AppServer } = mods().schema;
+    const events = async () =>
+      (
+        await db
+          .select({ type: AuditEvent.type, details: AuditEvent.details })
+          .from(AuditEvent)
+          .where(
+            drizzle.and(
+              drizzle.eq(AuditEvent.workspaceId, member.workspace.id),
+              drizzle.eq(AuditEvent.subjectId, server.id),
+            ),
+          )
+          .orderBy(AuditEvent.createdAt)
+      ).filter((event) => event.type !== "agent.connected");
+    const login = {
+      at: new Date(Date.now() - 60_000).toISOString(),
+      user: "root",
+      from: "203.0.113.7",
+      method: "publickey",
+      key: "ED25519 SHA256:abc123",
+    };
+    const keys = "/root/.ssh/authorized_keys";
+
+    await poll(agentToken, [], {
+      security: { sshLogins: [login], files: { [keys]: "a".repeat(64) } },
+    });
+    await poll(agentToken, [], {
+      security: {
+        sshLogins: [login],
+        files: {
+          [keys]: "b".repeat(64),
+          "/etc/ssh/sshd_config": "c".repeat(64),
+        },
+      },
+    });
+    expect(await events()).toEqual([
+      {
+        type: "server.ssh_login",
+        details: { ...login, reason: "with a new key" },
+      },
+      {
+        type: "server.security_files_changed",
+        details: { changed: [keys], added: ["/etc/ssh/sshd_config"] },
+      },
+    ]);
+
+    await db
+      .update(AppServer)
+      .set({ lastHeartbeatAt: new Date(Date.now() - 11 * 60_000) })
+      .where(drizzle.eq(AppServer.id, profile.id));
+    await alertSilentAgents(db, new Date());
+    await alertSilentAgents(db, new Date());
+    await poll(agentToken);
+    expect((await events()).slice(2).map((event) => event.type)).toEqual([
+      "agent.disconnected",
+      "agent.reconnected",
     ]);
   });
 

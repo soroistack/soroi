@@ -15,6 +15,7 @@ export function AppShell() {
           currentId: user.workspaceId,
           onSwitch: openWorkspace,
           reloadTo: "/",
+          itemNoun: { one: "project", other: "projects" },
         }}
         user={user}
         onSignOut={signOut}

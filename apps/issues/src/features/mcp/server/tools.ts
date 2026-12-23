@@ -1,5 +1,9 @@
 import { z } from "zod/v4";
-import { descriptionSchema, titleSchema } from "~/features/issues/issues";
+import {
+  descriptionSchema,
+  issuePath,
+  titleSchema,
+} from "~/features/issues/issues";
 import {
   addComment,
   createIssue,
@@ -52,7 +56,7 @@ type Overview = Awaited<ReturnType<typeof workspaceOverview>>;
 const fail = (text: string): ToolOutput => ({ isError: true, text });
 
 const issueUrl = (ctx: ToolContext, ref: string) =>
-  `${ctx.baseUrl}/?issue=${encodeURIComponent(ref)}`;
+  `${ctx.baseUrl}${issuePath(ref)}`;
 
 // "me", "none", a member id, e-mail or name. undefined means the agent gave an unknown person.
 function assigneeFrom(overview: Overview, ctx: ToolContext, ref: string) {
@@ -67,7 +71,7 @@ function assigneeFrom(overview: Overview, ctx: ToolContext, ref: string) {
   )?.id;
 }
 
-function labelIdsFrom(overview: Overview, refs: string[]) {
+export function labelIdsFrom(overview: Overview, refs: string[]) {
   const ids: string[] = [];
   for (const ref of refs) {
     const found = findByRef(overview.labels, ref);
@@ -200,7 +204,8 @@ export const tools: McpTool[] = [
   defineTool({
     name: "get_issue",
     title: "Get issue",
-    description: "Returns one issue with its description and comments.",
+    description:
+      "Returns one issue with its description, comments and commits that name it.",
     write: false,
     input: z.object({ issue: refInput }),
     run: async (ctx, input) => {
@@ -223,6 +228,13 @@ export const tools: McpTool[] = [
             author: nameOf(c.authorId),
             body: c.body,
             createdAt: c.createdAt,
+          })),
+          commits: found.commits.map((c) => ({
+            repo: c.repo,
+            sha: c.sha,
+            subject: c.subject,
+            url: c.url,
+            branches: c.branches,
           })),
         },
       };
@@ -317,7 +329,7 @@ export const tools: McpTool[] = [
       }
       const labels = input.labels ? labelIdsFrom(overview, input.labels) : null;
       if (labels?.unknown) return fail(`No label "${labels.unknown}".`);
-      await updateIssue(ctx.actor.workspaceId, {
+      await updateIssue(ctx.actor.workspaceId, ctx.actor.userId, {
         id: found.id,
         title: input.title,
         description: input.description,

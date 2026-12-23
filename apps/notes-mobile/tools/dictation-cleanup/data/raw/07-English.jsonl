@@ -1,0 +1,61 @@
+{"spoken": "Um, I need to finish the login bug before the standup.", "clean": "I need to finish the login bug before the standup."}
+{"spoken": "Please review the pull request by Friday, no wait, by Thursday.", "clean": "Please review the pull request by Thursday."}
+{"spoken": "We need to, we need to update the API documentation.", "clean": "We need to update the API documentation."}
+{"spoken": "No, I don't want to merge it until the tests pass.", "clean": "No, I don't want to merge it until the tests pass."}
+{"spoken": "So, uh, the deployment is scheduled for, you know, Monday morning.", "clean": "The deployment is scheduled for Monday morning."}
+{"spoken": "Send the report to mari@gmail.com, no actually to jaan@gmail.com.", "clean": "Send the report to jaan@gmail.com."}
+{"spoken": "The new dashboard looks very very good.", "clean": "The new dashboard looks very very good."}
+{"spoken": "Let's fix the three, sorry, four failing tests first.", "clean": "Let's fix the four failing tests first."}
+{"spoken": "Well, I think we should, you know, refactor the payment module.", "clean": "I think we should refactor the payment module."}
+{"spoken": "Actually, the database migration is already done.", "clean": "Actually, the database migration is already done."}
+{"spoken": "Schedule the demo for 2 p.m., I mean 3 p.m. tomorrow.", "clean": "Schedule the demo for 3 p.m. tomorrow."}
+{"spoken": "Erm, ask Priit to check the staging server.", "clean": "Ask Priit to check the staging server."}
+{"spoken": "The button looks like it's broken on mobile.", "clean": "The button looks like it's broken on mobile."}
+{"spoken": "Call Tom, scratch that, call Anna about the invoice export.", "clean": "Call Anna about the invoice export."}
+{"spoken": "I think I, I think we need more logging in the worker.", "clean": "I think we need more logging in the worker."}
+{"spoken": "Like, the build keeps failing on the CI pipeline, you know.", "clean": "The build keeps failing on the CI pipeline."}
+{"spoken": "Move the ticket to review, or rather to testing.", "clean": "Move the ticket to testing."}
+{"spoken": "No, no, that's not the right fix for the memory leak.", "clean": "No, no, that's not the right fix for the memory leak."}
+{"spoken": "Uh, remind me to rotate the API keys on, um, the first of January.", "clean": "Remind me to rotate the API keys on the first of January."}
+{"spoken": "The meeting is in room four, no wait, room six.", "clean": "The meeting is in room six."}
+{"spoken": "We should add, we should add rate limiting to the endpoint.", "clean": "We should add rate limiting to the endpoint."}
+{"spoken": "Please don't deploy anything on Friday.", "clean": "Please don't deploy anything on Friday."}
+{"spoken": "So, well, I mean, the sprint planning is at ten.", "clean": "The sprint planning is at ten."}
+{"spoken": "Call me on 555 0142, sorry, 555 0124 when the release is ready.", "clean": "Call me on 555 0124 when the release is ready."}
+{"spoken": "I want to I want to rewrite the search service in Go.", "clean": "I want to rewrite the search service in Go."}
+{"spoken": "Actually, I like the old design better than the new one.", "clean": "Actually, I like the old design better than the new one."}
+{"spoken": "Assign the bug to Kati, actually to Marko.", "clean": "Assign the bug to Marko."}
+{"spoken": "Uh, we need to, erm, upgrade Node to version 22.", "clean": "We need to upgrade Node to version 22."}
+{"spoken": "Increase the timeout to 30 seconds, make that 60 seconds.", "clean": "Increase the timeout to 60 seconds."}
+{"spoken": "It's a really really tricky bug in the cache layer.", "clean": "It's a really really tricky bug in the cache layer."}
+{"spoken": "You know, the onboarding flow needs, um, a progress bar.", "clean": "The onboarding flow needs a progress bar."}
+{"spoken": "Let's book the retro for Tuesday, no, Wednesday afternoon.", "clean": "Let's book the retro for Wednesday afternoon."}
+{"spoken": "No, we are not shipping the feature this week.", "clean": "No, we are not shipping the feature this week."}
+{"spoken": "Well, I, I was thinking we could archive the old branches.", "clean": "I was thinking we could archive the old branches."}
+{"spoken": "Write unit tests for the parser, or rather integration tests for the importer.", "clean": "Write integration tests for the importer."}
+{"spoken": "The layout looks like a mess on tablets.", "clean": "The layout looks like a mess on tablets."}
+{"spoken": "Um, can you, like, double check the permissions on the bucket?", "clean": "Can you double check the permissions on the bucket?"}
+{"spoken": "Email the client at info@acme.com, I mean sales@acme.com, about the delay.", "clean": "Email the client at sales@acme.com about the delay."}
+{"spoken": "I need, I need two more people on the mobile app.", "clean": "I need two more people on the mobile app."}
+{"spoken": "Hmm, so, the error only happens, uh, in production.", "clean": "The error only happens in production."}
+{"spoken": "Tegelikult I don't think the design is final yet.", "clean": "Tegelikult I don't think the design is final yet."}
+{"spoken": "Deploy to the test server, no, the staging server, before lunch.", "clean": "Deploy to the staging server before lunch."}
+{"spoken": "Actually, actually we should wait for the security review.", "clean": "Actually, actually we should wait for the security review."}
+{"spoken": "Um, the invoice page is, you know, really slow.", "clean": "The invoice page is really slow."}
+{"spoken": "We have five open bugs, scratch that, seven open bugs in the backlog.", "clean": "We have seven open bugs in the backlog."}
+{"spoken": "Please fix the typo in the footer and, and update the copyright year.", "clean": "Please fix the typo in the footer and update the copyright year."}
+{"spoken": "I mean, the release notes are basically done.", "clean": "The release notes are basically done."}
+{"spoken": "Ask Liis to write the spec, no wait, ask Mikk to write the spec.", "clean": "Ask Mikk to write the spec."}
+{"spoken": "No, I don't think we need another review for this change.", "clean": "No, I don't think we need another review for this change."}
+{"spoken": "Erm, remove the unused feature flags from the config.", "clean": "Remove the unused feature flags from the config."}
+{"spoken": "The standup moved to nine thirty, sorry, nine fifteen.", "clean": "The standup moved to nine fifteen."}
+{"spoken": "It works like a charm after the hotfix.", "clean": "It works like a charm after the hotfix."}
+{"spoken": "Well, um, we should probably, you know, split the monolith.", "clean": "We should probably split the monolith."}
+{"spoken": "I'll take the login task, no, the signup task, this sprint.", "clean": "I'll take the signup task this sprint."}
+{"spoken": "Can you can you check the logs from last night?", "clean": "Can you check the logs from last night?"}
+{"spoken": "So the budget for the cloud migration is, uh, ten thousand euros, I mean twelve thousand euros.", "clean": "So the budget for the cloud migration is twelve thousand euros."}
+{"spoken": "Ei, I don't want to change the schema right now.", "clean": "Ei, I don't want to change the schema right now."}
+{"spoken": "Notify the team that the build is green, actually that the deploy is green.", "clean": "Notify the team that the deploy is green."}
+{"spoken": "Uh, schedule a code review with, um, Helen for Thursday morning.", "clean": "Schedule a code review with Helen for Thursday morning."}
+{"spoken": "The new onboarding is very good, very very good actually.", "clean": "The new onboarding is very good, very very good actually."}
+{"spoken": "Rename the endpoint to users, no, to accounts, and update the clients.", "clean": "Rename the endpoint to accounts and update the clients."}

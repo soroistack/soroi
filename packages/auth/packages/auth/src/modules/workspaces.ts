@@ -156,9 +156,11 @@ export async function remove(core: Core, ctx: RequestContext, input: { workspace
 
 export async function members(core: Core, ctx: RequestContext, input: { workspaceId?: string } = {}): Promise<Member[]> {
   const { workspace } = await resolve(core, ctx, input?.workspaceId);
-  // Soroi Account adds the color column. to_jsonb reads it, and gives null where it does not exist.
+  // Soroi Account adds the color and name columns. to_jsonb reads them, and gives null where they do not exist.
+  // A name set for the workspace replaces the account name.
   const rows = await core.db.query<{ id: string; email: string; name: string | null; image: string | null; role: string; created_at: string; color: string | null }>(
-    `select u.id::text, u.email, u.name, u.image, m.role, m.created_at, to_jsonb(m)->>'color' as color from ${core.s}.members m
+    `select u.id::text, u.email, coalesce(nullif(to_jsonb(m)->>'name', ''), u.name) as name, u.image, m.role, m.created_at,
+     to_jsonb(m)->>'color' as color from ${core.s}.members m
      join ${core.s}.users u on u.id = m.user_id where m.workspace_id = $1::uuid order by m.created_at`,
     [workspace.id],
   );
@@ -185,6 +187,53 @@ export async function invite(core: Core, ctx: RequestContext, input: { email: st
   if (!validEmail(email)) throw new AuthException("invalid_email");
   await limit(core, `invite:${user.id}`, 50, 3600);
   await limit(core, `invite-workspace:${workspace.id}`, 100, 86_400);
+  await storeAndSendInvite(core, { workspace, inviter: user, email, role });
+  return { ok: true as const };
+}
+
+/**
+ * Server-side invite for apps that act for a member without a browser session (phone apps, MCP).
+ * The caller has already checked who `invitedBy` is. The same rules as `invite` apply to that member.
+ * `next` is where the invite page sends the person after they join.
+ */
+export async function inviteAs(
+  core: Core,
+  input: { workspaceId: string; invitedBy: string; email: string; role: string; next?: string },
+) {
+  guard(core);
+  if (!isUuid(input?.invitedBy)) throw new AuthException("not_found");
+  const member = await membership(core, input.invitedBy, input.workspaceId);
+  if (!member) throw new AuthException("not_found");
+  if (!atLeast(core, member.role, core.manageRole)) throw new AuthException("forbidden");
+  const [user] = await core.db.query<{ email: string; name: string | null; verified: boolean }>(
+    `select email, name, email_verified_at is not null as verified from ${core.s}.users where id = $1::uuid`,
+    [input.invitedBy],
+  );
+  if (!user) throw new AuthException("not_found");
+  if (!user.verified) throw new AuthException("email_not_verified");
+  requireEmail(core);
+  const role = checkRole(core, input.role);
+  if (role === core.roles[0] || !atLeast(core, member.role, role)) throw new AuthException("forbidden");
+  if (typeof input.email !== "string") throw new AuthException("invalid_input");
+  const email = normalizeEmail(input.email);
+  if (!validEmail(email)) throw new AuthException("invalid_email");
+  await limit(core, `invite:${input.invitedBy}`, 50, 3600);
+  await limit(core, `invite-workspace:${member.workspace.id}`, 100, 86_400);
+  await storeAndSendInvite(core, {
+    workspace: member.workspace,
+    inviter: { id: input.invitedBy, name: user.name, email: user.email },
+    email,
+    role,
+    next: input.next,
+  });
+  return { ok: true as const };
+}
+
+async function storeAndSendInvite(
+  core: Core,
+  input: { workspace: Workspace; inviter: { id: string; name: string | null; email: string }; email: string; role: string; next?: string },
+) {
+  const { workspace, inviter: user, email, role } = input;
   const [already] = await core.db.query(
     `select 1 from ${core.s}.members m join ${core.s}.users u on u.id = m.user_id where m.workspace_id = $1::uuid and u.email = $2`,
     [workspace.id, email],
@@ -200,14 +249,13 @@ export async function invite(core: Core, ctx: RequestContext, input: { email: st
   );
   await core.sendEmail("invite", email, {
     appName: core.appName,
-    url: link(core, core.pages.acceptInvite, { token }),
+    url: link(core, core.pages.acceptInvite, input.next ? { token, next: input.next } : { token }),
     email,
     name: null,
     workspace: workspace.name,
     invitedBy: user.name ?? user.email,
     role,
   });
-  return { ok: true as const };
 }
 
 export async function invites(core: Core, ctx: RequestContext, input: { workspaceId?: string } = {}): Promise<Invite[]> {

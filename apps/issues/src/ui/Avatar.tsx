@@ -32,7 +32,9 @@ export function Avatar({
   if (user.image) {
     return (
       <img
-        style={tint ? { boxShadow: `0 0 0 2px ${tint.borderColor}` } : undefined}
+        style={
+          tint ? { boxShadow: `0 0 0 2px ${tint.borderColor}` } : undefined
+        }
         src={user.image}
         alt=""
         referrerPolicy="no-referrer"
@@ -43,8 +45,12 @@ export function Avatar({
   return (
     <span
       aria-hidden
-      style={tint ? { ...tint, boxShadow: `inset 0 0 0 1px ${tint.borderColor}` } : undefined}
-      className={`bg-raised text-fg-muted ring-line-strong grid shrink-0 place-items-center rounded-full font-mono ring-1 ${sizes[size]}`}
+      style={
+        tint
+          ? { ...tint, boxShadow: `inset 0 0 0 1px ${tint.borderColor}` }
+          : undefined
+      }
+      className={`bg-raised text-fg-muted grid shrink-0 place-items-center rounded-full font-mono ${sizes[size]}`}
     >
       {initials(user)}
     </span>

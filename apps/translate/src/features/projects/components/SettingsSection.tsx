@@ -10,7 +10,7 @@ export function SettingsSection({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-panel border-line bg-surface shadow-highlight flex flex-col gap-4 border p-5 sm:p-6">
+    <section className="flex flex-col gap-4 py-8 first:pt-0 last:pb-0">
       <div className="flex flex-col gap-1">
         <h2 className="font-display text-base font-medium tracking-tight">
           {title}

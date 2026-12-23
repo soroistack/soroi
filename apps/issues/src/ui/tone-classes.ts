@@ -22,14 +22,3 @@ export const toneDot: Record<Tone, string> = {
   orange: "bg-tone-orange",
   teal: "bg-tone-teal",
 };
-
-export const toneBar: Record<Tone, string> = {
-  gray: "bg-tone-gray/50",
-  banana: "bg-tone-banana",
-  sky: "bg-tone-sky",
-  leaf: "bg-tone-leaf",
-  berry: "bg-tone-berry",
-  violet: "bg-tone-violet",
-  orange: "bg-tone-orange",
-  teal: "bg-tone-teal",
-};

@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { pageAccess } from "~/features/access/server/schema";
 import { file } from "~/features/files/server/schema";
 import { docFiles } from "~/features/pages/doc";
 import { page } from "~/features/pages/server/schema";
@@ -16,11 +17,23 @@ async function sharedPageHas(shareId: string, workspaceId: string, id: string) {
   return shared ? docFiles(shared.doc).includes(id) : false;
 }
 
+// A person a page was shared with sees the images in that page.
+async function guestPageHas(userId: string, workspaceId: string, id: string) {
+  const shared = await db
+    .select({ doc: page.doc })
+    .from(pageAccess)
+    .innerJoin(page, eq(page.id, pageAccess.pageId))
+    .where(
+      and(eq(pageAccess.userId, userId), eq(page.workspaceId, workspaceId)),
+    );
+  return shared.some((row) => docFiles(row.doc).includes(id));
+}
+
 // This runs outside a TanStack request, so the session comes from the request itself.
 // `cookies` gets a renewed session cookie, which the response must carry.
-async function isMember(
+async function canSee(
   request: Request,
-  workspaceId: string,
+  found: { id: string; workspaceId: string; createdBy: string },
   cookies: Headers,
 ) {
   const api = auth.withRequest(request);
@@ -28,11 +41,16 @@ async function isMember(
   for (const cookie of api.headers.getSetCookie())
     cookies.append("set-cookie", cookie);
   if (!user) return false;
+  // A guest's own upload shows before the autosave puts it in the page.
+  if (found.createdBy === user.id) return true;
   const workspaces = await api.workspaces.list();
-  return workspaces.some((row) => row.workspace.id === workspaceId);
+  if (workspaces.some((row) => row.workspace.id === found.workspaceId))
+    return true;
+  return guestPageHas(user.id, found.workspaceId, found.id);
 }
 
-// Members of the file's workspace see every image. Others need a share id of a page with the image.
+// Members of the file's workspace see every image. Others need a share id of a page with the image,
+// or access to a page with the image.
 export async function serveFile(request: Request, id: string) {
   const notFound = new Response("Not found", { status: 404 });
   if (!UUID.test(id)) return notFound;
@@ -43,7 +61,7 @@ export async function serveFile(request: Request, id: string) {
   const headers = new Headers();
   const allowed = shareId
     ? await sharedPageHas(shareId, found.workspaceId, id)
-    : await isMember(request, found.workspaceId, headers);
+    : await canSee(request, found, headers);
   if (!allowed) return new Response("Not found", { status: 404, headers });
 
   headers.set("content-type", found.mime);

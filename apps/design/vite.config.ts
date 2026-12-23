@@ -5,8 +5,6 @@ import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 
-import { lucideIcons } from "./scripts/lucide-icons-plugin";
-
 export default defineConfig({
   resolve: {
     dedupe: [
@@ -17,13 +15,15 @@ export default defineConfig({
       "sonner",
     ],
   },
-  server: { port: 3095 },
+  server: {
+    port: 3095,
+    fs: { allow: [".", "../../packages"] },
+  },
   plugins: [
     tsConfigPaths({ projects: ["./tsconfig.json"] }),
     nitro(),
     tanstackStart(),
     viteReact(),
     tailwindcss(),
-    lucideIcons(),
   ],
 });

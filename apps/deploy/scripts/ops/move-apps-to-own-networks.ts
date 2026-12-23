@@ -4,6 +4,7 @@
 // because that deploy moves them. Safe to run again.
 // Run after the app servers' agents updated: pnpm apps:own-networks           (lists the apps)
 //                                           pnpm apps:own-networks --apply   (queues the restarts)
+//                                           --only a,b                       (only these app slugs)
 import { and, asc, isNotNull, isNull } from "drizzle-orm";
 
 import { queueEnvRestart } from "../../src/features/apps/server/deployments";
@@ -12,13 +13,17 @@ import { defaultSecretBox } from "../../src/features/databases/server/service";
 import { db, pool } from "../../src/platform/db";
 
 const apply = process.argv.includes("--apply");
+const onlyAt = process.argv.indexOf("--only");
+const only =
+  onlyAt === -1 ? null : new Set((process.argv[onlyAt + 1] ?? "").split(","));
 
 try {
-  const apps = await db
+  const all = await db
     .select({ id: App.id, name: App.name, slug: App.slug })
     .from(App)
     .where(and(isNull(App.deletedAt), isNotNull(App.currentDeploymentId)))
     .orderBy(asc(App.slug));
+  const apps = only ? all.filter((app) => only.has(app.slug)) : all;
   if (!apply) {
     for (const app of apps) console.log(`  ${app.slug}  ${app.name}`);
     console.log(

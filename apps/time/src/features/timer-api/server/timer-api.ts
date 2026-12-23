@@ -1,0 +1,126 @@
+import type { EntryRow } from "~/features/entries/server/service";
+import type { Actor } from "~/platform/actor";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod/v4";
+import { getFixRule } from "~/features/billing/server/service";
+import { entryLength } from "~/features/clock/duration";
+import {
+  addDays,
+  localDate,
+  mondayOf,
+  startOfDay,
+} from "~/features/clock/zone";
+import { applyFix } from "~/features/entries/server/fix-times";
+import {
+  listEntries,
+  recentWork,
+  runningEntry,
+  startTimer,
+  stopTimer,
+} from "~/features/entries/server/service";
+import { listCatalog } from "~/features/projects/server/service";
+import { actorOf, json } from "~/features/timer-api/server/token-actor";
+import { db } from "~/platform/db";
+import { env } from "~/platform/env";
+
+const startInput = z.object({
+  description: z.string().trim().max(500).optional(),
+  projectId: z.uuid().nullable().optional(),
+});
+
+async function timerState(actor: Actor) {
+  const today = localDate(new Date(), actor.timeZone);
+  const monday = mondayOf(today);
+  const [running, recent, catalog, week, fixRule] = await Promise.all([
+    runningEntry(db, actor),
+    recentWork(db, actor),
+    listCatalog(db, actor),
+    listEntries(db, actor, {
+      from: startOfDay(monday, actor.timeZone),
+      to: startOfDay(addDays(monday, 7), actor.timeZone),
+    }),
+    getFixRule(db, actor),
+  ]);
+  const now = Date.now();
+  const todayStart = startOfDay(today, actor.timeZone);
+  const todayEntries = week.filter((item) => item.startedAt >= todayStart);
+  const projects = catalog.projects
+    .filter((item) => !item.archived)
+    .map((item) => ({
+      id: item.id,
+      name: item.name,
+      client: item.clientName,
+      color: item.color,
+    }));
+  const byId = new Map(projects.map((item) => [item.id, item]));
+  const view = (entry: EntryRow) => ({
+    id: entry.id,
+    description: entry.description,
+    projectId: entry.projectId,
+    startedAt: entry.startedAt.toISOString(),
+    endedAt: entry.endedAt?.toISOString() ?? null,
+  });
+  return {
+    running: running ? view(running) : null,
+    recent: recent.filter(
+      (item) => item.projectId === null || byId.has(item.projectId),
+    ),
+    projects,
+    today: todayEntries.map(view),
+    todayMs: todayEntries.reduce(
+      (sum, item) => sum + entryLength(item, now),
+      0,
+    ),
+    weekMs: week.reduce((sum, item) => sum + entryLength(item, now), 0),
+    // The rule POST /api/timer/fix uses. The person sets it with "Fix times" on the web.
+    fixRule,
+    url: env.BASE_URL,
+  };
+}
+
+async function run(
+  request: Request,
+  action: (actor: Actor) => Promise<unknown>,
+) {
+  const actor = await actorOf(request);
+  if (actor instanceof Response) return actor;
+  try {
+    await action(actor);
+    return json(await timerState(actor));
+  } catch (error) {
+    if (error instanceof TRPCError && error.code !== "INTERNAL_SERVER_ERROR") {
+      return json({ error: error.message }, 400);
+    }
+    if (error instanceof z.ZodError) {
+      return json({ error: "Send a description and a project id." }, 400);
+    }
+    throw error;
+  }
+}
+
+// GET /api/timer: the running timer, recent work, the projects to pick from, today's entries and the week's total.
+export const getTimer = (request: Request) =>
+  run(request, async () => undefined);
+
+// POST /api/timer/start { description?, projectId? }: stops a running timer and starts a new one.
+export const postStart = (request: Request) =>
+  run(request, async (actor) => {
+    const body = startInput.parse(await request.json().catch(() => ({})));
+    await startTimer(db, actor, body);
+  });
+
+// POST /api/timer/stop
+export const postStop = (request: Request) =>
+  run(request, (actor) => stopTimer(db, actor));
+
+// POST /api/timer/fix: makes this week's finished entries as long as the person's "Fix times" rule asks.
+export const postFix = (request: Request) =>
+  run(request, async (actor) => {
+    const today = localDate(new Date(), actor.timeZone);
+    const monday = mondayOf(today);
+    await applyFix(db, actor, {
+      from: startOfDay(monday, actor.timeZone),
+      to: startOfDay(addDays(monday, 7), actor.timeZone),
+      rule: await getFixRule(db, actor),
+    });
+  });

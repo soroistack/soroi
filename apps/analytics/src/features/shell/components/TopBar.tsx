@@ -27,6 +27,7 @@ export function TopBar({
               currentId: viewer.workspaceId,
               onSwitch: openWorkspace,
               reloadTo: "/",
+              itemNoun: { one: "app", other: "apps" },
             }
           : null
       }
@@ -57,7 +58,14 @@ export function TopBar({
         )
       }
       user={
-        viewer ? { email: viewer.email, name: null, color: viewer.color } : null
+        viewer
+          ? {
+              email: viewer.email,
+              name: null,
+              color: viewer.color,
+              pinnedApps: viewer.pinnedApps ?? [],
+            }
+          : null
       }
       onSignOut={logOut}
     />

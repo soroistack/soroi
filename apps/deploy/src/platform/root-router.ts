@@ -24,6 +24,7 @@ import { operationsRouter } from "~/features/operations/server/router";
 import { patchingRouter } from "~/features/patching/server/router";
 import { placementGroupsRouter } from "~/features/placement-groups/server/router";
 import { projectsRouter } from "~/features/projects/server/router";
+import { sdkKeysRouter } from "~/features/sdk-keys/server/router";
 import { serversRouter } from "~/features/servers/server/router";
 import { snapshotsRouter } from "~/features/snapshots/server/router";
 import { sshKeysRouter } from "~/features/ssh-keys/server/router";
@@ -61,6 +62,7 @@ export const appRouter = createTRPCRouter({
   patching: patchingRouter,
   placementGroups: placementGroupsRouter,
   projects: projectsRouter,
+  sdkKeys: sdkKeysRouter,
   servers: serversRouter,
   snapshots: snapshotsRouter,
   sshKeys: sshKeysRouter,

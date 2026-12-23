@@ -10,8 +10,8 @@ import { authUser } from "~/platform/auth-tables";
 import {
   project,
   projectAccess,
+  item,
   rotationDismissal,
-  secret,
 } from "~/platform/schema";
 import {
   createTRPCRouter,
@@ -71,7 +71,11 @@ export const accessRouter = createTRPCRouter({
       }));
       const active = rows.filter((row) => !row.revokedAt);
       return {
-        project: { id: found.id, name: found.name },
+        project: {
+          id: found.id,
+          name: found.name,
+          keyVersion: found.keyVersion,
+        },
         canManage: isAdmin,
         hasAccess: Boolean(mine),
         canEdit: mine?.canEdit ?? false,
@@ -158,9 +162,9 @@ export const accessRouter = createTRPCRouter({
       return { ended: ended.length, toRotate: toRotate.length };
     }),
 
-  // An editor says this secret is safe to keep after this revoke (e.g. a note with no access data).
-  dismiss: editProcedure
-    .input(z.object({ accessId: z.uuid(), secretId: z.uuid() }))
+  // An editor says this item is safe to keep after this revoke (e.g. a note with no access data).
+  keep: editProcedure
+    .input(z.object({ accessId: z.uuid(), itemId: z.uuid() }))
     .mutation(async ({ ctx, input }) => {
       const [grant] = await ctx.db
         .select()
@@ -173,36 +177,33 @@ export const accessRouter = createTRPCRouter({
           ),
         );
       const [target] = await ctx.db
-        .select({ id: secret.id, name: secret.name })
-        .from(secret)
+        .select({ id: item.id })
+        .from(item)
         .where(
-          and(
-            eq(secret.id, input.secretId),
-            eq(secret.projectId, ctx.project.id),
-          ),
+          and(eq(item.id, input.itemId), eq(item.projectId, ctx.project.id)),
         );
       if (!grant || !target) {
         throw new TRPCError({
           code: "NOT_FOUND",
-          message: "Revoke or secret not found.",
+          message: "Revoke or item not found.",
         });
       }
       await ctx.db
         .insert(rotationDismissal)
         .values({
           accessId: grant.id,
-          secretId: input.secretId,
+          itemId: input.itemId,
           dismissedBy: ctx.user.id,
         })
         .onConflictDoNothing();
       await logActivity(ctx.db, {
         workspaceId: ctx.workspace.id,
         projectId: ctx.project.id,
-        secretId: input.secretId,
+        itemId: input.itemId,
         actorId: ctx.user.id,
         subjectId: grant.userId,
-        action: "rotation.dismiss",
-        label: target.name,
+        action: "item.keep",
+        label: ctx.project.name,
         ip: ctx.ip,
       });
       return { ok: true };

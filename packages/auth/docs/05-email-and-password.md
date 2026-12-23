@@ -10,7 +10,7 @@ Turn it on with `password()` in `methods`. Passwords are hashed with argon2id (1
 ## Sign up
 
 ```ts
-const result = await auth.password.signUp({ email, password, name });
+const result = await auth.password.signUp({ email, password, name, next }); // next is optional
 ```
 
 | Result | Meaning |
@@ -21,7 +21,7 @@ const result = await auth.password.signUp({ email, password, name });
 
 With `verifyEmail` on, sign-up with an e-mail that already has an account also returns `verify_email`. The owner gets a "you already have an account" e-mail. So nobody can use the sign-up form to test which e-mails have accounts. `email_taken` comes only with `verifyEmail: false`.
 
-The verification link works once and for 24 hours. Opened in the browser that signed up, it signs the user in and redirects to `pages.verified`. Opened anywhere else (another device, a forwarded e-mail), it only verifies the e-mail and redirects to `pages.signIn`: with `?verified=reset` when the password from the sign-up was dropped (whoever set it may not own this inbox), so show "E-mail confirmed, choose a password" with a link to the reset form, and with `?verified=1` when there was nothing to drop. A resent link keeps the password only in the browser that signed up.
+The verification link works once and for 24 hours. Opened in the browser that signed up, it signs the user in and redirects to `next` from the sign-up (a path, or a page on `trustedOrigins`), else to `pages.verified`. Use `next` to bring a new user back to an invite. Opened anywhere else (another device, a forwarded e-mail), it only verifies the e-mail and redirects to `pages.signIn`: with `?verified=reset` when the password from the sign-up was dropped (whoever set it may not own this inbox), so show "E-mail confirmed, choose a password" with a link to the reset form, and with `?verified=1` when there was nothing to drop. A resent link keeps the password only in the browser that signed up.
 
 ## Sign in
 

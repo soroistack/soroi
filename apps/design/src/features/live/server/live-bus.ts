@@ -1,20 +1,37 @@
 import { EventEmitter } from "node:events";
 
-// In-process fan-out of project versions to open editors. One server process only:
-// several processes would need Postgres LISTEN/NOTIFY instead.
+// What open board pages hear: a new board version, a cursor that moved, a person who left.
+export type LiveEvent =
+  | { type: "version"; version: number }
+  | {
+      type: "cursor";
+      session: string;
+      name: string;
+      hue: number;
+      x: number | null;
+      y: number | null;
+    }
+  | { type: "leave"; session: string };
+
+// In-process fan-out to open pages. One server process only: several processes would need
+// Postgres LISTEN/NOTIFY instead.
 const bus = new EventEmitter();
 bus.setMaxListeners(0);
 
-export function publishVersion(projectId: string, version: number) {
-  bus.emit(projectId, version);
+export function publish(prototypeId: string, event: LiveEvent) {
+  bus.emit(prototypeId, event);
 }
 
-export function subscribeVersions(
-  projectId: string,
-  listener: (version: number) => void,
+export function publishVersion(prototypeId: string, version: number) {
+  publish(prototypeId, { type: "version", version });
+}
+
+export function subscribe(
+  prototypeId: string,
+  listener: (event: LiveEvent) => void,
 ) {
-  bus.on(projectId, listener);
+  bus.on(prototypeId, listener);
   return () => {
-    bus.off(projectId, listener);
+    bus.off(prototypeId, listener);
   };
 }

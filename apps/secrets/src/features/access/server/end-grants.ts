@@ -1,7 +1,12 @@
 import type { DbOrTx } from "~/platform/db";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { logActivity } from "~/features/activity/server/log";
-import { project, projectAccess, share } from "~/platform/schema";
+import {
+  project,
+  projectAccess,
+  share,
+  vaultKeyGrant,
+} from "~/platform/schema";
 
 // Ends a person's active grants in one project, or in every project of the workspace.
 // Also ends the share links that the person made in those projects.
@@ -55,6 +60,23 @@ export async function endGrants(
         ),
       ),
     );
+  // The server drops the person's sealed key copies, and the next member who syncs makes a new key.
+  // Items the person already decrypted stay on the rotation list.
+  const vaultIds = active.map((row) => row.projectId);
+  if (vaultIds.length > 0) {
+    await db
+      .delete(vaultKeyGrant)
+      .where(
+        and(
+          eq(vaultKeyGrant.userId, input.userId),
+          inArray(vaultKeyGrant.projectId, vaultIds),
+        ),
+      );
+    await db
+      .update(project)
+      .set({ rotateDue: true })
+      .where(inArray(project.id, vaultIds));
+  }
   await logActivity(
     db,
     active.map((row) => ({

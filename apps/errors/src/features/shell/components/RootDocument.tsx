@@ -1,17 +1,16 @@
-import { SuiteSwitcher } from "@soroi/ui";
 import { HeadContent, Outlet, Scripts } from "@tanstack/react-router";
-import { SOROI_DOMAIN } from "~/platform/suite-domain";
+import { timeZoneScript } from "~/features/session/time-zone";
 import { Toaster } from "~/ui/Toaster";
 
 export function RootDocument() {
   return (
     <html lang="en">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: timeZoneScript }} />
         <HeadContent />
       </head>
       <body>
         <Outlet />
-        <SuiteSwitcher current="errors" domain={SOROI_DOMAIN} />
         <Toaster />
         <Scripts />
       </body>

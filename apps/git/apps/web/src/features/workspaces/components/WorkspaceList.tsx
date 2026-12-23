@@ -1,3 +1,4 @@
+import { useActivateWorkspace } from "~/features/workspaces/use-activate-workspace";
 import { useWorkspaces } from "~/features/workspaces/use-workspaces";
 import { workspaceLabel } from "~/features/workspaces/workspaces";
 import { Avatar } from "~/ui/Avatar";
@@ -6,6 +7,7 @@ import { Link } from "~/ui/Link";
 
 export function WorkspaceList() {
   const workspaces = useWorkspaces();
+  const activate = useActivateWorkspace();
   return (
     <nav aria-label="Workspaces">
       <p className="text-caption text-fg-muted mb-2 font-medium">Workspaces</p>
@@ -14,6 +16,7 @@ export function WorkspaceList() {
           <li key={w.slug}>
             <Link
               href={`/${w.slug}`}
+              onClick={() => activate(w)}
               className="rounded-control text-fg hover:bg-raised/60 flex h-9 items-center gap-2.5 px-2 text-sm"
             >
               <Avatar name={w.slug} size="sm" />

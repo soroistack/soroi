@@ -1,5 +1,6 @@
 import type { SuiteAppId } from "./apps";
-import { liveApps, suiteApps } from "./apps";
+import { suiteApps } from "./apps";
+import { appRuns } from "./runtime";
 import { appLogos } from "./logos";
 import { appUrl, isLocal } from "./urls";
 
@@ -10,7 +11,7 @@ export type SuiteLink = { id: SuiteAppId; name: string; job: string; href: strin
 export function suiteLinks(current: SuiteAppId, domain: string): SuiteLink[] {
   return suiteApps
     .filter((app) => app.id !== "account")
-    .filter((app) => isLocal(domain) || app.id === current || liveApps.has(app.id))
+    .filter((app) => app.id === current || appRuns(app.id, isLocal(domain)))
     .map((app) => ({
     id: app.id,
     name: `Soroi ${app.name}`,

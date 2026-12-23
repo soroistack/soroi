@@ -19,7 +19,8 @@ export interface ApprovalRequest {
   autoApprovedThisMonthCents: number;
 }
 
-// Decides how a plan proceeds for an actor. Destructive plans from MCP always wait for a person.
+// Decides how a plan proceeds for an actor. A person's own paid or destructive change always
+// gets a confirm. An agent's destructive, sensitive or paid change waits for a person.
 export function decideApproval(request: ApprovalRequest): ApprovalDecision {
   const { actor, plan } = request;
 

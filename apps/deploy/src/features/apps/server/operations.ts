@@ -4,6 +4,7 @@ import type {
   AppResourceMode,
   GitOnlyBuildSetting,
 } from "~/features/apps/apps";
+import type { PublicPort } from "~/features/apps/host-protocol";
 import type { AppDeps, LoadedAppDeps } from "~/features/apps/server/app-deps";
 import type { AppRow } from "~/features/apps/server/deployments";
 import type {
@@ -12,18 +13,21 @@ import type {
 } from "~/features/operations/server/define-operation";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { formatMb } from "~/features/app-databases/app-databases";
 import { moveAppInput } from "~/features/apps/app-move";
 import {
   addDomainInput,
   appIdInput,
   changeSourceInput,
+  connectCiInput,
   createAppInput,
+  defaultCiSecretName,
   deployAppInput,
   GIT_ONLY_BUILD_SETTINGS,
   gitOnlyBuildLines,
   MAX_ENV_VARS,
+  NEW_APP_NEEDS_APPROVAL,
   removeDomainInput,
   rollbackAppInput,
   setEnvInput,
@@ -60,8 +64,10 @@ import {
 import {
   getCommit,
   gitlabAccessToken,
+  listConnections,
   requireConnection,
   resolveRepo,
+  saveGithubActionsSecret,
 } from "~/features/apps/server/git-access";
 import { sealHostCommand } from "~/features/apps/server/host-commands";
 import { assertAppNotMoving } from "~/features/apps/server/move-gate";
@@ -98,6 +104,35 @@ function subjectOf(app: { id: string; name: string } | { name: string }) {
 
 function refuse(message: string) {
   return new TRPCError({ code: "PRECONDITION_FAILED", message });
+}
+
+// Docker publishes a port once per server, so a second app with it would never start.
+async function assertPortsFree(
+  db: DbOrTx,
+  input: { appServerId: string; appId: string | null; ports: PublicPort[] },
+) {
+  if (input.ports.length === 0) return;
+  const others = await db
+    .select({ name: App.name, publicPorts: App.publicPorts })
+    .from(App)
+    .where(
+      and(
+        eq(App.appServerId, input.appServerId),
+        input.appId ? ne(App.id, input.appId) : undefined,
+      ),
+    );
+  for (const other of others) {
+    const taken = input.ports.find((wanted) =>
+      other.publicPorts.some(
+        (p) => p.port === wanted.port && p.protocol === wanted.protocol,
+      ),
+    );
+    if (taken) {
+      throw refuse(
+        `App "${other.name}" already uses port ${taken.port}/${taken.protocol} on this server.`,
+      );
+    }
+  }
 }
 
 async function ownedApp(db: DbOrTx, workspaceId: string, id: string) {
@@ -378,6 +413,11 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           memoryMb: input.memoryMb,
         });
       }
+      await assertPortsFree(ctx.db, {
+        appServerId: resolved.appServer.id,
+        appId: null,
+        ports: input.publicPorts,
+      });
       return {
         summary: `Create app "${input.name}" on server "${resolved.server.name}"`,
         effects: [
@@ -396,6 +436,11 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
                 "Deploy images your CI pushes, through Soroi Deploy's deploy hook with the app's deploy token",
               ]),
           limitsLine(input),
+          ...(input.publicPorts.length > 0
+            ? [
+                `Publish ${input.publicPorts.map((p) => `${p.port}/${p.protocol}`).join(", ")} on the server's addresses. Deploys stop the old version first.`,
+              ]
+            : []),
           ...(await planDatabase(ctx, input, resolved)),
           ...(input.deployNow
             ? git
@@ -403,10 +448,13 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
               : input.source.kind === "image" && input.source.image
                 ? [`Deploy ${input.source.image} now`]
                 : []
-            : []),
+            : input.source.kind === "image" && input.source.image
+              ? [`Keep ${input.source.image} waiting until you deploy it`]
+              : []),
           "Free. The app shares the server with its other apps.",
         ],
         destructive: false,
+        sensitive: NEW_APP_NEEDS_APPROVAL,
         paid: false,
         cost: FREE,
         subject: subjectOf({ name: input.name }),
@@ -444,6 +492,19 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           cpus: input.cpus,
           releaseCommand: input.releaseCommand,
           dataPath: input.dataPath,
+          publicPorts: input.publicPorts,
+          // Without a deploy now, the given image waits like one from CI, so deploy_app can run it.
+          pendingImage:
+            !input.deployNow &&
+            input.source.kind === "image" &&
+            input.source.image
+              ? {
+                  image: input.source.image,
+                  commitSha: null,
+                  message: null,
+                  receivedAt: loaded.now().toISOString(),
+                }
+              : null,
         })
         .returning();
       if (!app) throw new Error("App insert returned no row.");
@@ -525,7 +586,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const updateSettings = defineOperation({
     name: "app.update_settings",
     description:
-      "Changes an app's branch, port, health check path, resource mode (auto or reserved), reserved memory and CPU, release command, persistent folder or build settings (image apps: only build.startCommand, which replaces the image's CMD), or deployOnPush: for git apps whether a push to the branch deploys, for image apps whether each image CI sends deploys at once or waits for deploy_app. Free. Takes effect with the next deploy; call deploy_app to apply it now. To switch between building from git and running CI images, use app_change_source.",
+      "Changes an app's branch, port, health check path, resource mode (auto or reserved), reserved memory and CPU, release command, persistent folder, public TCP/UDP ports or build settings (image apps: only build.startCommand, which replaces the image's CMD), or deployOnPush: for git apps whether a push to the branch deploys, for image apps whether each image CI sends deploys at once or waits for deploy_app. Free. Takes effect with the next deploy; call deploy_app to apply it now. To switch between building from git and running CI images, use app_change_source.",
     input: updateAppSettingsInput,
     plan: async ({ db, workspace }, input) => {
       const app = await idleApp(db, workspace.id, input.appId);
@@ -535,6 +596,13 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
       assertImageBuildPatch(app, input.build);
       const changes = settingChanges(app, input);
       if (changes.length === 0) throw refuse("Nothing changes.");
+      if (input.publicPorts && app.appServerId) {
+        await assertPortsFree(db, {
+          appServerId: app.appServerId,
+          appId: app.id,
+          ports: input.publicPorts,
+        });
+      }
       const reservedBefore = app.resourceMode === "reserved" ? app.memoryMb : 0;
       const reservedAfter =
         (input.resourceMode ?? app.resourceMode) === "reserved"
@@ -601,6 +669,9 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
             ? { releaseCommand: input.releaseCommand }
             : {}),
           ...(input.dataPath !== undefined ? { dataPath: input.dataPath } : {}),
+          ...(input.publicPorts !== undefined
+            ? { publicPorts: input.publicPorts }
+            : {}),
           ...(build ? { build } : {}),
         })
         .where(eq(App.id, app.id));
@@ -645,7 +716,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const changeSource = defineOperation({
     name: "app.change_source",
     description:
-      'Switches an existing app between building its git repository on the server (source kind "git") and running images that the user\'s own CI builds and sends to the deploy hook (kind "image"). Use "image" when the server is too small to build the app. Env vars, databases, domains, deploy history and the running container stay; nothing restarts until the next deploy, and rollback_app still runs earlier deployments. Switching to image keeps the repository link, so switching back needs only {kind: "git"}. After a switch to image, the person creates a deploy token on the app\'s CI tab in Soroi Deploy (shown once) and commits a workflow from that tab. CI images ignore the build mode, root directory, Dockerfile path and build command; Soroi Deploy keeps them for switching back. The start command would replace each image\'s CMD: source.startCommand keep or clear decides, and the plan says which. Needs approval. Free.',
+      'Switches an existing app between building its git repository on the server (source kind "git") and running images that the user\'s own CI builds and sends to the deploy hook (kind "image"). Use "image" when the server is too small to build the app. Env vars, databases, domains, deploy history and the running container stay; nothing restarts until the next deploy, and rollback_app still runs earlier deployments. Switching to image keeps the repository link, so switching back needs only {kind: "git"}. After a switch to image, call app_connect_ci to save a deploy token as a GitHub Actions secret, or the person creates one on the app\'s Deploy method tab in Soroi Deploy (shown once); then commit a workflow from that tab. CI images ignore the build mode, root directory, Dockerfile path and build command; Soroi Deploy keeps them for switching back. The start command would replace each image\'s CMD: source.startCommand keep or clear decides, and the plan says which. Needs approval. Free.',
     input: changeSourceInput,
     plan: async (ctx, input) => {
       const { app, git } = await resolveSourceChange(ctx, input);
@@ -670,7 +741,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
               : "Keep each image CI sends waiting until you deploy it (deploy on push is off)",
             app.deployTokenHash
               ? "The app's deploy token stays valid"
-              : "The app has no deploy token yet: create one on its CI tab. Soroi Deploy shows it once.",
+              : "The app has no deploy token yet: create one on its Deploy method tab. Soroi Deploy shows it once.",
             ...(app.repoFullName
               ? [
                   `Keep the link to ${app.repoFullName}, so switching back is one step`,
@@ -803,6 +874,92 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   });
 
   // The values come from the in-request stash (env-stash.ts), never from the input.
+  async function resolveConnectCi(
+    ctx: OperationContext,
+    input: z.output<typeof connectCiInput>,
+  ) {
+    const app = await ownedApp(ctx.db, ctx.workspace.id, input.appId);
+    let connection;
+    if (input.connectionId) {
+      connection = await requireConnection(
+        ctx.db,
+        ctx.workspace.id,
+        input.connectionId,
+      );
+    } else {
+      const github = (await listConnections(ctx.db, ctx.workspace.id)).filter(
+        (row) => row.provider === "github",
+      );
+      const [only] = github;
+      if (!only || github.length > 1) {
+        throw refuse(
+          only
+            ? `Give connectionId, one of: ${github.map((row) => `${row.id} (${row.accountLogin})`).join(", ")}.`
+            : "Connect GitHub in Soroi Deploy first.",
+        );
+      }
+      connection = await requireConnection(ctx.db, ctx.workspace.id, only.id);
+    }
+    if (connection.provider !== "github") {
+      throw refuse("CI secrets work only with a GitHub connection.");
+    }
+    const loaded = await load();
+    const repo = await resolveRepo(ctx.db, connection, input.repo, loaded);
+    return {
+      app,
+      connection,
+      repo,
+      secretName: (
+        input.secretName ?? defaultCiSecretName(app.slug)
+      ).toUpperCase(),
+      loaded,
+    };
+  }
+
+  // The one operation that makes a deploy token. Its result holds only the secret name: the token
+  // goes from execute straight to GitHub, sealed to the repository's key.
+  const connectCi = defineOperation({
+    name: "app.connect_ci",
+    description:
+      "Makes a new deploy token for an app and saves it as a GitHub Actions secret in the repository, so CI can send images to the app's deploy hook. Nobody sees the token: not you, not the person. The old token stops working. Use it after switching an app to images from CI. Needs approval. Free.",
+    input: connectCiInput,
+    plan: async (ctx, input) => {
+      const { app, repo, secretName } = await resolveConnectCi(ctx, input);
+      return {
+        summary: `Connect CI of ${repo.fullName} to app "${app.name}"`,
+        effects: [
+          `Make a new deploy token for app "${app.name}"`,
+          `Save it as the Actions secret ${secretName} in ${repo.fullName}. Nobody sees the token`,
+          ...(app.deployTokenHash
+            ? ["The app's current deploy token stops working at once"]
+            : []),
+        ],
+        destructive: false,
+        sensitive: "Making a deploy token needs approval.",
+        paid: false,
+        cost: FREE,
+        subject: subjectOf(app),
+      };
+    },
+    execute: async (ctx, input) => {
+      const { app, connection, repo, secretName, loaded } =
+        await resolveConnectCi(ctx, input);
+      const token = generateToken("odp");
+      // GitHub first: if it refuses, the old token keeps working.
+      await saveGithubActionsSecret(
+        connection,
+        repo,
+        { name: secretName, value: token },
+        loaded,
+      );
+      await ctx.db
+        .update(App)
+        .set({ deployTokenHash: hashToken(token) })
+        .where(and(eq(App.id, app.id), isNull(App.deletedAt)));
+      return { appId: app.id, repo: repo.fullName, secretName };
+    },
+  });
+
   const setEnv = defineOperation({
     name: "app.set_env",
     description:
@@ -1521,6 +1678,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
     create,
     updateSettings,
     changeSource,
+    connectCi,
     setEnv,
     unsetEnv,
     addDomain,
@@ -1595,6 +1753,11 @@ function settingChanges(
   change("the reserved CPU", app.cpus, input.cpus);
   change("the release command", app.releaseCommand, input.releaseCommand);
   change("the persistent folder", app.dataPath, input.dataPath);
+  change(
+    "the public ports",
+    app.publicPorts.map((p) => `${p.port}/${p.protocol}`),
+    input.publicPorts?.map((p) => `${p.port}/${p.protocol}`),
+  );
   if (input.build) {
     for (const [key, value] of Object.entries(input.build)) {
       const label =

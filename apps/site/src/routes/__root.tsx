@@ -2,8 +2,10 @@
 import sansFont from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
 import monoFont from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import displayFont from "@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url";
+import { telemetryScripts } from "@soroi/suite/telemetry";
 import { createRootRoute } from "@tanstack/react-router";
 import { brand } from "~/features/brand/brand";
+import { SOROI_DOMAIN } from "~/features/brand/brand";
 import { RootDocument } from "~/features/shell/components/RootDocument";
 
 import appCss from "~/styles.css?url";
@@ -31,6 +33,7 @@ export const Route = createRootRoute({
       { property: "og:title", content: brand.title },
       { property: "og:description", content: brand.description },
     ],
+    scripts: telemetryScripts("site", SOROI_DOMAIN),
   }),
   component: RootDocument,
 });

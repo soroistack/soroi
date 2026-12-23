@@ -1,4 +1,5 @@
 import type { z } from "zod/v4";
+import type { EventChange } from "~/features/issues/activity";
 import type {
   createIssueInput,
   moveIssueInput,
@@ -18,12 +19,23 @@ import {
   or,
   sql,
 } from "drizzle-orm";
+import { issueCommit } from "~/features/git/server/schema";
+import {
+  changesOf,
+  eventWrites,
+  MERGE_WINDOW_MS,
+} from "~/features/issues/activity";
 import {
   identifier,
   parseIdentifier,
   sortOrderBetween,
 } from "~/features/issues/issues";
-import { comment, issue, issueLabel } from "~/features/issues/server/schema";
+import {
+  comment,
+  issue,
+  issueEvent,
+  issueLabel,
+} from "~/features/issues/server/schema";
 import {
   label,
   team,
@@ -73,18 +85,7 @@ export async function boardIssues(workspaceId: string) {
     })
     .from(issue)
     .innerJoin(team, eq(team.id, issue.teamId))
-    .where(
-      and(
-        eq(issue.workspaceId, workspaceId),
-        or(
-          isNull(issue.completedAt),
-          gt(
-            issue.completedAt,
-            sql`now() - make_interval(days => ${CLOSED_DAYS_ON_BOARD})`,
-          ),
-        ),
-      ),
-    )
+    .where(and(eq(issue.workspaceId, workspaceId), onBoard()))
     .orderBy(asc(issue.sortOrder));
   const labels = await labelIdsOf(rows.map((r) => r.id));
   return rows.map(({ teamKey, number, ...row }) => ({
@@ -95,6 +96,39 @@ export async function boardIssues(workspaceId: string) {
 }
 
 export type BoardIssue = Awaited<ReturnType<typeof boardIssues>>[number];
+
+function onBoard() {
+  return or(
+    isNull(issue.completedAt),
+    gt(
+      issue.completedAt,
+      sql`now() - make_interval(days => ${CLOSED_DAYS_ON_BOARD})`,
+    ),
+  );
+}
+
+// Ids of board issues whose title or description holds every word. The board matches titles
+// itself; this adds the descriptions, which the board does not load.
+export async function boardTextMatches(workspaceId: string, text: string) {
+  const words = text.trim().split(/\s+/).filter(Boolean).slice(0, 10);
+  if (words.length === 0) return [];
+  const rows = await db
+    .select({ id: issue.id })
+    .from(issue)
+    .where(
+      and(
+        eq(issue.workspaceId, workspaceId),
+        onBoard(),
+        ...words.map((word) =>
+          or(
+            ilike(issue.title, `%${escapeLike(word)}%`),
+            ilike(issue.description, `%${escapeLike(word)}%`),
+          ),
+        ),
+      ),
+    );
+  return rows.map((r) => r.id);
+}
 
 export async function findIssues(
   workspaceId: string,
@@ -166,13 +200,39 @@ export async function issueByRef(workspaceId: string, ref: string) {
       ),
     );
   if (!row) throw notFound("No such issue");
-  const [labels, comments] = await Promise.all([
+  const [labels, comments, events, commits] = await Promise.all([
     labelIdsOf([row.id]),
     db
       .select()
       .from(comment)
       .where(eq(comment.issueId, row.id))
       .orderBy(asc(comment.createdAt)),
+    db
+      .select({
+        id: issueEvent.id,
+        actorId: issueEvent.actorId,
+        kind: issueEvent.kind,
+        from: issueEvent.from,
+        to: issueEvent.to,
+        createdAt: issueEvent.createdAt,
+      })
+      .from(issueEvent)
+      .where(eq(issueEvent.issueId, row.id))
+      .orderBy(asc(issueEvent.createdAt)),
+    db
+      .select({
+        id: issueCommit.id,
+        repo: issueCommit.repo,
+        sha: issueCommit.sha,
+        subject: issueCommit.subject,
+        url: issueCommit.url,
+        author: issueCommit.author,
+        branches: issueCommit.branches,
+        createdAt: issueCommit.createdAt,
+      })
+      .from(issueCommit)
+      .where(eq(issueCommit.issueId, row.id))
+      .orderBy(asc(issueCommit.createdAt)),
   ]);
   const { teamKey, number, ...rest } = row;
   return {
@@ -186,6 +246,8 @@ export async function issueByRef(workspaceId: string, ref: string) {
       createdAt: c.createdAt,
       edited: c.updatedAt.getTime() - c.createdAt.getTime() > 1000,
     })),
+    events,
+    commits,
   };
 }
 
@@ -304,19 +366,69 @@ async function defaultState(workspaceId: string) {
 
 async function ownIssue(workspaceId: string, id: string) {
   const [row] = await db
-    .select({ id: issue.id, stateId: issue.stateId })
+    .select({
+      id: issue.id,
+      stateId: issue.stateId,
+      priority: issue.priority,
+      assigneeId: issue.assigneeId,
+      title: issue.title,
+    })
     .from(issue)
     .where(and(eq(issue.id, id), eq(issue.workspaceId, workspaceId)));
   if (!row) throw notFound("No such issue");
   return row;
 }
 
+// Stores changes as activity events. A quick repeat by the same person edits or drops their last event.
+async function recordEvents(
+  tx: Tx,
+  issueId: string,
+  actorId: string,
+  changes: EventChange[],
+) {
+  if (changes.length === 0) return;
+  const now = new Date();
+  const recent = await tx
+    .select()
+    .from(issueEvent)
+    .where(
+      and(
+        eq(issueEvent.issueId, issueId),
+        eq(issueEvent.actorId, actorId),
+        gt(issueEvent.createdAt, new Date(now.getTime() - MERGE_WINDOW_MS)),
+      ),
+    )
+    .orderBy(desc(issueEvent.createdAt));
+  for (const change of changes) {
+    for (const write of eventWrites(change, actorId, recent, now)) {
+      if (write.action === "insert") {
+        await tx
+          .insert(issueEvent)
+          .values({ issueId, actorId, ...write.change });
+      } else if (write.action === "update") {
+        await tx
+          .update(issueEvent)
+          .set({ to: write.to, createdAt: now })
+          .where(eq(issueEvent.id, write.id));
+      } else {
+        await tx.delete(issueEvent).where(eq(issueEvent.id, write.id));
+      }
+    }
+  }
+}
+
 export async function updateIssue(
   workspaceId: string,
+  actorId: string,
   input: z.infer<typeof updateIssueInput>,
 ) {
   const current = await ownIssue(workspaceId, input.id);
   const { id, labelIds, stateId, ...fields } = input;
+  const currentLabels = labelIds ? await labelIdsOf([id]) : null;
+  const changes = changesOf(
+    { ...current, labelIds: currentLabels?.get(id) ?? [] },
+    { ...fields, stateId, labelIds },
+  );
   const state =
     stateId && stateId !== current.stateId
       ? await stateIn(workspaceId, stateId)
@@ -350,11 +462,13 @@ export async function updateIssue(
           );
       }
     }
+    await recordEvents(tx, id, actorId, changes);
   });
 }
 
 export async function moveIssue(
   workspaceId: string,
+  actorId: string,
   input: z.infer<typeof moveIssueInput>,
 ) {
   const current = await ownIssue(workspaceId, input.id);
@@ -377,18 +491,26 @@ export async function moveIssue(
   const orderOf = (id: string | null) =>
     neighbours.find((n) => n.id === id)?.sortOrder;
   const changedState = state.id !== current.stateId;
-  await db
-    .update(issue)
-    .set({
-      stateId: state.id,
-      sortOrder: sortOrderBetween(
-        orderOf(input.beforeId),
-        orderOf(input.afterId),
-      ),
-      updatedAt: new Date(),
-      ...(changedState ? { completedAt: closedAt(state.kind) } : {}),
-    })
-    .where(eq(issue.id, input.id));
+  await db.transaction(async (tx) => {
+    await tx
+      .update(issue)
+      .set({
+        stateId: state.id,
+        sortOrder: sortOrderBetween(
+          orderOf(input.beforeId),
+          orderOf(input.afterId),
+        ),
+        updatedAt: new Date(),
+        ...(changedState ? { completedAt: closedAt(state.kind) } : {}),
+      })
+      .where(eq(issue.id, input.id));
+    await recordEvents(
+      tx,
+      input.id,
+      actorId,
+      changesOf({ ...current, labelIds: [] }, { stateId: state.id }),
+    );
+  });
 }
 
 export async function deleteIssue(workspaceId: string, id: string) {
@@ -448,4 +570,16 @@ export async function deleteComment(
     throw badRequest("You can delete only your own comments");
   }
   await db.delete(comment).where(eq(comment.id, id));
+}
+
+export async function openIssueCounts(workspaceIds: string[]) {
+  if (workspaceIds.length === 0) return new Map<string, number>();
+  const rows = await db
+    .select({ workspaceId: issue.workspaceId, open: count() })
+    .from(issue)
+    .where(
+      and(inArray(issue.workspaceId, workspaceIds), isNull(issue.completedAt)),
+    )
+    .groupBy(issue.workspaceId);
+  return new Map(rows.map((row) => [row.workspaceId, row.open]));
 }

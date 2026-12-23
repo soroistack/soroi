@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ListFilter, matchesText } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
@@ -32,6 +34,25 @@ export function AppList() {
     ...(dokkrShown?.serverId ? [dokkrShown.serverId] : []),
   ]);
   const count = apps.length + (dokkrShown ? 1 : 0);
+  const [query, setQuery] = useState("");
+  const shownApps = apps.filter((app) =>
+    matchesText(
+      query,
+      app.name,
+      app.slug,
+      app.repo,
+      app.server?.name,
+      ...app.domains.map((d) => d.domain),
+    ),
+  );
+  const dokkrMatches =
+    dokkrShown !== null &&
+    matchesText(
+      query,
+      "Soroi Deploy",
+      dokkrShown.serverName,
+      dokkrShown.domain,
+    );
 
   return (
     <div className="flex flex-col gap-6">
@@ -44,13 +65,22 @@ export function AppList() {
             : undefined
         }
         actions={
-          <Link
-            to="/apps/new"
-            className={buttonVariants({ variant: "primary" })}
-          >
-            <Plus />
-            New app
-          </Link>
+          <>
+            {count > 0 ? (
+              <ListFilter
+                value={query}
+                onChange={setQuery}
+                placeholder="Filter apps"
+              />
+            ) : null}
+            <Link
+              to="/apps/new"
+              className={buttonVariants({ variant: "primary" })}
+            >
+              <Plus />
+              New app
+            </Link>
+          </>
         }
       />
       <GitConnections />
@@ -63,8 +93,10 @@ export function AppList() {
           animate="visible"
           className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
         >
-          {dokkrShown ? <DokkrAppCard dokkr={dokkrShown} now={now} /> : null}
-          {apps.map((app) => (
+          {dokkrShown && dokkrMatches ? (
+            <DokkrAppCard dokkr={dokkrShown} now={now} />
+          ) : null}
+          {shownApps.map((app) => (
             <AppCard
               key={app.id}
               app={app}
@@ -74,6 +106,9 @@ export function AppList() {
           ))}
         </motion.ul>
       )}
+      {count > 0 && shownApps.length === 0 && !dokkrMatches ? (
+        <p className="text-fg-subtle text-sm">No app matches the filter.</p>
+      ) : null}
     </div>
   );
 }

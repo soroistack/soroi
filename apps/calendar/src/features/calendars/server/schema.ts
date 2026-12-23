@@ -13,20 +13,23 @@ import {
 // The suite apps share one database. Calendar keeps its tables in its own schema.
 export const calendarSchema = pgSchema("calendar");
 
-// Workspace and user ids point at Soroi Account's "auth" schema, without foreign keys.
+// A calendar belongs to one person, not to a workspace. User ids point at Soroi Account's "auth"
+// schema, without foreign keys. Only a share row lets another person see it.
 export const calendar = calendarSchema.table(
   "calendar",
   {
     id: uuid().primaryKey().defaultRandom(),
-    workspaceId: uuid().notNull(),
     ownerId: uuid().notNull(),
     name: text().notNull(),
     color: text().$type<MemberColorId>().notNull(),
-    // What every member of the workspace may do. A share row can give one person more.
-    workspaceAccess: text().$type<AccessLevel>().notNull().default("none"),
+    // An iCal link (Google "secret address", Outlook, a sports schedule). The server downloads it
+    // and replaces the calendar's events with its copy. Its events change only in the source.
+    feedUrl: text(),
+    feedSyncedAt: timestamp({ withTimezone: true }),
+    feedError: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index().on(table.workspaceId, table.ownerId)],
+  (table) => [index().on(table.ownerId)],
 );
 
 export const share = calendarSchema.table(
@@ -58,16 +61,11 @@ export const subscription = calendarSchema.table(
   (table) => [primaryKey({ columns: [table.userId, table.calendarId] })],
 );
 
-// Per person and workspace. Rows exist only after the person changes a default.
-export const viewer = calendarSchema.table(
-  "viewer",
-  {
-    userId: uuid().notNull(),
-    workspaceId: uuid().notNull(),
-    notesActive: boolean().notNull().default(true),
-    // ISO 3166 code of the country whose public holidays show, or null for none.
-    holidayCountry: text(),
-    holidaysActive: boolean().notNull().default(true),
-  },
-  (table) => [primaryKey({ columns: [table.userId, table.workspaceId] })],
-);
+// Per person. Rows exist only after the person changes a default.
+export const viewer = calendarSchema.table("viewer", {
+  userId: uuid().primaryKey(),
+  notesActive: boolean().notNull().default(true),
+  // ISO 3166 code of the country whose public holidays show, or null for none.
+  holidayCountry: text(),
+  holidaysActive: boolean().notNull().default(true),
+});

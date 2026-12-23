@@ -8,6 +8,7 @@ import {
 import {
   addComment,
   boardIssues,
+  boardTextMatches,
   createIssue,
   deleteComment,
   deleteIssue,
@@ -22,23 +23,33 @@ import { createTRPCRouter, workspaceProcedure } from "~/platform/trpc";
 export const issuesRouter = createTRPCRouter({
   board: workspaceProcedure.query(({ ctx }) => boardIssues(ctx.workspace.id)),
 
+  search: workspaceProcedure
+    .input(z.object({ text: z.string().max(200) }))
+    .query(({ ctx, input }) => boardTextMatches(ctx.workspace.id, input.text)),
+
   get: workspaceProcedure
     .input(z.object({ ref: z.string() }))
     .query(({ ctx, input }) => issueByRef(ctx.workspace.id, input.ref)),
 
+  // Returns the full issue, so the client opens it from the cache without a second request.
   create: workspaceProcedure
     .input(createIssueInput)
-    .mutation(({ ctx, input }) =>
-      createIssue(ctx.workspace.id, ctx.viewer.id, input),
-    ),
+    .mutation(async ({ ctx, input }) => {
+      const created = await createIssue(ctx.workspace.id, ctx.viewer.id, input);
+      return issueByRef(ctx.workspace.id, created.identifier);
+    }),
 
   update: workspaceProcedure
     .input(updateIssueInput)
-    .mutation(({ ctx, input }) => updateIssue(ctx.workspace.id, input)),
+    .mutation(({ ctx, input }) =>
+      updateIssue(ctx.workspace.id, ctx.viewer.id, input),
+    ),
 
   move: workspaceProcedure
     .input(moveIssueInput)
-    .mutation(({ ctx, input }) => moveIssue(ctx.workspace.id, input)),
+    .mutation(({ ctx, input }) =>
+      moveIssue(ctx.workspace.id, ctx.viewer.id, input),
+    ),
 
   delete: workspaceProcedure
     .input(z.object({ id: z.uuid() }))

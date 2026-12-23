@@ -22,11 +22,6 @@ export const serverEnvSchema = z.object({
   PORT: z.string().optional(),
   POSTGRES_URL: z.string().startsWith("postgres"),
   AUTH_SECRET: z.string().min(32),
-  VAULT_KEY: z
-    .string()
-    .refine((value) => Buffer.from(value, "base64").length === 32, {
-      message: "VAULT_KEY must be 32 bytes in base64",
-    }),
   // Every app runs on a subdomain of this domain and shares the session cookie.
   SOROI_DOMAIN: z.string().default("soroi.localhost"),
   DEV_LOGIN: z.string().optional(),

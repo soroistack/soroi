@@ -15,6 +15,15 @@ export type AppTool = {
 
 const RANK: Record<AccessLevel, number> = { off: 0, read: 1, write: 2 };
 
+// The workspaces one agent reaches: the one picked at connect, or all of them for agents connected before the pick.
+export function connectionAccess(
+  access: WorkspaceAccess[],
+  workspaceId: string | null,
+) {
+  if (!workspaceId) return access;
+  return access.filter((workspace) => workspace.workspaceId === workspaceId);
+}
+
 // The most an agent may do in the app in any workspace. The tool list follows it; each call checks its own workspace.
 export function widestAccess(access: WorkspaceAccess[], app: McpAppId) {
   let best: { level: RelayAccess; workspaceId: string } | null = null;
@@ -28,12 +37,21 @@ export function widestAccess(access: WorkspaceAccess[], app: McpAppId) {
   return best;
 }
 
-// An app's tool as the Soroi MCP lists it: app prefix, app name in the description and a workspace argument.
-export function prefixTool(app: McpAppId, tool: AppTool): AppTool {
-  return {
+// An app's tool as the Soroi MCP lists it: app prefix and app name in the description.
+// Agents that reach every workspace also get a workspace argument.
+export function prefixTool(
+  app: McpAppId,
+  tool: AppTool,
+  withWorkspace: boolean,
+): AppTool {
+  const prefixed = {
     ...tool,
     name: `${app}_${tool.name}`,
     description: `Soroi ${suiteApp(app).name}: ${tool.description ?? tool.name}`,
+  };
+  if (!withWorkspace) return prefixed;
+  return {
+    ...prefixed,
     inputSchema: {
       ...tool.inputSchema,
       type: "object",

@@ -65,7 +65,7 @@ export const adminProcedure = memberProcedure.use(({ ctx, next }) => {
   return next();
 });
 
-// Admins manage a project's people without a grant of their own. They cannot read its secrets.
+// Admins manage a project's people without a grant of their own. They get no vault key.
 export const projectAdminProcedure = adminProcedure
   .input(z.object({ projectId: z.uuid() }))
   .use(async ({ ctx, input, next }) => {
@@ -84,7 +84,7 @@ export const projectAdminProcedure = adminProcedure
     return next({ ctx: { project: found } });
   });
 
-// Every secret read goes through here: the person needs an active grant on the project.
+// The person needs an active grant on the project.
 export const projectProcedure = memberProcedure
   .input(z.object({ projectId: z.uuid() }))
   .use(async ({ ctx, input, next }) => {

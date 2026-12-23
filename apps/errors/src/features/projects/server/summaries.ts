@@ -13,10 +13,12 @@ export function projectSummaries(db: Db, workspaceId: string, now: Date) {
     .orderBy(project.name)
     .all();
   const currentHour = Math.floor(now.getTime() / HOUR);
-  return projects.map((item) => {
+  const summaries = projects.map((item) => {
     const rows = db
       .select({
-        hour: sql<number>`${event.timestamp} / ${HOUR}`.as("hour"),
+        hour: sql<number>`cast(${event.timestamp} / ${HOUR} as integer)`.as(
+          "hour",
+        ),
         count: sql<number>`count(*)`,
       })
       .from(event)
@@ -37,9 +39,14 @@ export function projectSummaries(db: Db, workspaceId: string, now: Date) {
       id: item.id,
       name: item.name,
       platform: item.platform,
-      counts: issueCounts(db, item.id),
+      counts: issueCounts(db, { projectId: item.id }),
       events24h: hourly.reduce((sum, count) => sum + count, 0),
       hourly,
     };
   });
+  const open = (counts: { new: number; regressed: number }) =>
+    counts.new + counts.regressed;
+  return summaries.sort(
+    (a, b) => b.events24h - a.events24h || open(b.counts) - open(a.counts),
+  );
 }

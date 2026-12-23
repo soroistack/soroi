@@ -1,0 +1,204 @@
+import type { Ref } from "react";
+import type { MessageFieldHandle } from "~/features/messages/components/MessageField";
+import type { AttachmentView } from "~/features/messages/server/service";
+import { useImperativeHandle, useRef, useState } from "react";
+import { cn } from "@soroi/ui";
+import { FileText, Paperclip, SendHorizontal, Smile, X } from "lucide-react";
+import { toast } from "sonner";
+import { EmojiPopover } from "~/features/emojis/components/EmojiPopover";
+import { uploadFile } from "~/features/files/components/upload-file";
+import { fileSizeLabel, MAX_FILE_SIZE } from "~/features/files/file-kind";
+import { MessageField } from "~/features/messages/components/MessageField";
+import { useSendMessage } from "~/features/messages/components/use-send-message";
+
+type Upload = {
+  key: string;
+  name: string;
+  size: number;
+  preview: string | null;
+  file: AttachmentView | null;
+};
+
+export type ComposerHandle = { addFiles: (files: File[]) => void };
+
+const MAX_FILES = 10;
+export function Composer({
+  channelId,
+  parentId = null,
+  placeholder,
+  ref,
+}: {
+  channelId: string;
+  parentId?: string | null;
+  placeholder: string;
+  ref?: Ref<ComposerHandle>;
+}) {
+  const send = useSendMessage(channelId, parentId);
+  const [body, setBody] = useState("");
+  const [uploads, setUploads] = useState<Upload[]>([]);
+  const field = useRef<MessageFieldHandle>(null);
+  const filePicker = useRef<HTMLInputElement>(null);
+
+  const uploading = uploads.some((item) => !item.file);
+  const ready = uploads.flatMap((item) => (item.file ? [item.file] : []));
+  const canSend = !uploading && (body.length > 0 || ready.length > 0);
+
+  function addFiles(files: File[]) {
+    const room = MAX_FILES - uploads.length;
+    if (files.length > room)
+      toast.error(`A message can have up to ${MAX_FILES} files.`);
+    for (const file of files.slice(0, Math.max(room, 0))) {
+      if (file.size > MAX_FILE_SIZE) {
+        toast.error(`${file.name} is bigger than 50 MB.`);
+        continue;
+      }
+      const key = crypto.randomUUID();
+      const preview = file.type.startsWith("image/")
+        ? URL.createObjectURL(file)
+        : null;
+      setUploads((list) => [
+        ...list,
+        { key, name: file.name, size: file.size, preview, file: null },
+      ]);
+      uploadFile(channelId, file).then(
+        (saved) =>
+          setUploads((list) =>
+            list.map((item) =>
+              item.key === key ? { ...item, file: saved } : item,
+            ),
+          ),
+        (error: Error) => {
+          toast.error(error.message);
+          setUploads((list) => list.filter((item) => item.key !== key));
+        },
+      );
+    }
+  }
+
+  useImperativeHandle(ref, () => ({ addFiles }));
+
+  function submit(text: string) {
+    if (uploading || (!text && !ready.length)) return;
+    const kept = uploads;
+    field.current?.setBody("");
+    setUploads([]);
+    send(
+      { body: text, attachments: ready },
+      {
+        onError: (message) => {
+          toast.error(message);
+          field.current?.setBody(text);
+          setUploads(kept);
+        },
+      },
+    );
+  }
+
+  return (
+    <div className="px-4 pb-4">
+      <MessageField
+        ref={field}
+        label={placeholder}
+        placeholder={placeholder}
+        onChange={setBody}
+        onSubmit={submit}
+        onFiles={addFiles}
+        className="rounded-panel bg-raised/70 focus-within:bg-raised transition-colors"
+        start={
+          <>
+            <button
+              type="button"
+              aria-label="Add files"
+              title="Add files"
+              onClick={() => filePicker.current?.click()}
+              className="rounded-chip text-fg-subtle hover:bg-surface hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors"
+            >
+              <Paperclip className="size-4" />
+            </button>
+            <EmojiPopover
+              label="Add emoji"
+              onPick={(choice) => field.current?.insert(`${choice.emoji} `)}
+              onClose={() =>
+                requestAnimationFrame(() => field.current?.focus())
+              }
+              className="rounded-chip text-fg-subtle hover:bg-surface hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors"
+            >
+              <Smile className="size-4" />
+            </EmojiPopover>
+            <input
+              ref={filePicker}
+              type="file"
+              multiple
+              hidden
+              onChange={(event) => {
+                addFiles([...(event.target.files ?? [])]);
+                event.target.value = "";
+              }}
+            />
+            <span className="bg-line mx-1 h-5 w-px shrink-0" />
+          </>
+        }
+        end={
+          <button
+            type="button"
+            aria-label="Send"
+            title="Send"
+            disabled={!canSend}
+            onClick={() => submit(body)}
+            className="rounded-control bg-accent text-accent-ink grid size-9 shrink-0 cursor-pointer place-items-center transition-opacity disabled:cursor-default disabled:opacity-30"
+          >
+            <SendHorizontal className="size-4" />
+          </button>
+        }
+      >
+        {uploads.length ? (
+          <ul className="flex flex-wrap gap-2 px-3 pt-3">
+            {uploads.map((item) => (
+              <li
+                key={item.key}
+                className={cn(
+                  "rounded-control bg-surface flex h-14 items-center gap-2.5 pr-1.5 pl-2 text-sm transition-opacity",
+                  !item.file && "opacity-60",
+                )}
+              >
+                {item.preview ? (
+                  <img
+                    src={item.preview}
+                    alt=""
+                    className="size-10 rounded-md object-cover"
+                  />
+                ) : (
+                  <span className="bg-raised grid size-10 place-items-center rounded-md">
+                    <FileText className="text-fg-subtle size-4" />
+                  </span>
+                )}
+                <span className="flex max-w-40 min-w-0 flex-col">
+                  <span className="truncate font-medium">{item.name}</span>
+                  <span className="text-fg-subtle text-caption">
+                    {item.file ? fileSizeLabel(item.size) : "Uploading"}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  aria-label={`Remove ${item.name}`}
+                  onClick={() =>
+                    setUploads((list) =>
+                      list.filter((other) => other.key !== item.key),
+                    )
+                  }
+                  className="rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-7 cursor-pointer place-items-center"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </MessageField>
+      <p className="text-fg-subtle text-2xs mt-1.5 hidden px-1 sm:block">
+        Enter sends, Shift+Enter adds a line. Type @ to mention someone and :
+        for emojis.
+      </p>
+    </div>
+  );
+}

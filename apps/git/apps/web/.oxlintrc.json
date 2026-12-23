@@ -86,6 +86,7 @@
   ],
   "plugins": ["typescript", "import", "react"],
   "rules": {
+    "no-alert": "error",
     "constructor-super": "off",
     "for-direction": "error",
     "getter-return": "off",

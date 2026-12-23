@@ -15,6 +15,20 @@
       "when": 1796307768152,
       "tag": "0001_page_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796677174557,
+      "tag": "0002_task_setting",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796930300277,
+      "tag": "0003_page_access",
+      "breakpoints": true
     }
   ]
 }

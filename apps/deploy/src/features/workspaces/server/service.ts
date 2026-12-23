@@ -1,4 +1,6 @@
+import type { AuditActor } from "~/features/audit/server/service";
 import type {
+  ApprovalLevel,
   WorkspaceRefusal,
   WorkspaceRole,
   WorkspaceStatus,
@@ -13,6 +15,8 @@ import {
   ownersOf,
   workspacesOwnedByEmail,
 } from "~/features/accounts/server/service";
+import { appCountsByWorkspace } from "~/features/apps/server/service";
+import { recordEvent } from "~/features/audit/server/service";
 import { Workspace } from "~/features/workspaces/server/schema";
 import { toWorkspaceRole } from "~/features/workspaces/workspaces";
 
@@ -65,12 +69,15 @@ export async function resolveWorkspace(
 }
 
 // All the person's Soroi workspaces, with or without Deploy, for the workspace switcher.
-export async function listSoroiWorkspaces(userId: string) {
+export async function listSoroiWorkspaces(db: DbOrTx, userId: string) {
   const memberships = await membershipsOf(userId);
+  const ids = memberships.map((membership) => membership.workspaceId);
+  const appCounts = await appCountsByWorkspace(db, ids);
   return memberships.map((membership) => ({
     id: membership.workspaceId,
     name: membership.workspaceName,
     role: toWorkspaceRole(membership.role),
+    itemCount: appCounts.get(membership.workspaceId) ?? 0,
   }));
 }
 
@@ -267,4 +274,32 @@ export async function findDeployWorkspaceForEmail(db: DbOrTx, email: string) {
   if (!person) return null;
   const [workspace] = await listWorkspacesForUser(db, person.id);
   return workspace ? { userId: person.id, workspaceId: workspace.id } : null;
+}
+
+// Only the owner changes it (the router checks). The audit log keeps the old and new level.
+export async function setApprovalLevel(
+  db: DbOrTx,
+  args: {
+    workspace: WorkspaceRow;
+    level: ApprovalLevel;
+    actor: AuditActor;
+  },
+) {
+  const from = args.workspace.approvalLevel;
+  if (from === args.level) return;
+  await db
+    .update(Workspace)
+    .set({ approvalLevel: args.level })
+    .where(eq(Workspace.id, args.workspace.id));
+  await recordEvent(db, {
+    workspaceId: args.workspace.id,
+    actor: args.actor,
+    type: "workspace.approval_level_changed",
+    subject: {
+      type: "workspace",
+      id: args.workspace.id,
+      label: args.workspace.name,
+    },
+    details: { from, to: args.level },
+  });
 }

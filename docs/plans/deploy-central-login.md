@@ -63,7 +63,7 @@ Option A is built in `apps/deploy`, uncommitted on branch `suite-first-pass`. Pr
 - `pnpm identity:import [--owner e] [--apply]` (`scripts/ops/import-soroi-identity.ts`): dry run by default; creates or matches Soroi users by e-mail, Soroi workspaces with the Deploy ids (owner = `--owner`), remaps every user column and jsonb actor, copies OAuth clients and live tokens. Db-tested.
 
 ## Left for the switch
-- Identity DB role for Deploy: `soroi_deploy` in `ops/launch/roles.sql`, the same grants as the other readers. It needs no `auth.api_tokens`.
+- Identity DB role for Deploy: `soroi_deploy` in `ops/launch/roles.sql`. Account's release grants it the same rights as the other readers. It needs no `auth.api_tokens`.
 - Account needs a Google client for the superadmin's Google session; passwords do not move (better-auth hashes are not imported).
 - Migrations: production is at `0033_app_pending_image` (`0032_vite_cve_fixes` is a one-row data fix Deploy does not need). Rule: copy each production migration verbatim with its `when`, and keep Deploy's own migrations dated after production's latest. Drizzle runs only migrations whose `when` is later than the newest `created_at` in `drizzle.__drizzle_migrations`; it never checks hashes. So `0032_app_pending_image` (production's `0033`) is skipped on production and runs on new databases, and `0033_soroi_identity` ("migration 1" above) and `0034_oauth_server` run on production at the switch. Every new production migration before the switch needs the same copy and re-dating.
 - Local `soroi_deploy` databases that already ran the identity migrations with their old dates must be dropped and recreated.

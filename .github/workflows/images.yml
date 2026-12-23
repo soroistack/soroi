@@ -31,6 +31,18 @@ jobs:
           - { image: design, dockerfile: apps/design/Dockerfile, context: . }
           - { image: posts, dockerfile: apps/posts/Dockerfile, context: . }
           - { image: calendar, dockerfile: apps/calendar/Dockerfile, context: . }
+          - { image: docs, dockerfile: apps/docs/Dockerfile, context: . }
+          - { image: files, dockerfile: apps/files/Dockerfile, context: . }
+          - { image: pdf, dockerfile: apps/pdf/Dockerfile, context: . }
+          - { image: slides, dockerfile: apps/slides/Dockerfile, context: . }
+          - { image: sheets, dockerfile: apps/sheets/Dockerfile, context: . }
+          - { image: photos, dockerfile: apps/photos/Dockerfile, context: . }
+          - { image: split, dockerfile: apps/split/Dockerfile, context: . }
+          - { image: map, dockerfile: apps/map/Dockerfile, context: . }
+          - { image: time, dockerfile: apps/time/Dockerfile, context: . }
+          - { image: chat, dockerfile: apps/chat/Dockerfile, context: . }
+          - { image: support, dockerfile: apps/support/Dockerfile, context: . }
+          - { image: meet, dockerfile: apps/meet/Dockerfile, context: . }
           - { image: secrets, dockerfile: apps/secrets/Dockerfile, context: . }
           - { image: analytics, dockerfile: apps/analytics/Dockerfile, context: . }
           - { image: errors, dockerfile: apps/errors/Dockerfile, context: . }
@@ -38,17 +50,25 @@ jobs:
           - { image: site, dockerfile: apps/site/Dockerfile, context: . }
           - { image: auth, dockerfile: packages/auth/Dockerfile, context: packages/auth }
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
 
-      - uses: docker/setup-buildx-action@v4
+      # The landing pages list each app's changes from the git history. The build copies apps/<app>/changelog.json.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - run: node packages/ui/scripts/changelog.ts
 
-      - uses: docker/login-action@v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: docker/build-push-action@v7
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
@@ -75,6 +95,6 @@ jobs:
           fi
           jq -n --arg image "$IMAGE" --arg sha "$GITHUB_SHA" --arg msg "${MESSAGE%%$'\n'*}" \
             '{image: $image, commitSha: $sha, message: $msg}' |
-            curl --fail-with-body -sS -X POST https://dokkr.kaarel.dev/api/deploy \
+            curl --fail-with-body -sS -X POST https://deploy.soroi.dev/api/deploy \
               -H "Authorization: Bearer $DOKKR_DEPLOY_TOKEN" \
               -H "Content-Type: application/json" --data @-

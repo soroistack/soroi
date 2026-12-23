@@ -42,6 +42,7 @@ const APP = {
   memoryMb: 512,
   cpus: 1,
   healthCheckPath: "/",
+  publicPorts: [],
 };
 const DEPLOYMENT_ID = "22222222-2222-4222-8222-222222222222";
 const SHA = "a".repeat(40);
@@ -257,6 +258,36 @@ describe("git connect state", () => {
   });
 });
 
+describe("public ports", () => {
+  const parse = (publicPorts: unknown) =>
+    updateAppSettingsInput.safeParse({
+      appId: "00000000-0000-4000-8000-000000000000",
+      publicPorts,
+    }).success;
+
+  it("takes TCP and UDP ports from 1024, once each", () => {
+    expect(
+      parse([
+        { port: 7881, protocol: "tcp" },
+        { port: 7882, protocol: "udp" },
+        { port: 7882, protocol: "tcp" },
+      ]),
+    ).toBe(true);
+    expect(parse([])).toBe(true);
+    expect(
+      parse([
+        { port: 7882, protocol: "udp" },
+        { port: 7882, protocol: "udp" },
+      ]),
+    ).toBe(false);
+  });
+
+  it("refuses ports the server uses", () => {
+    expect(parse([{ port: 443, protocol: "tcp" }])).toBe(false);
+    expect(parse([{ port: 15432, protocol: "tcp" }])).toBe(false);
+  });
+});
+
 describe("build settings of image apps", () => {
   const build = {
     mode: "auto" as const,
@@ -411,6 +442,47 @@ describe("CI snippets", () => {
     );
     const [appGithub] = ciSnippets(shop, "https://dokkr.test");
     expect(appGithub?.content).not.toContain("$app");
+  });
+
+  it("pushes to Docker Hub with the Docker Hub login from CI settings", () => {
+    const [github, gitlab] = ciSnippets(
+      shop,
+      "https://dokkr.test",
+      "app",
+      "dockerhub",
+    );
+    if (!github || !gitlab) throw new Error("Missing snippets.");
+    expect(github.registry).toBe("dockerhub");
+    expect(github.content).toContain(
+      'echo "ref=docker.io/${{ vars.DOCKERHUB_USERNAME }}/shop:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"',
+    );
+    expect(github.content).toContain(
+      "password: ${{ secrets.DOCKERHUB_TOKEN }}",
+    );
+    expect(github.content).not.toContain("ghcr.io");
+    expect(github.content).not.toContain("packages: write");
+    expect(github.secrets.map(({ name, kind }) => [name, kind])).toEqual([
+      ["SOROI_DEPLOY_TOKEN", "secret"],
+      ["DOCKERHUB_USERNAME", "variable"],
+      ["DOCKERHUB_TOKEN", "secret"],
+    ]);
+    expect(gitlab.content).toContain(
+      "IMAGE: docker.io/$DOCKERHUB_USERNAME/shop:$CI_COMMIT_SHA",
+    );
+    expect(gitlab.content).toContain(
+      '- echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin',
+    );
+    expect(gitlab.content).not.toContain("CI_REGISTRY");
+    // Only secrets get the masked advice; the username stays readable.
+    expect(
+      gitlab.secrets
+        .filter((secret) => secret.description.includes("masked"))
+        .map((secret) => secret.name),
+    ).toEqual(["SOROI_DEPLOY_TOKEN", "DOCKERHUB_TOKEN"]);
+    for (const snippet of [github, gitlab]) {
+      expect(snippet.content).toContain("--data @-");
+      expect(snippet.content).not.toContain("undefined");
+    }
   });
 
   it("builds from the root with the default Dockerfile", () => {

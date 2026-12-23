@@ -22,18 +22,16 @@ function plural(count: number, word: string) {
 // out: each of those is read and approved on its own page.
 export function ApprovalBatchBar({
   plans,
+  approve,
   onDone,
 }: {
   plans: Plan[];
+  approve: (planIds: string[]) => Promise<void>;
   onDone: () => void;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const approveMany = useMutation(
-    trpc.operations.approveMany.mutationOptions(),
-  );
   const rejectMany = useMutation(trpc.operations.rejectMany.mutationOptions());
-  const execute = useMutation(trpc.operations.execute.mutationOptions());
   const { approvable, destructive } = splitForBatchApprove(plans);
   const total = {
     monthlyCents: approvable.reduce((sum, p) => sum + p.cost.monthlyCents, 0),
@@ -47,40 +45,8 @@ export function ApprovalBatchBar({
     queryClient.invalidateQueries({ queryKey: trpc.operations.pathKey() });
 
   async function approveAndRun() {
-    let results;
-    try {
-      results = await approveMany.mutateAsync({
-        planIds: approvable.map((plan) => plan.id),
-      });
-    } catch (error) {
-      toast.error(message(error, "Approval failed. Try again."));
-      await refresh();
-      throw error;
-    }
-    const failed: string[] = results
-      .filter((result) => !result.ok)
-      .map((result) => result.message);
-    // One at a time, in list order, like approving each plan on its own page.
-    for (const result of results) {
-      if (!result.ok) continue;
-      try {
-        await execute.mutateAsync({ planId: result.planId });
-      } catch (error) {
-        failed.push(
-          `${result.plan.summary}: ${message(error, "did not run.")}`,
-        );
-      }
-    }
-    const done = approvable.length - failed.length;
-    if (failed.length === 0) {
-      toast.success(`${plural(done, "plan")} approved and done.`);
-    } else {
-      toast.error(
-        `${plural(done, "plan")} done, ${failed.length} not: ${failed.join(" ")}`,
-      );
-    }
+    await approve(approvable.map((plan) => plan.id));
     onDone();
-    await refresh();
   }
 
   async function rejectAll() {
@@ -144,7 +110,7 @@ export function ApprovalBatchBar({
             {approvable.map((plan) => (
               <li
                 key={plan.id}
-                className="border-line bg-raised/50 rounded-control flex flex-col gap-1.5 border p-3"
+                className="bg-raised/50 rounded-control flex flex-col gap-1.5 p-3"
               >
                 <div className="flex justify-between gap-3">
                   <span className="text-fg font-medium">{plan.summary}</span>
@@ -152,11 +118,16 @@ export function ApprovalBatchBar({
                     {formatPlanCost(plan.cost)}
                   </span>
                 </div>
-                <ul className="text-fg-muted flex list-disc flex-col gap-1 pl-4">
-                  {plan.effects.map((effect) => (
-                    <li key={effect}>{effect}</li>
-                  ))}
-                </ul>
+                <details className="group">
+                  <summary className="text-fg-muted hover:text-fg cursor-pointer">
+                    Show details
+                  </summary>
+                  <ul className="text-fg-muted mt-2 flex list-disc flex-col gap-1 pl-4">
+                    {plan.effects.map((effect) => (
+                      <li key={effect}>{effect}</li>
+                    ))}
+                  </ul>
+                </details>
               </li>
             ))}
           </ol>

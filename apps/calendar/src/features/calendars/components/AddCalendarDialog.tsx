@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { accessLabels } from "~/features/calendars/access";
 import { hueStyle } from "~/features/calendars/calendar-colors";
 
-// The calendars others shared with the person, or with the whole workspace, that are not in their list.
+// The calendars others shared with the person that are not in their list yet.
 export function AddCalendarDialog({
   available,
   onAdd,
@@ -18,8 +18,8 @@ export function AddCalendarDialog({
     <Modal title="Add a calendar" onClose={onClose}>
       {available.length === 0 ? (
         <p className="text-fg-muted text-sm">
-          No other calendars to add. When someone shares a calendar with you or
-          with the whole workspace, it shows here.
+          No other calendars to add. When someone shares a calendar with you, it
+          shows here.
         </p>
       ) : (
         <ul className="border-line divide-line rounded-control flex flex-col divide-y border">

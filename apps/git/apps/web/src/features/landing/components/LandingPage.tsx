@@ -2,7 +2,6 @@ import type { SuiteLinks } from "~/features/accounts/suite-links";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { accountLoginHref } from "~/features/accounts/suite-links";
 import { PushTerminal } from "~/features/landing/components/PushTerminal";
-import { SelfHostSection } from "~/features/landing/components/SelfHostSection";
 import { SuiteFooter } from "~/features/landing/components/SuiteFooter";
 import { RepoList } from "~/features/repos/components/RepoList";
 import { useTRPC } from "~/platform/trpc-client";
@@ -59,9 +58,6 @@ const sectionTitle =
 interface Props {
   signupAllowed: boolean;
   sshExample: string;
-  baseUrl: string;
-  sourceUrl: string;
-  binary: { url: string; platform: string; size: number };
   suite: SuiteLinks | null;
 }
 
@@ -185,15 +181,7 @@ export function LandingPage(data: Props) {
         </section>
       )}
 
-      {data.suite ? (
-        <SuiteFooter suite={data.suite} />
-      ) : (
-        <SelfHostSection
-          baseUrl={data.baseUrl}
-          binary={data.binary}
-          sourceUrl={data.sourceUrl}
-        />
-      )}
+      {data.suite && <SuiteFooter suite={data.suite} />}
     </div>
   );
 }

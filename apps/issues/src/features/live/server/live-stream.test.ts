@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import { publishChange } from "~/features/live/server/live-bus";
 import { liveResponse } from "~/features/live/server/live-stream";
 
-async function readUntil(reader: ReadableStreamDefaultReader<Uint8Array>, text: string) {
+async function readUntil(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  text: string,
+) {
   const decoder = new TextDecoder();
   let seen = "";
   while (!seen.includes(text)) {

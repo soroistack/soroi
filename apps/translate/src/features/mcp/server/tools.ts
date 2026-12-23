@@ -20,8 +20,6 @@ import {
   mergeBranch,
   planMerge,
 } from "~/features/branches/server/service";
-import { commentBodySchema } from "~/features/comments/comments";
-import { addComment } from "~/features/comments/server/service";
 import { stepsSchema } from "~/features/locations/locations";
 import { addLocation } from "~/features/locations/server/service";
 import {
@@ -242,7 +240,7 @@ export const tools: McpTool[] = [
     name: "get_key",
     title: "Get key",
     description:
-      "One key with its texts (on main or a branch), comments, the pages where it shows and its full change history: who changed what, when, why and on which branch.",
+      "One key with its texts (on main or a branch), the pages where it shows and its full change history: who changed what, when, why and on which branch.",
     write: false,
     input: z.object({
       project: projectField,
@@ -280,13 +278,6 @@ export const tools: McpTool[] = [
             before: row.before,
             after: row.after,
           })),
-          comments: detail.comments.map((comment) => ({
-            by: comment.tokenName
-              ? `${comment.authorName ?? "Unknown"} (${comment.tokenName})`
-              : comment.authorName,
-            at: comment.createdAt,
-            body: comment.body,
-          })),
           places: detail.locations.map((place) => ({
             url: place.url,
             title: place.title,
@@ -298,35 +289,10 @@ export const tools: McpTool[] = [
     },
   }),
   defineTool({
-    name: "comment_key",
-    title: "Comment on a key",
-    description:
-      "Add a note on one key for the people who write and translate it, e.g. where the text shows or how long it may be. Comments do not change texts.",
-    write: true,
-    input: z.object({
-      project: projectField,
-      key: keySchema,
-      body: commentBodySchema,
-    }),
-    async run(ctx, input) {
-      const project = await loadProject(ctx, input.project);
-      if (!project) return projectNotFound(input.project);
-      const result = await addComment(ctx.db, {
-        projectId: project.id,
-        key: input.key,
-        body: input.body,
-        actor: actorOf(ctx),
-      });
-      if (!result.ok)
-        return { text: `Key "${input.key}" not found.`, isError: true };
-      return { text: `Commented on ${input.key}.` };
-    },
-  }),
-  defineTool({
     name: "add_key_place",
     title: "Add where a key shows",
     description:
-      "Record a page where a key's text shows, with steps to reach it when the page needs a login or a flow, e.g. 'Sign in as a customer, add a product, open the cart'. People open the page from Soroi Translate and edit the text there. A place that exists gets the new steps.",
+      "Record a page where a key's text shows, with steps to reach it when the page needs a login or a flow, e.g. 'Sign in as a customer, add a product, open the cart'. The in-page editor shows these steps when a person looks for the key. A place that exists gets the new steps.",
     write: true,
     input: z.object({
       project: projectField,

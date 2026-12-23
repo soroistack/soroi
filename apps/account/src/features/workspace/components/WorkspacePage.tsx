@@ -3,6 +3,7 @@ import { DeleteWorkspaceRow } from "~/features/workspace/components/DeleteWorksp
 import { LeaveWorkspaceRow } from "~/features/workspace/components/LeaveWorkspaceRow";
 import { MembersRow } from "~/features/workspace/components/MembersRow";
 import { MyColorRow } from "~/features/workspace/components/MyColorRow";
+import { MyNameRow } from "~/features/workspace/components/MyNameRow";
 import { TransferOwnershipRow } from "~/features/workspace/components/TransferOwnershipRow";
 import { WorkspaceNameRow } from "~/features/workspace/components/WorkspaceNameRow";
 import { formatDate } from "~/ui/format-date";
@@ -20,7 +21,8 @@ const ROLE_TEXT: Record<string, string> = {
 };
 
 export function WorkspacePage() {
-  const { workspace, role, meId, members, myColor } = route.useLoaderData();
+  const { workspace, role, meId, members, myColor, myName } =
+    route.useLoaderData();
   const me = members.find((member) => member.id === meId);
   const isOwner = role === "owner";
   return (
@@ -35,6 +37,11 @@ export function WorkspacePage() {
         <SettingRow label="Created" value={formatDate(workspace.createdAt)} />
       </Section>
       <Section title="People">
+        <MyNameRow
+          workspaceName={workspace.name}
+          own={myName.own}
+          account={myName.account}
+        />
         {me ? (
           <MyColorRow
             workspaceName={workspace.name}

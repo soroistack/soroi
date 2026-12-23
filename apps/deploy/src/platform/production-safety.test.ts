@@ -7,6 +7,7 @@ const PRODUCTION_ENV = {
   BASE_URL: "https://dokkr.dev",
   POSTGRES_URL: "postgres://dokkr:pw@localhost:5432/dokkr_never_used",
   AUTH_SECRET: "p".repeat(44),
+  DEPLOY_RELAY_SECRET: "r".repeat(44),
   ENCRYPTION_KEYS: `v1:${Buffer.alloc(32, 3).toString("base64")}`,
   OPERATOR_EMAILS: "ops@dokkr.test",
   STRIPE_SECRET_KEY: "sk_live_not_a_real_key",
@@ -122,7 +123,7 @@ describe("production has no reachable fake", () => {
     await sendEmail({
       to: "owner@dokkr.test",
       subject: "Reset your Dokkr password",
-      text: "https://dokkr.dev/reset-password?token=secret-link",
+      body: ["https://dokkr.dev/reset-password?token=secret-link"],
     });
     const printed = [...warn.mock.calls, ...info.mock.calls].flat().join(" ");
     expect(printed).not.toContain("secret-link");

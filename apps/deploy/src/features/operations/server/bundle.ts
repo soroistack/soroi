@@ -47,6 +47,8 @@ export interface BundleStepSpec<TInput = unknown> {
     summary?: string;
     effects: string[];
     replaceEffects?: boolean;
+    // A step without a stand-in input that needs a person's approval when an agent plans it.
+    sensitive?: string;
   };
 }
 
@@ -137,6 +139,7 @@ export async function planBundle(
           ...UNKNOWN_YET,
           summary: placeholder.summary ?? spec.title,
           effects: placeholder.effects,
+          sensitive: placeholder.sensitive,
           subject: draft.subject,
         };
       } else {
@@ -176,6 +179,7 @@ export async function planBundle(
         ...(stepDraft.cost.oneOffCents
           ? { oneOffCents: stepDraft.cost.oneOffCents }
           : {}),
+        ...(stepDraft.cost.billedSeparately ? { billedSeparately: true } : {}),
       },
       waitsFor,
       input,

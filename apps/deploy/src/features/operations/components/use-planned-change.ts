@@ -1,8 +1,9 @@
 import type { UseMutationOptions } from "@tanstack/react-query";
 import type { ApprovalDecision, Plan } from "~/features/operations/operations";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
 import { useTRPC } from "~/platform/trpc-client";
 
 export interface PlanResponse {
@@ -58,7 +59,14 @@ export function usePlannedChange<
 ) {
   const trpc = useTRPC();
   const plan = useMutation(procedures.plan.mutationOptions());
-  const confirm = useMutation(procedures.confirm.mutationOptions());
+  // Tells this hook apart from others with the same router, when the confirm comes back
+  // from Account's /reauth.
+  const owner = useId();
+  const confirmOptions = procedures.confirm.mutationOptions();
+  const confirm = useMutation({
+    ...confirmOptions,
+    meta: { ...confirmOptions.meta, reauthOwner: owner },
+  });
   const reject = useMutation(trpc.operations.reject.mutationOptions());
   const [planned, setPlanned] = useState<Plan | null>(null);
   const [running, setRunning] = useState(false);
@@ -87,6 +95,25 @@ export function usePlannedChange<
       return false;
     }
   }
+
+  // The plan still waits after /reauth, so the confirm runs without the dialog. A plan with
+  // beforeConfirm (a payment) opens nothing and waits for the person, as before.
+  useResumeAfterReauth<{ planId: string }>(
+    confirmOptions.mutationKey,
+    (input) => {
+      if (options.beforeConfirm) return;
+      setRunning(true);
+      confirm
+        .mutateAsync(input)
+        .then((result) => options.onExecuted?.(result))
+        .catch((error: unknown) =>
+          toast.error(messageOf(error, "The change failed. Try again.")),
+        )
+        .finally(() => setRunning(false));
+    },
+    undefined,
+    owner,
+  );
 
   // Rejects when the change fails, so the dialog stays open.
   async function run() {

@@ -59,7 +59,7 @@ export function DeploysTab({ app, selectedId, onOpen }: DeploysTabProps) {
           <p className="text-fg-muted text-sm">
             {app.git
               ? `No deploys yet. Push to ${app.git.branch ?? "the branch"} or press Deploy.`
-              : "No deploys yet. Your CI starts one through the deploy hook: see the CI tab."}
+              : "No deploys yet. Your CI starts one through the deploy hook: see the Deploy method tab."}
           </p>
         </GlassPanel>
       </div>

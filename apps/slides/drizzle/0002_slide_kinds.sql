@@ -1,0 +1,2 @@
+ALTER TABLE "slides"."deck" ADD COLUMN "slides" jsonb DEFAULT '[]'::jsonb NOT NULL;--> statement-breakpoint
+ALTER TABLE "slides"."deck" ADD COLUMN "look" jsonb DEFAULT '{"theme":"light","accent":"blue"}'::jsonb NOT NULL;

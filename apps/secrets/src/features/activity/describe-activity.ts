@@ -21,20 +21,6 @@ export function describeActivity(entry: Entry) {
       return `renamed the project to ${label}`;
     case "project.delete":
       return `deleted the project ${label}`;
-    case "secret.create":
-      return `added ${label}`;
-    case "secret.update":
-      return `changed ${label}`;
-    case "secret.delete":
-      return `deleted ${label}`;
-    case "secret.reveal":
-      return `revealed ${label}`;
-    case "secret.copy":
-      return `copied ${label}`;
-    case "secret.agent_reveal":
-      return `revealed ${label} to an AI agent`;
-    case "secret.export":
-      return `exported ${label} to a CSV file`;
     case "access.grant":
       return `gave ${subject} access to ${project}`;
     case "access.change":
@@ -43,13 +29,31 @@ export function describeActivity(entry: Entry) {
       return `ended the access of ${subject} to ${project}`;
     case "person.revoke":
       return `revoked all access of ${subject}`;
-    case "rotation.dismiss":
-      return `kept ${label} after ${subject} lost access`;
     case "share.create":
-      return `made a share link for ${label}`;
+      return `made a share link for an item in ${project}`;
     case "share.open":
-      return `opened the share link for ${label}`;
+      return `opened a share link for an item in ${project}`;
     case "share.delete":
-      return `ended the share link for ${label}`;
+      return `ended a share link for an item in ${project}`;
+    case "vault.create":
+      return `created the vault ${project}`;
+    case "vault.rotate":
+      return `made a new key for ${project}`;
+    case "vault.key_grant":
+      return `gave ${subject} the key of ${project}`;
+    case "item.create":
+      return `added an item to ${project}`;
+    case "item.update":
+      return `changed an item in ${project}`;
+    case "item.delete":
+      return `moved an item in ${project} to the trash`;
+    case "item.restore":
+      return `restored an item in ${project}`;
+    case "item.reveal":
+      return `revealed an item in ${project}`;
+    case "item.copy":
+      return `copied an item in ${project}`;
+    case "item.keep":
+      return `kept an item in ${project} after ${subject} lost access`;
   }
 }

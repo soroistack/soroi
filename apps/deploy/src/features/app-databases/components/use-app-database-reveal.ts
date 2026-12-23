@@ -5,6 +5,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
 import { useTRPC } from "~/platform/trpc-client";
 
 // The app's database section, and its one-time password once revealed.
@@ -34,6 +35,11 @@ export function useAppDatabase(appId: string) {
     }),
   );
   const pending = data.pendingReveals[0] ?? null;
+  useResumeAfterReauth<{ revealId: string }>(
+    trpc.appDatabases.reveal.mutationKey(),
+    mutation.mutate,
+    (input) => input.revealId === pending?.id,
+  );
   return {
     data,
     pending,

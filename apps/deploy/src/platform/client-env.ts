@@ -15,7 +15,7 @@ export const clientEnvSchema = z.object({
 });
 
 // import.meta.env is missing in plain Node scripts (migrations, seeds), hence the fallback.
-// VITE_SOROI_DOMAIN is read in suite-domain.ts: alone there, Vite folds its dev fallback out of the bundle.
+// The suite domain is a run-time setting: see suite-domain.ts.
 const viteEnv = import.meta.env as ImportMetaEnv | undefined;
 
 export const clientEnv = clientEnvSchema.parse(viteEnv ?? {});

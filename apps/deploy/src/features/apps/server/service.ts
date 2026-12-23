@@ -14,6 +14,7 @@ import { TRPCError } from "@trpc/server";
 import {
   and,
   asc,
+  count,
   desc,
   eq,
   gt,
@@ -470,6 +471,7 @@ export async function getAppDetail(
       cpus: app.cpus,
       releaseCommand: app.releaseCommand,
       dataPath: app.dataPath,
+      publicPorts: app.publicPorts,
       build: app.build,
     },
     git:
@@ -702,10 +704,15 @@ export async function getCiSnippets(
     sourceMode: app.sourceMode,
     build: app.build,
   };
+  const tokens = ["app", "workspace"] as const;
+  const registries = ["own", "dockerhub"] as const;
   return {
     deployTokenSet: app.deployTokenHash !== null,
-    snippets: ciSnippets(source, baseUrl, "app"),
-    workspaceSnippets: ciSnippets(source, baseUrl, "workspace"),
+    snippets: tokens.flatMap((token) =>
+      registries.flatMap((registry) =>
+        ciSnippets(source, baseUrl, token, registry),
+      ),
+    ),
   };
 }
 
@@ -1059,4 +1066,15 @@ export async function listServerDeployments(
     )
     .orderBy(desc(Deployment.createdAt))
     .limit(200);
+}
+
+// App counts per workspace for the workspace switcher. Deleted apps do not count.
+export async function appCountsByWorkspace(db: DbOrTx, workspaceIds: string[]) {
+  if (workspaceIds.length === 0) return new Map<string, number>();
+  const rows = await db
+    .select({ workspaceId: App.workspaceId, apps: count() })
+    .from(App)
+    .where(and(inArray(App.workspaceId, workspaceIds), isNull(App.deletedAt)))
+    .groupBy(App.workspaceId);
+  return new Map(rows.map((row) => [row.workspaceId, row.apps]));
 }

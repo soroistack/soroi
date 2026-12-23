@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   AppWindow,
   Archive,
+  Braces,
   Database,
   Globe,
   KeyRound,
@@ -79,6 +80,13 @@ export const NAV_ITEMS: NavItem[] = [
     group: "main",
     badge: "pendingApprovals",
     keywords: ["pending", "plans", "approve", "agent", "mcp", "confirm"],
+  },
+  {
+    label: "SDK keys",
+    to: "/sdk-keys",
+    icon: Braces,
+    group: "main",
+    keywords: ["sdk", "api key", "project key", "errors", "analytics", "email"],
   },
   {
     label: "SSH keys",

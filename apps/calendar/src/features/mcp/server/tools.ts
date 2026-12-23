@@ -12,11 +12,14 @@ import { ACCESS_LEVELS } from "~/features/calendars/access";
 import {
   createCalendar,
   setShare,
-  updateCalendar,
   visibleCalendars,
 } from "~/features/calendars/server/service";
 import { BIRTHDAY_BASE_YEAR } from "~/features/events/kind";
-import { REPEATS } from "~/features/events/repeat";
+import {
+  MAX_REPEAT_COUNT,
+  MAX_REPEAT_EVERY,
+  REPEATS,
+} from "~/features/events/repeat";
 import {
   createEvent,
   deleteEvent,
@@ -24,7 +27,7 @@ import {
   listOccurrences,
   updateEvent,
 } from "~/features/events/server/service";
-import { workspaceMembers } from "~/features/members/server/members";
+import { peopleKnownTo } from "~/features/members/server/members";
 import { notesTasks } from "~/features/tasks/server/notes-tasks";
 import {
   addDays,
@@ -116,8 +119,38 @@ const eventFields = {
     .nullable()
     .optional()
     .describe("The last day a repeat may start on."),
+  repeatEvery: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_REPEAT_EVERY)
+    .optional()
+    .describe("Every n days, weeks, months or years of repeat. Default 1."),
+  repeatWeekdays: z
+    .array(z.number().int().min(1).max(7))
+    .max(7)
+    .optional()
+    .describe(
+      "Weekly repeat only: the weekdays, 1 is Monday and 7 is Sunday. Empty means the weekday of the start.",
+    ),
+  repeatCount: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_REPEAT_COUNT)
+    .nullable()
+    .optional()
+    .describe(
+      "The repeat ends after this many times, the first included. Not together with repeatUntil.",
+    ),
   location: z.string().max(200).optional(),
-  notes: z.string().max(5000).optional(),
+  notes: z
+    .string()
+    .max(5000)
+    .optional()
+    .describe(
+      "Markdown: # headings, **bold**, *italic*, - and 1. lists, [text](https://link), and - [ ] or - [x] lines as checkboxes the person can tick in the event.",
+    ),
 };
 
 // Turns the agent's start and end into stored times. A whole-day end is the last day, inclusive.
@@ -158,7 +191,15 @@ function shown(row: Occurrence, calendars: VisibleCalendar[], zone: string) {
     end: row.allDay ? addDays(keyOfUtc(row.end), -1) : local(row.end),
     ...(row.repeat === "none"
       ? {}
-      : { repeat: row.repeat, repeatUntil: row.repeatUntil }),
+      : {
+          repeat: row.repeat,
+          repeatUntil: row.repeatUntil,
+          ...(row.repeatEvery > 1 ? { repeatEvery: row.repeatEvery } : {}),
+          ...(row.repeatWeekdays.length
+            ? { repeatWeekdays: row.repeatWeekdays }
+            : {}),
+          ...(row.repeatCount ? { repeatCount: row.repeatCount } : {}),
+        }),
     ...(row.location ? { location: row.location } : {}),
     ...(row.notes ? { notes: row.notes } : {}),
   };
@@ -169,7 +210,7 @@ export const tools: McpTool[] = [
     name: "list_calendars",
     title: "List calendars",
     description:
-      "Lists the calendars the person can see in the workspace: their own and the ones others shared. inList and active say whether the person shows it.",
+      "Lists the calendars the person can see: their own and the ones others shared with them. inList and active say whether the person shows it.",
     write: false,
     input: z.object({}),
     run: async (ctx) => {
@@ -182,7 +223,6 @@ export const tools: McpTool[] = [
           color: row.color,
           owner: row.role === "owner" ? "you" : row.ownerName,
           yourAccess: row.role,
-          workspaceAccess: row.workspaceAccess,
           inList: row.listed,
           active: row.active,
         })),
@@ -218,9 +258,7 @@ export const tools: McpTool[] = [
       };
       const [rows, tasks] = await Promise.all([
         listOccurrences(ctx.db, ctx.actor, range, one ? [one.id] : undefined),
-        one
-          ? []
-          : notesTasks(ctx.db, ctx.actor.workspaceId, range.start, range.end),
+        one ? [] : notesTasks(ctx.db, ctx.actor.userId, range.start, range.end),
       ]);
       return {
         text: `${plural(rows.length, "event")}${tasks.length ? ` ${plural(tasks.length, "Notes page")}` : ""} Open ${dayUrl(ctx, input.from)}`,
@@ -235,7 +273,7 @@ export const tools: McpTool[] = [
     name: "create_event",
     title: "Create event",
     description:
-      "Creates an event. Without calendar it goes to the person's first own calendar. Without end a timed event lasts one hour.",
+      "Creates an event. Without calendar it goes to the person's first own calendar. Without end a timed event lasts one hour. Notes take Markdown, with - [ ] checkboxes.",
     write: true,
     input: z.object({
       calendar: calendarRef.optional(),
@@ -281,6 +319,13 @@ export const tools: McpTool[] = [
         allDay,
         repeat: birthday ? "yearly" : (input.repeat ?? "none"),
         repeatUntil: birthday ? null : (input.repeatUntil ?? null),
+        ...(birthday
+          ? {}
+          : {
+              repeatEvery: input.repeatEvery,
+              repeatWeekdays: input.repeatWeekdays,
+              repeatCount: input.repeatCount,
+            }),
         location: input.location ?? "",
         notes: input.notes ?? "",
       });
@@ -294,7 +339,7 @@ export const tools: McpTool[] = [
     name: "update_event",
     title: "Update event",
     description:
-      "Changes an event. Give only what changes. For a repeating event it changes every occurrence. Give start and end together when the times change.",
+      "Changes an event. Give only what changes. For a repeating event it changes every occurrence. Give start and end together when the times change. Notes take Markdown, with - [ ] checkboxes; new notes replace the old ones, so keep the ticks from list_events.",
     write: true,
     input: z.object({
       event: z.uuid().describe("The event id from list_events."),
@@ -328,6 +373,15 @@ export const tools: McpTool[] = [
       if (input.repeat !== undefined) changes.repeat = input.repeat;
       if (input.repeatUntil !== undefined)
         changes.repeatUntil = input.repeatUntil;
+      if (input.repeatEvery !== undefined)
+        changes.repeatEvery = input.repeatEvery;
+      if (input.repeatWeekdays !== undefined)
+        changes.repeatWeekdays = input.repeatWeekdays;
+      if (input.repeatCount !== undefined)
+        changes.repeatCount = input.repeatCount;
+      // One end replaces the other.
+      if (input.repeatCount) changes.repeatUntil = null;
+      if (input.repeatUntil) changes.repeatCount = null;
       if (input.repeat === "none") changes.repeatUntil = null;
       if (input.location !== undefined) changes.location = input.location;
       if (input.notes !== undefined) changes.notes = input.notes;
@@ -376,7 +430,7 @@ export const tools: McpTool[] = [
     name: "share_calendar",
     title: "Share calendar",
     description:
-      "Sets who sees one of the person's own calendars. with is a member's e-mail, or \"workspace\" for every member. access none removes it.",
+      "Shares one of the person's own calendars with one person. with is the e-mail of someone in one of the person's workspaces. access none stops sharing.",
     write: true,
     input: z.object({
       calendar: calendarRef,
@@ -393,21 +447,13 @@ export const tools: McpTool[] = [
         return fail(
           `You own no calendar "${input.calendar}". Call list_calendars.`,
         );
-      if (input.with.toLowerCase() === "workspace") {
-        await updateCalendar(ctx.db, ctx.actor, found.id, {
-          workspaceAccess: input.access,
-        });
-        return {
-          text: `Every member now has "${input.access}" on ${found.name}.`,
-        };
-      }
-      const members = await workspaceMembers(ctx.db, ctx.actor.workspaceId);
-      const person = members.find(
+      const people = await peopleKnownTo(ctx.db, ctx.actor.userId);
+      const person = people.find(
         (row) => row.email.toLowerCase() === input.with.toLowerCase(),
       );
       if (!person)
         return fail(
-          `No member with the e-mail ${input.with} in this workspace.`,
+          `Nobody with the e-mail ${input.with} is in your workspaces.`,
         );
       await setShare(ctx.db, ctx.actor, found.id, person.userId, input.access);
       return {

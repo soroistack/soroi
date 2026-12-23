@@ -8,6 +8,10 @@ export const VIEWS = ["day", "week", "month"] as const;
 
 export type View = (typeof VIEWS)[number];
 
+// The spot under the mouse pointer: an index into the shown days, so paging keeps the column.
+// Minutes are null on a whole-day spot.
+export type PointedSlot = { dayIndex: number; minutes: number | null };
+
 const DAY_MS = 86_400_000;
 
 export function isDayKey(value: string) {

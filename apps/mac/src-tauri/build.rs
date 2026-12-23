@@ -26,7 +26,7 @@ fn main() {
     let dev_port: u16 = line
       .split("devPort:")
       .nth(1)
-      .and_then(|rest| rest.trim().trim_end_matches(['}', ',', ' ']).parse().ok())
+      .and_then(|rest| rest.trim().split([',', ' ', '}']).next()?.parse().ok())
       .expect("devPort");
     let is_live = id == "account" || live.contains(&id);
     apps.push_str(&format!(

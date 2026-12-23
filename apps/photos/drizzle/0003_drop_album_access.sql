@@ -1,0 +1,1 @@
+DROP TYPE "photos"."album_access";

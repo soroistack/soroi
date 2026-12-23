@@ -56,6 +56,7 @@ import {
 } from "~/features/databases/server/schema";
 import { listTestRestores } from "~/features/databases/server/test-restore";
 import { findLocation } from "~/features/locations/locations";
+import { DEFAULT_LOCATION } from "~/features/projects/projects";
 
 export {
   databaseOperations,
@@ -443,6 +444,33 @@ export async function getDatabaseOptions(storage?: BackupStorageConfig) {
     })),
     locations: backupLocations(config),
   };
+}
+
+// The public price list on the database hosting page. Quoted in one location, the default one when
+// it has backup storage. Signed-out visitors see it, so it holds selling prices only.
+export async function getDatabasePlanPrices(
+  deps: DatabaseDeps = defaultCloudDeps,
+  storage?: BackupStorageConfig,
+) {
+  const { locations } = await getDatabaseOptions(storage);
+  const location = locations.includes(DEFAULT_LOCATION)
+    ? DEFAULT_LOCATION
+    : (locations[0] ?? DEFAULT_LOCATION);
+  const sizes = await Promise.all(
+    DATABASE_SIZE_NAMES.map(async (name) => {
+      const quote = await quoteDatabase(
+        {
+          serverType: DATABASE_SIZES[name].serverType,
+          location,
+          volumeGb: DATABASE_SIZES[name].volumeGb,
+          retentionDays: DEFAULT_BACKUP_RETENTION_DAYS,
+        },
+        deps,
+      );
+      return { name, monthlyCents: quote.monthlyCents };
+    }),
+  );
+  return { location, sizes };
 }
 
 // The create form: presets with vCPU, RAM and the monthly price per location, and a default

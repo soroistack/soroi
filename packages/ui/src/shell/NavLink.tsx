@@ -16,7 +16,7 @@ export function NavLink({
   return (
     <Link
       to={to}
-      activeOptions={{ exact }}
+      activeOptions={{ exact, includeSearch: false }}
       className="rounded-control text-fg-muted hover:text-fg data-[status=active]:bg-raised/70 data-[status=active]:text-fg flex items-center gap-1.5 px-3 py-1.5 text-sm whitespace-nowrap transition-colors"
     >
       {children}

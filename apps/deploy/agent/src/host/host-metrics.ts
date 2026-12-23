@@ -4,7 +4,8 @@ import type { HostRuntime } from "./host-context";
 import { syncAddresses } from "./app-lifecycle";
 import { appAddressOf } from "./app-network";
 import { dataVolumeName } from "./containers";
-import { createHostFactsReader } from "./host-facts";
+import { readDiskSpace } from "./disk-space";
+import { createHostFactsReader, createHostSecurityReader } from "./host-facts";
 import { readHostState } from "./host-state";
 
 type AppMetrics = HostMetrics["apps"][number];
@@ -165,6 +166,7 @@ export function createHostMetricsCollector(runtime: HostRuntime) {
   const { ctx } = runtime;
   let previousCpu: { total: number; idle: number } | null = null;
   const hostFacts = createHostFactsReader(ctx);
+  const hostSecurity = createHostSecurityReader(ctx);
   let appDisk: ReturnType<typeof parseDockerDiskUsage> | null = null;
   let appDiskAt: number | null = null;
   let measuring = false;
@@ -198,24 +200,6 @@ export function createHostMetricsCollector(runtime: HostRuntime) {
     if (!before || now.total <= before.total) return 0;
     const busy = 1 - (now.idle - before.idle) / (now.total - before.total);
     return Math.min(100, Math.max(0, busy * 100));
-  }
-
-  async function disk() {
-    const result = await ctx.run("df", [
-      "-B1",
-      "--output=size,used,avail",
-      "/",
-    ]);
-    const [, values] = result.stdout.trim().split("\n");
-    const [size = 0, used = 0, avail] = (values ?? "")
-      .trim()
-      .split(/\s+/)
-      .map(Number);
-    return {
-      total: size || 0,
-      used: used || 0,
-      free: avail !== undefined && Number.isFinite(avail) ? avail : null,
-    };
   }
 
   async function apps(): Promise<AppMetrics[]> {
@@ -286,10 +270,15 @@ export function createHostMetricsCollector(runtime: HostRuntime) {
   return async function collect(): Promise<HostMetrics> {
     const memory = parseMeminfo((await ctx.files.read("/proc/meminfo")) ?? "");
     refreshAppDisk();
-    const space = await disk().catch(() => ({ total: 0, used: 0, free: null }));
+    const space = await readDiskSpace(ctx).catch(() => ({
+      total: 0,
+      used: 0,
+      free: null,
+    }));
     const host = await hostFacts();
     return {
       ...(host ? { host } : {}),
+      security: await hostSecurity(),
       cpuPercent: await cpuPercent(),
       memoryUsedBytes: memory.used,
       memoryTotalBytes: memory.total,

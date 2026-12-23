@@ -5,8 +5,12 @@ import type { AppRouter } from "~/platform/root-router";
 import sansFont from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
 import monoFont from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import displayFont from "@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url";
+import { suiteRuntimeScript } from "@soroi/suite/runtime";
+import { telemetryScripts } from "@soroi/suite/telemetry";
 import { createRootRouteWithContext } from "@tanstack/react-router";
+import { viewerTimeZone } from "~/features/session/time-zone";
 import { RootDocument } from "~/features/shell/components/RootDocument";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 import appCss from "~/styles.css?url";
 
@@ -14,6 +18,8 @@ export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
   trpc: TRPCOptionsProxy<AppRouter>;
 }>()({
+  loader: () => ({ zone: viewerTimeZone() }),
+  staleTime: Infinity,
   head: () => ({
     links: [
       { rel: "stylesheet", href: appCss },
@@ -31,12 +37,16 @@ export const Route = createRootRouteWithContext<{
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "color-scheme", content: "light dark" },
-      { title: "Soroi Errors" },
+      { title: "Soroi Monitor" },
       {
         name: "description",
         content:
-          "Errors from your app and the platform it runs on, in one inbox.",
+          "Errors from your apps, uptime checks and public status pages, in one place.",
       },
+    ],
+    scripts: [
+      suiteRuntimeScript(),
+      ...telemetryScripts("errors", SOROI_DOMAIN),
     ],
   }),
   component: RootDocument,

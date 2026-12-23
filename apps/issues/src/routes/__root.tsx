@@ -4,6 +4,8 @@ import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { ReactNode } from "react";
 import type { SignedInShell } from "~/features/accounts/session";
 import type { AppRouter } from "~/platform/root-router";
+import { suiteRuntimeScript } from "@soroi/suite/runtime";
+import { telemetryScripts } from "@soroi/suite/telemetry";
 import { SuiteSwitcher } from "@soroi/ui";
 import {
   createRootRouteWithContext,
@@ -12,12 +14,12 @@ import {
   redirect,
   Scripts,
 } from "@tanstack/react-router";
-import { getShell } from "~/features/accounts/session";
+import { shellQuery } from "~/features/accounts/session";
 import { ErrorPage } from "~/features/shell/components/ErrorPage";
 import { TopBar } from "~/features/shell/components/TopBar";
 import { accountLoginUrl, accountUrl } from "~/platform/account-links";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
-import { NowContext } from "~/ui/now-context";
+import { NowProvider } from "~/ui/NowProvider";
 
 import appCss from "~/styles.css?url";
 
@@ -26,9 +28,9 @@ export const Route = createRootRouteWithContext<{
   trpc: TRPCOptionsProxy<AppRouter>;
 }>()({
   // Soroi Account signs people in and creates workspaces. Issues only shows boards.
-  beforeLoad: async ({ location }) => {
-    const shell = await getShell();
-    // Signed-out visitors see the landing page at "/", but a link to an issue ("/?issue=WEB-12") asks for
+  beforeLoad: async ({ location, context }) => {
+    const shell = await context.queryClient.fetchQuery(shellQuery);
+    // Signed-out visitors see the landing page at "/", but an old issue link ("/?issue=WEB-12") asks for
     // the login. The board and the shell render only with a viewer.
     if (
       !shell.viewer &&
@@ -58,6 +60,10 @@ export const Route = createRootRouteWithContext<{
           "Issues and boards for small teams. Fast, plain, keyboard first.",
       },
     ],
+    scripts: [
+      suiteRuntimeScript(),
+      ...telemetryScripts("issues", SOROI_DOMAIN),
+    ],
   }),
   // A failed shell load replaces the whole page, so the error page brings its own document.
   errorComponent: (props) => (
@@ -82,7 +88,7 @@ function RootComponent() {
   }
   return (
     <RootDocument>
-      <NowContext value={renderedAt}>
+      <NowProvider renderedAt={renderedAt}>
         <div className="flex min-h-dvh flex-col">
           <a
             href="#main"
@@ -99,8 +105,12 @@ function RootComponent() {
             <Outlet />
           </main>
         </div>
-        <SuiteSwitcher current="issues" domain={SOROI_DOMAIN} />
-      </NowContext>
+        <SuiteSwitcher
+          current="issues"
+          domain={SOROI_DOMAIN}
+          pinnedApps={viewer.pinnedApps}
+        />
+      </NowProvider>
     </RootDocument>
   );
 }

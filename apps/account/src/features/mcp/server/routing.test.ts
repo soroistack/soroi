@@ -4,6 +4,7 @@ import type { AccessLevel, McpAppId } from "@soroi/mcp";
 import type { WorkspaceAccess } from "~/features/mcp/server/access";
 import { MCP_APPS } from "@soroi/mcp";
 import {
+  connectionAccess,
   pickWorkspace,
   prefixTool,
   widestAccess,
@@ -64,19 +65,39 @@ test("widest access lists write tools when one workspace allows changes", () => 
   assert.equal(widestAccess([home, acme], "git"), null);
 });
 
+const listApps = {
+  name: "list_apps",
+  description: "Lists apps.",
+  inputSchema: {
+    type: "object" as const,
+    properties: { q: { type: "string" } },
+    required: ["q"],
+  },
+};
+
 test("prefixed tools keep their schema and get a workspace argument", () => {
-  const tool = prefixTool("deploy", {
-    name: "list_apps",
-    description: "Lists apps.",
-    inputSchema: {
-      type: "object",
-      properties: { q: { type: "string" } },
-      required: ["q"],
-    },
-  });
+  const tool = prefixTool("deploy", listApps, true);
   assert.equal(tool.name, "deploy_list_apps");
   assert.equal(tool.description, "Soroi Deploy: Lists apps.");
   assert.deepEqual(tool.inputSchema.required, ["q"]);
   assert.ok(tool.inputSchema.properties?.workspace);
   assert.ok(tool.inputSchema.properties?.q);
+});
+
+test("tools of a one-workspace agent have no workspace argument", () => {
+  const tool = prefixTool("deploy", listApps, false);
+  assert.equal(tool.name, "deploy_list_apps");
+  assert.deepEqual(tool.inputSchema, listApps.inputSchema);
+});
+
+test("an agent with a picked workspace reaches only that one", () => {
+  assert.deepEqual(connectionAccess([acme, home], "w-home"), [home]);
+  assert.deepEqual(connectionAccess([acme, home], "w-gone"), []);
+  assert.deepEqual(connectionAccess([acme, home], null), [acme, home]);
+  const pick = pickWorkspace(
+    connectionAccess([acme, home], "w-home"),
+    "deploy",
+    undefined,
+  );
+  assert.deepEqual(pick, { ok: true, workspaceId: "w-home", level: "read" });
 });

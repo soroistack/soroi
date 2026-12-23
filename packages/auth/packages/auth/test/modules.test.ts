@@ -104,6 +104,31 @@ describe("workspaces", () => {
     return browser;
   }
 
+  test("invites.send invites for an admin without a request, and keeps next in the link", async () => {
+    const owner = await user("srv-owner@example.com");
+    const created = await owner.call((a) => a.workspaces.create({ name: "Trip" }));
+    if (!created.ok) throw new Error(created.error);
+    const ownerId = (await owner.call((a) => a.user(), { method: "GET" }))!.id;
+    const workspaceId = created.workspace.id;
+    const next = "https://split.example.test/g/1";
+
+    expect(await auth.invites.send({ workspaceId, invitedBy: ownerId, email: "Friend@Example.com", role: "member", next })).toEqual({ ok: true });
+    const { token, url } = lastLink();
+    expect(new URL(url).searchParams.get("next")).toBe(next);
+    expect(await auth.workspaces.inviteInfo({ token })).toMatchObject({ ok: true, email: "friend@example.com", workspace: "Trip" });
+
+    const friend = await user("friend@example.com");
+    expect(await friend.call((a) => a.workspaces.acceptInvite({ token }))).toMatchObject({ ok: true, role: "member" });
+    const friendId = (await friend.call((a) => a.user(), { method: "GET" }))!.id;
+
+    expect(await auth.invites.send({ workspaceId, invitedBy: friendId, email: "z@example.com", role: "member" })).toEqual({ ok: false, error: "forbidden" });
+    expect(await auth.invites.send({ workspaceId, invitedBy: ownerId, email: "friend@example.com", role: "member" })).toEqual({ ok: false, error: "already_member" });
+    expect(await auth.invites.send({ workspaceId, invitedBy: ownerId, email: "z@example.com", role: "owner" })).toEqual({ ok: false, error: "forbidden" });
+    const outsider = await user("srv-outsider@example.com");
+    const outsiderId = (await outsider.call((a) => a.user(), { method: "GET" }))!.id;
+    expect(await auth.invites.send({ workspaceId, invitedBy: outsiderId, email: "z@example.com", role: "member" })).toEqual({ ok: false, error: "not_found" });
+  });
+
   test("owner invites, invitee accepts, roles limit what members do", async () => {
     const owner = await user("owner@example.com");
     const created = await owner.call((a) => a.workspaces.create({ name: "Acme" }));

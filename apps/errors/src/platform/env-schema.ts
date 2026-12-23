@@ -21,11 +21,12 @@ export const serverEnvSchema = z.object({
     }),
   PORT: z.string().optional(),
   DATABASE_PATH: z.string().default(".data/hibi.db"),
-  // The suite's identity database (the "auth" schema that Soroi Account owns).
-  IDENTITY_DATABASE_URL: z.string().startsWith("postgres"),
+  // The suite's shared database: Soroi Account's "auth" schema plus the "status" schema.
+  POSTGRES_URL: z.string().startsWith("postgres"),
   AUTH_SECRET: z.string().min(32),
   // Every app runs on a subdomain of this domain and shares the session cookie.
   SOROI_DOMAIN: z.string().default("soroi.localhost"),
+  DEV_LOGIN: z.string().optional(),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;

@@ -15,10 +15,14 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Security rules
 
-- A hidden value leaves the server only through `secrets.reveal`, `secrets.exportCsv`, `shares.create` or the MCP tool `reveal_secret` (logged as `secret.agent_reveal`). Each one writes to the activity log. Do not add another path without a log entry.
-- Every procedure that reads secrets uses `projectProcedure`: it checks the workspace and an active grant. Admin status alone never reads secrets.
-- Seal with `sealFields` (context `secret:<id>`). Never store a hidden value in a plain column.
+- Every vault is end-to-end encrypted (spec in `packages/secrets-crypto/SPEC.md`). The server stores only ciphertext and public keys from clients. Never add a server path that opens an item, a vault key or a keyset, and never add a setting that turns this off.
+- Item history (`item_version`) is append-only.
+- A share link is sealed in the browser with a key that stays in the URL fragment (`open-share.ts`). The server only stores the box.
+- No MCP tool returns a secret value. Relayed answers from devices pass through `cleanFoundItems`, which keeps only names and ids.
+- Agent requests wait in memory (`relay-hub.ts`) for a device to answer. Run Secrets as one process, or move the hub to a shared bus first.
+- A revoke deletes the person's `vault_key_grant` rows, ends their share links and sets `rotateDue`. A client then makes a new vault key.
+- Admin status alone never gives a vault key. Admins manage access to vaults they cannot open, so team vault names stay plain.
 - `project_access` rows are never deleted. A revoke sets `revokedAt`. The rotation list depends on this history.
-- `activity` is append-only and has no foreign keys to projects, secrets or users.
+- `activity` is append-only and has no foreign keys to projects, items or users.
 - User ids have no foreign key to `auth.users`, so the access history outlives a deleted account.
-- Changing the sealed format needs a new version prefix (`v2.`). `open()` must keep reading `v1.`, and `open-share.ts` must stay in step with it.
+- A change to a sealed format needs a new version prefix and test vectors in `packages/secrets-crypto`. The desktop app (Rust) and the phone app read the same formats.

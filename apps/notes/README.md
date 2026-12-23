@@ -23,3 +23,5 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 - Each page lists the pages that link to it.
 - ⌘K finds pages by title at once and by text from the server. It also switches Soroi apps.
 - Share gives a public link at `/s/<id>`. Its images load through the share id.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

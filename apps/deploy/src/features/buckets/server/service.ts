@@ -132,6 +132,12 @@ export async function findAppBucket(db: DbOrTx, appId: string) {
   return row ?? null;
 }
 
+// All app buckets share one storage project. Its base fee starts with the first bucket.
+export async function countAllBuckets(db: DbOrTx) {
+  const [row] = await db.select({ count: count() }).from(Bucket);
+  return row?.count ?? 0;
+}
+
 // The Buckets page. Rows come from the table; the S3 listing only says whether each bucket still exists.
 export async function countWorkspaceBuckets(db: DbOrTx, workspaceId: string) {
   const [row] = await db
