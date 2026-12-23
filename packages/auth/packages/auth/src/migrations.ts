@@ -128,6 +128,20 @@ const migrations: Migration[] = [
       `alter table ${s}.users add column has_password boolean not null generated always as (password_hash is not null) stored`,
     ],
   },
+  {
+    // More confirmed e-mails of a user. The main one stays in users.email and is never repeated here.
+    // members.email is the one the member picked for a workspace, null for the main one.
+    id: 5,
+    statements: (s) => [
+      `create table ${s}.user_emails (
+        email text primary key,
+        user_id uuid not null references ${s}.users(id) on delete cascade,
+        verified_at timestamptz not null default now()
+      )`,
+      `create index user_emails_user_id_idx on ${s}.user_emails(user_id)`,
+      `alter table ${s}.members add column email text`,
+    ],
+  },
 ];
 
 export const latestMigration = migrations.at(-1)!.id;

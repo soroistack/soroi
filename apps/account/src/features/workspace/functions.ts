@@ -8,17 +8,18 @@ import { pool } from "~/platform/db";
 import { isSameOrigin } from "~/platform/same-origin";
 
 export const getWorkspace = createServerFn().handler(async () => {
-  const [current, members] = await Promise.all([
+  const [current, members, emails] = await Promise.all([
     auth.workspaces.current(),
     auth.workspaces.members(),
+    auth.account.emails(),
   ]);
   if (!current) throw new Error("forbidden");
   const user = await auth.user();
-  const [rows, ownName] = await Promise.all([
+  const [rows, own] = await Promise.all([
     memberColorRows(current.workspace.id),
     user
-      ? pool.query<{ name: string | null }>(
-          "select name from auth.members where workspace_id = $1 and user_id = $2",
+      ? pool.query<{ name: string | null; email: string | null }>(
+          "select name, email from auth.members where workspace_id = $1 and user_id = $2",
           [current.workspace.id, user.id],
         )
       : null,
@@ -34,8 +35,13 @@ export const getWorkspace = createServerFn().handler(async () => {
       shown: (user && colors.get(user.id)) ?? null,
     },
     myName: {
-      own: ownName?.rows[0]?.name ?? null,
+      own: own?.rows[0]?.name ?? null,
       account: user?.name ?? null,
+    },
+    myEmail: {
+      picked: own?.rows[0]?.email ?? null,
+      main: emails.main,
+      extra: emails.extra,
     },
     members: members.map((member) => ({
       id: member.user.id,
@@ -88,6 +94,11 @@ export const setMyName = createServerFn({ method: "POST" })
     );
     return { ok: true as const };
   });
+
+// The confirmed e-mail that people in the active workspace see. null follows the main one.
+export const setMyEmail = createServerFn({ method: "POST" })
+  .validator((data: { email: string | null }) => data)
+  .handler(({ data }) => auth.workspaces.setEmail(data));
 
 // After the active workspace is gone, the session moves to the next one, so the apps keep working.
 async function moveToNextWorkspace() {
