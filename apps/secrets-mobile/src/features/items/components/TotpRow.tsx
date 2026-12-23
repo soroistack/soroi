@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
+import { currentOtp } from "@soroi/secrets-crypto";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { fonts, useColors } from "~/features/theme/theme";
-import { parseTotp, secondsLeft, totpCode } from "~/features/totp/totp";
 import { Icon } from "~/features/ui/components/Icon";
 
 /** The current one-time code, refreshed every second, with the seconds it has left. */
@@ -22,9 +22,9 @@ export function TotpRow({
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
-  const totp = parseTotp(value);
-  const code = totp ? totpCode(totp, now) : null;
-  const left = totp ? secondsLeft(totp, now) : 0;
+  const otp = currentOtp(value, now);
+  const code = otp?.code;
+  const left = otp?.left ?? 0;
   return (
     <View style={styles.row}>
       <View style={styles.text}>

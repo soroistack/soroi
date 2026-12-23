@@ -6,6 +6,7 @@ import { Alert, StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EditFieldRow } from "~/features/edit/components/EditFieldRow";
+import { withOtpLinks } from "~/features/edit/otp-fields";
 import { useItemForm } from "~/features/edit/use-item-form";
 import { VaultChips } from "~/features/items/components/VaultChips";
 import { isMultiline, KIND_LABELS } from "~/features/items/item";
@@ -34,7 +35,12 @@ export function EditItemScreen() {
   const isNew = !existing;
 
   async function save() {
-    const data = form.toItem();
+    const data = withOtpLinks(form.toItem(), existing?.data ?? null);
+    if (!data)
+      return Alert.alert(
+        "Not a 2FA setup key",
+        "Scan the site's QR code, or paste its setup key or otpauth:// link.",
+      );
     if (!data.name)
       return Alert.alert(
         "Give it a name",

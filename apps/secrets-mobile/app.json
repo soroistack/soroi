@@ -67,7 +67,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Secrets scans the code that adds a new device.",
+          "cameraPermission": "Secrets scans QR codes that add a device or a 2FA code.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }

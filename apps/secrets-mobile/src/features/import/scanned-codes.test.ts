@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { addScanned } from "~/features/import/scanned-codes";
+import {
+  addScanned,
+  NOTHING_SCANNED,
+  singleCode,
+} from "~/features/import/scanned-codes";
 
 const varint = (value: number) => {
   const out: number[] = [];
@@ -28,7 +32,7 @@ describe("addScanned", () => {
     ];
     const base64 = btoa(String.fromCharCode(...field(1, entry)));
     const link = `otpauth-migration://offline?data=${encodeURIComponent(base64)}`;
-    let list = addScanned({ codes: [], skipped: 0 }, link)!;
+    let list = addScanned(NOTHING_SCANNED, link)!;
     expect(list.codes.map((code) => code.issuer)).toEqual(["GitHub"]);
     list = addScanned(list, link)!;
     expect(list.codes).toHaveLength(1);
@@ -38,5 +42,8 @@ describe("addScanned", () => {
     )!;
     expect(list.codes.map((code) => code.account)).toEqual(["kaarel", "me"]);
     expect(addScanned(list, "https://example.com")).toBeNull();
+    expect(addScanned(list, "otpauth-migration://offline?data=%")).toBeNull();
+    expect(singleCode(link)).toEqual({ otp: list.codes[0]!.otp });
+    expect(singleCode("https://example.com")).toHaveProperty("error");
   });
 });
