@@ -17,6 +17,25 @@ md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
   return defaultLink(tokens, idx, options, env, self);
 };
 
+// The editor saves underlined text as <u>text</u>. It is the one HTML tag that renders.
+md.inline.ruler.before("html_inline", "underline", (state, silent) => {
+  const start = state.pos + 3;
+  const end = state.src.indexOf("</u>", start);
+  if (!state.src.startsWith("<u>", state.pos) || end < 0 || end > state.posMax)
+    return false;
+  if (!silent) {
+    const { posMax } = state;
+    state.push("u_open", "u", 1);
+    state.pos = start;
+    state.posMax = end;
+    md.inline.tokenize(state);
+    state.push("u_close", "u", -1);
+    state.posMax = posMax;
+  }
+  state.pos = end + 4;
+  return true;
+});
+
 // "- [ ] text" items show as checkboxes, like in the editor. The box is read-only here.
 const taskPrefix = /^\[([ xX])\]\s/;
 md.core.ruler.after("inline", "task_lists", (state) => {

@@ -56,6 +56,11 @@ KAA-51. The map is a wrapper around open OpenStreetMap services, with our own st
 - The map does not draw traffic (the owner's choice). Routes see it through `traffic-model.ts`: closures, jams, slow roads and speed limits become a cost factor per road direction, in proportion to how much of the road they cover. Do not use the Tark Tee Waze layer: it is Waze data with Waze terms.
 - More sources and other countries: `docs/traffic-sources.md`.
 
+## Landing page
+
+- `/` is the map for everyone and shared links depend on it. The landing page is `/about`.
+- Its demos never call the map, search or route services. `features/landing/demo-trips.json` holds routes our own router planned once, with a jam put on Pirita tee. `shots/` holds pictures of the real map. The centre and zoom in `demo-map.ts` must match the picture, or the routes leave their streets.
+
 ## Data rules
 
 - Tables live in the Postgres schema `map` of the shared `soroi` database. Migrations go to `drizzle.__map_migrations`. `pg_trgm` must exist in the database (`ops/launch/roles.sql`).

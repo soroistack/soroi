@@ -13,7 +13,7 @@ import {
   max,
   sql,
 } from "drizzle-orm";
-import { authUser } from "~/platform/auth-tables";
+import { authUser, emailInWorkspace } from "~/platform/auth-tables";
 import {
   activity,
   item,
@@ -41,7 +41,7 @@ export async function rotationItems(
       accessId: projectAccess.id,
       userId: projectAccess.userId,
       userName: authUser.name,
-      userEmail: authUser.email,
+      userEmail: emailInWorkspace(filter.workspaceId),
       revokedAt: projectAccess.revokedAt,
       projectId: project.id,
       projectName: project.name,

@@ -1,7 +1,8 @@
 import type { Actor } from "~/features/groups/server/service";
 import type { DbOrTx } from "~/platform/db";
+import { readExtraEmails } from "@soroi/suite/extra-emails";
 import { TRPCError } from "@trpc/server";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { logActivity } from "~/features/activity/server/service";
 import { group, person } from "~/features/groups/server/schema";
 import {
@@ -14,6 +15,7 @@ import {
 } from "~/features/groups/server/service";
 import { displayName, verifiedUser } from "~/features/members/server/members";
 import { accountUrl } from "~/platform/account-links";
+import { pool } from "~/platform/db";
 import { sendEmail } from "~/platform/email";
 import { env } from "~/platform/env";
 
@@ -120,19 +122,21 @@ export async function resendInvite(
   return { invite: sent };
 }
 
-// Links the people invited by the viewer's e-mail, in every group.
+// Links the people invited by any confirmed e-mail of the viewer, in every group.
 export async function claimInvites(
   db: DbOrTx,
   actor: Actor,
   user: { email: string; emailVerified: boolean },
 ) {
   if (!user.emailVerified) return;
+  const emails = [
+    normalizeEmail(user.email),
+    ...(await readExtraEmails(pool, actor.userId)),
+  ];
   const waiting = await db
     .select({ id: person.id, groupId: person.groupId, name: person.name })
     .from(person)
-    .where(
-      and(eq(person.email, normalizeEmail(user.email)), isNull(person.userId)),
-    );
+    .where(and(inArray(person.email, emails), isNull(person.userId)));
   for (const item of waiting) {
     const linked = await db.transaction(async (tx) => {
       const [taken] = await tx
