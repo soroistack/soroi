@@ -1,7 +1,15 @@
 import { randomUUID } from "node:crypto";
 import type { Sender } from "~/features/members/server/test-people";
-import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { eq, sql } from "drizzle-orm";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import {
   handleBatch,
   handleCancel,
@@ -24,7 +32,9 @@ import {
   listSuppressions,
   removeSuppression,
 } from "~/features/suppressions/server/service";
+import { auth } from "~/platform/auth";
 import { db, pool } from "~/platform/db";
+import { appRouter } from "~/platform/root-router";
 
 let shop: Sender;
 let other: Sender;
@@ -235,6 +245,43 @@ describe("sending", () => {
     expect((await handleCancel(request(null), body.id)).status).toBe(200);
     expect((await handleCancel(request(null), body.id)).status).toBe(422);
   });
+});
+
+describe("a workspace deleted in Account", () => {
+  it("can send nothing more, also what waits already", async () => {
+    const gone = await makeSender();
+    const from = `Shop <shop@${gone.domainName}>`;
+    const waiting = await send(mail({ from }), gone.key);
+    expect(waiting.status).toBe(200);
+    await db.execute(
+      sql`delete from auth.workspaces where id = ${gone.workspaceId}`,
+    );
+
+    await sendDueEmails(db);
+    expect(testOutbox).toHaveLength(0);
+    expect((await send(mail({ from }), gone.key)).status).toBe(401);
+    await dropSender(gone);
+  });
+});
+
+it("sends a test to the e-mail the person picked for this workspace", async () => {
+  const picked = `work-${shop.owner.userId}@soroi.test`;
+  await db.execute(
+    sql`update auth.members set email = ${picked} where user_id = ${shop.owner.userId}`,
+  );
+  vi.spyOn(auth, "user").mockResolvedValue({
+    id: shop.owner.userId,
+    email: "private@soroi.test",
+  } as never);
+  vi.spyOn(auth.workspaces, "current").mockResolvedValue({
+    workspace: { id: shop.workspaceId },
+    role: "owner",
+  } as never);
+  const api = appRouter.createCaller({ db, headers: new Headers() });
+  const [domain] = await api.domains.list();
+  await api.emails.sendTest({ domainId: domain!.id });
+  await sendDueEmails(db);
+  expect(testOutbox[0]!.recipients).toEqual([picked]);
 });
 
 describe("bounces and complaints", () => {

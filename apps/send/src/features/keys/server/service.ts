@@ -6,6 +6,7 @@ import { TRPCError } from "@trpc/server";
 import { and, desc, eq, isNotNull, isNull, lt, or } from "drizzle-orm";
 import { cancelQueued } from "~/features/emails/server/cancel";
 import { apiKey } from "~/features/keys/server/schema";
+import { workspaceExists } from "~/features/members/server/members";
 import { requireAdmin } from "~/platform/actor";
 
 const PREFIX = "snd_";
@@ -96,7 +97,7 @@ export async function findKey(db: DbOrTx, key: string) {
     .select()
     .from(apiKey)
     .where(and(eq(apiKey.hash, hashKey(key)), isNull(apiKey.revokedAt)));
-  if (!row) return null;
+  if (!row || !(await workspaceExists(db, row.workspaceId))) return null;
   await db
     .update(apiKey)
     .set({ lastUsedAt: new Date() })
