@@ -107,30 +107,42 @@ type ListedRoom = {
   num_participants?: number;
 };
 
+async function countPeople(meetingIds: string[]) {
+  const response = await roomService(
+    "ListRooms",
+    { roomList: true },
+    { names: meetingIds },
+  );
+  if (!response.ok) throw new Error(`LiveKit answered ${response.status}`);
+  const body = (await response.json()) as { rooms?: ListedRoom[] };
+  return new Map(
+    (body.rooms ?? []).map((room) => [
+      room.name ?? "",
+      room.numParticipants ?? room.num_participants ?? 0,
+    ]),
+  );
+}
+
 // How many people are in each meeting now, from LiveKit.
 // The list still shows when LiveKit is down.
 export async function peopleInRooms(meetingIds: string[]) {
-  const counts = new Map<string, number>();
-  if (meetingIds.length === 0) return counts;
+  if (meetingIds.length === 0) return new Map<string, number>();
   try {
-    const response = await roomService(
-      "ListRooms",
-      { roomList: true },
-      { names: meetingIds },
-    );
-    if (!response.ok) throw new Error(`LiveKit answered ${response.status}`);
-    const body = (await response.json()) as { rooms?: ListedRoom[] };
-    for (const room of body.rooms ?? []) {
-      if (room.name)
-        counts.set(
-          room.name,
-          room.numParticipants ?? room.num_participants ?? 0,
-        );
-    }
+    return await countPeople(meetingIds);
   } catch (error) {
     console.warn("Could not read the LiveKit rooms", error);
+    return new Map<string, number>();
   }
-  return counts;
+}
+
+// Null when LiveKit does not answer: then nobody knows if the room is empty.
+export async function peopleInRoom(meetingId: string) {
+  try {
+    return (await countPeople([meetingId])).get(meetingId) ?? 0;
+  } catch (error) {
+    console.warn("Could not read the LiveKit room", error);
+    return null;
+  }
 }
 
 type ListedParticipant = {
@@ -140,7 +152,9 @@ type ListedParticipant = {
 };
 
 /** Who is in one room now, each person once. Throws when LiveKit does not answer. */
-export async function peopleInRoom(room: string): Promise<PersonInCall[]> {
+export async function participantsInRoom(
+  room: string,
+): Promise<PersonInCall[]> {
   const response = await roomService(
     "ListParticipants",
     { roomAdmin: true, room },

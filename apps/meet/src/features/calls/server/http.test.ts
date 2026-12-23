@@ -12,8 +12,10 @@ import {
   listMeetings,
   meetingByCode,
 } from "~/features/meetings/server/service";
+import { auth } from "~/platform/auth";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
+import { appRouter } from "~/platform/root-router";
 
 const workspaceId = randomUUID();
 const otherWorkspace = randomUUID();
@@ -89,6 +91,14 @@ it("makes a call that opens by its link and shows in no list", async () => {
   });
   const list = await listMeetings(db, { userId: mari, workspaceId });
   expect([...list.recent, ...list.upcoming]).toEqual([]);
+});
+
+it("lets people join a call from Chat, without notes", async () => {
+  const call = await newCall();
+  vi.spyOn(auth, "user").mockResolvedValueOnce(null);
+  const api = appRouter.createCaller({ db, headers: new Headers() });
+  const joined = await api.room.join({ code: call.code, name: "Gus" });
+  expect(joined).toMatchObject({ ticket: null, token: expect.any(String) });
 });
 
 it("refuses a wrong signature, people outside the workspace and read access", async () => {

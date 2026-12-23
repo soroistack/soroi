@@ -15,7 +15,7 @@ export type MeetingRow = typeof meeting.$inferSelect;
 export type MeetingSummary = Pick<
   MeetingRow,
   "id" | "code" | "title" | "startsAt" | "endsAt" | "lastJoinedAt" | "createdAt"
-> & { createdByName: string; inCall: number };
+> & { createdByName: string; inCall: number; hasNotes: boolean };
 
 const summaryColumns = {
   id: meeting.id,
@@ -26,6 +26,8 @@ const summaryColumns = {
   lastJoinedAt: meeting.lastJoinedAt,
   createdAt: meeting.createdAt,
   createdByName: sql<string>`coalesce(nullif(trim(${authUser.name}), ''), ${authUser.email}, '')`,
+  // The calls feature owns these tables. Names in SQL, because its schema imports this one.
+  hasNotes: sql<boolean>`exists (select from meet.call c where c.meeting_id = ${meeting.id} and (c.board is not null or exists (select from meet.call_line l where l.call_id = c.id)))`,
 };
 
 // The rules in meeting-input.ts, with a message people can read in the form and in MCP.
@@ -150,12 +152,14 @@ export async function meetingByCode(db: DbOrTx, code: string) {
     .select()
     .from(meeting)
     .where(eq(meeting.code, code.trim().toLowerCase()));
-  if (row) return row;
+  if (row) return { ...row, fromChat: false };
   const [call] = await db
     .select()
     .from(chatCall)
     .where(eq(chatCall.code, code.trim().toLowerCase()));
-  return call ? { ...call, startsAt: null, endsAt: null } : null;
+  return call
+    ? { ...call, startsAt: null, endsAt: null, fromChat: true }
+    : null;
 }
 
 export async function markJoined(db: DbOrTx, id: string, now = new Date()) {

@@ -23,6 +23,7 @@ export function ReceiptField({ form }: { form: ExpenseForm }) {
   const [text, setText] = useState("");
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
+  const [filled, setFilled] = useState({ title: "", amount: "" });
 
   const amounts = rows.map((row) => parseLineAmount(row.amount, currency));
   const sum = amounts.reduce<number>((all, item) => all + (item ?? 0), 0);
@@ -37,8 +38,12 @@ export function ReceiptField({ form }: { form: ExpenseForm }) {
     setRows(next);
     const total =
       found.total ?? found.lines.reduce((all, line) => all + line.amount, 0);
-    if (total > 0) form.setAmount(amountText(total, currency));
-    if (!form.title.trim()) form.setTitle(found.title.slice(0, 200));
+    // What an earlier text filled in goes. What the person typed stays.
+    const title = found.title.slice(0, 200);
+    const amount = total > 0 ? amountText(total, currency) : "";
+    if (!form.title.trim() || form.title === filled.title) form.setTitle(title);
+    if (amount || form.amount === filled.amount) form.setAmount(amount);
+    setFilled({ title, amount });
     form.setNote(
       [form.note, noteOf(next)].filter(Boolean).join("; ").slice(0, MAX_NOTE),
     );
@@ -51,6 +56,13 @@ export function ReceiptField({ form }: { form: ExpenseForm }) {
     setRows(next);
     if (!next.length) setReceipt(null);
   }
+
+  const currencyWarning = receipt?.otherCurrency ? (
+    <p role="status" className="text-del text-caption text-right">
+      The text is in {receipt.otherCurrency}, but this group uses {currency}.
+      Convert the amount yourself.
+    </p>
+  ) : null;
 
   if (!receipt || !rows.length)
     return (
@@ -78,6 +90,7 @@ export function ReceiptField({ form }: { form: ExpenseForm }) {
             Fill in
           </Button>
         </div>
+        {currencyWarning}
       </div>
     );
 
@@ -161,12 +174,7 @@ export function ReceiptField({ form }: { form: ExpenseForm }) {
           </>
         )}
       </p>
-      {receipt.otherCurrency ? (
-        <p role="status" className="text-del text-caption text-right">
-          The text is in {receipt.otherCurrency}, but this group uses {currency}
-          . Convert the amount yourself.
-        </p>
-      ) : null}
+      {currencyWarning}
     </div>
   );
 }

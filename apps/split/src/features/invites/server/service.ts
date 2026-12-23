@@ -16,7 +16,7 @@ import {
 import { displayName, verifiedUser } from "~/features/members/server/members";
 import { accountUrl } from "~/platform/account-links";
 import { pool } from "~/platform/db";
-import { escapeHtml as escape, sendEmail } from "~/platform/email";
+import { sendEmail } from "~/platform/email";
 import { env } from "~/platform/env";
 
 // linked: the e-mail has a Soroi account already. email_off: no e-mail is set up, so nothing was sent.
@@ -51,12 +51,19 @@ async function sendInvite(
   const url = accountUrl(
     `/signup?email=${encodeURIComponent(email)}&next=${encodeURIComponent(groupUrl)}`,
   );
-  const subject = `${inviter} added you to ${row?.name ?? "a group"} in Soroi Split`;
-  const text = `${inviter} shares costs with you in "${row?.name ?? "a group"}" on Soroi Split.\n\nMake a free account with this e-mail address to see the group and your balance:\n${url}\n\nAlready have one? Sign in with ${email} and the group is there.`;
-  const html = `<p>${escape(inviter)} shares costs with you in <strong>${escape(row?.name ?? "a group")}</strong> on Soroi Split.</p><p><a href="${escape(url)}">Make a free account</a> with this e-mail address to see the group and your balance.</p><p>Already have one? Sign in with ${escape(email)} and the group is there.</p>`;
-  return (await sendEmail({ to: email, subject, text, html }))
-    ? "sent"
-    : "email_off";
+  const groupName = row?.name ?? "a group";
+  const sent = await sendEmail({
+    to: email,
+    subject: `${inviter} added you to ${groupName} in Soroi Split`,
+    title: `${inviter} added you to ${groupName}`,
+    mark: groupName,
+    body: [
+      `${inviter} shares costs with you. Make a free account with this e-mail address to see the group and your balance.`,
+      { button: "Make a free account", url },
+      `Already have one? Sign in with ${email} and the group is there.`,
+    ],
+  });
+  return sent ? "sent" : "email_off";
 }
 
 // Adds a person by e-mail. An account with that e-mail is linked at once; anyone else gets an invite.

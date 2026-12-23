@@ -5,6 +5,12 @@ import { MeetingsPage } from "~/features/meetings/components/MeetingsPage";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export const Route = createFileRoute("/_app/")({
+  loader: ({ context }) =>
+    context.landing
+      ? undefined
+      : context.queryClient.ensureQueryData(
+          context.trpc.notes.always.queryOptions(),
+        ),
   head: ({ match }) =>
     match.context.landing
       ? landingHead("meet", SOROI_DOMAIN, landingShots)

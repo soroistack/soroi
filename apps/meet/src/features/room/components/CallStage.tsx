@@ -1,11 +1,13 @@
+import type { ReactNode } from "react";
 import { useTracks } from "@livekit/components-react";
 import { cn } from "@soroi/ui";
 import { Track } from "livekit-client";
 import { ParticipantTile } from "~/features/room/components/ParticipantTile";
 import { gridColumns } from "~/features/room/participant";
 
-// Everyone's camera in a grid. A shared screen takes the main area, and the cameras move to a strip.
-export function CallStage() {
+// Everyone's camera in a grid. A shared screen or the whiteboard takes the main area, and the
+// cameras move to a strip.
+export function CallStage({ board }: { board: ReactNode }) {
   const tracks = useTracks(
     [
       { source: Track.Source.Camera, withPlaceholder: true },
@@ -22,10 +24,11 @@ export function CallStage() {
   const key = (track: (typeof tracks)[number]) =>
     `${track.participant.identity}-${track.source}`;
 
-  if (screens.length > 0) {
+  if (screens.length > 0 || board) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row">
-        <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 p-3 lg:flex-row">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+          {board}
           {screens.map((track) => (
             <ParticipantTile
               key={key(track)}

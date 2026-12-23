@@ -4,7 +4,6 @@ import { TRPCError } from "@trpc/server";
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { normalizeChannelName } from "~/features/channels/channel-name";
 import { channel, channelMember } from "~/features/channels/server/schema";
-import { authMember } from "~/features/members/server/auth-tables";
 import { memberRole } from "~/features/members/server/members";
 import { message } from "~/features/messages/server/schema";
 import { blockState } from "~/features/personal/server/blocks";
@@ -462,8 +461,12 @@ export async function markRead(
     );
 }
 
-/** How many conversations per workspace have messages the person has not read, in every workspace they are in. */
-export async function unreadChannelCounts(db: DbOrTx, userId: string) {
+/** How many conversations per workspace have messages the person has not read. */
+export async function unreadChannelCounts(
+  db: DbOrTx,
+  userId: string,
+  workspaceIds: string[],
+) {
   const rows = await db
     .select({
       workspaceId: channel.workspaceId,
@@ -479,13 +482,7 @@ export async function unreadChannelCounts(db: DbOrTx, userId: string) {
     )
     .where(
       and(
-        inArray(
-          channel.workspaceId,
-          db
-            .select({ id: authMember.workspaceId })
-            .from(authMember)
-            .where(eq(authMember.userId, userId)),
-        ),
+        inArray(channel.workspaceId, workspaceIds),
         isNull(channel.archivedAt),
         sql`exists (
           select 1 from ${message} x

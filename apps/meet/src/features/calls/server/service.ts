@@ -4,7 +4,7 @@ import type { DbOrTx } from "~/platform/db";
 import { and, eq } from "drizzle-orm";
 import { chatCall } from "~/features/calls/server/schema";
 import { newMeetingCode } from "~/features/meetings/code";
-import { peopleInRoom } from "~/features/room/server/livekit";
+import { participantsInRoom } from "~/features/room/server/livekit";
 
 export async function createChatCall(db: DbOrTx, actor: Actor, title: string) {
   const [row] = await db
@@ -27,5 +27,5 @@ export async function chatCallPeople(db: DbOrTx, actor: Actor, id: string) {
     .where(
       and(eq(chatCall.id, id), eq(chatCall.workspaceId, actor.workspaceId)),
     );
-  return row ? peopleInRoom(row.id) : null;
+  return row ? participantsInRoom(row.id) : null;
 }

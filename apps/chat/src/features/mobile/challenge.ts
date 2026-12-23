@@ -1,11 +1,14 @@
-// The app's own scheme, Expo Go's, or Expo web on this computer while developing. All are useless to
-// a thief: the code needs the verifier, which only the app that started sign-in holds.
-const REDIRECT =
-  /^(soroichat:\/\/connect|exp:\/\/[\w.:-]+\/--\/connect|http:\/\/localhost:\d{2,5}\/connect)$/;
+import { isLocal } from "@soroi/suite/urls";
+
+const APP = "soroichat://connect";
+// Expo Go and Expo web on this computer. PKCE does not help here: whoever makes the sign-in link
+// holds the verifier, so in production such an address could send the code to a stranger.
+const DEVELOPMENT =
+  /^(exp:\/\/[\w.:-]+\/--\/connect|http:\/\/localhost:\d{2,5}\/connect)$/;
 
 /** Where the connect page sends the one-time code. Anything else falls back to the app's scheme. */
-export function appRedirect(value: string) {
-  return REDIRECT.test(value) ? value : "soroichat://connect";
+export function appRedirect(value: string, domain: string) {
+  return isLocal(domain) && DEVELOPMENT.test(value) ? value : APP;
 }
 
 /** A PKCE S256 challenge: 32 bytes of SHA-256 in base64url. */

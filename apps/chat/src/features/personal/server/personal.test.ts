@@ -201,7 +201,9 @@ describe("work and private", () => {
       "general",
     ]);
     expect((await activity(db, boss, {})).items).toEqual([]);
-    expect(await unreadChannelCounts(db, boss.userId)).toEqual({});
+    expect(await unreadChannelCounts(db, boss.userId, [workspaceId])).toEqual(
+      {},
+    );
     const synced = await pull(db, boss);
     expect(synced.messages).toEqual([]);
     expect(synced.channels.map((item) => item.name)).toEqual(["general"]);

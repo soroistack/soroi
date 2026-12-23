@@ -3,7 +3,7 @@ import { AppState } from "react-native";
 import { currentAccount, signOut } from "~/features/account/session";
 import { applyPull } from "~/features/chat/merge";
 import { changeChat, chat, flushChat } from "~/features/chat/store";
-import { isApiError, mutate, query } from "~/features/sync/api";
+import { isApiError, isForbidden, mutate, query } from "~/features/sync/api";
 import { openLiveStream } from "~/features/sync/live";
 import { sendOutbox } from "~/features/sync/outbox";
 import { setSyncStatus } from "~/features/sync/status";
@@ -56,10 +56,13 @@ async function run() {
     changeChat(next, touched);
     setSyncStatus({ online: true, lastSync: Date.now() });
   } catch (error) {
-    // Sync asks only for what a member may read, so a refusal means the workspace is gone.
-    if (isApiError(error, "refused")) await signOut(true);
-    else if (isApiError(error, "network")) setSyncStatus({ online: false });
-    else if (!isApiError(error, "signedOut")) throw error;
+    // Only this answer means that the workspace is gone. Signing out deletes unsent messages, so a
+    // server fault or a newer server must not cause it.
+    if (isForbidden(error)) await signOut(true);
+    else if (isApiError(error, "signedOut")) return;
+    else if (error instanceof Error && "kind" in error)
+      setSyncStatus({ online: false });
+    else throw error;
   }
 }
 

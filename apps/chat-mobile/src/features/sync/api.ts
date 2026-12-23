@@ -5,15 +5,24 @@ import { currentAccount, signOut } from "~/features/account/session";
 // carries the phone's token (`ch_…`, bound to one workspace) as `Authorization: Bearer`.
 
 // network: no answer, or a proxy answered while the server restarts. Try again later.
+// failed: the server had a fault (5xx). It says nothing about the request or the account.
 // refused: the server read the request and said no. The message is for people.
-export type ApiErrorKind = "network" | "refused" | "signedOut";
+export type ApiErrorKind = "network" | "failed" | "refused" | "signedOut";
 
-function apiError(kind: ApiErrorKind, message: string) {
-  return Object.assign(new Error(message), { kind });
+function apiError(kind: ApiErrorKind, message: string, status?: number) {
+  return Object.assign(new Error(message), { kind, status });
 }
 
 export function isApiError(error: unknown, kind: ApiErrorKind) {
   return error instanceof Error && "kind" in error && error.kind === kind;
+}
+
+/** The person may not use this workspace any more. */
+export function isForbidden(error: unknown) {
+  return (
+    isApiError(error, "refused") &&
+    (error as { status?: number }).status === 403
+  );
 }
 
 const OFFLINE = "No connection. Try again when you are online.";
@@ -45,16 +54,19 @@ async function request(path: string, init: RequestInit) {
     throw apiError("signedOut", "Sign in again.");
   }
   const body = (await res.json().catch(() => null)) as unknown;
+  // Someone else may have signed in while the request ran. The answer is not theirs.
+  if (currentAccount() !== account)
+    throw apiError("signedOut", "Sign in again.");
   if (body === null) throw apiError("network", OFFLINE);
-  return { ok: res.ok, body };
+  return { status: res.status, body };
 }
 
 async function call<T>(path: string, init: RequestInit): Promise<T> {
-  const { body } = await request(`/api/trpc/${path}`, init);
+  const { status, body } = await request(`/api/trpc/${path}`, init);
   const answer = body as TrpcAnswer;
   if (answer.error) {
     const message = answer.error.json?.message ?? "Something went wrong.";
-    throw apiError("refused", message);
+    throw apiError(status >= 500 ? "failed" : "refused", message, status);
   }
   return answer.result?.data?.json as T;
 }
@@ -77,13 +89,13 @@ export function mutate<T>(path: string, input: unknown) {
 
 /** Sends one file as the raw body and returns its id. */
 export async function upload(headers: Record<string, string>, file: Blob) {
-  const { ok, body } = await request("/api/files", {
+  const { status, body } = await request("/api/files", {
     method: "POST",
     headers,
     body: file,
   });
   const answer = body as { id?: string; message?: string };
-  if (!ok || !answer.id)
+  if (status >= 400 || !answer.id)
     throw apiError("refused", answer.message ?? "The file was not uploaded.");
   return answer.id;
 }

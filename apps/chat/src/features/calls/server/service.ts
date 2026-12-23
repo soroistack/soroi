@@ -1,6 +1,7 @@
 import type { CallPerson } from "~/features/calls/server/schema";
 import type { Actor } from "~/platform/actor";
 import type { Db, DbOrTx } from "~/platform/db";
+import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
 import { TRPCError } from "@trpc/server";
 import { and, eq, isNull } from "drizzle-orm";
 import {
@@ -9,12 +10,13 @@ import {
 } from "~/features/calls/server/meet-client";
 import { call } from "~/features/calls/server/schema";
 import { openCalls } from "~/features/calls/server/views";
-import { channel } from "~/features/channels/server/schema";
+import { channel, channelMember } from "~/features/channels/server/schema";
 import {
   audienceOf,
   readableChannel,
 } from "~/features/channels/server/service";
 import { publish } from "~/features/live/server/live-bus";
+import { authMember } from "~/features/members/server/auth-tables";
 import { displayName, roomPeople } from "~/features/members/server/members";
 import { sendMessage } from "~/features/messages/server/service";
 import { refuseBlocked } from "~/features/personal/server/blocks";
@@ -145,11 +147,35 @@ export function nextCallState(
 const peopleKey = (people: CallPerson[]) =>
   people.map((person) => `${person.userId} ${person.name}`).join("\n");
 
-async function refreshCall(db: Db, row: CallRow) {
-  const people = await peopleInMeetCall(
-    { userId: row.startedBy, workspaceId: row.workspaceId },
+// Meet answers only a member of the workspace, and the person who started the call may have left it.
+// A personal chat has no workspace: there Meet answers for anyone Chat asks as.
+async function peopleInCall(db: Db, row: CallRow) {
+  if (row.workspaceId === PERSONAL_SPACE)
+    return peopleInMeetCall(
+      { userId: row.startedBy, workspaceId: row.workspaceId },
+      row.meetId,
+    );
+  const [asker] = await db
+    .select({ userId: authMember.userId })
+    .from(authMember)
+    .innerJoin(
+      channelMember,
+      and(
+        eq(channelMember.userId, authMember.userId),
+        eq(channelMember.channelId, row.channelId),
+      ),
+    )
+    .where(eq(authMember.workspaceId, row.workspaceId))
+    .limit(1);
+  if (!asker) return null;
+  return peopleInMeetCall(
+    { userId: asker.userId, workspaceId: row.workspaceId },
     row.meetId,
-  ).catch((error: unknown) => {
+  );
+}
+
+async function refreshCall(db: Db, row: CallRow) {
+  const people = await peopleInCall(db, row).catch((error: unknown) => {
     console.warn("Could not read who is in a call", error);
     return null;
   });
