@@ -429,8 +429,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   chat: {
-    title: "Team chat for the people in your workspace",
-    lead: "Channels for topics, direct messages for the rest, and threads so a side question stays out of the way.",
+    title: "Take it to the thread",
+    lead: "Team chat for your workspace. A question and all its answers take up one message in the channel.",
     description:
       "Soroi Chat is team chat for your Soroi workspace: channels, direct messages, threads, mentions and files, live in the browser.",
     mainAlt: "A channel in Soroi Chat with messages, a thread and the list of channels",
