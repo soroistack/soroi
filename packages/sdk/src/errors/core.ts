@@ -86,7 +86,7 @@ export type Platform = {
   install: () => void;
 };
 
-const SDK = { name: "soroi.js", version: "0.1.0" };
+const SDK = { name: "soroi.js", version: "0.2.0" };
 const DEFAULT_URL = "https://monitor.soroi.dev";
 const MAX_EVENTS_PER_MINUTE = 30;
 // Headers that can hold secrets never leave the app.
