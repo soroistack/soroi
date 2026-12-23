@@ -109,6 +109,24 @@ export function hasChanges(plan: EditPlan) {
   );
 }
 
+/** Moves the pages at `moved` (positions) to just before position `before`. */
+export function movePages(
+  plan: EditPlan,
+  moved: number[],
+  before: number,
+): EditPlan {
+  const set = new Set(moved);
+  const kept = plan.pages.filter((_, at) => !set.has(at));
+  const taken = plan.pages.filter((_, at) => set.has(at));
+  const insertAt = plan.pages
+    .slice(0, before)
+    .filter((_, at) => !set.has(at)).length;
+  return {
+    ...plan,
+    pages: [...kept.slice(0, insertAt), ...taken, ...kept.slice(insertAt)],
+  };
+}
+
 export const normalAngle = (angle: number) => ((angle % 360) + 360) % 360;
 
 /**
