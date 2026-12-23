@@ -16,7 +16,7 @@ Meet is lean on purpose (KAA-78): meetings with a link, guests with a name, came
 - One React component per `.tsx` file, routes included. Plain functions, no classes.
 - UI code imports only types from `server/`.
 - Page data comes from route loaders and `useSuspenseQuery`. Effects only for media: the lobby's preview (`use-media-preview.ts`, plain `getUserMedia`).
-- LiveKit's browser code stays out of the server build. `CallView` loads lazily when someone joins and only in the browser (`import.meta.env.SSR` branch in `RoomPage`); nothing else imports `livekit-client` or `@livekit/components-react`. With LiveKit in both builds the build ran out of memory under Deploy's 2 GB builder.
+- LiveKit's browser code stays out of the server build. `CallView` loads lazily when someone joins and only in the browser (`import.meta.env.SSR` branch in `RoomPage`); nothing else imports `livekit-client` or `@livekit/components-react`. The markup of the call is in `TileView`, `TopBarView`, `ControlBarView` and `LobbyView`, which know nothing of LiveKit, so the landing page's demos use the same parts. With LiveKit in both builds the build ran out of memory under Deploy's 2 GB builder.
 - The server does not use `livekit-server-sdk` for the same reason. `server/livekit.ts` signs LiveKit's HS256 tokens itself and calls the RoomService over Twirp JSON with `fetch`.
 
 ## Data rules

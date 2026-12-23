@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Button, cn, inputClasses } from "@soroi/ui";
+import { cn } from "@soroi/ui";
 import { useMutation } from "@tanstack/react-query";
-import { Mic, MicOff, Video, VideoOff } from "lucide-react";
 import { toast } from "sonner";
-import { MediaToggle } from "~/features/room/components/MediaToggle";
+import { LobbyView } from "~/features/room/components/LobbyView";
 import { useMediaPreview } from "~/features/room/components/use-media-preview";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -49,9 +48,15 @@ export function Lobby({
   );
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl items-center gap-8 px-4 py-8 sm:px-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <div className="flex flex-col gap-4">
-        <div className="rounded-panel bg-surface relative grid aspect-video place-items-center overflow-hidden">
+    <LobbyView
+      title={
+        <h1 className="font-display text-title font-medium tracking-tight">
+          {title}
+        </h1>
+      }
+      member={member}
+      preview={
+        <>
           <video
             ref={preview.videoRef}
             autoPlay
@@ -71,67 +76,18 @@ export function Lobby({
                   : "Your camera is off."}
             </p>
           )}
-        </div>
-        <div className="flex justify-center gap-3">
-          <MediaToggle
-            on={microphone && !blocked}
-            disabled={blocked}
-            label={
-              microphone ? "Turn the microphone off" : "Turn the microphone on"
-            }
-            onIcon={Mic}
-            offIcon={MicOff}
-            onClick={() => setMicrophone((value) => !value)}
-          />
-          <MediaToggle
-            on={camera && !blocked}
-            disabled={blocked}
-            label={camera ? "Turn the camera off" : "Turn the camera on"}
-            onIcon={Video}
-            offIcon={VideoOff}
-            onClick={() => setCamera((value) => !value)}
-          />
-        </div>
-      </div>
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          join.mutate({ code, name });
-        }}
-      >
-        <div className="flex flex-col gap-1">
-          <h1 className="font-display text-title font-medium tracking-tight">
-            {title}
-          </h1>
-          <p className="text-fg-muted">
-            {member
-              ? "Check your camera and microphone, then join."
-              : "Type your name and join. You need no account."}
-          </p>
-        </div>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">Your name</span>
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            required
-            maxLength={60}
-            autoFocus={!defaultName}
-            autoComplete="name"
-            className={cn(inputClasses, "h-11 text-base")}
-          />
-        </label>
-        <Button
-          type="submit"
-          variant="primary"
-          loading={join.isPending}
-          disabled={!name.trim()}
-          className="h-11"
-        >
-          Join
-        </Button>
-      </form>
-    </div>
+        </>
+      }
+      blocked={blocked}
+      camera={camera}
+      microphone={microphone}
+      name={name}
+      autoFocus={!defaultName}
+      joining={join.isPending}
+      onCamera={() => setCamera((value) => !value)}
+      onMicrophone={() => setMicrophone((value) => !value)}
+      onName={setName}
+      onJoin={() => join.mutate({ code, name })}
+    />
   );
 }
