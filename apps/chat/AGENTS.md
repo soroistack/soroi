@@ -74,7 +74,7 @@ KAA-75. Set up in channel settings by the channel's maker, owners and admins. Ch
 
 KAA-129. KLIPY, only when `KLIPY_API_KEY` is set; else there is no button.
 
-- A GIF is a message whose whole body is `[GIF: title](https://static.klipy.com/...)` (`gif-message.ts`). Only KLIPY's media hosts show inline. It has no Edit.
+- A GIF is a message whose whole body is `[GIF: title](https://static.klipy.com/...)` (`gif-message.ts`). Only KLIPY's media hosts show inline, and the search leaves out a GIF with a file on another host. It has no Edit.
 - The search goes through our server with `content_filter=high` (G rated), without any user id. KLIPY allows server calls only with its written approval (developers@klipy.com).
 - KLIPY's rules: images load straight from its URLs, unchanged; never store, proxy or cache them; keep the order of results and do not filter them; the search field says "Search KLIPY". So KLIPY sees the IP address of everyone who sees a GIF.
 - The picker opens on a search for reactions, not on KLIPY's trending list.

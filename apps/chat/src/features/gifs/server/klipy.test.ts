@@ -68,6 +68,46 @@ it("asks KLIPY for G rated GIFs only and maps its answer", async () => {
   expect(url.searchParams.get("content_filter")).toBe("high");
 });
 
+it("leaves out a GIF whose files are on another host", async () => {
+  const [gif] = answer.data.data;
+  const elsewhere = (size: "md" | "sm", kind: "webp" | "jpg") => {
+    const copy = structuredClone(gif!);
+    copy.file[size][kind].url = "https://tracker.test/a.webp";
+    return copy;
+  };
+  vi.stubGlobal("fetch", () =>
+    Promise.resolve(
+      Response.json({
+        data: {
+          data: [
+            elsewhere("md", "webp"),
+            elsewhere("sm", "webp"),
+            elsewhere("sm", "jpg"),
+            gif,
+          ],
+        },
+      }),
+    ),
+  );
+  expect(await searchGifs("wow")).toHaveLength(1);
+});
+
+it("tells KLIPY nothing about the person", async () => {
+  const fetch = vi.fn((_url: string, _init?: RequestInit) =>
+    Promise.resolve(Response.json(answer)),
+  );
+  vi.stubGlobal("fetch", fetch);
+  await searchGifs("wow");
+  const [url, init] = fetch.mock.calls[0]!;
+  expect([...new URL(url).searchParams.keys()].sort()).toEqual([
+    "content_filter",
+    "format_filter",
+    "per_page",
+    "q",
+  ]);
+  expect(Object.keys(init ?? {})).toEqual(["signal"]);
+});
+
 it("fails without the key in the error", async () => {
   vi.stubGlobal("fetch", () =>
     Promise.resolve(new Response("slow down", { status: 429 })),
