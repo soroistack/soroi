@@ -37,6 +37,8 @@ pub fn create<R: Runtime>(app: &AppHandle<R>, start: Url) -> tauri::Result<Webvi
       }
       NewWindowResponse::Deny
     })
+    // Without a handler, macOS cancels every download. The default place is the Downloads folder.
+    .on_download(|_webview, _event| true)
     .on_document_title_changed(|window, title| {
       let _ = window.set_title(if title.is_empty() { "Soroi" } else { &title });
     })
