@@ -84,6 +84,7 @@ For the desktop and phone apps. `channel`, `channel_member`, `message` and `atta
 - No cursor, a broken one, or one of another person or workspace gives `full: true` with the newest 200 messages per joined channel.
 - Writes go through the normal mutations. Apps send `messages.send` with their own id, so a retried send is stored once.
 - The phone app (`apps/chat-mobile`, KAA-60) calls the same tRPC API with an API token (`ch_…`, scope `chat`, bound to one workspace). `/mobile` makes it with PKCE for `soroichat://connect` (Expo Go and Expo web addresses work only on a local domain), and `POST /api/mobile/token` swaps the one-time code for it. Account's database grant for `chat` includes `API_TOKENS`, so release Account before Chat.
+- The desktop app (KAA-59, soroi-desktop `apps/soroi-chat`) opens `/desktop` with its loopback port and a PKCE challenge, and uses the same exchange. The token never goes into an address.
 
 ## Push notifications
 

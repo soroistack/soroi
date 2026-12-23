@@ -5,7 +5,7 @@ import { appLogos } from "@soroi/suite";
 import { rememberForReauth, takeAfterReauth } from "@soroi/suite/reauth-resume";
 import { Button } from "@soroi/ui";
 import { getRouteApi } from "@tanstack/react-router";
-import { connectPhone } from "~/features/mobile/functions";
+import { connectApp } from "~/features/mobile/functions";
 import { accountUrl } from "~/platform/account-links";
 
 const route = getRouteApi("/mobile");
@@ -25,8 +25,8 @@ export function MobileConnectPage() {
   async function run(resumed: boolean) {
     setStep("busy");
     setError(null);
-    const result = await connectPhone({
-      data: { challenge: search.challenge, workspaceId },
+    const result = await connectApp({
+      data: { app: "phone", challenge: search.challenge, workspaceId },
     }).catch(() => null);
     if (!result) {
       setError("Could not connect. Try again.");
