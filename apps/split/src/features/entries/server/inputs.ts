@@ -36,6 +36,7 @@ export const entryInput = z.object({
 
 // The receipt photo is a data URI. Sync pushes carry no photos.
 export const entrySaveInput = entryInput.extend({
+  id: z.uuid().optional(),
   receipt: z
     .string()
     .max(MAX_PHOTO_TEXT, "The receipt photo is bigger than 8 MB.")

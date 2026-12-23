@@ -4,7 +4,6 @@ import { TRPCError } from "@trpc/server";
 import { and, eq, lt, sql } from "drizzle-orm";
 import { z } from "zod/v4";
 import { entryInput, entryRef } from "~/features/entries/server/inputs";
-import { entry } from "~/features/entries/server/schema";
 import {
   deleteEntry,
   restoreEntry,
@@ -27,7 +26,7 @@ import {
   updateGroup,
   updatePerson,
 } from "~/features/groups/server/service";
-import { pushed, removed } from "~/features/sync/server/schema";
+import { pushed } from "~/features/sync/server/schema";
 
 export const MAX_PUSH = 100;
 const KEEP_DAYS = 30;
@@ -80,33 +79,6 @@ export type PushResult = Stored & { id: string };
 // Errors that a retry cannot fix. The app shows the message and drops the write from its queue.
 const FINAL = new Set(["BAD_REQUEST", "NOT_FOUND", "FORBIDDEN", "CONFLICT"]);
 
-async function saveById(
-  tx: DbOrTx,
-  actor: Actor,
-  input: Extract<Mutation, { op: "entry.save" }>["input"],
-) {
-  const { id, ...rest } = input;
-  const [found] = await tx
-    .select({ groupId: entry.groupId })
-    .from(entry)
-    .where(eq(entry.id, id));
-  if (found) {
-    if (found.groupId !== input.groupId)
-      throw new TRPCError({ code: "NOT_FOUND", message: "Entry not found." });
-    return saveEntry(tx, actor, { ...rest, entryId: id });
-  }
-  const [gone] = await tx
-    .select({ id: removed.id })
-    .from(removed)
-    .where(and(eq(removed.kind, "entry"), eq(removed.id, id)));
-  if (gone)
-    throw new TRPCError({
-      code: "NOT_FOUND",
-      message: "This entry was removed for good.",
-    });
-  return saveEntry(tx, actor, { ...rest, id });
-}
-
 function apply(tx: DbOrTx, actor: Actor, m: Mutation): Promise<unknown> {
   switch (m.op) {
     case "group.create":
@@ -122,7 +94,7 @@ function apply(tx: DbOrTx, actor: Actor, m: Mutation): Promise<unknown> {
     case "person.remove":
       return removePerson(tx, actor, m.input.personId);
     case "entry.save":
-      return saveById(tx, actor, m.input);
+      return saveEntry(tx, actor, m.input);
     case "entry.delete":
       return deleteEntry(tx, actor, m.input.entryId, m.input.baseRevision);
     case "entry.restore":

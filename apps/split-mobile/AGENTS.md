@@ -25,7 +25,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 - An invite link opens the web app's join page, also when the app is installed. The group shows up in the app after that. Links that open the app need Apple's and Google's app-link files on split.soroi.dev and signed builds.
 - Amounts are integers in the currency's minor unit, as on the server.
 - The phone has every feature of the web app, and the web every feature of the phone. Add a feature to both in the same change.
-- Entry saves and deletes send the revision the form opened with (`baseRevision`). A `conflict` error means someone else changed it; the next save keeps the phone's version, as on the web.
+- Entry saves and deletes send the revision the form opened with (`baseRevision`). A `conflict` error means someone else changed it; the next save keeps the phone's version, as on the web. A new entry is saved with an id the form made (`id`), so saving again after a lost answer changes that entry and makes no second one.
 
 ## Expo
 

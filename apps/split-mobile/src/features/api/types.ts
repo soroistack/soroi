@@ -94,6 +94,8 @@ export type ActivityPage = {
 export type EntryInput = {
   groupId: string;
   entryId?: string;
+  /** The id of a new entry. Saving the same id again edits it. */
+  id?: string;
   /** The revision the form opened with. Without it the last save wins. */
   baseRevision?: number;
   kind: "expense" | "payment";

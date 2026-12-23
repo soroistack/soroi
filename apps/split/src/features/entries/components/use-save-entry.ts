@@ -7,6 +7,7 @@ import { useTRPC } from "~/platform/trpc-client";
 
 // The group page polls, so the entry can change while its dialog is open. The save names the
 // revision the dialog opened with. After a conflict the next save keeps this version on purpose.
+// A new entry keeps one id while its dialog is open, so saving again after a lost answer makes no second one.
 export function useSaveEntry(
   groupId: string,
   entry: EntryData | undefined,
@@ -15,6 +16,7 @@ export function useSaveEntry(
   const trpc = useTRPC();
   const refresh = useRefresh(groupId);
   const [baseRevision, setBaseRevision] = useState(entry?.revision);
+  const [newId] = useState(() => (entry ? undefined : crypto.randomUUID()));
   const save = useMutation(
     trpc.entries.save.mutationOptions({
       onSuccess: async () => {
@@ -31,5 +33,5 @@ export function useSaveEntry(
       },
     }),
   );
-  return { save, baseRevision };
+  return { save, baseRevision, newId };
 }

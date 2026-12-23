@@ -37,6 +37,7 @@ Split keeps shared expenses in groups: people, expenses split four ways (equal, 
 - `share.weight` keeps the typed percent or share, so the form opens as saved.
 - Deleting an entry sets `deletedAt` (Undo clears it). Deleted entries count nowhere. A person in a live entry cannot be removed; removing one purges their deleted entries.
 - The group page polls every 10 seconds. An entry edit names its starting revision; see Sync.
+- The web dialogs and the phone forms save a new entry with an id they made (`id`). The same id again edits that entry, so a save sent again after a lost answer makes no second one.
 - Every change writes one `activity` row in the same transaction: who, when, a sentence without the actor, and one line per changed field for edits. An edit that changes nothing a person sees writes no row. Changes over MCP keep the agent's client name in `via`.
 - Activity rows keep the text as it was. Renaming a person later does not change old rows. `entryId` has no foreign key, so history stays when an entry is purged; deleting a group deletes its log.
 
