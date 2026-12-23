@@ -1,11 +1,21 @@
 import type { MeetingSummary } from "~/features/meetings/server/service";
 import type { DbOrTx } from "~/platform/db";
 import { z } from "zod/v4";
+import { codeFromInput } from "~/features/meetings/code";
 import { meetingTitle } from "~/features/meetings/meeting-input";
 import {
   createMeeting,
   listMeetings,
 } from "~/features/meetings/server/service";
+import {
+  BOARD_DESCRIPTION,
+  boardInput,
+  drawBoard,
+  READ_DESCRIPTION,
+  readCall,
+  readInput,
+} from "~/features/notes/server/call-tools";
+import { callForMember } from "~/features/notes/server/service";
 
 // The person and agent behind one MCP call, from Account's relay token.
 export interface McpActor {
@@ -27,17 +37,19 @@ export interface ToolOutput {
 }
 
 // Method syntax keeps the input parameter bivariant, so typed tools fit in one list.
-export interface McpTool<TInput = unknown> {
+export interface McpTool<TInput = unknown, TContext = ToolContext> {
   name: string;
   title: string;
   description: string;
   write: boolean;
   input: z.ZodType<TInput>;
-  run(ctx: ToolContext, input: TInput): Promise<ToolOutput>;
+  run(ctx: TContext, input: TInput): Promise<ToolOutput>;
 }
 
-function defineTool<TInput>(tool: McpTool<TInput>) {
-  return tool as McpTool;
+export function defineTool<TInput, TContext = ToolContext>(
+  tool: McpTool<TInput, TContext>,
+) {
+  return tool as McpTool<unknown, TContext>;
 }
 
 const fail = (text: string): ToolOutput => ({ isError: true, text });
@@ -52,6 +64,7 @@ function meetingView(ctx: ToolContext, item: MeetingSummary) {
     endsAt: item.endsAt?.toISOString() ?? null,
     peopleInCallNow: item.inCall,
     lastJoinedAt: item.lastJoinedAt?.toISOString() ?? null,
+    hasNotes: item.hasNotes,
     createdBy: item.createdByName,
   };
 }
@@ -60,7 +73,7 @@ const listMeetingsTool = defineTool({
   name: "list_meetings",
   title: "List meetings",
   description:
-    "Lists the workspace's meetings: planned ones that have not ended (soonest first) and the others (last used first), with their link and how many people are in the call now.",
+    "Lists the workspace's meetings: planned ones that have not ended (soonest first) and the others (last used first), with their link, how many people are in the call now and whether it has a transcript or a whiteboard (hasNotes: read_transcript).",
   write: false,
   input: z.object({}),
   async run(ctx) {
@@ -107,4 +120,64 @@ const createMeetingTool = defineTool({
   },
 });
 
-export const tools: McpTool[] = [listMeetingsTool, createMeetingTool];
+const meetingField = z
+  .string()
+  .max(300)
+  .describe("The meeting's link or code, e.g. from list_meetings.");
+
+async function findCall(ctx: ToolContext, meeting: string, callId?: string) {
+  return callForMember(ctx.db, ctx.actor, codeFromInput(meeting) ?? "", callId);
+}
+
+const readTranscriptTool = defineTool({
+  name: "read_transcript",
+  title: "Read or follow a call",
+  description: `${READ_DESCRIPTION} Without call_id it reads the newest call of the meeting; earlierCalls has the ids of the ones before.`,
+  write: false,
+  input: readInput.extend({
+    meeting: meetingField,
+    call_id: z.uuid().optional(),
+  }),
+  async run(ctx, input) {
+    const { meeting, row, others } = await findCall(
+      ctx,
+      input.meeting,
+      input.call_id,
+    );
+    const { text, data } = await readCall(ctx.db, row.id, input);
+    return {
+      text,
+      data: {
+        meeting: meeting.title,
+        ...data,
+        ...(input.after === 0
+          ? {
+              earlierCalls: others.map((other) => ({
+                callId: other.id,
+                startedAt: other.startedAt.toISOString(),
+              })),
+            }
+          : {}),
+      },
+    };
+  },
+});
+
+const updateWhiteboardTool = defineTool({
+  name: "update_whiteboard",
+  title: "Draw the whiteboard of a call",
+  description: BOARD_DESCRIPTION,
+  write: true,
+  input: boardInput.extend({ meeting: meetingField }),
+  async run(ctx, input) {
+    const { row } = await findCall(ctx, input.meeting);
+    return drawBoard(ctx.db, row.id, input);
+  },
+});
+
+export const tools: McpTool[] = [
+  listMeetingsTool,
+  createMeetingTool,
+  readTranscriptTool,
+  updateWhiteboardTool,
+];

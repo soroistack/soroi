@@ -45,7 +45,7 @@ export function TopBar({
               className={buttonClasses("secondary", "sm")}
             >
               <Icon name="plus" className="size-3.5" />
-              Add app
+              <span className="max-sm:sr-only">Add app</span>
             </Link>
           </>
         ) : (

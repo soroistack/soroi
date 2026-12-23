@@ -1,16 +1,30 @@
-import type { ToolContext, ToolOutput } from "~/features/mcp/server/tools";
+import type { ToolOutput } from "~/features/mcp/server/tools";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { relayClaimsFromRequest, relayRefused } from "@soroi/mcp";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
+import { guestTools } from "~/features/mcp/server/guest-tools";
 import { tools } from "~/features/mcp/server/tools";
 import { memberRole } from "~/features/members/server/members";
+import { readTicket } from "~/features/notes/server/ticket";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
+interface ServedTool {
+  name: string;
+  title: string;
+  description: string;
+  write: boolean;
+  input: z.ZodType;
+  run(input: unknown): Promise<ToolOutput>;
+}
+
 const INSTRUCTIONS =
-  "Soroi Meet runs video meetings in the browser. Each meeting has one link; anyone with it can join, people of the workspace with their account and others as guests with a name. List meetings with list_meetings. Make a link with create_meeting, at once or planned with a start and an end. For a planned meeting, also add a Soroi Calendar event with the link as its location. Give the user the links from the answers.";
+  "Soroi Meet runs video meetings in the browser. Each meeting has one link; anyone with it can join, people of the workspace with their account and others as guests with a name. List meetings with list_meetings. Make a link with create_meeting, at once or planned with a start and an end. For a planned meeting, also add a Soroi Calendar event with the link as its location. Give the user the links from the answers. A call can have a transcript and a whiteboard: read_transcript follows it while people talk, update_whiteboard draws for everyone in the call.";
+
+const GUEST_INSTRUCTIONS =
+  "You take notes in one Soroi Meet call, for a person who is in it. Follow it with read_transcript. While the whiteboard is on, keep it up to date with update_whiteboard. When the call ends, give the person a short summary: decisions, tasks with names, open questions.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =
@@ -23,15 +37,12 @@ function toCallToolResult(output: ToolOutput) {
   };
 }
 
-function createServer(ctx: ToolContext) {
+function createServer(served: ServedTool[], instructions: string) {
   const server = new McpServer(
     { name: "soroi-meet", title: "Soroi Meet", version: "0.1.0" },
-    { instructions: INSTRUCTIONS },
+    { instructions },
   );
-  // With read access the write tools are not registered, so they are not listed and a call fails.
-  for (const tool of tools.filter(
-    (item) => !item.write || ctx.actor.canWrite,
-  )) {
+  for (const tool of served) {
     server.registerTool(
       tool.name,
       {
@@ -42,7 +53,7 @@ function createServer(ctx: ToolContext) {
       },
       async (input: unknown) => {
         try {
-          return toCallToolResult(await tool.run(ctx, tool.input.parse(input)));
+          return toCallToolResult(await tool.run(tool.input.parse(input)));
         } catch (error) {
           // The service throws NOT_FOUND with a text written for people.
           if (
@@ -70,25 +81,13 @@ function createServer(ctx: ToolContext) {
   return server;
 }
 
-// Streamable HTTP in stateless mode. Only Soroi Account calls this: each POST carries a relay token
-// and gets a JSON response, with no initialize first.
-export async function handleMcpRequest(request: Request) {
-  const claims = relayClaimsFromRequest(request, env.AUTH_SECRET, "meet");
-  if (!claims) return relayRefused();
-  if (request.method !== "POST") {
-    return new Response(null, { status: 405, headers: { Allow: "POST" } });
-  }
-  const role = await memberRole(db, claims.workspaceId, claims.userId);
-  if (!role) return relayRefused();
-  const server = createServer({
-    db,
-    actor: {
-      userId: claims.userId,
-      workspaceId: claims.workspaceId,
-      canWrite: claims.access === "write",
-    },
-    baseUrl: env.BASE_URL,
-  });
+// Streamable HTTP in stateless mode: each POST gets a JSON response, with no session.
+async function answer(
+  request: Request,
+  served: ServedTool[],
+  instructions: string,
+) {
+  const server = createServer(served, instructions);
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
@@ -99,4 +98,50 @@ export async function handleMcpRequest(request: Request) {
   } finally {
     await server.close();
   }
+}
+
+const postOnly = () =>
+  new Response(null, { status: 405, headers: { Allow: "POST" } });
+
+// Only Soroi Account calls this. Each POST carries a relay token, with no initialize first.
+export async function handleMcpRequest(request: Request) {
+  const claims = relayClaimsFromRequest(request, env.AUTH_SECRET, "meet");
+  if (!claims) return relayRefused();
+  if (request.method !== "POST") return postOnly();
+  const role = await memberRole(db, claims.workspaceId, claims.userId);
+  if (!role) return relayRefused();
+  const ctx = {
+    db,
+    actor: {
+      userId: claims.userId,
+      workspaceId: claims.workspaceId,
+      canWrite: claims.access === "write",
+    },
+    baseUrl: env.BASE_URL,
+  };
+  // With read access the write tools are not registered, so they are not listed and a call fails.
+  const served = tools
+    .filter((tool) => !tool.write || ctx.actor.canWrite)
+    .map((tool) => ({
+      ...tool,
+      run: (input: unknown) => tool.run(ctx, input),
+    }));
+  return answer(request, served, INSTRUCTIONS);
+}
+
+// The MCP link of one call (/mcp/<ticket>), for the AI of someone without a Soroi account.
+// Soroi Account is not involved. The ticket opens that call only, for 24 hours.
+export async function handleGuestMcpRequest(request: Request, text: string) {
+  const ticket = readTicket(text);
+  if (ticket?.kind !== "agent")
+    return Response.json(
+      { error: "This link has expired. Copy a new one in the call." },
+      { status: 404 },
+    );
+  if (request.method !== "POST") return postOnly();
+  const served = guestTools.map((tool) => ({
+    ...tool,
+    run: (input: unknown) => tool.run({ db, callId: ticket.callId }, input),
+  }));
+  return answer(request, served, GUEST_INSTRUCTIONS);
 }
