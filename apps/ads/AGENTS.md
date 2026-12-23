@@ -23,14 +23,18 @@ Ads is one calm place for Google Ads and Meta: results and spend per campaign, a
 - A result is what the platforms count as a conversion. The workspace names it once (`month_budget.result_name`, e.g. "booking"), and the UI uses that word everywhere.
 - Amounts are cents. A workspace uses one currency (`month_budget.currency`); every ad account must bill in it.
 - Days are `YYYY-MM-DD` in the ad account's time zone, like the platforms report them.
-- The forecast is spent so far plus every running daily budget for the rest of the month (`features/budget/forecast.ts`). It is the most the month can cost, not a guess of the average.
+- The forecast is spent so far plus every active daily budget until the campaign or the month ends (`features/budget/forecast.ts`). It is the most the month can cost, not a guess of the average.
+- The month and its days are the ones in the first ad account's zone. An account in another zone counts its own days, but only inside that month (`accountRange` in `features/clock/range.ts`).
 - Soroi never moves money and never sets a limit on the platform. The month budget only warns.
 
 ## Changes
 
 - A change from the app runs at once and is stored as `applied`, with the value it replaced.
 - A waiting boost has no campaign yet, so its change holds the page post's id as `campaignId`. Approving it stores the new campaign's id.
-- An agent never changes a campaign. Its MCP write tools only make `proposed` changes. A member approves (the platform call runs then) or rejects. A platform error marks it `failed` with the error.
+- An agent never changes a campaign. Its MCP write tools only make `proposed` changes. A member approves (the platform call runs then) or rejects.
+- Every change is saved as `failed` before the platform call and becomes `applied` after it. A crash in between leaves it `failed`, and nothing runs it again. Keep this order in real adapters.
+- An approval runs only when the campaign still has the value in `before`. Otherwise "30 to 25" could raise a budget that is 10 by now.
+- An adapter throws `TRPCError` with a text for people when the platform refuses a change. Any other error is logged, and people see a fixed text, because it can hold queries or tokens.
 - Every member of the workspace may change campaigns and approve. Per-role rights are an open question in KAA-85.
 
 ## Soroi Posts

@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { adAccount } from "~/features/accounts/server/schema";
 import { connectDemoAccount } from "~/features/accounts/server/service";
 import { monthBudget } from "~/features/budget/server/schema";
+import { campaignTable } from "~/features/campaigns/server/service";
 import { listChanges } from "~/features/changes/server/service";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
 import { db, pool } from "~/platform/db";
@@ -122,6 +123,24 @@ describe("MCP over the Soroi relay", () => {
     expect(list.text).toMatch(
       /"name": "Winter tyres: Tallinn",[^}]*"dailyBudget": 2000/,
     );
+  });
+
+  it("reads a boost that ended, but takes no proposals for it", async () => {
+    const list = await call("list_campaigns", { days: "30d" });
+    const { campaigns } = JSON.parse(
+      list.text.slice(list.text.indexOf("{")),
+    ) as { campaigns: { id: string; name: string }[] };
+    const { rows } = await campaignTable(db, workspaceId, "30d");
+    const ended = rows.find((row) => row.ended);
+    expect(campaigns.map((row) => row.id)).toContain(ended?.id);
+    const read = await call("get_campaign", { campaign: ended?.id });
+    expect(read.isError).toBeFalsy();
+    const write = await call("propose_status", {
+      campaign: ended?.id,
+      status: "paused",
+      reason: "x",
+    });
+    expect(write.isError).toBe(true);
   });
 
   it("names a missing campaign", async () => {

@@ -1,9 +1,14 @@
+import type { CampaignRow } from "~/features/campaigns/server/service";
 import type { Currency } from "~/features/money/money";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { adAccount } from "~/features/accounts/server/schema";
-import { monthPace, remainingDays } from "~/features/budget/forecast";
+import {
+  monthPace,
+  remainingDays,
+  runningDays,
+} from "~/features/budget/forecast";
 import { monthBudget } from "~/features/budget/server/schema";
 import { accountDays } from "~/features/campaigns/server/results";
 import { workspaceCampaigns } from "~/features/campaigns/server/service";
@@ -11,6 +16,7 @@ import {
   addDays,
   dayFraction,
   daysInMonth,
+  monthEnd,
   monthStart,
   todayIn,
 } from "~/features/clock/days";
@@ -78,34 +84,50 @@ export async function saveResultName(
 // the spend of each day so far.
 export async function monthOverview(db: DbOrTx, workspaceId: string) {
   const [{ accounts, rows }, budget] = await Promise.all([
-    workspaceCampaigns(db, workspaceId, (today) => ({
-      from: monthStart(today),
-      to: today,
-    })),
+    workspaceCampaigns(db, workspaceId, "month"),
     budgetOf(db, workspaceId),
   ]);
   const zone = accounts[0]?.timeZone ?? DEFAULT_ZONE;
   const today = todayIn(zone);
   const fraction = dayFraction(zone);
-  const platforms = PLATFORMS.map((platform) => {
-    const own = rows.filter((row) => row.platform === platform);
-    return {
-      platform,
-      connected: accounts.some((account) => account.platform === platform),
-      ...monthPace({
-        budget: budget[platform],
-        spent: own.reduce((sum, row) => sum + row.spend, 0),
-        activeDaily: own
-          .filter((row) => row.status === "active")
-          .reduce((sum, row) => sum + row.dailyBudget, 0),
-        today,
-        fraction,
-      }),
-    };
-  });
+  const zoneOf = new Map(accounts.map((row) => [row.id, row.timeZone]));
+  const pace = (own: CampaignRow[], limit: number) => {
+    const active = own
+      .filter((row) => row.status === "active")
+      .map((row) => {
+        const ownZone = zoneOf.get(row.accountId) ?? zone;
+        const ownToday = todayIn(ownZone);
+        return {
+          dailyBudget: row.dailyBudget,
+          running: !row.ended && row.startDay <= ownToday,
+          daysLeft: runningDays(row, today, ownToday, dayFraction(ownZone)),
+        };
+      });
+    return monthPace({
+      budget: limit,
+      spent: own.reduce((sum, row) => sum + row.spend, 0),
+      activeDaily: active
+        .filter((row) => row.running)
+        .reduce((sum, row) => sum + row.dailyBudget, 0),
+      remaining: active.reduce(
+        (sum, row) => sum + row.dailyBudget * row.daysLeft,
+        0,
+      ),
+      today,
+      fraction,
+    });
+  };
+  const platforms = PLATFORMS.map((platform) => ({
+    platform,
+    connected: accounts.some((account) => account.platform === platform),
+    ...pace(
+      rows.filter((row) => row.platform === platform),
+      budget[platform],
+    ),
+  }));
   const connected = platforms.filter((row) => row.connected);
   const start = monthStart(today);
-  const spent = await accountDays(db, accounts, start, today);
+  const spent = await accountDays(db, accounts, start, monthEnd(today));
   const days = Array.from({ length: daysInMonth(today) }, (_, i) => {
     const day = addDays(start, i);
     const own = spent.filter((row) => row.day === day);
@@ -121,12 +143,9 @@ export async function monthOverview(db: DbOrTx, workspaceId: string) {
     daysLeft: remainingDays(today, fraction),
     platforms,
     days,
-    total: monthPace({
-      budget: connected.reduce((sum, row) => sum + row.budget, 0),
-      spent: connected.reduce((sum, row) => sum + row.spent, 0),
-      activeDaily: connected.reduce((sum, row) => sum + row.activeDaily, 0),
-      today,
-      fraction,
-    }),
+    total: pace(
+      rows,
+      connected.reduce((sum, row) => sum + row.budget, 0),
+    ),
   };
 }

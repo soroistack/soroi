@@ -39,6 +39,17 @@ export function daysInMonth(day: string): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
+export function monthEnd(day: string): string {
+  return `${day.slice(0, 7)}-${daysInMonth(day)}`;
+}
+
+export function daysBetween(from: string, to: string): number {
+  return Math.round(
+    (Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) /
+      86_400_000,
+  );
+}
+
 export function dayOfMonth(day: string): number {
   return Number(day.slice(8, 10));
 }

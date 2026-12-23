@@ -4,11 +4,15 @@ import type { Platform } from "~/features/platforms/platform";
 import type { RemoteCampaign } from "~/features/platforms/server/platform-api";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { findAccount, listAccounts } from "~/features/accounts/server/service";
+import {
+  findAccount,
+  listAccounts,
+  workspaceToday,
+} from "~/features/accounts/server/service";
 import { budgetOf } from "~/features/budget/server/service";
 import { listChanges } from "~/features/changes/server/service";
 import { addDays, todayIn } from "~/features/clock/days";
-import { rangeDays } from "~/features/clock/range";
+import { accountRange } from "~/features/clock/range";
 import { platformApi } from "~/features/platforms/server/platform-api";
 
 export type Totals = {
@@ -43,11 +47,12 @@ function addTo(sum: Totals, row: Totals) {
 async function accountRows(
   db: DbOrTx,
   account: AdAccount,
-  days: (today: string) => { from: string; to: string },
+  range: Range,
+  shared: string,
 ): Promise<CampaignRow[]> {
   const api = platformApi(db, account);
   const today = todayIn(account.timeZone);
-  const { from, to } = days(today);
+  const { from, to } = accountRange(range, today, shared);
   const [campaigns, stats] = await Promise.all([
     api.campaigns(account),
     api.days(account, from, to),
@@ -68,16 +73,19 @@ async function accountRows(
   }));
 }
 
-// Every campaign of every connected account with its numbers for the days. Each account counts
+// Every campaign of every connected account with its numbers for the range. Each account counts
 // days in its own zone.
 export async function workspaceCampaigns(
   db: DbOrTx,
   workspaceId: string,
-  days: (today: string) => { from: string; to: string },
+  range: Range,
 ) {
   const accounts = await listAccounts(db, workspaceId);
+  const shared = workspaceToday(accounts);
   const rows = (
-    await Promise.all(accounts.map((account) => accountRows(db, account, days)))
+    await Promise.all(
+      accounts.map((account) => accountRows(db, account, range, shared)),
+    )
   ).flat();
   return { accounts, rows };
 }
@@ -91,7 +99,7 @@ export async function campaignTable(
   range: Range,
 ) {
   const [{ accounts, rows }, budget] = await Promise.all([
-    workspaceCampaigns(db, workspaceId, (today) => rangeDays(range, today)),
+    workspaceCampaigns(db, workspaceId, range),
     budgetOf(db, workspaceId),
   ]);
   // A boost that ended before the range is only clutter.

@@ -1,4 +1,9 @@
-import { addDays, dayOfMonth, monthStart } from "~/features/clock/days";
+import {
+  addDays,
+  dayOfMonth,
+  monthEnd,
+  monthStart,
+} from "~/features/clock/days";
 
 export const RANGES = ["today", "7d", "30d", "month"] as const;
 export type Range = (typeof RANGES)[number];
@@ -21,6 +26,18 @@ export function rangeDays(range: Range, today: string) {
           ? addDays(today, -29)
           : monthStart(today);
   return { from, to: today };
+}
+
+// The range of one ad account, whose today can be the day before or after the workspace's. The month
+// is the workspace's month for every account, so no account adds a month that is over.
+export function accountRange(
+  range: Range,
+  today: string,
+  workspaceToday: string,
+) {
+  if (range !== "month") return rangeDays(range, today);
+  const end = monthEnd(workspaceToday);
+  return { from: monthStart(workspaceToday), to: today < end ? today : end };
 }
 
 // The period the range is compared with: the days just before it, or last month up to the same

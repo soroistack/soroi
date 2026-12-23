@@ -6,6 +6,7 @@ import { monthOverview } from "~/features/budget/server/service";
 import {
   campaignDetail,
   campaignTable,
+  workspaceCampaigns,
 } from "~/features/campaigns/server/service";
 import { listChanges, propose } from "~/features/changes/server/service";
 import { RANGES } from "~/features/clock/range";
@@ -85,13 +86,19 @@ const reason = z
     "Why, in one or two sentences with the numbers behind it. The person reads it before approving.",
   );
 
-// A campaign by id, or by name when the name is unique in the workspace.
+// A campaign by id, or by name when only one campaign that has not ended has the name.
 async function campaignByRef(ctx: ToolContext, ref: string) {
-  const { rows } = await campaignTable(ctx.db, ctx.actor.workspaceId, "today");
+  const { rows } = await workspaceCampaigns(
+    ctx.db,
+    ctx.actor.workspaceId,
+    "today",
+  );
   const wanted = ref.trim().toLowerCase();
   const byId = rows.find((row) => row.id === ref.trim());
   if (byId) return byId;
-  const byName = rows.filter((row) => row.name.trim().toLowerCase() === wanted);
+  const byName = rows.filter(
+    (row) => !row.ended && row.name.trim().toLowerCase() === wanted,
+  );
   return byName.length === 1 ? byName[0] : undefined;
 }
 
@@ -106,6 +113,7 @@ async function proposed(
   after: Parameters<typeof propose>[2]["after"],
   why: string,
 ): Promise<ToolOutput> {
+  if (row.ended) return fail(`"${row.name}" has ended.`);
   const created = await propose(
     ctx.db,
     { ...ctx.actor, agentName: ctx.actor.agentName },
@@ -122,7 +130,7 @@ export const tools: McpTool[] = [
     name: "get_month",
     title: "Get the month",
     description:
-      "This month per platform and in total: budget, spent, the daily budgets of running campaigns, and the forecast (spent plus every running daily budget for the rest of the month). Amounts in cents.",
+      "This month per platform and in total: budget, spent, the daily budgets of running campaigns, and the forecast (spent plus every active daily budget until the campaign or the month ends). Amounts in cents.",
     write: false,
     input: z.object({}),
     run: async (ctx) => {

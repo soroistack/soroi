@@ -47,6 +47,11 @@ export async function findAccount(
   return found;
 }
 
+// Pages show one date for the workspace: the day in its first ad account's zone.
+export function workspaceToday(accounts: { timeZone: string }[]) {
+  return todayIn(accounts[0]?.timeZone ?? DEMO_ZONE);
+}
+
 function demoExternalId(platform: Platform) {
   const digits = (count: number) =>
     Array.from({ length: count }, () => Math.floor(Math.random() * 10)).join(
@@ -69,6 +74,11 @@ export async function connectDemoAccount(
     link?: string;
   },
 ) {
+  // Two people can connect the first accounts at the same time, so the budget row comes first.
+  await db
+    .insert(monthBudget)
+    .values({ workspaceId: input.workspaceId, updatedBy: input.userId })
+    .onConflictDoNothing();
   const [budget] = await db
     .select()
     .from(monthBudget)
@@ -123,19 +133,15 @@ export async function connectDemoAccount(
     .filter((row) => row.status === "active")
     .reduce((sum, row) => sum + row.dailyBudget * 31, 0);
   const rounded = Math.ceil(planned / 50_000) * 50_000;
-  if (!budget) {
-    await db.insert(monthBudget).values({
-      workspaceId: input.workspaceId,
-      currency,
-      [input.platform]: rounded,
-      updatedBy: input.userId,
-    });
-  } else if (budget[input.platform] === 0) {
-    await db
-      .update(monthBudget)
-      .set({ [input.platform]: rounded })
-      .where(eq(monthBudget.workspaceId, input.workspaceId));
-  }
+  await db
+    .update(monthBudget)
+    .set({ [input.platform]: rounded })
+    .where(
+      and(
+        eq(monthBudget.workspaceId, input.workspaceId),
+        eq(monthBudget[input.platform], 0),
+      ),
+    );
   return account;
 }
 
