@@ -10,11 +10,13 @@ export function TrailLanding({
   app,
   domain,
   signInHref,
+  signInLabel = "Sign in",
   children,
 }: {
   app: LandingAppId;
   domain: string;
   signInHref: string;
+  signInLabel?: string;
   children: ReactNode;
 }) {
   const desktop = desktopApps.has(app);
@@ -34,7 +36,7 @@ export function TrailLanding({
           </a>
         )}
         <a href={signInHref} className={nav}>
-          Sign in
+          {signInLabel}
         </a>
       </header>
       <main>{children}</main>

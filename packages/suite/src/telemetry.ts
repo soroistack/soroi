@@ -72,6 +72,7 @@ export type TelemetryConfig = {
   errorsProject?: string;
   errorsUrl: string;
   analyticsUrl: string;
+  issuesUrl: string;
   environment: string;
   analyticsScript: string;
   errorsScript: string;
@@ -102,6 +103,7 @@ export function telemetryConfig(app: TelemetryAppId, domain: string): TelemetryC
     errorsProject: errorsDsn ? /\/([\w-]+)\/?$/.exec(errorsDsn)?.[1] : undefined,
     errorsUrl: appUrl("errors", domain, ""),
     analyticsUrl: appUrl("analytics", domain, ""),
+    issuesUrl: appUrl("issues", domain, ""),
     environment: production ? "production" : "development",
     analyticsScript: appUrl("analytics", domain, "/script.js"),
     errorsScript: appUrl("errors", domain, "/hibi.js"),
@@ -127,27 +129,29 @@ export function telemetryScripts(app: TelemetryAppId, domain: string) {
   return scripts;
 }
 
+export type FeedbackKind = "bug" | "idea";
+export type Feedback = { kind: FeedbackKind; message: string; email?: string };
 
-export type BugReport = { message: string; email?: string };
+type HibiGlobal = { sendReport?: (report: { message: string; email?: string }) => Promise<boolean> };
+type FeedbackSender = (feedback: Feedback) => Promise<boolean>;
 
-type HibiGlobal = { sendReport?: (report: BugReport) => Promise<boolean> };
-type BugReporter = (report: BugReport) => Promise<boolean>;
+const FEEDBACK_SENDER = Symbol.for("soroi.feedbackSender");
 
-const BUG_REPORTER = Symbol.for("soroi.bugReporter");
-
-// Apps on the @soroi/sdk package hand their errors.sendReport here, because they have no Hibi global.
-export function registerBugReporter(reporter: BugReporter) {
-  (globalThis as { [BUG_REPORTER]?: BugReporter })[BUG_REPORTER] = reporter;
+// Apps with a project key hand their feedback.send here (telemetry-client.ts).
+export function registerFeedbackSender(sender: FeedbackSender) {
+  (globalThis as { [FEEDBACK_SENDER]?: FeedbackSender })[FEEDBACK_SENDER] = sender;
 }
 
-// Sends a "Report a bug" form to the app's Soroi Errors project. Returns false when it fails.
-export async function sendBugReport(
+// Sends the "Send feedback" form to Soroi Issues. Returns false when it fails.
+// Apps with only a DSN have no key for Issues, so their bug reports still go to Soroi Monitor.
+export async function sendFeedback(
   app: TelemetryAppId,
   domain: string,
-  report: BugReport,
+  feedback: Feedback,
 ): Promise<boolean> {
-  const registered = (globalThis as { [BUG_REPORTER]?: BugReporter })[BUG_REPORTER];
-  if (registered) return registered(report);
+  const registered = (globalThis as { [FEEDBACK_SENDER]?: FeedbackSender })[FEEDBACK_SENDER];
+  if (registered) return registered(feedback);
+  const report = { message: feedback.message, email: feedback.email };
   // The script-tag SDK adds breadcrumbs and the last error event, so the report links to it.
   const hibi = (globalThis as { Hibi?: HibiGlobal }).Hibi;
   if (hibi?.sendReport) return hibi.sendReport(report);
@@ -174,8 +178,9 @@ export async function sendBugReport(
   }
 }
 
-// The "Report a bug" menu item shows only where the app has an Errors project.
-export function canReportBugs(app: TelemetryAppId, domain: string) {
+// What people can send from the app's menu. Ideas need a project key: only Soroi Issues takes them.
+export function feedbackKinds(app: TelemetryAppId, domain: string): FeedbackKind[] {
   const config = telemetryConfig(app, domain);
-  return Boolean(config?.errorsDsn || config?.publicKey);
+  if (config?.publicKey) return ["bug", "idea"];
+  return config?.errorsDsn ? ["bug"] : [];
 }
