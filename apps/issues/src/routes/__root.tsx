@@ -6,7 +6,7 @@ import type { SignedInShell } from "~/features/accounts/session";
 import type { AppRouter } from "~/platform/root-router";
 import { suiteRuntimeScript } from "@soroi/suite/runtime";
 import { telemetryScripts } from "@soroi/suite/telemetry";
-import { SuiteSwitcher } from "@soroi/ui";
+import { SuiteSwitcher, Toaster } from "@soroi/ui";
 import {
   createRootRouteWithContext,
   HeadContent,
@@ -124,6 +124,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
+        <Toaster />
         <Scripts />
       </body>
     </html>
