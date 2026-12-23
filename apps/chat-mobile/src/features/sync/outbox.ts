@@ -120,7 +120,8 @@ export async function sendOutbox() {
         await sendOne(item);
       } catch (error) {
         if (isApiError(error, "network")) setSyncStatus({ online: false });
-        if (!isApiError(error, "refused")) break;
+        if (!isApiError(error, "refused") && !isApiError(error, "failed"))
+          break;
         changeItem(item.id, { error: (error as Error).message });
       }
     }

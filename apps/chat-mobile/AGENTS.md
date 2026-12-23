@@ -31,7 +31,7 @@ Channels, direct messages, threads, unread counts, formatted text, reactions, ph
 - `messages/message-text.ts`, `messages/mentions.ts`, `emojis/emoji-search.ts` and `unicode-emojis.json` are copies of the web app's files. `features/shared.test.ts` fails when they drift.
 - Hermes does not read the regex `v` flag or `\p{RGI_Emoji}`. Use `emojis/emoji-only.ts`.
 - The server is `EXPO_PUBLIC_CHAT_URL`, else `https://chat.soroi.dev`.
-- Sign-in uses PKCE: the app opens `/mobile` in the system browser, the person picks a workspace, the app gets a one-time code back on `soroichat://connect` and swaps it with the verifier at `POST /api/mobile/token`. The token (`ch_…`, scope `chat`) is bound to that workspace, lives only in SecureStore and never goes in a URL. A 401 signs the phone out and deletes its copy.
+- Sign-in uses PKCE: the app opens `/mobile` in the system browser, the person picks a workspace, the app gets a one-time code back on `soroichat://connect` and swaps it with the verifier at `POST /api/mobile/token`. The token (`ch_…`, scope `chat`) is bound to that workspace, lives only in SecureStore and never goes in a URL. A 401, or a 403 to a sync, signs the phone out and deletes its copy, unsent messages included. No other error may do that. Expo Go can sign in only to a local server.
 
 ## Writing
 

@@ -9,7 +9,7 @@ import { createURL } from "expo-linking";
 import { openAuthSessionAsync } from "expo-web-browser";
 import { CHAT_URL } from "~/features/account/account";
 
-// soroichat://connect in a build, exp://<host>/--/connect in Expo Go. The server accepts only these two forms.
+// soroichat://connect in a build. In Expo Go it is exp://<host>/--/connect, which only a local server accepts.
 const REDIRECT = createURL("connect");
 
 function base64url(bytes: Uint8Array) {

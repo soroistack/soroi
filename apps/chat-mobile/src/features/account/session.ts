@@ -52,7 +52,15 @@ export async function startSession() {
   set({ account, expired: false });
 }
 
+// A dead connection must not hold the person back.
+const stopNotices = () => Promise.race([stopPush(), sleep(STOP_PUSH_MS)]);
+
+let leaving: Promise<void> | null = null;
+
 export async function signIn(account: Account) {
+  // The old account's messages must not show up as notices for the new one.
+  if (session.account) await stopNotices();
+  await leaving;
   wipeChat();
   wipeFiles();
   wipeDrafts();
@@ -61,9 +69,15 @@ export async function signIn(account: Account) {
 }
 
 /** `expired` is true when the server refused the token, so the welcome screen can say why. */
-export async function signOut(expired = false) {
-  // A dead connection must not hold the person back.
-  await Promise.race([stopPush(), sleep(STOP_PUSH_MS)]);
+export function signOut(expired = false) {
+  leaving ??= leave(expired).finally(() => {
+    leaving = null;
+  });
+  return leaving;
+}
+
+async function leave(expired: boolean) {
+  await stopNotices();
   await forgetAccount();
   set({ account: null, expired });
   wipeChat();
