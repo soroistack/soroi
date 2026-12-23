@@ -70,6 +70,23 @@ Back up the database with `pg_dumpall`. Photos keeps the originals in the `photo
 docker compose exec postgres pg_dumpall -U postgres > soroi.sql
 ```
 
+### From Errors to Monitor
+
+Soroi Errors is now Soroi Monitor, at `monitor.<domain>`. If you ran it as `errors`, move its database role and its data once:
+
+```sh
+docker compose stop errors
+git pull
+sed -i '/^COMPOSE_PROFILES=/s/errors/monitor/' .env
+docker compose exec postgres psql -U postgres -c 'alter role soroi_errors rename to soroi_monitor'
+docker compose pull
+docker compose create monitor
+docker run --rm -v self-host_errors:/from -v self-host_monitor:/to alpine cp -a /from/. /to/
+docker compose up -d --remove-orphans
+```
+
+Then change `errors.` to `monitor.` in the DSNs of your apps. The `self-host_errors` volume stays as a backup.
+
 ## AI agents
 
 Your agents connect to one MCP server, at `https://account.<domain>/mcp`. In Account, MCP, you set which apps each agent may read or change.

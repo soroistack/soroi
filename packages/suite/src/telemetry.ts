@@ -21,6 +21,7 @@ const analyticsSites: Partial<Record<TelemetryAppId, string>> = {
   posts: "a340ea67-f436-4d9d-bb46-a8c903726dfd",
 };
 
+// Monitor's own project keeps its old id, "soroi-errors": the id is data in Monitor, not a name in the code.
 const errorsDsns: Partial<Record<TelemetryAppId, string>> = {
   site: "https://91352a5b101ba82c7321f4cb353fb0a9@monitor.soroi.dev/soroi-site",
   account: "https://cc3c56663109f1576fecb9f27415c8d0@monitor.soroi.dev/soroi-account",
