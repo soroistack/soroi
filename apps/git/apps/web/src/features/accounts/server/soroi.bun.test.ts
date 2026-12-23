@@ -30,11 +30,12 @@ describe.skipIf(!pgUrl)("syncSoroiUser", () => {
     process.env.PLAINGIT_URL = "http://git.soroi.localhost:3000";
     process.env.SOROI_AUTH_DATABASE_URL = pgUrl;
     process.env.SOROI_AUTH_SECRET = "test-secret-test-secret-test-secret";
-    const { syncSoroiUser, workspaceEmail } =
+    const { syncSoroiUser, pickedEmail } =
       await import("~/features/accounts/server/soroi");
+    const { namespaces } = await import("~/features/repos/server/schema");
     const { user } = await import("~/features/accounts/server/auth-schema");
     const { db } = await import("~/platform/db");
-    return { syncSoroiUser, workspaceEmail, user, db };
+    return { syncSoroiUser, pickedEmail, namespaces, user, db };
   }
 
   const emailOf = async (id: string) => {
@@ -68,15 +69,16 @@ describe.skipIf(!pgUrl)("syncSoroiUser", () => {
     await client`insert into auth.members (workspace_id, user_id, role) values (${workspace}::uuid, ${id}::uuid, 'member')`;
   };
 
-  test("a merge commit gets the e-mail picked for the workspace", async () => {
-    const { syncSoroiUser, workspaceEmail, db } = await load();
-    const { namespaces } = await import("~/features/repos/server/schema");
-    await syncSoroiUser(ann, 0);
-    const [namespace] = await db.select().from(namespaces);
-    const id = namespace?.id ?? 0;
-    expect(await workspaceEmail(id, ann)).toBeNull();
-    await client`update auth.members set email = 'ann@picked.test' where user_id = ${ann}::uuid`;
-    expect(await workspaceEmail(id, ann)).toBe("ann@picked.test");
+  test("commits get the e-mail picked for the workspace", async () => {
+    const { syncSoroiUser, pickedEmail, namespaces, db } = await load();
+    await syncSoroiUser(bob, 0);
+    const [space] = await db
+      .select()
+      .from(namespaces)
+      .where(eq(namespaces.soroiWorkspaceId, workspace));
+    expect(await pickedEmail(space!.id, bob)).toBeNull();
+    await client`update auth.members set email = 'bob@club.test' where user_id = ${bob}::uuid`;
+    expect(await pickedEmail(space!.id, bob)).toBe("bob@club.test");
   });
 
   test("an address that moves to another account moves here too", async () => {

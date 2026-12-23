@@ -369,16 +369,18 @@ export async function soroiWorkspaceSlug(userId: string, workspaceId: string) {
   return find();
 }
 
-/** The e-mail a person picked for the workspace of a namespace, or null. Commits show it to everyone. */
-export async function workspaceEmail(namespaceId: number, userId: string) {
-  const [namespace] = await db
+/** The e-mail a person picked in Account for a namespace's Soroi workspace, or null when they picked none. */
+export async function pickedEmail(namespaceId: number, userId: string) {
+  const [row] = await db
     .select({ workspaceId: namespaces.soroiWorkspaceId })
     .from(namespaces)
-    .where(eq(namespaces.id, namespaceId));
-  if (!namespace?.workspaceId) return null;
-  const [member] = (await soroi().client`
-    select to_jsonb(m) ->> 'email' as email from auth.members m
-    where m.workspace_id = ${namespace.workspaceId}::uuid and m.user_id::text = ${userId}
+    .where(eq(namespaces.id, namespaceId))
+    .limit(1);
+  if (!row?.workspaceId) return null;
+  const { client } = soroi();
+  const [member] = (await client`
+    select to_jsonb(m)->>'email' as email from auth.members m
+    where m.workspace_id = ${row.workspaceId}::uuid and m.user_id = ${userId}::uuid
   `) as { email: string | null }[];
   return member?.email ?? null;
 }

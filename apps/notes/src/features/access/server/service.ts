@@ -1,5 +1,8 @@
 import type { DbOrTx } from "~/platform/db";
-import { extraEmailOwner, readExtraEmails } from "@soroi/suite/extra-emails";
+import {
+  findExtraEmailOwner,
+  readExtraEmails,
+} from "@soroi/suite/extra-emails";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { authMember, authUser } from "~/features/access/server/auth-tables";
@@ -75,7 +78,6 @@ export function listAccess(db: DbOrTx, pageId: string) {
       id: pageAccess.id,
       userId: pageAccess.userId,
       name: sql<string>`coalesce(${authUser.name}, '')`,
-      // The invited address first: the account can have another main e-mail that the inviter does not know.
       email: sql<string>`coalesce(${pageAccess.email}, ${authUser.email})`,
       pending: sql<boolean>`${pageAccess.userId} is null`,
     })
@@ -120,7 +122,7 @@ async function sendInvite(
   });
 }
 
-// Gives one person access by e-mail. An account with that verified e-mail gets it at once.
+// Gives one person access by e-mail. An account with that verified e-mail, main or extra, gets it at once.
 // Anyone else gets an invite that waits until they sign in with the e-mail.
 export async function invite(
   db: DbOrTx,
@@ -136,7 +138,7 @@ export async function invite(
     .where(and(eq(page.id, pageId), eq(page.workspaceId, workspaceId)));
   if (!found) throw notFound();
 
-  const extraOwner = await extraEmailOwner(pool, email);
+  const extraOwner = await findExtraEmailOwner(pool, email);
   const [account] = await db
     .select({
       id: authUser.id,
@@ -144,7 +146,9 @@ export async function invite(
     })
     .from(authUser)
     .where(
-      sql`(lower(${authUser.email}) = ${email} or ${authUser.id} = ${extraOwner}::uuid) and ${authUser.emailVerifiedAt} is not null`,
+      extraOwner
+        ? eq(authUser.id, extraOwner)
+        : sql`lower(${authUser.email}) = ${email} and ${authUser.emailVerifiedAt} is not null`,
     );
   if (account?.member)
     throw badRequest(

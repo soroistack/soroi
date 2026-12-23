@@ -71,21 +71,27 @@ export function InvitePage() {
           </Button>
         </div>
       ) : (
-        <div className="flex flex-wrap gap-2">
-          <Link
-            to="/signup"
-            search={{ next: here, email: info.email }}
-            className={buttonVariants({ variant: "primary" })}
-          >
-            Sign up as {info.email}
-          </Link>
-          <Link
-            to="/login"
-            search={{ next: here }}
-            className={buttonVariants({ variant: "secondary" })}
-          >
-            Sign in
-          </Link>
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/signup"
+              search={{ next: here, email: info.email }}
+              className={buttonVariants({ variant: "primary" })}
+            >
+              Sign up as {info.email}
+            </Link>
+            <Link
+              to="/login"
+              search={{ next: here }}
+              className={buttonVariants({ variant: "secondary" })}
+            >
+              Sign in
+            </Link>
+          </div>
+          <p className="text-fg-muted text-sm">
+            On Soroi with another e-mail already? Sign in with it and add{" "}
+            {info.email} to your account.
+          </p>
         </div>
       )}
     </AuthLayout>
