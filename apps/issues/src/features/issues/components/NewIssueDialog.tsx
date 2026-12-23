@@ -17,6 +17,8 @@ import { Select } from "~/ui/Select";
 export interface NewIssueDefaults {
   stateId?: string;
   teamId?: string;
+  title?: string;
+  description?: string;
 }
 
 export function NewIssueDialog({
@@ -79,13 +81,15 @@ function NewIssueForm({
   const [priority, setPriority] = useState<Priority>(0);
   const [assigneeId, setAssigneeId] = useState<string | null>(null);
   const [labelIds, setLabelIds] = useState<string[]>([]);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  const [title, setTitle] = useState(defaults.title ?? "");
+  const [description, setDescription] = useState(defaults.description ?? "");
+  const [uploading, setUploading] = useState(false);
   const { create } = useIssueMutations();
   const preloadPage = usePreloadIssuePage();
 
+  const canSubmit = title.trim() !== "" && !create.isPending && !uploading;
   const submit = (stay: boolean) => {
-    if (!title.trim() || create.isPending) return;
+    if (!canSubmit) return;
     preloadPage();
     create.mutate(
       { teamId, title, description, stateId, priority, assigneeId, labelIds },
@@ -122,6 +126,7 @@ function NewIssueForm({
         value={description}
         onChange={setDescription}
         onSubmit={(e) => submit(e.shiftKey)}
+        onUploading={setUploading}
         placeholder="Add a description…"
         label="Description"
         className="max-h-80 min-h-24 overflow-y-auto"
@@ -169,7 +174,7 @@ function NewIssueForm({
               <Kbd>Enter</Kbd>
             </span>
             <Button
-              disabled={!title.trim() || create.isPending}
+              disabled={!canSubmit}
               onClick={() => submit(true)}
               type="button"
             >
@@ -181,11 +186,7 @@ function NewIssueForm({
           <Kbd>Ctrl</Kbd>
           <Kbd>Enter</Kbd>
         </span>
-        <Button
-          type="submit"
-          variant="primary"
-          disabled={!title.trim() || create.isPending}
-        >
+        <Button type="submit" variant="primary" disabled={!canSubmit}>
           {create.isPending ? "Creating…" : "Create and open"}
         </Button>
       </div>

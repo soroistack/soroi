@@ -40,7 +40,11 @@ export function BoardPage({
   const { overview, cards, lookup } = useBoardData();
   useLiveBoard();
   const { move } = useIssueMutations();
-  const [newIssue, setNewIssue] = useState<NewIssueDefaults | null>(null);
+  const [newIssue, setNewIssue] = useState<NewIssueDefaults | null>(
+    search.newTitle
+      ? { title: search.newTitle, description: search.newText }
+      : null,
+  );
   const focusCardId = useRef<string | null>(null);
   const searchBox = useRef<HTMLInputElement>(null);
   // The box keeps its own text, so typing never waits for the router. The URL follows it.
@@ -64,7 +68,12 @@ export function BoardPage({
       (!search.mine || c.assigneeId === viewerId) &&
       (matchesQuery(c, query) || Boolean(textHits?.has(c.id))),
   );
-  const columns = overview.states.filter((s) => s.kind !== "canceled");
+  // Triage shows only while it holds feedback.
+  const columns = overview.states.filter(
+    (s) =>
+      s.kind !== "canceled" &&
+      (s.kind !== "triage" || cards.some((c) => c.stateId === s.id)),
+  );
   const collapsed = (stateId: string) =>
     !search.backlog &&
     columns.some((s) => s.id === stateId && s.kind === "backlog");
@@ -259,7 +268,12 @@ export function BoardPage({
 
       <NewIssueDialog
         open={newIssue !== null}
-        onOpenChange={(open) => !open && setNewIssue(null)}
+        onOpenChange={(open) => {
+          if (open) return;
+          setNewIssue(null);
+          if (search.newTitle)
+            setSearch({ newTitle: undefined, newText: undefined });
+        }}
         overview={overview}
         defaults={newIssue ?? {}}
         viewerId={viewerId}

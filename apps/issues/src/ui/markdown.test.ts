@@ -18,6 +18,16 @@ describe("renderMarkdown", () => {
     );
   });
 
+  test("shows underlined text from the editor and no other tag", () => {
+    expect(renderMarkdown("a <u>b **c**</u> d")).toContain(
+      "a <u>b <strong>c</strong></u> d",
+    );
+    expect(renderMarkdown("<u><i>x</i></u>")).toContain(
+      "<u>&lt;i&gt;x&lt;/i&gt;</u>",
+    );
+    expect(renderMarkdown("<u>open")).not.toContain("<u>");
+  });
+
   test("shows task list items as checkboxes", () => {
     const html = renderMarkdown("- [ ] Pick one\n- [x] Done one\n- plain");
     expect(html).toContain('<ul data-type="taskList">');

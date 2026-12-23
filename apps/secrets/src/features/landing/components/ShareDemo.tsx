@@ -2,7 +2,7 @@ import type { ItemData } from "@soroi/secrets-crypto";
 import { useState } from "react";
 import { Button, cn, inputClasses } from "@soroi/ui";
 import { ShareVisitor } from "~/features/landing/components/ShareVisitor";
-import { invoices } from "~/features/landing/demo-team";
+import { alarm } from "~/features/landing/demo-home";
 import { FIRST_LINK } from "~/features/landing/first-box";
 import { openShare, sealShare } from "~/features/shares/open-share";
 import {
@@ -36,7 +36,7 @@ export function ShareDemo() {
   function create() {
     setOpened(null);
     setLink({
-      ...sealShare(invoices),
+      ...sealShare(alarm),
       viewsLeft: views,
       expiresAt: new Date(Date.now() + hours * 3_600_000),
     });
@@ -53,7 +53,7 @@ export function ShareDemo() {
     <div className="secrets-panel rounded-panel flex flex-col gap-5 p-4 sm:p-6">
       <div className="flex flex-col gap-4">
         <p className="font-display text-base font-medium tracking-tight">
-          Share {invoices.name}
+          Share {alarm.name}
         </p>
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex min-w-28 flex-1 flex-col gap-1.5">

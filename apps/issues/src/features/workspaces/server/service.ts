@@ -63,6 +63,16 @@ export async function ensureWorkspaceSetup(workspaceId: string, name: string) {
   });
 }
 
+// A workspace that never opened Issues has no team yet. The browser adds it on the first request;
+// calls without a session (MCP, feedback) add it here.
+export async function setUpWorkspace(workspaceId: string) {
+  const { rows } = await pool.query<{ name: string }>(
+    "select name from auth.workspaces where id = $1",
+    [workspaceId],
+  );
+  if (rows[0]) await ensureWorkspaceSetup(workspaceId, rows[0].name);
+}
+
 export async function workspaceOverview(workspaceId: string) {
   const [teams, states, labels, members] = await Promise.all([
     db
@@ -223,20 +233,51 @@ export async function createState(
   return db.transaction(async (tx) => {
     const states = await statesOf(tx, workspaceId);
     checkFreeName(states, input.name);
-    const [created] = await tx
-      .insert(workflowState)
-      .values({
-        workspaceId,
-        ...input,
-        position: Math.max(-1, ...states.map((s) => s.position)) + 1,
-      })
-      .returning();
-    if (!created) throw badRequest("Could not add the status");
-    await savePositions(
-      tx,
-      orderStates([...states, created]).map((s) => s.id),
+    return addState(tx, workspaceId, states, input);
+  });
+}
+
+async function addState(
+  tx: Tx,
+  workspaceId: string,
+  states: (typeof workflowState.$inferSelect)[],
+  input: { name: string; kind: StateKind; tone: StateTone },
+) {
+  const [created] = await tx
+    .insert(workflowState)
+    .values({
+      workspaceId,
+      ...input,
+      position: Math.max(-1, ...states.map((s) => s.position)) + 1,
+    })
+    .returning();
+  if (!created) throw badRequest("Could not add the status");
+  await savePositions(
+    tx,
+    orderStates([...states, created]).map((s) => s.id),
+  );
+  return { id: created.id };
+}
+
+// The status for feedback of users. The first feedback adds it, so other workspaces never see a Triage column.
+// A status the team already named Triage takes the feedback, whatever its kind.
+export async function triageStateId(workspaceId: string) {
+  return db.transaction(async (tx) => {
+    // Two first reports at once must not add it twice.
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtext(${workspaceId}))`,
     );
-    return { id: created.id };
+    const states = orderStates(await statesOf(tx, workspaceId));
+    const found =
+      states.find((s) => s.kind === "triage") ??
+      states.find((s) => s.name.toLowerCase() === "triage");
+    if (found) return found.id;
+    const created = await addState(tx, workspaceId, states, {
+      name: "Triage",
+      kind: "triage",
+      tone: "orange",
+    });
+    return created.id;
   });
 }
 

@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import { TrailHero, TrailReplay, TrailWord, useFrames } from "@soroi/ui";
-import { HeroPerson } from "~/features/landing/components/HeroPerson";
-import { HeroSecrets } from "~/features/landing/components/HeroSecrets";
-import { seenItems } from "~/features/landing/demo-team";
+import { HeroUnlock } from "~/features/landing/components/HeroUnlock";
+import { HeroVault } from "~/features/landing/components/HeroVault";
+import { homeItems } from "~/features/landing/demo-home";
 import { heroFrames } from "~/features/landing/hero-script";
 
 export function HeroDemo({ signInHref }: { signInHref: string }) {
@@ -18,34 +18,25 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
     <TrailHero
       title={
         <>
-          Someone{" "}
-          <span className="whitespace-nowrap">
-            <TrailWord>left</TrailWord>.
-          </span>{" "}
-          Change these four
+          Remember <TrailWord>one</TrailWord> password
         </>
       }
-      lead="Keep the team's passwords and keys per project. When a person goes, one button ends their access and lists every secret they could see."
+      lead="A password manager for you, your family and your team. It keeps the rest, and encrypts it before it leaves your browser."
       signInHref={signInHref}
       shown={[
         "hub",
-        ...(scene.open ? seenItems.map((item) => item.id) : []),
-        ...(scene.listed ? ["list"] : []),
+        ...(scene.unlocked ? homeItems.map((item) => item.id) : []),
       ]}
     >
-      <div
-        ref={stage}
-        data-cut={scene.revoked || undefined}
-        className="secrets-stage"
-      >
-        <div inert className="secrets-person min-w-0">
-          <HeroPerson scene={scene} />
+      <div ref={stage} className="secrets-stage">
+        <div inert className="secrets-card min-w-0">
+          <HeroUnlock scene={scene} />
         </div>
-        <div inert className="secrets-list min-w-0">
-          <HeroSecrets scene={scene} />
+        <div inert className="secrets-card min-w-0">
+          <HeroVault scene={scene} />
         </div>
       </div>
-      <TrailReplay film={film} again="Revoke it again" />
+      <TrailReplay film={film} again="Unlock it again" />
     </TrailHero>
   );
 }

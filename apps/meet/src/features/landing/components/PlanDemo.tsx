@@ -30,7 +30,6 @@ export function PlanDemo() {
     createdAt: startsAt,
     createdByName: "Mari Tamm",
     inCall: 0,
-    hasNotes: false,
   };
   return (
     <div className="flex flex-col gap-3">
