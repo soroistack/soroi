@@ -38,7 +38,7 @@ export function RotateRow({
     >
       <div className="min-h-0 overflow-hidden">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
-          <SecretLine item={item} counted />
+          <SecretLine item={item} />
           <div className="flex gap-1 max-sm:w-full max-sm:pl-8">
             <Button
               size="sm"

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { RotateRow } from "~/features/landing/components/RotateRow";
-import { peeter, seenItems } from "~/features/landing/demo-team";
+import { LEAVER, seenItems } from "~/features/landing/demo-team";
 
 // The rotation list for the visitor to clear: save a new value, or say that none is needed.
 export function RotateDemo() {
@@ -19,7 +19,7 @@ export function RotateDemo() {
       <p aria-live="polite" className="text-fg-muted pb-1 text-sm font-medium">
         {left.length === 0
           ? "Nothing to rotate. Every secret changed after the last revoke."
-          : `${left.length} to rotate, ${peeter.name} could see ${left.length === 1 ? "it" : "them"}`}
+          : `${left.length} to rotate, ${LEAVER} could see ${left.length === 1 ? "it" : "them"}`}
       </p>
       <ul className="flex flex-col">
         {seenItems.map((item) => (
