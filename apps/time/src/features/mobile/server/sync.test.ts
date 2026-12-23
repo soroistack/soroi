@@ -172,6 +172,41 @@ describe("phone sync", () => {
     });
   });
 
+  it("keeps the other changes of an edit whose new project was archived meanwhile", async () => {
+    const { id: old } = await createProject(db, boss, { name: "Old shop" });
+    await updateProject(db, boss, old, { archived: true });
+    const id = randomUUID();
+    const [, edited] = await applyOps(mari, [
+      {
+        op: "1",
+        kind: "create",
+        id,
+        description: "Call",
+        projectId: website,
+        startedAt: ago(900),
+        endedAt: ago(890),
+      },
+      {
+        op: "2",
+        kind: "update",
+        id,
+        base: null,
+        description: "Long call",
+        projectId: old,
+        endedAt: ago(870),
+      },
+    ]);
+    expect(edited).toMatchObject({ ok: true, note: /project/ });
+    const saved = await getEntry(db, mari, id);
+    expect(saved).toMatchObject({
+      projectId: website,
+      description: "Long call",
+    });
+    expect(saved.endedAt!.getTime() - saved.startedAt.getTime()).toBe(
+      30 * 60_000,
+    );
+  });
+
   it("gives one reason for an entry it refused and for the changes after it", async () => {
     const lock = await createLock(db, boss, {
       clientId: null,

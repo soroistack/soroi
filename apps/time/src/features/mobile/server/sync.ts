@@ -215,9 +215,19 @@ async function applyOp(actor: Actor, op: PhoneOp, touched: Set<string>) {
           (op.endedAt?.getTime() ?? null) === (row.endedAt?.getTime() ?? null));
       if (done) break;
       if (stale(row, op, touched)) throw conflict();
+      let next = op.projectId;
+      if (
+        next &&
+        next !== row.projectId &&
+        (await openProject(actor, next)).note
+      ) {
+        next = undefined;
+        note =
+          "The new project was archived or deleted. The entry keeps the project it had.";
+      }
       await updateEntry(db, actor, op.id, {
         description: op.description,
-        projectId: op.projectId,
+        projectId: next,
         startedAt: op.startedAt,
         endedAt: op.endedAt,
       });
