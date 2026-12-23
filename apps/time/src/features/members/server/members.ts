@@ -18,9 +18,9 @@ export function workspaceMembers(
   return db
     .select({
       userId: authMember.userId,
-      // A name set for this workspace in Account replaces the account name.
+      // A name and an e-mail set for this workspace in Account replace the ones of the account.
       name: sql<string>`coalesce(nullif(to_jsonb(members.*)->>'name', ''), ${authUser.name}, '')`,
-      email: authUser.email,
+      email: sql<string>`coalesce(to_jsonb(members.*)->>'email', ${authUser.email})`,
       role: authMember.role,
     })
     .from(authMember)
