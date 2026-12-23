@@ -6,12 +6,14 @@ import type {
   PlanInput,
 } from "~/features/api/types";
 import type { DayKey } from "~/features/views/days";
+import { useState } from "react";
 import {
   focusManager,
   QueryClient,
   useMutation,
   useQuery,
 } from "@tanstack/react-query";
+import { randomUUID } from "expo-crypto";
 import { AppState } from "react-native";
 import { isApiError, mutate, query } from "~/features/api/client";
 
@@ -88,8 +90,18 @@ function useWrite<Input, Output = unknown>(path: string) {
   });
 }
 
-export const useCreateEvent = () =>
-  useWrite<EventFields, { id: string }>("events.create");
+/** A new event keeps one id while its form is open, so saving again after a lost answer makes no second one. */
+export function useCreateEvent() {
+  const [id] = useState(() => randomUUID());
+  const create = useWrite<EventFields & { id: string }>("events.create");
+  return {
+    mutate: (
+      fields: EventFields,
+      options: Parameters<typeof create.mutate>[1],
+    ) => create.mutate({ ...fields, id }, options),
+    isPending: create.isPending,
+  };
+}
 export const useUpdateEvent = () =>
   useWrite<EventFields & { eventId: string }>("events.update");
 export const useDeleteEvent = () =>

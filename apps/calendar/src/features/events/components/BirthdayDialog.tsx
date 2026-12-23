@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button, cn, ConfirmButton, inputClasses, Modal } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useCreateEvent } from "~/features/events/components/use-create-event";
 import { BIRTHDAY_BASE_YEAR } from "~/features/events/kind";
 import { addDays, utcOfKey } from "~/features/views/days";
 import { useTRPC } from "~/platform/trpc-client";
@@ -72,7 +73,7 @@ export function BirthdayDialog({
     },
     onError: (error: { message: string }) => toast.error(error.message),
   };
-  const create = useMutation(trpc.events.create.mutationOptions(done));
+  const create = useCreateEvent(done);
   const update = useMutation(trpc.events.update.mutationOptions(done));
   const remove = useMutation(trpc.events.remove.mutationOptions(done));
 
