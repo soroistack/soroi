@@ -4,8 +4,8 @@ export function isImage(file: File) {
   return IMAGE_TYPES.includes(file.type);
 }
 
-/** Uploads one image and returns its URL. The error message is ready to show. */
-export async function uploadImage(file: File) {
+/** Uploads one image for a page and returns its URL. The error message is ready to show. */
+export async function uploadImage(file: File, pageId: string) {
   if (!isImage(file)) {
     throw new Error("Only PNG, JPEG, GIF, WebP and AVIF images work.");
   }
@@ -14,6 +14,7 @@ export async function uploadImage(file: File) {
   }
   const body = new FormData();
   body.set("file", file);
+  body.set("pageId", pageId);
   const response = await fetch("/api/files", { method: "POST", body });
   const result = (await response.json().catch(() => ({}))) as {
     url?: string;

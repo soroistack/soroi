@@ -17,7 +17,7 @@ export function ImportFileRow({
 }) {
   const count = Object.keys(file.values).length;
   return (
-    <li className="flex flex-wrap items-center gap-3 px-3 py-2">
+    <li className="flex flex-wrap items-center gap-3 py-2">
       <span className="min-w-0 flex-1 truncate font-mono text-sm">
         {file.name}
       </span>

@@ -18,12 +18,14 @@ import { ExpenseDialog } from "~/features/entries/components/ExpenseDialog";
 import { PaymentDialog } from "~/features/entries/components/PaymentDialog";
 import { entriesCsv } from "~/features/entries/entries-csv";
 import { GroupSettingsDialog } from "~/features/groups/components/GroupSettingsDialog";
+import { PayDialog } from "~/features/payments/components/PayDialog";
 import { useTRPC } from "~/platform/trpc-client";
 
 type Open =
   | { kind: "expense"; entry?: EntryData }
   | { kind: "payment"; entry?: EntryData; preset?: TransferData }
   | { kind: "settings" }
+  | { kind: "pay"; transfer: TransferData }
   | null;
 
 // Other members add expenses too, so the page asks for changes every few seconds.
@@ -173,6 +175,8 @@ export function GroupPage() {
               <BalancePanel
                 group={group}
                 onSettle={(preset) => setOpen({ kind: "payment", preset })}
+                onPay={(transfer) => setOpen({ kind: "pay", transfer })}
+                onOpenEntry={(entry) => setOpen({ kind: entry.kind, entry })}
               />
             </aside>
           </div>
@@ -191,6 +195,13 @@ export function GroupPage() {
           group={group}
           entry={open.entry}
           preset={open.preset}
+          onClose={() => setOpen(null)}
+        />
+      ) : null}
+      {open?.kind === "pay" ? (
+        <PayDialog
+          group={group}
+          transfer={open.transfer}
           onClose={() => setOpen(null)}
         />
       ) : null}

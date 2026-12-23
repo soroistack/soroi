@@ -4,28 +4,29 @@ import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { activity } from "~/features/activity/server/schema";
 import { entry, share } from "~/features/entries/server/schema";
 import { group, person } from "~/features/groups/server/schema";
+import { inYourGroups } from "~/features/groups/server/service";
 import { authUser } from "~/features/members/server/auth-tables";
 import { removed } from "~/features/sync/server/schema";
 
 // A first pull brings this many of the newest activity rows per group. Later pulls bring every new row.
 export const FIRST_ACTIVITY = 50;
 
-// A cursor is the workspace and the oldest transaction that was still open at the last pull.
+// A cursor is the person and the oldest transaction that was still open at the last pull.
 // Rows written from that transaction on come again, so no change is missed; an app may see a row twice.
 const CURSOR = /^([0-9a-f-]{36})\.(\d{1,20})$/;
 
-export function makeCursor(workspaceId: string, xmin: string) {
-  return `${workspaceId}.${xmin}`;
+export function makeCursor(userId: string, xmin: string) {
+  return `${userId}.${xmin}`;
 }
 
 /** The transaction id to read from, or null when the app needs everything again. */
 export function readCursor(
   cursor: string | null | undefined,
-  workspaceId: string,
+  userId: string,
   xmax: bigint,
 ) {
   const match = cursor ? CURSOR.exec(cursor) : null;
-  if (!match || match[1] !== workspaceId) return null;
+  if (!match || match[1] !== userId) return null;
   // A cursor from the future means the database was restored. Start over.
   return BigInt(match[2]!) > xmax ? null : match[2]!;
 }
@@ -62,7 +63,8 @@ type ShareRow = {
 };
 
 /**
- * What changed in the workspace since the cursor. Without a usable cursor it returns every group
+ * What changed in the person's groups since the cursor. `groupIds` lists every group they are in now:
+ * an app drops the groups it has that are not in it, and pulls everything again for one it lacks. Without a usable cursor it returns every group
  * and live entry with full: true, and the app replaces its copy.
  */
 export async function pull(db: Db, actor: Actor, cursor?: string | null) {
@@ -73,8 +75,11 @@ export async function pull(db: Db, actor: Actor, cursor?: string | null) {
                    pg_snapshot_xmax(pg_current_snapshot())::text as xmax`,
       );
       const { xmin, xmax } = snapshot.rows[0]!;
-      const since = readCursor(cursor, actor.workspaceId, BigInt(xmax));
-      const inWorkspace = eq(group.workspaceId, actor.workspaceId);
+      const since = readCursor(cursor, actor.userId, BigInt(xmax));
+      const mine = inYourGroups(group.id, actor);
+      const groupIds = (
+        await tx.select({ id: group.id }).from(group).where(mine)
+      ).map((row) => row.id);
 
       const groups = await tx
         .select({
@@ -85,7 +90,7 @@ export async function pull(db: Db, actor: Actor, cursor?: string | null) {
           updatedAt: group.updatedAt,
         })
         .from(group)
-        .where(and(inWorkspace, changedSince(group.xid, since)));
+        .where(and(mine, changedSince(group.xid, since)));
 
       const people = await tx
         .select({
@@ -97,7 +102,7 @@ export async function pull(db: Db, actor: Actor, cursor?: string | null) {
         })
         .from(person)
         .innerJoin(group, eq(group.id, person.groupId))
-        .where(and(inWorkspace, changedSince(person.xid, since)))
+        .where(and(mine, changedSince(person.xid, since)))
         .orderBy(asc(person.groupId), asc(person.position));
 
       const entries = await tx
@@ -119,7 +124,7 @@ export async function pull(db: Db, actor: Actor, cursor?: string | null) {
         .innerJoin(group, eq(group.id, entry.groupId))
         .where(
           and(
-            inWorkspace,
+            mine,
             // A first pull needs no deleted entries. Later pulls bring deletes, so apps hide them.
             since ? changedSince(entry.xid, since) : isNull(entry.deletedAt),
           ),
@@ -152,7 +157,7 @@ export async function pull(db: Db, actor: Actor, cursor?: string | null) {
         .leftJoin(authUser, eq(authUser.id, activity.actorId))
         .where(
           and(
-            eq(activity.workspaceId, actor.workspaceId),
+            inYourGroups(activity.groupId, actor),
             changedSince(activity.xid, since),
           ),
         )
@@ -169,15 +174,16 @@ export async function pull(db: Db, actor: Actor, cursor?: string | null) {
             .from(removed)
             .where(
               and(
-                eq(removed.workspaceId, actor.workspaceId),
+                inYourGroups(removed.groupId, actor),
                 changedSince(removed.xid, since),
               ),
             )
         : [];
 
       return {
-        cursor: makeCursor(actor.workspaceId, xmin),
+        cursor: makeCursor(actor.userId, xmin),
         full: since === null,
+        groupIds,
         groups,
         people: people.map((item) => ({
           ...item,

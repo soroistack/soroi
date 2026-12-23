@@ -20,13 +20,16 @@ export function usePageSave(pageId: string, isNew: boolean) {
     pending.current = {};
   }
 
-  // A new page left empty is removed on leaving, so the list stays clean.
+  // A new page left empty, without a date or task, is removed on leaving, so the list stays clean.
   useEffect(
     () => () => {
       flush();
       const saved = getPage(pageId);
       const empty =
-        saved && !saved.title.trim() && !normalize(saved.doc).content;
+        saved &&
+        !saved.title.trim() &&
+        !saved.plan &&
+        !normalize(saved.doc).content;
       if (isNew && empty) deletePage(pageId);
     },
     [pageId],

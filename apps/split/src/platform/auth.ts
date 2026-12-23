@@ -19,7 +19,7 @@ export const auth = createAuth({
   migrate: env.APP_ENV === "production" ? "manual" : "auto",
   appName: "Soroi Split",
   methods: [password({ verifyEmail: true })],
-  // Account sends the auth e-mails.
+  // Account sends the sign-in e-mails.
   email: false,
   cookie: { name: "soroi", domain: env.SOROI_DOMAIN },
   trustedOrigins: suiteOrigins(env.SOROI_DOMAIN),

@@ -10,13 +10,16 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as DatabaseHostingRouteImport } from './routes/database-hosting'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as NotEnabledRouteImport } from './routes/not-enabled'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as UnlockRouteImport } from './routes/unlock'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppAuditRouteImport } from './routes/_app.audit'
 import { Route as AppBucketsRouteImport } from './routes/_app.buckets'
 import { Route as AppCostsRouteImport } from './routes/_app.costs'
+import { Route as AppSdkKeysRouteImport } from './routes/_app.sdk-keys'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppSshKeysRouteImport } from './routes/_app.ssh-keys'
 import { Route as AppVulnerabilitiesRouteImport } from './routes/_app.vulnerabilities'
@@ -28,6 +31,8 @@ import { Route as AppAppsIndexRouteImport } from './routes/_app.apps.index'
 import { Route as AppAppsAppIdRouteImport } from './routes/_app.apps.$appId'
 import { Route as AppAppsNewRouteImport } from './routes/_app.apps.new'
 import { Route as AppDatabasesIndexRouteImport } from './routes/_app.databases.index'
+import { Route as AppDatabasesDatabaseIdRouteImport } from './routes/_app.databases.$databaseId'
+import { Route as AppDatabasesNewRouteImport } from './routes/_app.databases.new'
 import { Route as AppDomainsIndexRouteImport } from './routes/_app.domains.index'
 import { Route as AppFirewallsIndexRouteImport } from './routes/_app.firewalls.index'
 import { Route as AppFirewallsFirewallIdRouteImport } from './routes/_app.firewalls.$firewallId'
@@ -50,6 +55,11 @@ const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DatabaseHostingRoute = DatabaseHostingRouteImport.update({
+  id: '/database-hosting',
+  path: '/database-hosting',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
@@ -63,6 +73,11 @@ const NotEnabledRoute = NotEnabledRouteImport.update({
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnlockRoute = UnlockRouteImport.update({
+  id: '/unlock',
+  path: '/unlock',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -83,6 +98,11 @@ const AppBucketsRoute = AppBucketsRouteImport.update({
 const AppCostsRoute = AppCostsRouteImport.update({
   id: '/costs',
   path: '/costs',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSdkKeysRoute = AppSdkKeysRouteImport.update({
+  id: '/sdk-keys',
+  path: '/sdk-keys',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -138,6 +158,16 @@ const AppAppsNewRoute = AppAppsNewRouteImport.update({
 const AppDatabasesIndexRoute = AppDatabasesIndexRouteImport.update({
   id: '/databases/',
   path: '/databases/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDatabasesDatabaseIdRoute = AppDatabasesDatabaseIdRouteImport.update({
+  id: '/databases/$databaseId',
+  path: '/databases/$databaseId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDatabasesNewRoute = AppDatabasesNewRouteImport.update({
+  id: '/databases/new',
+  path: '/databases/new',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDomainsIndexRoute = AppDomainsIndexRouteImport.update({
@@ -230,12 +260,15 @@ const ApiAgentMoveFileMoveIdKindRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/database-hosting': typeof DatabaseHostingRoute
   '/mcp': typeof McpRoute
   '/not-enabled': typeof NotEnabledRoute
   '/sign-in': typeof SignInRoute
+  '/unlock': typeof UnlockRoute
   '/audit': typeof AppAuditRoute
   '/buckets': typeof AppBucketsRoute
   '/costs': typeof AppCostsRoute
+  '/sdk-keys': typeof AppSdkKeysRoute
   '/settings': typeof AppSettingsRoute
   '/ssh-keys': typeof AppSshKeysRoute
   '/vulnerabilities': typeof AppVulnerabilitiesRoute
@@ -244,6 +277,8 @@ export interface FileRoutesByFullPath {
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/apps/$appId': typeof AppAppsAppIdRoute
   '/apps/new': typeof AppAppsNewRoute
+  '/databases/$databaseId': typeof AppDatabasesDatabaseIdRoute
+  '/databases/new': typeof AppDatabasesNewRoute
   '/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
   '/servers/$serverId': typeof AppServersServerIdRoute
   '/servers/new': typeof AppServersNewRoute
@@ -266,12 +301,15 @@ export interface FileRoutesByFullPath {
   '/api/agent/move-file/$moveId/$kind': typeof ApiAgentMoveFileMoveIdKindRoute
 }
 export interface FileRoutesByTo {
+  '/database-hosting': typeof DatabaseHostingRoute
   '/mcp': typeof McpRoute
   '/not-enabled': typeof NotEnabledRoute
   '/sign-in': typeof SignInRoute
+  '/unlock': typeof UnlockRoute
   '/audit': typeof AppAuditRoute
   '/buckets': typeof AppBucketsRoute
   '/costs': typeof AppCostsRoute
+  '/sdk-keys': typeof AppSdkKeysRoute
   '/settings': typeof AppSettingsRoute
   '/ssh-keys': typeof AppSshKeysRoute
   '/vulnerabilities': typeof AppVulnerabilitiesRoute
@@ -281,6 +319,8 @@ export interface FileRoutesByTo {
   '/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/apps/$appId': typeof AppAppsAppIdRoute
   '/apps/new': typeof AppAppsNewRoute
+  '/databases/$databaseId': typeof AppDatabasesDatabaseIdRoute
+  '/databases/new': typeof AppDatabasesNewRoute
   '/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
   '/servers/$serverId': typeof AppServersServerIdRoute
   '/servers/new': typeof AppServersNewRoute
@@ -305,12 +345,15 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/database-hosting': typeof DatabaseHostingRoute
   '/mcp': typeof McpRoute
   '/not-enabled': typeof NotEnabledRoute
   '/sign-in': typeof SignInRoute
+  '/unlock': typeof UnlockRoute
   '/_app/audit': typeof AppAuditRoute
   '/_app/buckets': typeof AppBucketsRoute
   '/_app/costs': typeof AppCostsRoute
+  '/_app/sdk-keys': typeof AppSdkKeysRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/ssh-keys': typeof AppSshKeysRoute
   '/_app/vulnerabilities': typeof AppVulnerabilitiesRoute
@@ -320,6 +363,8 @@ export interface FileRoutesById {
   '/_app/approvals/$planId': typeof AppApprovalsPlanIdRoute
   '/_app/apps/$appId': typeof AppAppsAppIdRoute
   '/_app/apps/new': typeof AppAppsNewRoute
+  '/_app/databases/$databaseId': typeof AppDatabasesDatabaseIdRoute
+  '/_app/databases/new': typeof AppDatabasesNewRoute
   '/_app/firewalls/$firewallId': typeof AppFirewallsFirewallIdRoute
   '/_app/servers/$serverId': typeof AppServersServerIdRoute
   '/_app/servers/new': typeof AppServersNewRoute
@@ -345,12 +390,15 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/database-hosting'
     | '/mcp'
     | '/not-enabled'
     | '/sign-in'
+    | '/unlock'
     | '/audit'
     | '/buckets'
     | '/costs'
+    | '/sdk-keys'
     | '/settings'
     | '/ssh-keys'
     | '/vulnerabilities'
@@ -359,6 +407,8 @@ export interface FileRouteTypes {
     | '/approvals/$planId'
     | '/apps/$appId'
     | '/apps/new'
+    | '/databases/$databaseId'
+    | '/databases/new'
     | '/firewalls/$firewallId'
     | '/servers/$serverId'
     | '/servers/new'
@@ -381,12 +431,15 @@ export interface FileRouteTypes {
     | '/api/agent/move-file/$moveId/$kind'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/database-hosting'
     | '/mcp'
     | '/not-enabled'
     | '/sign-in'
+    | '/unlock'
     | '/audit'
     | '/buckets'
     | '/costs'
+    | '/sdk-keys'
     | '/settings'
     | '/ssh-keys'
     | '/vulnerabilities'
@@ -396,6 +449,8 @@ export interface FileRouteTypes {
     | '/approvals/$planId'
     | '/apps/$appId'
     | '/apps/new'
+    | '/databases/$databaseId'
+    | '/databases/new'
     | '/firewalls/$firewallId'
     | '/servers/$serverId'
     | '/servers/new'
@@ -419,12 +474,15 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/database-hosting'
     | '/mcp'
     | '/not-enabled'
     | '/sign-in'
+    | '/unlock'
     | '/_app/audit'
     | '/_app/buckets'
     | '/_app/costs'
+    | '/_app/sdk-keys'
     | '/_app/settings'
     | '/_app/ssh-keys'
     | '/_app/vulnerabilities'
@@ -434,6 +492,8 @@ export interface FileRouteTypes {
     | '/_app/approvals/$planId'
     | '/_app/apps/$appId'
     | '/_app/apps/new'
+    | '/_app/databases/$databaseId'
+    | '/_app/databases/new'
     | '/_app/firewalls/$firewallId'
     | '/_app/servers/$serverId'
     | '/_app/servers/new'
@@ -458,9 +518,11 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  DatabaseHostingRoute: typeof DatabaseHostingRoute
   McpRoute: typeof McpRoute
   NotEnabledRoute: typeof NotEnabledRoute
   SignInRoute: typeof SignInRoute
+  UnlockRoute: typeof UnlockRoute
   ApiDeployRoute: typeof ApiDeployRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiAgentAppLogsRoute: typeof ApiAgentAppLogsRoute
@@ -484,6 +546,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/database-hosting': {
+      id: '/database-hosting'
+      path: '/database-hosting'
+      fullPath: '/database-hosting'
+      preLoaderRoute: typeof DatabaseHostingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mcp': {
       id: '/mcp'
       path: '/mcp'
@@ -503,6 +572,13 @@ declare module '@tanstack/react-router' {
       path: '/sign-in'
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unlock': {
+      id: '/unlock'
+      path: '/unlock'
+      fullPath: '/unlock'
+      preLoaderRoute: typeof UnlockRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -531,6 +607,13 @@ declare module '@tanstack/react-router' {
       path: '/costs'
       fullPath: '/costs'
       preLoaderRoute: typeof AppCostsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sdk-keys': {
+      id: '/_app/sdk-keys'
+      path: '/sdk-keys'
+      fullPath: '/sdk-keys'
+      preLoaderRoute: typeof AppSdkKeysRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings': {
@@ -608,6 +691,20 @@ declare module '@tanstack/react-router' {
       path: '/databases'
       fullPath: '/databases/'
       preLoaderRoute: typeof AppDatabasesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/databases/$databaseId': {
+      id: '/_app/databases/$databaseId'
+      path: '/databases/$databaseId'
+      fullPath: '/databases/$databaseId'
+      preLoaderRoute: typeof AppDatabasesDatabaseIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/databases/new': {
+      id: '/_app/databases/new'
+      path: '/databases/new'
+      fullPath: '/databases/new'
+      preLoaderRoute: typeof AppDatabasesNewRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/domains/': {
@@ -736,6 +833,7 @@ interface AppRouteChildren {
   AppAuditRoute: typeof AppAuditRoute
   AppBucketsRoute: typeof AppBucketsRoute
   AppCostsRoute: typeof AppCostsRoute
+  AppSdkKeysRoute: typeof AppSdkKeysRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppSshKeysRoute: typeof AppSshKeysRoute
   AppVulnerabilitiesRoute: typeof AppVulnerabilitiesRoute
@@ -743,6 +841,8 @@ interface AppRouteChildren {
   AppApprovalsPlanIdRoute: typeof AppApprovalsPlanIdRoute
   AppAppsAppIdRoute: typeof AppAppsAppIdRoute
   AppAppsNewRoute: typeof AppAppsNewRoute
+  AppDatabasesDatabaseIdRoute: typeof AppDatabasesDatabaseIdRoute
+  AppDatabasesNewRoute: typeof AppDatabasesNewRoute
   AppFirewallsFirewallIdRoute: typeof AppFirewallsFirewallIdRoute
   AppServersServerIdRoute: typeof AppServersServerIdRoute
   AppServersNewRoute: typeof AppServersNewRoute
@@ -759,6 +859,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAuditRoute: AppAuditRoute,
   AppBucketsRoute: AppBucketsRoute,
   AppCostsRoute: AppCostsRoute,
+  AppSdkKeysRoute: AppSdkKeysRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppSshKeysRoute: AppSshKeysRoute,
   AppVulnerabilitiesRoute: AppVulnerabilitiesRoute,
@@ -766,6 +867,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppApprovalsPlanIdRoute: AppApprovalsPlanIdRoute,
   AppAppsAppIdRoute: AppAppsAppIdRoute,
   AppAppsNewRoute: AppAppsNewRoute,
+  AppDatabasesDatabaseIdRoute: AppDatabasesDatabaseIdRoute,
+  AppDatabasesNewRoute: AppDatabasesNewRoute,
   AppFirewallsFirewallIdRoute: AppFirewallsFirewallIdRoute,
   AppServersServerIdRoute: AppServersServerIdRoute,
   AppServersNewRoute: AppServersNewRoute,
@@ -782,9 +885,11 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  DatabaseHostingRoute: DatabaseHostingRoute,
   McpRoute: McpRoute,
   NotEnabledRoute: NotEnabledRoute,
   SignInRoute: SignInRoute,
+  UnlockRoute: UnlockRoute,
   ApiDeployRoute: ApiDeployRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiAgentAppLogsRoute: ApiAgentAppLogsRoute,

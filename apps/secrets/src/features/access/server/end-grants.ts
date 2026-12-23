@@ -25,7 +25,6 @@ export async function endGrants(
       accessId: projectAccess.id,
       projectId: project.id,
       projectName: project.name,
-      keyVersion: project.keyVersion,
     })
     .from(projectAccess)
     .innerJoin(project, eq(project.id, projectAccess.projectId))
@@ -61,24 +60,22 @@ export async function endGrants(
         ),
       ),
     );
-  // End-to-end vaults: the server drops the person's sealed key copies, and the next member
-  // who syncs makes a new key. Items the person already decrypted stay on the rotation list.
-  const e2eIds = active
-    .filter((row) => row.keyVersion !== null)
-    .map((row) => row.projectId);
-  if (e2eIds.length > 0) {
+  // The server drops the person's sealed key copies, and the next member who syncs makes a new key.
+  // Items the person already decrypted stay on the rotation list.
+  const vaultIds = active.map((row) => row.projectId);
+  if (vaultIds.length > 0) {
     await db
       .delete(vaultKeyGrant)
       .where(
         and(
           eq(vaultKeyGrant.userId, input.userId),
-          inArray(vaultKeyGrant.projectId, e2eIds),
+          inArray(vaultKeyGrant.projectId, vaultIds),
         ),
       );
     await db
       .update(project)
       .set({ rotateDue: true })
-      .where(inArray(project.id, e2eIds));
+      .where(inArray(project.id, vaultIds));
   }
   await logActivity(
     db,

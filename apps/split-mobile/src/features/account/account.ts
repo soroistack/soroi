@@ -3,7 +3,6 @@ import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store";
 export type Account = {
   base: string;
   token: string;
-  workspace: string;
   email: string;
 };
 

@@ -18,8 +18,3 @@ export function normalizePlaceUrl(raw: string) {
     return null;
   }
 }
-
-// The in-page editor reads this hash, finds the key's text and opens its editor.
-export function placeLink(url: string, key: string) {
-  return `${url}#copydeck-key=${encodeURIComponent(key)}`;
-}

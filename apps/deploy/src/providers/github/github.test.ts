@@ -1,4 +1,6 @@
 import { createVerify, generateKeyPairSync } from "node:crypto";
+import { blake2b } from "@noble/hashes/blake2.js";
+import nacl from "tweetnacl";
 import { describe, expect, it } from "vitest";
 import { createAppJwt } from "~/providers/github/app-jwt";
 import { createGithubClient } from "~/providers/github/client";
@@ -111,6 +113,8 @@ describe("GitHub App JWT", () => {
 });
 
 describe("GitHub client", () => {
+  const repoKeys = nacl.box.keyPair();
+
   function fakeFetch() {
     const calls: {
       method: string;
@@ -137,6 +141,16 @@ describe("GitHub client", () => {
       }
       if (url.includes("/statuses/"))
         return Promise.resolve(Response.json({}, { status: 201 }));
+      if (url.endsWith("/actions/secrets/public-key")) {
+        return Promise.resolve(
+          Response.json({
+            key_id: "568250167242549743",
+            key: Buffer.from(repoKeys.publicKey).toString("base64"),
+          }),
+        );
+      }
+      if (url.includes("/actions/secrets/"))
+        return Promise.resolve(new Response(null, { status: 201 }));
       return Promise.resolve(
         Response.json({ message: "Not Found" }, { status: 404 }),
       );
@@ -185,6 +199,47 @@ describe("GitHub client", () => {
       auth: "Bearer ghs_minted",
       body: { state: "success", context: "dokkr/deploy" },
     });
+  });
+
+  it("saves an Actions secret that only the repository's key opens", async () => {
+    const fake = fakeFetch();
+    const client = createGithubClient({ config, fetch: fake.fetch });
+    await client.createInstallationToken("77", {
+      repositoryIds: [5],
+      secretsWrite: true,
+    });
+    await client.setActionsSecret("ghs_minted", {
+      fullName: "acme/web",
+      name: "DOKKR_DEPLOY_TOKEN_WEB",
+      value: "odp_secret",
+    });
+    expect(fake.calls[0]?.body).toEqual({
+      repository_ids: [5],
+      permissions: { secrets: "write" },
+    });
+    const put = fake.calls[2];
+    expect(put).toMatchObject({
+      method: "PUT",
+      url: "https://api.github.com/repos/acme/web/actions/secrets/DOKKR_DEPLOY_TOKEN_WEB",
+      auth: "Bearer ghs_minted",
+      body: { key_id: "568250167242549743" },
+    });
+    const { encrypted_value } = (put?.body ?? {}) as {
+      encrypted_value: string;
+    };
+    const sealed = Buffer.from(encrypted_value, "base64");
+    expect(sealed.includes(Buffer.from("odp_secret"))).toBe(false);
+    const ephemeral = sealed.subarray(0, nacl.box.publicKeyLength);
+    const nonce = blake2b(Buffer.concat([ephemeral, repoKeys.publicKey]), {
+      dkLen: nacl.box.nonceLength,
+    });
+    const opened = nacl.box.open(
+      sealed.subarray(nacl.box.publicKeyLength),
+      nonce,
+      ephemeral,
+      repoKeys.secretKey,
+    );
+    expect(opened && Buffer.from(opened).toString()).toBe("odp_secret");
   });
 
   it("reports only the status code of a failed call, never the body", async () => {

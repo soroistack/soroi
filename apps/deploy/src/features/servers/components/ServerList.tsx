@@ -1,4 +1,6 @@
 import type { ServerListRow } from "~/features/servers/server-outputs";
+import { useState } from "react";
+import { ListFilter, matchesText } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Rocket, Server } from "lucide-react";
@@ -138,6 +140,18 @@ export function ServerList() {
       apps.filter((app) => app.server?.id === server.id).length +
       (dokkr?.serverId === server.id ? 1 : 0),
   }));
+  const [query, setQuery] = useState("");
+  const shown = servers.filter((server) =>
+    matchesText(
+      query,
+      server.name,
+      server.serverType.name,
+      server.city,
+      server.location,
+      server.ipv4,
+      server.ipv6,
+    ),
+  );
   const launch = (
     <Link to="/servers/new" className={buttonVariants({ variant: "primary" })}>
       <Rocket />
@@ -150,7 +164,18 @@ export function ServerList() {
       <PageHeader
         title="Servers"
         description="Cloud servers in your workspace, billed by the hour."
-        actions={servers.length > 0 ? launch : undefined}
+        actions={
+          servers.length > 0 ? (
+            <>
+              <ListFilter
+                value={query}
+                onChange={setQuery}
+                placeholder="Filter servers"
+              />
+              {launch}
+            </>
+          ) : undefined
+        }
       />
       <StockWaitList />
       {servers.length === 0 ? (
@@ -168,7 +193,8 @@ export function ServerList() {
           <DataTable
             caption="Servers"
             columns={columns}
-            data={servers}
+            data={shown}
+            empty="No server matches the filter."
             getRowId={(server) => server.id}
             rowLink={(server) => ({
               to: "/servers/$serverId",

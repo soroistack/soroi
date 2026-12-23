@@ -8,7 +8,7 @@ const plannedAccents: Record<string, string> = {
 export function flowApp(id: string) {
   const app = apps.find((entry) => entry.id === id);
   if (!app) throw new Error(`No app ${id}`);
-  const shortName = app.name.replace(/^Soroi /, "");
+  const shortName = app.name;
   if ("logo" in app) {
     return { shortName, accent: app.accent, logo: app.logo, Icon: undefined };
   }

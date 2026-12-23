@@ -71,7 +71,7 @@ function assigneeFrom(overview: Overview, ctx: ToolContext, ref: string) {
   )?.id;
 }
 
-function labelIdsFrom(overview: Overview, refs: string[]) {
+export function labelIdsFrom(overview: Overview, refs: string[]) {
   const ids: string[] = [];
   for (const ref of refs) {
     const found = findByRef(overview.labels, ref);
@@ -204,7 +204,8 @@ export const tools: McpTool[] = [
   defineTool({
     name: "get_issue",
     title: "Get issue",
-    description: "Returns one issue with its description and comments.",
+    description:
+      "Returns one issue with its description, comments and commits that name it.",
     write: false,
     input: z.object({ issue: refInput }),
     run: async (ctx, input) => {
@@ -227,6 +228,13 @@ export const tools: McpTool[] = [
             author: nameOf(c.authorId),
             body: c.body,
             createdAt: c.createdAt,
+          })),
+          commits: found.commits.map((c) => ({
+            repo: c.repo,
+            sha: c.sha,
+            subject: c.subject,
+            url: c.url,
+            branches: c.branches,
           })),
         },
       };

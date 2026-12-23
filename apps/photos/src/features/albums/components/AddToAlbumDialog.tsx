@@ -47,9 +47,7 @@ export function AddToAlbumDialog({
   );
   const targets = [
     ...(albums.data?.own ?? []),
-    ...(albums.data?.shared ?? []).filter(
-      (album) => album.workspaceAccess === "add",
-    ),
+    ...(albums.data?.shared ?? []).filter((album) => album.role === "add"),
   ];
   const noun = mediaIds.length === 1 ? "1 photo" : `${mediaIds.length} photos`;
 
@@ -117,7 +115,7 @@ export function AddToAlbumDialog({
                   {album.ownerName ? ` · ${album.ownerName}` : ""}
                 </span>
               </span>
-              {album.workspaceAccess !== "none" ? (
+              {album.role !== "owner" || album.sharedWith > 0 ? (
                 <Users className="text-fg-subtle size-4" />
               ) : null}
             </button>

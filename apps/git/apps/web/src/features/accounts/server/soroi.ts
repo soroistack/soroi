@@ -1,6 +1,6 @@
 import { bunSql, createAuth, password } from "@soroi/auth";
 import { sendCookies, tanstackStart } from "@soroi/auth/tanstack";
-import { appUrl, suiteOrigins } from "@soroi/suite/urls";
+import { appUrl, readPinnedApps, suiteOrigins } from "@soroi/suite/urls";
 import { and, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
 import {
   usernameFromClaims,
@@ -52,16 +52,29 @@ export function soroi() {
   return identity;
 }
 
-/** The Soroi user id of a browser session, or null when signed out. */
-export async function soroiSessionUserId(headers: Headers) {
+/** The Soroi user and active workspace of a browser session, or null when signed out. */
+export async function soroiSession(headers: Headers) {
   const api = soroi().auth.withRequest(
     new Request(env.PLAINGIT_URL, { headers }),
   );
-  const found = await api.user();
+  const found = await api.session();
   // A read can renew the shared session. The new cookie must go out with this response.
   sendCookies(api.headers);
-  return found?.id ?? null;
+  return found
+    ? { userId: found.user.id, workspaceId: found.session.workspaceId }
+    : null;
 }
+
+/** The apps the person pinned in Soroi Account. */
+export const soroiPinnedApps = (userId: string) =>
+  readPinnedApps(
+    {
+      query: async (text, values) => ({
+        rows: await soroi().client.unsafe(text, values),
+      }),
+    },
+    userId,
+  );
 
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -320,4 +333,37 @@ export function syncSoroiUser(userId: string, maxAge: number) {
     .finally(() => running.delete(userId));
   running.set(userId, run);
   return run;
+}
+
+// The Git slug of a Soroi workspace the person belongs to. A workspace made in Account a moment
+// ago has no copy here yet, so a miss syncs the person again before it gives up.
+export async function soroiWorkspaceSlug(userId: string, workspaceId: string) {
+  const find = async () =>
+    (
+      await db
+        .select({ slug: namespaces.slug })
+        .from(namespaces)
+        .innerJoin(orgMembers, eq(orgMembers.namespaceId, namespaces.id))
+        .where(
+          and(
+            eq(namespaces.soroiWorkspaceId, workspaceId),
+            eq(orgMembers.userId, userId),
+          ),
+        )
+        .limit(1)
+    )[0]?.slug ?? null;
+  const found = await find();
+  if (found) return found;
+  await syncSoroiUser(userId, 0);
+  return find();
+}
+
+/** The Soroi workspace id of a Git workspace slug, or null for a namespace made in Git. */
+export async function soroiWorkspaceIdOf(slug: string) {
+  const [row] = await db
+    .select({ id: namespaces.soroiWorkspaceId })
+    .from(namespaces)
+    .where(eq(sql`lower(${namespaces.slug})`, slug.toLowerCase()))
+    .limit(1);
+  return row?.id ?? null;
 }

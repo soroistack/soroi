@@ -41,16 +41,16 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await db.execute(
-    sql`delete from split.share where entry_id in (select e.id from split.entry e join split.group g on g.id = e.group_id where g.workspace_id in (${workspaceId}, ${otherWorkspace}))`,
+    sql`delete from split.share where entry_id in (select e.id from split.entry e join split.group g on g.id = e.group_id where g.created_by in (${mari.userId}, ${jaan.userId}, ${stranger.userId}))`,
   );
   await db.execute(
-    sql`delete from split.group where workspace_id in (${workspaceId}, ${otherWorkspace})`,
+    sql`delete from split.group where created_by in (${mari.userId}, ${jaan.userId}, ${stranger.userId})`,
   );
   await db.execute(
-    sql`delete from split.removed where workspace_id in (${workspaceId}, ${otherWorkspace})`,
+    sql`delete from split.removed where group_id not in (select id from split.group)`,
   );
   await db.execute(
-    sql`delete from split.pushed where workspace_id in (${workspaceId}, ${otherWorkspace})`,
+    sql`delete from split.pushed where user_id in (${mari.userId}, ${jaan.userId}, ${stranger.userId})`,
   );
   await db.execute(
     sql`delete from auth.workspaces where id in (${workspaceId}, ${otherWorkspace})`,
@@ -153,8 +153,8 @@ describe("pull", () => {
       ],
     });
     const afterGroup = await pull(db, mari, afterRemove.cursor);
-    expect(afterGroup.removed.groups).toEqual([flat.id]);
-    // The group's row covers its people.
+    // A group the person is no longer in is missing from groupIds, so the app drops it.
+    expect(afterGroup.groupIds).not.toContain(flat.id);
     expect(afterGroup.removed.people).toEqual([]);
   });
 

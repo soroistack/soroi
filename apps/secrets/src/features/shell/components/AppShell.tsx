@@ -18,6 +18,7 @@ export function AppShell() {
           currentId: session.workspace?.id ?? null,
           onSwitch: openWorkspace,
           reloadTo: "/",
+          itemNoun: { one: "project", other: "projects" },
         }}
         nav={
           <>
@@ -43,7 +44,7 @@ export function AppShell() {
             {isAdmin ? <NavTab to="/activity">Activity</NavTab> : null}
           </>
         }
-        actions={<CommandPalette />}
+        actions={<CommandPalette pinnedApps={session.user.pinnedApps} />}
         user={session.user}
         onSignOut={signOut}
       />

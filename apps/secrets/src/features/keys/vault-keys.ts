@@ -21,7 +21,6 @@ export function openVault(
   vault: PulledVault,
   account: AccountKeys,
 ): OpenVault | null {
-  if (vault.keyVersion === null) return null;
   const me: Keypair = {
     privateKey: account.encPrivate,
     publicKey: account.encPublic,

@@ -18,14 +18,14 @@ Every seeded user has the password `soroi-demo-2026`. Mari (`mari@soroi.test`) o
 
 ## Pages
 
-| Page                                                            | What it does                                                                               |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `/`                                                             | Greeting, the active workspace, two-factor status, signed-in devices and the suite's apps  |
-| `/profile`                                                      | Name, e-mail change (link to the new address), password, Google link and unlink, delete    |
-| `/security`                                                     | Two-factor sign-in (authenticator app, recovery codes) and signed-in devices with sign-out |
-| `/workspace`                                                    | Rename, members summary, transfer ownership, leave (members) or delete (owner)             |
-| `/people`                                                       | Members, roles, invites                                                                    |
-| `/login`, `/signup`, `/invite`, `/welcome`, `/login/two-factor` | Sign-in flows                                                                              |
+| Page                                                                             | What it does                                                                               |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `/`                                                                              | Greeting, the active workspace, two-factor status, signed-in devices and the suite's apps  |
+| `/profile`                                                                       | Name, e-mail change (link to the new address), password, Google link and unlink, delete    |
+| `/security`                                                                      | Two-factor sign-in (authenticator app, recovery codes) and signed-in devices with sign-out |
+| `/workspace`                                                                     | Rename, members summary, transfer ownership, leave (members) or delete (owner)             |
+| `/people`                                                                        | Members, roles, invites                                                                    |
+| `/login`, `/signup`, `/invite`, `/welcome`, `/welcome/apps`, `/login/two-factor` | Sign-in flows                                                                              |
 
 The workspace switcher in the header is the shared one from `@soroi/suite`. Switching changes the session's active workspace, so every app follows.
 
@@ -45,3 +45,5 @@ The button links to `/auth/google?next=<page>`. After the Google round trip, the
 
 - The account app has no tables of its own. One exception writes to `auth.users` directly: the name change on `/profile`, because `@soroi/auth` has no call for it.
 - Leaving or deleting the active workspace moves the session to the person's next workspace, or to `/welcome` when there is none.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md). There, `node .output/create-user.cjs <email>` makes the first owner, because sign-up needs e-mail.

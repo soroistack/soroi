@@ -124,3 +124,59 @@ export async function searchDocuments(
     return { ...row, snippet };
   });
 }
+
+/**
+ * Saves a whole document from the desktop app, with the id the app made. `base` is the `updatedAt`
+ * the app last saw, or null for a document the server must not have yet. When the server copy
+ * changed since then, nothing is saved and the app keeps both copies.
+ */
+export async function putDocument(
+  db: DbOrTx,
+  workspaceId: string,
+  userId: string,
+  input: {
+    id: string;
+    title: string;
+    body: DocNode;
+    pageSize: PageSize;
+    base: string | null;
+  },
+) {
+  return db.transaction(async (tx) => {
+    const [found] = await tx
+      .select({
+        workspaceId: document.workspaceId,
+        updatedAt: document.updatedAt,
+      })
+      .from(document)
+      .where(eq(document.id, input.id))
+      .for("update");
+    if (found && found.workspaceId !== workspaceId) {
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "Document not found.",
+      });
+    }
+    const seen = found?.updatedAt.toISOString() ?? null;
+    if (seen !== (input.base ? new Date(input.base).toISOString() : null)) {
+      return { ok: false as const, updatedAt: seen };
+    }
+    const now = new Date();
+    const values = {
+      title: input.title,
+      body: input.body,
+      text: docText(input.body),
+      pageSize: input.pageSize,
+      updatedBy: userId,
+      updatedAt: now,
+    };
+    if (found) {
+      await tx.update(document).set(values).where(eq(document.id, input.id));
+    } else {
+      await tx
+        .insert(document)
+        .values({ ...values, id: input.id, workspaceId, createdBy: userId });
+    }
+    return { ok: true as const, updatedAt: now.toISOString() };
+  });
+}

@@ -2,12 +2,12 @@ import type { Guide } from "~/features/docs/guide-types";
 
 const install = {
   title: "Install",
-  code: { language: "sh", code: "npm install @hibi/js" },
+  code: { language: "sh", code: "npm install @soroi/sdk" },
 };
 
 const env = {
   title: "Add the DSN",
-  code: { file: ".env", language: "sh", code: "HIBI_DSN={DSN}" },
+  code: { file: ".env", language: "sh", code: "ERRORS_DSN={DSN}" },
 };
 
 export const serverJsGuides: Guide[] = [
@@ -21,14 +21,14 @@ export const serverJsGuides: Guide[] = [
       install,
       env,
       {
-        title: "Start Hibi first",
-        text: "Put it at the top of the entry file. Uncaught errors and unhandled promise rejections are sent, then the process exits like it would without Hibi.",
+        title: "Start Soroi Errors first",
+        text: "Put it at the top of the entry file. Uncaught errors and unhandled promise rejections are sent, then the process exits like it would without Soroi Errors.",
         code: {
           file: "index.js",
           language: "js",
-          code: `import * as Hibi from "@hibi/js";
+          code: `import * as Errors from "@soroi/sdk/errors";
 
-Hibi.init({ dsn: process.env.HIBI_DSN });`,
+Errors.init({ dsn: process.env.ERRORS_DSN });`,
         },
       },
       {
@@ -38,7 +38,7 @@ Hibi.init({ dsn: process.env.HIBI_DSN });`,
           code: `try {
   await chargeCard(order);
 } catch (error) {
-  Hibi.captureException(error, { tags: { orderId: String(order.id) } });
+  Errors.captureException(error, { tags: { orderId: String(order.id) } });
 }`,
         },
       },
@@ -59,15 +59,15 @@ Hibi.init({ dsn: process.env.HIBI_DSN });`,
         code: {
           file: "app.js",
           language: "js",
-          code: `import * as Hibi from "@hibi/js";
+          code: `import * as Errors from "@soroi/sdk/errors";
 import express from "express";
 
-Hibi.init({ dsn: process.env.HIBI_DSN });
+Errors.init({ dsn: process.env.ERRORS_DSN });
 
 const app = express();
 // ...routes
 
-app.use(Hibi.expressErrorHandler());`,
+app.use(Errors.expressErrorHandler());`,
         },
       },
     ],
@@ -86,15 +86,15 @@ app.use(Hibi.expressErrorHandler());`,
         code: {
           file: "server.js",
           language: "js",
-          code: `import * as Hibi from "@hibi/js";
+          code: `import * as Errors from "@soroi/sdk/errors";
 import Fastify from "fastify";
 
-Hibi.init({ dsn: process.env.HIBI_DSN });
+Errors.init({ dsn: process.env.ERRORS_DSN });
 
 const app = Fastify();
 app.addHook("onError", async (request, reply, error) => {
   if ((error.statusCode ?? 500) >= 500) {
-    Hibi.captureException(error, { request: request.raw });
+    Errors.captureException(error, { request: request.raw });
   }
 });`,
         },
@@ -113,17 +113,17 @@ app.addHook("onError", async (request, reply, error) => {
       {
         title: "Add the filter",
         code: {
-          file: "src/hibi.filter.ts",
+          file: "src/soroi-errors.filter.ts",
           language: "ts",
           code: `import { ArgumentsHost, Catch, HttpException } from "@nestjs/common";
 import { BaseExceptionFilter } from "@nestjs/core";
-import * as Hibi from "@hibi/js";
+import * as Errors from "@soroi/sdk/errors";
 
 @Catch()
-export class HibiFilter extends BaseExceptionFilter {
+export class SoroiErrorsFilter extends BaseExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
     if (!(exception instanceof HttpException) || exception.getStatus() >= 500) {
-      Hibi.captureException(exception, { request: host.switchToHttp().getRequest() });
+      Errors.captureException(exception, { request: host.switchToHttp().getRequest() });
     }
     super.catch(exception, host);
   }
@@ -131,19 +131,19 @@ export class HibiFilter extends BaseExceptionFilter {
         },
       },
       {
-        title: "Start Hibi and use the filter",
+        title: "Start Soroi Errors and use the filter",
         code: {
           file: "src/main.ts",
           language: "ts",
           code: `import { HttpAdapterHost, NestFactory } from "@nestjs/core";
-import * as Hibi from "@hibi/js";
+import * as Errors from "@soroi/sdk/errors";
 import { AppModule } from "./app.module";
-import { HibiFilter } from "./hibi.filter";
+import { SoroiErrorsFilter } from "./soroi-errors.filter";
 
-Hibi.init({ dsn: process.env.HIBI_DSN! });
+Errors.init({ dsn: process.env.ERRORS_DSN! });
 
 const app = await NestFactory.create(AppModule);
-app.useGlobalFilters(new HibiFilter(app.get(HttpAdapterHost).httpAdapter));
+app.useGlobalFilters(new SoroiErrorsFilter(app.get(HttpAdapterHost).httpAdapter));
 await app.listen(3000);`,
         },
       },
@@ -163,18 +163,18 @@ await app.listen(3000);`,
         code: {
           file: "src/index.ts",
           language: "ts",
-          code: `import * as Hibi from "@hibi/js";
+          code: `import * as Errors from "@soroi/sdk/errors";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 
-Hibi.init({ dsn: "{DSN}" });
+Errors.init({ dsn: "{DSN}" });
 
 const app = new Hono();
 
 app.onError((error, c) => {
   if (error instanceof HTTPException) return error.getResponse();
-  Hibi.captureException(error, { request: c.req.raw });
-  c.executionCtx?.waitUntil?.(Hibi.flush());
+  Errors.captureException(error, { request: c.req.raw });
+  c.executionCtx?.waitUntil?.(Errors.flush());
   return c.text("Internal Server Error", 500);
 });`,
         },
@@ -188,19 +188,19 @@ app.onError((error, c) => {
     sdk: "js",
     summary: "Bun.serve and Bun scripts.",
     steps: [
-      { title: "Install", code: { language: "sh", code: "bun add @hibi/js" } },
+      { title: "Install", code: { language: "sh", code: "bun add soroi" } },
       env,
       {
-        title: "Start Hibi and send server errors",
+        title: "Start Soroi Errors and send server errors",
         code: {
           file: "server.ts",
           language: "ts",
-          code: `import * as Hibi from "@hibi/js";
+          code: `import * as Errors from "@soroi/sdk/errors";
 
-Hibi.init({ dsn: process.env.HIBI_DSN! });
+Errors.init({ dsn: process.env.ERRORS_DSN! });
 
 Bun.serve({
-  fetch: Hibi.wrapHandler(async (request) => {
+  fetch: Errors.wrapHandler(async (request) => {
     return new Response("Hello");
   }),
   error(error) {

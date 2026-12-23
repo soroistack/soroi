@@ -39,6 +39,9 @@ export const serverEnvSchema = z.object({
   SOROI_DOMAIN: z.string().min(1).default("soroi.localhost"),
   // Signs GitHub install state. @soroi/auth needs at least 32 characters.
   AUTH_SECRET: z.string().min(32),
+  // Soroi Account signs MCP relay tokens and login tickets for Deploy with it. Only Account and Deploy hold it.
+  // Empty outside production turns /mcp and the browser lock off.
+  DEPLOY_RELAY_SECRET: z.string().default(""),
   ENCRYPTION_KEYS: commaList.pipe(
     z.array(z.string().regex(/^v\d+:.+$/)).min(1),
   ),
@@ -46,7 +49,7 @@ export const serverEnvSchema = z.object({
   // only the hard-coded superadmin (features/accounts/server/superadmin.ts) opens /admin.
   OPERATOR_EMAILS: commaList,
   RESEND_API_KEY: z.string().default(""),
-  EMAIL_FROM: z.string().default("Soroi Deploy <hello@dokkr.dev>"),
+  EMAIL_FROM: z.string().default("Soroi Deploy <no-reply@soroi.dev>"),
   HETZNER_API_BASE: z.string().default(""),
   // How often the resource mirror lists every Hetzner project. Each run costs about 13 requests per project.
   RESOURCE_SYNC_INTERVAL_MS: optionalNumber.pipe(
@@ -231,6 +234,10 @@ export function productionEnvProblems(env: ServerEnv) {
   need(
     env.AUTH_SECRET.length >= 32,
     "AUTH_SECRET must be at least 32 characters (openssl rand -base64 32).",
+  );
+  need(
+    env.DEPLOY_RELAY_SECRET.length >= 32,
+    "DEPLOY_RELAY_SECRET must be at least 32 characters, the same value as in Soroi Account.",
   );
   problems.push(...encryptionKeyProblems(env.ENCRYPTION_KEYS));
   need(

@@ -26,13 +26,12 @@ describe("a new instance", () => {
     vexpect((await client(server.url, token).get("/api/v1/user")).json).toEqual({ username: "founder", isAdmin: true });
   });
 
-  test("logged-out visitors see the landing page with the download command", async () => {
+  test("logged-out visitors see the landing page, and the server offers its binary", async () => {
     const page = await browsing.page();
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: "Git hosting with nothing extra." })).toBeVisible();
     await expect(page).toHaveTitle(/Acme Git/);
-    await expect(page.getByText(`curl -fLo plaingit ${server.url}/download/plaingit`)).toBeVisible();
-    await expect(page.getByText("git clone https://example.test/plaingit.git plaingit")).toBeVisible();
+    await expect(page.getByText("Host it yourself")).toHaveCount(0);
     // Sign-up is closed, so the landing page offers a login instead of an account.
     await expect(page.getByRole("main").getByRole("link", { name: "Log in" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Create an account" })).toHaveCount(0);

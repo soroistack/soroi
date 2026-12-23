@@ -5,12 +5,13 @@ import { router, Stack } from "expo-router";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useSaveEntry } from "~/features/api/queries";
+import { useConfirmPayment } from "~/features/api/queries";
 import { localToday } from "~/features/entries/days";
 import { DayField } from "~/features/expense/components/DayField";
 import { TextHeaderButton } from "~/features/expense/components/TextHeaderButton";
 import { AMOUNT_KEYBOARD } from "~/features/expense/keyboard";
 import { useDeleteEntry } from "~/features/expense/use-delete-entry";
+import { useSaveEntry } from "~/features/expense/use-save-entry";
 import { amountText, parseAmount } from "~/features/money/amount";
 import { fonts, useColors } from "~/features/theme/theme";
 import { Button } from "~/features/ui/components/Button";
@@ -55,8 +56,10 @@ export function PaymentForm({
     people.find((person) => person.id === id)?.name;
   const label = (person: { name: string; isYou: boolean }) =>
     person.isYou ? `${person.name} (you)` : person.name;
-  const save = useSaveEntry();
+  const save = useSaveEntry(entry);
   const remove = useDeleteEntry(group.id);
+  const confirm = useConfirmPayment();
+  const receiverIsYou = before.to !== undefined && before.to === youId;
   const problem =
     from === to
       ? "Pick two different people."
@@ -69,7 +72,7 @@ export function PaymentForm({
       Alert.alert("Not saved yet", problem ?? "Give the amount.");
       return;
     }
-    save.mutate(
+    save.submit(
       {
         groupId: group.id,
         entryId: entry?.id,
@@ -80,12 +83,9 @@ export function PaymentForm({
         payers: [{ personId: from, paid: total }],
         split: { mode: "exact", parts: [{ personId: to, value: total }] },
       },
-      {
-        onSuccess: () => {
-          void notificationAsync(NotificationFeedbackType.Success);
-          router.back();
-        },
-        onError: (error) => Alert.alert("Could not save", error.message),
+      () => {
+        void notificationAsync(NotificationFeedbackType.Success);
+        router.back();
       },
     );
   }
@@ -150,7 +150,38 @@ export function PaymentForm({
         {problem ? (
           <Text style={[styles.problem, { color: colors.del }]}>{problem}</Text>
         ) : null}
+        {entry?.confirmedAt ? (
+          <Text style={[styles.status, { color: colors.add }]}>
+            {receiverIsYou ? "You" : nameOf(before.to ?? "")} confirmed getting
+            this payment.
+          </Text>
+        ) : entry && !receiverIsYou ? (
+          <Text style={[styles.status, { color: colors.fgSubtle }]}>
+            {nameOf(before.to ?? "") ?? "The receiver"} has not confirmed
+            getting this payment.
+          </Text>
+        ) : null}
         <View style={styles.actions}>
+          {entry && receiverIsYou && !entry.confirmedAt ? (
+            <Button
+              label="Confirm I got it"
+              kind="primary"
+              busy={confirm.isPending}
+              onPress={() =>
+                confirm.mutate(
+                  { entryId: entry.id },
+                  {
+                    onSuccess: () => {
+                      void notificationAsync(NotificationFeedbackType.Success);
+                      router.back();
+                    },
+                    onError: (error) =>
+                      Alert.alert("Not confirmed", error.message),
+                  },
+                )
+              }
+            />
+          ) : null}
           <Button
             label={entry ? "Save" : "Record payment"}
             kind="primary"
@@ -164,7 +195,7 @@ export function PaymentForm({
               busy={remove.isPending}
               onPress={() =>
                 remove.confirm(
-                  entry.id,
+                  entry,
                   `the payment from ${nameOf(from) ?? "someone"}`,
                 )
               }
@@ -183,5 +214,6 @@ const styles = StyleSheet.create({
   choices: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   amount: { fontFamily: fonts.monoMedium, fontSize: 20 },
   problem: { fontFamily: fonts.body, fontSize: 14 },
+  status: { fontFamily: fonts.body, fontSize: 14 },
   actions: { gap: 10 },
 });

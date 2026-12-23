@@ -8,7 +8,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Soroi Calendar holds each person's calendars in a workspace. A calendar belongs to one person, who decides who else sees it or may change its events. Read with list_calendars and list_events (dates, with a timeZone). Write with create_event, update_event and delete_event; times need an offset. Soroi Notes pages with a date come back from list_events as notesPages; change those with the Notes tools. Give the user the link from the answer.";
+  "Soroi Calendar holds each person's own calendars. They do not belong to a workspace, so the workspace makes no difference here. A calendar belongs to one person, who decides who else sees it or may change its events. Read with list_calendars and list_events (dates, with a timeZone). Write with create_event, update_event and delete_event; times need an offset. Soroi Notes pages with a date come back from list_events as notesPages; change those with the Notes tools. Give the user the link from the answer.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =
@@ -74,7 +74,6 @@ export async function handleMcpRequest(request: Request) {
     db,
     actor: {
       userId: claims.userId,
-      workspaceId: claims.workspaceId,
       canWrite: claims.access === "write",
     },
     baseUrl: env.BASE_URL,

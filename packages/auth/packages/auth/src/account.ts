@@ -8,6 +8,7 @@ import {
   link,
   peekEmailToken,
   requireEmail,
+  safeNext,
   signInLink,
 } from "./core.js";
 import { safeEqual } from "./crypto.js";
@@ -96,7 +97,7 @@ export async function changeEmail(core: Core, ctx: RequestContext, input: { emai
 }
 
 /** Handles `/auth/verify?token=` for sign-up and e-mail change links. Returns where to redirect. */
-export async function verifyEmailLink(core: Core, ctx: RequestContext, token: string): Promise<string> {
+export async function verifyEmailLink(core: Core, ctx: RequestContext, token: string, next?: string | null): Promise<string> {
   const peeked = await peekEmailToken(core, token);
   if (peeked?.kind === "change_email") {
     // Only the account owner, signed in, can move the account to the new address.
@@ -165,7 +166,7 @@ export async function verifyEmailLink(core: Core, ctx: RequestContext, token: st
     return link(core, core.pages.signIn, { verified: result.passwordDropped ? "reset" : "1" });
   }
   ctx.clearCookie(core.cookies.pending);
-  const step = await finishSignIn(core, ctx, result.userId, "email_link", core.pages.verified);
+  const step = await finishSignIn(core, ctx, result.userId, "email_link", safeNext(core, next, core.pages.verified));
   return step.redirectTo;
 }
 

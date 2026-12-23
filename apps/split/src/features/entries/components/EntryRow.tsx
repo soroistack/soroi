@@ -58,7 +58,9 @@ export function EntryRow({
           {payment ? who : entry.title}
         </span>
         <span className="text-fg-subtle text-caption truncate">
-          {payment ? money(entry.amount) : who}
+          {payment
+            ? `${money(entry.amount)}${entry.confirmedAt ? " · confirmed" : ""}`
+            : who}
         </span>
       </span>
       <span className="text-caption flex shrink-0 flex-col items-end">

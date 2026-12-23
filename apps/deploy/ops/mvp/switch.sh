@@ -345,7 +345,12 @@ dump() {
   "$DOCKER" exec -u postgres "$PG_CONTAINER" pg_dump -Fc "$ACCOUNT_DB" >"$STATE/account-$stamp.dump"
   local file tables
   for file in "$STATE/dokkr-$stamp.dump" "$STATE/account-$stamp.dump"; do
-    tables=$(pg_restore -l "$file" | grep -c ' TABLE DATA ' || true)
+    # Account's dump comes from the container's newer pg_dump; the host's pg_restore cannot read it.
+    if [ "$file" = "$STATE/account-$stamp.dump" ]; then
+      tables=$("$DOCKER" exec -i "$PG_CONTAINER" pg_restore -l <"$file" | grep -c ' TABLE DATA ' || true)
+    else
+      tables=$(pg_restore -l "$file" | grep -c ' TABLE DATA ' || true)
+    fi
     [ "$tables" -gt 0 ] || die "$file has no table data."
     ok "$(basename "$file"): $(du -h "$file" | cut -f1), $tables tables with data"
   done

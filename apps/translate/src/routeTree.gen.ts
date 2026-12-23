@@ -29,6 +29,7 @@ import { Route as ApiV1ExportRouteImport } from './routes/api.v1.export'
 import { Route as ApiV1KeysRouteImport } from './routes/api.v1.keys'
 import { Route as ApiV1MergeRouteImport } from './routes/api.v1.merge'
 import { Route as AppPProjectIndexRouteImport } from './routes/_app.p.$project.index'
+import { Route as AppPProjectConnectRouteImport } from './routes/_app.p.$project.connect'
 import { Route as AppPProjectSettingsRouteImport } from './routes/_app.p.$project.settings'
 import { Route as AppPProjectBranchesIndexRouteImport } from './routes/_app.p.$project.branches.index'
 import { Route as AppPProjectBranchesBranchRouteImport } from './routes/_app.p.$project.branches.$branch'
@@ -134,6 +135,11 @@ const AppPProjectIndexRoute = AppPProjectIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppPProjectRoute,
 } as any)
+const AppPProjectConnectRoute = AppPProjectConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
+  getParentRoute: () => AppPProjectRoute,
+} as any)
 const AppPProjectSettingsRoute = AppPProjectSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -182,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/export': typeof ApiV1ExportRoute
   '/api/v1/keys': typeof ApiV1KeysRoute
   '/api/v1/merge': typeof ApiV1MergeRoute
+  '/p/$project/connect': typeof AppPProjectConnectRoute
   '/p/$project/settings': typeof AppPProjectSettingsRoute
   '/p/$project/': typeof AppPProjectIndexRoute
   '/p/$project/branches/$branch': typeof AppPProjectBranchesBranchRoute
@@ -207,6 +214,7 @@ export interface FileRoutesByTo {
   '/api/v1/export': typeof ApiV1ExportRoute
   '/api/v1/keys': typeof ApiV1KeysRoute
   '/api/v1/merge': typeof ApiV1MergeRoute
+  '/p/$project/connect': typeof AppPProjectConnectRoute
   '/p/$project/settings': typeof AppPProjectSettingsRoute
   '/p/$project': typeof AppPProjectIndexRoute
   '/p/$project/branches/$branch': typeof AppPProjectBranchesBranchRoute
@@ -235,6 +243,7 @@ export interface FileRoutesById {
   '/api/v1/export': typeof ApiV1ExportRoute
   '/api/v1/keys': typeof ApiV1KeysRoute
   '/api/v1/merge': typeof ApiV1MergeRoute
+  '/_app/p/$project/connect': typeof AppPProjectConnectRoute
   '/_app/p/$project/settings': typeof AppPProjectSettingsRoute
   '/_app/p/$project/': typeof AppPProjectIndexRoute
   '/_app/p/$project/branches/$branch': typeof AppPProjectBranchesBranchRoute
@@ -263,6 +272,7 @@ export interface FileRouteTypes {
     | '/api/v1/export'
     | '/api/v1/keys'
     | '/api/v1/merge'
+    | '/p/$project/connect'
     | '/p/$project/settings'
     | '/p/$project/'
     | '/p/$project/branches/$branch'
@@ -288,6 +298,7 @@ export interface FileRouteTypes {
     | '/api/v1/export'
     | '/api/v1/keys'
     | '/api/v1/merge'
+    | '/p/$project/connect'
     | '/p/$project/settings'
     | '/p/$project'
     | '/p/$project/branches/$branch'
@@ -315,6 +326,7 @@ export interface FileRouteTypes {
     | '/api/v1/export'
     | '/api/v1/keys'
     | '/api/v1/merge'
+    | '/_app/p/$project/connect'
     | '/_app/p/$project/settings'
     | '/_app/p/$project/'
     | '/_app/p/$project/branches/$branch'
@@ -484,6 +496,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPProjectIndexRouteImport
       parentRoute: typeof AppPProjectRoute
     }
+    '/_app/p/$project/connect': {
+      id: '/_app/p/$project/connect'
+      path: '/connect'
+      fullPath: '/p/$project/connect'
+      preLoaderRoute: typeof AppPProjectConnectRouteImport
+      parentRoute: typeof AppPProjectRoute
+    }
     '/_app/p/$project/settings': {
       id: '/_app/p/$project/settings'
       path: '/settings'
@@ -523,6 +542,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppPProjectRouteChildren {
+  AppPProjectConnectRoute: typeof AppPProjectConnectRoute
   AppPProjectSettingsRoute: typeof AppPProjectSettingsRoute
   AppPProjectIndexRoute: typeof AppPProjectIndexRoute
   AppPProjectBranchesBranchRoute: typeof AppPProjectBranchesBranchRoute
@@ -532,6 +552,7 @@ interface AppPProjectRouteChildren {
 }
 
 const AppPProjectRouteChildren: AppPProjectRouteChildren = {
+  AppPProjectConnectRoute: AppPProjectConnectRoute,
   AppPProjectSettingsRoute: AppPProjectSettingsRoute,
   AppPProjectIndexRoute: AppPProjectIndexRoute,
   AppPProjectBranchesBranchRoute: AppPProjectBranchesBranchRoute,

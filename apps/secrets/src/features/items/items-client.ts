@@ -4,6 +4,7 @@ import type { OpenVault } from "~/features/keys/vault-keys";
 import {
   fromB64url,
   newKey,
+  passkeysOf,
   newKeypair,
   openItem,
   sealInboxPrivate,
@@ -38,11 +39,15 @@ export function decryptItems(vault: PulledVault, open: OpenVault) {
 }
 
 const secretValues = (data: ItemData | null) =>
-  JSON.stringify(
+  JSON.stringify([
     (data?.fields ?? [])
       .filter((field) => field.type !== "text")
       .map((field) => [field.id, field.value]),
-  );
+    (data ? passkeysOf(data) : []).map((key) => [
+      key.credentialId,
+      key.privateKey,
+    ]),
+  ]);
 
 // Writes one new version on top of the version this tab saw. A conflict means another
 // device wrote first: the caller reloads and the person tries again.
@@ -183,75 +188,5 @@ export async function rotateVault(input: {
         data!,
       ),
     })),
-  });
-}
-
-// Field ids of server-sealed secrets, mapped to item fields.
-const LEGACY_FIELDS: Record<string, { id: string; label: string }> = {
-  password: { id: "password", label: "Password" },
-  value: { id: "key", label: "Key" },
-  content: { id: "env", label: "Contents" },
-  text: { id: "text", label: "Text" },
-};
-
-// Moves a server-sealed project to end-to-end: the server opens each secret once, this browser
-// seals them with a new vault key for every member who has keys, and the server drops its copy.
-export async function migrateVault(input: {
-  vaultId: string;
-  account: AccountKeys;
-  accountId: string;
-  memberIds: string[];
-}) {
-  const secrets = await trpcClient.e2e.vaults.migrationSource.mutate({
-    vaultId: input.vaultId,
-  });
-  const vaultKey = newKey();
-  const inbox = newKeypair();
-  const others = await memberKeys(
-    input.memberIds.filter((id) => id !== input.accountId),
-  );
-  const seal = (encPublic: Uint8Array) =>
-    sealVaultKeyFor(encPublic, input.vaultId, 1, vaultKey);
-  await trpcClient.e2e.vaults.migrate.mutate({
-    vaultId: input.vaultId,
-    inboxPublic: toB64url(inbox.publicKey),
-    inboxPrivate: sealInboxPrivate(
-      vaultKey,
-      input.vaultId,
-      1,
-      inbox.privateKey,
-    ),
-    grants: [
-      { userId: input.accountId, sealed: seal(input.account.encPublic) },
-      ...others.map((member) => ({
-        userId: member.userId,
-        sealed: seal(fromB64url(member.encPublic)),
-      })),
-    ],
-    items: secrets.map((row) => {
-      const data: ItemData = {
-        kind: row.kind,
-        name: row.name,
-        urls: row.url ? [row.url] : [],
-        username: row.username ?? "",
-        fields: Object.entries(row.fields)
-          .filter(([key]) => key !== "notes")
-          .map(([key, value]) => ({
-            ...(LEGACY_FIELDS[key] ?? { id: key, label: key }),
-            type: "secret" as const,
-            value,
-          })),
-        notes: row.fields.notes ?? "",
-        tags: [],
-      };
-      return {
-        id: row.id,
-        blob: sealItem(
-          vaultKey,
-          { vaultId: input.vaultId, itemId: row.id, version: 1 },
-          data,
-        ),
-      };
-    }),
   });
 }

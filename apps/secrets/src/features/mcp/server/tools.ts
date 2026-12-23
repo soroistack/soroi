@@ -4,15 +4,14 @@ import type { VaultAccess } from "~/features/e2e/server/vault-access";
 import type { RelayTool } from "~/features/relay/relay-types";
 import type { DbOrTx } from "~/platform/db";
 import { fromB64url, sealItemToInbox } from "@soroi/secrets-crypto";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod/v4";
 import { pushItems } from "~/features/e2e/server/push";
 import { accessibleVaults } from "~/features/e2e/server/vault-access";
 import { ITEM_KIND_LIST, ITEM_KINDS } from "~/features/items/item-kinds";
-import { cleanFoundItems, type FoundItem } from "~/features/mcp/found-items";
+import { cleanFoundItems } from "~/features/mcp/found-items";
 import { ask } from "~/features/relay/server/relay-hub";
-import { KINDS } from "~/features/secrets/secret-kinds";
-import { secret, vaultKey } from "~/platform/schema";
+import { vaultKey } from "~/platform/schema";
 
 // The person and agent behind one MCP call, from Account's relay token.
 export interface McpActor {
@@ -81,11 +80,6 @@ const noVault = (ref: string) =>
     `No vault "${ref}" that you can open. Call list_vaults. An admin gives access in Secrets.`,
   );
 
-const serverSealed = (ctx: ToolContext, vault: VaultAccess) =>
-  fail(
-    `${vaultName(vault)} is not end-to-end encrypted yet. A member moves it in Secrets first: ${vaultUrl(ctx, vault)}`,
-  );
-
 async function relay(
   ctx: ToolContext,
   tool: RelayTool,
@@ -99,48 +93,6 @@ async function relay(
     agent: ctx.actor.clientName,
     source: source(ctx),
   });
-}
-
-// Projects still sealed by the server have plain names, so they are searched here.
-async function findServerSealed(
-  ctx: ToolContext,
-  vaults: VaultAccess[],
-  query: string,
-): Promise<FoundItem[]> {
-  if (vaults.length === 0) return [];
-  const rows = await ctx.db
-    .select()
-    .from(secret)
-    .where(
-      inArray(
-        secret.projectId,
-        vaults.map((vault) => vault.project.id),
-      ),
-    )
-    .orderBy(asc(secret.name));
-  const wanted = query.trim().toLowerCase();
-  return rows
-    .filter(
-      (row) =>
-        !wanted ||
-        [row.name, row.url ?? "", row.username ?? ""].some((text) =>
-          text.toLowerCase().includes(wanted),
-        ),
-    )
-    .map((row) => {
-      const vault = vaults.find((item) => item.project.id === row.projectId)!;
-      return {
-        id: row.id,
-        vault: vaultName(vault),
-        name: row.name,
-        kind: row.kind,
-        sites: row.url ? [row.url] : [],
-        username: row.username ?? "",
-        fields: KINDS[row.kind].hidden.map((field) => field.key),
-        ref: `secret://${vaultName(vault)}/${row.name}`,
-        endToEnd: false,
-      };
-    });
 }
 
 const vaultRef = z.string().min(1).describe("Vault name or id.");
@@ -175,7 +127,6 @@ export const tools: McpTool[] = [
             name: vaultName(vault),
             kind: vault.project.kind,
             canEdit: vault.canEdit,
-            endToEnd: vault.project.keyVersion !== null,
             url: vaultUrl(ctx, vault),
           }))
           .sort((a, b) => a.name.localeCompare(b.name)),
@@ -207,27 +158,16 @@ export const tools: McpTool[] = [
         if (!one) return noVault(input.vault);
         vaults = [one];
       }
-      const sealed = vaults.filter((vault) => vault.project.keyVersion === null);
-      const endToEnd = vaults.filter(
-        (vault) => vault.project.keyVersion !== null,
-      );
-      const found = await findServerSealed(ctx, sealed, input.query);
-      let note = "";
-      if (endToEnd.length > 0) {
-        const answer = await relay(ctx, "find_items", {
-          query: input.query,
-          vaultIds: endToEnd.map((vault) => vault.project.id),
-        });
-        if (answer.ok) {
-          found.push(...cleanFoundItems(answer.output));
-        } else {
-          note = ` End-to-end vaults were not searched: ${answer.error}`;
-        }
-      }
+      if (vaults.length === 0) return { text: "No vaults you can open." };
+      const answer = await relay(ctx, "find_items", {
+        query: input.query,
+        vaultIds: vaults.map((vault) => vault.project.id),
+      });
+      if (!answer.ok) return fail(answer.error);
+      const found = cleanFoundItems(answer.output);
       return {
-        text: `${found.length} item${found.length === 1 ? "" : "s"}.${note}`,
+        text: `${found.length} item${found.length === 1 ? "" : "s"}.`,
         data: found.length === 0 ? undefined : found,
-        isError: found.length === 0 && note !== "" ? true : undefined,
       };
     },
   }),
@@ -254,7 +194,6 @@ export const tools: McpTool[] = [
       if (!vault.canEdit) {
         return fail(`You can read ${vaultName(vault)}, but not change it.`);
       }
-      if (vault.project.keyVersion === null) return serverSealed(ctx, vault);
       if (input.item) {
         const answer = await relay(ctx, "save_item", {
           vaultId: vault.project.id,
@@ -286,7 +225,6 @@ export const tools: McpTool[] = [
     run: async (ctx, input) => {
       const vault = await vaultByRef(ctx, input.vault);
       if (!vault) return noVault(input.vault);
-      if (vault.project.keyVersion === null) return serverSealed(ctx, vault);
       const answer = await relay(ctx, "trash_item", {
         vaultId: vault.project.id,
         item: input.item,
@@ -329,7 +267,7 @@ async function addItem(
     notes?: string;
   },
 ) {
-  const keyVersion = vault.project.keyVersion!;
+  const keyVersion = vault.project.keyVersion;
   const [key] = await ctx.db
     .select({ inboxPublic: vaultKey.inboxPublic })
     .from(vaultKey)

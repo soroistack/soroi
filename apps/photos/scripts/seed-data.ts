@@ -537,7 +537,7 @@ export const albums: {
   title: string;
   trips: string[];
   cover: number;
-  workspaceAccess: "none" | "view" | "add";
+  shares: Partial<Record<"mari" | "jaan" | "liis", "view" | "add">>;
   shareToken?: string;
   extra?: { owner: "mari"; picsum: number[] };
 }[] = [
@@ -546,14 +546,14 @@ export const albums: {
     title: "Saaremaa summer",
     trips: ["saaremaa"],
     cover: 71,
-    workspaceAccess: "view",
+    shares: { jaan: "view", liis: "view" },
   },
   {
     owner: "mari",
     title: "Lisbon",
     trips: ["lisbon"],
     cover: 155,
-    workspaceAccess: "none",
+    shares: {},
     shareToken: "demo-lisbon-2025-link",
   },
   {
@@ -561,21 +561,21 @@ export const albums: {
     title: "Norway hike",
     trips: ["norway"],
     cover: 177,
-    workspaceAccess: "none",
+    shares: {},
   },
   {
     owner: "mari",
     title: "Tuscany and the Loire",
     trips: ["tuscany", "loire"],
     cover: 116,
-    workspaceAccess: "none",
+    shares: {},
   },
   {
     owner: "jaan",
     title: "Acme office",
     trips: ["office"],
     cover: 7,
-    workspaceAccess: "add",
+    shares: { mari: "add", liis: "add" },
     extra: { owner: "mari", picsum: [2, 180] },
   },
 ];

@@ -26,7 +26,6 @@ test("a revoke ends the grant and the person's open links, not other people's", 
     id: projectId,
     workspaceId,
     name: "Shop",
-    wrappedKey: "v1.test",
     createdBy: ann,
   });
   await db.insert(projectAccess).values([
@@ -37,11 +36,11 @@ test("a revoke ends the grant and the person's open links, not other people's", 
     id,
     workspaceId,
     projectId,
-    label: "Stripe",
+    itemId: randomUUID(),
     createdBy,
     expiresAt: new Date(Date.now() + 3_600_000),
     viewsLeft: 3,
-    sealed: "v1.test",
+    sealed: "x1.test",
   });
   await db
     .insert(share)
@@ -69,7 +68,7 @@ test("a revoke ends the grant and the person's open links, not other people's", 
     .where(eq(share.projectId, projectId));
   expect(links.find((row) => row.id === "ben-link-123")?.sealed).toBeNull();
   expect(links.find((row) => row.id === "ann-link-123")?.sealed).toBe(
-    "v1.test",
+    "x1.test",
   );
   const log = await db
     .select()

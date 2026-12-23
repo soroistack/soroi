@@ -1,4 +1,5 @@
 import Constants from "expo-constants";
+import { router } from "expo-router";
 import { Alert, ScrollView, StyleSheet, Text } from "react-native";
 import { signOut, useSession } from "~/features/account/session";
 import { fonts, useColors } from "~/features/theme/theme";
@@ -27,13 +28,25 @@ export function SettingsScreen() {
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <Text style={[styles.heading, { color: colors.fg }]}>Settings</Text>
+      <Card title="Payment details">
+        <Text style={[styles.body, { color: colors.fgMuted }]}>
+          Your IBAN or payment links, so people in your groups can pay you back.
+        </Text>
+        <Button
+          label="Payment details"
+          onPress={() => {
+            router.back();
+            router.push("/payment-details");
+          }}
+        />
+      </Card>
       <Card title="Soroi account">
         <Text style={[styles.body, { color: colors.fgMuted }]}>
-          Signed in to{" "}
+          Signed in as{" "}
           <Text style={{ color: colors.fg, fontFamily: fonts.semibold }}>
-            {account?.workspace}
-          </Text>{" "}
-          as {account?.email}.
+            {account?.email}
+          </Text>
+          .
         </Text>
         <Text style={[styles.note, { color: colors.fgSubtle }]}>
           Signing out deletes this phone&apos;s access key from the phone.

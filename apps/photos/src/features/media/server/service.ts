@@ -14,17 +14,22 @@ import {
   or,
   sql,
 } from "drizzle-orm";
-import { album, albumItem } from "~/features/albums/server/schema";
+import { album, albumItem, albumShare } from "~/features/albums/server/schema";
 import { media } from "~/features/media/server/schema";
 import { removeMediaFiles } from "~/features/media/server/storage";
 import { TRASH_DAYS } from "~/features/media/trash";
-import {
-  workspaceMembers,
-  displayName,
-} from "~/features/members/server/members";
+import { namesOf } from "~/features/members/server/members";
 import { isEmptyQuery, parseQuery } from "~/features/search/query";
 
-export type Actor = { userId: string; workspaceId: string };
+export type Actor = { userId: string };
+
+// The person owns the album or has a share on it.
+export function albumOpenTo(actor: Actor) {
+  return or(
+    eq(album.ownerId, actor.userId),
+    sql`exists (select 1 from ${albumShare} where ${albumShare.albumId} = ${album.id} and ${albumShare.userId} = ${actor.userId})`,
+  );
+}
 
 export const itemColumns = {
   id: media.id,
@@ -42,7 +47,6 @@ export const itemColumns = {
 // The library leaves out private items. Only the private collection lists them.
 export function ownLibrary(actor: Actor) {
   return and(
-    eq(media.workspaceId, actor.workspaceId),
     eq(media.ownerId, actor.userId),
     isNull(media.deletedAt),
     eq(media.locked, false),
@@ -51,24 +55,21 @@ export function ownLibrary(actor: Actor) {
 
 export function ownPrivate(actor: Actor) {
   return and(
-    eq(media.workspaceId, actor.workspaceId),
     eq(media.ownerId, actor.userId),
     isNull(media.deletedAt),
     eq(media.locked, true),
   );
 }
 
-// Someone else's photo shows when it is in an album the workspace may see.
+// Someone else's photo shows when it is in an album the person may see.
 export function visibleMedia(actor: Actor) {
   return and(
-    eq(media.workspaceId, actor.workspaceId),
     isNull(media.deletedAt),
     eq(media.locked, false),
     or(
       eq(media.ownerId, actor.userId),
       sql`exists (select 1 from ${albumItem} join ${album} on ${album.id} = ${albumItem.albumId}
-        where ${albumItem.mediaId} = ${media.id} and ${album.workspaceId} = ${actor.workspaceId}
-        and (${album.ownerId} = ${actor.userId} or ${album.workspaceAccess} <> 'none'))`,
+        where ${albumItem.mediaId} = ${media.id} and ${albumOpenTo(actor)})`,
     ),
   );
 }
@@ -87,7 +88,6 @@ export function trash(db: DbOrTx, actor: Actor): Promise<MediaItem[]> {
     .from(media)
     .where(
       and(
-        eq(media.workspaceId, actor.workspaceId),
         eq(media.ownerId, actor.userId),
         isNotNull(media.deletedAt),
         eq(media.locked, false),
@@ -265,23 +265,12 @@ export async function getDetail(
     .select({ id: album.id, title: album.title })
     .from(albumItem)
     .innerJoin(album, eq(album.id, albumItem.albumId))
-    .where(
-      and(
-        eq(albumItem.mediaId, id),
-        eq(album.workspaceId, actor.workspaceId),
-        or(
-          eq(album.ownerId, actor.userId),
-          sql`${album.workspaceAccess} <> 'none'`,
-        ),
-      ),
-    )
+    .where(and(eq(albumItem.mediaId, id), albumOpenTo(actor)))
     .orderBy(asc(album.title));
   const own = row.ownerId === actor.userId;
-  const owner = own
+  const ownerName = own
     ? null
-    : (await workspaceMembers(db, actor.workspaceId)).find(
-        (member) => member.userId === row.ownerId,
-      );
+    : ((await namesOf(db, [row.ownerId])).get(row.ownerId) ?? null);
   return {
     id: row.id,
     kind: row.kind,
@@ -304,7 +293,7 @@ export async function getDetail(
     locked: row.locked,
     albums,
     canEdit: own && !row.locked,
-    ownerName: owner ? displayName(owner) : null,
+    ownerName,
   };
 }
 
@@ -313,7 +302,6 @@ export type MediaDetail = Awaited<ReturnType<typeof getDetail>>;
 // Every change below works on the person's own photos outside the private collection. Other ids are skipped.
 function ownIds(actor: Actor, ids: string[]) {
   return and(
-    eq(media.workspaceId, actor.workspaceId),
     eq(media.ownerId, actor.userId),
     eq(media.locked, false),
     inArray(media.id, ids),
@@ -343,7 +331,6 @@ export async function restore(db: DbOrTx, actor: Actor, ids: string[]) {
 // Only items already in the trash go for good, so one wrong call cannot wipe the library.
 export async function deleteForever(db: DbOrTx, actor: Actor, ids?: string[]) {
   const where = and(
-    eq(media.workspaceId, actor.workspaceId),
     eq(media.ownerId, actor.userId),
     isNotNull(media.deletedAt),
     ids ? inArray(media.id, ids) : undefined,

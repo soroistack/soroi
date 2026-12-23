@@ -1,15 +1,13 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { requireUser } from "~/features/accounts/session-guards";
+import { cachedUser } from "~/features/accounts/session-guards";
 
 // Every signed-in app page sits under this pathless layout. Signed-out visitors go to the
 // Soroi Account login, except at "/": they get `user: null` there and see the landing page.
 export const Route = createFileRoute("/_app")({
-  beforeLoad: ({ location }) =>
-    requireUser({
-      data: {
-        redirect: location.href,
-        allowSignedOut: location.pathname === "/",
-      },
+  beforeLoad: ({ location, context }) =>
+    cachedUser(context.queryClient, {
+      redirect: location.href,
+      allowSignedOut: location.pathname === "/",
     }),
   loader: async ({ context }) => {
     // "2 min ago" labels render from this time on the server and in hydration (useNow).

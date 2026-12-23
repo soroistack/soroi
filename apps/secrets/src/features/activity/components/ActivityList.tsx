@@ -5,13 +5,7 @@ import { formatRelative } from "~/ui/format-relative";
 import { formatTime } from "~/ui/format-time";
 import { personName } from "~/ui/person-name";
 
-const READS = new Set([
-  "secret.reveal",
-  "secret.copy",
-  "secret.agent_reveal",
-  "secret.export",
-  "share.open",
-]);
+const READS = new Set(["item.reveal", "item.copy", "share.open"]);
 
 export function ActivityList({
   rows,

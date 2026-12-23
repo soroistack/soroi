@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState } from "react";
-import { cn, inputClasses, Kbd } from "@soroi/ui";
+import {
+  cn,
+  focusFindField,
+  inputClasses,
+  Kbd,
+  useFindShortcut,
+} from "@soroi/ui";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 
-// "/" focuses the box from anywhere, like most photo and mail apps.
+// "/" and Ctrl+F focus the box from anywhere, like most photo and mail apps.
 export function SearchBox() {
   const navigate = useNavigate();
   const current = (useSearch({ strict: false }) as { q?: string }).q ?? "";
   const [text, setText] = useState(current);
   const input = useRef<HTMLInputElement>(null);
+  useFindShortcut(() => focusFindField(input.current));
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {

@@ -1,9 +1,13 @@
 import type {
   ActivityPage,
+  DetailsData,
   EntryInput,
   GroupData,
   GroupSummary,
+  InviteResult,
   Member,
+  MethodInput,
+  MineData,
   PersonInput,
 } from "~/features/api/types";
 import {
@@ -68,6 +72,21 @@ export function useActivity(groupId?: string, enabled = true) {
   });
 }
 
+export function usePaymentsMine() {
+  return useQuery({
+    queryKey: ["payments"],
+    queryFn: () => query<MineData>("payments.mine"),
+  });
+}
+
+export function usePayDetails(groupId: string, personId: string) {
+  return useQuery({
+    queryKey: ["pay-details", groupId, personId],
+    queryFn: () =>
+      query<DetailsData>("payments.details", { groupId, personId }),
+  });
+}
+
 /** A write. Afterwards every list refreshes, because balances and the log change with it. */
 function useWrite<Input, Output = unknown>(path: string) {
   return useMutation({
@@ -79,7 +98,7 @@ function useWrite<Input, Output = unknown>(path: string) {
 export const useSaveEntry = () =>
   useWrite<EntryInput, { id: string }>("entries.save");
 export const useDeleteEntry = () =>
-  useWrite<{ entryId: string }>("entries.delete");
+  useWrite<{ entryId: string; baseRevision?: number }>("entries.delete");
 export const useRestoreEntry = () =>
   useWrite<{ entryId: string }>("entries.restore");
 export const useCreateGroup = () =>
@@ -93,3 +112,35 @@ export const useAddPerson = () =>
   );
 export const useRemovePerson = () =>
   useWrite<{ personId: string }>("groups.removePerson");
+export const useUpdateGroup = () =>
+  useWrite<{ groupId: string; name?: string; currency?: string }>(
+    "groups.update",
+  );
+export const useDeleteGroup = () =>
+  useWrite<{ groupId: string }>("groups.delete");
+export const useUpdatePerson = () =>
+  useWrite<{ personId: string; name?: string; userId?: string | null }>(
+    "groups.updatePerson",
+  );
+export const useInvitePerson = () =>
+  useWrite<
+    { groupId: string; email: string; name?: string },
+    { id: string; invite: InviteResult }
+  >("groups.invitePerson");
+export const useResendInvite = () =>
+  useWrite<{ personId: string }>("groups.resendInvite");
+export const useConfirmPayment = () =>
+  useWrite<{ entryId: string }>("entries.confirm");
+export const useSaveMethod = () => useWrite<MethodInput>("payments.save");
+export const useRemoveMethod = () =>
+  useWrite<{ id: string }>("payments.remove");
+export const useSetDefaultMethod = () =>
+  useWrite<{ id: string }>("payments.setDefault");
+export const useSetGroupMethod = () =>
+  useWrite<{ groupId: string; methodId: string | null }>(
+    "payments.setGroupMethod",
+  );
+export const useRequestDetails = () =>
+  useWrite<{ groupId: string; personId: string }, { sent: boolean }>(
+    "payments.request",
+  );

@@ -15,7 +15,6 @@ import {
   sql,
 } from "drizzle-orm";
 import { countOpenBranches } from "~/features/branches/server/service";
-import { listComments } from "~/features/comments/server/service";
 import { listLocations } from "~/features/locations/server/service";
 import {
   changeSet,
@@ -410,7 +409,6 @@ export async function getKeyDetail(
       Object.fromEntries(cells.map((cell) => [cell.locale, cell])),
     ),
     history,
-    comments: row ? await listComments(db, row.id) : [],
     locations: row ? await listLocations(db, row.id) : [],
   };
 }

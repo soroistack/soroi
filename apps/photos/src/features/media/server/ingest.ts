@@ -72,7 +72,6 @@ export type IngestInput = {
   // The file's own modified time. The last guess for the date, after EXIF.
   lastModified: Date | null;
   timeZone: string;
-  workspaceId: string;
   ownerId: string;
   // The seed sets these: its sample pictures have no EXIF.
   id?: string;
@@ -125,10 +124,7 @@ export async function ingest(
   }
 
   // The same file uploads once per person. A copy in the trash comes back instead.
-  const owner = and(
-    eq(media.workspaceId, input.workspaceId),
-    eq(media.ownerId, input.ownerId),
-  );
+  const owner = eq(media.ownerId, input.ownerId);
   const [existing] = await db
     .select({ id: media.id, deletedAt: media.deletedAt })
     .from(media)
@@ -165,7 +161,6 @@ export async function ingest(
     .insert(media)
     .values({
       id,
-      workspaceId: input.workspaceId,
       ownerId: input.ownerId,
       kind: type.kind,
       fileName: input.fileName.slice(0, 255),

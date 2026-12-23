@@ -1,10 +1,10 @@
 import { z } from "zod/v4";
 import { listActivity } from "~/features/activity/server/service";
-import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
+import { createTRPCRouter, personProcedure } from "~/platform/trpc";
 
 export const activityRouter = createTRPCRouter({
   // Pages of 50, newest first. `cursor` comes from the page before.
-  list: memberProcedure
+  list: personProcedure
     .input(
       z.object({
         groupId: z.uuid().optional(),

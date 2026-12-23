@@ -1,9 +1,10 @@
-import { useRef } from "react";
+import type { FileFormat } from "~/features/files/spreadsheet-file";
+import { useRef, useState } from "react";
+import { focusFindField, useFindShortcut } from "@soroi/ui";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import { downloadText } from "~/features/csv/csv-file";
-import { writeDelimited } from "~/features/csv/delimited";
-import { cellKey, keyCol, keyRow } from "~/features/formulas/address";
-import { displayValue } from "~/features/formulas/values";
+import { toast } from "sonner";
+import { downloadBytes, exportBytes } from "~/features/files/spreadsheet-file";
+import { FindBar } from "~/features/grid/components/FindBar";
 import { FormulaBar } from "~/features/grid/components/FormulaBar";
 import { Grid } from "~/features/grid/components/Grid";
 import { TabBar } from "~/features/grid/components/TabBar";
@@ -21,9 +22,17 @@ export function SheetEditor() {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const wb = useWorkbook(workbookId, tabId);
-  const sheet = useSheetCommands(wb, () =>
-    scrollRef.current?.focus({ preventScroll: true }),
+  const sheet = useSheetCommands(
+    wb,
+    () => scrollRef.current?.focus({ preventScroll: true }),
+    () => void wb.addTab({}).then((made) => openTab(made.id)),
   );
+
+  const [finding, setFinding] = useState(false);
+  const findInput = useRef<HTMLInputElement>(null);
+  useFindShortcut(() => {
+    if (!focusFindField(findInput.current)) setFinding(true);
+  });
 
   function openTab(id: string) {
     sheet.setEdit(null);
@@ -35,27 +44,23 @@ export function SheetEditor() {
     });
   }
 
-  // The shown values, so the file opens the same in any other spreadsheet.
-  function exportCsv() {
-    const keys = [...wb.cells.keys()];
-    const bottom = Math.max(-1, ...keys.map(keyRow));
-    const right = Math.max(-1, ...keys.map(keyCol));
-    const rows: string[][] = [];
-    for (let row = 0; row <= bottom; row++) {
-      const line: string[] = [];
-      for (let col = 0; col <= right; col++)
-        line.push(displayValue(wb.values.get(cellKey(row, col)) ?? null));
-      rows.push(line);
+  // .xlsx and .ods hold every tab. CSV and TSV hold the shown values of the open tab.
+  async function exportFile(format: FileFormat) {
+    const oneTab =
+      (format === "csv" || format === "tsv") && wb.book.tabs.length > 1;
+    const name = oneTab ? `${wb.book.title} - ${wb.tab.name}` : wb.book.title;
+    const bytes = await exportBytes(wb.book.tabs, wb.tabIndex, format);
+    downloadBytes(`${name.replace(/[/\\]/g, "-")}.${format}`, bytes, format);
+  }
+
+  async function copyCsv() {
+    const bytes = await exportBytes(wb.book.tabs, wb.tabIndex, "csv");
+    try {
+      await navigator.clipboard.writeText(new TextDecoder().decode(bytes));
+      toast.success("Tab copied as CSV");
+    } catch {
+      toast.error("The browser did not allow copying.");
     }
-    const name =
-      wb.book.tabs.length > 1
-        ? `${wb.book.title} - ${wb.tab.name}`
-        : wb.book.title;
-    downloadText(
-      `${name}.csv`,
-      `${writeDelimited(rows, ",")}\n`,
-      "text/csv;charset=utf-8",
-    );
   }
 
   return (
@@ -69,7 +74,8 @@ export function SheetEditor() {
         <Toolbar
           wb={wb}
           sheet={sheet}
-          onExport={exportCsv}
+          onExport={(format) => void exportFile(format)}
+          onCopyCsv={() => void copyCsv()}
           onImported={openTab}
         />
         <div className="ml-auto">
@@ -77,7 +83,20 @@ export function SheetEditor() {
         </div>
       </div>
       <FormulaBar sheet={sheet} />
-      <Grid wb={wb} sheet={sheet} scrollRef={scrollRef} />
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        {finding ? (
+          <FindBar
+            wb={wb}
+            sheet={sheet}
+            inputRef={findInput}
+            onClose={() => {
+              setFinding(false);
+              scrollRef.current?.focus({ preventScroll: true });
+            }}
+          />
+        ) : null}
+        <Grid wb={wb} sheet={sheet} scrollRef={scrollRef} />
+      </div>
       <TabBar wb={wb} onOpen={openTab} />
     </div>
   );

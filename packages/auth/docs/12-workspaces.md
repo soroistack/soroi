@@ -73,6 +73,13 @@ await auth.workspaces.revokeInvite({ email });
 
 The e-mail links to `pages.acceptInvite?token=…`, valid for 7 days. A new invite to the same e-mail replaces the old one. Only users with a verified e-mail can invite. A user can send 50 invites an hour, and a workspace 100 a day.
 
+An app that acts for a member without a browser session (a phone app with an API token, an MCP tool) invites with `auth.invites.send`. It needs no request, so check first that the call comes from `invitedBy`. The same rules apply to that member. `next` goes into the link as `?next=`, so your invite page can send the person on after they join.
+
+```ts
+await auth.invites.send({ workspaceId, invitedBy: userId, email: "ann@example.com", role: "member", next: "https://app.example.com/trip" });
+// { ok: true } | errors: forbidden, not_found, already_member, email_unavailable, email_not_verified, rate_limited
+```
+
 On your invite page:
 
 ```ts

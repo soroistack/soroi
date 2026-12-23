@@ -29,6 +29,27 @@
       "when": 1796508385257,
       "tag": "0003_activity_xid",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796655185341,
+      "tag": "0004_person_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796659279104,
+      "tag": "0005_personal",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796695471628,
+      "tag": "0006_payment_details",
+      "breakpoints": true
     }
   ]
 }

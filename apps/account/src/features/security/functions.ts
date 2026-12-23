@@ -1,17 +1,30 @@
 // Server functions for the Security page.
 import type { OAuthProviderId } from "@soroi/auth";
 import { createServerFn } from "@tanstack/react-start";
+import { listConnections } from "~/features/mcp/server/connections";
 import { auth, googleEnabled } from "~/platform/auth";
 
 type Code = { code: string };
 
 export const getSecurity = createServerFn().handler(async () => {
-  const [twoFactor, sessions, linked] = await Promise.all([
+  const user = await auth.user();
+  const [twoFactor, sessions, linked, tokens, agents] = await Promise.all([
     auth.twoFactor.status(),
     auth.sessions.list(),
     auth.account.linked(),
+    auth.tokens.list(),
+    user ? listConnections(user.id) : [],
   ]);
   return {
+    tokens: tokens.map((token) => ({
+      id: token.id,
+      name: token.name,
+      prefix: token.prefix,
+      createdAt: token.createdAt,
+      lastUsedAt: token.lastUsedAt,
+      expiresAt: token.expiresAt,
+    })),
+    agents,
     hasPassword: linked.hasPassword,
     accounts: linked.accounts,
     googleEnabled,
@@ -41,6 +54,10 @@ export const changePassword = createServerFn({ method: "POST" })
 export const unlinkProvider = createServerFn({ method: "POST" })
   .validator((data: { password?: string; provider: OAuthProviderId }) => data)
   .handler(({ data }) => auth.account.unlink(data));
+
+export const revokeToken = createServerFn({ method: "POST" })
+  .validator((data: { id: string }) => data)
+  .handler(({ data }) => auth.tokens.revoke(data));
 
 export const revokeOtherSessions = createServerFn({ method: "POST" }).handler(
   () => auth.sessions.revokeOthers(),

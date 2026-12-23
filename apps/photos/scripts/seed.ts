@@ -9,24 +9,24 @@ import { todayIn } from "~/features/media/dates";
 import { ingest } from "~/features/media/server/ingest";
 import { removeMediaFiles } from "~/features/media/server/storage";
 import { db, pool } from "~/platform/db";
-import { album, albumItem, media, privateVault } from "~/platform/schema";
+import {
+  album,
+  albumItem,
+  albumShare,
+  media,
+  privateVault,
+} from "~/platform/schema";
 
 import type { Shot, Trip, When } from "./seed-data";
 import { albums, clips, favorites, shots, trips } from "./seed-data";
 
-// Demo photo libraries for Mari, Jaan and Liis in Acme (Europe/Tallinn), with albums.
-// The people and the workspace come from the account seed: run `pnpm seed` in apps/account first.
+// Demo photo libraries for Mari, Jaan and Liis (Europe/Tallinn), with albums.
+// The people come from the account seed: run `pnpm seed` in apps/account first.
 // Pictures download once from Lorem Picsum into .data/seed-cache. A second run replaces the demo data.
-const WORKSPACE = "Acme";
 const ZONE = "Europe/Tallinn";
 const CACHE = resolve(".data/seed-cache");
 const run = promisify(execFile);
 
-const [workspace] = (
-  await db.execute<{ id: string }>(
-    sql`select id from auth.workspaces where name = ${WORKSPACE}`,
-  )
-).rows;
 const people = (
   await db.execute<{ id: string; email: string }>(
     sql`select id, email from auth.users where email in ('mari@soroi.test', 'jaan@soroi.test', 'liis@soroi.test')`,
@@ -39,10 +39,8 @@ const owners = {
   jaan: userId("jaan"),
   liis: userId("liis"),
 };
-if (!workspace || !owners.mari || !owners.jaan || !owners.liis) {
-  throw new Error(
-    "No Acme workspace or demo people. Run `pnpm seed` in apps/account first.",
-  );
+if (!owners.mari || !owners.jaan || !owners.liis) {
+  throw new Error("No demo people. Run `pnpm seed` in apps/account first.");
 }
 
 const today = todayIn(ZONE);
@@ -118,32 +116,19 @@ const tripOf = (key: string) => trips.find((trip) => trip.key === key)!;
 
 await mkdir(CACHE, { recursive: true });
 
-// Out with the old demo data: every photo, album and Private password of the three people in Acme.
+// Out with the old demo data: every photo, album and Private password of the three people.
 const ownerIds = Object.values(owners) as string[];
 const old = await db
   .select({ id: media.id })
   .from(media)
-  .where(
-    and(eq(media.workspaceId, workspace.id), inArray(media.ownerId, ownerIds)),
-  );
-await db
-  .delete(album)
-  .where(
-    and(eq(album.workspaceId, workspace.id), inArray(album.ownerId, ownerIds)),
-  );
+  .where(inArray(media.ownerId, ownerIds));
+await db.delete(album).where(inArray(album.ownerId, ownerIds));
 await db
   .delete(media)
   .where(inArray(media.id, old.map((row) => row.id).concat(mediaId(0))));
 await Promise.all(old.map((row) => removeMediaFiles(row.id)));
 // Private starts without a password, so the demo shows its setup.
-await db
-  .delete(privateVault)
-  .where(
-    and(
-      eq(privateVault.workspaceId, workspace.id),
-      inArray(privateVault.ownerId, ownerIds),
-    ),
-  );
+await db.delete(privateVault).where(inArray(privateVault.ownerId, ownerIds));
 
 const idsByPicsum = new Map<string, string>();
 let count = 0;
@@ -171,7 +156,6 @@ async function add(
     declaredType: shot.type,
     lastModified: null,
     timeZone: ZONE,
-    workspaceId: workspace!.id,
     ownerId: owners[trip.owner]!,
     overrides: {
       takenAt: `${day} ${time}`,
@@ -261,14 +245,18 @@ for (const spec of albums) {
   const [row] = await db
     .insert(album)
     .values({
-      workspaceId: workspace.id,
       ownerId,
       title: spec.title,
       coverId: idsByPicsum.get(`${spec.owner}:${spec.cover}`) ?? null,
-      workspaceAccess: spec.workspaceAccess,
       shareToken: spec.shareToken ?? null,
     })
     .returning({ id: album.id });
+  const shares = Object.entries(spec.shares).map(([name, level]) => ({
+    albumId: row!.id,
+    userId: owners[name as keyof typeof owners]!,
+    level,
+  }));
+  if (shares.length > 0) await db.insert(albumShare).values(shares);
   const extra = (spec.extra?.picsum ?? [])
     .map((picsum) => idsByPicsum.get(`${spec.extra!.owner}:${picsum}`))
     .filter((id): id is string => Boolean(id));
@@ -288,5 +276,5 @@ for (const spec of albums) {
 
 await pool.end();
 console.info(
-  `\nSeeded ${count} photos and videos and ${albums.length} albums in ${WORKSPACE}.`,
+  `\nSeeded ${count} photos and videos and ${albums.length} albums.`,
 );

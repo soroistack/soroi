@@ -1,4 +1,6 @@
 import type { MrFilter } from "~/features/merge-requests/merge-requests";
+import { useState } from "react";
+import { ListFilter, matchesText } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useRepoHeader } from "~/features/browse/use-repo-header";
 import { mrNoun } from "~/features/linked/linked";
@@ -34,6 +36,17 @@ export function MrListPage({
   const canCreate =
     repo.role !== "read" && !repo.isMirror && repo.branches.length > 1;
   const noun = mrNoun(repo.linked?.provider ?? null);
+  const [query, setQuery] = useState("");
+  const shown = data.mergeRequests.filter((m) =>
+    matchesText(
+      query,
+      m.title,
+      `!${m.number}`,
+      m.sourceBranch,
+      m.targetBranch,
+      m.author,
+    ),
+  );
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -54,6 +67,13 @@ export function MrListPage({
             </Link>
           ))}
         </div>
+        {data.mergeRequests.length > 0 && (
+          <ListFilter
+            value={query}
+            onChange={setQuery}
+            placeholder={`Filter ${noun}s`}
+          />
+        )}
         {canCreate && (
           <Link
             href={newMrUrl(repo)}
@@ -74,7 +94,12 @@ export function MrListPage({
         </EmptyState>
       ) : (
         <ul className={`${panel} divide-line divide-y overflow-hidden`}>
-          {data.mergeRequests.map((m) => (
+          {shown.length === 0 && (
+            <li className="text-fg-subtle px-4 py-6 text-center text-sm">
+              No {noun} matches the filter.
+            </li>
+          )}
+          {shown.map((m) => (
             <MrRow
               key={m.number}
               repo={repo}

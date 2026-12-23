@@ -1,7 +1,7 @@
 import { currentAccount, signOut } from "~/features/account/session";
 
 // The Secrets web API: tRPC over HTTP with superjson bodies (`{ json }`).
-// Every request carries the phone's API token (`ss_…`) as `Authorization: Bearer`.
+// Every request carries the phone's API token (`sv_…`) as `Authorization: Bearer`.
 
 export type ApiErrorKind = "unauthorized" | "network" | "server";
 export type ApiError = Error & { kind: ApiErrorKind };

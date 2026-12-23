@@ -8,7 +8,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Soroi Design is for quick HTML prototypes. A prototype holds a brief and several options, each one complete HTML file that people compare, tweak by dragging and share. Call get_design_rules once, then create_prototype with 3 to 5 clearly different options when someone asks for ideas, or add_options and update_option to keep working on one. Read an option with get_option before you change it: people may have tweaked it by hand. Give the person the URL when you are done. Open pages update live.";
+  "Soroi Design shows boards of screens, like a Figma board: React + Tailwind screens next to each other that people look at and share. People do not edit them in the app; you make and change them. Call get_design_rules once. Build the board in a local folder and check it with get_preview_harness. Push it with push_board in one call when it is done, not after every change: pushes are rate limited. To change a board, get_board once, edit the local files, push once. Give the person the board URL.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =
@@ -23,7 +23,7 @@ function toCallToolResult(output: ToolOutput) {
 
 function createServer(ctx: ToolContext) {
   const server = new McpServer(
-    { name: "design", title: "Soroi Design", version: "0.2.0" },
+    { name: "design", title: "Soroi Design", version: "0.3.0" },
     { instructions: INSTRUCTIONS },
   );
   // With read access the write tools are not registered, so they are not listed and a call fails.

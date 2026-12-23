@@ -60,11 +60,7 @@ export function ApprovalDetail({ planId }: { planId: string }) {
         </span>
       </div>
       {plan.error ? <Alert>{plan.error}</Alert> : null}
-      <Card
-        brackets
-        title="What happens"
-        description="Exactly these changes run when you approve. The input cannot change after approval."
-      >
+      <Card brackets title="What happens">
         {plan.steps ? (
           <PlanEffects plan={plan} />
         ) : (
@@ -81,7 +77,7 @@ export function ApprovalDetail({ planId }: { planId: string }) {
         )}
       </Card>
       {plan.steps && started ? (
-        <Card title="Steps" description="Each step's status while it runs.">
+        <Card title="Steps">
           <ActionProgress planId={plan.id} />
         </Card>
       ) : null}

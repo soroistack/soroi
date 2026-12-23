@@ -25,7 +25,10 @@ export function NewProjectForm() {
   const create = useMutation(
     trpc.projects.create.mutationOptions({
       onSuccess: (result) =>
-        navigate({ to: "/p/$project", params: { project: result.slug } }),
+        navigate({
+          to: "/p/$project/connect",
+          params: { project: result.slug },
+        }),
     }),
   );
   const parsed = parseLocaleList(locales);

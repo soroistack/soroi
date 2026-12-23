@@ -20,8 +20,22 @@ describe("copies of the web app's code", () => {
     "money/settle.ts",
     "money/money.test.ts",
     "entries/days.ts",
+    "payments/pay-details.ts",
+    "payments/pay-details.test.ts",
+    "payments/qr.ts",
   ])("%s is the same", (path) => {
     expect(phone(path)).toBe(web(path));
+  });
+
+  it("entries-csv.ts differs only in its type import", () => {
+    const strip = (text: string) =>
+      text
+        .split("\n")
+        .filter((line) => !line.startsWith("import type { GroupData }"))
+        .join("\n");
+    expect(strip(phone("entries/entries-csv.ts"))).toBe(
+      strip(web("entries/entries-csv.ts")),
+    );
   });
 
   it("use-expense-form.ts differs only in its type import and note", () => {

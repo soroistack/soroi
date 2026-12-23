@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds and starts the checked-out commit on Dokkr's app server, as root, from /root/dokkr.
-# Run after `git fetch origin && git reset --hard origin/main` (the deploy workflow does both).
+# Builds and starts the checked-out commit on Deploy's app server, as root, from /root/soroi/apps/deploy.
+# The deploy-release workflow (repo root, release=true) checks out the commit and runs this with DOKKR_PREBUILT.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 

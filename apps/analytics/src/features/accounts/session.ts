@@ -1,3 +1,4 @@
+import { readPinnedApps } from "@soroi/suite";
 import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
@@ -8,6 +9,7 @@ import {
   viewerFromHeaders,
   workspacesFromHeaders,
 } from "~/features/accounts/server/service";
+import { pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
 // Server functions for route beforeLoad. They live outside server/ because route files import them.
@@ -16,12 +18,26 @@ export const getShell = createServerFn({ method: "GET" }).handler(async () => {
   const headers = getRequestHeaders();
   const viewer = await viewerFromHeaders(headers);
   if (!viewer) return { viewer, workspaces: [], baseUrl: env.BASE_URL };
-  const [workspaces, color] = await Promise.all([
+  const [workspaces, color, pinnedApps] = await Promise.all([
     workspacesFromHeaders(headers),
     colorFromHeaders(headers, viewer),
+    readPinnedApps(pool, viewer.id),
   ]);
-  return { viewer: { ...viewer, color }, workspaces, baseUrl: env.BASE_URL };
+  return {
+    viewer: { ...viewer, color, pinnedApps },
+    workspaces,
+    baseUrl: env.BASE_URL,
+  };
 });
+
+// The browser asks for this once per visit. The server render puts it in the query cache, so a
+// click to another page waits for no request. Signing in and switching workspaces reload the page.
+export const shellQuery = {
+  queryKey: ["shell"],
+  queryFn: () => getShell(),
+  staleTime: Infinity,
+  gcTime: Infinity,
+};
 
 export const requireViewer = createServerFn({ method: "GET" })
   .validator(z.object({ next: z.string() }))

@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Laptop } from "lucide-react";
 import { VaultItems } from "~/features/items/components/VaultItems";
+import { DownloadBackupButton } from "~/features/keys/components/DownloadBackupButton";
 import { VaultGate } from "~/features/keys/components/VaultGate";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -16,13 +17,16 @@ export function PersonalVaultPage() {
         title="Personal"
         description="Your own passwords. Only you can open them, on any workspace."
         actions={
-          <Link
+          <>
+            <DownloadBackupButton />
+            <Link
             to="/devices"
             className={buttonVariants({ variant: "secondary" })}
           >
             <Laptop />
             Devices
           </Link>
+          </>
         }
       />
       <VaultGate>

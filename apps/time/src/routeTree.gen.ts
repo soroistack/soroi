@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as MobileRouteImport } from './routes/mobile'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppCleanupRouteImport } from './routes/_app.cleanup'
@@ -26,6 +27,10 @@ import { Route as AppQuestionsIndexRouteImport } from './routes/_app.questions.i
 import { Route as AppQuestionsQuestionIdRouteImport } from './routes/_app.questions.$questionId'
 import { Route as AppTeamIndexRouteImport } from './routes/_app.team.index'
 import { Route as AppTeamUserIdRouteImport } from './routes/_app.team.$userId'
+import { Route as ApiMobileQuestionRouteImport } from './routes/api.mobile.question'
+import { Route as ApiMobileSignoutRouteImport } from './routes/api.mobile.signout'
+import { Route as ApiMobileSyncRouteImport } from './routes/api.mobile.sync'
+import { Route as ApiMobileTokenRouteImport } from './routes/api.mobile.token'
 import { Route as ApiTimerFixRouteImport } from './routes/api.timer.fix'
 import { Route as ApiTimerStartRouteImport } from './routes/api.timer.start'
 import { Route as ApiTimerStopRouteImport } from './routes/api.timer.stop'
@@ -43,6 +48,11 @@ const DesktopRoute = DesktopRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MobileRoute = MobileRouteImport.update({
+  id: '/mobile',
+  path: '/mobile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -115,6 +125,26 @@ const AppTeamUserIdRoute = AppTeamUserIdRouteImport.update({
   path: '/team/$userId',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiMobileQuestionRoute = ApiMobileQuestionRouteImport.update({
+  id: '/api/mobile/question',
+  path: '/api/mobile/question',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileSignoutRoute = ApiMobileSignoutRouteImport.update({
+  id: '/api/mobile/signout',
+  path: '/api/mobile/signout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileSyncRoute = ApiMobileSyncRouteImport.update({
+  id: '/api/mobile/sync',
+  path: '/api/mobile/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileTokenRoute = ApiMobileTokenRouteImport.update({
+  id: '/api/mobile/token',
+  path: '/api/mobile/token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTimerFixRoute = ApiTimerFixRouteImport.update({
   id: '/fix',
   path: '/fix',
@@ -140,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
+  '/mobile': typeof MobileRoute
   '/privacy': typeof PrivacyRoute
   '/cleanup': typeof AppCleanupRoute
   '/export': typeof AppExportRoute
@@ -151,6 +182,10 @@ export interface FileRoutesByFullPath {
   '/auth/$': typeof AuthSplatRoute
   '/questions/$questionId': typeof AppQuestionsQuestionIdRoute
   '/team/$userId': typeof AppTeamUserIdRoute
+  '/api/mobile/question': typeof ApiMobileQuestionRoute
+  '/api/mobile/signout': typeof ApiMobileSignoutRoute
+  '/api/mobile/sync': typeof ApiMobileSyncRoute
+  '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/timer/fix': typeof ApiTimerFixRoute
   '/api/timer/start': typeof ApiTimerStartRoute
   '/api/timer/stop': typeof ApiTimerStopRoute
@@ -161,6 +196,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
+  '/mobile': typeof MobileRoute
   '/privacy': typeof PrivacyRoute
   '/cleanup': typeof AppCleanupRoute
   '/export': typeof AppExportRoute
@@ -173,6 +209,10 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/questions/$questionId': typeof AppQuestionsQuestionIdRoute
   '/team/$userId': typeof AppTeamUserIdRoute
+  '/api/mobile/question': typeof ApiMobileQuestionRoute
+  '/api/mobile/signout': typeof ApiMobileSignoutRoute
+  '/api/mobile/sync': typeof ApiMobileSyncRoute
+  '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/timer/fix': typeof ApiTimerFixRoute
   '/api/timer/start': typeof ApiTimerStartRoute
   '/api/timer/stop': typeof ApiTimerStopRoute
@@ -185,6 +225,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
+  '/mobile': typeof MobileRoute
   '/privacy': typeof PrivacyRoute
   '/_app/cleanup': typeof AppCleanupRoute
   '/_app/export': typeof AppExportRoute
@@ -197,6 +238,10 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/questions/$questionId': typeof AppQuestionsQuestionIdRoute
   '/_app/team/$userId': typeof AppTeamUserIdRoute
+  '/api/mobile/question': typeof ApiMobileQuestionRoute
+  '/api/mobile/signout': typeof ApiMobileSignoutRoute
+  '/api/mobile/sync': typeof ApiMobileSyncRoute
+  '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/timer/fix': typeof ApiTimerFixRoute
   '/api/timer/start': typeof ApiTimerStartRoute
   '/api/timer/stop': typeof ApiTimerStopRoute
@@ -210,6 +255,7 @@ export interface FileRouteTypes {
     | '/'
     | '/desktop'
     | '/mcp'
+    | '/mobile'
     | '/privacy'
     | '/cleanup'
     | '/export'
@@ -221,6 +267,10 @@ export interface FileRouteTypes {
     | '/auth/$'
     | '/questions/$questionId'
     | '/team/$userId'
+    | '/api/mobile/question'
+    | '/api/mobile/signout'
+    | '/api/mobile/sync'
+    | '/api/mobile/token'
     | '/api/timer/fix'
     | '/api/timer/start'
     | '/api/timer/stop'
@@ -231,6 +281,7 @@ export interface FileRouteTypes {
   to:
     | '/desktop'
     | '/mcp'
+    | '/mobile'
     | '/privacy'
     | '/cleanup'
     | '/export'
@@ -243,6 +294,10 @@ export interface FileRouteTypes {
     | '/'
     | '/questions/$questionId'
     | '/team/$userId'
+    | '/api/mobile/question'
+    | '/api/mobile/signout'
+    | '/api/mobile/sync'
+    | '/api/mobile/token'
     | '/api/timer/fix'
     | '/api/timer/start'
     | '/api/timer/stop'
@@ -254,6 +309,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/desktop'
     | '/mcp'
+    | '/mobile'
     | '/privacy'
     | '/_app/cleanup'
     | '/_app/export'
@@ -266,6 +322,10 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/questions/$questionId'
     | '/_app/team/$userId'
+    | '/api/mobile/question'
+    | '/api/mobile/signout'
+    | '/api/mobile/sync'
+    | '/api/mobile/token'
     | '/api/timer/fix'
     | '/api/timer/start'
     | '/api/timer/stop'
@@ -278,11 +338,16 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   DesktopRoute: typeof DesktopRoute
   McpRoute: typeof McpRoute
+  MobileRoute: typeof MobileRoute
   PrivacyRoute: typeof PrivacyRoute
   ApiExportRoute: typeof ApiExportRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiTimerRoute: typeof ApiTimerRouteWithChildren
   AuthSplatRoute: typeof AuthSplatRoute
+  ApiMobileQuestionRoute: typeof ApiMobileQuestionRoute
+  ApiMobileSignoutRoute: typeof ApiMobileSignoutRoute
+  ApiMobileSyncRoute: typeof ApiMobileSyncRoute
+  ApiMobileTokenRoute: typeof ApiMobileTokenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -307,6 +372,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mobile': {
+      id: '/mobile'
+      path: '/mobile'
+      fullPath: '/mobile'
+      preLoaderRoute: typeof MobileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -407,6 +479,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTeamUserIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/mobile/question': {
+      id: '/api/mobile/question'
+      path: '/api/mobile/question'
+      fullPath: '/api/mobile/question'
+      preLoaderRoute: typeof ApiMobileQuestionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/signout': {
+      id: '/api/mobile/signout'
+      path: '/api/mobile/signout'
+      fullPath: '/api/mobile/signout'
+      preLoaderRoute: typeof ApiMobileSignoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/sync': {
+      id: '/api/mobile/sync'
+      path: '/api/mobile/sync'
+      fullPath: '/api/mobile/sync'
+      preLoaderRoute: typeof ApiMobileSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/token': {
+      id: '/api/mobile/token'
+      path: '/api/mobile/token'
+      fullPath: '/api/mobile/token'
+      preLoaderRoute: typeof ApiMobileTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/timer/fix': {
       id: '/api/timer/fix'
       path: '/fix'
@@ -484,11 +584,16 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   DesktopRoute: DesktopRoute,
   McpRoute: McpRoute,
+  MobileRoute: MobileRoute,
   PrivacyRoute: PrivacyRoute,
   ApiExportRoute: ApiExportRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiTimerRoute: ApiTimerRouteWithChildren,
   AuthSplatRoute: AuthSplatRoute,
+  ApiMobileQuestionRoute: ApiMobileQuestionRoute,
+  ApiMobileSignoutRoute: ApiMobileSignoutRoute,
+  ApiMobileSyncRoute: ApiMobileSyncRoute,
+  ApiMobileTokenRoute: ApiMobileTokenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

@@ -29,3 +29,8 @@ export const personUpdateInput = personRef.extend({
   name: personInput.shape.name.optional(),
   userId: z.uuid().nullish(),
 });
+
+export const personInviteInput = groupRef.extend({
+  email: z.email("Enter a valid e-mail address.").max(254),
+  name: z.string().trim().max(80).nullish(),
+});

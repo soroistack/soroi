@@ -1,4 +1,6 @@
 import type { IssueDetail, Lookups } from "~/features/issues/use-board-data";
+import { useState } from "react";
+import { ConfirmDialog } from "@soroi/ui";
 import { displayName } from "~/features/accounts/accounts";
 import { Avatar } from "~/ui/Avatar";
 import { Icon } from "~/ui/Icon";
@@ -19,6 +21,7 @@ export function CommentItem({
 }) {
   const now = useNow();
   const author = lookup.member.get(comment.authorId) ?? null;
+  const [confirming, setConfirming] = useState(false);
   return (
     <li className="group flex gap-3">
       <Avatar user={author} size="md" />
@@ -35,9 +38,7 @@ export function CommentItem({
             <button
               type="button"
               aria-label="Delete comment"
-              onClick={() => {
-                if (window.confirm("Delete this comment?")) onDelete();
-              }}
+              onClick={() => setConfirming(true)}
               className="rounded-chip text-fg-subtle hover:text-danger ml-auto grid size-6 cursor-pointer place-items-center opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
             >
               <Icon name="trash" className="size-3.5" />
@@ -46,6 +47,14 @@ export function CommentItem({
         </p>
         <Markdown text={comment.body} />
       </div>
+      {confirming && (
+        <ConfirmDialog
+          title="Delete this comment?"
+          confirmLabel="Delete comment"
+          onConfirm={onDelete}
+          onClose={() => setConfirming(false)}
+        />
+      )}
     </li>
   );
 }

@@ -8,7 +8,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Soroi Photos keeps each person's photos and videos in a workspace, with albums they can share. Find photos with search_photos; look at one with get_photo, which returns the picture. Label photos with describe_photos so search finds what is in them: to label a library, page through search_photos with unlabeled: true. Make and fill albums with create_album and add_to_album. Give the user the links from the answers.";
+  "Soroi Photos keeps each person's own photos and videos, with albums they can share with people. Find photos with search_photos; look at one with get_photo, which returns the picture. Label photos with describe_photos so search finds what is in them: to label a library, page through search_photos with unlabeled: true. Make and fill albums with create_album and add_to_album. Give the user the links from the answers.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =
@@ -85,7 +85,6 @@ export async function handleMcpRequest(request: Request) {
     db,
     actor: {
       userId: claims.userId,
-      workspaceId: claims.workspaceId,
       canWrite: claims.access === "write",
     },
     baseUrl: env.BASE_URL,

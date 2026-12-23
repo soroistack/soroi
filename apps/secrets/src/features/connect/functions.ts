@@ -5,8 +5,9 @@ import { auth } from "~/platform/auth";
 
 // An API token for the desktop or phone app, bound to the current workspace. The token alone
 // opens nothing: the vault still needs the master password and the secret key on the device.
-// Needs a sign-in in the last 15 minutes, or the password. Else it returns reauth_required.
-async function makeToken(name: string, password?: string) {
+// Needs a sign-in in the last 15 minutes. Else it returns reauth_required, and the page sends
+// the person to Account's /reauth.
+async function makeToken(name: string) {
   const current = await auth.workspaces.current();
   const user = await auth.user();
   if (!current || !user) {
@@ -17,7 +18,6 @@ async function makeToken(name: string, password?: string) {
     workspaceId: current.workspace.id,
     scopes: ["secrets"],
     expiresInDays: 365,
-    password,
   });
   if (!result.ok) return result;
   return {
@@ -28,22 +28,22 @@ async function makeToken(name: string, password?: string) {
   };
 }
 
-export const connectDesktop = createServerFn({ method: "POST" })
-  .validator((data: { password?: string }) => data)
-  .handler(async ({ data }) => {
-    const result = await makeToken("Soroi Secrets desktop", data.password);
+export const connectDesktop = createServerFn({ method: "POST" }).handler(
+  async () => {
+    const result = await makeToken("Soroi Secrets desktop");
     if (!result.ok) return result;
     return { ...result, code: null };
-  });
+  },
+);
 
 // The phone gets a one-time code. Only the app with the PKCE verifier turns it into the token.
 export const connectMobile = createServerFn({ method: "POST" })
-  .validator((data: { challenge: string; password?: string }) => data)
+  .validator((data: { challenge: string }) => data)
   .handler(async ({ data }) => {
     if (!isChallenge(data.challenge)) {
       return { ok: false as const, error: "forbidden" as const };
     }
-    const result = await makeToken("Soroi Secrets phone", data.password);
+    const result = await makeToken("Soroi Secrets phone");
     if (!result.ok) return result;
     const code = putGrant(
       { token: result.token, workspace: result.workspace, email: result.email },

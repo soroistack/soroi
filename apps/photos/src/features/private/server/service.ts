@@ -19,10 +19,7 @@ import {
 import { privateVault } from "~/features/private/server/schema";
 
 function vaultOf(actor: Actor) {
-  return and(
-    eq(privateVault.workspaceId, actor.workspaceId),
-    eq(privateVault.ownerId, actor.userId),
-  );
+  return eq(privateVault.ownerId, actor.userId);
 }
 
 export async function hasPassword(db: DbOrTx, actor: Actor) {
@@ -47,7 +44,6 @@ export async function createPassword(
   const [row] = await db
     .insert(privateVault)
     .values({
-      workspaceId: actor.workspaceId,
       ownerId: actor.userId,
       passwordHash: await hashPassword(password),
     })

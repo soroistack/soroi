@@ -9,7 +9,6 @@ export interface FoundItem {
   username: string;
   fields: string[];
   ref: string;
-  endToEnd: boolean;
 }
 
 const text = (value: unknown, max = 500) =>
@@ -32,6 +31,5 @@ export function cleanFoundItems(output: unknown): FoundItem[] {
       typeof field === "string" ? field : (field as { id?: unknown })?.id,
     )),
     ref: text(item.ref),
-    endToEnd: true,
   }));
 }

@@ -1,5 +1,6 @@
 import type { DocNode } from "~/features/doc/doc";
 import type { Refs } from "~/features/doc/html";
+import type { PlainPart } from "~/features/doc/plain";
 import { useEffect, useRef, useState } from "react";
 import { notificationAsync, NotificationFeedbackType } from "expo-haptics";
 import { router, Stack, useLocalSearchParams } from "expo-router";
@@ -13,12 +14,13 @@ import {
 import Animated, { FadeIn } from "react-native-reanimated";
 import { sameDoc } from "~/features/doc/doc";
 import { editableHtml } from "~/features/doc/html";
-import { plainText } from "~/features/doc/plain";
+import { plainParts } from "~/features/doc/plain";
 import { PageActions } from "~/features/pages/components/PageActions";
 import { PlainEditor } from "~/features/pages/components/PlainEditor";
 import { ReadOnlyPage } from "~/features/pages/components/ReadOnlyPage";
 import { editorRefs, imageSizes } from "~/features/pages/editor-refs";
 import { inExpoGo } from "~/features/pages/expo-go";
+import { PlanBar } from "~/features/plan/components/PlanBar";
 import { deletePage, getPage, pageTitles } from "~/features/store/db";
 import { usePage } from "~/features/store/use-pages";
 import { currentAccount } from "~/features/sync/sync-state";
@@ -26,7 +28,7 @@ import { easeOut, fonts, useColors } from "~/features/theme/theme";
 
 type Prepared =
   | { kind: "rich"; html: string | null; refs: Refs; key: number }
-  | { kind: "plain"; text: string | null; key: number };
+  | { kind: "plain"; parts: PlainPart[] | null; key: number };
 
 // Expo Go lacks the native editor module, and loading it there crashes. It loads only in the app build.
 const RichEditor = inExpoGo
@@ -62,7 +64,7 @@ export function PageScreen() {
       shown.current = current.doc;
       setPrepared((p) => ({
         kind: "plain",
-        text: plainText(current.doc),
+        parts: plainParts(current.doc),
         key: (p?.key ?? 0) + 1,
       }));
       return;
@@ -114,7 +116,9 @@ export function PageScreen() {
     <View style={styles.screen}>
       <Stack.Screen
         options={{
-          headerRight: () => <PageActions onDelete={confirmDelete} />,
+          headerRight: () => (
+            <PageActions pageId={id} onDelete={confirmDelete} />
+          ),
         }}
       />
       {!page ? (
@@ -122,41 +126,44 @@ export function PageScreen() {
           This page was deleted.
         </Text>
       ) : !prepared ? null : (
-        <Animated.View
-          key={prepared.key}
-          entering={FadeIn.duration(160).easing(easeOut)}
-          style={styles.screen}
-        >
-          {prepared.kind === "plain" ? (
-            prepared.text === null ? (
-              <ReadOnlyPage
-                page={page}
-                notice="Expo Go edits plain pages only. Formatted pages open for editing in the app build."
-              />
+        <>
+          {page.plan ? <PlanBar pageId={id} plan={page.plan} /> : null}
+          <Animated.View
+            key={prepared.key}
+            entering={FadeIn.duration(160).easing(easeOut)}
+            style={styles.screen}
+          >
+            {prepared.kind === "plain" ? (
+              prepared.parts === null ? (
+                <ReadOnlyPage
+                  page={page}
+                  notice="Expo Go edits text and photos only. Formatted pages open for editing in the app build."
+                />
+              ) : (
+                <PlainEditor
+                  page={page}
+                  parts={prepared.parts}
+                  isNew={isNew === "1"}
+                  onDoc={(doc) => {
+                    shown.current = doc;
+                  }}
+                />
+              )
+            ) : prepared.html === null || !RichEditor ? (
+              <ReadOnlyPage page={page} />
             ) : (
-              <PlainEditor
+              <RichEditor
                 page={page}
-                text={prepared.text}
+                html={prepared.html}
+                refs={prepared.refs}
                 isNew={isNew === "1"}
                 onDoc={(doc) => {
                   shown.current = doc;
                 }}
               />
-            )
-          ) : prepared.html === null || !RichEditor ? (
-            <ReadOnlyPage page={page} />
-          ) : (
-            <RichEditor
-              page={page}
-              html={prepared.html}
-              refs={prepared.refs}
-              isNew={isNew === "1"}
-              onDoc={(doc) => {
-                shown.current = doc;
-              }}
-            />
-          )}
-        </Animated.View>
+            )}
+          </Animated.View>
+        </>
       )}
     </View>
   );

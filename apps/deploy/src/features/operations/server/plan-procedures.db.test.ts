@@ -116,6 +116,13 @@ describe.skipIf(!databaseUrl)("createPlanProcedures (database)", () => {
 
   afterAll(async () => {
     const { db, Workspace, drizzle, pool } = modules;
+    const { ApprovalStepUp } =
+      await import("~/features/operations/server/schema");
+    if (userIds.length > 0) {
+      await db
+        .delete(ApprovalStepUp)
+        .where(drizzle.inArray(ApprovalStepUp.sessionId, userIds));
+    }
     if (workspaceIds.length > 0)
       await db
         .delete(Workspace)
@@ -159,10 +166,24 @@ describe.skipIf(!databaseUrl)("createPlanProcedures (database)", () => {
     expect(executed).toContain(response.plan.id);
   });
 
-  it("asks for a recent sign-in before it confirms", async () => {
+  it("confirms without a recent sign-in on the default approval level", async () => {
+    const { caller } = await createUser(null);
+    const planned = await caller.wipes.plan({
+      operation: "test.wipe",
+      input: { target: "disk" },
+    });
+    const confirmed = await caller.wipes.confirm({ planId: planned.plan.id });
+    expect(confirmed.plan.status).toBe("executed");
+  });
+
+  it("asks for a recent sign-in before it confirms on all + 2FA", async () => {
     const hourAgo = new Date(Date.now() - 3_600_000);
     for (const reauthAt of [hourAgo, null]) {
-      const { caller } = await createUser(reauthAt);
+      const { caller, workspace } = await createUser(reauthAt);
+      await modules.db
+        .update(modules.Workspace)
+        .set({ approvalLevel: "all_2fa" })
+        .where(modules.drizzle.eq(modules.Workspace.id, workspace.id));
       const planned = await caller.wipes.plan({
         operation: "test.wipe",
         input: { target: "disk" },

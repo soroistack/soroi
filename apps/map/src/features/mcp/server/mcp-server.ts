@@ -66,7 +66,6 @@ export async function handleMcpRequest(request: Request) {
     db,
     actor: {
       userId: claims.userId,
-      workspaceId: claims.workspaceId,
       canWrite: claims.access === "write",
     },
     baseUrl: env.BASE_URL,

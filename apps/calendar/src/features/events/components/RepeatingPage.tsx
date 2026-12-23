@@ -53,7 +53,9 @@ export function RepeatingPage() {
     | null
   >(null);
   const byId = new Map(list.calendars.map((row) => [row.id, row]));
-  const ownCalendar = list.listed.find((row) => row.role === "owner")!;
+  const ownCalendar = list.listed.find(
+    (row) => row.role === "owner" && !row.feed,
+  )!;
   const ended = data.filter((row) => row.next === null);
   const birthdays = data.filter(
     (row) => row.kind === "birthday" && row.next !== null,
@@ -77,7 +79,9 @@ export function RepeatingPage() {
             name: row.title,
             date: keyOfUtc(row.seriesStart),
             yearKnown: row.birthYearKnown,
-            readOnly: byId.get(row.calendarId)?.role === "view",
+            readOnly:
+              byId.get(row.calendarId)?.role === "view" ||
+              byId.get(row.calendarId)?.feed === true,
           }
         : {
             eventId: null,
@@ -104,9 +108,18 @@ export function RepeatingPage() {
                   row.next &&
                     ageOn(row.seriesStart, row.next, row.birthYearKnown),
                 )
-              : ruleLabel(row, timeZone)
+              : ruleLabel(row, timeZone, session.timeFormat === "12h")
           }
-          next={row.next && nextLabel(row.next, row.allDay, timeZone, today)}
+          next={
+            row.next &&
+            nextLabel(
+              row.next,
+              row.allDay,
+              timeZone,
+              today,
+              session.timeFormat === "12h",
+            )
+          }
           calendarName={calendar?.name ?? ""}
           hue={hueStyle(calendar?.color ?? "sky")}
           onOpen={() =>

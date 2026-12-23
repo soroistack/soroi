@@ -12,10 +12,26 @@ export function accountLoginUrl(href: string) {
   return accountUrl(`/login?next=${encodeURIComponent(back)}`);
 }
 
+// The Account sign-up page. A new person lands on `href` afterwards, like after a login.
+export function accountSignupUrl(href: string) {
+  const back = new URL(href, appUrl("deploy", SOROI_DOMAIN)).toString();
+  return accountUrl(`/signup?next=${encodeURIComponent(back)}`);
+}
+
 // Where Soroi Account confirms it is still the same person, before a sensitive action.
 export function accountReauthUrl(href: string) {
   const back = new URL(href, appUrl("deploy", SOROI_DOMAIN)).toString();
   return accountUrl(`/reauth?next=${encodeURIComponent(back)}`);
+}
+
+// Where Deploy has Soroi Account confirm the login of this browser. Absolute, so the client
+// router leaves the page: /unlock is a server route.
+export function unlockUrl(path: string) {
+  return appUrl(
+    "deploy",
+    SOROI_DOMAIN,
+    `/unlock?next=${encodeURIComponent(path)}`,
+  );
 }
 
 // Accepts only same-site paths, so a crafted link cannot send a user to another site after sign-in.

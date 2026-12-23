@@ -20,7 +20,7 @@ export function signUnlockToken(
   now = new Date(),
 ) {
   const expires = Math.floor(now.getTime() / 1000) + UNLOCK_SECONDS;
-  const payload = `${actor.userId}.${actor.workspaceId}.${expires}`;
+  const payload = `${actor.userId}.${expires}`;
   return `${payload}.${signature(secret, payload)}`;
 }
 
@@ -32,22 +32,14 @@ export function verifyUnlockToken(
 ) {
   if (!token) return false;
   const parts = token.split(".");
-  if (parts.length !== 4) return false;
-  const [userId, workspaceId, expires, given] = parts as [
-    string,
-    string,
-    string,
-    string,
-  ];
-  const expected = Buffer.from(
-    signature(secret, `${userId}.${workspaceId}.${expires}`),
-  );
+  if (parts.length !== 3) return false;
+  const [userId, expires, given] = parts as [string, string, string];
+  const expected = Buffer.from(signature(secret, `${userId}.${expires}`));
   const actual = Buffer.from(given);
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected))
     return false;
   return (
     userId === actor.userId &&
-    workspaceId === actor.workspaceId &&
     Number(expires) > Math.floor(now.getTime() / 1000)
   );
 }

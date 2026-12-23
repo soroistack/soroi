@@ -10,19 +10,11 @@ import { deleteGroup } from "~/features/groups/server/service";
 import { db, pool } from "~/platform/db";
 import { entry, group, person } from "~/platform/schema";
 
-// Demo groups in Acme. The people and the workspace come from the account seed: run `pnpm seed` in apps/account first.
+// Demo groups of Mari, Jaan and Liis. The people come from the account seed: run `pnpm seed` in apps/account first.
 // Fixed group and person ids make a second run replace the demo data and keep links stable.
-const WORKSPACE = "Acme";
 const id = (n: number) =>
   `5b170000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`;
 
-const [workspace] = (
-  await db.execute<{ id: string }>(
-    sql`select id from auth.workspaces where name = ${WORKSPACE}`,
-  )
-).rows;
-if (!workspace)
-  throw new Error("No Acme workspace. Run `pnpm seed` in apps/account first.");
 const users = Object.fromEntries(
   (
     await db.execute<{ id: string; email: string }>(
@@ -34,7 +26,7 @@ if (!users.mari || !users.jaan || !users.liis)
   throw new Error(
     "No Mari, Jaan or Liis. Run `pnpm seed` in apps/account first.",
   );
-const actor = { userId: users.mari, workspaceId: workspace.id };
+const actor = { userId: users.mari };
 
 type Person = { id: string; name: string; userId?: string };
 type DemoGroup = {
@@ -261,7 +253,6 @@ const actorOf = (personId: string | undefined, via?: string) => ({
 for (const item of groups) {
   await db.insert(group).values({
     id: item.id,
-    workspaceId: workspace.id,
     name: item.name,
     currency: item.currency,
     createdBy: users.mari,
@@ -335,4 +326,4 @@ await db.execute(sql`
 `);
 
 await pool.end();
-console.info(`Seeded ${groups.length} groups in ${WORKSPACE}.`);
+console.info(`Seeded ${groups.length} groups.`);

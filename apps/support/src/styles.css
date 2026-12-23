@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "@soroi/ui/theme.css";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* The Soroi theme comes from @soroi/ui. Chat adds a blue accent. */
+:root {
+  --accent: oklch(0.5 0.13 260);
+  --accent-ink: oklch(0.98 0.015 260);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: oklch(0.8 0.1 260);
+    --accent-ink: oklch(0.2 0.04 260);
+  }
+}
+
+/* Native option lists take the page colours, so text never sits on a background of the same colour. */
+select option,
+select optgroup {
+  background-color: var(--surface);
+  color: var(--fg);
+}

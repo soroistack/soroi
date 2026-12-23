@@ -5,7 +5,7 @@ import { fonts, useColors } from "~/features/theme/theme";
 
 const LOGO = require("../../../../assets/icon.png");
 
-/** The logo, the app name and the workspace, as on top of the Soroi Desktop windows. */
+/** The logo, the app name and the account, as on top of the Soroi Desktop windows. */
 export function AppHeader({
   subtitle,
   actions,

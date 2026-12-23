@@ -42,3 +42,5 @@ pnpm dev               # http://map.soroi.localhost:3175
 | Bus positions          | Tallinn transport GPS feed              | Open data |
 
 Other countries and more Estonian sources: `docs/traffic-sources.md`.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

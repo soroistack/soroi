@@ -39,7 +39,11 @@ export type EditState = {
 
 const PAGE_ROWS = 20;
 
-export function useSheetCommands(wb: WorkbookState, focusGrid: () => void) {
+export function useSheetCommands(
+  wb: WorkbookState,
+  focusGrid: () => void,
+  onNewTab: () => void,
+) {
   const [selection, setSelection] = useState<Selection>(START);
   const [edit, setEdit] = useState<EditState | null>(null);
   const copied = useRef<Copied | null>(null);
@@ -200,12 +204,19 @@ export function useSheetCommands(wb: WorkbookState, focusGrid: () => void) {
           setSelection({ anchor: { row: 0, col: 0 }, focus: last });
         },
         home: () => select({ row: 0, col: 0 }),
+        // Browsers keep Ctrl+T, so this works only where the page gets it, as in the Mac app.
+        t: onNewTab,
       };
       const action = run[lower];
       if (action) {
         event.preventDefault();
         action();
       }
+      return;
+    }
+    if (key === "F11" && event.shiftKey) {
+      event.preventDefault();
+      onNewTab();
       return;
     }
     switch (key) {

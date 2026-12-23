@@ -14,6 +14,9 @@ export const Route = createFileRoute("/_app/")({
       context.queryClient.ensureQueryData(
         context.trpc.groups.members.queryOptions(),
       ),
+      context.queryClient.ensureQueryData(
+        context.trpc.payments.mine.queryOptions(),
+      ),
     ]);
   },
   head: ({ match }) =>

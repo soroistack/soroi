@@ -89,6 +89,7 @@
     "for-direction": "error",
     "getter-return": "off",
     "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
+    "no-alert": "error",
     "no-array-constructor": "error",
     "no-async-promise-executor": "error",
     "no-case-declarations": "error",

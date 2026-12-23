@@ -1,5 +1,3 @@
-import type { SecretKind } from "~/features/secrets/secret-kinds";
-
 export type RotationRow = {
   accessId: string;
   userId: string;
@@ -8,11 +6,8 @@ export type RotationRow = {
   revokedAt: Date;
   projectId: string;
   projectName: string;
-  secretId: string;
-  // Null for end-to-end items: the server cannot read their names.
-  secretName: string | null;
-  kind: SecretKind | null;
-  encrypted: boolean;
+  // Item names are encrypted, so the browser looks them up by id.
+  itemId: string;
   valueChangedAt: Date;
   opened: number;
   lastOpenedAt: Date | null;

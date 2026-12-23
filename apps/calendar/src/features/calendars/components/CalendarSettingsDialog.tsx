@@ -5,16 +5,15 @@ import { Button, ConfirmButton, Modal, TextField } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ColorPicker } from "~/features/calendars/components/ColorPicker";
+import { FeedSection } from "~/features/calendars/components/FeedSection";
 import { SharingSection } from "~/features/calendars/components/SharingSection";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function CalendarSettingsDialog({
   calendar,
-  workspaceName,
   onClose,
 }: {
   calendar: VisibleCalendarRow;
-  workspaceName: string;
   onClose: () => void;
 }) {
   const trpc = useTRPC();
@@ -75,7 +74,8 @@ export function CalendarSettingsDialog({
           Save name and colour
         </Button>
       </form>
-      <SharingSection calendarId={calendar.id} workspaceName={workspaceName} />
+      {calendar.feed ? <FeedSection calendar={calendar} /> : null}
+      <SharingSection calendarId={calendar.id} />
       <div className="border-line flex items-center gap-3 border-t pt-4">
         <p className="text-fg-subtle text-caption flex-1">
           Deleting removes its events for everyone who sees it.

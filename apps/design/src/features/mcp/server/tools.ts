@@ -2,30 +2,34 @@ import type { McpActor } from "~/features/mcp/server/mcp-actor";
 import type { Access } from "~/features/prototypes/prototypes";
 import type { DbOrTx } from "~/platform/db";
 import { z } from "zod/v4";
+import { waitSeconds } from "~/features/mcp/server/rate-limit";
 import {
   composeDesignRules,
   RULE_TOPICS,
 } from "~/features/middleware/design-rules";
+import harness from "~/features/middleware/preview-harness.html?raw";
 import {
   briefSchema,
   canEdit,
-  htmlSchema,
-  MAX_OPTIONS,
+  codeSchema,
+  componentNameSchema,
+  heightSchema,
+  MAX_COMPONENTS,
+  MAX_SCREENS,
   noteSchema,
-  optionNameSchema,
+  screenNameSchema,
+  sectionSchema,
+  stylesSchema,
   titleSchema,
+  widthSchema,
 } from "~/features/prototypes/prototypes";
+import { pushErrors } from "~/features/prototypes/server/push-check";
 import {
   accessTo,
-  addOptions,
+  applyPush,
   createPrototype,
-  deleteOption,
-  getOption,
+  getBoard,
   listPrototypes,
-  optionAccess,
-  optionsOf,
-  saveOption,
-  updatePrototype,
 } from "~/features/prototypes/server/service";
 
 export interface ToolContext {
@@ -54,67 +58,83 @@ function defineTool<TInput>(tool: McpTool<TInput>) {
   return tool;
 }
 
-const HTML_RULES =
-  "One complete HTML document per option: <!doctype html>, CSS in a <style> tag, no build step. Lay out with flexbox or grid and the gap property, and give boxes padding instead of empty spacer elements: people fix spacing and alignment by dragging in the editor, and that works on gap, padding, margin and flex alignment. Avoid absolute positioning for layout. Scripts run only in preview, not while people tweak, so the page must look right without JavaScript. Fonts from Google Fonts by <link> are fine. Images by https URL or inline SVG.";
-
-const prototypeField = z.uuid().describe("The prototype id.");
-const optionField = z.uuid().describe("The option id.");
-
-const optionInput = z.object({
-  name: optionNameSchema
-    .optional()
-    .describe(
-      'Short name, like "Option A" or "Split hero". Default: next letter.',
-    ),
-  note: noteSchema
-    .optional()
-    .describe("One line on the idea of this option, shown under its preview."),
-  html: htmlSchema.describe(HTML_RULES),
-});
+const boardField = z.uuid().describe("The board id.");
 
 function who(ctx: ToolContext) {
   return { userId: ctx.actor.userId, workspaceId: ctx.actor.workspaceId };
 }
 
-function author(ctx: ToolContext) {
-  return { userId: ctx.actor.userId, via: ctx.actor.clientName };
-}
-
-function prototypeUrl(ctx: ToolContext, id: string) {
+function boardUrl(ctx: ToolContext, id: string) {
   return `${ctx.baseUrl}/p/${id}`;
 }
 
-function optionUrl(ctx: ToolContext, prototypeId: string, optionId: string) {
-  return `${ctx.baseUrl}/p/${prototypeId}/o/${optionId}`;
-}
-
-const notFound = (what: string): ToolOutput => ({
+const notFound: ToolOutput = {
   isError: true,
-  text: `No ${what} with that id, or you have no access to it. Call list_prototypes.`,
-});
+  text: "No board with that id, or you have no access to it. Call list_boards.",
+};
 
 const viewOnly: ToolOutput = {
   isError: true,
-  text: "This prototype was shared with view access only. Ask its owner for an edit link, or make your own prototype.",
+  text: "This board was shared with view access only. Ask its owner for an edit link, or push a board of your own.",
 };
-
-async function editable(ctx: ToolContext, prototypeId: string) {
-  const found = await accessTo(ctx.db, prototypeId, who(ctx));
-  if (!found) return { error: notFound("prototype") };
-  if (!canEdit(found.access)) return { error: viewOnly };
-  return { found };
-}
 
 function accessText(access: Access) {
   return access === "owner" ? "workspace" : `shared, ${access}`;
 }
+
+function limited(ctx: ToolContext, kind: "read" | "write"): ToolOutput | null {
+  const wait = waitSeconds(ctx.actor.userId, kind);
+  if (wait === 0) return null;
+  return {
+    isError: true,
+    text:
+      kind === "write"
+        ? `Too many pushes. Finish the design locally with the preview harness and push the whole board once. Try again in ${wait} seconds.`
+        : `Too many reads. Keep the board in local files and read it again in ${wait} seconds.`,
+  };
+}
+
+const screenInput = z.object({
+  name: screenNameSchema.describe(
+    'The screen\'s name on the board, like "Home" or "Checkout, empty cart". Pushing an existing name replaces that screen.',
+  ),
+  code: codeSchema.describe(
+    "A React module in TSX with a default export. Style with Tailwind classes. Import react and the board's components only.",
+  ),
+  note: noteSchema.optional().describe("One line on what the screen shows."),
+  section: sectionSchema
+    .optional()
+    .describe(
+      'Screens with the same section sit in one row, like "Onboarding" or "Phone". Default: no section.',
+    ),
+  width: widthSchema
+    .optional()
+    .describe(
+      "Frame width in px: 1440 desktop (default), 768 tablet, 390 phone.",
+    ),
+  height: heightSchema
+    .nullable()
+    .optional()
+    .describe(
+      "Fixed frame height in px, like 844 for a phone screen. Null or left out: as tall as the content.",
+    ),
+});
+
+const componentInput = z.object({
+  name: componentNameSchema.describe(
+    'File name without extension, like "Button". Screens import it as "./components/Button" or all at once from "./components".',
+  ),
+  code: codeSchema.describe(
+    "A React module in TSX that exports the component.",
+  ),
+});
 
 export const tools: McpTool[] = [
   defineTool({
     name: "get_design_rules",
     title: "Get design rules",
     description:
-      "The rules every option must follow: how to write the HTML so people can tweak it, and the design quality rules. Call it once before you make options. Pass a topic to read one reference file.",
+      "How Soroi Design boards work (React + Tailwind screens, local work, one push) and the design quality rules. Call it once before you design. Pass a topic to read one reference file.",
     write: false,
     input: z.object({
       topic: z
@@ -127,10 +147,22 @@ export const tools: McpTool[] = [
   }),
 
   defineTool({
-    name: "list_prototypes",
-    title: "List prototypes",
+    name: "get_preview_harness",
+    title: "Get the local preview harness",
     description:
-      "The prototypes of this workspace and the ones other people shared with this person, with their options (no HTML).",
+      "A preview.html file for the local board folder. It renders the screens like Soroi Design does, so you can check and screenshot them before you push. Save it next to board.json.",
+    write: false,
+    input: z.object({}),
+    async run() {
+      return { text: harness };
+    },
+  }),
+
+  defineTool({
+    name: "list_boards",
+    title: "List boards",
+    description:
+      "The boards of this workspace and the ones shared with this person, with their screen names (no code).",
     write: false,
     input: z.object({}),
     async run(ctx) {
@@ -138,45 +170,52 @@ export const tools: McpTool[] = [
       const rows = [...own, ...shared].map((row) => ({
         id: row.id,
         title: row.title,
+        version: row.version,
         access: accessText(row.access),
-        url: prototypeUrl(ctx, row.id),
-        options: row.options.map((item) => ({ id: item.id, name: item.name })),
+        url: boardUrl(ctx, row.id),
+        screens: row.screens.map((item) => item.name),
       }));
       return {
         text:
           rows.length === 0
-            ? "No prototypes yet. Make one with create_prototype."
-            : `${rows.length} prototypes.`,
+            ? "No boards yet. Design one locally, then push it with push_board."
+            : `${rows.length} boards.`,
         data: rows,
       };
     },
   }),
 
   defineTool({
-    name: "get_prototype",
-    title: "Get a prototype",
+    name: "get_board",
+    title: "Get a board",
     description:
-      "A prototype's title, brief and options with their notes and versions. Call get_option for an option's HTML.",
+      "A whole board in one read: title, brief, styles, every component and every screen with its code. Write it to local files, work there, and push the changes once with push_board.",
     write: false,
-    input: z.object({ prototype: prototypeField }),
+    input: z.object({ board: boardField }),
     async run(ctx, input) {
-      const found = await accessTo(ctx.db, input.prototype, who(ctx));
-      if (!found) return notFound("prototype");
-      const options = await optionsOf(ctx.db, [found.prototype.id]);
+      const stop = limited(ctx, "read");
+      if (stop) return stop;
+      const found = await accessTo(ctx.db, input.board, who(ctx));
+      if (!found) return notFound;
+      const { screens, components } = await getBoard(ctx.db, input.board);
       return {
-        text: `${found.prototype.title}: ${options.length} options.`,
+        text: `${found.prototype.title}: version ${found.prototype.version}, ${screens.length} screens, ${components.length} components.`,
         data: {
           id: found.prototype.id,
           title: found.prototype.title,
           brief: found.prototype.brief,
+          version: found.prototype.version,
           access: accessText(found.access),
-          url: prototypeUrl(ctx, found.prototype.id),
-          options: options.map((item) => ({
-            id: item.id,
+          url: boardUrl(ctx, found.prototype.id),
+          styles: found.prototype.styles,
+          components,
+          screens: screens.map((item) => ({
             name: item.name,
             note: item.note,
-            version: item.version,
-            url: optionUrl(ctx, found.prototype.id, item.id),
+            section: item.section,
+            width: item.width,
+            height: item.height,
+            code: item.code,
           })),
         },
       };
@@ -184,170 +223,109 @@ export const tools: McpTool[] = [
   }),
 
   defineTool({
-    name: "get_option",
-    title: "Get an option's HTML",
-    description:
-      "The full HTML of one option and its version. People may have tweaked it by hand since you wrote it: read it before you change it, and keep their spacing and order unless asked otherwise.",
-    write: false,
-    input: z.object({ option: optionField }),
-    async run(ctx, input) {
-      const found = await optionAccess(ctx.db, input.option, who(ctx));
-      const row = found ? await getOption(ctx.db, input.option) : null;
-      if (!row) return notFound("option");
-      return {
-        text: `${row.name}, version ${row.version}:\n\n${row.html}`,
-        data: {
-          id: row.id,
-          name: row.name,
-          note: row.note,
-          version: row.version,
-        },
-      };
-    },
-  }),
-
-  defineTool({
-    name: "create_prototype",
-    title: "Create a prototype",
-    description: `Starts a prototype in this workspace, like "Hero for the spring campaign", with up to ${MAX_OPTIONS} options in one call. Make several clearly different options when the person asks for ideas; 3 to 5 is a good default. Give the person the URL afterwards.`,
+    name: "push_board",
+    title: "Push a board",
+    description: `Uploads a finished board in one call: creates it when you leave out "board", else changes it. Screens and components are matched by name; the ones you leave out stay as they are. Push when the design is done locally, not after every small change: pushes are rate limited. Up to ${MAX_SCREENS} screens and ${MAX_COMPONENTS} components per board. Give the person the URL afterwards.`,
     write: true,
     input: z.object({
-      title: titleSchema,
-      brief: briefSchema
+      board: boardField
+        .optional()
+        .describe("The board to change. Leave out to create a new board."),
+      base_version: z
+        .number()
+        .int()
         .optional()
         .describe(
-          "What the person asked for, in their words. Shown above the options.",
+          "The board version from get_board or your last push. The push fails if someone pushed in between.",
         ),
-      options: z.array(optionInput).max(MAX_OPTIONS).default([]),
+      title: titleSchema
+        .optional()
+        .describe('Needed for a new board, like "Kalda bakery site".'),
+      brief: briefSchema
+        .optional()
+        .describe("What the person asked for, in their words."),
+      styles: stylesSchema
+        .optional()
+        .describe(
+          "Tailwind v4 CSS for every screen: @theme tokens (colors, fonts), @import url() of web fonts, base styles. Replaces the old styles.",
+        ),
+      components: z.array(componentInput).max(MAX_COMPONENTS).default([]),
+      remove_components: z.array(componentNameSchema).default([]),
+      screens: z.array(screenInput).max(MAX_SCREENS).default([]),
+      remove_screens: z.array(screenNameSchema).default([]),
+      screen_order: z
+        .array(screenNameSchema)
+        .optional()
+        .describe(
+          "Screen names in board order. Names left out keep their place after these.",
+        ),
     }),
     async run(ctx, input) {
-      const created = await createPrototype(
-        ctx.db,
-        { title: input.title, brief: input.brief ?? "" },
-        ctx.actor.userId,
-        ctx.actor.workspaceId,
-      );
-      const added =
-        input.options.length > 0
-          ? await addOptions(ctx.db, created.id, input.options, author(ctx))
-          : { ok: true as const, options: [] };
-      const options = added.ok ? added.options : [];
-      return {
-        text: `Made "${created.title}" with ${options.length} options: ${prototypeUrl(ctx, created.id)}`,
-        data: {
-          id: created.id,
-          url: prototypeUrl(ctx, created.id),
-          options: options.map((item) => ({ id: item.id, name: item.name })),
-        },
-      };
-    },
-  }),
-
-  defineTool({
-    name: "add_options",
-    title: "Add options",
-    description:
-      "Adds new HTML options to a prototype, for example more ideas or a variant of one option. To change an existing option use update_option.",
-    write: true,
-    input: z.object({
-      prototype: prototypeField,
-      options: z.array(optionInput).min(1).max(MAX_OPTIONS),
-    }),
-    async run(ctx, input) {
-      const check = await editable(ctx, input.prototype);
-      if (check.error) return check.error;
-      const added = await addOptions(
-        ctx.db,
-        input.prototype,
-        input.options,
-        author(ctx),
-      );
-      if (!added.ok) return { isError: true, text: added.error };
-      return {
-        text: `Added ${added.options.length} options. Open: ${prototypeUrl(ctx, input.prototype)}`,
-        data: added.options.map((item) => ({
-          id: item.id,
-          name: item.name,
-          url: optionUrl(ctx, input.prototype, item.id),
-        })),
-      };
-    },
-  }),
-
-  defineTool({
-    name: "update_option",
-    title: "Update an option",
-    description:
-      "Replaces an option's HTML (always the whole document), name or note. Pass base_version from get_option, so you do not overwrite a tweak someone made after you read it.",
-    write: true,
-    input: z.object({
-      option: optionField,
-      html: htmlSchema.optional().describe(HTML_RULES),
-      name: optionNameSchema.optional(),
-      note: noteSchema.optional(),
-      base_version: z.number().int().optional(),
-    }),
-    async run(ctx, input) {
-      const found = await optionAccess(ctx.db, input.option, who(ctx));
-      if (!found) return notFound("option");
-      if (!canEdit(found.access)) return viewOnly;
-      const result = await saveOption(
-        ctx.db,
-        input.option,
-        {
-          html: input.html,
-          name: input.name,
-          note: input.note,
-          baseVersion: input.base_version,
-        },
-        author(ctx),
-      );
-      if (!result.ok)
-        return {
-          isError: true,
-          text: "Someone changed this option after you read it. Call get_option and apply your change to the new HTML.",
-        };
-      return {
-        text: `Saved version ${result.version}: ${optionUrl(ctx, found.prototype.id, input.option)}`,
-        data: { version: result.version },
-      };
-    },
-  }),
-
-  defineTool({
-    name: "update_prototype",
-    title: "Update a prototype",
-    description: "Renames a prototype or rewrites its brief.",
-    write: true,
-    input: z.object({
-      prototype: prototypeField,
-      title: titleSchema.optional(),
-      brief: briefSchema.optional(),
-    }),
-    async run(ctx, input) {
-      const check = await editable(ctx, input.prototype);
-      if (check.error) return check.error;
-      await updatePrototype(ctx.db, input.prototype, {
+      const stop = limited(ctx, "write");
+      if (stop) return stop;
+      const push = {
         title: input.title,
         brief: input.brief,
-      });
-      return { text: "Saved." };
-    },
-  }),
+        styles: input.styles,
+        components: input.components,
+        removeComponents: input.remove_components,
+        screens: input.screens,
+        removeScreens: input.remove_screens,
+        screenOrder: input.screen_order,
+      };
 
-  defineTool({
-    name: "delete_option",
-    title: "Delete an option",
-    description:
-      "Deletes one option for good. Only when the person asks for it.",
-    write: true,
-    input: z.object({ option: optionField }),
-    async run(ctx, input) {
-      const found = await optionAccess(ctx.db, input.option, who(ctx));
-      if (!found) return notFound("option");
-      if (!canEdit(found.access)) return viewOnly;
-      await deleteOption(ctx.db, input.option);
-      return { text: "Deleted." };
+      let current = { components: [] as string[], screens: [] as string[] };
+      if (input.board) {
+        const found = await accessTo(ctx.db, input.board, who(ctx));
+        if (!found) return notFound;
+        if (!canEdit(found.access)) return viewOnly;
+        if (
+          input.base_version !== undefined &&
+          input.base_version !== found.prototype.version
+        )
+          return {
+            isError: true,
+            text: `Someone pushed to this board after version ${input.base_version} (it is at ${found.prototype.version} now). Call get_board, merge your changes into the new files and push again.`,
+          };
+        const board = await getBoard(ctx.db, input.board);
+        current = {
+          components: board.components.map((item) => item.name),
+          screens: board.screens.map((item) => item.name),
+        };
+      } else if (!input.title) {
+        return {
+          isError: true,
+          text: 'A new board needs a title. Or pass "board" to change an existing one.',
+        };
+      }
+
+      const errors = pushErrors(push, current);
+      if (errors.length > 0)
+        return {
+          isError: true,
+          text: `Nothing was saved. Fix these locally, then push again:\n\n- ${errors.join("\n- ")}`,
+        };
+
+      const boardId =
+        input.board ??
+        (
+          await createPrototype(
+            ctx.db,
+            { title: input.title!, brief: input.brief ?? "" },
+            ctx.actor.userId,
+            ctx.actor.workspaceId,
+          )
+        ).id;
+      await applyPush(ctx.db, boardId, push, {
+        userId: ctx.actor.userId,
+        via: ctx.actor.clientName,
+      });
+      const after = await accessTo(ctx.db, boardId, who(ctx));
+      const url = boardUrl(ctx, boardId);
+      return {
+        text: `${input.board ? "Pushed to" : "Made"} "${after?.prototype.title}": ${url}`,
+        data: { id: boardId, version: after?.prototype.version, url },
+      };
     },
   }),
 ];

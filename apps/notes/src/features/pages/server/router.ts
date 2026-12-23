@@ -3,13 +3,14 @@ import type { DocNode } from "~/features/pages/doc";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { z } from "zod/v4";
+import { openPage, userName } from "~/features/access/server/service";
 import { docLinks } from "~/features/pages/doc";
 import { planSchema } from "~/features/pages/plan";
 import { page } from "~/features/pages/server/schema";
 import {
   createPage,
+  backlinksOf,
   findPage,
-  getPage,
   listPages,
   savePage,
   searchPages,
@@ -19,6 +20,7 @@ import {
   createTRPCRouter,
   memberProcedure,
   publicProcedure,
+  viewerProcedure,
 } from "~/platform/trpc";
 
 // A doc of 2 MB is far above any real note. Images are stored apart, so they do not count.
@@ -39,47 +41,84 @@ const docSchema = z
 const pageInput = z.object({ pageId: z.uuid() });
 
 export const pagesRouter = createTRPCRouter({
-  list: memberProcedure.query(async ({ ctx }) => ({
+  // A person with only shared pages has no workspace, so no pages of their own.
+  list: viewerProcedure.query(async ({ ctx }) => ({
     now: new Date(),
-    pages: await listPages(ctx.db, ctx.workspace.id),
+    pages: ctx.workspaceId ? await listPages(ctx.db, ctx.workspaceId) : [],
   })),
 
-  get: memberProcedure.input(pageInput).query(async ({ ctx, input }) => {
-    const { page: found, backlinks } = await getPage(
+  // A guest gets no backlinks: they come from pages the guest cannot open.
+  get: viewerProcedure.input(pageInput).query(async ({ ctx, input }) => {
+    const opened = await openPage(
       ctx.db,
-      ctx.workspace.id,
+      ctx.user,
+      ctx.workspaceId,
       input.pageId,
     );
+    const found = opened.page;
     return {
       page: {
         id: found.id,
         title: found.title,
         doc: found.doc,
-        shareId: found.shareId,
+        // The secret link stays with the workspace.
+        shareId: opened.guest ? null : found.shareId,
         plan: found.plan,
         updatedAt: found.updatedAt,
       },
-      backlinks,
+      guest: opened.guest,
+      sharedBy: opened.invitedBy
+        ? await userName(ctx.db, opened.invitedBy)
+        : null,
+      backlinks: opened.guest ? [] : await backlinksOf(ctx.db, found.id),
       now: new Date(),
     };
   }),
 
+  // With a plan the page starts as a task or with a date, in one step. The browser sends its own
+  // id, so it can open the new page before the server answers.
   create: memberProcedure
-    .input(z.object({ title: z.string().trim().max(200).default("") }))
+    .input(
+      z.object({
+        id: z.uuid().optional(),
+        title: z.string().trim().max(200).default(""),
+        plan: planSchema.nullable().default(null),
+      }),
+    )
     .mutation(({ ctx, input }) =>
-      createPage(ctx.db, ctx.workspace.id, ctx.user.id, input.title),
+      createPage(
+        ctx.db,
+        ctx.workspace.id,
+        ctx.user.id,
+        input.title,
+        input.plan,
+        input.id,
+      ),
     ),
 
-  update: memberProcedure
+  // People the page is shared with edit it too.
+  update: viewerProcedure
     .input(
       pageInput.extend({
         title: z.string().max(200).optional(),
         doc: docSchema.optional(),
       }),
     )
-    .mutation(({ ctx, input }) =>
-      savePage(ctx.db, ctx.workspace.id, ctx.user.id, input.pageId, input),
-    ),
+    .mutation(async ({ ctx, input }) => {
+      const { page: found } = await openPage(
+        ctx.db,
+        ctx.user,
+        ctx.workspaceId,
+        input.pageId,
+      );
+      return savePage(
+        ctx.db,
+        found.workspaceId,
+        ctx.user.id,
+        input.pageId,
+        input,
+      );
+    }),
 
   // Saves at once, apart from the text autosave. Null removes the date and the task.
   setPlan: memberProcedure
@@ -93,10 +132,10 @@ export const pagesRouter = createTRPCRouter({
     await ctx.db.delete(page).where(eq(page.id, input.pageId));
   }),
 
-  search: memberProcedure
+  search: viewerProcedure
     .input(z.object({ query: z.string().trim().min(1).max(100) }))
     .query(({ ctx, input }) =>
-      searchPages(ctx.db, ctx.workspace.id, input.query),
+      ctx.workspaceId ? searchPages(ctx.db, ctx.workspaceId, input.query) : [],
     ),
 
   setShared: memberProcedure

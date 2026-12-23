@@ -164,6 +164,11 @@ export type Auth<C extends AuthConfig = AuthConfig> = RequestApi<C> & {
     setPassword(id: string, password: string): Promise<void>;
     delete(id: string): Promise<void>;
   };
+  /** Server-side workspace invites, for apps that act for a member without a browser session. No request needed. */
+  invites: {
+    /** `invitedBy` must be a member with the manage role. The caller checks that the request comes from that member. */
+    send(input: { workspaceId: string; invitedBy: string; email: string; role: string; next?: string }): Promise<{ ok: true } | Fail<AuthError>>;
+  };
   migrate(): Promise<number[]>;
   doctor(): Promise<DoctorCheck[]>;
   /** Waits for e-mails and other work sent to the background. For tests and graceful shutdown. */
@@ -402,6 +407,16 @@ export function createAuth<const C extends AuthConfig>(config: C): Auth<C> {
       return { ...api, headers };
     },
     users,
+    invites: {
+      async send(input: Parameters<typeof workspaces.inviteAs>[1]) {
+        try {
+          return await workspaces.inviteAs(core, input);
+        } catch (error) {
+          if (error instanceof AuthException) return fail(error.code);
+          throw error;
+        }
+      },
+    },
     migrate: () => migrate(core.db as Db, core.s),
     doctor: () => doctor(core),
     settled: () => core.settled(),

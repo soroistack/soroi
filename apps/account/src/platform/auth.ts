@@ -1,6 +1,7 @@
 import { createAuth, google, password, pg } from "@soroi/auth";
 import { tanstackStart } from "@soroi/auth/tanstack";
 import { suiteOrigins } from "@soroi/suite/urls";
+import { lockToBrowser } from "~/platform/browser-lock";
 import { pool } from "~/platform/db";
 import { accountEmail } from "~/platform/email";
 import { env } from "~/platform/env";
@@ -22,7 +23,7 @@ export const auth = createAuth({
   url: env.BASE_URL,
   secret: env.AUTH_SECRET,
   db: pg(pool),
-  framework: tanstackStart(),
+  framework: lockToBrowser(tanstackStart()),
   appName: "Soroi",
   methods: [
     password({ verifyEmail: true }),
@@ -47,6 +48,8 @@ export const auth = createAuth({
   },
   twoFactor: { issuer: "Soroi" },
   workspaces: { roles: ROLES },
+  // Account makes no tokens. The module lets Security list and revoke the tokens of every app's phone and desktop apps.
+  tokens: { prefix: "sa" },
   rateLimit: env.APP_ENV !== "test",
   devLogin: env.DEV_LOGIN,
 });

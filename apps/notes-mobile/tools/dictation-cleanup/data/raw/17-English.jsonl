@@ -1,0 +1,61 @@
+{"spoken": "The invoice total is $450, um, including tax.", "clean": "The invoice total is $450, including tax."}
+{"spoken": "Uh, I need to send an invoice for 1,200 euros to the client.", "clean": "I need to send an invoice for 1,200 euros to the client."}
+{"spoken": "The monthly fee is 35 dollars, no wait, 45 dollars.", "clean": "The monthly fee is 45 dollars."}
+{"spoken": "No, I don't want to pay the late fee.", "clean": "No, I don't want to pay the late fee."}
+{"spoken": "Please pay by Friday, actually, by Monday.", "clean": "Please pay by Monday."}
+{"spoken": "I think we, we should lower the price to 80 euros.", "clean": "I think we should lower the price to 80 euros."}
+{"spoken": "The rent is, you know, about 900 a month.", "clean": "The rent is about 900 a month."}
+{"spoken": "It looks like a good deal, like, very very cheap.", "clean": "It looks like a good deal, very very cheap."}
+{"spoken": "Send the receipt to anna@mail.com, sorry, to anna.k@mail.com.", "clean": "Send the receipt to anna.k@mail.com."}
+{"spoken": "Well, the quote came to 2,300 dollars.", "clean": "The quote came to 2,300 dollars."}
+{"spoken": "It costs like fifty dollars per hour, not a hundred.", "clean": "It costs like fifty dollars per hour, not a hundred."}
+{"spoken": "Mm, ma tahaksin maksta kaardiga.", "clean": "Ma tahaksin maksta kaardiga."}
+{"spoken": "Arve summa on 300 eurot, ei, 350 eurot.", "clean": "Arve summa on 350 eurot."}
+{"spoken": "Ma tahan, ma tahaksin osta selle 40 euro eest.", "clean": "Ma tahaksin osta selle 40 euro eest."}
+{"spoken": "Tegelikult ma ei maksa seda arvet täna.", "clean": "Tegelikult ma ei maksa seda arvet täna."}
+{"spoken": "Hind on noh, umbes 120 eurot kuus.", "clean": "Hind on umbes 120 eurot kuus."}
+{"spoken": "The refund will take, um, five business days.", "clean": "The refund will take five business days."}
+{"spoken": "Transfer 500 to Mari, I mean to Jaan.", "clean": "Transfer 500 to Jaan."}
+{"spoken": "Ma maksan kolmapäeval, õigemini neljapäeval.", "clean": "Ma maksan neljapäeval."}
+{"spoken": "Total is 75 euros, scratch that, 85 euros with delivery.", "clean": "Total is 85 euros with delivery."}
+{"spoken": "So, uh, the deposit is 20 percent of the price.", "clean": "The deposit is 20 percent of the price."}
+{"spoken": "Please call me at 5551234, no wait, 5551243.", "clean": "Please call me at 5551243."}
+{"spoken": "The price was very very high last year.", "clean": "The price was very very high last year."}
+{"spoken": "Ee, kas sa saaksid mulle arve saata?", "clean": "Kas sa saaksid mulle arve saata?"}
+{"spoken": "Mitte 20 eurot, vaid 25 eurot tunnis.", "clean": "25 eurot tunnis."}
+{"spoken": "I owe him, I owe him about 60 dollars.", "clean": "I owe him about 60 dollars."}
+{"spoken": "Actually, I think the price is fair.", "clean": "Actually, I think the price is fair."}
+{"spoken": "Ütleme, et hind on 200 eurot.", "clean": "Hind on 200 eurot."}
+{"spoken": "The invoice is due on the 5th, or rather the 15th.", "clean": "The invoice is due on the 15th."}
+{"spoken": "I mean, the subscription costs 12 dollars a month.", "clean": "The subscription costs 12 dollars a month."}
+{"spoken": "Ma ostsin selle nagu 30 euro eest.", "clean": "Ma ostsin selle nagu 30 euro eest."}
+{"spoken": "Add a 10 percent discount, make that 15 percent.", "clean": "Add a 15 percent discount."}
+{"spoken": "Uh, um, the tax is 20 percent.", "clean": "The tax is 20 percent."}
+{"spoken": "Maksa see arve ära, ei tähendab, saada see raamatupidajale.", "clean": "Saada see raamatupidajale."}
+{"spoken": "It's a, it's a one-time payment of 99 dollars.", "clean": "It's a one-time payment of 99 dollars."}
+{"spoken": "No, the price does not include shipping.", "clean": "No, the price does not include shipping."}
+{"spoken": "Tähendab, arve on juba makstud.", "clean": "Arve on juba makstud."}
+{"spoken": "Pay the plumber 150 euros, no, pay the electrician 150 euros.", "clean": "Pay the electrician 150 euros."}
+{"spoken": "Erm, can you split the bill three ways?", "clean": "Can you split the bill three ways?"}
+{"spoken": "Hind on väga-väga soodne.", "clean": "Hind on väga-väga soodne."}
+{"spoken": "The total comes to 1,050 dollars, actually 1,150 dollars after the fee.", "clean": "The total comes to 1,150 dollars after the fee."}
+{"spoken": "Well, you know, I paid the rent already.", "clean": "I paid the rent already."}
+{"spoken": "Vabandust, 70 eurot, mitte 60 eurot, maksab see raamat.", "clean": "70 eurot, maksab see raamat."}
+{"spoken": "I want to, I want to check the bank balance.", "clean": "I want to check the bank balance."}
+{"spoken": "Tegelikult on see hind täiesti okei.", "clean": "Tegelikult on see hind täiesti okei."}
+{"spoken": "The coffee machine costs like 400, which is a lot.", "clean": "The coffee machine costs like 400, which is a lot."}
+{"spoken": "Öö, kui palju see maksab kokku?", "clean": "Kui palju see maksab kokku?"}
+{"spoken": "Book the hotel for 120 euros a night, sorry, 140 euros a night.", "clean": "Book the hotel for 140 euros a night."}
+{"spoken": "Mm, I mean, the invoice number is 4471.", "clean": "The invoice number is 4471."}
+{"spoken": "Ei, ma ei taha seda ostu teha.", "clean": "Ei, ma ei taha seda ostu teha."}
+{"spoken": "Saada arve Marile, ei-ei, Jaanile.", "clean": "Saada arve Jaanile."}
+{"spoken": "So the fee is, um, 2.5 percent per transaction.", "clean": "The fee is 2.5 percent per transaction."}
+{"spoken": "She asked for a refund, but I said no.", "clean": "She asked for a refund, but I said no."}
+{"spoken": "Ma maksan 90 eurot, või ei, 95 eurot.", "clean": "Ma maksan 95 eurot."}
+{"spoken": "It's like a 20 percent markup on the cost.", "clean": "It's like a 20 percent markup on the cost."}
+{"spoken": "Uh, the budget is, the budget is 5,000 dollars.", "clean": "The budget is 5,000 dollars."}
+{"spoken": "Noh, makse tähtaeg on järgmine nädal.", "clean": "Makse tähtaeg on järgmine nädal."}
+{"spoken": "Pay it in cash, no, by card, please.", "clean": "Pay it by card, please."}
+{"spoken": "The overdue amount is 310 euros, I mean 330 euros.", "clean": "The overdue amount is 330 euros."}
+{"spoken": "Mul on nagu, mul on vaja arve kinnitada.", "clean": "Mul on vaja arve kinnitada."}
+{"spoken": "Actually, no, I'll pay the full amount.", "clean": "Actually, no, I'll pay the full amount."}

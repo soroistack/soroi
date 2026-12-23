@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 const MORE = [
   {
-    name: "Soroi Desktop",
+    name: "Desktop",
     job: "20 desktop apps for Linux and macOS",
     summary:
       "A launcher, file browser, status bar, lock screen and more. Free, open source, no account.",
@@ -12,12 +12,12 @@ const MORE = [
     link: "desktop.soroi.dev",
   },
   {
-    name: "Soroi Auth",
+    name: "Auth",
     job: "Login for any TypeScript server",
     summary:
       "The package behind every Soroi login: passwords, Google, two-factor, workspaces, API tokens and MCP sign-in. MIT license.",
     command: "bun add @soroi/auth",
-    href: "https://auth.kaarel.dev",
+    href: "https://auth.soroi.dev",
     link: "Read the docs",
   },
 ];
@@ -29,7 +29,17 @@ export function MoreSection() {
         <h2 className="font-display text-title font-medium tracking-tight">
           Open source
         </h2>
-        <p className="text-fg-muted">Use these on their own, for free.</p>
+        <p className="text-fg-muted">
+          Use these on their own, for free. The web apps are open source too,
+          and you can{" "}
+          <a
+            href="https://github.com/soroistack/soroi/tree/main/ops/self-host"
+            className="hover:text-fg underline underline-offset-2"
+          >
+            run them on your own server
+          </a>
+          .
+        </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {MORE.map((item) => (

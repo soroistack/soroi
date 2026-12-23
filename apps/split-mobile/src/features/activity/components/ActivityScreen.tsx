@@ -6,7 +6,7 @@ import { useActivity } from "~/features/api/queries";
 import { fonts, useColors } from "~/features/theme/theme";
 import { ScreenState } from "~/features/ui/components/ScreenState";
 
-/** Every change in every group of the workspace, newest first. A row opens its group. */
+/** Every change in the person's groups, newest first. A row opens its group. */
 export function ActivityScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();

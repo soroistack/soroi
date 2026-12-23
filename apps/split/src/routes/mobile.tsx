@@ -36,13 +36,5 @@ export const Route = createFileRoute("/mobile")({
 function MobileConnect() {
   const search = Route.useSearch();
   const { session } = Route.useRouteContext();
-  return (
-    <ConnectPage
-      device="phone"
-      {...search}
-      search={search}
-      workspace={session.workspace!.name}
-      email={session.user.email}
-    />
-  );
+  return <ConnectPage {...search} search={search} email={session.user.email} />;
 }

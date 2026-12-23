@@ -8,7 +8,10 @@ import {
   inArray,
   isNotNull,
 } from "drizzle-orm";
-import { identityDb } from "~/features/accounts/server/identity-db";
+import {
+  identityConnection,
+  identityDb,
+} from "~/features/accounts/server/identity-db";
 import {
   IdentityMember,
   IdentityUser,
@@ -17,6 +20,15 @@ import {
 import { SUPERADMIN_EMAIL } from "~/features/accounts/server/superadmin";
 
 // Reads of Soroi Account's people and workspaces. Every function queries the identity database.
+
+// Raw SQL on Account's database, for the SDK keys in schema "keys". Account owns those tables;
+// Deploy may change them (Account grants it).
+export async function identityQuery<Row extends object>(
+  sql: string,
+  params: unknown[],
+) {
+  return (await identityConnection()).pool.query<Row>(sql, params);
+}
 
 const DAY_MS = 86_400_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

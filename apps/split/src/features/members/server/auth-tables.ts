@@ -8,6 +8,7 @@ export const authUser = authSchema.table("users", {
   id: uuid().primaryKey(),
   name: text(),
   email: text().notNull(),
+  emailVerifiedAt: timestamp({ withTimezone: true }),
 });
 
 export const authMember = authSchema.table("members", {

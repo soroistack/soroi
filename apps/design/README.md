@@ -27,3 +27,5 @@ claude mcp add --transport http --scope user soroi https://account.soroi.dev/mcp
 ```
 
 The person sets the access per workspace and app on Account's AI agents page (`/agents`). Account forwards each call to Design's `/mcp` with a short relay token. Design accepts nothing else there.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

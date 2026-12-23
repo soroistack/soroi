@@ -16,7 +16,7 @@ export const activityRouter = createTRPCRouter({
     .input(
       z.object({
         projectId: z.uuid().optional(),
-        secretId: z.uuid().optional(),
+        itemId: z.uuid().optional(),
         userId: z.uuid().optional(),
       }),
     )
@@ -38,7 +38,7 @@ export const activityRouter = createTRPCRouter({
           action: activity.action,
           label: activity.label,
           projectId: activity.projectId,
-          secretId: activity.secretId,
+          itemId: activity.itemId,
           ip: activity.ip,
           at: activity.at,
           actorId: activity.actorId,
@@ -62,7 +62,7 @@ export const activityRouter = createTRPCRouter({
             input.projectId
               ? eq(activity.projectId, input.projectId)
               : undefined,
-            input.secretId ? eq(activity.secretId, input.secretId) : undefined,
+            input.itemId ? eq(activity.itemId, input.itemId) : undefined,
             input.userId
               ? or(
                   eq(activity.actorId, input.userId),

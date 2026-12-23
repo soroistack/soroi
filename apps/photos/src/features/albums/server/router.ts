@@ -1,45 +1,47 @@
 import { z } from "zod/v4";
 import {
   addToAlbum,
-  ALBUM_ACCESS,
+  albumSharing,
   createAlbum,
   deleteAlbum,
   getAlbum,
   listAlbums,
   removeFromAlbum,
-  setSharing,
+  setLink,
+  setShare,
+  SHARE_LEVELS,
   sharedAlbum,
   updateAlbum,
 } from "~/features/albums/server/service";
 import {
   createTRPCRouter,
-  memberProcedure,
+  personProcedure,
   publicProcedure,
 } from "~/platform/trpc";
 
 const ids = z.array(z.uuid()).max(5000);
 
 export const albumsRouter = createTRPCRouter({
-  list: memberProcedure.query(({ ctx }) => listAlbums(ctx.db, ctx.actor)),
-  get: memberProcedure
+  list: personProcedure.query(({ ctx }) => listAlbums(ctx.db, ctx.actor)),
+  get: personProcedure
     .input(z.object({ id: z.uuid() }))
     .query(({ ctx, input }) => getAlbum(ctx.db, ctx.actor, input.id)),
-  create: memberProcedure
+  create: personProcedure
     .input(z.object({ title: z.string().max(120), mediaIds: ids.optional() }))
     .mutation(({ ctx, input }) =>
       createAlbum(ctx.db, ctx.actor, input.title, input.mediaIds),
     ),
-  add: memberProcedure
+  add: personProcedure
     .input(z.object({ id: z.uuid(), mediaIds: ids.min(1) }))
     .mutation(({ ctx, input }) =>
       addToAlbum(ctx.db, ctx.actor, input.id, input.mediaIds),
     ),
-  remove: memberProcedure
+  remove: personProcedure
     .input(z.object({ id: z.uuid(), mediaIds: ids.min(1) }))
     .mutation(({ ctx, input }) =>
       removeFromAlbum(ctx.db, ctx.actor, input.id, input.mediaIds),
     ),
-  update: memberProcedure
+  update: personProcedure
     .input(
       z.object({
         id: z.uuid(),
@@ -50,18 +52,26 @@ export const albumsRouter = createTRPCRouter({
     .mutation(({ ctx, input }) =>
       updateAlbum(ctx.db, ctx.actor, input.id, input),
     ),
-  setSharing: memberProcedure
+  sharing: personProcedure
+    .input(z.object({ id: z.uuid() }))
+    .query(({ ctx, input }) => albumSharing(ctx.db, ctx.actor, input.id)),
+  setShare: personProcedure
     .input(
       z.object({
         id: z.uuid(),
-        workspaceAccess: z.enum(ALBUM_ACCESS).optional(),
-        link: z.boolean().optional(),
+        userId: z.uuid(),
+        level: z.enum(SHARE_LEVELS),
       }),
     )
     .mutation(({ ctx, input }) =>
-      setSharing(ctx.db, ctx.actor, input.id, input),
+      setShare(ctx.db, ctx.actor, input.id, input.userId, input.level),
     ),
-  delete: memberProcedure
+  setLink: personProcedure
+    .input(z.object({ id: z.uuid(), link: z.boolean() }))
+    .mutation(({ ctx, input }) =>
+      setLink(ctx.db, ctx.actor, input.id, input.link),
+    ),
+  delete: personProcedure
     .input(z.object({ id: z.uuid() }))
     .mutation(({ ctx, input }) => deleteAlbum(ctx.db, ctx.actor, input.id)),
   shared: publicProcedure

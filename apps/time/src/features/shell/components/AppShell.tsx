@@ -38,6 +38,7 @@ export function AppShell() {
           currentId: session.workspace?.id ?? null,
           onSwitch: openWorkspace,
           reloadTo: "/",
+          itemNoun: { one: "project", other: "projects" },
         }}
         nav={pages.map((page) => (
           <NavLink
@@ -55,7 +56,7 @@ export function AppShell() {
             {page.count ? ` (${page.count})` : ""}
           </NavTab>
         ))}
-        actions={<CommandPalette />}
+        actions={<CommandPalette pinnedApps={session.user.pinnedApps} />}
         user={session.user}
         onSignOut={signOut}
         sticky

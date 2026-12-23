@@ -137,39 +137,6 @@ export async function addLocation(
   return { ok: true };
 }
 
-export async function updateLocationSteps(
-  db: DbOrTx,
-  input: { projectId: string; id: string; steps: string },
-) {
-  const updated = await db
-    .update(keyLocation)
-    .set({ steps: input.steps })
-    .where(
-      and(
-        eq(keyLocation.id, input.id),
-        eq(keyLocation.projectId, input.projectId),
-      ),
-    )
-    .returning({ id: keyLocation.id });
-  return updated.length > 0;
-}
-
-export async function deleteLocation(
-  db: DbOrTx,
-  input: { projectId: string; id: string },
-) {
-  const deleted = await db
-    .delete(keyLocation)
-    .where(
-      and(
-        eq(keyLocation.id, input.id),
-        eq(keyLocation.projectId, input.projectId),
-      ),
-    )
-    .returning({ id: keyLocation.id });
-  return deleted.length > 0;
-}
-
 // Steps for the in-page editor, so it can tell a person how to reach a text that is not on the page.
 export async function guidesForOrigin(
   db: DbOrTx,

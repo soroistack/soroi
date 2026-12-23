@@ -1,21 +1,23 @@
 import type { Lookups, Overview } from "~/features/issues/use-board-data";
+import { useState } from "react";
 import { Menu } from "@base-ui/react/menu";
+import { ConfirmDialog } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { displayName } from "~/features/accounts/accounts";
 import { AssigneePicker } from "~/features/issues/components/AssigneePicker";
 import { IssueActivity } from "~/features/issues/components/IssueActivity";
 import { IssueBar } from "~/features/issues/components/IssueBar";
+import { IssueCommits } from "~/features/issues/components/IssueCommits";
+import { IssueCopyMenu } from "~/features/issues/components/IssueCopyMenu";
 import { IssueDescriptionEditor } from "~/features/issues/components/IssueDescriptionEditor";
 import { IssueProperty } from "~/features/issues/components/IssueProperty";
 import { IssueTitleEditor } from "~/features/issues/components/IssueTitleEditor";
 import { LabelsPicker } from "~/features/issues/components/LabelsPicker";
 import { PriorityPicker } from "~/features/issues/components/PriorityPicker";
 import { StatusPicker } from "~/features/issues/components/StatusPicker";
-import { issuePath } from "~/features/issues/issues";
 import { useIssueMutations } from "~/features/issues/use-issue-mutations";
 import { useTRPC } from "~/platform/trpc-client";
 import { Avatar } from "~/ui/Avatar";
-import { CopyButton } from "~/ui/CopyButton";
 import { Icon } from "~/ui/Icon";
 import { useNow } from "~/ui/now-context";
 import { popupClasses, popupItemClasses } from "~/ui/popup-classes";
@@ -26,6 +28,7 @@ export function IssueView({
   overview,
   lookup,
   viewerId,
+  viewerEmail,
   canManage,
   baseUrl,
   onBack,
@@ -35,6 +38,7 @@ export function IssueView({
   overview: Overview;
   lookup: Lookups;
   viewerId: string;
+  viewerEmail: string;
   canManage: boolean;
   baseUrl: string;
   onBack: () => void;
@@ -46,6 +50,7 @@ export function IssueView({
     trpc.issues.get.queryOptions({ ref: issueRef }),
   );
   const { update, remove } = useIssueMutations();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const team = lookup.team.get(issue.teamId);
   const creator = lookup.member.get(issue.creatorId);
   const save = (fields: Omit<Parameters<typeof update.mutate>[0], "id">) =>
@@ -54,9 +59,11 @@ export function IssueView({
   return (
     <>
       <IssueBar team={team} identifier={issue.identifier} onBack={onBack}>
-        <CopyButton
-          text={`${baseUrl}${issuePath(issue.identifier)}`}
-          label="Copy link"
+        <IssueCopyMenu
+          identifier={issue.identifier}
+          title={issue.title}
+          viewerEmail={viewerEmail}
+          baseUrl={baseUrl}
         />
         <Menu.Root>
           <Menu.Trigger
@@ -70,16 +77,7 @@ export function IssueView({
               <Menu.Popup className={`${popupClasses} min-w-44`}>
                 <Menu.Item
                   className={`${popupItemClasses} text-danger data-highlighted:bg-danger/12 data-highlighted:text-danger`}
-                  onClick={() => {
-                    if (
-                      !window.confirm(
-                        `Delete ${issue.identifier}? This cannot be undone.`,
-                      )
-                    )
-                      return;
-                    remove.mutate({ id: issue.id });
-                    onDeleted();
-                  }}
+                  onClick={() => setConfirmingDelete(true)}
                 >
                   <Icon name="trash" />
                   Delete issue
@@ -89,8 +87,21 @@ export function IssueView({
           </Menu.Portal>
         </Menu.Root>
       </IssueBar>
+      {confirmingDelete && (
+        <ConfirmDialog
+          title={`Delete ${issue.identifier}?`}
+          confirmLabel="Delete issue"
+          onConfirm={() => {
+            remove.mutate({ id: issue.id });
+            onDeleted();
+          }}
+          onClose={() => setConfirmingDelete(false)}
+        >
+          This cannot be undone.
+        </ConfirmDialog>
+      )}
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
-        <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-1 flex-col gap-6">
+        <div className="flex w-full max-w-3xl min-w-0 flex-1 flex-col gap-6 lg:mx-auto">
           <IssueTitleEditor
             key={`${issue.id}:${issue.title}`}
             title={issue.title}
@@ -141,6 +152,11 @@ export function IssueView({
               onChange={(labelIds) => save({ labelIds })}
             />
           </IssueProperty>
+          {issue.commits.length > 0 && (
+            <IssueProperty name="Code">
+              <IssueCommits commits={issue.commits} />
+            </IssueProperty>
+          )}
           <div className="text-fg-subtle mt-3 flex flex-col gap-2 px-2.5 pb-2 text-xs">
             <span className="flex items-center gap-2">
               <Avatar user={creator ?? null} />

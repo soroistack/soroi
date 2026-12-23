@@ -11,7 +11,6 @@ export const activity = splitSchema.table(
     groupId: uuid()
       .notNull()
       .references(() => group.id, { onDelete: "cascade" }),
-    workspaceId: uuid().notNull(),
     actorId: uuid().notNull(),
     // The agent's client name when the change came over MCP, like "Claude Code".
     via: text(),
@@ -28,8 +27,5 @@ export const activity = splitSchema.table(
       .default(sql`clock_timestamp()`),
     xid: changedIn(),
   },
-  (table) => [
-    index().on(table.workspaceId, table.createdAt),
-    index().on(table.groupId, table.createdAt),
-  ],
+  (table) => [index().on(table.groupId, table.createdAt)],
 );

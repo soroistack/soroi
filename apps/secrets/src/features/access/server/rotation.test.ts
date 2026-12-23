@@ -7,29 +7,35 @@ import {
   activity,
   project,
   projectAccess,
+  item,
   rotationDismissal,
-  secret,
 } from "~/platform/schema";
 
 const day = (n: number) => new Date(Date.UTC(2026, 0, n));
 
 let workspaceId: string;
 let projectId: string;
+// Item names are encrypted, so the test keeps them here.
+let itemNames: Map<string, string>;
+let seq = 0;
 const ann = randomUUID();
 const ben = randomUUID();
 
-async function addSecret(
+async function addItem(
   name: string,
   createdAt: Date,
   valueChangedAt = createdAt,
 ) {
   const id = randomUUID();
-  await db.insert(secret).values({
+  itemNames.set(id, name);
+  await db.insert(item).values({
     id,
     projectId,
-    kind: "login",
-    name,
-    sealed: "v1.test",
+    version: 1,
+    keyVersion: 1,
+    blob: "x1.test",
+    source: "user",
+    seq: ++seq,
     createdBy: ann,
     updatedBy: ann,
     createdAt,
@@ -62,7 +68,7 @@ const names = async (
   filter: Partial<Parameters<typeof rotationItems>[1]> = {},
 ) =>
   (await rotationItems(db, { workspaceId, ...filter }))
-    .map((item) => item.secretName)
+    .map((row) => itemNames.get(row.itemId))
     .sort();
 
 beforeEach(async () => {
@@ -73,11 +79,11 @@ beforeEach(async () => {
     .then((result) => result.rows);
   workspaceId = workspace!.id;
   projectId = randomUUID();
+  itemNames = new Map();
   await db.insert(project).values({
     id: projectId,
     workspaceId,
     name: "Shop",
-    wrappedKey: "v1.test",
     createdBy: ann,
   });
 });
@@ -90,55 +96,55 @@ afterAll(async () => {
 });
 
 describe("rotationItems", () => {
-  test("lists secrets that existed and did not change before the revoke", async () => {
-    await addSecret("old", day(1));
-    await addSecret("rotated", day(1), day(12));
-    await addSecret("created later", day(15));
+  test("lists items that existed and did not change before the revoke", async () => {
+    await addItem("old", day(1));
+    await addItem("rotated", day(1), day(12));
+    await addItem("created later", day(15));
     await addGrant(ben, day(2), day(10));
     expect(await names()).toEqual(["old"]);
   });
 
-  test("a secret created before the grant still counts", async () => {
-    await addSecret("before grant", day(1));
+  test("an item created before the grant still counts", async () => {
+    await addItem("before grant", day(1));
     await addGrant(ben, day(5), day(10));
     expect(await names()).toEqual(["before grant"]);
   });
 
-  test("a dismissed secret drops out, also for earlier revokes", async () => {
-    const id = await addSecret("token", day(1));
+  test("a kept item drops out, also for earlier revokes", async () => {
+    const id = await addItem("token", day(1));
     await addGrant(ben, day(2), day(4));
     const latest = await addGrant(ben, day(6), day(10));
     await db
       .insert(rotationDismissal)
-      .values({ accessId: latest, secretId: id, dismissedBy: ann });
+      .values({ accessId: latest, itemId: id, dismissedBy: ann });
     expect(await names()).toEqual([]);
   });
 
   test("a dismissal for an earlier revoke does not cover a later one", async () => {
-    const id = await addSecret("token", day(1));
+    const id = await addItem("token", day(1));
     const earlier = await addGrant(ben, day(2), day(4));
     await addGrant(ben, day(6), day(10));
     await db
       .insert(rotationDismissal)
-      .values({ accessId: earlier, secretId: id, dismissedBy: ann });
+      .values({ accessId: earlier, itemId: id, dismissedBy: ann });
     expect(await names()).toEqual(["token"]);
   });
 
   test("a person who has access again needs no rotation", async () => {
-    await addSecret("token", day(1));
+    await addItem("token", day(1));
     await addGrant(ben, day(2), day(4));
     await addGrant(ben, day(6), null);
     expect(await names()).toEqual([]);
   });
 
-  test("one row per person and secret, from the latest revoke", async () => {
-    await addSecret("token", day(1));
+  test("one row per person and item, from the latest revoke", async () => {
+    await addItem("token", day(1));
     await addGrant(ben, day(2), day(4));
     await addGrant(ben, day(6), day(10));
     await addGrant(ann, day(2), day(8));
-    const items = await rotationItems(db, { workspaceId });
+    const rows = await rotationItems(db, { workspaceId });
     expect(
-      items.map((item) => [item.userId, item.revokedAt.getTime()]),
+      rows.map((row) => [row.userId, row.revokedAt.getTime()]),
     ).toEqual([
       [ben, day(10).getTime()],
       [ann, day(8).getTime()],
@@ -147,20 +153,20 @@ describe("rotationItems", () => {
     expect(await names({ projectIds: [] })).toEqual([]);
   });
 
-  test("counts how often the person opened the secret", async () => {
-    const id = await addSecret("token", day(1));
+  test("counts how often the person opened the item", async () => {
+    const id = await addItem("token", day(1));
     await addGrant(ben, day(2), day(10));
     await db.insert(activity).values(
-      ["secret.reveal", "secret.copy", "secret.update"].map((action) => ({
+      ["item.reveal", "item.copy", "item.update"].map((action) => ({
         workspaceId,
         projectId,
-        secretId: id,
+        itemId: id,
         actorId: ben,
-        action: action as "secret.reveal",
+        action: action as "item.reveal",
         at: day(3),
       })),
     );
-    const [item] = await rotationItems(db, { workspaceId });
-    expect(item?.opened).toBe(2);
+    const [row] = await rotationItems(db, { workspaceId });
+    expect(row?.opened).toBe(2);
   });
 });

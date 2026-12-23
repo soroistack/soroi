@@ -1,9 +1,10 @@
 import type { ItemData } from "@soroi/secrets-crypto";
 import type { Unlocked } from "~/features/keys/keys-store";
-import { useEffect, useMemo, useState } from "react";
-import { Button, cn } from "@soroi/ui";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { passkeysOf } from "@soroi/secrets-crypto";
+import { Button, cn, focusFindField, useFindShortcut } from "@soroi/ui";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { KeyRound, Lock, Plus, Search } from "lucide-react";
+import { KeyRound, Lock, Plus, Search, TimerReset } from "lucide-react";
 import { toast } from "sonner";
 import { ItemForm } from "~/features/items/components/ItemForm";
 import { ItemHistory } from "~/features/items/components/ItemHistory";
@@ -16,6 +17,9 @@ import {
 } from "~/features/items/items-client";
 import { lock } from "~/features/keys/keys-store";
 import { openVault } from "~/features/keys/vault-keys";
+import { ImportCodes } from "~/features/otp/components/ImportCodes";
+import { ShareDialog } from "~/features/shares/components/ShareDialog";
+import { SharesList } from "~/features/shares/components/SharesList";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function VaultItems({
@@ -39,6 +43,8 @@ export function VaultItems({
     [vault, open],
   );
   const [query, setQuery] = useState("");
+  const searchBox = useRef<HTMLInputElement>(null);
+  useFindShortcut(() => focusFindField(searchBox.current));
   const [showTrash, setShowTrash] = useState(false);
   const [editing, setEditing] = useState<{
     id?: string;
@@ -46,6 +52,20 @@ export function VaultItems({
     data: ItemData | null;
   } | null>(null);
   const [history, setHistory] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [sharing, setSharing] = useState<{
+    id: string;
+    data: ItemData;
+  } | null>(null);
+  const names = useMemo(
+    () =>
+      new Map(
+        items.flatMap((item) =>
+          item.data ? [[item.row.id, item.data.name] as const] : [],
+        ),
+      ),
+    [items],
+  );
 
   const pendingCount = vault?.pendingMembers.length ?? 0;
   // Members who got access while nobody with the key was online get it from the next member who opens the vault.
@@ -125,6 +145,7 @@ export function VaultItems({
         <label className="bg-surface rounded-control flex h-10 min-w-48 flex-1 items-center gap-2 px-3">
           <Search className="text-fg-subtle size-4" />
           <input
+            ref={searchBox}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search names, usernames and sites"
@@ -145,6 +166,12 @@ export function VaultItems({
           <Lock />
           Lock
         </Button>
+        {vault.canEdit && !vault.rotateDue ? (
+          <Button variant="secondary" onClick={() => setImporting(true)}>
+            <TimerReset />
+            Import 2FA codes
+          </Button>
+        ) : null}
         {vault.canEdit && !vault.rotateDue ? (
           <Button
             variant="primary"
@@ -204,10 +231,41 @@ export function VaultItems({
                   .catch((error: Error) => toast.error(error.message))
               }
               onHistory={() => setHistory(item.row.id)}
+              onShare={(itemData) =>
+                setSharing({ id: item.row.id, data: itemData })
+              }
+              onDeletePasskey={(itemData, passkey) =>
+                void write({
+                  id: item.row.id,
+                  version: item.row.version,
+                  before: itemData,
+                  data: {
+                    ...itemData,
+                    passkeys: passkeysOf(itemData).filter(
+                      (other) => other.credentialId !== passkey.credentialId,
+                    ),
+                  },
+                })
+                  .then(() =>
+                    toast.success(
+                      `Deleted the passkey for ${passkey.rpId}. History keeps the old version.`,
+                    ),
+                  )
+                  .catch((error: Error) => toast.error(error.message))
+              }
             />
           ))}
         </ul>
       )}
+      <SharesList vaultId={vault.id} names={names} />
+      {sharing ? (
+        <ShareDialog
+          vaultId={vault.id}
+          itemId={sharing.id}
+          data={sharing.data}
+          onClose={() => setSharing(null)}
+        />
+      ) : null}
       {editing ? (
         <ItemForm
           initial={editing.data}
@@ -220,6 +278,13 @@ export function VaultItems({
               data: next,
             })
           }
+        />
+      ) : null}
+      {importing ? (
+        <ImportCodes
+          items={items}
+          save={write}
+          onClose={() => setImporting(false)}
         />
       ) : null}
       {history ? (

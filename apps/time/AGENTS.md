@@ -33,3 +33,5 @@ Fix times is the only feature that lengthens entries: a person's own finished, u
 - A lock covers whole days in the admin's time zone, for one client or every client (`client_id` null). Entries in a lock cannot be created, changed, moved into it or deleted, also by admins. Unlock first.
 - A question's notice: someone else acted after you last opened it (`activity_at` and `question_read`). A change to an entry in a question counts as activity.
 - The desktop app and the extension use only `/api/timer`. Keep its answer stable; the desktop app parses it in `src/remote.rs`.
+- The phone app (`apps/time-mobile`) uses only `/mobile` (sign-in) and `/api/mobile/*`. Its ops carry ids and times the phone picked, so an offline start, stop or answer syncs later and a resent op is applied once. Keep `features/mobile/server/sync.ts` in step with the phone's `features/sync/types.ts`.
+- Push notices for new question messages go through Expo's push service to the phones in `push_device`.

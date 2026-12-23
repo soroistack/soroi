@@ -1,6 +1,7 @@
 import { isSealed, openSealed, openSym, sealSym, sealTo } from "./box";
 import type { Keypair } from "./types";
 import { fromUtf8 } from "./encoding";
+import type { Passkey } from "./passkeys";
 
 export const contexts = {
   vaultKey: (vaultId: string, keyVersion: number) =>
@@ -13,6 +14,7 @@ export const contexts = {
   item: (vaultId: string, itemId: string, version: number) =>
     `item:${vaultId}:${itemId}:${version}`,
   pair: (deviceId: string) => `pair:${deviceId}`,
+  share: (shareId: string) => `share:${shareId}`,
 };
 
 export type ItemKind = "login" | "api_key" | "env" | "note";
@@ -34,6 +36,7 @@ export interface ItemData {
   fields: ItemField[];
   notes: string;
   tags: string[];
+  passkeys?: Passkey[];
   [extra: string]: unknown;
 }
 

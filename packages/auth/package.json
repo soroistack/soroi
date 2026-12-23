@@ -1,5 +1,5 @@
 {
-  "name": "auth.kaarel.dev",
+  "name": "soroi-auth",
   "private": true,
   "type": "module",
   "workspaces": [

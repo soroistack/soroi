@@ -7,7 +7,7 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Token names follow the other Soroi apps. Cool neutral grays like Linear; the banana yellow of Kanbanana stays as the accent. */
+/* Token names follow the other Soroi apps. Cool neutral grays and an indigo accent, like Linear. */
 :root,
 [data-theme="light"] {
   --canvas: oklch(0.985 0.002 270);
@@ -18,9 +18,9 @@
   --fg: oklch(0.22 0.008 270);
   --fg-muted: oklch(0.45 0.01 270);
   --fg-subtle: oklch(0.6 0.01 270);
-  --accent: oklch(0.86 0.16 92);
-  --accent-ink: oklch(0.24 0.05 75);
-  --accent-fg: oklch(0.56 0.12 78);
+  --accent: oklch(0.57 0.15 277);
+  --accent-ink: oklch(0.99 0.005 277);
+  --accent-fg: oklch(0.52 0.16 277);
   --tile: oklch(0.22 0.008 270);
   --danger: oklch(0.55 0.2 27);
   --menu-shadow: oklch(0.2 0.01 270 / 0.16);
@@ -45,9 +45,9 @@
     --fg: oklch(0.96 0.003 270);
     --fg-muted: oklch(0.74 0.008 270);
     --fg-subtle: oklch(0.57 0.01 270);
-    --accent: oklch(0.88 0.15 93);
-    --accent-ink: oklch(0.22 0.04 80);
-    --accent-fg: oklch(0.88 0.15 93);
+    --accent: oklch(0.6 0.15 277);
+    --accent-ink: oklch(0.99 0.005 277);
+    --accent-fg: oklch(0.74 0.12 277);
     --tile: oklch(0.26 0.006 270);
     --danger: oklch(0.68 0.21 25);
     --menu-shadow: oklch(0.05 0 0 / 0.6);
@@ -72,9 +72,9 @@
   --fg: oklch(0.96 0.003 270);
   --fg-muted: oklch(0.74 0.008 270);
   --fg-subtle: oklch(0.57 0.01 270);
-  --accent: oklch(0.88 0.15 93);
-  --accent-ink: oklch(0.22 0.04 80);
-  --accent-fg: oklch(0.88 0.15 93);
+  --accent: oklch(0.6 0.15 277);
+  --accent-ink: oklch(0.99 0.005 277);
+  --accent-fg: oklch(0.74 0.12 277);
   --tile: oklch(0.26 0.006 270);
   --danger: oklch(0.68 0.21 25);
   --menu-shadow: oklch(0.05 0 0 / 0.6);
@@ -151,6 +151,7 @@
 @theme {
   --animate-pop-in: pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-rise-in: rise-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slot-in: slot-in 180ms ease-out 160ms both;
   --animate-ping-slow: ping-slow 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 
   @keyframes pop-in {
@@ -167,6 +168,11 @@
     }
   }
 
+  @keyframes slot-in {
+    from {
+      opacity: 0;
+    }
+  }
   @keyframes ping-slow {
     75%,
     100% {

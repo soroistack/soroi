@@ -15,6 +15,20 @@
       "when": 1796342736645,
       "tag": "0001_private",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796658348420,
+      "tag": "0002_personal",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796658349000,
+      "tag": "0003_drop_album_access",
+      "breakpoints": true
     }
   ]
 }

@@ -188,7 +188,9 @@ export async function renewRecent(core: Core, current: SessionWithUser): Promise
  */
 export async function requireRecent(core: Core, current: SessionWithUser, password?: unknown): Promise<void> {
   if (current.session.method === "token") throw new AuthException("forbidden");
-  const user = await getUser(core, core.db, "id", current.user.id);
+  // Reads the password hash only to check a typed password. App database roles may not read it,
+  // so apps send people to Account's /reauth instead.
+  const user = typeof password === "string" ? await getUser(core, core.db, "id", current.user.id) : null;
   if (user?.passwordHash && typeof password === "string") {
     if (!(await hit(core, `confirm-password:${user.id}`, 10, 900))) throw new AuthException("rate_limited");
     if (!(await verifyPassword(user.passwordHash, password))) throw new AuthException("invalid_credentials");

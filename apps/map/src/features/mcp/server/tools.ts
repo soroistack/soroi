@@ -8,7 +8,6 @@ import { planRoutes } from "~/features/routing/server/plan";
 // The person and agent behind one MCP call, from Account's relay token.
 export interface McpActor {
   userId: string;
-  workspaceId: string;
   canWrite: boolean;
 }
 

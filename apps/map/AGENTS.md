@@ -35,6 +35,7 @@ KAA-51. The map is a wrapper around open OpenStreetMap services, with our own st
 - `search.ts` is A* over directed edges, so turn restrictions, the U-turn ban and turn costs work. Costs are seconds; traffic and alternative penalties only add cost, so the estimate stays safe.
 - Alternatives: the roads of earlier routes cost 1.6 times more each round. A new route counts when it is at most 35% slower and shares under 70% of its length. A long trip with alternatives takes about 3 s; one search under 1 s.
 - Trip times: `departAt` or `arriveBy` (ISO). Live flow counts only when the trip starts within 30 minutes of now. Later trips use the road events that still hold then. `arriveBy` plans at the arrival time, then again with live traffic if the start falls in that window. Every route carries `departure` and `arrival` (ms).
+- Trip times have spare time: a route of 5 minutes or more gets 20% extra, at most 3 minutes (`withSpare` in `plan.ts`), so people arrive a little early. Free flow gets the same extra, so the traffic delay does not change.
 - Parking is a client choice and Estonia only, not a router feature: the car route goes to the lot (`/api/parking`, `parkingNear`), and a separate foot route goes from the lot to the destination. With `arriveBy` the client subtracts the walk first.
 - The JSON route is `src/routes/api.[route].ts`. A file named `api.route.ts` makes `/api` a layout in TanStack and the route answers on `/api` instead.
 - `maneuvers.ts` makes the turn steps from bearings, street names, roundabouts and slip roads. Keep the `NavRoute` shape: the web map, the phone app and `packages/map-nav` read it.
@@ -58,7 +59,7 @@ KAA-51. The map is a wrapper around open OpenStreetMap services, with our own st
 ## Data rules
 
 - Tables live in the Postgres schema `map` of the shared `soroi` database. Migrations go to `drizzle.__map_migrations`. `pg_trgm` must exist in the database (`ops/launch/roles.sql`).
-- `map.saved_place` holds home and work per account (`user_id`), not per workspace. Signed-out people cannot save. The phone app has no sign-in and keeps them in its own storage.
+- Map ignores workspaces: the header has no workspace switcher, and MCP calls read only the person. `map.saved_place` holds home and work per account (`user_id`), not per workspace. Signed-out people cannot save. The phone app has no sign-in and keeps them in its own storage.
 - Phone probes carry a random drive id per drive, never a user id. The server keeps fixes at most 5 minutes old, and only in memory.
 - `Permissions-Policy` allows `geolocation=(self)` here (`server-plugins/map-headers.ts`). The other Soroi apps deny it.
 

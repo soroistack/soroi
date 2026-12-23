@@ -1,4 +1,6 @@
 // Server functions for the Profile page.
+import type { TimeFormat } from "@soroi/suite";
+import { timeFormatOf } from "@soroi/suite";
 import { createServerFn } from "@tanstack/react-start";
 import { auth, emailEnabled } from "~/platform/auth";
 import { pool } from "~/platform/db";
@@ -12,12 +14,17 @@ export const getProfile = createServerFn().handler(async () => {
     auth.account.linked(),
   ]);
   if (!user) throw new Error("not_signed_in");
+  const prefs = await pool.query<{ time_format: string | null }>(
+    "select time_format from auth.users where id = $1::uuid",
+    [user.id],
+  );
   return {
     user: {
       name: user.name,
       email: user.email,
       createdAt: user.createdAt,
     },
+    timeFormat: timeFormatOf(prefs.rows[0]?.time_format),
     hasPassword: linked.hasPassword,
     emailEnabled,
   };
@@ -37,6 +44,23 @@ export const renameSelf = createServerFn({ method: "POST" })
     await pool.query(
       "update auth.users set name = $2, updated_at = now() where id = $1::uuid",
       [user.id, name],
+    );
+    return { ok: true as const };
+  });
+
+// @soroi/auth has no user settings, so this writes the users row directly. Every app reads it.
+export const setTimeFormat = createServerFn({ method: "POST" })
+  .validator((data: { timeFormat: TimeFormat }) => ({
+    timeFormat: timeFormatOf(data.timeFormat),
+  }))
+  .handler(async ({ data }) => {
+    if (!isSameOrigin())
+      return { ok: false as const, error: "forbidden_origin" as const };
+    const user = await auth.user();
+    if (!user) return { ok: false as const, error: "not_signed_in" as const };
+    await pool.query(
+      "update auth.users set time_format = $2, updated_at = now() where id = $1::uuid",
+      [user.id, data.timeFormat],
     );
     return { ok: true as const };
   });

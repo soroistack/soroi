@@ -29,6 +29,13 @@
       "when": 1796526725383,
       "tag": "0003_client_currency",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796695947513,
+      "tag": "0004_push_device",
+      "breakpoints": true
     }
   ]
 }

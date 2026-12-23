@@ -26,3 +26,5 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 - Trash and Private have no tab. Open them from Go to (⌘K). The Albums page also links to the trash, and the trash deletes items for good after 30 days.
 - Private keeps photos behind their own password. They leave the timeline, search, map, memories and albums. It locks when you leave the page, or after 10 minutes.
 - Viewer keys: ← → to move, `i` for info, `f` for favorite, Delete for trash, Esc to close.
+
+It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

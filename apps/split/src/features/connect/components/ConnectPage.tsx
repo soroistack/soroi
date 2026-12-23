@@ -1,61 +1,59 @@
 import type { FormEvent } from "react";
-import type { Device } from "~/features/connect/functions";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { messages } from "@soroi/auth/errors";
 import { appLogos } from "@soroi/suite";
-import { Button, TextField } from "@soroi/ui";
+import { rememberForReauth, takeAfterReauth } from "@soroi/suite/reauth-resume";
+import { Button } from "@soroi/ui";
 import { connectApp } from "~/features/connect/functions";
+import { accountUrl } from "~/platform/account-links";
 
-type Step = "ask" | "password" | "busy" | "done";
-
-const COPY: Record<Device, { title: string; where: string }> = {
-  phone: { title: "Connect the phone app", where: "on your phone" },
-  desktop: { title: "Connect the desktop app", where: "on this computer" },
-};
+type Step = "ask" | "busy" | "done";
 
 // The app swaps the one-time code from the redirect and its own verifier for the token.
 export function ConnectPage({
-  device,
   challenge,
   state,
   redirect,
-  workspace,
   email,
   search,
 }: {
-  device: Device;
   challenge: string;
   state: string;
   redirect: string;
-  workspace: string;
   email: string;
   search: Record<string, string | number>;
 }) {
   const [step, setStep] = useState<Step>("ask");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const copy = COPY[device];
 
-  async function connect(event: FormEvent) {
-    event.preventDefault();
-    const asked = step === "password";
+  async function run(resumed: boolean) {
     setStep("busy");
     setError(null);
-    const result = await connectApp({
-      data: { device, challenge, password: asked ? password : undefined },
-    });
+    const result = await connectApp({ data: { challenge } }).catch(() => null);
+    if (!result) {
+      setError("Could not connect. Try again.");
+      setStep("ask");
+      return;
+    }
     if (!result.ok) {
+      // Only Account may check a password. It sends the person back here, and the page connects
+      // again by itself, once.
       if (result.error === "reauth_required") {
-        setStep("password");
-        if (asked) setError(messages.en.reauth_required);
+        if (resumed) {
+          setError(messages.en.reauth_required);
+          setStep("ask");
+          return;
+        }
+        rememberForReauth("connect");
+        window.location.assign(
+          accountUrl(
+            `/reauth?next=${encodeURIComponent(window.location.href)}`,
+          ),
+        );
         return;
       }
-      setError(
-        result.error === "invalid_credentials"
-          ? "Wrong password."
-          : messages.en[result.error],
-      );
-      setStep(asked ? "password" : "ask");
+      setError(messages.en[result.error]);
+      setStep("ask");
       return;
     }
     setStep("done");
@@ -67,27 +65,34 @@ export function ConnectPage({
 
   const broken = !challenge || !state || !redirect;
 
+  function connect(event: FormEvent) {
+    event.preventDefault();
+    void run(false);
+  }
+
+  // effect: sessionStorage is read once, after the person comes back from Account's /reauth.
+  useEffect(() => {
+    if (!broken && takeAfterReauth("connect")) void run(true);
+  }, []);
+
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-16">
       <img src={appLogos.split} alt="" className="size-10" />
       <div className="flex flex-col gap-2">
         <h1 className="font-display text-title font-medium tracking-tight">
-          {copy.title}
+          Connect the phone app
         </h1>
         {broken ? (
           <p className="text-fg-muted">
             This link is broken. Start sign-in again in the Split app.
           </p>
         ) : step === "done" ? (
-          <p className="text-fg-muted">
-            Connected. Go back to the app.
-            {device === "desktop" ? " You can close this tab." : ""}
-          </p>
+          <p className="text-fg-muted">Connected. Go back to the app.</p>
         ) : (
           <p className="text-fg-muted">
-            The Split app {copy.where} gets access to the groups of{" "}
-            <strong className="text-fg">{workspace}</strong> as {email}. Connect
-            only if you just started sign-in in the app.
+            The Split app on your phone gets access to your groups as{" "}
+            <strong className="text-fg">{email}</strong>. Connect only if you
+            just started sign-in in the app.
           </p>
         )}
       </div>
@@ -96,16 +101,6 @@ export function ConnectPage({
           {Object.entries(search).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}
-          {step === "password" || (step === "busy" && password) ? (
-            <TextField
-              label="Your password"
-              type="password"
-              autoComplete="current-password"
-              autoFocus
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          ) : null}
           {error ? <p className="text-danger text-sm">{error}</p> : null}
           <Button type="submit" disabled={step === "busy"}>
             {step === "busy" ? "Connecting…" : "Connect"}

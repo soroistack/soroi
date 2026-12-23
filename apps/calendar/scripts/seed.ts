@@ -88,35 +88,30 @@ const calendars = [
     ownerId: mari,
     name: "Work",
     color: "sky",
-    workspaceAccess: "view",
   },
   {
     id: ids.home,
     ownerId: mari,
     name: "Home",
     color: "rose",
-    workspaceAccess: "none",
   },
   {
     id: ids.jaan,
     ownerId: jaan,
     name: "Jaan",
     color: "teal",
-    workspaceAccess: "none",
   },
   {
     id: ids.offsite,
     ownerId: liis,
     name: "Team events",
     color: "amber",
-    workspaceAccess: "view",
   },
   {
     id: ids.liis,
     ownerId: liis,
     name: "Private",
     color: "indigo",
-    workspaceAccess: "none",
   },
 ] as const;
 
@@ -180,13 +175,16 @@ const owner = (calendarId: string) =>
 
 await db.transaction(async (tx) => {
   await tx.delete(calendar).where(sql`${calendar.id} in ${Object.values(ids)}`);
-  await tx
-    .insert(calendar)
-    .values(calendars.map((row) => ({ ...row, workspaceId: workspace.id })));
-  // Mari shares Home with Jaan; Jaan lets Mari change his calendar.
+  await tx.insert(calendar).values([...calendars]);
+  // Mari shares Home with Jaan; Jaan lets Mari change his calendar. Work and Team events go to
+  // the others one by one: a calendar is never shared with a whole workspace.
   await tx.insert(share).values([
     { calendarId: ids.home, userId: jaan, level: "view" },
     { calendarId: ids.jaan, userId: mari, level: "edit" },
+    { calendarId: ids.work, userId: jaan, level: "view" },
+    { calendarId: ids.work, userId: liis, level: "view" },
+    { calendarId: ids.offsite, userId: mari, level: "view" },
+    { calendarId: ids.offsite, userId: jaan, level: "view" },
   ]);
   // Everyone lists their own calendars. Mari also lists the team events; Jaan's calendar waits for her to add it.
   await tx
@@ -198,9 +196,9 @@ await db.transaction(async (tx) => {
   // Mari sees the public holidays of Estonia.
   await tx
     .insert(viewer)
-    .values({ userId: mari, workspaceId: workspace.id, holidayCountry: "EE" })
+    .values({ userId: mari, holidayCountry: "EE" })
     .onConflictDoUpdate({
-      target: [viewer.userId, viewer.workspaceId],
+      target: viewer.userId,
       set: { holidayCountry: "EE", holidaysActive: true },
     });
   await tx.insert(event).values(

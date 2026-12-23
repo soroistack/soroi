@@ -10,14 +10,12 @@ export interface PickerOption {
   hint?: string;
 }
 
-// A menu that picks one value (status, priority, assignee) or several (labels).
-// Several keeps the menu open, so a person can tick more than one.
+// A menu that picks one value: status, priority or assignee.
 export function Picker({
   trigger,
   options,
   selected,
   onPick,
-  multiple = false,
   title,
   align = "start",
   footer,
@@ -26,7 +24,6 @@ export function Picker({
   options: readonly PickerOption[];
   selected: readonly string[];
   onPick: (value: string) => void;
-  multiple?: boolean;
   title?: string;
   align?: "start" | "center" | "end";
   footer?: ReactNode;
@@ -46,8 +43,12 @@ export function Picker({
             ) : null}
             {options.map((option) => {
               const checked = selected.includes(option.value);
-              const content = (
-                <>
+              return (
+                <Menu.Item
+                  key={option.value}
+                  onClick={() => onPick(option.value)}
+                  className={popupItemClasses}
+                >
                   {option.icon}
                   <span className="min-w-0 flex-1 truncate">
                     {option.label}
@@ -61,24 +62,6 @@ export function Picker({
                     name="check"
                     className={`text-accent-fg size-3.5 ${checked ? "" : "invisible"}`}
                   />
-                </>
-              );
-              return multiple ? (
-                <Menu.CheckboxItem
-                  key={option.value}
-                  checked={checked}
-                  onCheckedChange={() => onPick(option.value)}
-                  className={popupItemClasses}
-                >
-                  {content}
-                </Menu.CheckboxItem>
-              ) : (
-                <Menu.Item
-                  key={option.value}
-                  onClick={() => onPick(option.value)}
-                  className={popupItemClasses}
-                >
-                  {content}
                 </Menu.Item>
               );
             })}

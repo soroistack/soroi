@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Sheets is lean on purpose: sheets with tabs, cells with a value or a formula, bold, italic, alignment, three number formats (number, percent, euro), six fill colours, column widths, rows and columns in and out, copy and paste, CSV in and out, MCP tools and one public read-only link per sheet (`/v/<shareId>`). Do not add charts, other colours or number formats, merged cells, comments, sharing with single people or Excel files without a decision in KAA-38.
+Sheets is lean on purpose: sheets with tabs, cells with a value or a formula, bold, italic, alignment, three number formats (number, percent, euro), six fill colours, column widths, rows and columns in and out, copy and paste, .xlsx, .ods, CSV and TSV files in and out (`features/files`, the same as desktop `src/formats`), MCP tools and one public read-only link per sheet (`/v/<shareId>`). Do not add charts, other colours or number formats, merged cells, comments, or sharing with single people without a decision in KAA-38. Files keep values, formulas, bold and italic only.
 
 ## Structure
 
@@ -26,6 +26,8 @@ Sheets is lean on purpose: sheets with tabs, cells with a value or a formula, bo
 - Rows and columns are 0-based in the database, 1-based with letters for people.
 - `cell.input` is what the person typed. Values are never stored: the browser and the MCP tools compute them with `features/formulas`.
 - Row and column changes and tab renames rewrite the formulas of the whole sheet on the server (`features/formulas/refs.ts`), so references keep pointing at the same cells.
+- The phone app (`apps/sheets-mobile`) signs in at `/mobile` (PKCE, one-time code swapped at `POST /api/mobile/token`) and gets the same `ss_` token as the desktop app. Like the desktop app it syncs whole sheets with `workbooks.list`, `workbooks.get`, `workbooks.put` and `workbooks.delete`. Keep those outputs stable or change the phone's `features/book/model.ts` with them.
+- The phone keeps copies of `features/formulas`, `features/workbooks/format.ts`, `features/grid/geometry.ts` and `features/grid/selection.ts`; its `shared.test.ts` fails when they drift. Change both together.
 - The editor writes cells at once and sends them in the background. It polls the sheet every few seconds, except while its own writes are on the way. The last write of a cell wins.
 
 ## Formulas

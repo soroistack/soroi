@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
 import {
+  branchName,
   identifier,
+  issueTitleLine,
   issuePath,
   matchesQuery,
   parseIdentifier,
@@ -9,6 +11,33 @@ import {
   sortOrderBetween,
   updateIssueInput,
 } from "~/features/issues/issues";
+
+describe("copy formats", () => {
+  test("title line", () => {
+    expect(
+      issueTitleLine("AT-1612", "[Product] Kohal / tellitav status display"),
+    ).toBe("AT-1612: [Product] Kohal / tellitav status display");
+  });
+
+  test("branch name like Linear", () => {
+    expect(
+      branchName(
+        "kaareloun@gmail.com",
+        "AT-1612",
+        "[Product] Kohal / tellitav status display",
+      ),
+    ).toBe("kaareloun/at-1612-product-kohal-tellitav-status-display");
+  });
+
+  test("branch name drops accents and cuts long titles at a word", () => {
+    expect(branchName("mari.mägi@x.ee", "WEB-3", "Õhtune töö!")).toBe(
+      "mari-magi/web-3-ohtune-too",
+    );
+    const long = branchName("a@b.c", "WEB-1", "word ".repeat(30));
+    expect(long.endsWith("-word")).toBe(true);
+    expect(long.length).toBeLessThanOrEqual("a/web-1-".length + 60);
+  });
+});
 
 describe("identifiers", () => {
   test("formats and parses", () => {
@@ -65,12 +94,14 @@ describe("matchesQuery", () => {
 
   test("matches the id and every title word", () => {
     expect(matchesQuery(card, "web-214")).toBe(true);
+    expect(matchesQuery(card, "214")).toBe(true);
     expect(matchesQuery(card, "paid refund")).toBe(true);
     expect(matchesQuery(card, "")).toBe(true);
   });
 
   test("misses when a word is not in the title", () => {
     expect(matchesQuery(card, "refund shipping")).toBe(false);
+    expect(matchesQuery(card, "21")).toBe(false);
   });
 });
 

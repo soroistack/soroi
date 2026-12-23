@@ -251,7 +251,11 @@ export async function executeTransfer(
       await refund(reason);
       await alertOperators(deps, {
         subject: `Soroi Deploy: check the transfer of ${domain} at ${order.registrar}`,
-        text: `Starting the transfer of ${domain} (order ${order.id}) failed twice without a clear answer. Soroi Deploy refunded the card. Check that ${order.registrar} did not start it anyway, and cancel it there if it did.`,
+        title: `Check the transfer of ${domain} at ${order.registrar}`,
+        mark: domain,
+        body: [
+          `Starting the transfer of ${domain} (order ${order.id}) failed twice without a clear answer. Soroi Deploy refunded the card. Check that ${order.registrar} did not start it anyway, and cancel it there if it did.`,
+        ],
       });
       throw failed(`${reason} Your card was refunded.`, again);
     }
@@ -261,7 +265,11 @@ export async function executeTransfer(
     if (result.reason === "insufficient_funds") {
       await alertOperators(deps, {
         subject: `Soroi Deploy: ${order.registrar} balance too low`,
-        text: `Transferring ${domain} failed because the ${order.registrar} balance is too low. Top it up.`,
+        title: `${order.registrar} balance too low`,
+        mark: order.registrar,
+        body: [
+          `Transferring ${domain} failed because the ${order.registrar} balance is too low. Top it up.`,
+        ],
       });
       throw failed(
         `Soroi Deploy could not start the transfer of ${domain} right now. Your card was refunded. Try again later.`,
@@ -368,13 +376,17 @@ async function completeTransfer(
     order.workspaceId,
     {
       subject: `${order.domain} is now in Soroi Deploy`,
-      text: [
-        `The transfer of ${order.domain} is complete.`,
+      mark: order.domain,
+      body: [
         nameserversSet
           ? "Soroi Deploy pointed it at Soroi Deploy's nameservers. Your DNS records in Soroi Deploy now answer for it."
           : "Soroi Deploy could not point it at Soroi Deploy's nameservers yet and tries again within the hour.",
-        `It renews every year while auto-renew is on: ${zone ? `${baseUrl}/domains/${zone.id}` : `${baseUrl}/domains`}`,
-      ].join("\n"),
+        "It renews every year while auto-renew is on.",
+        {
+          button: "Open the domain",
+          url: zone ? `${baseUrl}/domains/${zone.id}` : `${baseUrl}/domains`,
+        },
+      ],
     },
     deps,
   );
@@ -408,13 +420,14 @@ async function failTransfer(
     order.workspaceId,
     {
       subject: `The transfer of ${order.domain} did not go through`,
-      text: [
-        `The transfer of ${order.domain} to Soroi Deploy failed: ${message}`,
+      mark: order.domain,
+      body: [
+        `The transfer to Soroi Deploy failed: ${message}`,
         refunded.status === "refund_failed"
           ? "Soroi Deploy refunds your payment by hand. You get an email when it is done."
           : "Soroi Deploy refunded your payment.",
         "The domain stays at your current registrar. Check that it is unlocked and that the auth code is right, then start the transfer again.",
-      ].join("\n"),
+      ],
     },
     deps,
   );
@@ -492,13 +505,15 @@ async function alertIfStuck(
   await updateOrder(db, order.id, { transferStuckAlertedAt: now });
   await alertOperators(deps, {
     subject: `Soroi Deploy: the transfer of ${order.domain} is stuck`,
-    text: [
+    title: `The transfer of ${order.domain} is stuck`,
+    mark: order.domain,
+    body: [
       `The transfer of ${order.domain} (order ${order.id}) at ${order.registrar} is pending after ${days} days.`,
       state === "error"
         ? "Soroi Deploy cannot read its status from the registrar."
         : "The registrar still reports it as pending.",
       "Check it at the registrar. If it cannot complete, cancel it there and refund the invoice with a credit note in the Stripe Dashboard.",
-    ].join("\n"),
+    ],
   });
   await recordEvent(db, {
     workspaceId: order.workspaceId,

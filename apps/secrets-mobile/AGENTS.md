@@ -26,7 +26,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 
 ## Data rules
 
-- The server is `EXPO_PUBLIC_SECRETS_URL`, else `https://secrets.soroi.dev`. Sign-in uses PKCE like the other Soroi phone apps (`/mobile`, `soroisecrets://connect`, `POST /api/connect/token`). The token (`ss_…`) lives only in SecureStore.
+- The server is `EXPO_PUBLIC_SECRETS_URL`, else `https://secrets.soroi.dev`. Sign-in uses PKCE like the other Soroi phone apps (`/mobile`, `soroisecrets://connect`, `POST /api/connect/token`). The token (`sv_…`) lives only in SecureStore.
 - `features/api/e2e.ts` copies the input and output shapes of `apps/secrets/src/features/e2e/server`. Change it when the server changes.
 - Sync (`features/sync/engine.ts`): pull per vault cursor, seal agent items (`s1.`) again with the vault key, merge queued edits field by field on top of newer server versions, then push with `baseVersion`. Edits wait in the outbox while offline.
 - The phone registers itself (`features/devices/device.ts`) before it shows a pairing QR and after each unlock. Pairing (`features/devices/pair.ts`) follows SPEC.md "Devices". The phone shows a QR when it is the new device and scans one when it is the trusted device.

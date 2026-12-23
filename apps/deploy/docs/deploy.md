@@ -178,7 +178,7 @@ The setup script writes it from `.env.example` with `APP_ENV`, `VITE_APP_ENV`, `
 | `APP_ENV`, `VITE_APP_ENV`                                                   | `production` (both)                                                                                                          |
 | `BASE_URL`                                                                  | `https://dokkr.kaarel.dev`                                                                                                   |
 | `OPERATOR_EMAILS`                                                           | who gets operator alert emails (low registrar balance, failed refunds), comma-separated. It gives **no** access to `/admin`. |
-| `RESEND_API_KEY`, `EMAIL_FROM`                                              | section 7.6; `Soroi Deploy <dokkr@kaarel.dev>`                                                                               |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                              | section 7.6; `Soroi Deploy <no-reply@soroi.dev>`                                                                             |
 | `IDENTITY_DATABASE_URL`, `SOROI_DOMAIN`, `VITE_SOROI_DOMAIN`                | **required**: Soroi Account's database and the suite domain. Sign-in (Google, GitHub, password) lives in Soroi Account       |
 | `HETZNER_API_BASE`                                                          | **empty**                                                                                                                    |
 | `STRIPE_SECRET_KEY`, `VITE_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` | section 7.1 (live keys only)                                                                                                 |
@@ -253,12 +253,12 @@ github.com → Settings → Developer settings → GitHub Apps → New (under th
 
 | Field                                                  | Value                                                                                                                      |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Name                                                   | `Dokkr Deploys` (slug becomes `GITHUB_APP_SLUG`, e.g. `dokkr-deploys`)                                                     |
-| Homepage URL                                           | `https://dokkr.kaarel.dev`                                                                                                 |
-| Callback URL                                           | `https://dokkr.kaarel.dev/api/git/github/setup`                                                                            |
+| Name                                                   | `Soroi Deploy` (slug `soroi-deploy` → `GITHUB_APP_SLUG`)                                                                   |
+| Homepage URL                                           | `https://deploy.soroi.dev`                                                                                                 |
+| Callback URL                                           | `https://deploy.soroi.dev/api/git/github/setup`                                                                            |
 | Request user authorization (OAuth) during installation | **on** (production requires it: it proves the person owns the installation)                                                |
-| Setup URL                                              | `https://dokkr.kaarel.dev/api/git/github/setup`, "Redirect on update" on (used when GitHub skips OAuth)                    |
-| Webhook                                                | active, URL `https://dokkr.kaarel.dev/api/webhooks/github`, secret `openssl rand -hex 32` → `GITHUB_WEBHOOK_SECRET`        |
+| Setup URL                                              | `https://deploy.soroi.dev/api/git/github/setup`, "Redirect on update" on (used when GitHub skips OAuth)                    |
+| Webhook                                                | active, URL `https://deploy.soroi.dev/api/webhooks/github`, secret `openssl rand -hex 32` → `GITHUB_WEBHOOK_SECRET`        |
 | Repository permissions                                 | Contents: **Read-only**; Metadata: **Read-only**; Commit statuses: **Read and write**. Nothing else (Checks are not used). |
 | Account permissions                                    | none                                                                                                                       |
 | Subscribe to events                                    | **Push** (installation events arrive without a subscription)                                                               |
@@ -295,10 +295,10 @@ name `Soroi Deploy`, redirect URI `https://dokkr.kaarel.dev/api/git/gitlab/callb
 
 ### 7.6 Resend
 
-Add domain `kaarel.dev` (region EU). Add the DNS records Resend shows (DKIM TXT on `resend._domainkey`, the MX and SPF
-TXT on the `send` subdomain). Add `_dmarc.kaarel.dev TXT "v=DMARC1; p=quarantine; rua=mailto:<you>"` if there is none.
+Add domain `soroi.dev` (region EU). Add the DNS records Resend shows (DKIM TXT on `resend._domainkey`, the MX and SPF
+TXT on the `send` subdomain). Add `_dmarc.soroi.dev TXT "v=DMARC1; p=quarantine; rua=mailto:<you>"` if there is none.
 Wait for "Verified". API key with "Sending access" for this domain only → `RESEND_API_KEY`.
-`EMAIL_FROM=Soroi Deploy <dokkr@kaarel.dev>`.
+`EMAIL_FROM=Soroi Deploy <no-reply@soroi.dev>`.
 
 ### 7.7 Sentry
 

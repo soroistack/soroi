@@ -76,3 +76,15 @@ export const appMovesJob: BackgroundJob = {
     await sweepMoves(db, { loaded });
   },
 };
+
+// One alert when an app server's agent stops calling for 10 minutes. Its next call alerts that it is back.
+export const appAgentSilenceJob: BackgroundJob = {
+  name: "app-agent-silence",
+  intervalMs: 60_000,
+  run: async () => {
+    const { db } = await import("~/platform/db");
+    const { alertSilentAgents } =
+      await import("~/features/apps/server/host-security");
+    await alertSilentAgents(db, new Date());
+  },
+};

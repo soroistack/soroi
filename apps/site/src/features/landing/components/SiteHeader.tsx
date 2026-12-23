@@ -20,9 +20,6 @@ export function SiteHeader() {
           <a href="#together" className="hover:text-fg">
             How it fits
           </a>
-          <a href="#open-source" className="hover:text-fg">
-            Open source
-          </a>
           <a href={DESKTOP_URL} className="hover:text-fg">
             Desktop apps
           </a>

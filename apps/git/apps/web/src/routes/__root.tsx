@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import type { SuiteAppId } from "@soroi/suite/urls";
 import type { QueryClient } from "@tanstack/react-query";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { ReactNode } from "react";
@@ -6,6 +7,7 @@ import type { Viewer } from "~/features/accounts/accounts";
 import type { SuiteLinks } from "~/features/accounts/suite-links";
 import type { Workspace } from "~/features/workspaces/workspaces";
 import type { AppRouter } from "~/platform/root-router";
+import { suiteRuntimeScript } from "@soroi/suite/runtime";
 import { telemetryScripts } from "@soroi/suite/telemetry";
 import {
   createRootRouteWithContext,
@@ -37,6 +39,8 @@ export const Route = createRootRouteWithContext<{
   trpc: TRPCOptionsProxy<AppRouter>;
   viewer: Viewer | null;
   workspaces: Workspace[];
+  activeWorkspace: string | null;
+  pinnedApps: SuiteAppId[];
   instanceName: string;
   baseUrl: string;
   suite: SuiteLinks | null;
@@ -88,6 +92,7 @@ export const Route = createRootRouteWithContext<{
       { name: "twitter:card", content: "summary_large_image" },
     ],
     scripts: [
+      suiteRuntimeScript(),
       { children: themeScript },
       ...telemetryScripts("git", SOROI_DOMAIN),
     ],
@@ -104,7 +109,7 @@ export const Route = createRootRouteWithContext<{
 });
 
 function RootComponent() {
-  const { viewer, instanceName } = Route.useRouteContext();
+  const { viewer, instanceName, pinnedApps } = Route.useRouteContext();
   const { renderedAt } = Route.useLoaderData();
   const pathname = useLocation({ select: (l) => l.pathname });
   const theme = viewer && viewer.theme !== "system" ? viewer.theme : undefined;
@@ -121,6 +126,7 @@ function RootComponent() {
           <TopBar
             viewer={viewer}
             instanceName={instanceName}
+            pinnedApps={pinnedApps}
             onLoginPage={pathname === "/login"}
           />
           <main id="main" className="w-full flex-1 px-4 py-6 sm:px-8 sm:py-8">

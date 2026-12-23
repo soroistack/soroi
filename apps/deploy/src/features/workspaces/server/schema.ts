@@ -1,6 +1,10 @@
 import { index, pgTable } from "drizzle-orm/pg-core";
 import { HetznerProject } from "~/features/project-pool/server/schema";
-import { WORKSPACE_STATUSES } from "~/features/workspaces/workspaces";
+import {
+  APPROVAL_LEVELS,
+  DEFAULT_APPROVAL_LEVEL,
+  WORKSPACE_STATUSES,
+} from "~/features/workspaces/workspaces";
 
 // Deploy's settings for one Soroi workspace (same id). Every resource, plan, invoice and audit
 // event belongs to one. A row exists only once `pnpm workspace:enable` turned Deploy on for it.
@@ -16,6 +20,10 @@ export const Workspace = pgTable(
       .uuid()
       .references(() => HetznerProject.id, { onDelete: "restrict" }),
     status: t.text({ enum: WORKSPACE_STATUSES }).notNull().default("active"),
+    approvalLevel: t
+      .text({ enum: APPROVAL_LEVELS })
+      .notNull()
+      .default(DEFAULT_APPROVAL_LEVEL),
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
     updatedAt: t
       .timestamp({ withTimezone: true })

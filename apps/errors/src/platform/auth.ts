@@ -1,25 +1,17 @@
 import { createAuth, password, pg } from "@soroi/auth";
 import { sendCookies, tanstackStart } from "@soroi/auth/tanstack";
-import { viewerColor } from "@soroi/suite";
+import { viewerColor } from "@soroi/suite/member-colors";
 import { suiteOrigins } from "@soroi/suite/urls";
-import pgLib from "pg";
 import { accountUrl } from "~/platform/account-links";
 import { env } from "~/platform/env";
-
-// The suite's identity database. Soroi Account signs people in and owns these tables;
-// Errors only reads the shared session cookie, the user and the active workspace.
-const identityPool = new pgLib.Pool({
-  connectionString: env.IDENTITY_DATABASE_URL,
-  options: "-c timezone=UTC",
-  max: 5,
-});
+import { pool } from "~/platform/postgres";
 
 export const auth = createAuth({
   url: env.BASE_URL,
   secret: env.AUTH_SECRET,
-  db: pg(identityPool),
+  db: pg(pool),
   framework: tanstackStart(),
-  appName: "Soroi Errors",
+  appName: "Soroi Monitor",
   methods: [password()],
   // Account sends the auth e-mails.
   email: false,
@@ -33,6 +25,7 @@ export const auth = createAuth({
   },
   workspaces: { roles: ["owner", "admin", "member"] },
   migrate: "manual",
+  devLogin: env.DEV_LOGIN,
 });
 
 /** The signed-in user and active workspace for a request, or null when signed out. */

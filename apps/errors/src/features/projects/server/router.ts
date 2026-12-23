@@ -7,7 +7,8 @@ import {
   projectDsn,
 } from "~/features/projects/server/create-project";
 import { projectSummaries } from "~/features/projects/server/summaries";
-import { getBaseUrl } from "~/platform/base-url";
+import { reportCount } from "~/features/reports/server/reports";
+import { env } from "~/platform/env";
 import { event } from "~/platform/schema";
 import {
   createTRPCRouter,
@@ -21,7 +22,8 @@ export const projectsRouter = createTRPCRouter({
   ),
 
   get: projectProcedure.query(({ ctx }) => {
-    const base = new URL(getBaseUrl());
+    // The DSN must show the public URL. getBaseUrl() is the internal one inside the image.
+    const base = new URL(env.BASE_URL);
     const latest = ctx.db
       .select({ issueId: event.issueId, timestamp: event.timestamp })
       .from(event)
@@ -36,7 +38,8 @@ export const projectsRouter = createTRPCRouter({
       publicKey: ctx.project.publicKey,
       baseUrl: base.origin,
       dsn: projectDsn(base.origin, ctx.project),
-      counts: issueCounts(ctx.db, ctx.project.id),
+      counts: issueCounts(ctx.db, { projectId: ctx.project.id }),
+      reportCount: reportCount(ctx.db, ctx.project.id),
       latestEvent: latest ?? null,
       now: new Date(),
     };

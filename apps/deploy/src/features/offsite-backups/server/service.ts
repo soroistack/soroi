@@ -12,6 +12,10 @@ import {
   queueHostCommand,
 } from "~/features/apps/server/service";
 import {
+  recordEvent,
+  SYSTEM_AUDIT_ACTOR,
+} from "~/features/audit/server/service";
+import {
   appCopyKey,
   DATA_COPY_HOST_PROTOCOL,
   DATA_COPY_MAX_BYTES,
@@ -552,6 +556,49 @@ export async function failStaleDataCopies(db: DbOrTx, now: Date) {
     )
     .returning({ id: OffsiteDataCopy.id });
   return rows.length;
+}
+
+// Failures older than this are not news. It keeps rows from before alerts out of the first one.
+const ALERT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+// One audit event, and so one alert, per job run that finds failed copies not alerted yet.
+export async function reportFailedCopies(db: DbOrTx, now: Date) {
+  const since = new Date(now.getTime() - ALERT_WINDOW_MS);
+  const databases = await db
+    .update(OffsiteCopy)
+    .set({ alertedAt: now })
+    .where(
+      and(
+        eq(OffsiteCopy.status, "failed"),
+        isNull(OffsiteCopy.alertedAt),
+        gte(OffsiteCopy.createdAt, since),
+      ),
+    )
+    .returning({ name: OffsiteCopy.databaseName });
+  const folders = await db
+    .update(OffsiteDataCopy)
+    .set({ alertedAt: now })
+    .where(
+      and(
+        eq(OffsiteDataCopy.status, "failed"),
+        isNull(OffsiteDataCopy.alertedAt),
+        gte(OffsiteDataCopy.createdAt, since),
+      ),
+    )
+    .returning({ name: OffsiteDataCopy.appSlug });
+  const failed = [
+    ...databases.map((row) => `database ${row.name}`),
+    ...folders.map((row) => `folder of ${row.name}`),
+  ];
+  if (failed.length === 0) return 0;
+  await recordEvent(db, {
+    workspaceId: null,
+    actor: SYSTEM_AUDIT_ACTOR,
+    type: "offsite.copies_failed",
+    subject: { type: "offsite_copy", id: null, label: "Nightly locked copies" },
+    details: { failed: failed.length, copies: failed.slice(0, 10) },
+  });
+  return failed.length;
 }
 
 function lockedUntil(createdAt: Date) {

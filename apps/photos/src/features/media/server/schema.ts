@@ -30,7 +30,6 @@ export const media = photosSchema.table(
   "media",
   {
     id: uuid().primaryKey().defaultRandom(),
-    workspaceId: uuid().notNull(),
     ownerId: uuid().notNull(),
     kind: mediaKind().notNull(),
     fileName: text().notNull(),
@@ -63,15 +62,7 @@ export const media = photosSchema.table(
     deletedAt: timestamp({ withTimezone: true }),
   },
   (table) => [
-    uniqueIndex("media_owner_file_unique").on(
-      table.workspaceId,
-      table.ownerId,
-      table.sha256,
-    ),
-    index("media_owner_taken_idx").on(
-      table.workspaceId,
-      table.ownerId,
-      table.takenAt,
-    ),
+    uniqueIndex("media_owner_file_unique").on(table.ownerId, table.sha256),
+    index("media_owner_taken_idx").on(table.ownerId, table.takenAt),
   ],
 );
