@@ -68,6 +68,24 @@ test("browser errors send the public key in the URL, so there is no preflight", 
   assert.equal(event.tags.url, "/cart");
 });
 
+test("the key in a #fragment and the text of a labelled button never leave the page", async () => {
+  history.pushState({}, "", "/s/abc?from=mail#share-key");
+  const button = document.createElement("button");
+  button.setAttribute("aria-label", "Copy 2FA code");
+  button.textContent = "287 082";
+  document.body.append(button);
+  button.click();
+  soroi.errors.captureException(new Error("share boom"));
+  await soroi.errors.flush();
+  const calls = http.take();
+  assert.equal(calls.length, 2);
+  for (const call of calls) assert.doesNotMatch(call.body, /share-key|287 082/);
+  assert.equal(JSON.parse(calls[0]?.body ?? "{}").u, "https://shop.example.com/s/abc?from=mail");
+  assert.match(calls[1]?.body ?? "", /Copy 2FA code/);
+  history.pushState({}, "", "/cart");
+  http.take();
+});
+
 test("bug reports go to the reports endpoint", async () => {
   http.answer(Response.json({ id: 1 }));
   assert.equal(await soroi.errors.sendReport({ message: "The button does nothing" }), true);

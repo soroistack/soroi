@@ -1,6 +1,6 @@
 // Soroi Analytics: page views from the browser. On a server it does nothing, so SSR code may import it.
 import type { Product } from "../shared.js";
-import { appUrl, DEFAULT_DOMAIN } from "../shared.js";
+import { appUrl, DEFAULT_DOMAIN, pageUrl } from "../shared.js";
 
 export type AnalyticsOptions = {
   // A site id of the key's workspace. Without it, views go to the key's own site.
@@ -42,7 +42,7 @@ function send(current: State) {
     s: current.site,
     k: current.key,
     n: "pageview",
-    u: location.href,
+    u: pageUrl(),
     r: current.first ? document.referrer || null : null,
     e: current.first,
   });
