@@ -57,15 +57,15 @@ export function MeetingRow({
             <span className="max-sm:hidden">Calendar</span>
           </a>
         ) : null}
-        {item.hasNotes ? (
+        {item.hasSummary ? (
           <Link
             to="/m/$meetingId"
             params={{ meetingId: item.id }}
-            aria-label={`Notes of ${title}`}
+            aria-label={`Summary of ${title}`}
             className={buttonVariants({ variant: "ghost", size: "sm" })}
           >
             <NotebookText />
-            <span className="max-sm:hidden">Notes</span>
+            <span className="max-sm:hidden">Summary</span>
           </Link>
         ) : null}
         <button

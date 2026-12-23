@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_app/")({
     context.landing
       ? undefined
       : context.queryClient.ensureQueryData(
-          context.trpc.notes.always.queryOptions(),
+          context.trpc.summary.settings.queryOptions(),
         ),
   head: ({ match }) =>
     match.context.landing

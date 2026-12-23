@@ -3,12 +3,12 @@ import { useState } from "react";
 import { Button, PageHeader } from "@soroi/ui";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { CalendarClock, Captions, Video } from "lucide-react";
+import { CalendarClock, NotebookPen, Video } from "lucide-react";
 import { toast } from "sonner";
 import { JoinByCode } from "~/features/meetings/components/JoinByCode";
 import { MeetingDialog } from "~/features/meetings/components/MeetingDialog";
 import { MeetingRow } from "~/features/meetings/components/MeetingRow";
-import { AgentSettings } from "~/features/notes/components/AgentSettings";
+import { AgentSettings } from "~/features/summary/components/AgentSettings";
 import { useTRPC } from "~/platform/trpc-client";
 
 // The list refreshes in the background, so "in the call" counts stay current.
@@ -42,8 +42,8 @@ export function MeetingsPage() {
         actions={
           <>
             <Button variant="ghost" onClick={() => setAgentOpen(true)}>
-              <Captions />
-              Your AI
+              <NotebookPen />
+              AI summary
             </Button>
             <Button onClick={() => setDialog({ meeting: null })}>
               <CalendarClock />
