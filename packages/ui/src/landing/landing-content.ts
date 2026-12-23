@@ -205,8 +205,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "It opens CSV files from your bank or from Excel and keeps your sheets on your computer with no account. Connect it to Soroi to see the same sheets here.",
   },
   time: {
-    title: "Track hours, then send the invoice",
-    lead: "Start a timer from the web, Chrome or the menu bar. At the end of the month, export the hours per project.",
+    title: "Every hour on the invoice",
+    lead: "Press Start when you start working. At the end of the month, the client's hours come out as a PDF.",
     description:
       "Soroi Time tracks your team's hours per client and project, and gives the admin an export for invoices, a clean-up list and locked periods.",
     mainAlt: "A week of time entries in Soroi Time with a running timer on top",
