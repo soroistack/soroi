@@ -9,6 +9,7 @@ import {
   nameFromEmail,
   resendInvite,
 } from "~/features/invites/server/service";
+import { peopleKnownTo } from "~/features/members/server/members";
 import { db, pool } from "~/platform/db";
 
 const workspaceId = randomUUID();
@@ -123,6 +124,36 @@ describe("invites by e-mail", () => {
     });
     await expect(resendInvite(db, owner, made.id)).rejects.toThrow(
       /no invite waiting/,
+    );
+  });
+
+  it("finds an account by an extra e-mail, so nobody is in a group twice", async () => {
+    const groupId = await emptyGroup();
+    const extra = `owner-work-${tag}@soroi.test`;
+    await db.execute(
+      sql`insert into auth.user_emails (email, user_id) values (${extra}, ${owner.userId})`,
+    );
+    await expect(
+      invitePerson(db, owner, groupId, { email: extra }),
+    ).rejects.toThrow(/already in/);
+  });
+
+  it("lists people with the e-mail they picked for a shared workspace", async () => {
+    const colleague = { userId: randomUUID() };
+    const [home, work] = [`home-${tag}@soroi.test`, `work-${tag}@soroi.test`];
+    await addUser(colleague, home, "member");
+    await db.execute(
+      sql`update auth.members set email = ${work} where user_id = ${colleague.userId}`,
+    );
+    const emailIn = async (viewer: string) =>
+      (await peopleKnownTo(db, viewer)).find(
+        (item) => item.userId === colleague.userId,
+      )?.email;
+    expect(await emailIn(owner.userId)).toBe(work);
+    // The phone app finds the person's own row by the e-mail of their account.
+    expect(await emailIn(colleague.userId)).toBe(home);
+    await db.execute(
+      sql`delete from auth.users where id = ${colleague.userId}`,
     );
   });
 

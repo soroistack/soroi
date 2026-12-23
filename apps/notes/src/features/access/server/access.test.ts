@@ -152,6 +152,34 @@ describe("invite", () => {
     ]);
   });
 
+  it("knows an account by an extra e-mail and never shows its main one", async () => {
+    const made = await newPage();
+    const [work, club] = [`c-work-${tag}@soroi.test`, `f-club-${tag}@soroi.test`];
+    await db.execute(
+      sql`insert into auth.user_emails (email, user_id) values (${work}, ${colleague.id}), (${club}, ${friend.id})`,
+    );
+    await expect(
+      invite(db, owner.id, workspaceId, made.id, work),
+    ).rejects.toThrow("is in this workspace");
+    const sent = await invite(db, owner.id, workspaceId, made.id, club);
+    expect(sent.result).toBe("added");
+
+    const late = `f-late-${tag}@soroi.test`;
+    const other = await newPage();
+    await invite(db, owner.id, workspaceId, other.id, late);
+    await db.execute(
+      sql`insert into auth.user_emails (email, user_id) values (${late}, ${friend.id})`,
+    );
+    await claimInvites(db, viewer(friend));
+    for (const [pageId, email] of [
+      [made.id, club],
+      [other.id, late],
+    ] as const)
+      expect(await listAccess(db, pageId)).toEqual([
+        expect.objectContaining({ userId: friend.id, email, pending: false }),
+      ]);
+  });
+
   it("sends an unverified account an invite and claims it only once verified", async () => {
     const made = await newPage();
     const sent = await invite(

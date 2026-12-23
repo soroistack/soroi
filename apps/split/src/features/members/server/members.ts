@@ -1,6 +1,8 @@
 import type { DbOrTx } from "~/platform/db";
+import { extraEmailOwner } from "@soroi/suite/extra-emails";
 import { asc, sql } from "drizzle-orm";
 import { authUser } from "~/features/members/server/auth-tables";
+import { pool } from "~/platform/db";
 
 export type Member = { userId: string; name: string; email: string };
 
@@ -23,7 +25,13 @@ export function peopleKnownTo(db: DbOrTx, userId: string): Promise<Member[]> {
     .select({
       userId: authUser.id,
       name: sql<string>`coalesce(${authUser.name}, '')`,
-      email: authUser.email,
+      // The e-mail picked for a workspace both are in. The phone app finds the person's own row by the main one.
+      email: sql<string>`case when ${authUser.id} = ${userId} then ${authUser.email} else coalesce((
+        select to_jsonb(m)->>'email' from auth.members m
+        where m.user_id = ${authUser.id} and to_jsonb(m)->>'email' is not null
+          and m.workspace_id in (select workspace_id from auth.members where user_id = ${userId})
+        order by m.workspace_id limit 1
+      ), ${authUser.email}) end`,
     })
     .from(authUser)
     .where(sql`${authUser.id} in ${knownIds(userId)}`)
@@ -40,17 +48,19 @@ export async function knowsPerson(db: DbOrTx, userId: string, otherId: string) {
   return row !== undefined;
 }
 
-// An account with this e-mail that has proved it owns the address.
+// An account with this main or extra e-mail that has proved it owns the address.
 export async function verifiedUser(db: DbOrTx, email: string) {
+  const extraOwner = await extraEmailOwner(pool, email);
   const [row] = await db
     .select({
       userId: authUser.id,
       name: sql<string>`coalesce(${authUser.name}, '')`,
-      email: authUser.email,
+      // The address someone typed. It never tells them the main e-mail of the account.
+      email: sql<string>`${email}::text`,
     })
     .from(authUser)
     .where(
-      sql`lower(${authUser.email}) = ${email} and ${authUser.emailVerifiedAt} is not null`,
+      sql`(lower(${authUser.email}) = ${email} or ${authUser.id} = ${extraOwner}::uuid) and ${authUser.emailVerifiedAt} is not null`,
     );
   return row;
 }
