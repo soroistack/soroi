@@ -1,15 +1,21 @@
-import { stat } from "node:fs/promises";
 import type { Db } from "~/platform/db";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { media } from "~/features/media/server/schema";
-import { originalPath } from "~/features/media/server/storage";
+import { hasWholeOriginal } from "~/features/media/server/storage";
 import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
 
 const MAX_HASHES = 1000;
 const HASH = /^[0-9a-f]{64}$/;
 
+type Row = { id: string; sha256: string; size: number };
+
+async function wholeHash(row: Row) {
+  return (await hasWholeOriginal(row.id, row.size)) ? [row.sha256] : [];
+}
+
 // Trashed and Private items count as known, so a sync app never brings back what the person removed.
+// An item outside the trash without its whole original is not known, so the apps send it again.
 export async function findKnown(
   database: Db,
   ownerId: string,
@@ -17,14 +23,21 @@ export async function findKnown(
 ) {
   if (!hashes.length) return [];
   const rows = await database
-    .select({ sha256: media.sha256 })
+    .select({
+      id: media.id,
+      sha256: media.sha256,
+      size: media.size,
+      deletedAt: media.deletedAt,
+    })
     .from(media)
     .where(and(eq(media.ownerId, ownerId), inArray(media.sha256, hashes)));
-  return rows.map((row) => row.sha256);
+  const known = await Promise.all(
+    rows.map((row) => (row.deletedAt ? [row.sha256] : wholeHash(row))),
+  );
+  return known.flat();
 }
 
-// The phone app deletes its own copy only of these: not in the trash, and the whole original is on
-// this disk.
+// The phone app deletes its own copy only of these, so a trashed item does not count.
 export async function findStored(
   database: Db,
   ownerId: string,
@@ -41,12 +54,7 @@ export async function findStored(
         isNull(media.deletedAt),
       ),
     );
-  const stored: string[] = [];
-  for (const row of rows) {
-    const original = await stat(originalPath(row.id)).catch(() => null);
-    if (original?.size === row.size) stored.push(row.sha256);
-  }
-  return stored;
+  return (await Promise.all(rows.map(wholeHash))).flat();
 }
 
 // The desktop app hashes its files first and asks which ones the library has, so it sends only new ones.

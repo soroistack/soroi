@@ -1,4 +1,4 @@
-import { mkdir, rm } from "node:fs/promises";
+import { mkdir, rm, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { env } from "~/platform/env";
 
@@ -12,6 +12,12 @@ export function mediaFolder(id: string) {
 
 export function originalPath(id: string) {
   return join(mediaFolder(id), "original");
+}
+
+/** False when the original is missing or cut, for example after a disk was restored in part. */
+export async function hasWholeOriginal(id: string, size: number) {
+  const original = await stat(originalPath(id)).catch(() => null);
+  return original?.size === size;
 }
 
 export function thumbPath(id: string) {

@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { truncate, writeFile } from "node:fs/promises";
+import { readFile, rm, truncate, writeFile } from "node:fs/promises";
 import { Readable } from "node:stream";
 import type { RelayClaims } from "@soroi/mcp";
 import { signRelayToken } from "@soroi/mcp";
@@ -178,6 +178,29 @@ describe("ingest", () => {
     await writeFile(originalPath(id), bytes);
     await moveToTrash(db, mari, [id]);
     expect(await findStored(db, mari.userId, [hash])).toEqual([]);
+  });
+
+  it("takes a file again when its stored original is broken or gone", async () => {
+    const bytes = await picture("#b72");
+    const id = added(await upload(mari, bytes));
+    const hash = createHash("sha256").update(bytes).digest("hex");
+    for (const breakIt of [
+      () => truncate(originalPath(id), 10),
+      () => rm(originalPath(id)),
+    ]) {
+      await breakIt();
+      expect(await findKnown(db, mari.userId, [hash])).toEqual([]);
+      expect(await upload(mari, bytes)).toMatchObject({
+        status: "duplicate",
+        id,
+      });
+      expect(await readFile(originalPath(id))).toEqual(bytes);
+      expect(await findStored(db, mari.userId, [hash])).toEqual([hash]);
+    }
+    // In the trash it stays known, so no app sends it and brings it back.
+    await moveToTrash(db, mari, [id]);
+    await rm(originalPath(id));
+    expect(await findKnown(db, mari.userId, [hash])).toEqual([hash]);
   });
 
   it("refuses bytes that are not the file the sender hashed", async () => {

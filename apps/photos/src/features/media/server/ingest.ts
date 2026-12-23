@@ -12,6 +12,7 @@ import { readPhotoMeta, readVideoMeta } from "~/features/media/server/metadata";
 import { media } from "~/features/media/server/schema";
 import {
   ensureFolder,
+  hasWholeOriginal,
   mediaFolder,
   originalPath,
   removeMediaFiles,
@@ -104,7 +105,8 @@ async function receive(body: IngestInput["body"], target: string) {
       done(null, chunk);
     },
   });
-  await pipeline(body, meter, createWriteStream(target));
+  // flush: the phone may delete its copy after the answer, so the bytes must survive a power cut.
+  await pipeline(body, meter, createWriteStream(target, { flush: true }));
   return { sha256: hash.digest("hex"), size };
 }
 
@@ -138,7 +140,12 @@ export async function ingest(
     .from(media)
     .where(and(owner, eq(media.sha256, received.sha256)));
   if (existing) {
-    await rm(temp, { force: true });
+    if (await hasWholeOriginal(existing.id, received.size))
+      await rm(temp, { force: true });
+    else {
+      await ensureFolder(mediaFolder(existing.id));
+      await rename(temp, originalPath(existing.id));
+    }
     if (existing.deletedAt)
       await db
         .update(media)

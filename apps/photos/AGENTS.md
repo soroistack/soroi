@@ -31,7 +31,7 @@ The phone app (KAA-41, `apps/photos-mobile`) signs in at `/mobile` (PKCE, one-ti
 - Photos ignore workspaces (KAA-36, 2026-12-07). A library belongs to one person and looks the same whatever workspace is active. The header has no workspace switcher. Relay claims still carry a workspace; Photos reads only the person.
 - Someone else sees an album, and the photos in it, only through their own `album_share` row: `view` to look, `add` to also add their own photos. The owner can share with people who share at least one workspace with them. Only the owner renames, shares or deletes an album.
 - Files live on disk under `MEDIA_DIR`, never in Postgres: `<id[0:2]>/<id>/original`, `thumb.webp` (480 px high) and `preview.webp` (2048 px). The original is never changed.
-- The same file (SHA-256) is stored once per person. Uploading a trashed copy brings it back.
+- The same file (SHA-256) is stored once per person. Uploading a trashed copy brings it back. Uploading a file whose stored original is missing or cut puts the original back, and `/api/known` leaves such a file out while it is not in the trash, so the apps send it again.
 - `taken_at` is the wall clock where the photo was taken, without a zone. EXIF first, then the QuickTime date, then the file's modified time in the uploader's zone. Format it as UTC on both server and client.
 - Trash is a soft delete. "Delete forever" removes rows and files, and `server-plugins/trash-purge.ts` deletes every item trashed more than `TRASH_DAYS` (30) days ago, hourly.
 - `/media/:id/:variant` is a plain Nitro route. It serves the owner, people who see the photo through an album shared with them, or anyone with `?s=<shareToken>` when that public album holds the photo. It answers Range requests, so videos seek.
