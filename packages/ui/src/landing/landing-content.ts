@@ -39,15 +39,15 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "It opens on a page, ready to type, and keeps every page on your computer with no account. Connect it to Soroi to see the same pages here.",
   },
   photos: {
-    title: "All your photos, kept as you took them",
-    lead: "Upload from your phone and computer, scroll through the years, and share albums with the people you pick.",
+    title: "Every photo finds its day",
+    lead: "Upload from your phone and your computer, in any order. Photos puts each one on the day you took it.",
     description:
       "Soroi Photos keeps your original photos and videos on one timeline, with albums, a map, memories and search by what is in the picture.",
-    mainAlt: "The Soroi Photos timeline with a year of photos",
+    mainAlt: "The Soroi Photos timeline in July 2025, with the photos of every day side by side",
     features: [
       ["Originals", "Every file stays as it was, RAW and video too. Duplicates upload once."],
       ["Timeline", "All photos by the day they were taken. Jump to any year from the side."],
-      ["Albums", "Share an album with your workspace, or with anyone through a link."],
+      ["Albums", "Share an album with the people you pick, or with anyone through a link."],
       ["Map", "Photos with a location show where you took them."],
       ["Search", "Find \"beach\" or \"dog\". Your own AI agent labels the photos over MCP."],
       ["Memories", "On this day, one, two or five years ago."],
