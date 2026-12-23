@@ -4,7 +4,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { adAccount } from "~/features/accounts/server/schema";
 import { connectDemoAccount } from "~/features/accounts/server/service";
 import { monthBudget } from "~/features/budget/server/schema";
-import { campaignTable } from "~/features/campaigns/server/service";
+import {
+  campaignDetail,
+  campaignTable,
+} from "~/features/campaigns/server/service";
 import {
   applyNow,
   approve,
@@ -97,6 +100,89 @@ describe("changes", () => {
     ).rejects.toThrow("already has this value");
   });
 
+  it("runs a proposal once when two people approve it at the same time", async () => {
+    const ad = {
+      kind: "ad" as const,
+      headline: "Approved twice",
+      body: "",
+      cta: "Book now",
+      link: "https://acme-tyres.test/",
+      postId: null,
+      postTitle: null,
+    };
+    const proposal = await propose(db, agent, { ...campaign, after: ad });
+    const results = await Promise.allSettled([
+      approve(db, actor, proposal.id),
+      approve(db, actor, proposal.id),
+    ]);
+    expect(results.map((row) => row.status).sort()).toEqual([
+      "fulfilled",
+      "rejected",
+    ]);
+    const { ads } = await campaignDetail(
+      db,
+      workspaceId,
+      campaign.accountId,
+      campaign.campaignId,
+    );
+    expect(ads.filter((row) => row.headline === ad.headline)).toHaveLength(1);
+  });
+
+  it("changes nothing on the platform when the decision cannot be saved", async () => {
+    const { dailyBudget } = await current();
+    const after = { kind: "budget" as const, dailyBudget: dailyBudget + 700 };
+    const broken = { workspaceId, userId: "not-a-uuid" };
+    await expect(
+      applyNow(db, broken, { ...campaign, after }),
+    ).rejects.toThrow();
+    const proposal = await propose(db, agent, { ...campaign, after });
+    await expect(approve(db, broken, proposal.id)).rejects.toThrow();
+    expect((await current()).dailyBudget).toBe(dailyBudget);
+    await reject(db, actor, proposal.id);
+  });
+
+  it("refuses to approve a cut that became a raise", async () => {
+    const { dailyBudget } = await current();
+    const proposal = await propose(db, agent, {
+      ...campaign,
+      after: { kind: "budget", dailyBudget: dailyBudget - 500 },
+    });
+    await applyNow(db, actor, {
+      ...campaign,
+      after: { kind: "budget", dailyBudget: dailyBudget - 1_000 },
+    });
+    await expect(approve(db, actor, proposal.id)).rejects.toThrow(
+      "changed after this was proposed",
+    );
+    expect((await current()).dailyBudget).toBe(dailyBudget - 1_000);
+  });
+
+  it("keeps one proposal when an agent sends it again", async () => {
+    const input = {
+      ...campaign,
+      after: { kind: "budget" as const, dailyBudget: 4_200 },
+    };
+    const [first, second] = await Promise.all([
+      propose(db, agent, input),
+      propose(db, agent, input),
+    ]);
+    expect(second.id).toBe(first.id);
+    await reject(db, actor, first.id);
+  });
+
+  it("keeps database errors out of the history", async () => {
+    const proposal = await propose(db, agent, {
+      ...campaign,
+      after: { kind: "budget", dailyBudget: 3_000_000_000 },
+    });
+    await expect(approve(db, actor, proposal.id)).rejects.toThrow();
+    const row = (await listChanges(db, workspaceId)).find(
+      (item) => item.id === proposal.id,
+    );
+    expect(row?.status).toBe("failed");
+    expect(row?.error).not.toMatch(/mock_campaign|params/);
+  });
+
   it("refuses campaigns of another workspace", async () => {
     await expect(
       applyNow(
@@ -108,5 +194,17 @@ describe("changes", () => {
         },
       ),
     ).rejects.toThrow("No such ad account");
+    const { dailyBudget } = await current();
+    const proposal = await propose(db, agent, {
+      ...campaign,
+      after: { kind: "budget", dailyBudget: dailyBudget + 100 },
+    });
+    const stranger = { workspaceId: randomUUID(), userId };
+    for (const decide of [approve, reject]) {
+      await expect(decide(db, stranger, proposal.id)).rejects.toThrow(
+        "No such change",
+      );
+    }
+    expect((await current()).dailyBudget).toBe(dailyBudget);
   });
 });

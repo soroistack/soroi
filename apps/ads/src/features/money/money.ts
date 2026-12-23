@@ -10,13 +10,14 @@ export const CURRENCIES = [
 ] as const;
 export type Currency = (typeof CURRENCIES)[number];
 
-// `whole` drops the cents, for forecasts and budgets. Amounts from 1 000 up never show cents.
+// `whole` drops the cents, for forecasts and budgets. Without it, amounts from 1 000 up show no
+// cents. `whole: false` always shows them.
 export function formatMoney(
   cents: number,
   currency: string,
   options: { whole?: boolean } = {},
 ) {
-  const whole = options.whole || Math.abs(cents) >= 100_000;
+  const whole = options.whole ?? Math.abs(cents) >= 100_000;
   return new Intl.NumberFormat("en-IE", {
     style: "currency",
     currency,

@@ -7,12 +7,13 @@ export function changeText(
   after: ChangeValue,
   currency: string,
 ) {
+  // A person approves this line, so it shows the exact amount.
+  const money = (cents: number) =>
+    formatMoney(cents, currency, { whole: false });
   if (after.kind === "budget") {
     const from =
-      before?.kind === "budget"
-        ? `${formatMoney(before.dailyBudget, currency)} → `
-        : "";
-    return `Daily budget ${from}${formatMoney(after.dailyBudget, currency)}`;
+      before?.kind === "budget" ? `${money(before.dailyBudget)} → ` : "";
+    return `Daily budget ${from}${money(after.dailyBudget)}`;
   }
   if (after.kind === "status") {
     return after.status === "active"
@@ -20,7 +21,7 @@ export function changeText(
       : "Pause the campaign";
   }
   if (after.kind === "boost") {
-    return `Boost for ${after.days} ${after.days === 1 ? "day" : "days"} with ${formatMoney(after.dailyBudget, currency)} a day`;
+    return `Boost for ${after.days} ${after.days === 1 ? "day" : "days"} with ${money(after.dailyBudget)} a day`;
   }
   return `New ad “${after.headline}”`;
 }
