@@ -13,6 +13,7 @@ import {
   updateChannel,
 } from "~/features/channels/server/service";
 import { publish } from "~/features/live/server/live-bus";
+import { auth } from "~/platform/auth";
 import {
   createTRPCRouter,
   memberProcedure,
@@ -45,9 +46,15 @@ export const channelsRouter = createTRPCRouter({
   ...openChannel(memberProcedure),
   sidebar: memberProcedure.query(({ ctx }) => sidebar(ctx.db, ctx.actor)),
   // The header shows it in personal chats too, also to a person without a workspace.
-  unreadByWorkspace: userProcedure.query(({ ctx }) =>
-    unreadChannelCounts(ctx.db, ctx.user.id),
-  ),
+  // The list has every workspace of a browser session, and only its own one for a phone's token.
+  unreadByWorkspace: userProcedure.query(async ({ ctx }) => {
+    const mine = await auth.workspaces.list();
+    return unreadChannelCounts(
+      ctx.db,
+      ctx.user.id,
+      mine.map((row) => row.workspace.id),
+    );
+  }),
   browse: memberProcedure.query(({ ctx }) => browseChannels(ctx.db, ctx.actor)),
   create: memberProcedure
     .input(

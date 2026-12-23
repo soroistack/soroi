@@ -8,7 +8,7 @@ import { pageTitle } from "~/features/pages/page-cache";
 import { page } from "~/features/pages/server/schema";
 import { accountUrl } from "~/platform/account-links";
 import { pool } from "~/platform/db";
-import { escapeHtml as escape, sendEmail } from "~/platform/email";
+import { sendEmail } from "~/platform/email";
 import { env } from "~/platform/env";
 
 export type Viewer = { id: string; email: string; emailVerified: boolean };
@@ -93,22 +93,29 @@ async function sendInvite(
 ): Promise<boolean> {
   const inviter = await userName(db, inviterId);
   const title = pageTitle(found.title);
-  const subject = `${inviter} shared "${title}" with you in Soroi Notes`;
+  const heading = {
+    subject: `${inviter} shared "${title}" with you in Soroi Notes`,
+    title: `${inviter} shared ${title} with you`,
+    mark: title,
+  };
   if (hasAccount) {
-    const url = pageUrl(found.id);
     return sendEmail({
       to: email,
-      subject,
-      text: `${inviter} shared the page "${title}" with you in Soroi Notes. You can read and edit it.\n\nOpen it:\n${url}`,
-      html: `<p>${escape(inviter)} shared the page <strong>${escape(title)}</strong> with you in Soroi Notes. You can read and edit it.</p><p><a href="${escape(url)}">Open the page</a></p>`,
+      ...heading,
+      body: [
+        "You can read and edit the page.",
+        { button: "Open the page", url: pageUrl(found.id) },
+      ],
     });
   }
-  const url = inviteUrl(found.id, email);
   return sendEmail({
     to: email,
-    subject,
-    text: `${inviter} shared the page "${title}" with you in Soroi Notes. You can read and edit it.\n\nMake a free Soroi account with this e-mail address to open it:\n${url}\n\nAlready have one? Sign in with ${email} and the page is in your list.`,
-    html: `<p>${escape(inviter)} shared the page <strong>${escape(title)}</strong> with you in Soroi Notes. You can read and edit it.</p><p><a href="${escape(url)}">Make a free Soroi account</a> with this e-mail address to open it.</p><p>Already have one? Sign in with ${escape(email)} and the page is in your list.</p>`,
+    ...heading,
+    body: [
+      "You can read and edit the page. Make a free Soroi account with this e-mail address to open it.",
+      { button: "Make a free account", url: inviteUrl(found.id, email) },
+      `Already have one? Sign in with ${email} and the page is in your list.`,
+    ],
   });
 }
 

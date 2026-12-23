@@ -10,6 +10,8 @@ import { useTRPC } from "~/platform/trpc-client";
 export type JoinedCall = {
   serverUrl: string;
   token: string;
+  // Opens the notes of this call. See features/notes/server/ticket.ts. A call from Chat has no notes.
+  ticket: string | null;
   camera: boolean;
   microphone: boolean;
 };
@@ -41,6 +43,7 @@ export function Lobby({
         onJoined({
           serverUrl: answer.serverUrl,
           token: answer.token,
+          ticket: answer.ticket,
           camera: camera && !blocked,
           microphone: microphone && !blocked,
         }),

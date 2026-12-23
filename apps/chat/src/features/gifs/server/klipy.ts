@@ -1,9 +1,10 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
+import { isKlipyMedia } from "~/features/gifs/gif-message";
 import { env } from "~/platform/env";
 
 const image = z.object({
-  url: z.string(),
+  url: z.string().refine(isKlipyMedia),
   width: z.number(),
   height: z.number(),
 });

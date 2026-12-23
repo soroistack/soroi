@@ -120,10 +120,9 @@ export async function withdrawRequest(db: DbOrTx, actor: Actor, id: string) {
 async function requestsTo(
   db: DbOrTx,
   actor: Actor,
-  account: Account,
+  emails: string[],
   id?: string,
 ) {
-  const emails = await confirmedEmails(actor, account);
   if (!emails.length) return [];
   const rows = await db
     .select({
@@ -156,7 +155,8 @@ export async function receivedRequests(
   actor: Actor,
   account: Account,
 ) {
-  const rows = await requestsTo(db, actor, account);
+  const emails = await confirmedEmails(actor, account);
+  const rows = await requestsTo(db, actor, emails);
   const people = await personalPeople(
     db,
     rows.map((row) => row.fromUserId),
@@ -173,8 +173,11 @@ export async function answerRequest(
   account: Account,
   input: { id: string; answer: Answer },
 ): Promise<{ channelId: string | null; from: string }> {
+  // Before the transaction: this read takes a connection of its own, and transactions that wait for
+  // a second connection can use up the pool and stop the app.
+  const emails = await confirmedEmails(actor, account);
   return db.transaction(async (tx) => {
-    const [row] = await requestsTo(tx, actor, account, input.id);
+    const [row] = await requestsTo(tx, actor, emails, input.id);
     if (!row)
       throw new TRPCError({
         code: "NOT_FOUND",
@@ -249,6 +252,8 @@ async function linkOwner(db: DbOrTx, actor: Actor, code: string) {
   const [row] = await db
     .select({ userId: personalLink.userId })
     .from(personalLink)
+    // The link of a deleted account does not work.
+    .innerJoin(authUser, eq(authUser.id, personalLink.userId))
     .where(and(eq(personalLink.code, code), working));
   // A blocked person gets the same answer as for a link that ran out.
   if (!row || (await isBlocked(db, actor.userId, row.userId)))

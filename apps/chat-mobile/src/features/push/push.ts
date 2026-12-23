@@ -2,6 +2,7 @@ import Constants from "expo-constants";
 import { isDevice } from "expo-device";
 import {
   AndroidImportance,
+  dismissAllNotificationsAsync,
   dismissNotificationAsync,
   getExpoPushTokenAsync,
   getPresentedNotificationsAsync,
@@ -15,7 +16,6 @@ import { setPushState } from "~/features/push/push-state";
 import { mutate } from "~/features/sync/api";
 
 let openChannel: string | null = null;
-let registered: string | null = null;
 
 // A message in the channel on the screen needs no banner.
 setNotificationHandler({
@@ -47,7 +47,6 @@ export async function startPush() {
   try {
     const { data } = await getExpoPushTokenAsync({ projectId });
     await mutate("push.register", { token: data });
-    registered = data;
     setPushState("on");
   } catch (error) {
     console.warn("No push notices", error);
@@ -55,15 +54,16 @@ export async function startPush() {
   }
 }
 
-/** The phone stops getting notices, also when it signs out without a connection. */
+/**
+ * The phone stops getting notices, also when it signs out without a connection. An earlier start of
+ * the app may have registered the phone, so this always asks the server.
+ */
 export async function stopPush() {
-  if (!registered) return;
-  const token = registered;
-  registered = null;
   setPushState("unknown");
   await Promise.allSettled([
-    mutate("push.unregister", { token }),
+    mutate("push.unregister", null),
     unregisterForNotificationsAsync(),
+    dismissAllNotificationsAsync(),
   ]);
 }
 

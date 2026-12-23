@@ -84,7 +84,7 @@ KAA-79. A call runs on Soroi Meet. Chat starts it, posts its card and follows wh
 - `chat.call` belongs to one message, the card. The message body is plain text ("Started a call") for MCP, sync, webhooks and Activity. The card is not in `sync.pull` yet.
 - Only members of the channel get the card and the link: `calls/server/views.ts` joins `channel_member` on every read. Someone who reads a channel without being in it sees only the text. Never put the link in the message body.
 - One running call per channel (`call_one_open`). Starting a second one returns the first. No calls in a note to yourself.
-- Chat calls Meet's `/api/calls` as the person, with the relay token of `@soroi/mcp` (shared `AUTH_SECRET`, app `meet`).
+- Chat calls Meet's `/api/calls` as the person, with the relay token of `@soroi/mcp` (shared `AUTH_SECRET`, app `meet`). The worker asks as any current member of the channel, so a call goes on when its starter leaves the workspace. In a personal chat it asks as the starter, because there is no workspace to check.
 - `server-plugins/call-worker.ts` asks Meet every 5 seconds about the running calls. A call ends 30 seconds after the last person left, and its length counts to the last time someone was seen. A call that nobody joins ends after 10 minutes, and so does one that Meet stops telling about.
 - Deleting the card deletes the call's row. The meeting itself goes on for the people in it.
 - The direct message notice (`IncomingCalls`) comes from `calls.open`, not from the event, so it survives a reload and goes away when the call ends.
@@ -104,7 +104,7 @@ KAA-79. A call runs on Soroi Meet. Chat starts it, posts its card and follows wh
 
 KAA-129. KLIPY, only when `KLIPY_API_KEY` is set; else there is no button.
 
-- A GIF is a message whose whole body is `[GIF: title](https://static.klipy.com/...)` (`gif-message.ts`). Only KLIPY's media hosts show inline. It has no Edit.
+- A GIF is a message whose whole body is `[GIF: title](https://static.klipy.com/...)` (`gif-message.ts`). Only KLIPY's media hosts show inline, and the search leaves out a GIF with a file on another host. It has no Edit.
 - The search goes through our server with `content_filter=high` (G rated), without any user id. KLIPY allows server calls only with its written approval (developers@klipy.com).
 - KLIPY's rules: images load straight from its URLs, unchanged; never store, proxy or cache them; keep the order of results and do not filter them; the search field says "Search KLIPY". So KLIPY sees the IP address of everyone who sees a GIF.
 - The picker opens on a search for reactions, not on KLIPY's trending list.
@@ -121,12 +121,15 @@ KAA-89, web only. `features/personal`. Chats with people outside any workspace, 
 
 - They use the tables of the workspace chats with `workspace_id` = `PERSONAL_SPACE` (`@soroi/suite/personal-space`), an id that no workspace has. Every query filters on the actor's workspace, so neither side reads the other. A database check keeps kind `group` in this space and kind `channel` out of it. A new query without that filter breaks the wall: `personal.test.ts` tests it.
 - The browser uses the `personal.*` branch of the tRPC router. `personalProcedure` takes only a browser session. API tokens (phone, desktop), sync, push, MCP, webhooks, bridges, workspace emojis and Soroi Files do not reach personal chats.
-- Routers that serve both spaces are functions of the procedure (`SpaceProcedure`). Components that serve both use `useSpaceApi` and `useRoomLink` in place of `useTRPC` and a `/c/` link.
+- It looks like a messenger, not like a workspace: a list of chats with the last message, and bubbles (`PersonalShell`, `ChatList`, `PersonalChat`). A phone shows the list or the chat. Do not put channel parts (sidebar sections, threads, Activity) into it.
+- The header's workspace switcher picks the space, "Personal" first (`useHeaderWorkspaces`). The cookie `soroi_chat_space` keeps the last one, and `/` opens it.
+- An answer quotes one message of the same chat (`message.reply_to_id`). There are no threads: the server refuses `parentId` here and `replyToId` in a workspace.
+- Routers that serve both spaces are functions of the procedure (`SpaceProcedure`). Components that serve both use `useSpaceApi` in place of `useTRPC`.
 - Workspace pages show only the number of things that wait next to "Personal", never a name.
 - Never say if an e-mail address has an account. A request is saved as typed and answers the same for every address. The sender sees "No answer yet" also after a decline. It reaches only a person who confirmed that address, main or extra. No e-mail is sent. 20 requests a day.
 - An invite link works 7 days for everyone who has it. Each person has one, and a new one replaces it. The code is in the query, not in the path, so page paths in telemetry do not hold it.
 - A group has up to 20 people, open invites included. A person invites only people they already chat with, and those accept first. Everyone in it can invite and rename. New people read the earlier messages. When the last person leaves, the group and its files are deleted.
-- After a block nobody can write, react, call or add files in the one-to-one chat, and the blocked person's requests, links and invites do not arrive. Both stay in shared groups, but the blocked person's messages there give the blocker no notice. The blocked person is not told.
+- After a block nobody can write, react, call or add files in the one-to-one chat, and the blocked person's requests, links and invites do not arrive. Both stay in shared groups, but the blocked person's messages there give the blocker no notice, and their calls do not ring. The blocked person is not told.
 - People see each other's account name. Only a request shows the sender's e-mail address.
 - Release Account before Chat (its grant for `auth.user_emails`), and Meet before Chat for calls.
 
@@ -137,7 +140,7 @@ For the desktop and phone apps. `channel`, `channel_member`, `message` and `atta
 - `sync.pull({ cursor })` returns, in one repeatable-read transaction, the workspace's channels and the person's direct messages, their own memberships with `lastReadSeq`, and messages and files of the channels they are in, changed from the cursor on. The next cursor is the oldest transaction still open, so a row can come twice but never gets lost.
 - No cursor, a broken one, or one of another person or workspace gives `full: true` with the newest 200 messages per joined channel.
 - Writes go through the normal mutations. Apps send `messages.send` with their own id, so a retried send is stored once.
-- The phone app (`apps/chat-mobile`, KAA-60) calls the same tRPC API with an API token (`ch_…`, scope `chat`, bound to one workspace). `/mobile` makes it with PKCE for `soroichat://connect`, and `POST /api/mobile/token` swaps the one-time code for it. Account's database grant for `chat` includes `API_TOKENS`, so release Account before Chat.
+- The phone app (`apps/chat-mobile`, KAA-60) calls the same tRPC API with an API token (`ch_…`, scope `chat`, bound to one workspace). `/mobile` makes it with PKCE for `soroichat://connect` (Expo Go and Expo web addresses work only on a local domain), and `POST /api/mobile/token` swaps the one-time code for it. Account's database grant for `chat` includes `API_TOKENS`, so release Account before Chat.
 
 ## Push notifications
 
@@ -145,5 +148,5 @@ For the desktop and phone apps. `channel`, `channel_member`, `message` and `atta
 
 - Only mentions and the other side of a direct message get one. A plain thread reply gives none.
 - It waits 4 seconds, so a person who reads the message on another screen gets none.
-- A phone counts only while its API token is valid. Expo's `DeviceNotRegistered` removes the phone.
+- A phone counts only while its API token is valid. Signing out calls `push.unregister`, which removes the phones of that API token. Expo's `DeviceNotRegistered` removes the phone too.
 - Messages go out from the process that saved them. A restart in the 4 seconds loses them; the unread count stays right.

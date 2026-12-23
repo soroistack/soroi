@@ -11,6 +11,7 @@
     "./browser-lock": "./src/browser-lock.ts",
     "./clean-html": "./src/clean-html.ts",
     "./csv": "./src/csv.ts",
+    "./email": "./src/email.ts",
     "./extra-emails": "./src/extra-emails.ts",
     "./member-colors": "./src/member-colors.ts",
     "./personal-space": "./src/personal-space.ts",
@@ -27,6 +28,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "node --test src/**/*.test.ts",
     "sync:logos": "node scripts/sync-logos.mjs"
   },
   "devDependencies": {

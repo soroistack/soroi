@@ -205,7 +205,9 @@ describe("work and private", () => {
       "general",
     ]);
     expect((await activity(db, boss, {})).items).toEqual([]);
-    expect(await unreadChannelCounts(db, boss.userId)).toEqual({});
+    expect(await unreadChannelCounts(db, boss.userId, [workspaceId])).toEqual(
+      {},
+    );
     const synced = await pull(db, boss);
     expect(synced.messages).toEqual([]);
     expect(synced.channels.map((item) => item.name)).toEqual(["general"]);
@@ -397,6 +399,40 @@ describe("asking by e-mail", () => {
   });
 });
 
+describe("many answers at once", () => {
+  it("does not use up the database connections", async () => {
+    // More people than the pool has connections, so nobody may wait for a second one.
+    const senders = Array.from({ length: 12 }, () => randomUUID());
+    for (const id of senders)
+      await db.execute(
+        sql`insert into auth.users (id, email, name) values (${id}, ${`${id}@soroi.test`}, 'Sender')`,
+      );
+    const asked = await db
+      .insert(personalRequest)
+      .values(
+        senders.map((fromUserId) => ({
+          fromUserId,
+          email: liis.account.email,
+        })),
+      )
+      .returning({ id: personalRequest.id });
+    try {
+      await Promise.all(
+        asked.map(({ id }) =>
+          answerRequest(db, liis.me, liis.account, { id, answer: "accept" }),
+        ),
+      );
+      expect((await personalChats(db, liis.me)).directs).toHaveLength(12);
+    } finally {
+      for (const id of senders)
+        await db.execute(sql`delete from auth.users where id = ${id}`);
+      await db
+        .delete(personalRequest)
+        .where(inArray(personalRequest.fromUserId, senders));
+    }
+  });
+});
+
 describe("invite links", () => {
   it("opens one chat, and stops when it is replaced or runs out", async () => {
     const first = await makeLink(db, mari.me);
@@ -420,6 +456,40 @@ describe("invite links", () => {
     await expect(readLink(db, siim.me, second.code)).rejects.toThrow(
       "does not work",
     );
+  });
+});
+
+describe("a deleted account", () => {
+  it("leaves no working link and no open invite behind", async () => {
+    const kadri = person("Kadri Mets");
+    await db.execute(
+      sql`insert into auth.users (id, email, name, email_verified_at) values (${kadri.me.userId}, ${kadri.account.email}, ${kadri.name}, now())`,
+    );
+    const { code } = await makeLink(db, kadri.me);
+    await acceptLink(db, liis.me, code);
+    const { id } = await createGroup(db, kadri.me, {
+      name: "Choir",
+      userIds: [liis.me.userId],
+    });
+    expect(await receivedInvites(db, liis.me)).toHaveLength(1);
+    await db.execute(sql`delete from auth.users where id = ${kadri.me.userId}`);
+    try {
+      expect(await receivedInvites(db, liis.me)).toEqual([]);
+      await expect(
+        answerInvite(db, liis.me, { channelId: id, answer: "accept" }),
+      ).rejects.toThrow("not open any more");
+      await expect(readLink(db, siim.me, code)).rejects.toThrow(
+        "does not work",
+      );
+      await expect(acceptLink(db, siim.me, code)).rejects.toThrow(
+        "does not work",
+      );
+    } finally {
+      await db.delete(channel).where(eq(channel.createdBy, kadri.me.userId));
+      await db
+        .delete(personalLink)
+        .where(eq(personalLink.userId, kadri.me.userId));
+    }
   });
 });
 
@@ -594,6 +664,29 @@ describe("groups", () => {
     expect(
       (await personalNames(db, siim.me)).map((item) => item.name),
     ).toContain("Liis Lepp");
+  });
+
+  it("takes no invite from a person who is leaving at the same moment", async () => {
+    const id = await group("Family", mari, [liis]);
+    await connect(liis, siim);
+    let inviting: Promise<unknown> = Promise.resolve();
+    await db.transaction(async (tx) => {
+      await tx
+        .select({ id: channel.id })
+        .from(channel)
+        .where(eq(channel.id, id))
+        .for("update");
+      inviting = inviteToGroup(db, liis.me, {
+        channelId: id,
+        userIds: [siim.me.userId],
+      }).catch((error: unknown) => error);
+      await new Promise((done) => setTimeout(done, 200));
+      await tx.execute(
+        sql`delete from chat.channel_member where channel_id = ${id} and user_id = ${liis.me.userId}`,
+      );
+    });
+    expect(await inviting).toBeInstanceOf(Error);
+    expect(await receivedInvites(db, siim.me)).toEqual([]);
   });
 
   it("is deleted with its files when the last person leaves", async () => {

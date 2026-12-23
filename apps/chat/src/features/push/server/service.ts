@@ -40,11 +40,19 @@ export async function registerDevice(
     .onConflictDoUpdate({ target: pushDevice.token, set: values });
 }
 
-export async function removeDevice(db: DbOrTx, actor: Actor, token: string) {
+/** Ends the notices of one sign-in. The phone may not know its push token at that moment. */
+export async function removeDevices(
+  db: DbOrTx,
+  actor: Actor,
+  apiTokenId: string,
+) {
   await db
     .delete(pushDevice)
     .where(
-      and(eq(pushDevice.token, token), eq(pushDevice.userId, actor.userId)),
+      and(
+        eq(pushDevice.apiTokenId, apiTokenId),
+        eq(pushDevice.userId, actor.userId),
+      ),
     );
 }
 

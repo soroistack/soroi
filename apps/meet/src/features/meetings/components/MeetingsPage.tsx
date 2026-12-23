@@ -3,11 +3,12 @@ import { useState } from "react";
 import { Button, PageHeader } from "@soroi/ui";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { CalendarClock, Video } from "lucide-react";
+import { CalendarClock, Captions, Video } from "lucide-react";
 import { toast } from "sonner";
 import { JoinByCode } from "~/features/meetings/components/JoinByCode";
 import { MeetingDialog } from "~/features/meetings/components/MeetingDialog";
 import { MeetingRow } from "~/features/meetings/components/MeetingRow";
+import { AgentSettings } from "~/features/notes/components/AgentSettings";
 import { useTRPC } from "~/platform/trpc-client";
 
 // The list refreshes in the background, so "in the call" counts stay current.
@@ -23,6 +24,7 @@ export function MeetingsPage() {
     refetchInterval: LIVE_MS,
   });
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [agentOpen, setAgentOpen] = useState(false);
   const start = useMutation(
     trpc.meetings.create.mutationOptions({
       onSuccess: ({ code }) =>
@@ -39,6 +41,10 @@ export function MeetingsPage() {
         description="Start a call and send the link. Guests join with a name, no account needed."
         actions={
           <>
+            <Button variant="ghost" onClick={() => setAgentOpen(true)}>
+              <Captions />
+              Your AI
+            </Button>
             <Button onClick={() => setDialog({ meeting: null })}>
               <CalendarClock />
               Plan
@@ -95,6 +101,7 @@ export function MeetingsPage() {
           </ul>
         </section>
       ) : null}
+      {agentOpen ? <AgentSettings onClose={() => setAgentOpen(false)} /> : null}
       {dialog ? (
         <MeetingDialog
           meeting={dialog.meeting}

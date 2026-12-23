@@ -374,7 +374,11 @@ export async function executePurchase(
       await refund(reason);
       await alertOperators(deps, {
         subject: `Soroi Deploy: check ${domain} at ${order.registrar}`,
-        text: `Registering ${domain} (order ${order.id}) failed twice without a clear answer. Soroi Deploy refunded the card. Check that ${order.registrar} did not register it anyway.`,
+        title: `Check ${domain} at ${order.registrar}`,
+        mark: domain,
+        body: [
+          `Registering ${domain} (order ${order.id}) failed twice without a clear answer. Soroi Deploy refunded the card. Check that ${order.registrar} did not register it anyway.`,
+        ],
       });
       throw failed(`${reason} Your card was refunded.`, again);
     }
@@ -384,7 +388,11 @@ export async function executePurchase(
     if (result.reason === "insufficient_funds") {
       await alertOperators(deps, {
         subject: `Soroi Deploy: ${order.registrar} balance too low`,
-        text: `Registering ${domain} failed because the ${order.registrar} balance is too low. Top it up.`,
+        title: `${order.registrar} balance too low`,
+        mark: order.registrar,
+        body: [
+          `Registering ${domain} failed because the ${order.registrar} balance is too low. Top it up.`,
+        ],
       });
     }
     throw failed(
