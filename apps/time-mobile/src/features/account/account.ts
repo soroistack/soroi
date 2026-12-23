@@ -5,6 +5,7 @@ export type Account = {
   token: string;
   email: string;
   workspace: string;
+  workspaceId: string;
 };
 
 const KEY = "soroi-account";

@@ -63,14 +63,16 @@ export async function connectToSoroi(): Promise<Account | null> {
     token?: string;
     email?: string;
     workspace?: string;
+    workspaceId?: string;
     error?: string;
   };
-  if (!res.ok || !body.token)
+  if (!res.ok || !body.token || !body.workspaceId)
     throw new Error(body.error ?? "Sign-in failed. Try again.");
   return {
     base: TIME_URL,
     token: body.token,
     email: body.email ?? "",
     workspace: body.workspace ?? "",
+    workspaceId: body.workspaceId,
   };
 }

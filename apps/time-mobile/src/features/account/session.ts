@@ -41,7 +41,7 @@ export async function startSession() {
 
 /** Changes that waited when the access ended stay when the same person signs in to the same workspace. */
 export async function signIn(account: Account) {
-  const owner = `${account.email} ${account.workspace}`;
+  const owner = `${account.email} ${account.workspaceId}`;
   if (getValue<string>("owner") !== owner) wipe();
   setValue("owner", owner);
   await saveAccount(account);

@@ -1,6 +1,11 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
-export type Grant = { token: string; email: string; workspace: string };
+export type Grant = {
+  token: string;
+  email: string;
+  workspace: string;
+  workspaceId: string;
+};
 
 type Pending = Grant & { challenge: string; expiresAt: number };
 
@@ -52,5 +57,10 @@ export function takeGrant(
   if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
     return null;
   }
-  return { token: found.token, email: found.email, workspace: found.workspace };
+  return {
+    token: found.token,
+    email: found.email,
+    workspace: found.workspace,
+    workspaceId: found.workspaceId,
+  };
 }

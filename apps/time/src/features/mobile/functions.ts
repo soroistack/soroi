@@ -25,7 +25,12 @@ export const connectPhone = createServerFn({ method: "POST" })
     });
     if (!result.ok) return result;
     const code = putGrant(
-      { token: result.token, email: user.email, workspace: workspace.name },
+      {
+        token: result.token,
+        email: user.email,
+        workspace: workspace.name,
+        workspaceId: workspace.id,
+      },
       data.challenge,
     );
     return { ok: true as const, code };

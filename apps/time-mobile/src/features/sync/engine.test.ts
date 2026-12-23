@@ -120,6 +120,7 @@ const account = {
   token: "tm_test",
   email: "mari@example.ee",
   workspace: "Ratas",
+  workspaceId: "w1",
 };
 
 async function openApp() {
@@ -302,7 +303,33 @@ describe("a change the phone sends", () => {
     app.startTimer(work);
     expect(app.pendingOps()).toHaveLength(1);
     await app.signOut();
-    await app.signIn({ ...account, workspace: "Other" });
+    await app.signIn({ ...account, workspace: "Other", workspaceId: "w2" });
     expect(app.pendingOps()).toEqual([]);
+  });
+
+  it("never sends waiting hours to another workspace with the same name", async () => {
+    const app = await openApp();
+    app.startTimer(work);
+    server.mode = "signed out";
+    await app.sync();
+    await vi.waitFor(() => expect(app.currentAccount()).toBeNull());
+
+    server.mode = "ok";
+    await app.signIn({ ...account, workspaceId: "w2" });
+    await app.sync();
+    expect(server.created).toEqual([]);
+  });
+
+  it("keeps waiting hours when their workspace got a new name", async () => {
+    const app = await openApp();
+    app.startTimer(work);
+    server.mode = "signed out";
+    await app.sync();
+    await vi.waitFor(() => expect(app.currentAccount()).toBeNull());
+
+    server.mode = "ok";
+    await app.signIn({ ...account, workspace: "Ratas OÜ" });
+    await app.sync();
+    expect(server.created).toHaveLength(1);
   });
 });

@@ -6,6 +6,7 @@ const grant = {
   token: "tm_abc",
   email: "mari@soroi.test",
   workspace: "Studio",
+  workspaceId: "w1",
 };
 const verifier = "v".repeat(64);
 
