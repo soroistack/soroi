@@ -33,7 +33,7 @@ The Demo Shop has bugs on purpose. The page uses the browser SDK through one scr
 | `sdk/python`         | `soroi-monitor`                    | Python 3.9+, Django, Flask, FastAPI and other ASGI apps                                                                       |
 | `sdk/rust`           | `soroi-monitor`                    | Rust apps (desktop, CLI, server): panics, errors and bug reports. A git dependency, see `sdk/rust/README.md`.                 |
 
-The packages are not published yet. `pnpm sdk:build` puts `public/monitor.js` (script tag), `public/sdk/soroi-sdk-0.1.0.tgz` and `public/sdk/soroi-monitor-0.1.0.tar.gz` on the dev server. The docs pages show the local install commands.
+The packages are not published yet. `pnpm sdk:build` puts `public/monitor.js` (script tag), `public/sdk/soroi-sdk-0.2.0.tgz` and `public/sdk/soroi-monitor-0.1.0.tar.gz` on the dev server. The docs pages show the local install commands.
 
 The guides for each framework live in `src/features/docs/guides/` and show on `/docs` and on each project's Setup tab.
 
