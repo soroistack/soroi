@@ -36,7 +36,7 @@ COPY --from=build /repo/apps/monitor/.output ./.output
 COPY --from=build /repo/apps/monitor/drizzle ./drizzle
 COPY --from=build /repo/apps/monitor/drizzle-status ./drizzle-status
 ENV NODE_ENV=production APP_ENV=production VITE_APP_ENV=production PORT=3000
-# The SQLite file. Mount a volume at /data.
+# The SQLite file. Mount a volume at /data. Its name stays: a new name would start an empty database.
 RUN mkdir /data && chown node /data
 ENV DATABASE_PATH=/data/errors.db
 VOLUME /data
