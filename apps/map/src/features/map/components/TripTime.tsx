@@ -1,8 +1,7 @@
+import type { SearchState } from "~/features/map/map-url";
 import { nextQuarterHour } from "~/features/map/map-url";
-import { useMapSearch } from "~/features/map/use-map-search";
 
-export function TripTime() {
-  const { search, setSearch } = useMapSearch();
+export function TripTime({ search, setSearch }: SearchState) {
   const choice = search.at ? (search.when ?? "depart") : "now";
   return (
     <div className="flex items-center gap-2">

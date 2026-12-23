@@ -3,6 +3,10 @@ import type { PageViewport } from "~/features/viewer/pdfjs";
 import { useState } from "react";
 import { NOTE_SIZE } from "~/features/editing/edit-plan";
 import { updateMarkup, useEditor } from "~/features/editor/editor-context";
+import {
+  NOTE_BUBBLE_WIDTH,
+  noteBubbleLeft,
+} from "~/features/editor/note-position";
 
 type NoteMarkup = Extract<Markup, { kind: "note" }>;
 
@@ -18,13 +22,19 @@ export function NoteBubble({
 }) {
   const { change, setEditingMarkup, setSelectedMarkup } = useEditor();
   const [text, setText] = useState(markup.text);
-  const [iconLeft, top] = viewport.convertToViewportPoint(
+  const [iconLeft, iconTop] = viewport.convertToViewportPoint(
     markup.x,
     markup.y + NOTE_SIZE,
   ) as [number, number];
-  const iconRight = iconLeft + NOTE_SIZE * viewport.scale;
+  const iconSize = NOTE_SIZE * viewport.scale;
   // Notes in the right half open to the left, so the bubble stays on the page.
-  const toLeft = iconLeft > viewport.width / 2;
+  const beside =
+    iconLeft > viewport.width / 2
+      ? iconLeft - 6 - NOTE_BUBBLE_WIDTH
+      : iconLeft + iconSize + 6;
+  const left = noteBubbleLeft(beside, viewport.width);
+  // A page too narrow for that gets the bubble under the icon, so it does not cover it.
+  const top = left === beside ? iconTop : iconTop + iconSize + 6;
 
   function finish() {
     setEditingMarkup(null);
@@ -41,12 +51,8 @@ export function NoteBubble({
   return (
     <div
       data-overlay
-      className="rounded-control bg-surface shadow-menu absolute z-20 flex w-60 flex-col gap-1 p-2"
-      style={
-        toLeft
-          ? { right: viewport.width - iconLeft + 6, top }
-          : { left: iconRight + 6, top }
-      }
+      className="rounded-control bg-surface shadow-menu absolute z-20 flex flex-col gap-1 p-2"
+      style={{ left, top, width: NOTE_BUBBLE_WIDTH }}
     >
       <textarea
         autoFocus={editing}

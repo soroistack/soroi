@@ -247,8 +247,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   issues: {
-    title: "Issues on boards, for small teams",
-    lead: "One board, one column per status. Drag a card, or press a key.",
+    title: "Write it down, see it done",
+    lead: "An issue board for small teams. Press C, write one line, and move the card until the work is finished.",
     description:
       "Soroi Issues is a fast issue board for small teams, with teams, labels, priorities and comments.",
     mainAlt: "A Soroi Issues board with a column per status and issue cards",
@@ -310,7 +310,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
   },
   design: {
     title: "Every screen on one board",
-    lead: "Your AI agent designs the screens in React and Tailwind and pushes them here. Pan and zoom across all of them, with everyone's cursors.",
+    lead: "Your own agent designs them and pushes them here. You look at them side by side, together.",
     description:
       "Soroi Design is a board for the screens your AI agent designs: React and Tailwind over MCP, side by side like on a Figma board, with live cursors and share links.",
     mainAlt: "Desktop and phone screens of a bakery site side by side on a Soroi Design board",
@@ -329,11 +329,11 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   posts: {
-    title: "Social posts and ads, in every size",
-    lead: "Design posts on an open canvas in your brand's style. Your AI agent makes designs and copies through MCP, and every size exports in one zip.",
+    title: "Get every size from one post",
+    lead: "Put it together on an open canvas, in the look of your brand. Then download it for Instagram, Facebook and Google Ads in one zip.",
     description:
       "Soroi Posts makes social posts and ads on an open canvas, with brand design languages, MCP for AI agents and export in every size.",
-    mainAlt: "The Soroi Posts editor with a post and a snap guide",
+    mainAlt: "The posts of a bakery in Soroi Posts, each with its picked design",
     features: [
       ["Open canvas", "Text, boxes and circles anywhere. No fixed templates."],
       ["Snapping", "Elements snap to edges, centres and equal gaps. Click a gap to set it."],
@@ -369,10 +369,10 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   analytics: {
-    title: "All your sites at a glance",
-    lead: "The traffic of every site side by side, so you see what grew and what dropped. No cookies, so no consent banner.",
+    title: "See which site grew and why",
+    lead: "The visitors of all your sites on one chart. When a line jumps, open the site and see who sent them. No cookies, so no consent banner.",
     description:
-      "Soroi Analytics shows the traffic of all your sites on one screen, without cookies or stored IP addresses.",
+      "Soroi Analytics shows the visitors of all your sites on one chart and who sent them, without cookies or stored IP addresses.",
     mainAlt: "The Soroi Analytics overview with a chart and a row per site",
     features: [
       ["Overview", "Visitors today and this week, the change and a 14-day trend for each site."],
@@ -409,22 +409,22 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   map: {
-    title: "Maps and routes that run on our own servers",
-    lead: "Search a place, pick a route and drive. Traffic and road works come from open data.",
+    title: "The quick way from here",
+    lead: "Routes by car, bike or on foot. In Estonia they go around jams and closed roads.",
     description:
-      "Soroi Map shows the map, finds places and addresses, and plans routes by car, bike or on foot, with live traffic and road works in Estonia.",
-    mainAlt: "A car route across Tallinn in Soroi Map, with slow streets in orange",
+      "Soroi Map finds places and addresses and plans routes by car, bike or on foot. In Estonia the routes go around jams and closed roads. No account needed.",
+    mainAlt: "A car route across Tallinn in Soroi Map with three choices and their times",
     features: [
       ["Search", "Places, shops and street addresses. Right-click the map to see what is there."],
       ["Routes", "By car, bike or on foot, with turn-by-turn steps and up to three choices."],
-      ["Live traffic", "Slow streets from city bus positions and from drivers who share their speed."],
-      ["Road works", "Closures, detours and speed limits from the Estonian Transport Administration."],
-      ["Speed cameras", "Fixed cameras on the map and a warning before you reach one."],
-      ["Phone app", "Voice guidance, the next turn in big letters, and a new route when you miss one."],
+      ["Jams", "Tallinn's buses show which streets are slow. The delay is part of the time."],
+      ["Closed roads", "Closures and speed limits on national roads from the Estonian Transport Administration."],
+      ["Trip times", "Leave at or arrive by a set time."],
+      ["Parking", "Public lots near the destination, with the walk from the lot counted in."],
     ],
     detail: {
-      title: "Traffic you can see before you leave",
-      text: "Each route shows its delay from traffic. Closed and slow roads are on the map, so you know why a route goes the long way.",
+      title: "The delay is in the time",
+      text: "Each route shows how long it takes and how much of that is traffic. The map itself stays calm.",
       alt: "Three route choices in Soroi Map with their times and traffic delays",
     },
   },

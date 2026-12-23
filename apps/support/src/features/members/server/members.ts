@@ -22,9 +22,9 @@ export async function workspaceMembers(
   const rows = await db
     .select({
       userId: authMember.userId,
-      // A name set for this workspace in Account replaces the account name.
+      // A name and an e-mail set for this workspace in Account replace the ones of the account.
       name: sql<string>`coalesce(nullif(to_jsonb(members.*)->>'name', ''), ${authUser.name}, '')`,
-      email: authUser.email,
+      email: sql<string>`coalesce(to_jsonb(members.*)->>'email', ${authUser.email})`,
       role: authMember.role,
       joinedAt: authMember.createdAt,
       // Account adds the colour column. to_jsonb gives null where it does not exist, like in tests.
@@ -33,7 +33,12 @@ export async function workspaceMembers(
     .from(authMember)
     .innerJoin(authUser, eq(authUser.id, authMember.userId))
     .where(eq(authMember.workspaceId, workspaceId))
-    .orderBy(asc(sql`lower(coalesce(nullif(to_jsonb(members.*)->>'name', ''), ${authUser.name}))`), asc(authUser.email));
+    .orderBy(
+      asc(
+        sql`lower(coalesce(nullif(to_jsonb(members.*)->>'name', ''), ${authUser.name}))`,
+      ),
+      asc(authUser.email),
+    );
   const colors = assignMemberColors(workspaceId, rows);
   return rows.map(({ joinedAt: _joinedAt, ...row }) => ({
     ...row,

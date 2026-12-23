@@ -1,0 +1,82 @@
+@import "@soroi/ui/trail.css";
+
+@layer components {
+  .notes-desk {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .notes-hub {
+    position: relative;
+    z-index: 1;
+  }
+
+  .trail-sheet {
+    width: calc(100% - 1.75rem);
+    margin-top: -1rem;
+  }
+
+  .trail-sheet + .trail-sheet {
+    margin-top: -9rem;
+  }
+
+  .notes-small .doc {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .notes-small .doc pre {
+    font-size: 0.8125rem;
+  }
+
+  .notes-task {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows 300ms cubic-bezier(0.5, 0, 0.2, 1) 550ms,
+      opacity 200ms ease-out 550ms;
+  }
+
+  .notes-task[data-done] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  .notes-phone {
+    max-height: 34rem;
+    overflow: hidden;
+  }
+
+  @media (width >= 64rem) {
+    .notes-desk {
+      display: grid;
+      grid-template-columns: 11fr 10fr;
+      grid-template-rows: auto auto auto 1fr;
+      column-gap: 5rem;
+      align-items: start;
+    }
+
+    .notes-hub {
+      grid-row: 1 / -1;
+    }
+
+    .trail-sheet {
+      grid-column: 2;
+      justify-self: end;
+      width: 25rem;
+      max-width: 82%;
+      margin-top: 0;
+    }
+
+    .trail-sheet + .trail-sheet {
+      justify-self: start;
+      margin-top: -5rem;
+      margin-left: 4rem;
+    }
+
+    .trail-sheet + .trail-sheet + .trail-sheet {
+      margin-top: -3.5rem;
+      margin-left: 0;
+    }
+  }
+}
