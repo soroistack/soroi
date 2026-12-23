@@ -1,0 +1,202 @@
+@import "@soroi/ui/trail.css";
+
+@layer components {
+  .trail-link {
+    color: var(--accent-fg);
+  }
+
+  .issues-stage {
+    position: relative;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    overflow-x: clip;
+  }
+
+  .issues-board {
+    position: relative;
+    display: grid;
+    grid-auto-columns: min(20rem, 84vw);
+    grid-auto-flow: column;
+    gap: 1.25rem;
+    width: max-content;
+    transition: translate 700ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .issues-well {
+    min-height: 22.5rem;
+    background: light-dark(
+      color-mix(in oklab, var(--raised) 60%, transparent),
+      color-mix(in oklab, var(--raised) 25%, transparent)
+    );
+  }
+
+  .issues-slot {
+    position: relative;
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-bottom: -0.5rem;
+    transition:
+      grid-template-rows 350ms cubic-bezier(0.4, 0, 0.2, 1),
+      margin-bottom 350ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .issues-slot[data-here] {
+    grid-template-rows: 1fr;
+    margin-bottom: 0;
+  }
+
+  .issues-slot[data-passed] {
+    margin-bottom: 0;
+  }
+
+  .issues-thread {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .issues-thread path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  .issues-thread circle {
+    fill: var(--accent);
+    scale: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .issues-thread [data-drawn] path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition: stroke-dashoffset 700ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .issues-thread [data-drawn] circle {
+    scale: 1;
+    transition: scale 300ms cubic-bezier(0.2, 1.6, 0.4, 1) 550ms;
+  }
+
+  .issues-traveller {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 20;
+    opacity: 0;
+    scale: 0.94;
+    transition: opacity 150ms ease-out;
+  }
+
+  .issues-traveller[data-here] {
+    opacity: 1;
+    scale: 1;
+    transition:
+      translate 700ms cubic-bezier(0.4, 0, 0.2, 1),
+      scale 300ms cubic-bezier(0.2, 1.4, 0.4, 1),
+      opacity 200ms ease-out;
+  }
+
+  .issues-composer {
+    position: absolute;
+    top: 0;
+    left: 1rem;
+    z-index: 6;
+    width: min(36rem, 100% - 2rem);
+    opacity: 0;
+    scale: 0.9;
+    transform-origin: 9rem 3rem;
+    transition:
+      scale 250ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 180ms ease-out;
+  }
+
+  .issues-composer[data-open] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .issues-key {
+    transition:
+      background-color 150ms ease-out,
+      color 150ms ease-out,
+      translate 150ms ease-out;
+  }
+
+  .issues-key[data-pressed] {
+    translate: 0 2px;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .issues-arrive {
+    animation: issues-arrive 380ms cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+
+  @media (width >= 40rem) {
+    .issues-stage {
+      margin-inline: -2rem;
+      padding-inline: 2rem;
+    }
+
+    .issues-composer {
+      left: 2rem;
+      width: 36rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    h1.trail-title + div {
+      padding-left: calc(4.1 * clamp(2.25rem, 5vw, 5.25rem));
+    }
+
+    .issues-stage {
+      margin-inline: 0;
+      padding-inline: 0;
+      overflow-x: visible;
+    }
+
+    .issues-board {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    .issues-composer {
+      left: 0;
+    }
+  }
+}
+
+.issues-pressed {
+  scale: 0.95;
+  background: var(--color-selected);
+}
+
+.issues-history li :is(p, .text-xs) {
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+}
+
+.issues-try > section {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+.issues-try header button {
+  display: none;
+}
+
+@keyframes issues-arrive {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useLocalParticipant, useRoomContext } from "@livekit/components-react";
 import {
   Mic,
@@ -26,7 +27,7 @@ function mediaError(error: unknown, what: string) {
   );
 }
 
-export function ControlBar() {
+export function ControlBar({ extra }: { extra?: ReactNode }) {
   const room = useRoomContext();
   const {
     localParticipant,
@@ -92,6 +93,7 @@ export function ControlBar() {
           )}
         </button>
       ) : null}
+      {extra}
       <button
         type="button"
         onClick={() => void room.disconnect()}

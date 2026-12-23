@@ -57,6 +57,8 @@ function days(app: string): Day[] {
     const match = SUBJECT.exec(subject);
     if (!match) continue;
     const [, type = "", , body = ""] = match;
+    // A new landing page is not a change to the app.
+    if (/\blandings?\b/.test(body)) continue;
     // "add soroi files app" also touches the other apps, but it is not a change to them.
     const named = [...body.matchAll(/\bsoroi (\w+)/g)].map((m) => m[1]).filter((n) => n && apps.includes(n));
     if (named.length > 0 && !named.includes(app)) continue;
