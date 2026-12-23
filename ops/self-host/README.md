@@ -18,7 +18,7 @@ cd soroi/ops/self-host
 cp .env.example .env
 ```
 
-In `.env`, set your domain, the apps and three secrets. Make each secret with `openssl rand -base64 32`. The apps are: notes, issues, translate, secrets, design, posts, calendar, docs, files, pdf, slides, sheets, photos, split, map, time, chat, support, meet, analytics, errors (Soroi Monitor: errors, uptime checks and status pages on status.<domain>). Calendar starts Notes too, because it shows the dated pages of Notes.
+In `.env`, set your domain, the apps and four secrets. Make each secret with `openssl rand -base64 32`. The apps are: notes, issues, translate, secrets, design, posts, calendar, docs, files, pdf, slides, sheets, photos, split, map, time, chat, support, meet, analytics, errors (Soroi Monitor: errors, uptime checks and status pages on status.<domain>). Calendar starts Notes too, because it shows the dated pages of Notes.
 
 ```sh
 SOROI_DOMAIN=example.com
@@ -26,6 +26,7 @@ COMPOSE_PROFILES=notes,issues,calendar
 AUTH_SECRET=...
 POSTGRES_PASSWORD=...
 SOROI_DB_PASSWORD=...
+NOTES_ENCRYPTION_KEYS=...
 ```
 
 Start everything, then make the first account. Without e-mail nobody can sign up, so the command makes it and prints a password.
@@ -46,6 +47,7 @@ Open https://account.example.com, sign in and create a workspace. Change the pas
 | `AUTH_SECRET` | Signs sessions and the tokens Account sends to the apps. At least 32 characters. |
 | `POSTGRES_PASSWORD` | The password of the Postgres superuser. |
 | `SOROI_DB_PASSWORD` | The password of the apps' own database roles. |
+| `NOTES_ENCRYPTION_KEYS` | Encrypts notes and their images in the database. Notes and Calendar do not start without it. **A lost key means lost notes**: keep a copy outside the server, apart from the backups. |
 | `SOROI_VERSION` | Optional. An image tag: a commit of this repository. Default: `main`. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Sign-in with Google. Redirect URL: `https://account.<domain>/auth/google/callback`. |
 | `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Soroi Meet only. The keys of its LiveKit media server. Make the secret with `openssl rand -base64 32`. |
@@ -63,6 +65,8 @@ Each app updates its own tables when it starts, so an update is a pull and a res
 docker compose pull
 docker compose up -d
 ```
+
+A Notes from before December 2026 has no key yet. Make one, set `NOTES_ENCRYPTION_KEYS` in `.env`, update, and encrypt the notes from before with `docker compose exec notes node .output/encrypt.cjs`. Changing the key and the undo: [docs/plans/encryption-at-rest.md](../../docs/plans/encryption-at-rest.md).
 
 Back up the database with `pg_dumpall`. Photos keeps the originals in the `photos` volume, Chat its files in the `chat` volume, and Monitor keeps its error data in the `errors` volume. Copy those too.
 

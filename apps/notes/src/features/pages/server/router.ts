@@ -7,6 +7,7 @@ import { openPage, userName } from "~/features/access/server/service";
 import { docLinks } from "~/features/pages/doc";
 import { planSchema } from "~/features/pages/plan";
 import { page } from "~/features/pages/server/schema";
+import { openDoc, openTitle } from "~/features/pages/server/sealed-page";
 import {
   createPage,
   backlinksOf,
@@ -16,6 +17,7 @@ import {
   searchPages,
   setPlan,
 } from "~/features/pages/server/service";
+import { keys } from "~/platform/encryption";
 import {
   createTRPCRouter,
   memberProcedure,
@@ -59,8 +61,8 @@ export const pagesRouter = createTRPCRouter({
     return {
       page: {
         id: found.id,
-        title: found.title,
-        doc: found.doc,
+        title: openTitle(keys, found),
+        doc: openDoc(keys, found),
         // The secret link stays with the workspace.
         shareId: opened.guest ? null : found.shareId,
         plan: found.plan,
@@ -162,7 +164,8 @@ export const pagesRouter = createTRPCRouter({
       if (!found) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Page not found." });
       }
-      const ids = docLinks(found.doc);
+      const doc = openDoc(keys, found);
+      const ids = docLinks(doc);
       const linked =
         ids.length === 0
           ? []
@@ -177,10 +180,10 @@ export const pagesRouter = createTRPCRouter({
                 ),
               );
       return {
-        title: found.title,
-        doc: found.doc,
+        title: openTitle(keys, found),
+        doc,
         updatedAt: found.updatedAt,
-        links: linked,
+        links: linked.map((row) => ({ ...row, title: openTitle(keys, row) })),
       };
     }),
 });

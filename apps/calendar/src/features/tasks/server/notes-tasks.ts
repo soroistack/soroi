@@ -1,9 +1,12 @@
+import { randomUUID } from "node:crypto";
+import type { Stored } from "@soroi/encryption";
 import type { NotesPlan } from "@soroi/suite/notes-plan";
 import type { SQL } from "drizzle-orm";
 import type { Actor } from "~/features/calendars/server/service";
 import type { NotesTask, NotesWhen } from "~/features/tasks/plan";
 import type { DayKey } from "~/features/views/days";
 import type { DbOrTx } from "~/platform/db";
+import { sealJson, sealText } from "@soroi/encryption";
 import {
   DEFAULT_BACKLOG_DAYS,
   tickedWhen,
@@ -11,10 +14,11 @@ import {
 } from "@soroi/suite/notes-plan";
 import { TRPCError } from "@trpc/server";
 import { sql } from "drizzle-orm";
+import { keys, openTaskTitle } from "~/platform/encryption";
 
 type Row = {
   id: string;
-  title: string;
+  title: Stored<string>;
   when: NotesWhen;
   done: boolean | null;
 };
@@ -110,7 +114,7 @@ export async function undatedNotesTasks(
   timeZone: string,
 ): Promise<{ pageId: string; title: string }[]> {
   try {
-    const result = await db.execute<{ id: string; title: string }>(sql`
+    const result = await db.execute<{ id: string; title: Stored<string> }>(sql`
       select id, title
       from notes.page
       where workspace_id in ${memberOf(userId)}
@@ -120,7 +124,7 @@ export async function undatedNotesTasks(
       order by updated_at desc`);
     return result.rows.map((row) => ({
       pageId: row.id,
-      title: row.title.trim() || "Untitled",
+      title: openTaskTitle(row),
     }));
   } catch (error) {
     return noPagesWhenNotReady(error);
@@ -160,11 +164,10 @@ async function datedPages(
       from notes.page
       where workspace_id in ${memberOf(userId)}
         and plan->'when'->>'date' is not null
-        and ${filter}
-      order by plan->'when'->>'date', plan->'when'->>'time' nulls first, title`);
-    return result.rows.map((row) => ({
+        and ${filter}`);
+    const tasks = result.rows.map((row) => ({
       pageId: row.id,
-      title: row.title.trim() || "Untitled",
+      title: openTaskTitle(row),
       when: {
         date: row.when.date,
         time: row.when.time ?? null,
@@ -174,6 +177,13 @@ async function datedPages(
       },
       done: row.done,
     }));
+    // The database cannot sort encrypted titles.
+    return tasks.sort(
+      (a, b) =>
+        a.when.date.localeCompare(b.when.date) ||
+        (a.when.time ?? "").localeCompare(b.when.time ?? "") ||
+        a.title.localeCompare(b.title),
+    );
   } catch (error) {
     return noPagesWhenNotReady(error);
   }
@@ -258,10 +268,13 @@ export async function createNotesTask(
   },
 ) {
   const plan = tidyPlan({ when: { ...input.when, remind: null }, done: false });
+  const id = randomUUID();
+  const title = sealText(keys, "notes.page.title", id, input.title);
+  const doc = sealJson(keys, "notes.page.doc", id, docOfText(input.text ?? ""));
   try {
     const result = await db.execute<{ id: string }>(sql`
-      insert into notes.page (workspace_id, title, doc, plan, created_by, updated_by)
-      select ${input.workspaceId}, ${input.title}, ${JSON.stringify(docOfText(input.text ?? ""))}::jsonb,
+      insert into notes.page (id, workspace_id, title, doc, plan, created_by, updated_by)
+      select ${id}, ${input.workspaceId}, ${title}, ${JSON.stringify(doc)}::jsonb,
         ${JSON.stringify(plan)}::jsonb, ${actor.userId}, ${actor.userId}
       where ${input.workspaceId}::uuid in ${memberOf(actor.userId)}
       returning id`);

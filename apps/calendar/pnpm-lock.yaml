@@ -30,6 +30,9 @@ importers:
       '@soroi/auth':
         specifier: link:../../packages/auth/packages/auth
         version: link:../../packages/auth/packages/auth
+      '@soroi/encryption':
+        specifier: link:../../packages/encryption
+        version: link:../../packages/encryption
       '@soroi/mcp':
         specifier: link:../../packages/mcp
         version: link:../../packages/mcp

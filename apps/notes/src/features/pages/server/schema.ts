@@ -1,5 +1,7 @@
+import type { Stored } from "@soroi/encryption";
 import type { DocNode } from "~/features/pages/doc";
 import type { PagePlan } from "~/features/pages/plan";
+import { sql } from "drizzle-orm";
 import {
   index,
   jsonb,
@@ -19,10 +21,19 @@ export const page = notesSchema.table(
   {
     id: uuid().primaryKey().defaultRandom(),
     workspaceId: uuid().notNull(),
-    title: text().notNull().default(""),
-    doc: jsonb().$type<DocNode>().notNull(),
-    // Plain text of `doc`, for search.
-    text: text().notNull().default(""),
+    // Stored columns are encrypted at rest. `sealed-page.ts` seals and opens them.
+    title: text()
+      .$type<Stored<string>>()
+      .notNull()
+      .default(sql`''`),
+    doc: jsonb().$type<Stored<DocNode>>().notNull(),
+    // The text of `doc`, for search.
+    text: text()
+      .$type<Stored<string>>()
+      .notNull()
+      .default(sql`''`),
+    // The start of `text`, for the page list. Null while `text` is not encrypted.
+    excerpt: text().$type<Stored<string>>(),
     // A date and a task state. Soroi Calendar reads it, so keep the JSON shape in step with it.
     plan: jsonb().$type<PagePlan>(),
     // Set while the page has a public read-only link.

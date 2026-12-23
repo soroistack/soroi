@@ -1,6 +1,8 @@
+import type { Stored } from "@soroi/encryption";
 import type { NotesPlan } from "@soroi/suite/notes-plan";
 import type { Actor } from "~/features/calendars/server/service";
 import type { DbOrTx } from "~/platform/db";
+import { openJson, openText } from "@soroi/encryption";
 import { TRPCError } from "@trpc/server";
 import { sql } from "drizzle-orm";
 import { localTime, zoned } from "~/features/events/event-form";
@@ -15,8 +17,16 @@ import {
   setNotesPlan,
 } from "~/features/tasks/server/notes-tasks";
 import { addDays, keyIn, keyOfUtc, utcOfKey } from "~/features/views/days";
+import { keys } from "~/platform/encryption";
 
 const HOUR_MS = 3_600_000;
+
+type DocNode = { type: string; content?: DocNode[] };
+
+// Text nodes, images and lists make a page worth keeping. Empty paragraphs do not.
+const isWritten = (node: DocNode): boolean =>
+  (node.type !== "doc" && node.type !== "paragraph") ||
+  (node.content ?? []).some(isWritten);
 
 /**
  * Turns a single event into an open task in Soroi Notes, with the same days and times. The place and
@@ -73,16 +83,25 @@ export async function taskToEvent(
   input: { pageId: string; calendarId: string; timeZone: string },
 ) {
   return db.transaction(async (tx) => {
-    const result = await tx.execute<{ title: string; plan: NotesPlan | null }>(
-      sql`select title, plan from notes.page
+    // The lock keeps text written in Notes meanwhile: the page is deleted below when it is empty.
+    const result = await tx.execute<{
+      title: Stored<string>;
+      doc: Stored<DocNode>;
+      plan: NotesPlan | null;
+    }>(
+      sql`select title, doc, plan from notes.page
         where id = ${input.pageId}
-          and workspace_id in (select workspace_id from auth.members where user_id = ${actor.userId})`,
+          and workspace_id in (select workspace_id from auth.members where user_id = ${actor.userId})
+        for no key update`,
     );
     const page = result.rows[0];
     const when = page?.plan?.when;
     if (!page || !when) {
       throw new TRPCError({ code: "NOT_FOUND", message: "Task not found." });
     }
+    const { pageId } = input;
+    const title = openText(keys, "notes.page.title", pageId, page.title);
+    const doc = openJson(keys, "notes.page.doc", pageId, page.doc);
     const timed = when.time
       ? {
           allDay: false,
@@ -102,22 +121,17 @@ export async function taskToEvent(
       calendarId: input.calendarId,
       kind: "event",
       birthYearKnown: false,
-      title: page.title.trim() || "Untitled",
+      title: title.trim() || "Untitled",
       ...timed,
       repeat: "none",
       repeatUntil: null,
       location: "",
       notes: "",
     });
-    // Text nodes, images and lists make a page worth keeping. Empty paragraphs do not.
-    const deleted = await tx.execute(
-      sql`delete from notes.page
-        where id = ${input.pageId}
-          and not jsonb_path_exists(doc, '$.** ? (@.type != "doc" && @.type != "paragraph")')
-        returning id`,
-    );
-    if (deleted.rows.length === 0) {
-      await setNotesPlan(tx, actor, input.pageId, { when: null, done: null });
+    if (isWritten(doc)) {
+      await setNotesPlan(tx, actor, pageId, { when: null, done: null });
+    } else {
+      await tx.execute(sql`delete from notes.page where id = ${pageId}`);
     }
     return { eventId: created.id };
   });

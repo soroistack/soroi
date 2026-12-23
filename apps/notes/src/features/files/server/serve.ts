@@ -1,32 +1,35 @@
+import { openBytes } from "@soroi/encryption";
 import { and, eq } from "drizzle-orm";
 import { pageAccess } from "~/features/access/server/schema";
 import { file } from "~/features/files/server/schema";
 import { docFiles } from "~/features/pages/doc";
 import { page } from "~/features/pages/server/schema";
+import { openDoc } from "~/features/pages/server/sealed-page";
 import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
+import { keys } from "~/platform/encryption";
 
 const UUID = /^[0-9a-f-]{36}$/;
 
 // A shared page passes its share id, so its images show without a session.
 async function sharedPageHas(shareId: string, workspaceId: string, id: string) {
   const [shared] = await db
-    .select({ doc: page.doc })
+    .select({ id: page.id, doc: page.doc })
     .from(page)
     .where(and(eq(page.shareId, shareId), eq(page.workspaceId, workspaceId)));
-  return shared ? docFiles(shared.doc).includes(id) : false;
+  return shared ? docFiles(openDoc(keys, shared)).includes(id) : false;
 }
 
 // A person a page was shared with sees the images in that page.
 async function guestPageHas(userId: string, workspaceId: string, id: string) {
   const shared = await db
-    .select({ doc: page.doc })
+    .select({ id: page.id, doc: page.doc })
     .from(pageAccess)
     .innerJoin(page, eq(page.id, pageAccess.pageId))
     .where(
       and(eq(pageAccess.userId, userId), eq(page.workspaceId, workspaceId)),
     );
-  return shared.some((row) => docFiles(row.doc).includes(id));
+  return shared.some((row) => docFiles(openDoc(keys, row)).includes(id));
 }
 
 // This runs outside a TanStack request, so the session comes from the request itself.
@@ -69,5 +72,6 @@ export async function serveFile(request: Request, id: string) {
   // A file never changes after upload.
   headers.set("cache-control", "private, max-age=31536000, immutable");
   headers.set("x-content-type-options", "nosniff");
-  return new Response(new Uint8Array(found.bytes), { headers });
+  const bytes = openBytes(keys, "notes.file.bytes", found.id, found.bytes);
+  return new Response(new Uint8Array(bytes), { headers });
 }

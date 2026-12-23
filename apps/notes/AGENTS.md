@@ -21,6 +21,8 @@ Notes is lean on purpose: pages, links between pages, images, public share links
 
 - Tables live in the Postgres schema `notes` of the shared `soroi` database. Migrations go to `drizzle.__notes_migrations`.
 - Pages belong to the workspace. Every member reads and edits every page.
+- Titles, docs, search text, excerpts and images are encrypted at rest (KAA-90, `docs/plans/encryption-at-rest.md`). Their columns have the type `Stored`; `features/pages/server/sealed-page.ts` seals and opens them with the page id, so the app makes the id, not the database. SQL cannot search or sort them. Never write content to a log or a new plain column.
+- `NOTES_ENCRYPTION_KEYS` is the same in Notes and Calendar. A lost key means lost notes.
 - `page.text` and `page_link` are derived from `page.doc` on every save. Never write them apart from the doc.
 - A page link stores only the target id. Titles come from the `pages.list` cache, so renames show everywhere.
 - Images are rows in `notes.file` (bytea, 10 MB, no SVG). `/files/:id` is a plain Nitro route, because in dev Nitro hands `<img>` requests to Vite unless an explicit Nitro route matches.
