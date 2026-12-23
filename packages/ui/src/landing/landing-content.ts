@@ -287,11 +287,11 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   secrets: {
-    title: "Shared secrets, with a way back",
-    lead: "Keep a team's passwords and keys per project. When someone leaves, one click ends their access and lists what to change.",
+    title: "Remember one password",
+    lead: "A password manager for you, your family and your team. It keeps the rest, and encrypts it before it leaves your browser.",
     description:
-      "Soroi Secrets holds a team's secrets per project, with access per person, one-click revoke and a rotation list.",
-    mainAlt: "A project in Soroi Secrets with its logins, keys and env files",
+      "Soroi Secrets is a password manager for you, your family and your team. Logins, 2FA codes, keys and notes are encrypted before they leave your browser.",
+    mainAlt: "The personal vault in Soroi Secrets with logins, notes and 2FA codes",
     features: [
       ["Access", "Each person reads or edits only the projects you give them."],
       ["Revoke", "One click ends all access of a person, and the share links they made."],
