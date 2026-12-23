@@ -389,11 +389,11 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   deploy: {
-    title: "Push a repo, and it runs",
-    lead: "Deploy apps to your own servers: built from Git, live over HTTPS, with a database and nightly copies. Open to invited workspaces for now.",
+    title: "Go ahead, push on Friday",
+    lead: "Soroi Deploy builds your app from Git on your own server. The old version serves until the new one is healthy. Open to invited workspaces for now.",
     description:
       "Soroi Deploy builds your apps from Git and runs them on your own servers, with databases, domains and backups.",
-    mainAlt: "An app in Soroi Deploy with its deploys and their state",
+    mainAlt: "Soroi Deploy with two servers, the apps on each one and the latest deploys",
     features: [
       ["Apps", "Every push builds and goes live after a health check. The old version serves until then."],
       ["Servers", "Many small apps share one server, with live CPU, memory and disk."],
@@ -404,7 +404,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     ],
     detail: {
       title: "Logs, metrics and the way back",
-      text: "Read what the app prints as it runs, see what it uses, and roll back to any earlier deploy.",
+      text: "Read what the app prints as it runs, see what it uses, and roll back to the version before.",
       alt: "The live logs of an app in Soroi Deploy",
     },
   },
