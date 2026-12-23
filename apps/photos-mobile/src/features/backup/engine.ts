@@ -228,6 +228,7 @@ async function backUpBatch(pass: Pass, batch: RollItem[]) {
     const known = await knownHashes(
       pass.account,
       small.flatMap(({ parts }) => parts.map((part) => part.hash)),
+      pass.signal,
     );
     for (const read of small) {
       try {
@@ -303,7 +304,7 @@ async function run(options: Options) {
     await runPass(options, signal);
   } catch (error) {
     if (error instanceof TokenRefused) refusedToken = true;
-    else if (!(error instanceof Stop)) {
+    else if (!(error instanceof Stop) && !signal.aborted) {
       publish({
         phase: "error",
         message: error instanceof Error ? error.message : "The backup stopped.",
