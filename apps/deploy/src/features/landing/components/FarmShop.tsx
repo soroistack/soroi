@@ -48,7 +48,7 @@ export function FarmShop({
                 data-new={index === 3 || undefined}
                 className="farm-product flex h-13 items-center gap-3"
               >
-                <span className="mr-auto truncate">{product.name}</span>
+                <span className="w-0 grow truncate">{product.name}</span>
                 <span className="text-sm whitespace-nowrap tabular-nums">
                   {product.price}
                 </span>
