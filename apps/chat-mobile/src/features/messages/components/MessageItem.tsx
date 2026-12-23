@@ -77,7 +77,7 @@ export const MessageItem = memo(function MessageItem({
             >
               {message.botName ?? nameOf(message.authorId)}
             </Text>
-            {message.botName ? (
+            {message.botName && !message.via ? (
               <Icon name="bot" color={colors.fgSubtle} size={15} />
             ) : null}
             <Text style={[styles.time, { color: colors.fgSubtle }]}>
