@@ -23,6 +23,7 @@ import {
   confirmWebhook,
   handleMetaWebhook,
 } from "~/features/channels/server/webhook";
+import { connectWhatsApp } from "~/features/channels/server/whatsapp-signup";
 import {
   getConversation,
   listConversations,
@@ -34,7 +35,12 @@ import { ensureInbox } from "~/features/inbox/server/service";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
-import { PAGES } from "../../../../scripts/fake-meta/accounts";
+import {
+  CUSTOMERS,
+  PAGES,
+  PHONE,
+  WABA_ID,
+} from "../../../../scripts/fake-meta/accounts";
 import {
   startFakeMeta,
   type FakeMeta,
@@ -54,6 +60,9 @@ const other: Actor = {
 const liis = "25401177823094";
 const toomas = "25401190015526";
 const ene = "25401203377418";
+const blockedCustomer = CUSTOMERS.find(
+  (item) => item.kind === "whatsapp" && item.blocked,
+)!;
 let meta: FakeMeta;
 
 const deliver = async (body: string, headers: Record<string, string>) =>
@@ -375,5 +384,119 @@ describe("Instagram", () => {
       }),
     );
     expect((await chatOf("Hanna Vaher")).messages).toEqual(before.messages);
+  });
+});
+
+describe("WhatsApp", () => {
+  const anu = "EE.13491208655302741918";
+  const karl = "EE.20817734410956623471";
+  const signup = (pin = "424242") => ({
+    code: meta.loginCode(null),
+    wabaId: WABA_ID,
+    phoneNumberId: PHONE.id,
+    pin,
+  });
+
+  it("connects a number that the signup gave, for one workspace", async () => {
+    await expect(
+      connectWhatsApp(db, mari, { ...signup(), phoneNumberId: "999" }),
+    ).rejects.toThrow(/did not give Soroi this number/);
+    expect(meta.state.pin).toBeNull();
+    await connectWhatsApp(db, mari, signup());
+    expect(meta.state.subscribed).toContain(WABA_ID);
+    await expect(connectWhatsApp(db, other, signup())).rejects.toThrow(
+      /another Soroi workspace/,
+    );
+    await expect(connectWhatsApp(db, mari, signup("111111"))).rejects.toThrow(
+      /another PIN/,
+    );
+  });
+
+  it("carries a chat both ways, also with a customer who hides the number", async () => {
+    for (const [id, name, handle] of [
+      [anu, "Anu Mets", "+37255500177"],
+      [karl, "Karl Oja", "@karloja"],
+    ] as const) {
+      const write = (text: string) =>
+        meta.write({ kind: "whatsapp", customerId: id, text, times: 2 });
+      await write("One");
+      await write("Two");
+      const { conversation, messages } = await chatOf(name);
+      expect(conversation.customerHandle).toBe(handle);
+      expect(messages.map((item) => item.body)).toEqual(["One", "Two"]);
+      await replyToConversation(db, mari, {
+        number: conversation.number,
+        body: "Three",
+      });
+      expect(meta.thread("whatsapp", id).at(-1)!.text).toBe("Three");
+    }
+  });
+
+  it("closes after 24 hours for people too", async () => {
+    await meta.write({
+      kind: "whatsapp",
+      customerId: blockedCustomer.id,
+      text: "Hi",
+      minutesAgo: 25 * 60,
+    });
+    const { conversation } = await chatOf(blockedCustomer.name);
+    await expect(
+      replyToConversation(db, mari, {
+        number: conversation.number,
+        body: "Hi",
+      }),
+    ).rejects.toThrow(/time to answer on WhatsApp is over/);
+  });
+
+  it("shows an answer that WhatsApp took but did not deliver", async () => {
+    await meta.write({
+      kind: "whatsapp",
+      customerId: blockedCustomer.id,
+      text: "Hello again",
+    });
+    const { conversation } = await chatOf(blockedCustomer.name);
+    await replyToConversation(db, mari, {
+      number: conversation.number,
+      body: "Hi",
+    });
+    await vi.waitFor(
+      async () => {
+        const after = await chatOf(blockedCustomer.name);
+        expect(after.messages.at(-1)!.sendError).toMatch(/cannot reach/);
+        expect(after.conversation.waiting).toBe(true);
+      },
+      { timeout: 3000 },
+    );
+  });
+
+  it("keeps the conversation when the customer changes the phone number", async () => {
+    const before = await chatOf("Anu Mets");
+    await meta.post(
+      meta.whatsAppEvent({
+        messages: [
+          {
+            from_user_id: "EE.777",
+            id: "wamid-system",
+            timestamp: "1798000000",
+            type: "system",
+            system: {
+              type: "user_changed_number",
+              user_id: "EE.777",
+              previous_user_id: anu,
+            },
+          },
+          {
+            from_user_id: "EE.777",
+            id: "wamid-after",
+            timestamp: String(Math.floor(Date.now() / 1000)),
+            type: "text",
+            text: { body: "New number" },
+          },
+        ],
+      }),
+    );
+    const after = await chatOf("Anu Mets");
+    expect(after.conversation.number).toBe(before.conversation.number);
+    expect(after.messages.at(-1)!.body).toBe("New number");
   });
 });

@@ -20,6 +20,7 @@
     "db:migrate": "dotenv -- tsx scripts/migrate.ts",
     "db:migrate:test": "dotenv -e .env.test -- tsx scripts/migrate.ts",
     "seed": "dotenv -- tsx scripts/seed.ts",
+    "seed:channels": "dotenv -- tsx scripts/fake-meta/seed.ts",
     "fake-meta": "dotenv -- tsx scripts/fake-meta/start.ts"
   },
   "dependencies": {

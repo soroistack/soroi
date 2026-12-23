@@ -3,12 +3,14 @@ import { cn } from "@soroi/ui";
 import { Mail, MessageCircle } from "lucide-react";
 import { InstagramIcon } from "~/features/channels/components/InstagramIcon";
 import { MessengerIcon } from "~/features/channels/components/MessengerIcon";
+import { WhatsAppIcon } from "~/features/channels/components/WhatsAppIcon";
 
 const ICONS = {
   chat: MessageCircle,
   email: Mail,
   messenger: MessengerIcon,
   instagram: InstagramIcon,
+  whatsapp: WhatsAppIcon,
 };
 
 export function ChannelIcon({

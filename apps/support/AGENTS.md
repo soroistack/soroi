@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. Customers are people outside the workspace. They write in the chat widget, by e-mail or on a connected channel (Messenger); the team answers from one inbox. Team chat is Soroi Chat, bug and crash reports are Soroi Errors. No AI of its own: the user's agent reads and answers over MCP. Channels never include personal Messenger accounts or marketing broadcasts (KAA-10). Do not add help-center articles, canned answers, tags, SLAs, ratings or several inboxes per workspace without a decision in KAA-91.
+Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. Customers are people outside the workspace. They write in the chat widget, by e-mail or on a connected channel (Messenger, Instagram, WhatsApp); the team answers from one inbox. Team chat is Soroi Chat, bug and crash reports are Soroi Errors. No AI of its own: the user's agent reads and answers over MCP. Channels never include personal Messenger or Instagram accounts or marketing broadcasts (KAA-10). Do not add help-center articles, canned answers, tags, SLAs, ratings or several inboxes per workspace without a decision in KAA-91.
 
 ## Structure
 
@@ -45,15 +45,16 @@ Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. 
 
 ## Channels (Meta)
 
-- `features/channels`. A `channel` row is one connected account. `external_id` is its id in the webhooks, `account_id` the Page that sends and holds the webhook subscription. A connected account belongs to one workspace: `connectChannel` checks it under an advisory lock, a unique index backs it up.
+- `features/channels`. A `channel` row is one connected account. `external_id` is its id in the webhooks. `account_id` holds the webhook subscription: the Page (also for Instagram, which sends through it) or the WhatsApp Business account. A connected account belongs to one workspace: `connectChannel` checks it under an advisory lock, a unique index backs it up. A Page counts whole, so its Instagram account cannot go to another workspace.
 - Only owners and admins connect and disconnect (`adminProcedure`, `currentAdmin`). A disconnect empties `token_encrypted` and keeps the row, so the conversations go on after a new connect.
-- Tokens are encrypted with `CHANNEL_TOKEN_KEY` (AES-256-GCM). They never go to the browser, a log or an MCP answer. Between the Facebook login and the pick of a Page the person's token lives in an encrypted cookie for ten minutes.
+- Tokens are encrypted with `CHANNEL_TOKEN_KEY` (AES-256-GCM). They never go to the browser, a log or an MCP answer. Between the Facebook login and the pick of a Page the person's token lives in an encrypted cookie for ten minutes. WhatsApp uses Meta's signup window instead (`whatsapp-signup-window.ts`); its script loads only in that dialog.
 - In: `POST /api/meta/webhook`. The signature check runs over the raw bytes. A message is filed once, by Meta's message id in `message.external_id`. Unknown events and accounts get a 200, else Meta repeats them and then turns the webhook off. Names and pictures load after the answer to Meta.
 - One open conversation per customer and account. A closed one stays closed: the next message starts a new one.
-- `replyWindow` counts from `last_customer_message_at`: 24 hours, and 7 days for people when `META_HUMAN_AGENT` is on. Meta forbids agents after 24 hours, so an answer over MCP is refused then.
-- An answer goes to Meta first and is saved only when Meta takes it.
+- `replyWindow` counts from `last_customer_message_at`: 24 hours, and 7 days for people on Messenger and Instagram when `META_HUMAN_AGENT` is on. WhatsApp takes only templates after 24 hours, and Support has none. Meta forbids agents after 24 hours, so an answer over MCP is refused then.
+- An answer goes to Meta first and is saved only when Meta takes it. WhatsApp reports failures later in a webhook: `message.send_error`.
+- A WhatsApp customer is known by `from_user_id`. The phone number is missing for people with a username.
 - Files stay at Meta. `/api/channels/media/<message>/<index>` passes them on to members, only from Meta's hosts.
-- `scripts/fake-meta` is a small Meta for local work and tests: login dialog, Graph API, signed webhooks and a page to write as a customer. It follows Graph API v27.0; when `GRAPH_VERSION` changes, change both.
+- `scripts/fake-meta` is a small Meta for local work and tests: login dialog, WhatsApp signup, Graph API, signed webhooks and a page to write as a customer. It follows Graph API v27.0; when `GRAPH_VERSION` changes, change both.
 
 ## Live updates
 

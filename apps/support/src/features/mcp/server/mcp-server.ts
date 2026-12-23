@@ -10,7 +10,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Soroi Support is the workspace's inbox for questions from customers, who write in a chat widget on a site or by e-mail. Customers are outside the workspace. You read conversations and answer them as the person who connected you; your answers show your client name. Answer only from what you know or the user tells you, and ask the user before you promise anything. Give the user the links from the answers.";
+  "Soroi Support is the workspace's inbox for questions from customers, who write in a chat widget on a site, by e-mail or on Messenger, Instagram and WhatsApp. Customers are outside the workspace. You read conversations and answer them as the person who connected you; your answers show your client name. Answer only from what you know or the user tells you, and ask the user before you promise anything. Give the user the links from the answers.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =

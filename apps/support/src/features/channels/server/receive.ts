@@ -5,7 +5,7 @@ import type {
   MessageRow,
 } from "~/features/conversations/server/schema";
 import type { Db } from "~/platform/db";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { ATTACHMENT_LABELS } from "~/features/channels/channel-kinds";
 import { conversation, message } from "~/features/conversations/server/schema";
 import {
@@ -99,6 +99,22 @@ export async function receiveChannelMessage(
           },
         )
       : latest!;
+    // WhatsApp counts whole seconds. Messages of one second keep the order they came in.
+    if (!created && at.getTime() % 1000 === 0) {
+      const [last] = await tx
+        .select({ createdAt: message.createdAt })
+        .from(message)
+        .where(
+          and(
+            eq(message.conversationId, current.id),
+            gte(message.createdAt, at),
+            lt(message.createdAt, new Date(at.getTime() + 1000)),
+          ),
+        )
+        .orderBy(desc(message.createdAt))
+        .limit(1);
+      if (last) at = new Date(last.createdAt.getTime() + 1);
+    }
     const [saved] = await tx
       .insert(message)
       .values({
@@ -179,6 +195,55 @@ export async function unsendChannelMessage(
     return row!;
   });
   if (row) notify(row, "message");
+}
+
+/** Marks an answer that WhatsApp took but did not deliver. The conversation waits for the team again. */
+export async function markUndelivered(
+  db: Db,
+  account: ChannelRow,
+  externalId: string,
+  reason: string,
+) {
+  const row = await db.transaction(async (tx) => {
+    const [failed] = await tx
+      .update(message)
+      .set({ sendError: reason })
+      .where(
+        and(
+          eq(message.workspaceId, account.workspaceId),
+          eq(message.externalId, externalId),
+          eq(message.author, "team"),
+        ),
+      )
+      .returning();
+    if (!failed) return null;
+    const [row] = await tx
+      .update(conversation)
+      .set({ waiting: true, status: "open", closedAt: null })
+      .where(eq(conversation.id, failed.conversationId))
+      .returning();
+    return row!;
+  });
+  if (row) notify(row, "message");
+  return Boolean(row);
+}
+
+/** WhatsApp gives a customer a new id when their phone number changes. */
+export async function changeCustomerRef(
+  db: Db,
+  account: ChannelRow,
+  from: string,
+  to: string,
+) {
+  await db
+    .update(conversation)
+    .set({ customerRef: to })
+    .where(
+      and(
+        eq(conversation.channelId, account.id),
+        eq(conversation.customerRef, from),
+      ),
+    );
 }
 
 export async function announceChannelQuestion(

@@ -60,4 +60,11 @@ export const CUSTOMERS: FakeCustomer[] = [
     name: "Karl Oja",
     username: "karloja",
   },
+  {
+    kind: "whatsapp",
+    id: "EE.30455120987712345506",
+    name: "Siim Rand",
+    phone: "37255500188",
+    blocked: true,
+  },
 ];

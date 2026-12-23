@@ -38,7 +38,7 @@ export const serverEnvSchema = z.object({
   // and posts it to /api/email/inbound, signed with RESEND_WEBHOOK_SECRET.
   INBOUND_EMAIL_DOMAIN: z.string().default("support.soroi.localhost"),
   RESEND_WEBHOOK_SECRET: z.string().optional(),
-  // The Meta app behind Messenger. Without these four the channels are off.
+  // The Meta app behind Messenger, Instagram and WhatsApp. Without these four the channels are off.
   META_APP_ID: optionalText,
   META_APP_SECRET: optionalText,
   // Any long random text. Meta sends it back once, when the webhook is set up.
@@ -53,6 +53,8 @@ export const serverEnvSchema = z.object({
     }),
   // The Facebook Login for Business configuration for Pages.
   META_LOGIN_CONFIG_ID: optionalText,
+  // The Embedded Signup configuration for WhatsApp numbers.
+  META_WHATSAPP_CONFIG_ID: optionalText,
   // Set to "true" only after Meta approves the Human Agent feature.
   META_HUMAN_AGENT: z
     .string()

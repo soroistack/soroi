@@ -39,13 +39,21 @@ export async function listChannels(db: DbOrTx, workspaceId: string) {
   return rows.map(channelView);
 }
 
-async function takenByOther(db: DbOrTx, actor: Actor, accountId: string) {
+async function takenByOther(
+  db: DbOrTx,
+  actor: Actor,
+  { kind, externalId, accountId }: ChannelAccount,
+) {
   const [other] = await db
     .select({ id: channel.id })
     .from(channel)
     .where(
       and(
-        eq(channel.accountId, accountId),
+        // A Page goes whole, with its Instagram account. The numbers of one WhatsApp Business
+        // account may go to different workspaces.
+        kind === "whatsapp"
+          ? eq(channel.externalId, externalId)
+          : eq(channel.accountId, accountId),
         ne(channel.workspaceId, actor.workspaceId),
         isNotNull(channel.tokenEncrypted),
       ),
@@ -77,7 +85,7 @@ export async function connectChannel(
     await tx.execute(
       sql`select pg_advisory_xact_lock(hashtextextended(${account.accountId}, 11))`,
     );
-    if (await takenByOther(tx, actor, account.accountId))
+    if (await takenByOther(tx, actor, account))
       throw new TRPCError({
         code: "CONFLICT",
         message: `${account.name} is connected to another Soroi workspace. Disconnect it there first.`,

@@ -4,7 +4,7 @@ import { index, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { inbox } from "~/features/inbox/server/schema";
 import { supportSchema } from "~/platform/support-schema";
 
-// A Facebook Page or another Meta account that sends its customer messages to the inbox.
+// A Facebook Page, an Instagram account or a WhatsApp number that sends its customer messages to the inbox.
 export const channel = supportSchema.table(
   "channel",
   {
@@ -14,9 +14,9 @@ export const channel = supportSchema.table(
       .notNull()
       .references(() => inbox.id, { onDelete: "cascade" }),
     kind: text().$type<ChannelKind>().notNull(),
-    // The account id in Meta's webhooks.
+    // The account's id in Meta's webhooks: Page, Instagram account or phone number id.
     externalId: text().notNull(),
-    // The Page that sends the answers and holds the webhook subscription.
+    // What holds the webhook subscription: the Page, also for Instagram, or the WhatsApp Business account.
     accountId: text().notNull(),
     name: text().notNull(),
     handle: text(),

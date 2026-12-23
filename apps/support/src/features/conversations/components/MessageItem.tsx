@@ -3,7 +3,7 @@ import type {
   MessageView,
 } from "~/features/conversations/server/service";
 import { Avatar, cn } from "@soroi/ui";
-import { Mail } from "lucide-react";
+import { CircleAlert, Mail } from "lucide-react";
 import { shortStamp } from "~/features/clock/format";
 import { AttachmentItem } from "~/features/conversations/components/AttachmentItem";
 import { customerName } from "~/features/conversations/components/customer-name";
@@ -38,7 +38,7 @@ export function MessageItem({
       <div
         className={cn(
           "flex max-w-4/5 min-w-0 flex-col gap-1",
-          team && "items-end",
+          team ? "items-end" : "items-start",
         )}
       >
         <div className="text-fg-subtle flex items-center gap-1.5 text-xs">
@@ -72,6 +72,12 @@ export function MessageItem({
               ? "The customer took this message back."
               : item.body}
           </div>
+        ) : null}
+        {item.sendError ? (
+          <p className="text-danger text-caption flex items-center gap-1.5">
+            <CircleAlert className="size-3.5 shrink-0" />
+            Not delivered. {item.sendError}
+          </p>
         ) : null}
       </div>
     </li>

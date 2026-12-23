@@ -11,7 +11,7 @@ export function PickAccountDialog({
   kind,
   onClose,
 }: {
-  kind: ChannelKind;
+  kind: Exclude<ChannelKind, "whatsapp">;
   onClose: () => void;
 }) {
   const trpc = useTRPC();

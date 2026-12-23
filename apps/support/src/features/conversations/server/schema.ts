@@ -86,6 +86,8 @@ export const message = supportSchema.table(
     // The message id at Meta. Meta may send the same event twice.
     externalId: text(),
     deletedAt: timestamp({ withTimezone: true }),
+    // Why WhatsApp did not deliver a team message. It says so only after it took the message.
+    sendError: text(),
     // Message-ID of an e-mail that came in. Resend may post the same e-mail twice.
     emailMessageId: text(),
     // When a team reply went out by e-mail.
@@ -99,10 +101,11 @@ export const message = supportSchema.table(
   ],
 );
 
-// Files stay at Meta: `url` is their address there.
+// Files stay at Meta: `url` is their address there. WhatsApp gives an id, and an address for 5 minutes on request.
 export type MessageAttachment = {
   type: AttachmentType;
   url?: string;
+  mediaId?: string;
   name?: string;
 };
 

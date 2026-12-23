@@ -1,5 +1,8 @@
 import { and, eq } from "drizzle-orm";
-import { message } from "~/features/conversations/server/schema";
+import { graph } from "~/features/channels/server/graph";
+import { channel } from "~/features/channels/server/schema";
+import { decryptText } from "~/features/channels/server/token-cipher";
+import { conversation, message } from "~/features/conversations/server/schema";
 import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
@@ -32,8 +35,32 @@ async function fetchFile(address: string, headers: Headers) {
     if (response.status < 300 || response.status >= 400 || !next)
       return response;
     url = new URL(next, url);
+    headers.delete("authorization");
   }
   return null;
+}
+
+/** Asks WhatsApp where a file is. The file itself needs the token too, so it goes into the headers. */
+async function whatsAppAddress(
+  channelId: string | null,
+  mediaId: string,
+  headers: Headers,
+) {
+  const [account] = channelId
+    ? await db.select().from(channel).where(eq(channel.id, channelId))
+    : [];
+  if (!account?.tokenEncrypted) return null;
+  const token = decryptText(account.tokenEncrypted);
+  const found = await graph<{ url: string }>(mediaId, {
+    token,
+    query: { phone_number_id: account.externalId },
+  });
+  if (!found.ok) {
+    console.error("WhatsApp has no such file", found.error);
+    return null;
+  }
+  headers.set("authorization", `Bearer ${token}`);
+  return found.data.url;
 }
 
 /** Passes a customer's photo or file from Meta to a member of the workspace. Soroi keeps no copy. */
@@ -49,8 +76,12 @@ export async function serveMedia(
     new Response("The file is not at Meta any more.", { status: 404 });
   if (!/^[0-9a-f-]{36}$/.test(messageId)) return missing();
   const [row] = await db
-    .select({ attachments: message.attachments })
+    .select({
+      attachments: message.attachments,
+      channelId: conversation.channelId,
+    })
     .from(message)
+    .innerJoin(conversation, eq(conversation.id, message.conversationId))
     .where(
       and(
         eq(message.id, messageId),
@@ -58,7 +89,7 @@ export async function serveMedia(
       ),
     );
   const item = row?.attachments[Number(index)];
-  if (!item?.url || item.type === "link") return missing();
+  if (!item || item.type === "link") return missing();
 
   const headers = new Headers();
   // Players ask for parts of a video.
@@ -66,7 +97,10 @@ export async function serveMedia(
   if (range) headers.set("range", range);
   let file: Response | null;
   try {
-    file = await fetchFile(item.url, headers);
+    const address = item.mediaId
+      ? await whatsAppAddress(row!.channelId, item.mediaId, headers)
+      : item.url;
+    file = address ? await fetchFile(address, headers) : null;
   } catch (error) {
     console.error("A file did not load from Meta", error);
     file = null;

@@ -139,6 +139,7 @@ function messageOut(
       : {}),
     ...(item.via ? { via: item.via } : {}),
     ...(item.author === "team" && item.emailedAt ? { emailed: true } : {}),
+    ...(item.sendError ? { notDelivered: item.sendError } : {}),
   };
 }
 
@@ -176,7 +177,7 @@ export const tools: McpTool[] = [
     name: "list_conversations",
     title: "List conversations",
     description:
-      "Lists customer conversations, newest activity first. `waitingForTeam` is true when the customer wrote last. Defaults to open conversations. `channel` is chat (the widget), email, messenger or instagram. On the last two an agent can answer only until `agentsCanReplyUntil`.",
+      "Lists customer conversations, newest activity first. `waitingForTeam` is true when the customer wrote last. Defaults to open conversations. `channel` is chat (the widget), email, messenger, instagram or whatsapp. On the last three an agent can answer only until `agentsCanReplyUntil`.",
     write: false,
     input: z.object({
       status: z.enum(["open", "closed", "all"]).optional(),
@@ -233,7 +234,7 @@ export const tools: McpTool[] = [
     name: "reply",
     title: "Answer a customer",
     description:
-      "Sends an answer to the customer as the person. It shows live in the chat widget, and goes out by e-mail when the customer wrote by e-mail or left an address and has the widget closed. A Messenger or Instagram chat gets the answer there, until `agentsCanReplyUntil`. Write plain text; the customer sees it as is. Pass close: true when the answer settles the question. The first answer takes an unassigned conversation.",
+      "Sends an answer to the customer as the person. It shows live in the chat widget, and goes out by e-mail when the customer wrote by e-mail or left an address and has the widget closed. A Messenger, Instagram or WhatsApp chat gets the answer there, until `agentsCanReplyUntil`. Write plain text; the customer sees it as is. Pass close: true when the answer settles the question. The first answer takes an unassigned conversation.",
     write: true,
     input: z.object({
       number,

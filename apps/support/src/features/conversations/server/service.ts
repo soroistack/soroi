@@ -40,7 +40,11 @@ export function conversationView(row: ConversationRow) {
     // Null for the chat widget and e-mail: they take an answer at any time.
     replyWindow:
       isChannelKind(row.channel) && row.lastCustomerMessageAt
-        ? replyWindow(row.lastCustomerMessageAt, env.META_HUMAN_AGENT)
+        ? replyWindow(
+            row.channel,
+            row.lastCustomerMessageAt,
+            env.META_HUMAN_AGENT,
+          )
         : null,
     pageUrl: row.pageUrl,
     waiting: row.waiting,
@@ -66,11 +70,12 @@ export function messageView(row: MessageRow) {
       url:
         item.type === "link"
           ? (item.url ?? null)
-          : item.url
+          : item.url || item.mediaId
             ? `/api/channels/media/${row.id}/${index}`
             : null,
     })),
     deletedAt: row.deletedAt,
+    sendError: row.sendError,
     emailedAt: row.emailedAt,
     createdAt: row.createdAt,
   };

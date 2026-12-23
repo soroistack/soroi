@@ -41,7 +41,11 @@ export function ChannelItem({
         <div className="flex items-center gap-2">
           {item.problem ? (
             <a
-              href={`/api/meta/connect?channel=${item.kind}`}
+              href={
+                item.kind === "whatsapp"
+                  ? "/settings?connect=whatsapp"
+                  : `/api/meta/connect?channel=${item.kind}`
+              }
               className={buttonVariants({ variant: "primary", size: "sm" })}
             >
               Connect again

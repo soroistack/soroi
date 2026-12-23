@@ -24,7 +24,9 @@ export async function updateProfile(
   account: ChannelRow,
   { row, created }: ReceivedMessage,
 ) {
-  if (!created || !account.tokenEncrypted || !row.customerRef) return row;
+  // WhatsApp sends the name with every message and has no pictures.
+  if (!created || account.kind === "whatsapp") return row;
+  if (!account.tokenEncrypted || !row.customerRef) return row;
   const found = await graph<Profile>(row.customerRef, {
     token: decryptText(account.tokenEncrypted),
     query: {

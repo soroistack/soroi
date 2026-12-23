@@ -27,8 +27,10 @@ const LOGIN_MINUTES = 10;
 const CALLBACK_URL = `${env.BASE_URL}/api/meta/callback`;
 const DIALOG_URL = env.META_FAKE_URL ?? "https://www.facebook.com";
 
+type PageKind = Exclude<ChannelKind, "whatsapp">;
+
 type Login = {
-  kind: ChannelKind;
+  kind: PageKind;
   userId: string;
   workspaceId: string;
   until: number;
@@ -86,7 +88,12 @@ function toSettings(result: string, cookie: string | null = null) {
 
 export async function startLogin(request: Request) {
   const kind = new URL(request.url).searchParams.get("channel") ?? "";
-  if (!metaReady || !env.META_LOGIN_CONFIG_ID || !isChannelKind(kind))
+  if (
+    !metaReady ||
+    !env.META_LOGIN_CONFIG_ID ||
+    !isChannelKind(kind) ||
+    kind === "whatsapp"
+  )
     return toSettings("channels=off");
   const actor = await currentAdmin();
   if (!actor) return toSettings("channels=admins");
@@ -209,7 +216,7 @@ function requireLogin(headers: Headers, actor: Actor) {
 type LoginAccount = { account: ChannelAccount; pageToken: string };
 
 // An Instagram account sends and gets its messages through the Page it is linked to.
-async function accountsOf(kind: ChannelKind, token: string) {
+async function accountsOf(kind: PageKind, token: string) {
   const pages = await pagesOf(token);
   return pages.flatMap((page): LoginAccount[] => {
     const pageToken = page.access_token;

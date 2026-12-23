@@ -541,7 +541,10 @@ export async function startFakeMeta(options: FakeOptions) {
     const text = Buffer.concat(chunks).toString("utf8");
     const body: unknown = text ? JSON.parse(text) : null;
     const send = (status: number, type: string, content: string | Buffer) => {
-      response.writeHead(status, { "content-type": type });
+      response.writeHead(status, {
+        "content-type": type,
+        "access-control-allow-origin": "*",
+      });
       response.end(content);
     };
     const json = (status: number, value: unknown) =>

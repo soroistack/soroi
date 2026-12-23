@@ -10,17 +10,21 @@ import { readPageEvent } from "~/features/channels/server/page-events";
 import { updateProfile } from "~/features/channels/server/profile";
 import {
   announceChannelQuestion,
+  changeCustomerRef,
+  markUndelivered,
   receiveChannelMessage,
   unsendChannelMessage,
 } from "~/features/channels/server/receive";
 import { channel } from "~/features/channels/server/schema";
+import { undeliveredText } from "~/features/channels/server/send";
+import { readWhatsAppValue } from "~/features/channels/server/whatsapp-events";
 import { db as defaultDb } from "~/platform/db";
 import { env } from "~/platform/env";
 
 // Meta's biggest batches are 3 MB.
 const MAX_BYTES = 4 * 1024 * 1024;
 
-const KINDS: Record<string, ChannelKind> = {
+const PAGE_KINDS: Record<string, ChannelKind> = {
   page: "messenger",
   instagram: "instagram",
 };
@@ -28,7 +32,13 @@ const KINDS: Record<string, ChannelKind> = {
 const webhookSchema = z.object({
   object: z.string(),
   entry: z.array(
-    z.object({ id: z.string(), messaging: z.array(z.unknown()).optional() }),
+    z.object({
+      id: z.string(),
+      messaging: z.array(z.unknown()).optional(),
+      changes: z
+        .array(z.object({ field: z.string(), value: z.unknown() }))
+        .optional(),
+    }),
   ),
 });
 
@@ -115,20 +125,80 @@ export async function handleMetaWebhook(request: Request, db: Db = defaultDb) {
     return new Response("Not JSON.", { status: 400 });
   }
   const parsed = webhookSchema.safeParse(json);
-  const kind = parsed.success ? KINDS[parsed.data.object] : undefined;
-  if (!parsed.success || !kind) return Response.json({ ignored: true });
+  if (!parsed.success) return Response.json({ ignored: true });
+  const { object, entry } = parsed.data;
+  if (object === "whatsapp_business_account")
+    for (const { changes } of entry)
+      for (const { field, value } of changes ?? [])
+        if (field === "messages") await fileWhatsAppChange(db, value);
+  const kind = PAGE_KINDS[object];
+  if (kind)
+    for (const { id, messaging } of entry)
+      await filePageEvents(db, kind, id, messaging ?? []);
+  return Response.json({ received: true });
+}
 
-  for (const entry of parsed.data.entry) {
-    const account = await connectedChannel(db, kind, entry.id);
-    if (!account) continue;
-    for (const event of entry.messaging ?? []) {
-      const read = readPageEvent(event);
-      if (read?.type === "unsend")
-        await unsendChannelMessage(db, account, read.externalId);
-      if (read?.type !== "message") continue;
-      const received = await receiveChannelMessage(db, account, read.message);
-      if (received) void finish(db, account, received);
+async function filePageEvents(
+  db: Db,
+  kind: ChannelKind,
+  id: string,
+  events: unknown[],
+) {
+  const account = await connectedChannel(db, kind, id);
+  if (!account) return;
+  for (const event of events) {
+    const read = readPageEvent(event);
+    if (read?.type === "unsend")
+      await unsendChannelMessage(db, account, read.externalId);
+    if (read?.type !== "message") continue;
+    const received = await receiveChannelMessage(db, account, read.message);
+    if (received) void finish(db, account, received);
+  }
+}
+
+async function fileWhatsAppChange(db: Db, value: unknown) {
+  const read = readWhatsAppValue(value);
+  if (!read) return;
+  const account = await connectedChannel(db, "whatsapp", read.phoneNumberId);
+  if (!account) return;
+  for (const event of read.events) {
+    switch (event.type) {
+      case "message": {
+        const received = await receiveChannelMessage(
+          db,
+          account,
+          event.message,
+        );
+        if (received) void finish(db, account, received);
+        break;
+      }
+      case "unsend":
+        await unsendChannelMessage(db, account, event.externalId);
+        break;
+      case "newId":
+        await changeCustomerRef(db, account, event.from, event.to);
+        break;
+      case "failed":
+        console.error("WhatsApp did not deliver", event.code, event.title);
+        void reportFailure(db, account, event.externalId, event.code);
     }
   }
-  return Response.json({ received: true });
+}
+
+// WhatsApp may report the failure before the answer is saved, so this looks a few times.
+async function reportFailure(
+  db: Db,
+  account: ChannelRow,
+  externalId: string,
+  code: number,
+) {
+  try {
+    for (let attempt = 0; attempt < 6; attempt++) {
+      if (await markUndelivered(db, account, externalId, undeliveredText(code)))
+        return;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  } catch (error) {
+    console.error("A WhatsApp failure was not saved", error);
+  }
 }

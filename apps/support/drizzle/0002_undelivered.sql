@@ -1,0 +1,1 @@
+ALTER TABLE "support"."message" ADD COLUMN "send_error" text;

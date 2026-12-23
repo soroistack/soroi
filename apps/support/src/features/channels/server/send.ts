@@ -21,10 +21,65 @@ function checkLength(kind: ChannelKind, body: string) {
     refuse(
       "Instagram takes about 1000 characters at most. Send this answer in two parts.",
     );
+  if (kind === "whatsapp" && body.length > 4096)
+    refuse(
+      `WhatsApp takes 4096 characters at most. This answer has ${body.length}.`,
+    );
 }
 
 function refuse(message: string): never {
   throw new TRPCError({ code: "BAD_REQUEST", message });
+}
+
+async function sendFromPage(
+  account: ChannelRow,
+  token: string,
+  customerRef: string,
+  body: string,
+  humanAgent: boolean,
+) {
+  const sent = await graph<{ message_id: string }>(
+    `${account.accountId}/messages`,
+    {
+      token,
+      method: "POST",
+      body: {
+        recipient: { id: customerRef },
+        message: { text: body },
+        ...(humanAgent
+          ? { messaging_type: "MESSAGE_TAG", tag: "HUMAN_AGENT" }
+          : { messaging_type: "RESPONSE" }),
+      },
+    },
+  );
+  return sent.ok ? { ...sent, data: sent.data.message_id } : sent;
+}
+
+async function sendFromNumber(
+  account: ChannelRow,
+  token: string,
+  customerRef: string,
+  body: string,
+) {
+  // A WhatsApp user id has letters, like EE.1349. Anything else is a phone number.
+  const recipient = /^\d+$/.test(customerRef)
+    ? { to: `+${customerRef}` }
+    : { recipient: customerRef };
+  const sent = await graph<{ messages: { id: string }[] }>(
+    `${account.externalId}/messages`,
+    {
+      token,
+      method: "POST",
+      body: {
+        messaging_product: "whatsapp",
+        recipient_type: "individual",
+        ...recipient,
+        type: "text",
+        text: { body },
+      },
+    },
+  );
+  return sent.ok ? { ...sent, data: sent.data.messages[0]!.id } : sent;
 }
 
 /**
@@ -46,7 +101,11 @@ export async function sendToChannel(
     );
   const name = CHANNEL_NAMES[account.kind];
   const customer = row.customerName ?? "the customer";
-  const window = replyWindow(row.lastCustomerMessageAt!, env.META_HUMAN_AGENT);
+  const window = replyWindow(
+    account.kind,
+    row.lastCustomerMessageAt!,
+    env.META_HUMAN_AGENT,
+  );
   const now = new Date();
   if (now >= window.peopleUntil)
     refuse(
@@ -58,27 +117,24 @@ export async function sendToChannel(
     );
   checkLength(account.kind, body);
 
-  const sent = await graph<{ message_id: string }>(
-    `${account.accountId}/messages`,
-    {
-      token: decryptText(account.tokenEncrypted),
-      method: "POST",
-      body: {
-        recipient: { id: row.customerRef },
-        message: { text: body },
-        ...(now < window.agentsUntil
-          ? { messaging_type: "RESPONSE" }
-          : { messaging_type: "MESSAGE_TAG", tag: "HUMAN_AGENT" }),
-      },
-    },
-  );
+  const token = decryptText(account.tokenEncrypted);
+  const sent =
+    account.kind === "whatsapp"
+      ? await sendFromNumber(account, token, row.customerRef, body)
+      : await sendFromPage(
+          account,
+          token,
+          row.customerRef,
+          body,
+          now >= window.agentsUntil,
+        );
   if (sent.ok) {
     if (account.problem)
       await db
         .update(channel)
         .set({ problem: null })
         .where(eq(channel.id, account.id));
-    return sent.data.message_id;
+    return sent.data;
   }
   console.error(`Sending on ${account.kind} failed`, sent.error);
   if (sent.error.code === 190) {
@@ -88,6 +144,21 @@ export async function sendToChannel(
       .where(eq(channel.id, account.id));
   }
   refuse(refusalText(sent.error, account, customer));
+}
+
+/** Why WhatsApp did not deliver, for its answers and for its later reports. */
+export function undeliveredText(code: number) {
+  switch (code) {
+    case 131047:
+      return "The 24 hours to answer were over.";
+    case 131026:
+      return "WhatsApp cannot reach this customer.";
+    case 131042:
+      return "WhatsApp needs a payment method. Add one in WhatsApp Manager.";
+    case 131031:
+      return "Meta locked the WhatsApp Business account. Look in WhatsApp Manager.";
+  }
+  return `WhatsApp did not deliver it (error ${code}).`;
 }
 
 // Meta's own error texts are for developers. These say what the person can do.
@@ -101,7 +172,14 @@ function refusalText(error: GraphError, account: ChannelRow, customer: string) {
     case 551:
       return `${customer} cannot get messages right now.`;
     case 613:
+    case 130429:
+    case 131056:
       return "Too many messages at once. Try again in a minute.";
+    case 131026:
+    case 131031:
+    case 131042:
+    case 131047:
+      return undeliveredText(error.code);
   }
   switch (error.subcode) {
     case 2018278:
