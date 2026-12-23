@@ -84,6 +84,14 @@ function signatureFits(header: string | null, body: Buffer) {
   return sameText(header ?? "", `sha256=${expected}`);
 }
 
+// Postgres refuses these characters. One such message would give a 500 again and again, until
+// Meta turns the webhook off for everyone.
+function storable(_key: string, value: unknown) {
+  return typeof value === "string"
+    ? Buffer.from(value.replaceAll(String.fromCharCode(0), "")).toString("utf8")
+    : value;
+}
+
 async function connectedChannel(db: Db, kind: ChannelKind, externalId: string) {
   const [row] = await db
     .select()
@@ -120,7 +128,7 @@ export async function handleMetaWebhook(request: Request, db: Db = defaultDb) {
     return new Response("Bad signature.", { status: 401 });
   let json: unknown;
   try {
-    json = JSON.parse(body.toString("utf8"));
+    json = JSON.parse(body.toString("utf8"), storable);
   } catch {
     return new Response("Not JSON.", { status: 400 });
   }

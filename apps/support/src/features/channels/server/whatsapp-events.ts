@@ -16,7 +16,7 @@ const messageSchema = z.object({
   from_user_id: z.string().nullish(),
   group_id: z.string().nullish(),
   id: z.string(),
-  timestamp: z.string(),
+  timestamp: z.string().regex(/^\d{1,11}$/),
   type: z.string(),
   text: z.object({ body: z.string() }).nullish(),
   image: mediaSchema.nullish(),

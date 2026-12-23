@@ -218,6 +218,20 @@ describe("Messenger", () => {
     });
   });
 
+  it("takes a text that Postgres cannot store as it is", async () => {
+    const nul = String.fromCharCode(0);
+    const half = String.fromCharCode(0xd83d);
+    const { statuses } = await meta.write({
+      kind: "messenger",
+      customerId: liis,
+      text: `Odd${nul} text ${half}`,
+    });
+    expect(statuses).toEqual([200]);
+    expect((await chatOf("Liis Rebane")).messages.at(-1)!.body).toMatch(
+      /^Odd text/,
+    );
+  });
+
   it("sends the answer to the customer", async () => {
     const { conversation } = await chatOf("Liis Rebane");
     await replyToConversation(db, mari, {
