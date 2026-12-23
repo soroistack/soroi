@@ -14,7 +14,10 @@ import { issuePath, matchesQuery } from "~/features/issues/issues";
 import { typing } from "~/features/issues/typing";
 import { useBoardData } from "~/features/issues/use-board-data";
 import { useBoardDrag } from "~/features/issues/use-board-drag";
-import { useCardKeyMoves } from "~/features/issues/use-card-key-moves";
+import {
+  scrollToCard,
+  useCardKeyMoves,
+} from "~/features/issues/use-card-key-moves";
 import { useIssueMutations } from "~/features/issues/use-issue-mutations";
 import { useLiveBoard } from "~/features/live/use-live-board";
 import { useTRPC } from "~/platform/trpc-client";
@@ -38,7 +41,7 @@ export function BoardPage({
   useLiveBoard();
   const { move } = useIssueMutations();
   const [newIssue, setNewIssue] = useState<NewIssueDefaults | null>(null);
-  const createdId = useRef<string | null>(null);
+  const focusCardId = useRef<string | null>(null);
   const searchBox = useRef<HTMLInputElement>(null);
   // The box keeps its own text, so typing never waits for the router. The URL follows it.
   const [query, setQuery] = useState(search.q ?? "");
@@ -101,6 +104,9 @@ export function BoardPage({
       if (document.querySelector("[role=dialog]")) return;
       if (e.key === "c") {
         e.preventDefault();
+        focusCardId.current =
+          document.activeElement?.closest<HTMLElement>("[data-card-id]")
+            ?.dataset.cardId ?? null;
         setNewIssue({ teamId: team?.id });
       }
       if (e.key === "/") {
@@ -122,25 +128,26 @@ export function BoardPage({
       q: found ? search.q : undefined,
       backlog: collapsed(created.stateId) ? true : search.backlog,
     });
-    createdId.current = created.id;
+    focusCardId.current = created.id;
   };
 
-  // effect: the new card takes focus once the dialog is closed and the board shows it.
+  // effect: once the dialog is closed, the new card takes focus when the board shows it.
+  // After a cancel, the card that had focus before C gets it back.
   useEffect(() => {
-    if (!createdId.current || newIssue) return;
+    if (!focusCardId.current || newIssue) return;
     const card = document.querySelector(
-      `[data-card-id="${createdId.current}"]`,
+      `[data-card-id="${focusCardId.current}"]`,
     );
     const link = card?.querySelector("a");
     if (!card || !link) return;
     const visibly = { focusVisible: true, preventScroll: true };
     link.focus(visibly);
-    card.scrollIntoView({ block: "nearest", inline: "nearest" });
-    createdId.current = null;
+    scrollToCard(card);
+    focusCardId.current = null;
   });
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex h-0 min-h-96 grow flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3 px-4 sm:px-8">
         <nav
           aria-label="Teams"
@@ -214,7 +221,7 @@ export function BoardPage({
       </div>
 
       <DndContext {...drag.context}>
-        <div className="flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-8 sm:scroll-px-8 sm:px-8">
+        <div className="flex min-h-0 flex-1 snap-x scroll-px-4 gap-2 overflow-x-auto px-4 sm:scroll-px-8 sm:px-8">
           {columns.map((state) => {
             const columnCards = cardsIn(state.id);
             return (
