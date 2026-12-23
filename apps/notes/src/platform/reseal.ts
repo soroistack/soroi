@@ -1,7 +1,12 @@
 import type { Keys, Stored } from "@soroi/encryption";
 import type { Pool, PoolClient } from "pg";
 import type { DocNode } from "~/features/pages/doc";
-import { openBytes, sealBytes, SealError } from "@soroi/encryption";
+import {
+  HEADER_PATTERN,
+  openBytes,
+  sealBytes,
+  SealError,
+} from "@soroi/encryption";
 import {
   openDoc,
   openPageText,
@@ -31,7 +36,7 @@ interface Table<Row extends { id: string }> {
 function waitingText(keys: Keys, value: string) {
   return keys.write
     ? `(${value} <> '' and left(${value}, 16) <> '${keys.write.header}')`
-    : `left(${value}, 7) = 'enc:v1:'`;
+    : `${value} ~ '${HEADER_PATTERN}'`;
 }
 
 function pages(keys: Keys): Table<{
@@ -81,7 +86,7 @@ function files(keys: Keys): Table<{ id: string; bytes: Stored<Buffer> }> {
     perStep: FILES_PER_STEP,
     waiting: keys.write
       ? `substring(bytes from 1 for 16) <> '${keys.write.header}'::bytea`
-      : "substring(bytes from 1 for 7) = 'enc:v1:'::bytea",
+      : `encode(substring(bytes from 1 for 16), 'escape') ~ '${HEADER_PATTERN}'`,
     update: "update notes.file set bytes = $2 where id = $1",
     change: (row) => {
       const plain = openBytes(keys, "notes.file.bytes", row.id, row.bytes);

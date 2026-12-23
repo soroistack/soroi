@@ -28,7 +28,9 @@ export class SealError extends Error {
 }
 
 const MARK = "enc:v1:";
-const HEADER = /^enc:v1:[0-9a-f]{8}:/;
+/** What a sealed value starts with, as a regular expression that JavaScript and Postgres read alike. */
+export const HEADER_PATTERN = "^enc:v1:[0-9a-f]{8}:";
+const HEADER = new RegExp(HEADER_PATTERN);
 /** Every sealed value starts with a header of this length: the mark, the key id and a colon. */
 export const HEADER_LENGTH = 16;
 const NONCE_BYTES = 12;
@@ -74,7 +76,8 @@ export function checkHeaders(keys: Keys, headers: string[]) {
   }
 }
 
-const aad = (key: Key, column: string, id: string) => Buffer.from(`${key.header}${column}:${id}`);
+// Postgres takes a UUID in any case and gives it back in lower case, so the case of the id does not count.
+const aad = (key: Key, column: string, id: string) => Buffer.from(`${key.header}${column}:${id.toLowerCase()}`);
 
 function encrypt(key: Key, column: string, id: string, plain: Buffer) {
   const nonce = randomBytes(NONCE_BYTES);

@@ -3,6 +3,7 @@ import type { Pool } from "pg";
 import {
   checkHeaders,
   HEADER_LENGTH,
+  HEADER_PATTERN,
   keysFromEnv,
   openText,
   SealError,
@@ -16,8 +17,8 @@ export const keys = keysFromEnv(process.env, "NOTES_ENCRYPTION_KEYS");
 export async function checkKeys(pool: Pool, keys: Keys) {
   const found = await pool
     .query<{ header: string }>(
-      "select distinct left(title, $1) as header from notes.page where title like 'enc:v1:%'",
-      [HEADER_LENGTH],
+      "select distinct left(title, $1) as header from notes.page where title ~ $2",
+      [HEADER_LENGTH, HEADER_PATTERN],
     )
     .catch(() => null);
   // Without Notes' table or grant Calendar works without tasks, so there is nothing to check.

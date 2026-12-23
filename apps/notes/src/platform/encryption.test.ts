@@ -108,6 +108,35 @@ describe("new pages", () => {
     expect(await searchPages(db, workspaceId, "PALGAL")).toHaveLength(1);
     expect(await searchPages(db, workspaceId, "paragraph")).toEqual([]);
   });
+
+  it("opens a page whose id came in upper case", async () => {
+    const id = randomUUID();
+    const upper = id.toUpperCase();
+    await createPage(db, workspaceId, userId, "Kaubad", null, upper);
+    await savePage(db, workspaceId, userId, upper, { doc: doc("Piim") });
+    const { page: opened } = await getPage(db, workspaceId, id);
+    expect(opened).toMatchObject({ title: "Kaubad", doc: doc("Piim") });
+  });
+});
+
+describe("the start check", () => {
+  it("does not take a title that only begins like a sealed value for one", async () => {
+    await addPlainRows(1);
+    await db.execute(
+      sql`update notes.page set title = 'enc:v1:minu märkmed' where workspace_id = ${workspaceId}`,
+    );
+    await checkKeys(pool, keys);
+    expect(await reseal(pool, withKeys(`plain,${APP_KEY}`), quiet)).toBe(0);
+  });
+
+  it("finds the old key on a page that holds only an image", async () => {
+    const made = await createPage(db, workspaceId, userId, "");
+    await savePage(db, workspaceId, userId, made.id, {
+      doc: { type: "doc", content: [{ type: "image", attrs: { src: "/x" } }] },
+    });
+    await reseal(pool, withKeys(`${OTHER_KEY},${APP_KEY}`), quiet);
+    await expect(checkKeys(pool, keys)).rejects.toThrow("misses a key");
+  });
 });
 
 describe("the scripts", () => {
