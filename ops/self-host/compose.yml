@@ -280,6 +280,27 @@ services:
       INBOUND_EMAIL_DOMAIN: support.${SOROI_DOMAIN}
       RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
 
+  # Gmail forwards mail to <address>@in.mail.<domain>. The MX record of that name points at this server.
+  mail:
+    <<: *app
+    image: ghcr.io/soroistack/mail:${SOROI_VERSION:-main}
+    profiles: [mail]
+    ports:
+      - "25:2525"
+    environment:
+      <<: *env
+      BASE_URL: https://mail.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_mail:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      MAIL_ENCRYPTION_KEYS: ${MAIL_ENCRYPTION_KEYS:-}
+      MAIL_INBOUND_DOMAIN: in.mail.${SOROI_DOMAIN}
+      SMTP_PORT: 2525
+      SMTP_TLS_CERT: /data/smtp/cert.pem
+      SMTP_TLS_KEY: /data/smtp/key.pem
+      GOOGLE_CLIENT_ID: ${MAIL_GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${MAIL_GOOGLE_CLIENT_SECRET:-}
+    volumes:
+      - mail:/data
+
   # Analytics keeps the visits in its own database and reads only who is signed in from Account's.
   analytics:
     <<: *app
@@ -311,4 +332,5 @@ volumes:
   files:
   pdf:
   chat:
+  mail:
   errors:

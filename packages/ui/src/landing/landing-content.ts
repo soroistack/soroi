@@ -468,4 +468,24 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "A conversation in Soroi Support with the customer's messages, a team answer and the assignee",
     },
   },
+  mail: {
+    title: "Your Gmail, in a calmer place",
+    lead: "Keep your Gmail address. New mail comes in by forwarding, old mail from a Google Takeout file, and what you send still leaves from Gmail.",
+    description:
+      "Soroi Mail is another home for your Gmail: threads, labels, search, attachments and replies from the same address, with your mail encrypted at rest.",
+    mainAlt: "The Soroi Mail inbox with a list of threads and one open conversation",
+    features: [
+      ["Same address", "People write to your Gmail address and get answers from it."],
+      ["Old mail too", "Upload the .mbox file from Google Takeout. Messages you already have are left out."],
+      ["Safe HTML", "Mails are cleaned and shown in a closed frame. Images from the web stay blocked until you ask."],
+      ["Search", "Find words, or narrow it with from:, subject: and has:attachment."],
+      ["Private", "Only you see your mailbox, also in a shared workspace. The text is encrypted at rest."],
+      ["Your agent", "Your own agent can sort, search and draft over MCP. Only you press Send."],
+    ],
+    detail: {
+      title: "The whole thread on one page",
+      text: "Messages, your answers and the attachments stay together, and a reply keeps the thread in Gmail too.",
+      alt: "A thread in Soroi Mail with an attachment and a reply",
+    },
+  },
 };

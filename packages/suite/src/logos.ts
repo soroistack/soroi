@@ -12,6 +12,7 @@ import errors from "./logos/errors.svg?url";
 import git from "./logos/git.svg?url";
 import issues from "./logos/issues.svg?url";
 import posts from "./logos/posts.svg?url";
+import mail from "./logos/mail.svg?url";
 import map from "./logos/map.svg?url";
 import meet from "./logos/meet.svg?url";
 import notes from "./logos/notes.svg?url";
@@ -39,6 +40,7 @@ export const appLogos: Record<SuiteAppId, string> = {
   git,
   issues,
   posts,
+  mail,
   map,
   meet,
   notes,
