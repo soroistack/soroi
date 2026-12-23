@@ -6,6 +6,7 @@ import { buildAiPrompt } from "~/features/issues/ai-prompt";
 import { IssueActions } from "~/features/issues/components/IssueActions";
 import { StackTrace } from "~/features/issues/components/StackTrace";
 import { StatusBadge } from "~/features/issues/components/StatusBadge";
+import { newIssueUrl } from "~/features/issues/new-issue-url";
 import { DemoApi } from "~/features/landing/components/DemoApi";
 import {
   exception,
@@ -71,7 +72,8 @@ export function IssueDemo() {
         <div className="flex flex-wrap gap-2">
           <IssueActions
             project={PROJECT}
-            issueId={41}
+            issueId={issue.id}
+            newIssueHref={newIssueUrl(PROJECT, issue)}
             status={status}
             prompt={prompt}
           />

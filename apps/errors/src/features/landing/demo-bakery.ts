@@ -80,6 +80,7 @@ export function lastChecks(count: number, zone: string, shown: number) {
 }
 
 export const issue = {
+  id: 41,
   title: "TypeError",
   subtitle: "Cannot read properties of undefined (reading 'name')",
   firstRelease: "web@4c1e9d7",
