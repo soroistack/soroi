@@ -1,5 +1,5 @@
 import type { Db } from "@soroi/auth";
-import type { AccessLevel, McpAppId } from "@soroi/mcp";
+import type { AccessLevel, AgentTarget } from "@soroi/mcp";
 import { pg } from "@soroi/auth";
 import { ACCESS_LEVELS } from "@soroi/mcp";
 import { UNNAMED_CLIENT } from "~/features/mcp/mcp";
@@ -98,7 +98,7 @@ export async function approveConsent(args: {
   userId: string;
   label: string | null;
   workspaceId: string;
-  levels: Partial<Record<McpAppId, AccessLevel>>;
+  levels: Partial<Record<AgentTarget, AccessLevel>>;
 }) {
   const { consentCode, userId, workspaceId } = args;
   const pending = await mcpOAuth().pending({ consentCode, userId });
@@ -128,7 +128,7 @@ export async function approveConsent(args: {
     );
     if (!row) throw new Error("The connection was not saved.");
     for (const level of ACCESS_LEVELS) {
-      const apps = (Object.keys(args.levels) as McpAppId[]).filter(
+      const apps = (Object.keys(args.levels) as AgentTarget[]).filter(
         (app) => args.levels[app] === level,
       );
       if (apps.length === 0) continue;

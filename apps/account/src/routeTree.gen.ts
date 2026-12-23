@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as ComputerRouteImport } from './routes/computer'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as InviteRouteImport } from './routes/invite'
@@ -37,11 +38,19 @@ import { Route as AppPeopleIndexRouteImport } from './routes/_app.people.index'
 import { Route as AppProfileIndexRouteImport } from './routes/_app.profile.index'
 import { Route as AppSecurityIndexRouteImport } from './routes/_app.security.index'
 import { Route as AppWorkspaceIndexRouteImport } from './routes/_app.workspace.index'
+import { Route as ApiComputerAnswerRouteImport } from './routes/api.computer.answer'
+import { Route as ApiComputerEndRouteImport } from './routes/api.computer.end'
+import { Route as ApiComputerNextRouteImport } from './routes/api.computer.next'
 import { Route as ApiSdkEmailRouteImport } from './routes/api.sdk.email'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComputerRoute = ComputerRouteImport.update({
+  id: '/computer',
+  path: '/computer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConnectRoute = ConnectRouteImport.update({
@@ -181,6 +190,21 @@ const AppWorkspaceIndexRoute = AppWorkspaceIndexRouteImport.update({
   path: '/workspace/',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiComputerAnswerRoute = ApiComputerAnswerRouteImport.update({
+  id: '/api/computer/answer',
+  path: '/api/computer/answer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiComputerEndRoute = ApiComputerEndRouteImport.update({
+  id: '/api/computer/end',
+  path: '/api/computer/end',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiComputerNextRoute = ApiComputerNextRouteImport.update({
+  id: '/api/computer/next',
+  path: '/api/computer/next',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSdkEmailRoute = ApiSdkEmailRouteImport.update({
   id: '/api/sdk/email',
   path: '/api/sdk/email',
@@ -194,6 +218,7 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/computer': typeof ComputerRoute
   '/connect': typeof ConnectRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/invite': typeof InviteRoute
@@ -215,6 +240,9 @@ export interface FileRoutesByFullPath {
   '/oauth/revoke': typeof OauthRevokeRoute
   '/oauth/token': typeof OauthTokenRoute
   '/welcome/apps': typeof WelcomeAppsRoute
+  '/api/computer/answer': typeof ApiComputerAnswerRoute
+  '/api/computer/end': typeof ApiComputerEndRoute
+  '/api/computer/next': typeof ApiComputerNextRoute
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents/': typeof AppAgentsIndexRoute
@@ -224,6 +252,7 @@ export interface FileRoutesByFullPath {
   '/workspace/': typeof AppWorkspaceIndexRoute
 }
 export interface FileRoutesByTo {
+  '/computer': typeof ComputerRoute
   '/connect': typeof ConnectRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/invite': typeof InviteRoute
@@ -246,6 +275,9 @@ export interface FileRoutesByTo {
   '/oauth/token': typeof OauthTokenRoute
   '/welcome/apps': typeof WelcomeAppsRoute
   '/': typeof AppIndexRoute
+  '/api/computer/answer': typeof ApiComputerAnswerRoute
+  '/api/computer/end': typeof ApiComputerEndRoute
+  '/api/computer/next': typeof ApiComputerNextRoute
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents': typeof AppAgentsIndexRoute
@@ -257,6 +289,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/computer': typeof ComputerRoute
   '/connect': typeof ConnectRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/invite': typeof InviteRoute
@@ -279,6 +312,9 @@ export interface FileRoutesById {
   '/oauth/token': typeof OauthTokenRoute
   '/welcome_/apps': typeof WelcomeAppsRoute
   '/_app/': typeof AppIndexRoute
+  '/api/computer/answer': typeof ApiComputerAnswerRoute
+  '/api/computer/end': typeof ApiComputerEndRoute
+  '/api/computer/next': typeof ApiComputerNextRoute
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/agents/': typeof AppAgentsIndexRoute
@@ -291,6 +327,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/computer'
     | '/connect'
     | '/forgot-password'
     | '/invite'
@@ -312,6 +349,9 @@ export interface FileRouteTypes {
     | '/oauth/revoke'
     | '/oauth/token'
     | '/welcome/apps'
+    | '/api/computer/answer'
+    | '/api/computer/end'
+    | '/api/computer/next'
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents/'
@@ -321,6 +361,7 @@ export interface FileRouteTypes {
     | '/workspace/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/computer'
     | '/connect'
     | '/forgot-password'
     | '/invite'
@@ -343,6 +384,9 @@ export interface FileRouteTypes {
     | '/oauth/token'
     | '/welcome/apps'
     | '/'
+    | '/api/computer/answer'
+    | '/api/computer/end'
+    | '/api/computer/next'
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents'
@@ -353,6 +397,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/computer'
     | '/connect'
     | '/forgot-password'
     | '/invite'
@@ -375,6 +420,9 @@ export interface FileRouteTypes {
     | '/oauth/token'
     | '/welcome_/apps'
     | '/_app/'
+    | '/api/computer/answer'
+    | '/api/computer/end'
+    | '/api/computer/next'
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/_app/agents/'
@@ -386,6 +434,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  ComputerRoute: typeof ComputerRoute
   ConnectRoute: typeof ConnectRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   InviteRoute: typeof InviteRoute
@@ -407,6 +456,9 @@ export interface RootRouteChildren {
   OauthRevokeRoute: typeof OauthRevokeRoute
   OauthTokenRoute: typeof OauthTokenRoute
   WelcomeAppsRoute: typeof WelcomeAppsRoute
+  ApiComputerAnswerRoute: typeof ApiComputerAnswerRoute
+  ApiComputerEndRoute: typeof ApiComputerEndRoute
+  ApiComputerNextRoute: typeof ApiComputerNextRoute
   ApiSdkEmailRoute: typeof ApiSdkEmailRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
@@ -418,6 +470,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/computer': {
+      id: '/computer'
+      path: '/computer'
+      fullPath: '/computer'
+      preLoaderRoute: typeof ComputerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/connect': {
@@ -609,6 +668,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWorkspaceIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/computer/answer': {
+      id: '/api/computer/answer'
+      path: '/api/computer/answer'
+      fullPath: '/api/computer/answer'
+      preLoaderRoute: typeof ApiComputerAnswerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/computer/end': {
+      id: '/api/computer/end'
+      path: '/api/computer/end'
+      fullPath: '/api/computer/end'
+      preLoaderRoute: typeof ApiComputerEndRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/computer/next': {
+      id: '/api/computer/next'
+      path: '/api/computer/next'
+      fullPath: '/api/computer/next'
+      preLoaderRoute: typeof ApiComputerNextRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/sdk/email': {
       id: '/api/sdk/email'
       path: '/api/sdk/email'
@@ -648,6 +728,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  ComputerRoute: ComputerRoute,
   ConnectRoute: ConnectRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   InviteRoute: InviteRoute,
@@ -671,6 +752,9 @@ const rootRouteChildren: RootRouteChildren = {
   OauthRevokeRoute: OauthRevokeRoute,
   OauthTokenRoute: OauthTokenRoute,
   WelcomeAppsRoute: WelcomeAppsRoute,
+  ApiComputerAnswerRoute: ApiComputerAnswerRoute,
+  ApiComputerEndRoute: ApiComputerEndRoute,
+  ApiComputerNextRoute: ApiComputerNextRoute,
   ApiSdkEmailRoute: ApiSdkEmailRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }

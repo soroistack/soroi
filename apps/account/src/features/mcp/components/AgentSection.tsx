@@ -1,4 +1,4 @@
-import type { AccessLevel, McpAppId } from "@soroi/mcp/apps";
+import type { AccessLevel, AgentTarget } from "@soroi/mcp/apps";
 import type { App } from "~/features/mcp/components/AppAccessRows";
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
@@ -28,7 +28,7 @@ export type Agent = {
   workspaces: {
     workspaceId: string;
     workspaceName: string;
-    apps: Record<McpAppId, AccessLevel>;
+    apps: Record<AgentTarget, AccessLevel>;
   }[];
 };
 
@@ -41,7 +41,7 @@ const LEVEL_WORDS: Record<AccessLevel, string> = {
 };
 
 // E.g. "Read and change in 16 apps, read in 1, off in 1".
-function accessSummary(levels: Record<McpAppId, AccessLevel>, apps: App[]) {
+function accessSummary(levels: Record<AgentTarget, AccessLevel>, apps: App[]) {
   const parts = (["write", "read", "off"] as const)
     .map((level) => ({
       level,
@@ -108,7 +108,7 @@ export function AgentSection({
     }
   }
 
-  async function change(ids: McpAppId[], level: AccessLevel) {
+  async function change(ids: AgentTarget[], level: AccessLevel) {
     if (!workspaceId || !shown) return;
     const before = levels;
     setLevels({

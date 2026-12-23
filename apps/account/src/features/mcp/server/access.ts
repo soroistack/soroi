@@ -1,7 +1,7 @@
 import type { Db } from "@soroi/auth";
-import type { AccessLevel, McpAppId } from "@soroi/mcp";
+import type { AccessLevel, AgentTarget, McpAppId } from "@soroi/mcp";
 import { pg } from "@soroi/auth";
-import { DEFAULT_ACCESS, MCP_APPS } from "@soroi/mcp";
+import { AGENT_TARGETS, defaultAccess, MCP_APPS } from "@soroi/mcp";
 import { appRuns, isLocal } from "@soroi/suite/urls";
 import { pool } from "~/platform/db";
 import { env } from "~/platform/env";
@@ -17,17 +17,17 @@ export function reachableApps(): McpAppId[] {
 export type WorkspaceAccess = {
   workspaceId: string;
   workspaceName: string;
-  apps: Record<McpAppId, AccessLevel>;
+  apps: Record<AgentTarget, AccessLevel>;
 };
 
 function defaultLevels() {
   return Object.fromEntries(
-    MCP_APPS.map((app) => [app, DEFAULT_ACCESS]),
-  ) as Record<McpAppId, AccessLevel>;
+    AGENT_TARGETS.map((app) => [app, defaultAccess(app)]),
+  ) as Record<AgentTarget, AccessLevel>;
 }
 
 // Every workspace of the person with what one agent may do in each app.
-// Without a connection (an agent not connected yet) every app has the default access.
+// Without a connection (an agent not connected yet) everything has the default access.
 export async function accessOf(
   userId: string,
   connectionId: string | null,
@@ -49,7 +49,7 @@ export async function accessOf(
     const apps = defaultLevels();
     for (const row of rows) {
       if (row.workspace_id === workspace.id && row.app in apps) {
-        apps[row.app as McpAppId] = row.level;
+        apps[row.app as AgentTarget] = row.level;
       }
     }
     return { workspaceId: workspace.id, workspaceName: workspace.name, apps };
@@ -63,7 +63,7 @@ export async function setAccess(
     userId: string;
     connectionId: string;
     workspaceId: string;
-    apps: McpAppId[];
+    apps: AgentTarget[];
     level: AccessLevel;
   },
   db: Db = main,

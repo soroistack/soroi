@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { AccessLevel, McpAppId } from "@soroi/mcp";
+import type { AccessLevel, AgentTarget } from "@soroi/mcp";
 import type { WorkspaceAccess } from "~/features/mcp/server/access";
-import { MCP_APPS } from "@soroi/mcp";
+import { AGENT_TARGETS } from "@soroi/mcp";
 import {
   connectionAccess,
   pickWorkspace,
@@ -13,11 +13,11 @@ import {
 function workspace(
   id: string,
   name: string,
-  levels: Partial<Record<McpAppId, AccessLevel>>,
+  levels: Partial<Record<AgentTarget, AccessLevel>>,
 ): WorkspaceAccess {
   const apps = Object.fromEntries(
-    MCP_APPS.map((app) => [app, levels[app] ?? "off"]),
-  ) as Record<McpAppId, AccessLevel>;
+    AGENT_TARGETS.map((app) => [app, levels[app] ?? "off"]),
+  ) as Record<AgentTarget, AccessLevel>;
   return { workspaceId: id, workspaceName: name, apps };
 }
 

@@ -1,4 +1,4 @@
-import type { McpAppId, RelayClaims } from "@soroi/mcp";
+import type { McpAppId, RelayAccess, RelayClaims } from "@soroi/mcp";
 import type { AppTool } from "~/features/mcp/server/routing";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
@@ -7,9 +7,10 @@ import {
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import { splitToolName } from "@soroi/mcp";
-import { suiteApp } from "@soroi/suite/urls";
 import { accessOf, reachableApps } from "~/features/mcp/server/access";
 import { callApp } from "~/features/mcp/server/app-client";
+import { askComputer, isOnline } from "~/features/mcp/server/computer-hub";
+import { computerOf } from "~/features/mcp/server/computers";
 import {
   findActiveConnection,
   touchConnection,
@@ -19,6 +20,7 @@ import {
   connectionAccess,
   pickWorkspace,
   prefixTool,
+  targetName,
   widestAccess,
 } from "~/features/mcp/server/routing";
 import { env } from "~/platform/env";
@@ -72,7 +74,66 @@ async function listAppTools(agent: Agent) {
       return tools.map((tool) => prefixTool(app, tool, !agent.workspaceId));
     }),
   );
-  return lists.flat();
+  return [...lists.flat(), ...(await listComputerTools(agent, access))];
+}
+
+// The tools the person allowed on their computer. The list stays while the computer is offline,
+// because some agents read it only once.
+async function listComputerTools(
+  agent: Agent,
+  access: Awaited<ReturnType<typeof agentAccess>>,
+) {
+  const widest = widestAccess(access, "computer");
+  const computer = widest ? await computerOf(agent.userId) : null;
+  if (!widest || !computer) return [];
+  return computer.tools
+    .filter((tool) => widest.level === "write" || readsOnly(tool))
+    .map((tool) => prefixTool("computer", tool, !agent.workspaceId));
+}
+
+function readsOnly(tool: AppTool) {
+  return (
+    (tool.annotations as { readOnlyHint?: boolean } | undefined)
+      ?.readOnlyHint === true
+  );
+}
+
+// The computer checks every call again, against what the person allowed on it.
+async function callComputer(
+  agent: Agent,
+  access: RelayAccess,
+  name: string,
+  args: Record<string, unknown>,
+) {
+  const computer = await computerOf(agent.userId);
+  if (!computer) {
+    return text(
+      "No computer is connected. The person can turn it on in Tailor on their computer, on the Claude page.",
+      true,
+    );
+  }
+  const tool = computer.tools.find((tool) => tool.name === name);
+  if (!tool) {
+    return text(
+      `${name} is not allowed on ${computer.name}. The person can allow it on that computer, in Tailor, Claude.`,
+      true,
+    );
+  }
+  if (access === "read" && !readsOnly(tool)) {
+    return text(
+      "This agent may only read on the person's computer. They can allow changes in Soroi Account settings, MCP.",
+      true,
+    );
+  }
+  const offline = `${computer.name} is offline. It works again when the computer is awake and access is on in Tailor, Claude.`;
+  if (!isOnline(computer.keyHash)) return text(offline, true);
+  const answer = await askComputer(computer.keyHash, {
+    tool: name,
+    arguments: args,
+    access,
+    agent: agent.clientName,
+  });
+  return answer ?? text(`${computer.name} did not answer in time.`, true);
 }
 
 function claimsFor(
@@ -107,7 +168,10 @@ async function callTool(
     return listWorkspaces(agent);
   }
   const target = splitToolName(name);
-  if (!target || !reachableApps().includes(target.app)) {
+  if (
+    !target ||
+    (target.app !== "computer" && !reachableApps().includes(target.app))
+  ) {
     return text(`There is no tool ${name}.`, true);
   }
   const { workspace, ...appArgs } = args;
@@ -124,13 +188,16 @@ async function callTool(
     agent.workspaceId ? undefined : workspace,
   );
   if (!pick.ok) return text(pick.message, true);
+  if (target.app === "computer") {
+    return callComputer(agent, pick.level, target.tool, appArgs);
+  }
   const answer = await callApp(
     claimsFor(agent, target.app, pick.workspaceId, pick.level),
     "tools/call",
     { name: target.tool, arguments: appArgs },
     CALL_TIMEOUT_MS,
   );
-  const appName = `Soroi ${suiteApp(target.app).name}`;
+  const appName = `Soroi ${targetName(target.app)}`;
   // A read-only workspace has no write tools, so the app does not know the name.
   // SDK apps say so in a tool result, hand-written ones in a JSON-RPC error.
   const unknownTool = answer.ok

@@ -1,6 +1,7 @@
 import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { AgentSection } from "~/features/mcp/components/AgentSection";
+import { ComputerSection } from "~/features/mcp/components/ComputerSection";
 import { ConnectAgent } from "~/features/mcp/components/ConnectAgent";
 import { revokeAgent } from "~/features/mcp/functions";
 import { Page } from "~/ui/Page";
@@ -33,6 +34,7 @@ export function AgentsPage() {
       >
         <ConnectAgent url={page.mcpUrl} />
       </Section>
+      {page.computer ? <ComputerSection computer={page.computer} /> : null}
       {page.agents.length === 0 ? (
         <Section title="Connected agents">
           <p className="text-fg-muted px-4 py-4 text-sm sm:px-5">

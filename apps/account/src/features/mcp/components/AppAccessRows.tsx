@@ -1,16 +1,18 @@
-import type { AccessLevel, McpAppId } from "@soroi/mcp/apps";
+import type { AccessLevel, AgentTarget } from "@soroi/mcp/apps";
 import { LevelPicker } from "~/features/mcp/components/LevelPicker";
 import { SettingRow } from "~/ui/SettingRow";
 
-const APP_NOTES: Partial<Record<McpAppId, string>> = {
+const APP_NOTES: Partial<Record<AgentTarget, string>> = {
   deploy:
     "Changes that cost money or delete something always wait for your approval in Deploy.",
   git: "Your own repository permissions still apply.",
+  computer:
+    "What you allowed on the computer itself, nothing more. Off until you turn it on here.",
   secrets:
     "Agents can reveal values of projects you have access to. Each reveal shows in the activity log.",
 };
 
-export type App = { id: McpAppId; name: string };
+export type App = { id: AgentTarget; name: string };
 
 export function AppAccessRows({
   name,
@@ -21,12 +23,14 @@ export function AppAccessRows({
 }: {
   name: string;
   apps: App[];
-  levels: Record<McpAppId, AccessLevel>;
+  levels: Record<AgentTarget, AccessLevel>;
   disabled?: boolean;
-  onChange: (apps: McpAppId[], level: AccessLevel) => void;
+  onChange: (apps: AgentTarget[], level: AccessLevel) => void;
 }) {
-  const first = apps[0] ? levels[apps[0].id] : null;
-  const allLevel = apps.every((app) => levels[app.id] === first) ? first : null;
+  // "All apps" never turns on the computer.
+  const all = apps.filter((app) => app.id !== "computer");
+  const first = all[0] ? levels[all[0].id] : null;
+  const allLevel = all.every((app) => levels[app.id] === first) ? first : null;
 
   return (
     <>
@@ -40,7 +44,7 @@ export function AppAccessRows({
             disabled={disabled}
             onChange={(level) =>
               onChange(
-                apps.map((app) => app.id),
+                all.map((app) => app.id),
                 level,
               )
             }

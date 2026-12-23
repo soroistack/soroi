@@ -91,6 +91,20 @@ const migrations: Migration[] = [
       `alter table auth.users add column if not exists signup_uses text[]`,
     ],
   },
+  {
+    id: 7,
+    statements: [
+      // The one computer a person lets their agents use. A new one takes the place of the old one.
+      // Only the hash of its key is here. tools is the list it sent last, in the MCP tools/list form.
+      `create table mcp.computers (
+        user_id uuid primary key references auth.users(id) on delete cascade,
+        key_hash text not null unique,
+        name text not null,
+        tools jsonb not null default '[]',
+        connected_at timestamptz not null default now()
+      )`,
+    ],
+  },
 ];
 
 export function migrateMcp(pool: pg.Pool) {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { splitToolName } from "./apps";
+import { defaultAccess, splitToolName } from "./apps";
 import { signRelayToken, verifyRelayToken } from "./relay-token";
 import type { RelayClaims } from "./relay-token";
 
@@ -38,8 +38,14 @@ test("another secret or a changed body is refused", () => {
   assert.equal(verifyRelayToken(secret, `${version}.${forged}.${signature}`, "deploy", now), null);
 });
 
+test("an agent reaches the computer only after the person says so", () => {
+  assert.equal(defaultAccess("computer"), "off");
+  assert.equal(defaultAccess("notes"), "write");
+});
+
 test("tool names split at the app prefix", () => {
   assert.deepEqual(splitToolName("deploy_list_apps"), { app: "deploy", tool: "list_apps" });
+  assert.deepEqual(splitToolName("computer_pdf_read"), { app: "computer", tool: "pdf_read" });
   assert.equal(splitToolName("account_list"), null);
   assert.equal(splitToolName("deploy_"), null);
 });

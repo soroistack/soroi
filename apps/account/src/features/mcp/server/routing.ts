@@ -1,4 +1,4 @@
-import type { AccessLevel, McpAppId, RelayAccess } from "@soroi/mcp";
+import type { AccessLevel, AgentTarget, RelayAccess } from "@soroi/mcp";
 import type { WorkspaceAccess } from "~/features/mcp/server/access";
 import { suiteApp } from "@soroi/suite/urls";
 
@@ -15,6 +15,10 @@ export type AppTool = {
 
 const RANK: Record<AccessLevel, number> = { off: 0, read: 1, write: 2 };
 
+export function targetName(app: AgentTarget) {
+  return app === "computer" ? "Computer" : suiteApp(app).name;
+}
+
 // The workspaces one agent reaches: the one picked at connect, or all of them for agents connected before the pick.
 export function connectionAccess(
   access: WorkspaceAccess[],
@@ -25,7 +29,7 @@ export function connectionAccess(
 }
 
 // The most an agent may do in the app in any workspace. The tool list follows it; each call checks its own workspace.
-export function widestAccess(access: WorkspaceAccess[], app: McpAppId) {
+export function widestAccess(access: WorkspaceAccess[], app: AgentTarget) {
   let best: { level: RelayAccess; workspaceId: string } | null = null;
   for (const workspace of access) {
     const level = workspace.apps[app];
@@ -40,14 +44,14 @@ export function widestAccess(access: WorkspaceAccess[], app: McpAppId) {
 // An app's tool as the Soroi MCP lists it: app prefix and app name in the description.
 // Agents that reach every workspace also get a workspace argument.
 export function prefixTool(
-  app: McpAppId,
+  app: AgentTarget,
   tool: AppTool,
   withWorkspace: boolean,
 ): AppTool {
   const prefixed = {
     ...tool,
     name: `${app}_${tool.name}`,
-    description: `Soroi ${suiteApp(app).name}: ${tool.description ?? tool.name}`,
+    description: `Soroi ${targetName(app)}: ${tool.description ?? tool.name}`,
   };
   if (!withWorkspace) return prefixed;
   return {
@@ -74,10 +78,10 @@ export type WorkspacePick =
 // Picks the workspace of one tool call from its `workspace` argument.
 export function pickWorkspace(
   access: WorkspaceAccess[],
-  app: McpAppId,
+  app: AgentTarget,
   asked: unknown,
 ): WorkspacePick {
-  const appName = `Soroi ${suiteApp(app).name}`;
+  const appName = `Soroi ${targetName(app)}`;
   const open = access.filter((workspace) => workspace.apps[app] !== "off");
   if (typeof asked === "string" && asked.trim()) {
     const wanted = asked.trim().toLowerCase();

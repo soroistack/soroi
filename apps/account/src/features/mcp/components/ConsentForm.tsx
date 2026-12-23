@@ -1,5 +1,5 @@
 import type { RedirectTarget } from "@soroi/auth";
-import type { AccessLevel, McpAppId } from "@soroi/mcp/apps";
+import type { AccessLevel, AgentTarget } from "@soroi/mcp/apps";
 import type { App } from "~/features/mcp/components/AppAccessRows";
 import { useState } from "react";
 import { AppAccessRows } from "~/features/mcp/components/AppAccessRows";
@@ -14,7 +14,7 @@ import { TextField } from "~/ui/TextField";
 type Workspace = {
   workspaceId: string;
   workspaceName: string;
-  apps: Record<McpAppId, AccessLevel>;
+  apps: Record<AgentTarget, AccessLevel>;
 };
 
 export function ConsentForm({
@@ -52,7 +52,7 @@ export function ConsentForm({
   const [error, setError] = useState<string | null>(null);
   const shown = workspaceId ? levels[workspaceId] : undefined;
 
-  function change(ids: McpAppId[], level: AccessLevel) {
+  function change(ids: AgentTarget[], level: AccessLevel) {
     if (!workspaceId || !shown) return;
     setLevels({
       ...levels,
