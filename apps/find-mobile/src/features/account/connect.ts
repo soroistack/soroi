@@ -5,12 +5,11 @@ import {
   digestStringAsync,
   getRandomBytes,
 } from "expo-crypto";
-import { createURL } from "expo-linking";
 import { openAuthSessionAsync } from "expo-web-browser";
 import { MAP_URL } from "~/features/account/account";
 
-// soroifind://connect in a build, exp://<host>/--/connect in Expo Go. The server accepts only these two forms.
-const REDIRECT = createURL("connect");
+// The server sends the code only here. Expo Go cannot sign in: it has no scheme of its own.
+const REDIRECT = "soroifind://connect";
 
 function base64url(bytes: Uint8Array) {
   let binary = "";
@@ -39,7 +38,7 @@ export async function connectToSoroi(): Promise<Account | null> {
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=+$/, "");
-  const url = `${MAP_URL}/mobile?challenge=${challenge}&state=${state}&redirect=${encodeURIComponent(REDIRECT)}`;
+  const url = `${MAP_URL}/mobile?challenge=${challenge}&state=${state}`;
   const result = await openAuthSessionAsync(url, REDIRECT);
   if (result.type !== "success") return null;
   // React Native's URL has no full searchParams, so the query is read by hand.

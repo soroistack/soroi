@@ -4,6 +4,7 @@ import { messages } from "@soroi/auth/errors";
 import { appLogos } from "@soroi/suite";
 import { rememberForReauth, takeAfterReauth } from "@soroi/suite/reauth-resume";
 import { Button } from "@soroi/ui";
+import { APP_REDIRECT } from "~/features/connect/challenge";
 import { connectApp } from "~/features/connect/functions";
 import { accountUrl } from "~/platform/account-links";
 
@@ -13,13 +14,11 @@ type Step = "ask" | "busy" | "done";
 export function ConnectPage({
   challenge,
   state,
-  redirect,
   email,
   search,
 }: {
   challenge: string;
   state: string;
-  redirect: string;
   email: string;
   search: Record<string, string | number>;
 }) {
@@ -57,13 +56,13 @@ export function ConnectPage({
       return;
     }
     setStep("done");
-    const back = new URL(redirect);
+    const back = new URL(APP_REDIRECT);
     back.searchParams.set("state", state);
     back.searchParams.set("code", result.code);
     window.location.replace(back.toString());
   }
 
-  const broken = !challenge || !state || !redirect;
+  const broken = !challenge || !state;
 
   function connect(event: FormEvent) {
     event.preventDefault();
