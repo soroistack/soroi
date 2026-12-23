@@ -89,39 +89,51 @@ type ListedRoom = {
   num_participants?: number;
 };
 
+async function countPeople(meetingIds: string[]) {
+  const token = signLiveKitToken(keys(), {
+    ttlSeconds: 60,
+    video: { roomList: true },
+  });
+  const response = await fetch(
+    `${apiUrl()}/twirp/livekit.RoomService/ListRooms`,
+    {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ names: meetingIds }),
+      signal: AbortSignal.timeout(2000),
+    },
+  );
+  if (!response.ok) throw new Error(`LiveKit answered ${response.status}`);
+  const body = (await response.json()) as { rooms?: ListedRoom[] };
+  return new Map(
+    (body.rooms ?? []).map((room) => [
+      room.name ?? "",
+      room.numParticipants ?? room.num_participants ?? 0,
+    ]),
+  );
+}
+
 // How many people are in each meeting now, from LiveKit's RoomService (Twirp with JSON).
 // The list still shows when LiveKit is down.
 export async function peopleInRooms(meetingIds: string[]) {
-  const counts = new Map<string, number>();
-  if (meetingIds.length === 0) return counts;
+  if (meetingIds.length === 0) return new Map<string, number>();
   try {
-    const token = signLiveKitToken(keys(), {
-      ttlSeconds: 60,
-      video: { roomList: true },
-    });
-    const response = await fetch(
-      `${apiUrl()}/twirp/livekit.RoomService/ListRooms`,
-      {
-        method: "POST",
-        headers: {
-          authorization: `Bearer ${token}`,
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({ names: meetingIds }),
-        signal: AbortSignal.timeout(2000),
-      },
-    );
-    if (!response.ok) throw new Error(`LiveKit answered ${response.status}`);
-    const body = (await response.json()) as { rooms?: ListedRoom[] };
-    for (const room of body.rooms ?? []) {
-      if (room.name)
-        counts.set(
-          room.name,
-          room.numParticipants ?? room.num_participants ?? 0,
-        );
-    }
+    return await countPeople(meetingIds);
   } catch (error) {
     console.warn("Could not read the LiveKit rooms", error);
+    return new Map<string, number>();
   }
-  return counts;
+}
+
+// Null when LiveKit does not answer: then nobody knows if the room is empty.
+export async function peopleInRoom(meetingId: string) {
+  try {
+    return (await countPeople([meetingId])).get(meetingId) ?? 0;
+  } catch (error) {
+    console.warn("Could not read the LiveKit room", error);
+    return null;
+  }
 }

@@ -1,7 +1,7 @@
 import type { MeetingSummary } from "~/features/meetings/server/service";
 import { buttonVariants, cn } from "@soroi/ui";
 import { Link } from "@tanstack/react-router";
-import { CalendarPlus, Pencil } from "lucide-react";
+import { CalendarPlus, NotebookText, Pencil } from "lucide-react";
 import { CopyLinkButton } from "~/features/meetings/components/CopyLinkButton";
 import { calendarEventLink } from "~/features/meetings/links";
 import { meetingTitle } from "~/features/meetings/meeting-input";
@@ -56,6 +56,17 @@ export function MeetingRow({
             <CalendarPlus />
             <span className="max-sm:hidden">Calendar</span>
           </a>
+        ) : null}
+        {item.hasNotes ? (
+          <Link
+            to="/m/$meetingId"
+            params={{ meetingId: item.id }}
+            aria-label={`Notes of ${title}`}
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
+            <NotebookText />
+            <span className="max-sm:hidden">Notes</span>
+          </Link>
         ) : null}
         <button
           type="button"

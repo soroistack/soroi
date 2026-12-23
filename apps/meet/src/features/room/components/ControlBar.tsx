@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useLocalParticipant, useRoomContext } from "@livekit/components-react";
 import { toast } from "sonner";
 import { ControlBarView } from "~/features/room/components/ControlBarView";
@@ -17,7 +18,7 @@ function mediaError(error: unknown, what: string) {
   );
 }
 
-export function ControlBar() {
+export function ControlBar({ extra }: { extra?: ReactNode }) {
   const room = useRoomContext();
   const {
     localParticipant,
@@ -35,6 +36,7 @@ export function ControlBar() {
       camera={isCameraEnabled}
       sharing={isScreenShareEnabled}
       canShare={canShare}
+      extra={extra}
       onMicrophone={() =>
         void localParticipant
           .setMicrophoneEnabled(!isMicrophoneEnabled)

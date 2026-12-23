@@ -2,19 +2,20 @@ import type { JoinedCall } from "~/features/room/components/Lobby";
 import { LiveKitRoom, RoomAudioRenderer } from "@livekit/components-react";
 import { DisconnectReason } from "livekit-client";
 import { toast } from "sonner";
-import { CallStage } from "~/features/room/components/CallStage";
+import { CallBody } from "~/features/notes/components/CallBody";
 import { CallTopBar } from "~/features/room/components/CallTopBar";
-import { ControlBar } from "~/features/room/components/ControlBar";
 
 export function CallView({
   call,
   title,
   code,
+  member,
   onLeft,
 }: {
   call: JoinedCall;
   title: string;
   code: string;
+  member: boolean;
   onLeft: (reason: "left" | "failed") => void;
 }) {
   return (
@@ -45,8 +46,7 @@ export function CallView({
       className="flex h-dvh flex-col"
     >
       <CallTopBar title={title} code={code} />
-      <CallStage />
-      <ControlBar />
+      <CallBody call={call} code={code} member={member} />
       <RoomAudioRenderer />
     </LiveKitRoom>
   );

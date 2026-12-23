@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   Mic,
   MicOff,
@@ -14,6 +15,7 @@ export function ControlBarView({
   camera,
   sharing,
   canShare,
+  extra,
   onMicrophone,
   onCamera,
   onShare,
@@ -23,6 +25,7 @@ export function ControlBarView({
   camera: boolean;
   sharing: boolean;
   canShare: boolean;
+  extra?: ReactNode;
   onMicrophone: () => void;
   onCamera: () => void;
   onShare: () => void;
@@ -66,6 +69,7 @@ export function ControlBarView({
           )}
         </button>
       ) : null}
+      {extra}
       <button
         type="button"
         onClick={onLeave}
