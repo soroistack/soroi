@@ -1,3 +1,4 @@
+import type { SpaceProcedure } from "~/platform/trpc";
 import { z } from "zod/v4";
 import {
   browseChannels,
@@ -16,15 +17,33 @@ import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
 
 const channelId = z.object({ channelId: z.uuid() });
 
+/** What a chat page needs in both spaces. */
+export const openChannel = (procedure: SpaceProcedure) => ({
+  get: procedure
+    .input(channelId)
+    .query(({ ctx, input }) => getChannel(ctx.db, ctx.actor, input.channelId)),
+  markRead: procedure
+    .input(channelId.extend({ seq: z.number().int().nonnegative() }))
+    .mutation(async ({ ctx, input }) => {
+      await markRead(ctx.db, ctx.actor, input.channelId, input.seq);
+      // The person's other tabs update their unread state.
+      publish({
+        workspaceId: ctx.actor.workspaceId,
+        channelId: input.channelId,
+        audience: [ctx.actor.userId],
+        kind: "read",
+      });
+      return { ok: true };
+    }),
+});
+
 export const channelsRouter = createTRPCRouter({
+  ...openChannel(memberProcedure),
   sidebar: memberProcedure.query(({ ctx }) => sidebar(ctx.db, ctx.actor)),
   unreadByWorkspace: memberProcedure.query(({ ctx }) =>
     unreadChannelCounts(ctx.db, ctx.actor.userId),
   ),
   browse: memberProcedure.query(({ ctx }) => browseChannels(ctx.db, ctx.actor)),
-  get: memberProcedure
-    .input(channelId)
-    .query(({ ctx, input }) => getChannel(ctx.db, ctx.actor, input.channelId)),
   create: memberProcedure
     .input(
       z.object({
@@ -80,18 +99,5 @@ export const channelsRouter = createTRPCRouter({
         kind: "channel",
       });
       return { id: row.id };
-    }),
-  markRead: memberProcedure
-    .input(channelId.extend({ seq: z.number().int().nonnegative() }))
-    .mutation(async ({ ctx, input }) => {
-      await markRead(ctx.db, ctx.actor, input.channelId, input.seq);
-      // The person's other tabs update their unread state.
-      publish({
-        workspaceId: ctx.actor.workspaceId,
-        channelId: input.channelId,
-        audience: [ctx.actor.userId],
-        kind: "read",
-      });
-      return { ok: true };
     }),
 });

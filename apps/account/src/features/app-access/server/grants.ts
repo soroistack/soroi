@@ -41,7 +41,7 @@ const MANAGE_PROJECT_KEYS = [
   "grant update (revoked_at, last_used_at) on keys.project_keys to {role}",
 ];
 
-// Notes and Split keep invites by e-mail, and match them with every confirmed e-mail of the person.
+// Chat, Notes and Split keep invites by e-mail, and match them with every confirmed e-mail of the person.
 const EXTRA_EMAILS = ["grant select on auth.user_emails to {role}"];
 
 const EXTRA: Partial<Record<string, string[]>> = {
@@ -51,7 +51,7 @@ const EXTRA: Partial<Record<string, string[]>> = {
     "grant references (id) on auth.workspaces to {role}",
   ],
   calendar: API_TOKENS,
-  chat: API_TOKENS,
+  chat: [...API_TOKENS, ...EXTRA_EMAILS],
   docs: API_TOKENS,
   pdf: API_TOKENS,
   sheets: API_TOKENS,

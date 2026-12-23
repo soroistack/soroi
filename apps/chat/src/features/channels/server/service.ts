@@ -7,6 +7,7 @@ import { channel, channelMember } from "~/features/channels/server/schema";
 import { authMember } from "~/features/members/server/auth-tables";
 import { memberRole } from "~/features/members/server/members";
 import { message } from "~/features/messages/server/schema";
+import { blockState } from "~/features/personal/server/blocks";
 
 export type ChannelRow = typeof channel.$inferSelect;
 
@@ -16,7 +17,7 @@ function notFound(): never {
   throw new TRPCError({ code: "NOT_FOUND", message: "No such channel." });
 }
 
-async function maxSeq(db: DbOrTx, channelId: string) {
+export async function maxSeq(db: DbOrTx, channelId: string) {
   const [row] = await db
     .select({ seq: sql<number>`coalesce(max(${message.seq}), 0)::bigint` })
     .from(message)
@@ -80,7 +81,7 @@ export async function ensureDefaultChannel(db: DbOrTx, actor: Actor) {
   return found;
 }
 
-/** The channel if the person may read it: any channel of the workspace, or a direct message they are in. */
+/** The channel if the person may read it: any channel of the workspace, or a direct message or group they are in. */
 export async function readableChannel(
   db: DbOrTx,
   actor: Actor,
@@ -103,17 +104,17 @@ export async function readableChannel(
       ),
     );
   if (!row) notFound();
-  if (row.channel.kind === "direct" && !row.member) notFound();
+  if (row.channel.kind !== "channel" && !row.member) notFound();
   return row;
 }
 
-/** Who may see events of a channel: the members of a direct message, else everyone in the workspace. */
+/** Who may see events of a channel: the members of a direct message or group, else everyone in the workspace. */
 export async function audienceOf(db: DbOrTx, row: ChannelRow) {
-  if (row.kind !== "direct") return null;
-  return directMemberIds(db, row.id);
+  if (row.kind === "channel") return null;
+  return memberIdsOf(db, row.id);
 }
 
-async function directMemberIds(db: DbOrTx, channelId: string) {
+async function memberIdsOf(db: DbOrTx, channelId: string) {
   const rows = await db
     .select({ userId: channelMember.userId })
     .from(channelMember)
@@ -121,7 +122,7 @@ async function directMemberIds(db: DbOrTx, channelId: string) {
   return rows.map((row) => row.userId);
 }
 
-// The other side of a direct message. A note to yourself has only you.
+// The other people of a direct message or group. A note to yourself has only you.
 function otherPeople(memberIds: string[], me: string) {
   const others = memberIds.filter((id) => id !== me);
   return others.length ? others : [me];
@@ -136,6 +137,11 @@ export function canManage(actor: Actor, row: ChannelRow) {
 /** The channels and direct messages in the sidebar, with unread state. */
 export async function sidebar(db: DbOrTx, actor: Actor) {
   await ensureDefaultChannel(db, actor);
+  return joinedChannels(db, actor);
+}
+
+/** Everything the person is in, in their workspace or in the personal space. Groups come with the directs. */
+export async function joinedChannels(db: DbOrTx, actor: Actor) {
   const me = actor.userId;
   const rows = await db
     .select({
@@ -143,6 +149,7 @@ export async function sidebar(db: DbOrTx, actor: Actor) {
       kind: channel.kind,
       name: channel.name,
       isDefault: channel.isDefault,
+      createdAt: channel.createdAt,
       lastMessageAt: channel.lastMessageAt,
       lastReadSeq: channelMember.lastReadSeq,
       unread: sql<boolean>`exists (
@@ -170,7 +177,7 @@ export async function sidebar(db: DbOrTx, actor: Actor) {
     )
     .orderBy(asc(channel.name));
   const directIds = rows
-    .filter((row) => row.kind === "direct")
+    .filter((row) => row.kind !== "channel")
     .map((row) => row.id);
   const people = directIds.length
     ? await db
@@ -191,12 +198,12 @@ export async function sidebar(db: DbOrTx, actor: Actor) {
   const items = rows.map(({ lastReadSeq: _seq, ...row }) => ({
     ...row,
     unread: row.unread || row.notices > 0,
-    people: row.kind === "direct" ? peopleOf(row.id) : [],
+    people: row.kind === "channel" ? [] : peopleOf(row.id),
   }));
   return {
     channels: items.filter((row) => row.kind === "channel"),
     directs: items
-      .filter((row) => row.kind === "direct")
+      .filter((row) => row.kind !== "channel")
       .sort(
         (a, b) =>
           (b.lastMessageAt?.getTime() ?? 0) - (a.lastMessageAt?.getTime() ?? 0),
@@ -230,8 +237,7 @@ export async function browseChannels(db: DbOrTx, actor: Actor) {
 /** One channel for its page. `lastReadSeq` places the "New" line. */
 export async function getChannel(db: DbOrTx, actor: Actor, channelId: string) {
   const { channel: row, member } = await readableChannel(db, actor, channelId);
-  const memberIds =
-    row.kind === "direct" ? await directMemberIds(db, row.id) : [];
+  const memberIds = row.kind === "channel" ? [] : await memberIdsOf(db, row.id);
   return {
     id: row.id,
     kind: row.kind,
@@ -242,8 +248,9 @@ export async function getChannel(db: DbOrTx, actor: Actor, channelId: string) {
     createdBy: row.createdBy,
     joined: Boolean(member),
     lastReadSeq: member?.lastReadSeq ?? 0,
-    people: row.kind === "direct" ? otherPeople(memberIds, actor.userId) : [],
+    people: row.kind === "channel" ? [] : otherPeople(memberIds, actor.userId),
     canManage: canManage(actor, row),
+    blocked: await blockState(db, actor, row),
   };
 }
 
@@ -397,6 +404,11 @@ export async function openDirect(db: DbOrTx, actor: Actor, userId: string) {
       code: "NOT_FOUND",
       message: "No such person in the workspace.",
     });
+  return ensureDirect(db, actor, userId);
+}
+
+/** Finds or makes the direct message. The caller has checked that the two may write to each other. */
+export async function ensureDirect(db: DbOrTx, actor: Actor, userId: string) {
   const ids = [...new Set([actor.userId, userId])].sort();
   const directKey = ids.join(":");
   const find = () =>
@@ -437,6 +449,7 @@ export async function markRead(
   channelId: string,
   seq: number,
 ) {
+  await readableChannel(db, actor, channelId);
   await db
     .update(channelMember)
     .set({ lastReadSeq: sql`greatest(${channelMember.lastReadSeq}, ${seq})` })

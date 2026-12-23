@@ -13,6 +13,7 @@
     "./csv": "./src/csv.ts",
     "./extra-emails": "./src/extra-emails.ts",
     "./member-colors": "./src/member-colors.ts",
+    "./personal-space": "./src/personal-space.ts",
     "./security-headers": "./src/security-headers.ts",
     "./urls": "./src/urls-entry.ts",
     "./notes-plan": "./src/notes-plan.ts",

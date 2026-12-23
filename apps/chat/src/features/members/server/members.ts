@@ -1,8 +1,10 @@
 import type { MemberColorId } from "@soroi/suite/member-colors";
+import type { channel } from "~/features/channels/server/schema";
 import type { DbOrTx } from "~/platform/db";
 // The subpath keeps the logo imports out of scripts that run in plain Node, like the seed.
 import { assignMemberColors } from "@soroi/suite/member-colors";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { isAdminRole } from "~/features/members/roles";
 import { authMember, authUser } from "~/features/members/server/auth-tables";
 
@@ -44,6 +46,49 @@ export async function workspaceMembers(
     ...row,
     color: colors.get(row.userId) ?? null,
   }));
+}
+
+/**
+ * People as others see them in personal chats: the account's own name, never the name or e-mail of a workspace.
+ * The e-mail stays empty, because a chat must not tell anyone's address.
+ */
+export async function personalPeople(
+  db: DbOrTx,
+  userIds: string[],
+): Promise<Member[]> {
+  if (!userIds.length) return [];
+  const rows = await db
+    .select({
+      userId: authUser.id,
+      name: sql<string>`coalesce(nullif(trim(${authUser.name}), ''), 'No name')`,
+    })
+    .from(authUser)
+    .where(inArray(authUser.id, userIds))
+    .orderBy(asc(sql`lower(${authUser.name})`), asc(authUser.id));
+  return rows.map((row) => ({
+    ...row,
+    email: "",
+    role: "member",
+    // Coloured one by one, so a person has the same colour for everyone.
+    color:
+      assignMemberColors(PERSONAL_SPACE, [
+        { userId: row.userId, color: null, joinedAt: new Date(0) },
+      ]).get(row.userId) ?? null,
+  }));
+}
+
+/** The people who can be named in a room. Null member ids: everyone in the workspace. */
+export async function roomPeople(
+  db: DbOrTx,
+  room: Pick<typeof channel.$inferSelect, "workspaceId">,
+  memberIds: string[] | null,
+) {
+  if (room.workspaceId === PERSONAL_SPACE)
+    return personalPeople(db, memberIds ?? []);
+  const members = await workspaceMembers(db, room.workspaceId);
+  return memberIds
+    ? members.filter((member) => memberIds.includes(member.userId))
+    : members;
 }
 
 export async function memberRole(

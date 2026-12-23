@@ -3,6 +3,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { z, ZodError } from "zod/v4";
 import { isAdminRole } from "~/features/members/roles";
+import { personalActor } from "~/features/personal/server/actor";
 import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
 
@@ -56,5 +57,23 @@ export const memberProcedure = userProcedure.use(async ({ ctx, next }) => {
     workspaceId: current.workspace.id,
     isAdmin: isAdminRole(current.role),
   };
-  return next({ ctx: { workspace: current.workspace, actor } });
+  return next({ ctx: { actor } });
 });
+
+// Personal chats, outside every workspace. The actor's space is the only thing that differs, so the
+// same services answer for both, and neither side can read a row of the other.
+export const personalProcedure: typeof memberProcedure = userProcedure.use(
+  async ({ next }) => {
+    const actor = personalActor(await auth.session());
+    if (!actor) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Personal chats open only in the browser.",
+      });
+    }
+    return next({ ctx: { actor } });
+  },
+);
+
+/** A procedure of one of the two spaces. Routers that serve both take it as a parameter. */
+export type SpaceProcedure = typeof memberProcedure;

@@ -9,7 +9,11 @@ export function CallCard({ call }: { call: CallView }) {
   const { memberOf, nameOf } = useMembers();
   const people = call.people.map((person) => ({
     member: person.userId ? memberOf(person.userId) : null,
-    name: person.userId ? nameOf(person.userId) : `${person.name} (guest)`,
+    // Someone with an account can also come by the link alone.
+    name:
+      person.userId && memberOf(person.userId)
+        ? nameOf(person.userId)
+        : `${person.name} (guest)`,
   }));
   return (
     <div className="bg-raised/70 rounded-panel mt-1 flex w-full max-w-md items-center gap-3 p-3">

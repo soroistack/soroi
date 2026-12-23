@@ -15,9 +15,10 @@ import {
 import { attachment } from "~/features/files/server/schema";
 import { removeFiles } from "~/features/files/server/storage";
 import { publish } from "~/features/live/server/live-bus";
-import { workspaceMembers } from "~/features/members/server/members";
+import { roomPeople } from "~/features/members/server/members";
 import { encodeMentions, mentionedIds } from "~/features/messages/mentions";
 import { message } from "~/features/messages/server/schema";
+import { blockersOf, refuseBlocked } from "~/features/personal/server/blocks";
 import { notifyPhones } from "~/features/push/server/service";
 import { queueMessageEvent } from "~/features/webhooks/server/service";
 import { wakeDeliveries } from "~/features/webhooks/server/worker";
@@ -201,6 +202,11 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
       message: `A message can have up to ${MAX_BODY} characters.`,
     });
 
+  const { channel: room, member } = await readableChannel(
+    db,
+    actor,
+    input.channelId,
+  );
   if (input.id) {
     const [existing] = await db
       .select()
@@ -219,11 +225,7 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
     }
   }
 
-  const { channel: room, member } = await readableChannel(
-    db,
-    actor,
-    input.channelId,
-  );
+  await refuseBlocked(db, actor, room);
   if (room.archivedAt)
     throw new TRPCError({
       code: "BAD_REQUEST",
@@ -244,21 +246,25 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
     root = found;
   }
 
-  // In a direct message only its people can be mentioned: nobody else may read it.
-  const roomPeople = room.kind === "direct" ? await audienceOf(db, room) : null;
-  const people = (await workspaceMembers(db, actor.workspaceId)).filter(
-    (person) => !roomPeople || roomPeople.includes(person.userId),
-  );
+  // In a direct message or group only its people can be mentioned: nobody else may read it.
+  const audience = await audienceOf(db, room);
+  const people = await roomPeople(db, room, audience);
   const body = encodeMentions(text, people);
   const mentions = mentionedIds(body).filter((id) =>
     people.some((person) => person.userId === id),
   );
   const notify = new Set([
     ...mentions,
-    ...(roomPeople ?? []),
+    ...(audience ?? []),
     ...(root ? await threadPeople(db, root) : []),
   ]);
   notify.delete(actor.userId);
+  if (room.kind === "group") {
+    // Someone who wrote in the thread may have left the group. Someone who blocked the author gets no notice.
+    const blockers = await blockersOf(db, actor.userId, audience!);
+    for (const id of notify)
+      if (!audience!.includes(id) || blockers.includes(id)) notify.delete(id);
+  }
 
   let queued = 0;
   let bridged = 0;
@@ -331,7 +337,7 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
   publish({
     workspaceId: actor.workspaceId,
     channelId: room.id,
-    audience: roomPeople,
+    audience,
     kind: "message",
     messageId: saved.id,
     parentId: saved.parentId,
@@ -372,10 +378,9 @@ export async function editMessage(
       message: `A message can have up to ${MAX_BODY} characters.`,
     });
   const { channel: room } = await readableChannel(db, actor, row.channelId);
-  const roomPeople = await audienceOf(db, room);
-  const people = (await workspaceMembers(db, actor.workspaceId)).filter(
-    (person) => !roomPeople || roomPeople.includes(person.userId),
-  );
+  await refuseBlocked(db, actor, room);
+  const audience = await audienceOf(db, room);
+  const people = await roomPeople(db, room, audience);
   const body = encodeMentions(text, people);
   if (body === row.body) return (await viewsOf(db, actor, [row]))[0]!;
   const mentions = mentionedIds(body).filter((id) =>
@@ -384,6 +389,9 @@ export async function editMessage(
   // A person mentioned in the edit gets a notice too. Nobody loses one.
   const notify = new Set([...row.notify, ...mentions]);
   notify.delete(actor.userId);
+  if (room.kind === "group")
+    for (const id of await blockersOf(db, actor.userId, [...notify]))
+      notify.delete(id);
   const [updated] = await db
     .update(message)
     .set({ body, mentions, notify: [...notify], editedAt: new Date() })
@@ -393,7 +401,7 @@ export async function editMessage(
   publish({
     workspaceId: actor.workspaceId,
     channelId: row.channelId,
-    audience: roomPeople,
+    audience,
     kind: "message",
     messageId: row.id,
     parentId: row.parentId,
@@ -452,9 +460,18 @@ export async function activity(
     .select({ message, channelName: channel.name, channelKind: channel.kind })
     .from(message)
     .innerJoin(channel, eq(channel.id, message.channelId))
+    .leftJoin(
+      channelMember,
+      and(
+        eq(channelMember.channelId, channel.id),
+        eq(channelMember.userId, actor.userId),
+      ),
+    )
     .where(
       and(
         eq(message.workspaceId, actor.workspaceId),
+        // A group the person left is closed to them, notices from before included.
+        sql`(${channel.kind} = 'channel' or ${channelMember.userId} is not null)`,
         sql`${message.notify} @> array[${actor.userId}]::uuid[]`,
         isNull(message.deletedAt),
         input.cursor ? lt(message.seq, input.cursor) : undefined,

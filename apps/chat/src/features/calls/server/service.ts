@@ -15,11 +15,9 @@ import {
   readableChannel,
 } from "~/features/channels/server/service";
 import { publish } from "~/features/live/server/live-bus";
-import {
-  displayName,
-  workspaceMembers,
-} from "~/features/members/server/members";
+import { displayName, roomPeople } from "~/features/members/server/members";
 import { sendMessage } from "~/features/messages/server/service";
+import { refuseBlocked } from "~/features/personal/server/blocks";
 
 export type CallRow = typeof call.$inferSelect;
 
@@ -60,6 +58,7 @@ export async function startCall(
       code: "BAD_REQUEST",
       message: "The channel is archived.",
     });
+  await refuseBlocked(db, actor, room);
   const people = await audienceOf(db, room);
   if (people?.length === 1)
     throw new TRPCError({
@@ -72,7 +71,7 @@ export async function startCall(
   const title = input.title?.trim() ?? "";
   const meetCall = await createMeetCall(
     actor,
-    title || (await placeName(db, room.name, actor, people)),
+    title || (await placeName(db, room, people)),
   ).catch((error: unknown) => {
     console.error("Could not start a call in Soroi Meet", error);
     throw new TRPCError({
@@ -102,20 +101,16 @@ export async function startCall(
   return { link: started.link! };
 }
 
-// The title people see in Meet: the channel, or both names of a direct message.
+// The title people see in Meet: the channel or group, or both names of a direct message.
 async function placeName(
   db: DbOrTx,
-  channelName: string | null,
-  actor: Actor,
+  room: Pick<typeof channel.$inferSelect, "name" | "workspaceId">,
   people: string[] | null,
 ) {
-  if (!people) return `#${channelName}`;
-  const members = await workspaceMembers(db, actor.workspaceId);
-  return members
-    .filter((item) => people.includes(item.userId))
-    .map(displayName)
-    .join(", ")
-    .slice(0, MAX_CALL_TITLE);
+  if (!people) return `#${room.name}`;
+  if (room.name) return room.name;
+  const members = await roomPeople(db, room, people);
+  return members.map(displayName).join(", ").slice(0, MAX_CALL_TITLE);
 }
 
 /** What changes in a call when these people are in it now. Null people: Meet did not answer. */

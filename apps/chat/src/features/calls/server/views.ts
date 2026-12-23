@@ -60,7 +60,7 @@ export async function openCalls(db: DbOrTx, actor: Actor) {
     messageId: row.call.messageId,
     channelId: row.call.channelId,
     startedBy: row.call.startedBy,
-    direct: row.kind === "direct",
+    direct: row.kind !== "channel",
     joined: row.joined,
   }));
 }
