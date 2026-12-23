@@ -12,15 +12,22 @@ import {
   updateChannel,
 } from "~/features/channels/server/service";
 import { publish } from "~/features/live/server/live-bus";
+import { auth } from "~/platform/auth";
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
 
 const channelId = z.object({ channelId: z.uuid() });
 
 export const channelsRouter = createTRPCRouter({
   sidebar: memberProcedure.query(({ ctx }) => sidebar(ctx.db, ctx.actor)),
-  unreadByWorkspace: memberProcedure.query(({ ctx }) =>
-    unreadChannelCounts(ctx.db, ctx.actor.userId),
-  ),
+  // The list has every workspace of a browser session, and only its own one for a phone's token.
+  unreadByWorkspace: memberProcedure.query(async ({ ctx }) => {
+    const mine = await auth.workspaces.list();
+    return unreadChannelCounts(
+      ctx.db,
+      ctx.actor.userId,
+      mine.map((row) => row.workspace.id),
+    );
+  }),
   browse: memberProcedure.query(({ ctx }) => browseChannels(ctx.db, ctx.actor)),
   get: memberProcedure
     .input(channelId)

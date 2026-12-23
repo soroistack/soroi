@@ -2,6 +2,7 @@ import type { Account } from "~/features/account/account";
 import type { Attachment } from "~/features/chat/types";
 import { randomUUID } from "expo-crypto";
 import { Directory, File, Paths } from "expo-file-system";
+import { Image } from "expo-image";
 import { shareAsync } from "expo-sharing";
 import { authHeaders } from "~/features/sync/api";
 
@@ -43,5 +44,7 @@ export async function openFile(account: Account, file: Attachment) {
 }
 
 export function wipeFiles() {
+  // expo-image keeps the channels' pictures on disk by itself.
+  void Promise.all([Image.clearDiskCache(), Image.clearMemoryCache()]);
   for (const dir of [outbox(), opened()]) if (dir.exists) dir.delete();
 }
