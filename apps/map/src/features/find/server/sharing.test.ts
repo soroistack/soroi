@@ -6,14 +6,15 @@ import { liveLocation } from "~/features/find/server/schema";
 import {
   acceptInvite,
   createInvite,
+  forgetDevice,
   inviteInfo,
   look,
   peopleFor,
   registerDevice,
-  removeShare,
   saveFixes,
   setPaused,
   sharesOf,
+  stopShare,
 } from "~/features/find/server/sharing";
 import { db } from "~/platform/db";
 
@@ -40,6 +41,14 @@ const fix = (lng: number, lat: number, time: number, accuracy = 20) => ({
   accuracy,
   time,
 });
+
+async function storedLng(userId: string) {
+  const [row] = await db
+    .select({ lng: liveLocation.lng })
+    .from(liveLocation)
+    .where(eq(liveLocation.userId, userId));
+  return row?.lng ?? null;
+}
 
 describe("invites", () => {
   it("shares one way and works once", async () => {
@@ -135,7 +144,7 @@ describe("locations", () => {
         fixes: [fix(24.7, 59.4, Date.now())],
         source: "move",
       }),
-    ).toEqual({ paused: true });
+    ).toEqual({ paused: true, kept: false });
     expect((await peopleFor(jaan))[0]).toMatchObject({
       paused: true,
       position: null,
@@ -144,10 +153,85 @@ describe("locations", () => {
     expect((await peopleFor(jaan))[0]!.paused).toBe(false);
   });
 
+  it("keeps a pause that comes while a fix is on its way", async () => {
+    const { mari, jaan } = await friends();
+    const now = Date.now();
+    for (let i = 0; i < 20; i++) {
+      await setPaused(mari, false);
+      await Promise.all([
+        saveFixes(mari, {
+          fixes: [fix(24.7, 59.4, now + i)],
+          source: "move",
+        }),
+        setPaused(mari, true),
+      ]);
+      expect(await storedLng(mari)).toBeNull();
+    }
+    expect((await peopleFor(jaan))[0]!.position).toBeNull();
+  });
+
+  it("stores nothing while nobody may see it, and drops it with the last viewer", async () => {
+    const { mari, jaan } = await friends();
+    const at = () => ({
+      fixes: [fix(24.7, 59.4, Date.now())],
+      source: "move" as const,
+    });
+    expect(await saveFixes(mari, at())).toEqual({ paused: false, kept: true });
+    expect((await sharesOf(mari)).live).toBe(true);
+    await stopShare(mari, jaan);
+    expect(await storedLng(mari)).toBeNull();
+    expect((await sharesOf(mari)).live).toBe(false);
+    expect(await saveFixes(mari, at())).toEqual({ paused: false, kept: false });
+    expect(await storedLng(mari)).toBeNull();
+  });
+
+  it("forgets the location on sign-out and refuses a late fix", async () => {
+    const { mari, jaan } = await friends();
+    const at = {
+      fixes: [fix(24.7, 59.4, Date.now())],
+      source: "move" as const,
+    };
+    await saveFixes(mari, at);
+    await forgetDevice(mari);
+    expect(await saveFixes(mari, at)).toEqual({ paused: true, kept: false });
+    expect(await storedLng(mari)).toBeNull();
+    expect((await peopleFor(jaan))[0]!.position).toBeNull();
+  });
+
+  it("forgets a location the phone has not confirmed for a week", async () => {
+    const { mari, jaan } = await friends();
+    const old = new Date(Date.now() - 8 * 86_400_000);
+    await saveFixes(
+      mari,
+      { fixes: [fix(24.7, 59.4, old.getTime())], source: "move" },
+      old,
+    );
+    expect((await look(jaan))[0]!.position).toBeNull();
+    expect(await storedLng(mari)).toBeNull();
+  });
+
+  it("takes fixes from a phone whose clock is ahead", async () => {
+    const { mari, jaan } = await friends();
+    const now = Date.now();
+    await saveFixes(mari, {
+      fixes: [fix(24.7, 59.4, now + 5 * 60_000)],
+      source: "move",
+    });
+    const [seen] = await peopleFor(jaan);
+    expect(seen!.position).toEqual([24.7, 59.4]);
+    expect(seen!.fixedAt).toBeLessThanOrEqual(Date.now());
+  });
+
   it("stops at once when the owner stops sharing", async () => {
     const { mari, jaan } = await friends();
-    await removeShare(mari, jaan);
+    // A second link she made earlier must not let him back in.
+    const spare = await createInvite(mari);
+    await stopShare(mari, jaan);
     expect(await peopleFor(jaan)).toEqual([]);
+    expect(await acceptInvite(jaan, spare!.code, false)).toEqual({
+      ok: false,
+      error: "invalid",
+    });
   });
 });
 

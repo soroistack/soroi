@@ -4,6 +4,7 @@ import type {
   Fix,
   FixSource,
   Person,
+  SaveResult,
   Shares,
 } from "~/features/find/find";
 import { distance } from "@soroi/map-nav";
@@ -32,6 +33,19 @@ const INVITE_DAYS = 7;
 const MAX_OPEN_INVITES = 20;
 // Fixes closer than this to the last one count as the same spot.
 const SAME_SPOT_M = 100;
+// A phone that went silent (uninstalled, lost, dead) must not show its owner's last spot forever.
+const KEEP_MS = 7 * 86_400_000;
+
+const NO_LOCATION = {
+  lng: null,
+  lat: null,
+  accuracy: null,
+  fixedAt: null,
+  since: null,
+  checkedAt: null,
+  source: null,
+  battery: null,
+};
 
 const hash = (code: string) =>
   createHash("sha256").update(code).digest("base64url");
@@ -91,6 +105,10 @@ export async function peopleFor(
  * for one fresh fix, at most once per PING_GAP_MS each.
  */
 export async function look(viewerId: string, now = new Date()) {
+  await db
+    .update(liveLocation)
+    .set(NO_LOCATION)
+    .where(lt(liveLocation.checkedAt, new Date(now.getTime() - KEEP_MS)));
   const people = await peopleFor(viewerId);
   const stale = people
     .filter((p) => !p.paused && (p.checkedAt ?? 0) < now.getTime() - FRESH_MS)
@@ -131,41 +149,56 @@ export async function look(viewerId: string, now = new Date()) {
 
 /**
  * Keeps the newest of the fixes. A batch can come late, after a fix from a ping, so an
- * older fix only confirms that the phone is alive.
+ * older fix only confirms that the phone is alive. `kept` is false when nobody may see
+ * the person: then nothing is stored.
  */
 export async function saveFixes(
   userId: string,
   input: { fixes: Fix[]; source: FixSource; battery?: number | null },
   now = new Date(),
+): Promise<SaveResult> {
+  return db.transaction(async (tx) => {
+    // The lock makes a pause, a sign-out or the last "stop" wait, so none of them loses to this fix.
+    await tx.insert(liveLocation).values({ userId }).onConflictDoNothing();
+    const [current] = await tx
+      .select()
+      .from(liveLocation)
+      .where(eq(liveLocation.userId, userId))
+      .for("update");
+    if (!current || current.paused) return { paused: true, kept: false };
+    const viewers = await tx.$count(
+      locationShare,
+      eq(locationShare.ownerId, userId),
+    );
+    if (!viewers) return { paused: false, kept: false };
+    await tx
+      .update(liveLocation)
+      .set(newValues(current, input, now))
+      .where(eq(liveLocation.userId, userId));
+    return { paused: false, kept: true };
+  });
+}
+
+function newValues(
+  current: typeof liveLocation.$inferSelect,
+  input: { fixes: Fix[]; source: FixSource; battery?: number | null },
+  now: Date,
 ) {
-  const [current] = await db
-    .select()
-    .from(liveLocation)
-    .where(eq(liveLocation.userId, userId));
-  if (current?.paused) return { paused: true };
-  const newest = input.fixes
-    .filter((fix) => fix.time <= now.getTime() + 60_000)
-    .reduce<Fix | null>((a, b) => (!a || b.time > a.time ? b : a), null);
-  const known = current?.fixedAt?.getTime() ?? 0;
-  const battery = input.battery ?? current?.battery ?? null;
-  if (!newest || newest.time <= known) {
-    if (current) {
-      await db
-        .update(liveLocation)
-        .set({ checkedAt: now, battery, updatedAt: now })
-        .where(eq(liveLocation.userId, userId));
-    }
-    return { paused: false };
-  }
+  const newest = input.fixes.reduce((a, b) => (b.time > a.time ? b : a));
+  // A phone clock can run ahead of the server's.
+  const time = Math.min(newest.time, now.getTime());
+  const battery = input.battery ?? current.battery;
+  if (time <= (current.fixedAt?.getTime() ?? 0))
+    return { checkedAt: now, battery, updatedAt: now };
   const position: [number, number] = [newest.lng, newest.lat];
   const sameSpot =
-    current?.lng != null &&
-    current.lat != null &&
+    current.lng !== null &&
+    current.lat !== null &&
     current.since &&
     distance([current.lng, current.lat], position) <
       Math.max(SAME_SPOT_M, newest.accuracy);
-  const fixedAt = new Date(newest.time);
-  const values = {
+  const fixedAt = new Date(time);
+  return {
     lng: newest.lng,
     lat: newest.lat,
     accuracy: newest.accuracy,
@@ -176,11 +209,6 @@ export async function saveFixes(
     battery,
     updatedAt: now,
   };
-  await db
-    .insert(liveLocation)
-    .values({ userId, ...values })
-    .onConflictDoUpdate({ target: liveLocation.userId, set: values });
-  return { paused: false };
 }
 
 /** The phone's push token, so a viewer can ask it for a fresh fix. Null turns pings off. */
@@ -211,18 +239,7 @@ export async function registerDevice(
 
 /** Pausing drops the stored location at once, so nobody sees where the person was. */
 export async function setPaused(userId: string, paused: boolean) {
-  const cleared = paused
-    ? {
-        lng: null,
-        lat: null,
-        accuracy: null,
-        fixedAt: null,
-        since: null,
-        checkedAt: null,
-        source: null,
-        battery: null,
-      }
-    : {};
+  const cleared = paused ? NO_LOCATION : {};
   await db
     .insert(liveLocation)
     .values({ userId, paused })
@@ -232,14 +249,21 @@ export async function setPaused(userId: string, paused: boolean) {
     });
 }
 
-/** The phone signed out: drop the location and the push token. Shares stay. */
+/**
+ * The phone signed out: drop the location and the push token. Shares stay. The person counts as
+ * paused, so a fix that was on its way is not stored. Turning sharing on again ends the pause.
+ */
 export async function forgetDevice(userId: string) {
-  await db.delete(liveLocation).where(eq(liveLocation.userId, userId));
+  await setPaused(userId, true);
+  await db
+    .update(liveLocation)
+    .set({ pushToken: null })
+    .where(eq(liveLocation.userId, userId));
 }
 
 export async function sharesOf(userId: string): Promise<Shares> {
   const [me] = await db
-    .select({ paused: liveLocation.paused })
+    .select({ paused: liveLocation.paused, lng: liveLocation.lng })
     .from(liveLocation)
     .where(eq(liveLocation.userId, userId));
   const sharingWith = await db
@@ -256,21 +280,47 @@ export async function sharesOf(userId: string): Promise<Shares> {
     .orderBy(authUser.name, authUser.email);
   return {
     paused: me?.paused ?? false,
+    live: me !== undefined && me.lng !== null,
     sharingWith: sharingWith.map(toContact),
     seeing: seeing.map(toContact),
   };
 }
 
-/** Removes one direction. Both the owner (stop sharing) and the viewer (hide) may do it. */
+/**
+ * Removes one direction. Both the owner (stop sharing) and the viewer (hide) may do it.
+ * With the last viewer the stored location goes too.
+ */
 export async function removeShare(ownerId: string, viewerId: string) {
-  await db
-    .delete(locationShare)
-    .where(
-      and(
-        eq(locationShare.ownerId, ownerId),
-        eq(locationShare.viewerId, viewerId),
-      ),
+  await db.transaction(async (tx) => {
+    await tx
+      .select({ userId: liveLocation.userId })
+      .from(liveLocation)
+      .where(eq(liveLocation.userId, ownerId))
+      .for("update");
+    await tx
+      .delete(locationShare)
+      .where(
+        and(
+          eq(locationShare.ownerId, ownerId),
+          eq(locationShare.viewerId, viewerId),
+        ),
+      );
+    const viewers = await tx.$count(
+      locationShare,
+      eq(locationShare.ownerId, ownerId),
     );
+    if (!viewers)
+      await tx
+        .update(liveLocation)
+        .set(NO_LOCATION)
+        .where(eq(liveLocation.userId, ownerId));
+  });
+}
+
+/** The owner removes a viewer. Open links go too: the viewer may hold one and could come back. */
+export async function stopShare(ownerId: string, viewerId: string) {
+  await db.delete(shareInvite).where(eq(shareInvite.ownerId, ownerId));
+  await removeShare(ownerId, viewerId);
 }
 
 /** A one-time code. The person who opens the link first sees the owner's location. */

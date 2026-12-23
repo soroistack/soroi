@@ -10,12 +10,14 @@ import {
   saveFixes,
   setPaused,
   sharesOf,
+  stopShare,
 } from "~/features/find/server/sharing";
 import { auth } from "~/platform/auth";
 import { env } from "~/platform/env";
 
 // The JSON API of the Soroi Find phone app under /api/find/. The phone sends its Map API token
-// (`mf_…`, scope "find") as `Authorization: Bearer`. A browser session works too.
+// (`mf_…`, scope "find") as `Authorization: Bearer`. A browser session is refused: its cookie also
+// comes with requests from other soroi.dev pages.
 
 const fixSchema = z.object({
   lng: z.number().min(-180).max(180),
@@ -47,9 +49,8 @@ const json = (data: unknown, status = 200) =>
 
 async function caller() {
   const current = await auth.session();
-  if (!current) return null;
   // Tokens of other tools (the CLI, scripts) do not reach locations.
-  if (current.session.method === "token" && !current.scopes?.includes("find"))
+  if (current?.session.method !== "token" || !current.scopes?.includes("find"))
     return null;
   return current.user;
 }
@@ -60,6 +61,19 @@ async function read<T extends z.ZodType>(request: Request, schema: T) {
 }
 
 export async function handleFind(request: Request): Promise<Response> {
+  try {
+    return await answer(request);
+  } catch (error) {
+    // Drizzle errors repeat the query values: positions, e-mails and push tokens. They must not
+    // reach the server log or Soroi Errors.
+    const { cause } = error as { cause?: { code?: string; message?: string } };
+    throw new Error(
+      `Find request failed: ${cause?.code ?? cause?.message ?? (error as Error).name}`,
+    );
+  }
+}
+
+async function answer(request: Request): Promise<Response> {
   const user = await caller();
   if (!user) return json({ error: "Sign in again." }, 401);
   const path = new URL(request.url).pathname.replace(/^\/api\/find\/?/, "");
@@ -92,7 +106,7 @@ export async function handleFind(request: Request): Promise<Response> {
   if (route === "POST shares/stop" || route === "POST shares/hide") {
     const body = await read(request, bodies.person);
     if (!body) return bad;
-    if (path === "shares/stop") await removeShare(user.id, body.userId);
+    if (path === "shares/stop") await stopShare(user.id, body.userId);
     else await removeShare(body.userId, user.id);
     return json(await sharesOf(user.id));
   }

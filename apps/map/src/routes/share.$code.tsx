@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { InvitePage } from "~/features/find/components/InvitePage";
-import { inviteInfoFn } from "~/features/find/functions";
+import { inviteOwnerFn } from "~/features/find/functions";
 import { getSession } from "~/features/session/functions";
 import { accountLoginUrl } from "~/platform/account-links";
 
 // A Soroi Find invite link. Opening it does not use it up; Accept does.
 export const Route = createFileRoute("/share/$code")({
   loader: async ({ params, location }) => ({
-    owner: await inviteInfoFn({ data: params.code }),
+    owner: await inviteOwnerFn({ data: params.code }),
     session: await getSession(),
     loginUrl: accountLoginUrl(location.href),
   }),

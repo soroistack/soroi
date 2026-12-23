@@ -1,4 +1,3 @@
-import type { Contact } from "~/features/find/find";
 import { useState } from "react";
 import { appLogos } from "@soroi/suite";
 import { Button, buttonVariants } from "@soroi/ui";
@@ -13,7 +12,7 @@ export function InvitePage({
   loginUrl,
 }: {
   code: string;
-  owner: Contact | null;
+  owner: string | null;
   signedInAs: string | null;
   loginUrl: string;
 }) {
@@ -54,7 +53,7 @@ export function InvitePage({
       ) : step === "done" ? (
         <div className="flex flex-col gap-2">
           <h1 className="font-display text-title font-medium tracking-tight">
-            You can see {owner.name}
+            You can see {owner}
           </h1>
           <p className="text-fg-muted">
             Open the Soroi Find app on your phone to see where they are.
@@ -64,11 +63,11 @@ export function InvitePage({
         <>
           <div className="flex flex-col gap-2">
             <h1 className="font-display text-title font-medium tracking-tight">
-              {owner.name} shares their location with you
+              {owner} shares their location with you
             </h1>
             <p className="text-fg-muted">
-              Accept to see {owner.name} in the Soroi Find app. You can hide
-              them later.
+              Accept to see {owner} in the Soroi Find app. You can hide them
+              later.
             </p>
           </div>
           {signedInAs ? (
@@ -80,7 +79,7 @@ export function InvitePage({
                   onChange={(event) => setShareBack(event.target.checked)}
                   className="size-4 accent-current"
                 />
-                Share my location with {owner.name} too
+                Share my location with {owner} too
               </label>
               {error ? <p className="text-danger text-sm">{error}</p> : null}
               <Button onClick={accept} loading={step === "busy"}>

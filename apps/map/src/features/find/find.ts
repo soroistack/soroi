@@ -19,11 +19,16 @@ export type Person = Contact & {
 
 export type Shares = {
   paused: boolean;
+  /** The server holds a location of this person, so the people below see it. */
+  live: boolean;
   sharingWith: Contact[];
   seeing: Contact[];
 };
 
 export type Fix = { lng: number; lat: number; accuracy: number; time: number };
+
+/** `kept` is false when nobody may see the person or sharing is paused. Then nothing is stored. */
+export type SaveResult = { paused: boolean; kept: boolean };
 
 export type FixSource = "move" | "ping" | "open";
 

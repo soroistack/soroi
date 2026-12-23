@@ -5,10 +5,13 @@ import { auth } from "~/platform/auth";
 
 const code = z.string().min(1).max(200);
 
-/** The person who sent the invite link, or null when the link is used up or expired. */
-export const inviteInfoFn = createServerFn()
+/**
+ * The name of the person who sent the invite link, or null when the link is used up or expired.
+ * Not the e-mail or id: anyone with the link gets this, also signed out.
+ */
+export const inviteOwnerFn = createServerFn()
   .validator((data: unknown) => code.parse(data))
-  .handler(({ data }) => inviteInfo(data));
+  .handler(async ({ data }) => (await inviteInfo(data))?.name ?? null);
 
 export const acceptInviteFn = createServerFn({ method: "POST" })
   .validator((data: unknown) =>

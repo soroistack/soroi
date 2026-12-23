@@ -67,8 +67,9 @@ KAA-51. The map is a wrapper around open OpenStreetMap services, with our own st
 
 KAA-113. Map also holds the server part of the Soroi Find phone app (`apps/find-mobile`): people share their live location with people they pick. Code: `src/features/find`, `src/features/connect`, routes `/api/find/$`, `/mobile`, `/api/connect/token` and `/share/$code`.
 
-- Unlike the map, Find needs an account. The phone signs in with PKCE like Split (`/mobile`, then `POST /api/connect/token`) and gets a Map API token (`mf_…`, scope `find`, no workspace). `/api/find/…` refuses tokens without the `find` scope.
-- `map.location_share` holds one row per direction (owner, viewer). `map.share_invite` holds one-time invite links (SHA-256 of the code, 7 days). `map.live_location` holds the newest fix and the phone's push token per person. No history. Pausing drops the stored fix.
+- Unlike the map, Find needs an account. The phone signs in with PKCE like Split (`/mobile`, then `POST /api/connect/token`) and gets a Map API token (`mf_…`, scope `find`, no workspace). `/api/find/…` refuses tokens without the `find` scope and browser sessions. The one-time code goes only to `soroifind://connect`.
+- `map.location_share` holds one row per direction (owner, viewer). `map.share_invite` holds one-time invite links (SHA-256 of the code, 7 days). `map.live_location` holds the newest fix and the phone's push token per person. No history. The stored fix goes when the person pauses, signs out or removes the last viewer, and after a week without word from the phone (`KEEP_MS`). Nothing is stored while nobody may see it. Removing a viewer also cancels the owner's open invite links.
+- Positions must not reach logs, Soroi Errors or Analytics: `handleFind` replaces database errors (Drizzle puts the query values in the message), and `client.tsx` starts no telemetry on `/share/…`, because the path holds the code.
 - Names and e-mails come from `auth.users` (read only, `find/server/auth-tables.ts`).
 - `POST /api/find/look` is the viewer's poll. Phones whose fix is older than `FRESH_MS` get a silent push through the Expo push service (`push.ts`, only `{ type: "fix" }`), at most once per `PING_GAP_MS`. No pushes in tests.
 - The embed map draws people from the `people` bridge message (`setPeople` in `map-controller.ts`) and sends `person` when one is tapped.
