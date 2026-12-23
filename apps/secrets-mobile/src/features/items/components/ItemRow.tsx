@@ -35,7 +35,7 @@ export function ItemRow({
       >
         <KindIcon kind={item.data.kind} />
         <View style={styles.text}>
-          <Text numberOfLines={1} style={[styles.name, { color: colors.fg }]}>
+          <Text style={[styles.name, { color: colors.fg }]}>
             {item.data.name || "Untitled"}
           </Text>
           {subtitle || item.error ? (
