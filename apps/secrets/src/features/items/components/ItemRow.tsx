@@ -71,9 +71,9 @@ export function ItemRow({
 
   return (
     <li id={`item-${row.id}`} className="flex flex-col gap-2 py-2.5">
-      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 sm:flex-nowrap">
+      <div className="flex flex-wrap items-center justify-end gap-x-1 gap-y-1 sm:flex-nowrap sm:gap-x-3">
         <KindIcon kind={data.kind} />
-        <div className="flex min-w-3/4 flex-1 flex-col sm:min-w-0">
+        <div className="ml-2 flex min-w-3/4 flex-1 flex-col sm:ml-0 sm:min-w-0">
           <span className="truncate font-medium">{data.name}</span>
           <span className="text-fg-muted text-caption truncate">
             {subtitle || " "}
