@@ -2,7 +2,6 @@ import type { AuthError } from "@soroi/auth/errors";
 import { useState } from "react";
 import { AddEmailForm } from "~/features/profile/components/AddEmailForm";
 import { linkMessage } from "~/features/profile/email-messages";
-import { signOut } from "~/features/session/functions";
 import { Button } from "~/ui/Button";
 import { FormError } from "~/ui/FormError";
 
@@ -50,21 +49,6 @@ export function InviteAddEmail({
           onSent={() => setSent(true)}
         />
       )}
-      <p className="text-fg-muted text-sm">
-        Does {email} have its own Soroi account?{" "}
-        <button
-          type="button"
-          className="text-accent cursor-pointer hover:underline"
-          onClick={async () => {
-            await signOut();
-            window.location.assign(
-              `/login?${new URLSearchParams({ next: here })}`,
-            );
-          }}
-        >
-          Sign in with it instead
-        </button>
-      </p>
     </div>
   );
 }
