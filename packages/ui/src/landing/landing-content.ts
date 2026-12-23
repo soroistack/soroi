@@ -143,8 +143,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "It opens any PDF on your computer to read, mark up and fill in, with no account. Connect it to Soroi to see the same PDFs here.",
   },
   slides: {
-    title: "Slides that look designed",
-    lead: "Write the words and the numbers. Slides lays out every slide, draws the charts and moves calmly from one to the next.",
+    title: "Slides from plain words",
+    lead: "Type what you want to say. Slides lays it out, draws the chart and puts it on the big screen.",
     description:
       "Soroi Slides makes clean, professional decks from slide kinds: statements, numbers, charts, tables, timelines and a proper ending. Present full screen, share a link, save a PDF.",
     mainAlt: "A deck in Soroi Slides: slide list on the left, a bar chart slide in the middle, its fields on the right",
