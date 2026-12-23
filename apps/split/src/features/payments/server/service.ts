@@ -19,7 +19,7 @@ import {
   paymentLog,
   paymentMethod,
 } from "~/features/payments/server/schema";
-import { escapeHtml, sendEmail } from "~/platform/email";
+import { sendEmail } from "~/platform/email";
 import { env } from "~/platform/env";
 
 export type MethodInput = {
@@ -73,13 +73,22 @@ async function notifyChange(db: DbOrTx, actor: Actor, text: string) {
     .from(authUser)
     .where(eq(authUser.id, actor.userId));
   if (!user) return;
-  const url = `${env.BASE_URL}/details`;
-  const via = actor.via ? ` through ${actor.via}` : "";
   await sendEmail({
     to: user.email,
     subject: "Your Soroi Split payment details changed",
-    text: `Your payment details in Soroi Split changed${via}: ${text}.\n\nPeople in your groups pay you with these details. If you did not make this change, open ${url}, remove what you do not know and change your Soroi password.`,
-    html: `<p>Your payment details in Soroi Split changed${escapeHtml(via)}: <strong>${escapeHtml(text)}</strong>.</p><p>People in your groups pay you with these details. If you did not make this change, <a href="${escapeHtml(url)}">open your payment details</a>, remove what you do not know and change your Soroi password.</p>`,
+    mark: "payment details",
+    body: [
+      {
+        facts: [
+          ["Change", text],
+          ...(actor.via
+            ? [["Made through", actor.via] as [string, string]]
+            : []),
+        ],
+      },
+      "People in your groups pay you with these details. If you did not make this change, open your payment details, remove what you do not know and change your Soroi password.",
+      { button: "Open payment details", url: `${env.BASE_URL}/details` },
+    ],
   }).catch(() => false);
 }
 
@@ -478,13 +487,16 @@ export async function requestDetails(
     .where(eq(authUser.id, row.userId));
   if (!target) return { sent: false };
   const asker = await memberName(db, actor.userId);
-  const amount = owed ? ` ${formatMoney(owed.amount, data.currency)}` : "";
-  const url = `${env.BASE_URL}/details`;
+  const amount = owed ? formatMoney(owed.amount, data.currency) : undefined;
   const sent = await sendEmail({
     to: target.email,
-    subject: `${asker} wants to pay you back${amount}`,
-    text: `${asker} wants to pay you back${amount} in "${data.name}" on Soroi Split, but you have no payment details yet.\n\nAdd your IBAN or a Revolut, PayPal or Wise link:\n${url}\n\nOnly people in your groups see them.`,
-    html: `<p>${escapeHtml(asker)} wants to pay you back${escapeHtml(amount)} in <strong>${escapeHtml(data.name)}</strong> on Soroi Split, but you have no payment details yet.</p><p><a href="${escapeHtml(url)}">Add your IBAN or a Revolut, PayPal or Wise link</a>. Only people in your groups see them.</p>`,
+    subject: `${asker} wants to pay you back${amount ? ` ${amount}` : ""}`,
+    mark: amount ?? "pay you back",
+    body: [
+      `It is for "${data.name}" on Soroi Split, but you have no payment details yet. Add your IBAN or a Revolut, PayPal or Wise link.`,
+      { button: "Add payment details", url: `${env.BASE_URL}/details` },
+      "Only people in your groups see them.",
+    ],
   }).catch(() => false);
   return { sent };
 }

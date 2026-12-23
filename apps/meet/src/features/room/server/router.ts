@@ -6,6 +6,8 @@ import { CODE_PATTERN } from "~/features/meetings/code";
 import { guestName, meetingTitle } from "~/features/meetings/meeting-input";
 import { markJoined, meetingByCode } from "~/features/meetings/server/service";
 import { memberRole } from "~/features/members/server/members";
+import { alwaysTranscribes, joinCall } from "~/features/notes/server/service";
+import { signTicket } from "~/features/notes/server/ticket";
 import { joinToken } from "~/features/room/server/livekit";
 import { auth } from "~/platform/auth";
 import { env } from "~/platform/env";
@@ -58,7 +60,15 @@ export const roomRouter = createTRPCRouter({
         name: input.name,
         guest: !viewer?.member,
       });
+      const { id: callId } = await joinCall(ctx.db, row.id, {
+        transcribe: viewer ? await alwaysTranscribes(ctx.db, viewer.id) : false,
+      });
       await markJoined(ctx.db, row.id);
-      return { serverUrl: env.LIVEKIT_URL, token, identity };
+      return {
+        serverUrl: env.LIVEKIT_URL,
+        token,
+        identity,
+        ticket: signTicket({ kind: "person", callId, name: input.name }),
+      };
     }),
 });
