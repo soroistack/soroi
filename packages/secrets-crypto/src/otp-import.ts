@@ -19,9 +19,25 @@ export interface ImportedCode {
   urls?: string[];
 }
 
+/** Google Authenticator splits a long export into several QR codes. This is one of them. */
+export interface ExportPart {
+  id: number;
+  index: number;
+  size: number;
+}
+
 export interface ImportResult {
   codes: ImportedCode[];
   skipped: number;
+  part?: ExportPart;
+}
+
+/** How many QR codes of the scanned exports were read, or null when none is missing. */
+export function missingParts(parts: ExportPart[]) {
+  const exports = new Map(parts.map((part) => [part.id, part.size]));
+  const read = new Set(parts.map((part) => `${part.id}:${part.index}`)).size;
+  const total = [...exports.values()].reduce((sum, size) => sum + size, 0);
+  return read < total ? { read, total } : null;
 }
 
 export class PasswordNeeded extends Error {
@@ -105,8 +121,12 @@ export function parseMigrationLink(link: string): ImportResult {
   );
   if (!match) throw new Error("This is not a Google Authenticator export link.");
   const payload = fromBase64(decodeURIComponent(match[1]!));
-  const result: ImportResult = { codes: [], skipped: 0 };
+  const part: ExportPart = { id: 0, index: 0, size: 1 };
+  const result: ImportResult = { codes: [], skipped: 0, part };
   for (const entry of protoFields(payload)) {
+    if (entry.field === 3) part.size = entry.number;
+    else if (entry.field === 4) part.index = entry.number;
+    else if (entry.field === 5) part.id = entry.number;
     if (entry.field !== 1) continue;
     let secret = new Uint8Array();
     let name = "";
@@ -114,13 +134,13 @@ export function parseMigrationLink(link: string): ImportResult {
     let algorithm = 1;
     let digits = 1;
     let type = 2;
-    for (const part of protoFields(entry.bytes)) {
-      if (part.field === 1) secret = Uint8Array.from(part.bytes);
-      else if (part.field === 2) name = fromUtf8(part.bytes);
-      else if (part.field === 3) issuer = fromUtf8(part.bytes);
-      else if (part.field === 4) algorithm = part.number;
-      else if (part.field === 5) digits = part.number;
-      else if (part.field === 6) type = part.number;
+    for (const { field, bytes, number } of protoFields(entry.bytes)) {
+      if (field === 1) secret = Uint8Array.from(bytes);
+      else if (field === 2) name = fromUtf8(bytes);
+      else if (field === 3) issuer = fromUtf8(bytes);
+      else if (field === 4) algorithm = number;
+      else if (field === 5) digits = number;
+      else if (field === 6) type = number;
     }
     const algo = MIGRATION_ALGORITHMS[algorithm];
     if (type !== 2 || !algo || secret.length === 0) {
@@ -429,6 +449,15 @@ async function readZipEntry(zip: Uint8Array, wanted: string) {
   throw new Error(`The archive has no ${wanted}.`);
 }
 
+// The error of JSON.parse quotes the file, which holds keys and passwords. This one does not.
+function parseJson(text: string) {
+  try {
+    return JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    throw new Error("This JSON file is damaged.");
+  }
+}
+
 function fromLines(text: string): ImportResult | null {
   const lines = text
     .split(/\r?\n/)
@@ -460,13 +489,13 @@ export async function importCodes(
     text = input;
   } else if (input.name.toLowerCase().endsWith(".1pux")) {
     text = fromUtf8(await readZipEntry(input.bytes, "export.data"));
-    return from1Password(JSON.parse(text) as OnePasswordExport);
+    return from1Password(parseJson(text) as OnePasswordExport);
   } else {
     text = fromUtf8(input.bytes);
   }
   const trimmed = text.trim();
   if (trimmed.startsWith("{")) {
-    const json = JSON.parse(trimmed) as Record<string, unknown>;
+    const json = parseJson(trimmed);
     if ("db" in json) return fromAegis(json as unknown as AegisFile, password);
     if ("items" in json) return fromBitwarden(json);
     if ("accounts" in json) return from1Password(json as OnePasswordExport);

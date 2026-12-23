@@ -4,7 +4,12 @@ import { gcm } from "@noble/ciphers/aes.js";
 import { scrypt } from "@noble/hashes/scrypt.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { utf8 } from "./encoding";
-import { importCodes, parseMigrationLink, PasswordNeeded } from "./otp-import";
+import {
+  importCodes,
+  missingParts,
+  parseMigrationLink,
+  PasswordNeeded,
+} from "./otp-import";
 import {
   currentOtp,
   normalizeOtp,
@@ -20,22 +25,43 @@ const SHA512_KEY = toBase32(
 );
 
 test("RFC 6238 appendix B vectors", () => {
-  const cases: [string, string, number, string][] = [
-    [SHA1_KEY, "SHA1", 59, "94287082"],
-    [SHA1_KEY, "SHA1", 1111111109, "07081804"],
-    [SHA1_KEY, "SHA1", 20000000000, "65353130"],
-    [SHA256_KEY, "SHA256", 59, "46119246"],
-    [SHA256_KEY, "SHA256", 1234567890, "91819424"],
-    [SHA512_KEY, "SHA512", 59, "90693936"],
-    [SHA512_KEY, "SHA512", 2000000000, "38618901"],
-  ];
-  for (const [key, algorithm, time, code] of cases) {
-    const params = parseOtp(
-      `otpauth://totp/x?secret=${key}&digits=8&algorithm=${algorithm}`,
-    );
-    assert.ok(params);
-    assert.equal(otpCodeAt(params, time), code);
+  const keys = { SHA1: SHA1_KEY, SHA256: SHA256_KEY, SHA512: SHA512_KEY };
+  const cases = [
+    [59, "94287082", "46119246", "90693936"],
+    [1111111109, "07081804", "68084774", "25091201"],
+    [1111111111, "14050471", "67062674", "99943326"],
+    [1234567890, "89005924", "91819424", "93441116"],
+    [2000000000, "69279037", "90698825", "38618901"],
+    [20000000000, "65353130", "77737706", "47863826"],
+  ] as const;
+  for (const [time, ...codes] of cases) {
+    for (const [index, algorithm] of (["SHA1", "SHA256", "SHA512"] as const).entries()) {
+      const link = `otpauth://totp/x?secret=${keys[algorithm]}&digits=8&algorithm=${algorithm}`;
+      assert.equal(otpCodeAt(parseOtp(link)!, time), codes[index], `${algorithm} at ${time}`);
+    }
   }
+});
+
+test("other periods, digits and algorithm names", () => {
+  const at = (query: string, time: number) =>
+    otpCodeAt(parseOtp(`otpauth://totp/x?secret=${SHA1_KEY}&${query}`)!, time);
+  // Step 1 of the RFC table covers seconds 30-59. With other periods it covers other seconds.
+  assert.equal(at("digits=8&period=60", 60), "94287082");
+  assert.equal(at("digits=8&period=60", 119), "94287082");
+  assert.equal(at("digits=8&period=15", 29), "94287082");
+  assert.equal(at("digits=7", 59), "4287082");
+  assert.equal(
+    currentOtp(`otpauth://totp/x?secret=${SHA1_KEY}&period=60`, 70_000)?.left,
+    50,
+  );
+  const sha256 = (name: string) =>
+    otpCodeAt(
+      parseOtp(`otpauth://totp/x?secret=${SHA256_KEY}&digits=8&algorithm=${name}`)!,
+      59,
+    );
+  assert.equal(sha256("SHA-256"), "46119246");
+  assert.equal(sha256("HmacSHA256"), "46119246");
+  assert.equal(parseOtp(`otpauth://totp/x?secret=${SHA1_KEY}&algorithm=MD5`), null);
 });
 
 test("bare keys, labels and bad values", () => {
@@ -120,6 +146,24 @@ test("Google Authenticator export QR code", () => {
   assert.equal(example?.issuer, "Example");
   assert.equal(example?.account, "me");
   assert.equal(otpCodeAt(parseOtp(example!.otp)!, 59), "94287082");
+});
+
+test("an export in several QR codes says which are missing", () => {
+  const part = (index: number, id = 7) => ({ id, index, size: 3 });
+  assert.deepEqual(missingParts([part(0), part(0)]), { read: 1, total: 3 });
+  assert.equal(missingParts([part(2), part(0), part(1)]), null);
+  assert.equal(missingParts([]), null);
+  const link = `otpauth-migration://offline?data=${encodeURIComponent(
+    Buffer.from([...intField(3, 3), ...intField(4, 1), ...intField(5, 7)]).toString("base64"),
+  )}`;
+  assert.deepEqual(parseMigrationLink(link).part, part(1));
+});
+
+test("a damaged file gives an error without its contents", async () => {
+  await assert.rejects(importCodes('{"items": [JBSWY3DPEHPK3PXP'), (error: Error) => {
+    assert.doesNotMatch(error.message, /JBSW/);
+    return true;
+  });
 });
 
 test("Bitwarden JSON and CSV", async () => {

@@ -91,9 +91,10 @@ export function parseOtp(value: string): OtpParams | null {
     } else if (key === "issuer" && raw) {
       params.issuer = raw.trim();
     } else if (key === "algorithm") {
-      const name = raw.toUpperCase();
-      params.algorithm =
-        name === "SHA256" || name === "SHA512" ? name : "SHA1";
+      // Some apps write "SHA-256" or "HmacSHA256". An unknown name fails: SHA1 would show wrong codes.
+      const name = raw.toUpperCase().replace(/^HMAC|-/g, "") || "SHA1";
+      if (name !== "SHA1" && name !== "SHA256" && name !== "SHA512") return null;
+      params.algorithm = name;
     } else if (key === "digits") {
       const digits = Number(raw);
       if (!Number.isInteger(digits) || digits < 6 || digits > 10) return null;

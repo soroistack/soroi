@@ -1,12 +1,20 @@
-import type { ImportedCode, ItemData } from "@soroi/secrets-crypto";
+import type {
+  ExportPart,
+  ImportedCode,
+  ImportResult,
+  ItemData,
+} from "@soroi/secrets-crypto";
 import type { DecryptedItem } from "~/features/items/items-client";
 import { useMemo, useRef, useState } from "react";
 import {
   importCodes,
   itemFromCode,
+  itemWithCode,
   matchItem,
+  missingParts,
+  otpField,
+  otpKey,
   parseMigrationLink,
-  parseOtp,
   PasswordNeeded,
   withCode,
 } from "@soroi/secrets-crypto";
@@ -19,8 +27,6 @@ import { QrScanner } from "~/features/otp/components/QrScanner";
 import { decodeQrImage, imageFromClipboard } from "~/features/otp/qr-decode";
 
 type Target = "new" | "skip" | string;
-
-const secretOf = (otp: string) => parseOtp(otp)?.secret.join(",") ?? otp;
 
 export function ImportCodes({
   items,
@@ -45,6 +51,7 @@ export function ImportCodes({
   });
   const { codes, targets } = list;
   const [skipped, setSkipped] = useState(0);
+  const [parts, setParts] = useState<ExportPart[]>([]);
   const [scanning, setScanning] = useState(false);
   const [locked, setLocked] = useState<{
     name: string;
@@ -65,21 +72,25 @@ export function ImportCodes({
     [items],
   );
 
-  // Adds codes the list does not have yet. Each item gets at most one code by default.
+  // Adds codes the list does not have yet. Each item gets at most one code by default, and a
+  // code the vault already holds is not imported again.
   // Functional updates: several QR images arrive one after another from the same render.
-  function add(found: { codes: ImportedCode[]; skipped: number }) {
+  function add(found: ImportResult) {
     setSkipped((count) => count + found.skipped);
+    const { part } = found;
+    if (part) setParts((current) => [...current, part]);
     setError(null);
     setList((current) => {
-      const known = new Set(current.codes.map((code) => secretOf(code.otp)));
+      const known = new Set(current.codes.map((code) => otpKey(code.otp)));
       const fresh = found.codes.filter((code) => {
-        const key = secretOf(code.otp);
+        const key = otpKey(code.otp);
         if (known.has(key)) return false;
         known.add(key);
         return true;
       });
       const used = new Set(current.targets);
       const nextTargets = fresh.map((code) => {
+        if (itemWithCode(code, logins)) return "skip";
         const free = logins.filter((login) => !used.has(login.id));
         const match = matchItem(code, free);
         if (match) used.add(match);
@@ -142,8 +153,10 @@ export function ImportCodes({
   async function run() {
     setSaving(true);
     let done = 0;
+    let at = 0;
     try {
       for (const [index, code] of codes.entries()) {
+        at = index;
         const target = targets[index];
         if (!target || target === "skip") continue;
         const login = logins.find((entry) => entry.id === target);
@@ -162,8 +175,9 @@ export function ImportCodes({
       toast.success(`Imported ${done} 2FA ${done === 1 ? "code" : "codes"}`);
       onClose();
     } catch (cause) {
+      setList({ codes: codes.slice(at), targets: targets.slice(at) });
       setError(
-        `${(cause as Error).message} ${done} of the codes were saved before this.`,
+        `${(cause as Error).message} ${done} of the codes were saved before this. The rest are still in the list.`,
       );
     } finally {
       setSaving(false);
@@ -171,6 +185,7 @@ export function ImportCodes({
   }
 
   const count = targets.filter((target) => target !== "skip").length;
+  const missing = missingParts(parts);
 
   return (
     <Modal title="Import 2FA codes" onClose={onClose} wide>
@@ -274,50 +289,64 @@ export function ImportCodes({
           </form>
         ) : null}
         {error ? <p className="text-danger text-sm">{error}</p> : null}
+        {missing ? (
+          <p className="text-sm">
+            {missing.read} of {missing.total} QR codes read. Read the others
+            too, their codes are not in the list yet.
+          </p>
+        ) : null}
         {codes.length > 0 ? (
           <ul className="bg-canvas rounded-control flex flex-col px-3 py-1">
-            {codes.map((code, index) => (
-              <li
-                key={code.otp}
-                className="flex flex-wrap items-center gap-3 py-2"
-              >
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-medium">
-                    {code.issuer || code.name || "No issuer"}
-                  </span>
-                  <span className="text-fg-muted text-caption truncate">
-                    {code.account || " "}
-                  </span>
-                </div>
-                <OtpCode value={code.otp} />
-                <select
-                  value={targets[index]}
-                  onChange={(event) => pick(index, event.target.value)}
-                  aria-label={`Where to put the ${code.issuer} code`}
-                  className={cn(
-                    inputClasses,
-                    "bg-surface text-fg h-9 w-56 text-sm",
-                  )}
+            {codes.map((code, index) => {
+              const held = itemWithCode(code, logins);
+              return (
+                <li
+                  key={code.otp}
+                  className="flex flex-wrap items-center gap-3 py-2"
                 >
-                  <option value="new" className="bg-surface text-fg">
-                    New login item
-                  </option>
-                  <option value="skip" className="bg-surface text-fg">
-                    Do not import
-                  </option>
-                  {logins.map((login) => (
-                    <option
-                      key={login.id}
-                      value={login.id}
-                      className="bg-surface text-fg"
-                    >
-                      Add to {login.data.name}
-                      {login.data.username ? ` (${login.data.username})` : ""}
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-medium">
+                      {code.issuer || code.name || "No issuer"}
+                    </span>
+                    <span className="text-fg-muted text-caption truncate">
+                      {[code.account, held && `already in ${held.data.name}`]
+                        .filter(Boolean)
+                        .join(" · ") || " "}
+                    </span>
+                  </div>
+                  <OtpCode value={code.otp} />
+                  <select
+                    value={targets[index]}
+                    onChange={(event) => pick(index, event.target.value)}
+                    aria-label={`Where to put the ${code.issuer} code`}
+                    className={cn(
+                      inputClasses,
+                      "bg-surface text-fg h-9 w-56 text-sm",
+                    )}
+                  >
+                    <option value="new" className="bg-surface text-fg">
+                      New login item
                     </option>
-                  ))}
-                </select>
-              </li>
-            ))}
+                    <option value="skip" className="bg-surface text-fg">
+                      Do not import
+                    </option>
+                    {logins.map((login) => (
+                      <option
+                        key={login.id}
+                        value={login.id}
+                        className="bg-surface text-fg"
+                      >
+                        {otpField(login.data)?.value
+                          ? "Replace the code in"
+                          : "Add to"}{" "}
+                        {login.data.name}
+                        {login.data.username ? ` (${login.data.username})` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </li>
+              );
+            })}
           </ul>
         ) : null}
         {skipped > 0 ? (

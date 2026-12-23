@@ -1,10 +1,25 @@
 // Where imported 2FA codes go: matching login items, or new ones. Web, phone and Authenticator share it.
 
 import type { ImportedCode } from "./otp-import";
+import { parseOtp } from "./totp";
 import type { ItemData, ItemField } from "./vault";
 
 export const otpField = (data: ItemData) =>
   data.fields.find((field) => field.type === "totp");
+
+/** The same for two links with one key, even when the names differ. */
+export const otpKey = (otp: string) => parseOtp(otp)?.secret.join(",") ?? otp;
+
+/** The login item that already holds this code. */
+export function itemWithCode<T extends { data: ItemData }>(
+  code: ImportedCode,
+  items: T[],
+) {
+  return items.find(({ data }) => {
+    const held = otpField(data)?.value;
+    return held !== undefined && otpKey(held) === otpKey(code.otp);
+  });
+}
 
 const squash = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -20,7 +35,8 @@ function hosts(urls: string[]) {
 
 /**
  * The login item a code most likely belongs to: the issuer names the item or its site,
- * and the account matches the username when both are set. Items with a code come last.
+ * and the account matches the username when both are set. Never an item with a code: a wrong
+ * match would replace a code the person still needs.
  */
 export function matchItem(
   code: ImportedCode,
@@ -30,7 +46,7 @@ export function matchItem(
   const account = code.account.trim().toLowerCase();
   if (!issuer) return null;
   const scored = items.flatMap(({ id, data }) => {
-    if (data.kind !== "login") return [];
+    if (data.kind !== "login" || otpField(data)?.value) return [];
     const name = squash(data.name);
     const sites = hosts(data.urls);
     const codeSites = hosts(code.urls ?? []);
@@ -44,10 +60,7 @@ export function matchItem(
     if (!named) return [];
     const username = data.username.trim().toLowerCase();
     if (account && username && account !== username) return [];
-    let score = 1;
-    if (account && username === account) score += 2;
-    if (!otpField(data)) score += 1;
-    return [{ id, score }];
+    return [{ id, score: account && username === account ? 2 : 1 }];
   });
   scored.sort((a, b) => b.score - a.score);
   return scored[0]?.id ?? null;
