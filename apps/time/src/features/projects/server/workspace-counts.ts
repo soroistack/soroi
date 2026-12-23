@@ -8,7 +8,12 @@ export async function projectCounts(workspaceIds: string[]) {
   const rows = await db
     .select({ workspaceId: project.workspaceId, items: count() })
     .from(project)
-    .where(and(inArray(project.workspaceId, workspaceIds), isNull(project.archivedAt)))
+    .where(
+      and(
+        inArray(project.workspaceId, workspaceIds),
+        isNull(project.archivedAt),
+      ),
+    )
     .groupBy(project.workspaceId);
   return new Map(rows.map((row) => [row.workspaceId, row.items]));
 }

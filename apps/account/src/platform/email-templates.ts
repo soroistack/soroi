@@ -22,10 +22,21 @@ export const emailTemplates: Templates = {
     email(`Confirm your new e-mail for ${appName}`, "new e-mail", [
       "Open the link to use this address for your account. The link works for 24 hours.",
       { button: "Confirm new e-mail", url },
+      "If you did not ask for this, ignore this e-mail.",
     ]),
   emailChanged: ({ appName, newEmail }) =>
     email(`Your ${appName} e-mail changed`, "e-mail", [
       `Your account now uses ${newEmail}.`,
+      "If you did not do this, contact support at once.",
+    ]),
+  emailAdded: ({ appName, newEmail }) =>
+    email(`An e-mail was added to your ${appName} account`, "added", [
+      `${newEmail} now belongs to your account and can sign in with your password.`,
+      "If you did not do this, change your password and remove it in your settings at once.",
+    ]),
+  emailRemoved: ({ appName, email: removed }) =>
+    email(`An e-mail was removed from a ${appName} account`, "removed", [
+      `${removed} no longer belongs to the account and cannot sign in to it.`,
       "If you did not do this, contact support at once.",
     ]),
   passwordChanged: ({ appName }) =>
