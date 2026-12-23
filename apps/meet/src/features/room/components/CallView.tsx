@@ -2,8 +2,7 @@ import type { JoinedCall } from "~/features/room/components/Lobby";
 import { LiveKitRoom, RoomAudioRenderer } from "@livekit/components-react";
 import { DisconnectReason } from "livekit-client";
 import { toast } from "sonner";
-import { CallBody } from "~/features/notes/components/CallBody";
-import { CallTopBar } from "~/features/room/components/CallTopBar";
+import { CallBody } from "~/features/summary/components/CallBody";
 
 export function CallView({
   call,
@@ -45,8 +44,7 @@ export function CallView({
       }
       className="flex h-dvh flex-col"
     >
-      <CallTopBar title={title} code={code} />
-      <CallBody call={call} code={code} member={member} />
+      <CallBody call={call} title={title} code={code} member={member} />
       <RoomAudioRenderer />
     </LiveKitRoom>
   );

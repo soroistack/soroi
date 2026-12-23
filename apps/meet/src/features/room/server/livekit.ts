@@ -146,7 +146,7 @@ export async function peopleInRoom(meetingId: string) {
   }
 }
 
-// False also when LiveKit does not answer.
+// Null when LiveKit does not answer.
 export async function isInRoom(meetingId: string, identity: string) {
   try {
     const { participants = [] } = (await roomService(
@@ -157,6 +157,6 @@ export async function isInRoom(meetingId: string, identity: string) {
     return participants.some((person) => person.identity === identity);
   } catch (error) {
     console.warn("Could not read the people in the LiveKit room", error);
-    return false;
+    return null;
   }
 }

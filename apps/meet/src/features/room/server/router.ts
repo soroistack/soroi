@@ -6,13 +6,13 @@ import { CODE_PATTERN } from "~/features/meetings/code";
 import { guestName, meetingTitle } from "~/features/meetings/meeting-input";
 import { markJoined, meetingByCode } from "~/features/meetings/server/service";
 import { memberRole } from "~/features/members/server/members";
-import {
-  addPerson,
-  alwaysTranscribes,
-  joinCall,
-} from "~/features/notes/server/service";
-import { signTicket } from "~/features/notes/server/ticket";
 import { joinToken } from "~/features/room/server/livekit";
+import {
+  joinCall,
+  NO_SETTINGS,
+  settingsOf,
+} from "~/features/summary/server/service";
+import { signTicket } from "~/features/summary/server/ticket";
 import { auth } from "~/platform/auth";
 import { env } from "~/platform/env";
 import { createTRPCRouter, publicProcedure } from "~/platform/trpc";
@@ -65,20 +65,23 @@ export const roomRouter = createTRPCRouter({
         name: input.name,
         guest,
       });
-      const { id: callId } = await joinCall(ctx.db, row.id, {
-        transcribe: viewer ? await alwaysTranscribes(ctx.db, viewer.id) : false,
-      });
-      await addPerson(ctx.db, { identity, callId, guest });
+      const settings = viewer?.member
+        ? await settingsOf(ctx.db, viewer.id)
+        : null;
+      const { id: callId } = await joinCall(
+        ctx.db,
+        row.id,
+        settings ?? NO_SETTINGS,
+      );
       await markJoined(ctx.db, row.id);
       return {
         serverUrl: env.LIVEKIT_URL,
         token,
         identity,
         ticket: signTicket({
-          kind: "person",
           callId,
           identity,
-          // Guests pick any name, so the transcript says who is one.
+          // Guests pick any name, so the AI must see who is one.
           name: guest ? `${input.name} (guest)` : input.name,
         }),
       };

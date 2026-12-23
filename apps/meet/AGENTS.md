@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Meet is lean on purpose (KAA-78): meetings with a link, guests with a name, camera, microphone, screen share, a participant grid, planned meetings that go to Soroi Calendar, a transcript, a whiteboard that people's own AI draws (KAA-174), and MCP tools. No chat, recording, lobby or waiting room, breakout rooms, phone dial-in or end-to-end encryption without a decision by the owner. AI works only through the MCP tools.
+Meet is lean on purpose (KAA-78): meetings with a link, guests with a name, camera, microphone, screen share, a participant grid, planned meetings that go to Soroi Calendar, an AI summary with a whiteboard that people's own AI writes during the call (KAA-174), and MCP tools. No chat, recording, transcript, lobby or waiting room, breakout rooms, phone dial-in or end-to-end encryption without a decision by the owner. AI works only through the MCP tools.
 
 ## Structure
 
@@ -16,7 +16,7 @@ Meet is lean on purpose (KAA-78): meetings with a link, guests with a name, came
 - One React component per `.tsx` file, routes included. Plain functions, no classes.
 - UI code imports only types from `server/`.
 - Page data comes from route loaders and `useSuspenseQuery`. Effects only for media: the lobby's preview (`use-media-preview.ts`, plain `getUserMedia`) and speech to text (`use-speech.ts`).
-- LiveKit's browser code stays out of the server build. `CallView` loads lazily when someone joins and only in the browser (`import.meta.env.SSR` branch in `RoomPage`); nothing else imports `livekit-client` or `@livekit/components-react`. With LiveKit in both builds the build ran out of memory under Deploy's 2 GB builder.
+- LiveKit's browser code stays out of the server build. `CallView` loads lazily when someone joins and only in the browser (`import.meta.env.SSR` branch in `RoomPage`); only components that `CallView` loads import `livekit-client` or `@livekit/components-react`. With LiveKit in both builds the build ran out of memory under Deploy's 2 GB builder.
 - The server does not use `livekit-server-sdk` for the same reason. `server/livekit.ts` signs LiveKit's HS256 tokens itself and calls the RoomService over Twirp JSON with `fetch`.
 
 ## Data rules
@@ -27,13 +27,16 @@ Meet is lean on purpose (KAA-78): meetings with a link, guests with a name, came
 - `room.lookup` and `room.join` are public procedures. `join` gives a LiveKit token for 10 minutes; a call goes on after it expires. The LiveKit room name is the meeting id. Each join gets its own identity (`<user id or guest>-<random>`), so one person can join from two tabs.
 - The token's metadata says `{ guest }`. Tiles show "Guest" for people who are not members of the meeting's workspace.
 - A planned meeting has both `starts_at` and `ends_at`, at most 12 hours apart; an instant one has neither. Planned meetings that have not ended list first. The link works at any time.
-- `features/notes` holds the transcript and the whiteboard. A link is used again and again, so they belong to a `call` (from the first person in until the room is empty, `joinCall`), never to the meeting: a guest must not reach the words of an earlier call.
-- Nobody reads along unseen. A ticket works only while LiveKit shows its person in the room (`inCall`, `call_person`). Guests and their AI get the lines from when they came until they left, never the ones before or after. Workspace members read all of it on the notes page.
+- `features/summary` holds the AI summary: plain text and a whiteboard. A link is used again and again, so they belong to a `call` (from the first person in until the room is empty, `joinCall`), never to the meeting.
+- Hosts are the members of the meeting's workspace. Any host turns the summary on or off, and only hosts open it, in the call and later on the meeting's page. It covers what was said before a guest came, so guests see only the AI's tile and "AI summary is on". Nobody is asked to confirm; the note stays visible while it is on.
+- `call.summary_on` is null until someone chooses. "Always turn the AI summary on" (`person`) sets it only while it is null, so it never undoes a host who turned it off.
+- There is no transcript. What people say (`call_line`) is shown to nobody, only the writing agent reads it, and `server-plugins/forget-words.ts` deletes it after 24 hours.
+- Meet runs no speech model. While the summary is on, each person's browser turns their own microphone track into text (Web Speech API) and sends the final sentences. Chrome and others send the sound to their maker's service, except when the on-device model is installed. Phones are out: there the recognizer takes the microphone from the call. One call has one language, picked by a host.
+- `room.join` gives a ticket (`summary/server/ticket.ts`, HMAC with `AUTH_SECRET`, 24 hours) for one call. It proves who speaks. Words count only while LiveKit shows that person in the room; when LiveKit does not answer, they count.
 - A name and a sentence are one line of text (`oneLine`), and a guest's name ends in "(guest)", so nobody can write lines in another person's name.
-- `room.join` also gives a ticket (`notes/server/ticket.ts`, HMAC with `AUTH_SECRET`, 24 hours). It opens one call. The "person" ticket is for the browser; the "agent" ticket is the MCP link `/mcp/<ticket>` with two tools, `read_transcript` and `update_whiteboard`. It cannot speak and reaches nothing else.
-- Meet runs no speech model. Each person's browser turns their own microphone track into text (Web Speech API) and sends the final sentences. Chrome and others send the sound to their maker's service, so nobody's words are written before they click "Write my words" in that call (the choice is not remembered), and the bar stays visible while the transcript is on. The browser's on-device model is used when it is already installed. Phones are out: there the recognizer takes the microphone from the call.
-- The whiteboard is data (`notes/board.ts`: notes, flow, table) and the layout places it. An agent sends the whole board with the revision it read; an older revision is refused with the current board, so two agents do not overwrite each other. Agents draw only while a person has the whiteboard on.
-- Open calls poll `notes.live` every 2 seconds. An agent follows a call with `read_transcript` and `wait_seconds` (25 at most; Account's relay stops at 60).
+- One agent writes a call at a time (`claimCall`, by MCP connection). Another one may go on when it is silent for 2 minutes. An agent follows a call with `follow_call` and `wait_seconds` (25 at most; Account's relay stops at 60), then uses `write_summary` (the whole text) and `draw_whiteboard` (adds, replaces or removes shapes by id).
+- The whiteboard is a list of shapes (`summary/board.ts`). `board-drawing.ts` turns them into hand-drawn SVG with roughjs, view only. Not Excalidraw: it looks the same, but its bundle runs the build out of memory under Deploy's 2 GB builder.
+- Open calls poll `summary.live` every 2 seconds.
 - Calendar's Place field lists the person's meetings. Meet's release grants `soroi_calendar` select on the `meet.meeting` columns it reads (`scripts/release.ts`). Keep those columns, or change both apps.
 - Calendar link: the Calendar button opens `calendar.<domain>/?title=&start=&end=&place=<link>`; Calendar fills in a new event and shows Join for a place that is a link. Meet never writes Calendar's tables. Agents do the same with `create_meeting`, then `calendar_create_event` with the link as `location`.
 - "In the call" counts come from LiveKit's server API (`listRooms`, 2 s timeout). When LiveKit is down the list still loads, with no counts.

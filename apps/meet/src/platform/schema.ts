@@ -1,7 +1,7 @@
 import * as meetings from "~/features/meetings/server/schema";
-import * as notes from "~/features/notes/server/schema";
+import * as summary from "~/features/summary/server/schema";
 
 export * from "~/features/meetings/server/schema";
-export * from "~/features/notes/server/schema";
+export * from "~/features/summary/server/schema";
 
-export const schema = { ...meetings, ...notes };
+export const schema = { ...meetings, ...summary };

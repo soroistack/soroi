@@ -28,7 +28,7 @@ export const meetingInput = z
 
 export type MeetingInput = z.input<typeof meetingInput>;
 
-// A line break in a name or a sentence would look like the words of someone else in a transcript.
+// A line break in a name or a sentence would look like the words of someone else to the AI that reads them.
 export const oneLine = (text: string) => text.replace(/[\s\p{Cc}]+/gu, " ");
 
 export const guestName = z
