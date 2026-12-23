@@ -54,13 +54,13 @@ describe("protocol", () => {
       message: "  The export does nothing  ",
       email: "",
       platform: "rust",
-      sdk: { name: "soroi-errors", version: "0.1.0" },
+      sdk: { name: "soroi-monitor", version: "0.1.0" },
       lastEventId: "0f8e3c2a-9b7d-4e1f-8a6c-5b4d3e2f1a0b",
     });
     const report = toNormalizedReport(parsed, receivedAt);
     expect(report.message).toBe("The export does nothing");
     expect(report.email).toBeNull();
-    expect(report.sdk).toBe("soroi-errors/0.1.0");
+    expect(report.sdk).toBe("soroi-monitor/0.1.0");
     expect(report.lastEventId).toBe("0f8e3c2a9b7d4e1f8a6c5b4d3e2f1a0b");
   });
 

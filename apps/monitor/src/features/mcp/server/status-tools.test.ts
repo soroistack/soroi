@@ -57,7 +57,7 @@ function call(
   params: unknown,
 ) {
   const token = signRelayToken(env.AUTH_SECRET, {
-    app: "errors",
+    app: "monitor",
     userId: person,
     workspaceId,
     access,
@@ -65,7 +65,7 @@ function call(
     clientName: "Claude Code",
   } satisfies RelayClaims);
   return handleMcpRequest(
-    new Request("http://errors.soroi.localhost/mcp", {
+    new Request("http://monitor.soroi.localhost/mcp", {
       method: "POST",
       headers: {
         authorization: `Bearer ${token}`,

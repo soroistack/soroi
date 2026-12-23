@@ -26,7 +26,7 @@ const API_TOKENS = [
   "grant select, insert, update, delete on auth.rate_limits to {role}",
 ];
 
-// Errors, Analytics and Issues check Soroi project keys from the SDK. They see the secret key's hash only.
+// Monitor, Analytics and Issues check Soroi project keys from the SDK. They see the secret key's hash only.
 // The update reads last_used_at in its WHERE, so select needs that column too.
 const PROJECT_KEYS = [
   "grant usage on schema keys to {role}",
@@ -53,7 +53,7 @@ const EXTRA: Partial<Record<string, string[]>> = {
   sheets: API_TOKENS,
   split: API_TOKENS,
   time: API_TOKENS,
-  errors: PROJECT_KEYS,
+  monitor: PROJECT_KEYS,
   analytics: PROJECT_KEYS,
   issues: PROJECT_KEYS,
   deploy: MANAGE_PROJECT_KEYS,

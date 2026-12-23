@@ -4,7 +4,7 @@ import type {
 } from "~/features/events/event-types";
 import { z } from "zod/v4";
 
-// The Hibi ingest protocol: one JSON event per POST to /api/<project>/events.
+// The Soroi Monitor ingest protocol: one JSON event per POST to /api/<project>/events.
 // Every SDK (JS, PHP, Python) sends this shape. It is also the HTTP API for other languages.
 
 const text = (max: number) =>

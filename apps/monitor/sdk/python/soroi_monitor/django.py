@@ -1,15 +1,15 @@
-"""Django: add "hibi.django.HibiMiddleware" to MIDDLEWARE and call hibi.init() in settings.py."""
+"""Django: add "soroi_monitor.django.MonitorMiddleware" to MIDDLEWARE and call soroi_monitor.init() in settings.py."""
 
 from django.core.exceptions import PermissionDenied, SuspiciousOperation
 from django.http import Http404
 
-import hibi
+import soroi_monitor
 
 # Django turns these into 404, 403 and 400 pages. They are not bugs.
 _CLIENT_ERRORS = (Http404, PermissionDenied, SuspiciousOperation)
 
 
-class HibiMiddleware:
+class MonitorMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
 
@@ -20,7 +20,7 @@ class HibiMiddleware:
         if isinstance(exception, _CLIENT_ERRORS):
             return None
         user = getattr(request, "user", None)
-        hibi.capture_exception(
+        soroi_monitor.capture_exception(
             exception,
             request={
                 "method": request.method,

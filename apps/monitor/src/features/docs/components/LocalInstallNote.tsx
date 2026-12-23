@@ -12,7 +12,7 @@ export function LocalInstallNote({ sdk }: { sdk: Guide["sdk"] }) {
   const command = {
     js: `npm install ${packages.js}`,
     python: `pip install ${packages.python}`,
-    php: `composer config repositories.hibi path ${packages.phpPath}\ncomposer require hibi/hibi-php:@dev`,
+    php: `composer config repositories.soroi-monitor path ${packages.phpPath}\ncomposer require soroi/monitor:@dev`,
   }[sdk];
   return (
     <div className="rounded-control border-accent/30 bg-accent/8 flex flex-col gap-2 border p-4">

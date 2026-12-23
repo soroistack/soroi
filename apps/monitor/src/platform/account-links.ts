@@ -8,6 +8,6 @@ export function accountUrl(path: string) {
 
 /** The account login page, sending the user back to this page of Errors afterwards. */
 export function accountLoginUrl(href: string) {
-  const back = new URL(href, appUrl("errors", SOROI_DOMAIN)).toString();
+  const back = new URL(href, appUrl("monitor", SOROI_DOMAIN)).toString();
   return accountUrl(`/login?next=${encodeURIComponent(back)}`);
 }

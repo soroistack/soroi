@@ -7,7 +7,7 @@ fn agent() -> &'static ureq::Agent {
         ureq::Agent::config_builder()
             .timeout_global(Some(Duration::from_secs(8)))
             .http_status_as_error(false)
-            .user_agent(concat!("soroi-errors-rust/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("soroi-monitor-rust/", env!("CARGO_PKG_VERSION")))
             .build()
             .into()
     })
@@ -24,7 +24,7 @@ pub(crate) fn post(url: &str, key: &str, body: &str) -> Sent {
     let result = agent()
         .post(url)
         .header("Content-Type", "application/json")
-        .header("X-Hibi-Key", key)
+        .header("X-Monitor-Key", key)
         .send(body);
     match result {
         Ok(response) => {

@@ -87,11 +87,11 @@ export type Platform = {
 };
 
 const SDK = { name: "soroi.js", version: "0.1.0" };
-const DEFAULT_URL = "https://errors.soroi.dev";
+const DEFAULT_URL = "https://monitor.soroi.dev";
 const MAX_EVENTS_PER_MINUTE = 30;
 // Headers that can hold secrets never leave the app.
 const SECRET_HEADERS =
-  /^(authorization|cookie|set-cookie|x-api-key|x-hibi-key|x-soroi-key|proxy-authorization)$/i;
+  /^(authorization|cookie|set-cookie|x-api-key|x-hibi-key|x-monitor-key|x-soroi-key|proxy-authorization)$/i;
 
 // The key goes in the URL for DSN keys and public keys, so browsers send no CORS preflight.
 // A secret key goes in a header, so it stays out of URL logs.
@@ -429,7 +429,7 @@ export function lastEventId() {
 }
 
 // Sends a bug report that a person wrote. It works even when automatic reports are off.
-// Resolves true when Soroi Errors stored it. It never throws.
+// Resolves true when Soroi Monitor stored it. It never throws.
 export async function sendReport(report: Report): Promise<boolean> {
   const target = reportTarget;
   const message = report.message?.trim();

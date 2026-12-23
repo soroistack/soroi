@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Hibi\Symfony;
+namespace Soroi\Monitor\Symfony;
 
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
-// Register it for the kernel.exception event (see the Symfony guide). It reads HIBI_DSN.
+// Register it for the kernel.exception event (see the Symfony guide). It reads SOROI_MONITOR_DSN.
 final class ExceptionListener
 {
     public function __construct(?string $dsn = null, ?string $environment = null)
     {
-        \Hibi\init([
-            'dsn' => $dsn ?? ($_ENV['HIBI_DSN'] ?? getenv('HIBI_DSN') ?: null),
+        \Soroi\Monitor\init([
+            'dsn' => $dsn ?? ($_ENV['SOROI_MONITOR_DSN'] ?? getenv('SOROI_MONITOR_DSN') ?: null),
             'environment' => $environment ?? ($_ENV['APP_ENV'] ?? null),
-            'release' => $_ENV['HIBI_RELEASE'] ?? null,
+            'release' => $_ENV['SOROI_MONITOR_RELEASE'] ?? null,
             'handlers' => false,
         ]);
     }
@@ -28,7 +28,7 @@ final class ExceptionListener
             return;
         }
         $request = $event->getRequest();
-        \Hibi\captureException($error, [
+        \Soroi\Monitor\captureException($error, [
             'request' => [
                 'method' => $request->getMethod(),
                 'url' => $request->getUri(),

@@ -32,7 +32,7 @@ export type HeaderWorkspaces = {
 // The top bar of every Soroi app: app switcher, app name, workspace, pages, then the person.
 // `nav` holds NavLinks for wide screens, `mobileNav` holds NavTabs for a second row on small ones.
 // `userMenuItems` adds the app's own entries to the avatar menu. "Ask a question" (Soroi Support,
-// see support-chat.ts) and "Report a bug" (when the app has a Soroi Errors project, see
+// see support-chat.ts) and "Report a bug" (when the app has a Soroi Monitor project, see
 // telemetry.ts) follow them.
 export function AppHeader({
   app,

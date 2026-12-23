@@ -28,6 +28,6 @@ export const Route = createFileRoute("/_app/")({
   head: ({ match }) =>
     match.context.viewer
       ? { meta: [{ title: "Latest errors and bug reports · Soroi Monitor" }] }
-      : landingHead("errors", SOROI_DOMAIN, landingShots),
+      : landingHead("monitor", SOROI_DOMAIN, landingShots),
   component: AllIssuesPage,
 });

@@ -7,7 +7,7 @@ import { definePlugin } from "nitro";
 import { SOROI_DOMAIN } from "../src/platform/suite-domain";
 
 export default definePlugin((nitroApp) => {
-  startServerErrors("errors", SOROI_DOMAIN);
+  startServerErrors("monitor", SOROI_DOMAIN);
   nitroApp.hooks.hook("error", (error, { event }) =>
     reportServerError(error, event?.req),
   );

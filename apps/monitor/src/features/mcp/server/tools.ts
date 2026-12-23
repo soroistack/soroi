@@ -134,7 +134,7 @@ export const tools: McpTool[] = [
         data: {
           id: row.id,
           dsn,
-          scriptTag: `<script src="${ctx.baseUrl}/hibi.js" data-dsn="${dsn}"></script>`,
+          scriptTag: `<script src="${ctx.baseUrl}/monitor.js" data-dsn="${dsn}"></script>`,
           setupUrl,
         },
       };

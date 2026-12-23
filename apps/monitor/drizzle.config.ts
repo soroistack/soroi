@@ -5,5 +5,5 @@ export default defineConfig({
   schema: "./src/platform/schema.ts",
   out: "./drizzle",
   casing: "snake_case",
-  dbCredentials: { url: process.env.DATABASE_PATH ?? ".data/hibi.db" },
+  dbCredentials: { url: process.env.DATABASE_PATH ?? ".data/monitor.db" },
 });

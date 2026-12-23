@@ -46,7 +46,7 @@ export const Route = createRootRouteWithContext<{
     ],
     scripts: [
       suiteRuntimeScript(),
-      ...telemetryScripts("errors", SOROI_DOMAIN),
+      ...telemetryScripts("monitor", SOROI_DOMAIN),
     ],
   }),
   component: RootDocument,

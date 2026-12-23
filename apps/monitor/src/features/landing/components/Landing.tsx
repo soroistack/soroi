@@ -6,7 +6,7 @@ import { SOROI_DOMAIN } from "~/platform/suite-domain";
 export function Landing() {
   return (
     <LandingPage
-      app="errors"
+      app="monitor"
       domain={SOROI_DOMAIN}
       signInHref={accountLoginUrl("/")}
       shots={landingShots}

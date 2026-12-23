@@ -117,7 +117,12 @@ export function CommandPalette({ pinnedApps }: { pinnedApps: SuiteAppId[] }) {
   const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = (value: string) =>
     words.every((word) => value.toLowerCase().includes(word));
-  const apps = useAppList("errors", SOROI_DOMAIN, pinnedApps, words.length > 0);
+  const apps = useAppList(
+    "monitor",
+    SOROI_DOMAIN,
+    pinnedApps,
+    words.length > 0,
+  );
   const rows: Row[] = [
     ...ACTIONS.filter((row) => matches(row.label)),
     ...(monitors.data ?? [])

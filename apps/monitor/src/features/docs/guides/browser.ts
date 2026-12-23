@@ -18,7 +18,7 @@ export const browserGuides: Guide[] = [
         text: "Put it in the <head>, before your own scripts. It catches errors and unhandled promise rejections, with clicks, navigation and fetch calls as breadcrumbs.",
         code: {
           language: "html",
-          code: `<script src="{BASE_URL}/hibi.js" data-dsn="{DSN}"></script>`,
+          code: `<script src="{BASE_URL}/monitor.js" data-dsn="{DSN}"></script>`,
         },
       },
       {
@@ -37,7 +37,7 @@ Errors.init({ dsn: "{DSN}" });`,
         code: {
           language: "js",
           code: `setTimeout(() => {
-  throw new Error("Soroi Errors test error");
+  throw new Error("Soroi Monitor test error");
 });`,
         },
       },
@@ -52,7 +52,7 @@ Errors.init({ dsn: "{DSN}" });`,
     steps: [
       install,
       {
-        title: "Start Soroi Errors before React",
+        title: "Start Soroi Monitor before React",
         text: "Errors that no error boundary catches are sent on their own. onCaughtError also sends the errors that your error boundaries catch.",
         code: {
           file: "src/main.tsx",
@@ -79,7 +79,7 @@ createRoot(document.getElementById("root")!, {
         title: "Send a test error",
         code: {
           language: "tsx",
-          code: `<button onClick={() => { throw new Error("Soroi Errors test error"); }}>
+          code: `<button onClick={() => { throw new Error("Soroi Monitor test error"); }}>
   Break the app
 </button>`,
         },
@@ -95,7 +95,7 @@ createRoot(document.getElementById("root")!, {
     steps: [
       install,
       {
-        title: "Start Soroi Errors and use its error handler",
+        title: "Start Soroi Monitor and use its error handler",
         text: "Vue catches errors in components itself, so they never reach the window. The errorHandler sends them.",
         code: {
           file: "src/main.ts",
@@ -129,7 +129,7 @@ app.mount("#app");`,
     steps: [
       install,
       {
-        title: "Start Soroi Errors",
+        title: "Start Soroi Monitor",
         code: {
           file: "src/main.ts",
           language: "ts",

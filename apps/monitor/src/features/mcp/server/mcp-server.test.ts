@@ -20,7 +20,7 @@ import { project } from "~/platform/schema";
 // Account sends tools/list and tools/call as the first request, without initialize.
 function rpc(method: string, params: Record<string, unknown>, token?: string) {
   return handleMcpRequest(
-    new Request("http://errors.soroi.localhost/mcp", {
+    new Request("http://monitor.soroi.localhost/mcp", {
       method: "POST",
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -40,7 +40,7 @@ const lastEventId = randomUUID().replaceAll("-", "");
 
 function claims(
   access: "read" | "write",
-  app: "errors" | "notes" = "errors",
+  app: "monitor" | "notes" = "monitor",
   workspace = workspaceId,
 ) {
   return {
@@ -74,7 +74,7 @@ async function call(
   await join(workspace);
   const token = signRelayToken(
     env.AUTH_SECRET,
-    claims("write", "errors", workspace),
+    claims("write", "monitor", workspace),
   );
   const response = await rpc("tools/call", { name, arguments: args }, token);
   const body = (await response.json()) as {
@@ -175,7 +175,7 @@ describe("MCP over the Soroi relay", () => {
       release: "shop@1.2.0",
       environment: "production",
       platform: "rust",
-      sdk: "soroi-errors/0.1.0",
+      sdk: "soroi-monitor/0.1.0",
       tags: { os: "linux" },
       breadcrumbs: [],
       lastEventId,

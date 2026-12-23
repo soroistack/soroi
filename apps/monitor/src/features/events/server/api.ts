@@ -18,7 +18,8 @@ import { project } from "~/platform/schema";
 export const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, X-Hibi-Key, X-Soroi-Key",
+  "Access-Control-Allow-Headers":
+    "Content-Type, X-Monitor-Key, X-Hibi-Key, X-Soroi-Key",
   "Access-Control-Max-Age": "86400",
 };
 
@@ -47,6 +48,8 @@ type Authorized = { projectId: string } | { response: Response };
 function authorizeDsn(request: Request, projectId: string): Authorized {
   // The browser SDK sends the key in the URL, so sendBeacon works without headers.
   const key =
+    request.headers.get("x-monitor-key") ??
+    // Apps released before the rename to Monitor send this header.
     request.headers.get("x-hibi-key") ??
     new URL(request.url).searchParams.get("key");
   const found = db
@@ -86,7 +89,7 @@ async function authorizeKey(request: Request): Promise<Authorized> {
     if (!found || found.workspaceId !== key.workspaceId) {
       return {
         response: json(
-          { error: `No Errors project "${named}" in the key's workspace.` },
+          { error: `No Monitor project "${named}" in the key's workspace.` },
           404,
         ),
       };

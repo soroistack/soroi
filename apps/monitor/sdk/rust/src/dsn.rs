@@ -1,4 +1,4 @@
-/// The parts of a DSN like `https://<key>@errors.soroi.dev/<project>`.
+/// The parts of a DSN like `https://<key>@monitor.soroi.dev/<project>`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Dsn {
     pub key: String,
@@ -40,15 +40,15 @@ mod tests {
 
     #[test]
     fn parses_a_dsn() {
-        let dsn = parse_dsn("https://abc123@errors.soroi.dev/soroi-notes").unwrap();
+        let dsn = parse_dsn("https://abc123@monitor.soroi.dev/soroi-notes").unwrap();
         assert_eq!(dsn.key, "abc123");
         assert_eq!(
             dsn.events_url,
-            "https://errors.soroi.dev/api/soroi-notes/events"
+            "https://monitor.soroi.dev/api/soroi-notes/events"
         );
         assert_eq!(
             dsn.reports_url,
-            "https://errors.soroi.dev/api/soroi-notes/reports"
+            "https://monitor.soroi.dev/api/soroi-notes/reports"
         );
     }
 
@@ -62,7 +62,7 @@ mod tests {
     fn refuses_broken_dsns() {
         for dsn in [
             "",
-            "errors.soroi.dev/shop",
+            "monitor.soroi.dev/shop",
             "ftp://k@host/shop",
             "https://host/shop",
             "https://k@host/",

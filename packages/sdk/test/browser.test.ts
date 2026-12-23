@@ -59,7 +59,7 @@ test("browser errors send the public key in the URL, so there is no preflight", 
   soroi.errors.captureException(new Error("click boom"));
   await soroi.errors.flush();
   const [call] = http.take();
-  assert.equal(call?.url, "https://errors.soroi.dev/api/sdk/events?project=web&key=pk_public");
+  assert.equal(call?.url, "https://monitor.soroi.dev/api/sdk/events?project=web&key=pk_public");
   assert.equal(call.headers["content-type"], "text/plain");
   assert.equal(call.headers["x-soroi-key"], undefined);
   const event = JSON.parse(call.body);
@@ -71,7 +71,7 @@ test("bug reports go to the reports endpoint", async () => {
   http.answer(Response.json({ id: 1 }));
   assert.equal(await soroi.errors.sendReport({ message: "The button does nothing" }), true);
   const [call] = http.take();
-  assert.equal(call?.url, "https://errors.soroi.dev/api/sdk/reports?project=web&key=pk_public");
+  assert.equal(call?.url, "https://monitor.soroi.dev/api/sdk/reports?project=web&key=pk_public");
 });
 
 test.after(() => GlobalRegistrator.unregister());

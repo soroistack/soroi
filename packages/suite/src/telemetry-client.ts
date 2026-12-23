@@ -1,4 +1,4 @@
-// Browser side of Soroi Errors and Analytics for Soroi's own apps, through @soroi/sdk.
+// Browser side of Soroi Monitor and Analytics for Soroi's own apps, through @soroi/sdk.
 // Call it from the app's client entry, before React hydrates.
 // The SDK comes from source, so the app builds need no extra package build step.
 import { analytics } from "../../sdk/src/analytics/index";

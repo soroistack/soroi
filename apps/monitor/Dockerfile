@@ -1,5 +1,5 @@
 # Builds Soroi Monitor (errors, uptime checks and status pages). The context is the repository root:
-# docker build -f apps/errors/Dockerfile .
+# docker build -f apps/monitor/Dockerfile .
 FROM oven/bun:1.4.4 AS auth
 WORKDIR /repo/packages/auth
 COPY packages/auth ./
@@ -18,10 +18,10 @@ COPY --from=auth /repo/packages/auth/packages/auth packages/auth/packages/auth
 RUN cd packages/suite && pnpm install --frozen-lockfile
 RUN cd packages/ui && pnpm install --frozen-lockfile
 RUN cd packages/sdk && pnpm install --frozen-lockfile
-WORKDIR /repo/apps/errors
-COPY apps/errors/package.json apps/errors/pnpm-lock.yaml apps/errors/pnpm-workspace.yaml ./
+WORKDIR /repo/apps/monitor
+COPY apps/monitor/package.json apps/monitor/pnpm-lock.yaml apps/monitor/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
-COPY apps/errors ./
+COPY apps/monitor ./
 ARG VITE_APP_ENV=production
 ENV VITE_APP_ENV=$VITE_APP_ENV
 ARG VITE_SOROI_DOMAIN=soroi.dev
@@ -32,9 +32,9 @@ RUN pnpm exec esbuild scripts/release.ts --bundle --platform=node --format=cjs -
 
 FROM node:24-bookworm-slim
 WORKDIR /app
-COPY --from=build /repo/apps/errors/.output ./.output
-COPY --from=build /repo/apps/errors/drizzle ./drizzle
-COPY --from=build /repo/apps/errors/drizzle-status ./drizzle-status
+COPY --from=build /repo/apps/monitor/.output ./.output
+COPY --from=build /repo/apps/monitor/drizzle ./drizzle
+COPY --from=build /repo/apps/monitor/drizzle-status ./drizzle-status
 ENV NODE_ENV=production APP_ENV=production VITE_APP_ENV=production PORT=3000
 # The SQLite file. Mount a volume at /data.
 RUN mkdir /data && chown node /data

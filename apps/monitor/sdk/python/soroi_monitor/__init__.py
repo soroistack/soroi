@@ -1,7 +1,7 @@
-"""Hibi error tracking for Python.
+"""Soroi Monitor error tracking for Python.
 
-    import hibi
-    hibi.init(dsn="https://<key>@<host>/<project>")
+    import soroi_monitor
+    soroi_monitor.init(dsn="https://<key>@<host>/<project>")
 """
 
 from __future__ import annotations
@@ -35,8 +35,8 @@ __all__ = [
     "is_enabled",
 ]
 
-SDK = {"name": "hibi.python", "version": "0.1.0"}
-SECRET_HEADERS = {"authorization", "cookie", "set-cookie", "x-api-key", "x-hibi-key", "proxy-authorization"}
+SDK = {"name": "soroi.python", "version": "0.1.0"}
+SECRET_HEADERS = {"authorization", "cookie", "set-cookie", "x-api-key", "x-monitor-key", "proxy-authorization"}
 MAX_EVENTS_PER_MINUTE = 30
 
 # Library code lives here. Frames from these folders are not the app's own code.
@@ -72,14 +72,14 @@ def init(
     before_send: Optional[Callable[[dict], Optional[dict]]] = None,
     handlers: bool = True,
 ) -> None:
-    """Starts Hibi. Reads HIBI_DSN when no dsn is given."""
+    """Starts Soroi Monitor. Reads SOROI_MONITOR_DSN when no dsn is given."""
     global _worker
-    dsn = (dsn or os.environ.get("HIBI_DSN") or "").strip()
+    dsn = (dsn or os.environ.get("SOROI_MONITOR_DSN") or "").strip()
     if not enabled or not dsn:
         return
     match = re.match(r"^(https?)://([^@/]+)@([^/]+)/([\w-]+)/?$", dsn)
     if not match:
-        print(f'[hibi] The DSN "{dsn}" is not valid. Copy it from the project\'s setup page.', file=sys.stderr)
+        print(f'[soroi monitor] The DSN "{dsn}" is not valid. Copy it from the project\'s setup page.', file=sys.stderr)
         return
     scheme, key, host, project = match.groups()
     _state.update(
@@ -87,14 +87,14 @@ def init(
         key=key,
         endpoint=f"{scheme}://{host}/api/{project}/events",
         options={
-            "release": release or os.environ.get("HIBI_RELEASE"),
-            "environment": environment or os.environ.get("HIBI_ENVIRONMENT"),
+            "release": release or os.environ.get("SOROI_MONITOR_RELEASE"),
+            "environment": environment or os.environ.get("SOROI_MONITOR_ENVIRONMENT"),
             "before_send": before_send,
         },
     )
     if _worker is None:
         # Events are sent from a background thread, so a slow network never blocks a request.
-        _worker = threading.Thread(target=_send_loop, name="hibi", daemon=True)
+        _worker = threading.Thread(target=_send_loop, name="soroi-monitor", daemon=True)
         _worker.start()
         atexit.register(flush)
     if handlers:
@@ -165,7 +165,7 @@ def _frames(error: BaseException) -> list[dict]:
                     "post": [clip(line) for line in lines[index + 1 : index + 6]],
                 }
         frames.append(frame)
-    # Python lists the oldest call first. Hibi wants the newest first.
+    # Python lists the oldest call first. Soroi Monitor wants the newest first.
     return list(reversed(frames))[:50]
 
 
@@ -233,10 +233,10 @@ def capture_exception(
     if error is None:
         return None
     # The same error often reaches two handlers, e.g. the framework and sys.excepthook.
-    if getattr(error, "__hibi_sent__", False):
+    if getattr(error, "__soroi_sent__", False):
         return None
     try:
-        error.__hibi_sent__ = True  # type: ignore[attr-defined]
+        error.__soroi_sent__ = True  # type: ignore[attr-defined]
     except AttributeError:
         pass
     return _send(
@@ -258,13 +258,13 @@ def _post(body: bytes) -> None:
     request = urllib.request.Request(
         _state["endpoint"],
         data=body,
-        headers={"Content-Type": "application/json", "X-Hibi-Key": _state["key"]},
+        headers={"Content-Type": "application/json", "X-Monitor-Key": _state["key"]},
         method="POST",
     )
     try:
         urllib.request.urlopen(request, timeout=3).close()
     except Exception as error:  # noqa: BLE001 - sending must never crash the app
-        print(f"[hibi] could not send an event: {error}", file=sys.stderr)
+        print(f"[soroi monitor] could not send an event: {error}", file=sys.stderr)
 
 
 def _send_loop() -> None:

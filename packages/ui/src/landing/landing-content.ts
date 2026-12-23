@@ -348,7 +348,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The sizes and export page in Soroi Posts",
     },
   },
-  errors: {
+  monitor: {
     title: "What breaks in your apps, in one place",
     lead: "Errors from inside your code, uptime checks from outside, and a public status page that tells your customers what you are fixing.",
     description:

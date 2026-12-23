@@ -21,8 +21,8 @@ export const serverJsGuides: Guide[] = [
       install,
       env,
       {
-        title: "Start Soroi Errors first",
-        text: "Put it at the top of the entry file. Uncaught errors and unhandled promise rejections are sent, then the process exits like it would without Soroi Errors.",
+        title: "Start Soroi Monitor first",
+        text: "Put it at the top of the entry file. Uncaught errors and unhandled promise rejections are sent, then the process exits like it would without Soroi Monitor.",
         code: {
           file: "index.js",
           language: "js",
@@ -113,14 +113,14 @@ app.addHook("onError", async (request, reply, error) => {
       {
         title: "Add the filter",
         code: {
-          file: "src/soroi-errors.filter.ts",
+          file: "src/soroi-monitor.filter.ts",
           language: "ts",
           code: `import { ArgumentsHost, Catch, HttpException } from "@nestjs/common";
 import { BaseExceptionFilter } from "@nestjs/core";
 import * as Errors from "@soroi/sdk/errors";
 
 @Catch()
-export class SoroiErrorsFilter extends BaseExceptionFilter {
+export class SoroiMonitorFilter extends BaseExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
     if (!(exception instanceof HttpException) || exception.getStatus() >= 500) {
       Errors.captureException(exception, { request: host.switchToHttp().getRequest() });
@@ -131,19 +131,19 @@ export class SoroiErrorsFilter extends BaseExceptionFilter {
         },
       },
       {
-        title: "Start Soroi Errors and use the filter",
+        title: "Start Soroi Monitor and use the filter",
         code: {
           file: "src/main.ts",
           language: "ts",
           code: `import { HttpAdapterHost, NestFactory } from "@nestjs/core";
 import * as Errors from "@soroi/sdk/errors";
 import { AppModule } from "./app.module";
-import { SoroiErrorsFilter } from "./soroi-errors.filter";
+import { SoroiMonitorFilter } from "./soroi-monitor.filter";
 
 Errors.init({ dsn: process.env.ERRORS_DSN! });
 
 const app = await NestFactory.create(AppModule);
-app.useGlobalFilters(new SoroiErrorsFilter(app.get(HttpAdapterHost).httpAdapter));
+app.useGlobalFilters(new SoroiMonitorFilter(app.get(HttpAdapterHost).httpAdapter));
 await app.listen(3000);`,
         },
       },
@@ -191,7 +191,7 @@ app.onError((error, c) => {
       { title: "Install", code: { language: "sh", code: "bun add soroi" } },
       env,
       {
-        title: "Start Soroi Errors and send server errors",
+        title: "Start Soroi Monitor and send server errors",
         code: {
           file: "server.ts",
           language: "ts",

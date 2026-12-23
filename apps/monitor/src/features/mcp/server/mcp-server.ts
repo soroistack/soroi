@@ -79,7 +79,7 @@ function createServer(ctx: ToolContext) {
 // Streamable HTTP in stateless mode. Only Soroi Account calls this: each POST carries a relay token
 // and gets a JSON response, with no initialize first.
 export async function handleMcpRequest(request: Request) {
-  const claims = relayClaimsFromRequest(request, env.AUTH_SECRET, "errors");
+  const claims = relayClaimsFromRequest(request, env.AUTH_SECRET, "monitor");
   if (!claims) return relayRefused();
   if (request.method !== "POST") {
     return new Response(null, { status: 405, headers: { Allow: "POST" } });
