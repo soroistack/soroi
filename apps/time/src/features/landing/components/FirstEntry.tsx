@@ -27,7 +27,7 @@ export function FirstEntry({ signInHref }: { signInHref: string }) {
         </span>
         <a
           href={signInHref}
-          className="rounded-control bg-accent text-accent-ink ml-auto inline-flex h-14 items-center px-8 text-base font-semibold transition-opacity duration-150 hover:opacity-85"
+          className="rounded-control bg-accent text-accent-ink ml-auto inline-flex h-14 items-center px-8 text-lg font-semibold transition-opacity duration-150 hover:opacity-85"
         >
           Sign in
         </a>
