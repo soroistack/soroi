@@ -54,12 +54,16 @@ export const defaultTemplates: Templates = {
       url,
     }),
   changeEmail: ({ appName, url }) =>
-    layout(`Confirm your new e-mail for ${appName}`, ["Open the link to use this address for your account. The link works for 24 hours."], {
+    layout(`Confirm your new e-mail for ${appName}`, ["Open the link to use this address for your account. The link works for 24 hours.", "If you did not ask for this, ignore this e-mail."], {
       label: "Confirm new e-mail",
       url,
     }),
   emailChanged: ({ appName, newEmail }) =>
     layout(`Your ${appName} e-mail changed`, [`Your account now uses ${newEmail}.`, "If you did not do this, contact support at once."]),
+  emailAdded: ({ appName, newEmail }) =>
+    layout(`An e-mail was added to your ${appName} account`, [`${newEmail} now belongs to your account and can sign in with your password.`, "If you did not do this, change your password and remove it in your settings at once."]),
+  emailRemoved: ({ appName, email }) =>
+    layout(`An e-mail was removed from a ${appName} account`, [`${email} no longer belongs to the account and cannot sign in to it.`, "If you did not do this, contact support at once."]),
   passwordChanged: ({ appName }) =>
     layout(`Your ${appName} password changed`, ["If you did not do this, reset your password at once."]),
   accountExists: ({ appName, url }) =>

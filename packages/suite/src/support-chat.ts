@@ -1,7 +1,7 @@
 import { appUrl } from "./urls";
 
 // "Ask a question" in every Soroi app opens the chat widget of Soroi's own inbox in Soroi Support.
-// Bug reports go to Soroi Errors instead (telemetry.ts).
+// Bug reports and ideas go to Soroi Issues instead (telemetry.ts).
 // The inbox key is public: it sits in the widget's script tag. Empty until the inbox exists on
 // support.soroi.dev; until then the menu item stays hidden.
 const SOROI_INBOX_KEY = "";

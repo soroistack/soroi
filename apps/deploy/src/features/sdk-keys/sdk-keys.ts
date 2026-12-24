@@ -5,7 +5,7 @@ export const SDK_KEY_PRODUCTS: {
   label: string;
   help: string;
 }[] = [
-  { id: "errors", label: "Errors", help: "Crash and bug reports. Public key." },
+  { id: "errors", label: "Errors", help: "Crashes and user feedback. Public key." },
   { id: "analytics", label: "Analytics", help: "Page views. Public key." },
   { id: "issues", label: "Issues", help: "Create issues. Secret key." },
   { id: "email", label: "Email", help: "Send e-mail. Secret key." },
