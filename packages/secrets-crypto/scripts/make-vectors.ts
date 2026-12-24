@@ -1,12 +1,16 @@
 import { bytesToHex } from "@noble/hashes/utils.js";
 import {
+  accountKemSeed,
+  accountRecipient,
   attestationObject,
   coseKey,
   deriveAuk,
   deriveRecoveryKey,
   fingerprint,
   formatKeyText,
+  inboxKemSeed,
   kdf,
+  kemPublicOf,
   KDF_PARAMS,
   newKeypair,
   newPasskey,
@@ -20,6 +24,7 @@ import {
   sealKeyset,
   sealSym,
   sealTo,
+  signKemBundle,
   signKeyBundle,
   toB64url,
   type AccountKeys,
@@ -42,6 +47,7 @@ const recipientPrivate = fill(0x80, 32);
 const ephemeralPrivate = fill(0xa0, 32);
 const encPrivate = fill(0xc0, 32);
 const sigPrivate = fill(0xe0, 32);
+const kemRandom = fill(0xd0, 32);
 
 const keys: AccountKeys = {
   encPrivate,
@@ -129,12 +135,36 @@ const vectors = {
     context: "test:sealed",
     plaintextUtf8: "for your eyes only",
     boxed: sealTo(
-      recipient.publicKey,
+      recipient,
       "for your eyes only",
       "test:sealed",
       newKeypair(ephemeralPrivate),
       nonce,
     ),
+  },
+  sealHybrid: {
+    recipientPrivate: bytesToHex(encPrivate),
+    kemSeed: bytesToHex(accountKemSeed(keys)),
+    kemPublic: bytesToHex(kemPublicOf(accountKemSeed(keys))),
+    ephemeralPrivate: bytesToHex(ephemeralPrivate),
+    kemRandom: bytesToHex(kemRandom),
+    nonce: bytesToHex(nonce),
+    context: "test:hybrid",
+    plaintextUtf8: "for your eyes only, in 2050 too",
+    boxed: sealTo(
+      accountRecipient(keys),
+      "for your eyes only, in 2050 too",
+      "test:hybrid",
+      newKeypair(ephemeralPrivate),
+      nonce,
+      kemRandom,
+    ),
+  },
+  inboxKem: {
+    vaultKey: bytesToHex(symKey),
+    vaultId: itemRef.vaultId,
+    keyVersion: 2,
+    seed: bytesToHex(inboxKemSeed(symKey, itemRef.vaultId, 2)),
   },
   keyset: {
     auk: bytesToHex(auk),
@@ -155,6 +185,7 @@ const vectors = {
     encPublic: bytesToHex(keys.encPublic),
     signature: signKeyBundle(keys, accountId),
     fingerprint: fingerprint(keys.sigPublic),
+    kemSignature: signKemBundle(keys, accountId),
   },
   item: {
     vaultKey: bytesToHex(symKey),

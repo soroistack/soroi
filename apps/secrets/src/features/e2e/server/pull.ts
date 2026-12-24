@@ -81,6 +81,7 @@ export async function pullVaults(
             keyVersion: key.keyVersion,
             inboxPublic: key.inboxPublic,
             inboxPrivate: key.inboxPrivate,
+            inboxKemPublic: key.inboxKemPublic,
             previousKey: key.previousKey,
             myGrant:
               mine.find((grant) => grant.keyVersion === key.keyVersion)
@@ -126,6 +127,8 @@ async function membersWithoutKey(db: DbOrTx, vaultIds: string[]) {
       encPublic: e2eAccount.encPublic,
       sigPublic: e2eAccount.sigPublic,
       keyBundleSig: e2eAccount.keyBundleSig,
+      kemPublic: e2eAccount.kemPublic,
+      kemSig: e2eAccount.kemSig,
     })
     .from(projectAccess)
     .innerJoin(project, eq(project.id, projectAccess.projectId))

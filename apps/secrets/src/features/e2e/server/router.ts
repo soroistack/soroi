@@ -1,8 +1,8 @@
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod/v4";
 import { logActivity } from "~/features/activity/server/log";
-import { b64, sealedBox, symBox } from "~/features/e2e/e2e-input";
+import { b64, kemKey, sealedBox, symBox } from "~/features/e2e/e2e-input";
 import { devicesRouter } from "~/features/e2e/server/devices-router";
 import { e2eProcedure } from "~/features/e2e/server/e2e-procedure";
 import { pullVaults } from "~/features/e2e/server/pull";
@@ -13,6 +13,7 @@ import {
   vaultAccess,
 } from "~/features/e2e/server/vault-access";
 import {
+  device,
   e2eAccount,
   item,
   itemVersion,
@@ -28,9 +29,13 @@ const accountFields = z.object({
   encPublic: b64,
   sigPublic: b64,
   keyBundleSig: b64,
+  kemPublic: kemKey.optional(),
+  kemSig: b64.optional(),
   keyset: symBox,
   recoveryKeyset: symBox,
 });
+
+const DEVICE_IN_USE_MS = 30 * 24 * 60 * 60 * 1000;
 
 const keyGrant = z.object({ userId: z.uuid(), sealed: sealedBox });
 
@@ -119,6 +124,40 @@ export const e2eRouter = createTRPCRouter({
           .where(eq(e2eAccount.userId, ctx.user.id));
         return { ok: true };
       }),
+
+    // Waits while a device in use runs an app that cannot open `s2.` boxes. A device that calls this can.
+    addKem: e2eProcedure
+      .input(z.object({ kemPublic: kemKey, kemSig: b64 }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.tokenId) {
+          await ctx.db
+            .update(device)
+            .set({ hybrid: true })
+            .where(eq(device.tokenId, ctx.tokenId));
+        }
+        const [old] = await ctx.db
+          .select({ id: device.id })
+          .from(device)
+          .where(
+            and(
+              eq(device.userId, ctx.user.id),
+              ne(device.platform, "web"),
+              eq(device.hybrid, false),
+              isNull(device.revokedAt),
+              gt(
+                device.lastSeenAt,
+                new Date(Date.now() - DEVICE_IN_USE_MS),
+              ),
+            ),
+          )
+          .limit(1);
+        if (old) return { ok: false };
+        await ctx.db
+          .update(e2eAccount)
+          .set({ ...input, updatedAt: new Date() })
+          .where(eq(e2eAccount.userId, ctx.user.id));
+        return { ok: true };
+      }),
   }),
 
   people: createTRPCRouter({
@@ -132,6 +171,8 @@ export const e2eRouter = createTRPCRouter({
             encPublic: e2eAccount.encPublic,
             sigPublic: e2eAccount.sigPublic,
             keyBundleSig: e2eAccount.keyBundleSig,
+            kemPublic: e2eAccount.kemPublic,
+            kemSig: e2eAccount.kemSig,
           })
           .from(e2eAccount)
           .where(inArray(e2eAccount.userId, input.userIds));
@@ -218,6 +259,7 @@ export const e2eRouter = createTRPCRouter({
           name: vaultName,
           inboxPublic: b64,
           inboxPrivate: symBox,
+          inboxKemPublic: kemKey.optional(),
           myGrant: sealedBox,
         }),
       )
@@ -269,6 +311,7 @@ export const e2eRouter = createTRPCRouter({
             keyVersion: 1,
             inboxPublic: input.inboxPublic,
             inboxPrivate: input.inboxPrivate,
+            inboxKemPublic: input.inboxKemPublic,
             createdBy: ctx.user.id,
           });
           await tx.insert(vaultKeyGrant).values({
@@ -351,6 +394,51 @@ export const e2eRouter = createTRPCRouter({
         return { granted: inserted.length };
       }),
 
+    // Replaces the caller's own copy of a vault key with one sealed to their ML-KEM key too.
+    upgradeKey: e2eProcedure
+      .input(
+        z.object({
+          vaultId: z.uuid(),
+          keyVersion: z.number().int().min(1),
+          myGrant: z.string().startsWith("s2.").max(200_000),
+          inboxKemPublic: kemKey,
+        }),
+      )
+      .mutation(async ({ ctx, input }) => {
+        const access = await vaultAccess(
+          ctx.db,
+          ctx.user.id,
+          ctx.workspaceId,
+          input.vaultId,
+        );
+        if (!access) {
+          throw new TRPCError({ code: "NOT_FOUND", message: "Vault not found." });
+        }
+        await ctx.db
+          .update(vaultKeyGrant)
+          .set({ sealed: input.myGrant })
+          .where(
+            and(
+              eq(vaultKeyGrant.projectId, input.vaultId),
+              eq(vaultKeyGrant.keyVersion, input.keyVersion),
+              eq(vaultKeyGrant.userId, ctx.user.id),
+            ),
+          );
+        if (access.canEdit) {
+          await ctx.db
+            .update(vaultKey)
+            .set({ inboxKemPublic: input.inboxKemPublic })
+            .where(
+              and(
+                eq(vaultKey.projectId, input.vaultId),
+                eq(vaultKey.keyVersion, input.keyVersion),
+                isNull(vaultKey.inboxKemPublic),
+              ),
+            );
+        }
+        return { ok: true };
+      }),
+
     // After a revoke: a new key for the remaining members, and every item sealed again with it.
     rotate: e2eProcedure
       .input(
@@ -359,6 +447,7 @@ export const e2eRouter = createTRPCRouter({
           keyVersion: z.number().int().min(2),
           inboxPublic: b64,
           inboxPrivate: symBox,
+          inboxKemPublic: kemKey.optional(),
           previousKey: symBox,
           grants: z.array(keyGrant).min(1).max(500),
           items: z
@@ -421,6 +510,7 @@ export const e2eRouter = createTRPCRouter({
             keyVersion: input.keyVersion,
             inboxPublic: input.inboxPublic,
             inboxPrivate: input.inboxPrivate,
+            inboxKemPublic: input.inboxKemPublic,
             previousKey: input.previousKey,
             createdBy: ctx.user.id,
           });
@@ -553,6 +643,8 @@ function pickAccount(row: typeof e2eAccount.$inferSelect) {
     encPublic: row.encPublic,
     sigPublic: row.sigPublic,
     keyBundleSig: row.keyBundleSig,
+    kemPublic: row.kemPublic,
+    kemSig: row.kemSig,
     keyset: row.keyset,
     recoveryKeyset: row.recoveryKeyset,
   };

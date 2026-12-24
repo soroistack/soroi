@@ -3,6 +3,8 @@ import type { RelayClaims } from "@soroi/mcp";
 import { signRelayToken } from "@soroi/mcp";
 import {
   fromB64url,
+  inboxKemSeed,
+  kemPublicOf,
   newKey,
   newKeypair,
   openItem,
@@ -39,7 +41,11 @@ const ben = randomUUID();
 let workspaceId = "";
 const vaultId = randomUUID();
 const connectionId = randomUUID();
-const inbox = newKeypair();
+const sharedKey = newKey();
+const inbox = {
+  ...newKeypair(),
+  kemSeed: inboxKemSeed(sharedKey, vaultId, 1),
+};
 
 function claims(
   userId: string,
@@ -99,7 +105,8 @@ beforeAll(async () => {
     projectId: vaultId,
     keyVersion: 1,
     inboxPublic: toB64url(inbox.publicKey),
-    inboxPrivate: sealInboxPrivate(newKey(), vaultId, 1, inbox.privateKey),
+    inboxPrivate: sealInboxPrivate(sharedKey, vaultId, 1, inbox.privateKey),
+    inboxKemPublic: toB64url(kemPublicOf(inbox.kemSeed)),
     createdBy: ann,
   });
   await db
@@ -142,12 +149,12 @@ describe("MCP over the Soroi relay", () => {
       .select()
       .from(item)
       .where(eq(item.projectId, vaultId));
-    expect(stored!.blob.startsWith("s1.")).toBe(true);
+    expect(stored!.blob.startsWith("s2.")).toBe(true);
     expect(stored!.blob).not.toContain("sk_test_1");
     expect(stored!.source).toBe(`agent:${connectionId}`);
     // A member opens it with the inbox key from the vault.
     const data = openItem(
-      { vaultKey: newKey(), inbox: () => inbox },
+      { vaultKey: sharedKey, inbox: () => inbox },
       { vaultId, itemId: stored!.id, version: 1 },
       stored!.blob,
     );

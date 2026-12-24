@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 import {
+  accountKeypair,
+  accountRecipient,
   type ItemData,
+  inboxKemSeed,
+  kemPublicOf,
   newAccountKeys,
   newKey,
   newKeypair,
@@ -14,6 +18,7 @@ import {
   sealRecoveryKeyset,
   sealTo,
   sealVaultKeyFor,
+  signKemBundle,
   signKeyBundle,
   toB64url,
 } from "@soroi/secrets-crypto";
@@ -121,7 +126,7 @@ test("a team vault syncs only ciphertext, shares its key, and changes it after a
     name: "Shop backend",
     inboxPublic: toB64url(inbox.publicKey),
     inboxPrivate: sealInboxPrivate(vaultKey, vaultId, 1, inbox.privateKey),
-    myGrant: sealVaultKeyFor(keys[ann]!.encPublic, vaultId, 1, vaultKey),
+    myGrant: sealVaultKeyFor(accountRecipient(keys[ann]!), vaultId, 1, vaultKey),
   });
 
   const itemId = randomUUID();
@@ -174,7 +179,7 @@ test("a team vault syncs only ciphertext, shares its key, and changes it after a
     grants: [
       {
         userId: ben,
-        sealed: sealVaultKeyFor(keys[ben]!.encPublic, vaultId, 1, vaultKey),
+        sealed: sealVaultKeyFor(accountRecipient(keys[ben]!), vaultId, 1, vaultKey),
       },
     ],
   });
@@ -182,7 +187,7 @@ test("a team vault syncs only ciphertext, shares its key, and changes it after a
     (vault) => vault.id === vaultId,
   )!;
   const benKey = openVaultKey(
-    { privateKey: keys[ben]!.encPrivate, publicKey: keys[ben]!.encPublic },
+    accountKeypair(keys[ben]!),
     vaultId,
     1,
     benVault.keys[0]!.myGrant!,
@@ -250,7 +255,7 @@ test("a team vault syncs only ciphertext, shares its key, and changes it after a
         {
           userId: ben,
           sealed: sealVaultKeyFor(
-            keys[ben]!.encPublic,
+            accountRecipient(keys[ben]!),
             vaultId,
             2,
             newVaultKey,
@@ -275,7 +280,7 @@ test("a team vault syncs only ciphertext, shares its key, and changes it after a
     grants: [
       {
         userId: ann,
-        sealed: sealVaultKeyFor(keys[ann]!.encPublic, vaultId, 2, newVaultKey),
+        sealed: sealVaultKeyFor(accountRecipient(keys[ann]!), vaultId, 2, newVaultKey),
       },
     ],
     items: [
@@ -319,7 +324,7 @@ test("each person has one personal vault, outside any workspace", async () => {
       name: "Personal",
       inboxPublic: toB64url(inbox.publicKey),
       inboxPrivate: sealInboxPrivate(vaultKey, id, 1, inbox.privateKey),
-      myGrant: sealVaultKeyFor(keys[ann]!.encPublic, id, 1, vaultKey),
+      myGrant: sealVaultKeyFor(accountRecipient(keys[ann]!), id, 1, vaultKey),
     });
   };
   const { id } = await create();
@@ -359,7 +364,7 @@ test("a new device gets the secret key from a trusted one, and a removed device 
   );
 
   // Ben cannot drop a box on Ann's device.
-  const box = sealTo(pairKey.publicKey, "{}", "pair:" + desktop);
+  const box = sealTo(pairKey, "{}", "pair:" + desktop);
   await expect(
     as(ben).e2e.devices.pair({ deviceId: desktop, box }),
   ).rejects.toThrow();
@@ -386,4 +391,63 @@ test("a new device gets the secret key from a trusted one, and a removed device 
       (row) => row.name,
     ),
   ).toEqual(["Ann's phone"]);
+});
+
+test("a vault from before ML-KEM gets a hybrid key copy, only for the person who asks", async () => {
+  await db.execute(
+    sql`delete from secrets.e2e_account where user_id in (${ann}, ${ben})`,
+  );
+  await db.execute(sql`delete from secrets.device where user_id = ${ann}`);
+  await createAccount(ann);
+  const vaultId = randomUUID();
+  const vaultKey = newKey();
+  const inbox = newKeypair();
+  await as(ann).e2e.vaults.create({
+    id: vaultId,
+    kind: "team",
+    name: "Old vault",
+    inboxPublic: toB64url(inbox.publicKey),
+    inboxPrivate: sealInboxPrivate(vaultKey, vaultId, 1, inbox.privateKey),
+    myGrant: sealVaultKeyFor(
+      { publicKey: keys[ann]!.encPublic },
+      vaultId,
+      1,
+      vaultKey,
+    ),
+  });
+  const me = accountRecipient(keys[ann]!);
+  const kem = {
+    kemPublic: toB64url(me.kemPublic),
+    kemSig: signKemBundle(keys[ann]!, ann),
+  };
+  const laptop = "cccccccccccccccc";
+  await as(ann, laptop).e2e.devices.register({
+    deviceId: "old-laptop",
+    name: "Laptop",
+    platform: "linux",
+    devicePublic: toB64url(newKeypair().publicKey),
+  });
+  // The laptop's app may be too old to open the new box, until it asks for the change itself.
+  expect(await as(ann).e2e.account.addKem(kem)).toEqual({ ok: false });
+  expect((await as(ann).e2e.account.get())?.kemPublic).toBeNull();
+  expect(await as(ann, laptop).e2e.account.addKem(kem)).toEqual({ ok: true });
+  const upgrade = {
+    vaultId,
+    keyVersion: 1,
+    myGrant: sealVaultKeyFor(me, vaultId, 1, vaultKey),
+    inboxKemPublic: toB64url(kemPublicOf(inboxKemSeed(vaultKey, vaultId, 1))),
+  };
+  await expect(as(ben).e2e.vaults.upgradeKey(upgrade)).rejects.toThrow();
+  await as(ann).e2e.vaults.upgradeKey(upgrade);
+
+  const vault = (await as(ann).e2e.sync.pull({})).vaults.find(
+    (row) => row.id === vaultId,
+  )!;
+  expect(vault.keys[0]).toMatchObject({
+    myGrant: upgrade.myGrant,
+    inboxKemPublic: upgrade.inboxKemPublic,
+  });
+  expect(
+    openVaultKey(accountKeypair(keys[ann]!), vaultId, 1, upgrade.myGrant),
+  ).toEqual(vaultKey);
 });

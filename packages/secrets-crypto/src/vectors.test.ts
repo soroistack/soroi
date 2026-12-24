@@ -4,11 +4,14 @@ import { test } from "node:test";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { bytesToHex, hexToBytes } from "@noble/hashes/utils.js";
 import {
+  accountKeypair,
+  accountRecipient,
   deriveAuk,
   deriveRecoveryKey,
   fingerprint,
   formatKeyText,
   fromUtf8,
+  inboxKemSeed,
   kdf,
   newKeypair,
   openItem,
@@ -20,7 +23,10 @@ import {
   sealKeyset,
   sealSym,
   sealTo,
+  signKemBundle,
   signKeyBundle,
+  toB64url,
+  verifiedRecipient,
   verifyKeyBundle,
 } from "./index";
 
@@ -65,7 +71,7 @@ test("sealed box matches and opens with the recipient key", () => {
   const recipient = newKeypair(hex(s.recipientPrivate));
   assert.equal(bytesToHex(recipient.publicKey), s.recipientPublic);
   const boxed = sealTo(
-    recipient.publicKey,
+    recipient,
     s.plaintextUtf8,
     s.context,
     newKeypair(hex(s.ephemeralPrivate)),
@@ -74,6 +80,61 @@ test("sealed box matches and opens with the recipient key", () => {
   assert.equal(boxed, s.boxed);
   assert.equal(fromUtf8(openSealed(recipient, s.boxed, s.context)), s.plaintextUtf8);
   assert.throws(() => openSealed(newKeypair(), s.boxed, s.context));
+});
+
+test("hybrid box matches and needs both private keys", () => {
+  const s = v.sealHybrid;
+  const keys = {
+    encPrivate: hex(s.recipientPrivate),
+    encPublic: newKeypair(hex(s.recipientPrivate)).publicKey,
+    sigPrivate: hex(v.keyset.sigPrivate),
+    sigPublic: hex(v.keyBundle.sigPublic),
+  };
+  const me = accountKeypair(keys);
+  assert.equal(bytesToHex(me.kemSeed!), s.kemSeed);
+  assert.equal(bytesToHex(accountRecipient(keys).kemPublic), s.kemPublic);
+  const boxed = sealTo(
+    accountRecipient(keys),
+    s.plaintextUtf8,
+    s.context,
+    newKeypair(hex(s.ephemeralPrivate)),
+    hex(s.nonce),
+    hex(s.kemRandom),
+  );
+  assert.equal(boxed, s.boxed);
+  assert.equal(fromUtf8(openSealed(me, boxed, s.context)), s.plaintextUtf8);
+  assert.throws(() => openSealed(me, boxed, "test:other"));
+  assert.throws(() => openSealed({ ...me, kemSeed: undefined }, boxed, s.context));
+  assert.throws(() => openSealed({ ...me, kemSeed: new Uint8Array(64) }, boxed, s.context));
+  assert.throws(() => openSealed({ ...newKeypair(), kemSeed: me.kemSeed }, boxed, s.context));
+});
+
+test("a member's ML-KEM key counts only with their signature", () => {
+  const s = v.keyBundle;
+  const keys = {
+    encPrivate: hex(v.keyset.encPrivate),
+    encPublic: hex(s.encPublic),
+    sigPrivate: hex(s.sigPrivate),
+    sigPublic: hex(s.sigPublic),
+  };
+  assert.equal(signKemBundle(keys, s.accountId), s.kemSignature);
+  const row = {
+    encPublic: toB64url(keys.encPublic),
+    sigPublic: toB64url(keys.sigPublic),
+    keyBundleSig: s.signature,
+    kemPublic: toB64url(accountRecipient(keys).kemPublic),
+    kemSig: s.kemSignature,
+  };
+  assert.deepEqual(verifiedRecipient(row, s.accountId), accountRecipient(keys));
+  assert.equal(verifiedRecipient({ ...row, kemSig: s.signature }, s.accountId), null);
+  assert.deepEqual(verifiedRecipient({ ...row, kemPublic: null, kemSig: null }, s.accountId), {
+    publicKey: keys.encPublic,
+  });
+});
+
+test("inbox ML-KEM seed matches", () => {
+  const s = v.inboxKem;
+  assert.equal(bytesToHex(inboxKemSeed(hex(s.vaultKey), s.vaultId, s.keyVersion)), s.seed);
 });
 
 test("keyset matches and opens back to the same keys", () => {
@@ -114,7 +175,7 @@ test("item blob matches, and inbox items open with the inbox key", () => {
   const inbox = newKeypair();
   const keys = { vaultKey: hex(s.vaultKey), inbox: () => inbox };
   assert.deepEqual(openItem(keys, ref, s.blob), s.data);
-  const fromAgent = sealTo(inbox.publicKey, JSON.stringify(s.data), `item:${s.vaultId}:${s.itemId}:${s.version}`);
+  const fromAgent = sealTo(inbox, JSON.stringify(s.data), `item:${s.vaultId}:${s.itemId}:${s.version}`);
   assert.deepEqual(openItem(keys, ref, fromAgent), s.data);
   assert.throws(() => openItem(keys, { ...ref, version: 4 }, s.blob));
 });

@@ -2,7 +2,8 @@ import type { AccountKeys, ItemData } from "@soroi/secrets-crypto";
 import type { PulledItem, PulledVault } from "~/features/items/vault-types";
 import type { OpenVault } from "~/features/keys/vault-keys";
 import {
-  fromB64url,
+  inboxKemSeed,
+  kemPublicOf,
   newKey,
   passkeysOf,
   newKeypair,
@@ -12,8 +13,9 @@ import {
   sealOldVaultKey,
   sealVaultKeyFor,
   toB64url,
-  verifyKeyBundle,
+  verifiedRecipient,
 } from "@soroi/secrets-crypto";
+import { myRecipient } from "~/features/keys/account-client";
 import { trpcClient } from "~/platform/trpc-client";
 
 export interface DecryptedItem {
@@ -90,16 +92,10 @@ export async function saveItem(input: {
 async function memberKeys(userIds: string[]) {
   const rows = await trpcClient.e2e.people.keys.query({ userIds });
   // A key the server cannot prove the person signed is never used to share a vault key.
-  return rows.filter((row) =>
-    verifyKeyBundle(
-      {
-        encPublic: fromB64url(row.encPublic),
-        sigPublic: fromB64url(row.sigPublic),
-        signature: row.keyBundleSig,
-      },
-      row.userId,
-    ),
-  );
+  return rows.flatMap((row) => {
+    const recipient = verifiedRecipient(row, row.userId);
+    return recipient ? [{ userId: row.userId, recipient }] : [];
+  });
 }
 
 // Seals the current vault key for members who got access but have no copy yet.
@@ -114,7 +110,7 @@ export async function grantPendingMembers(vault: PulledVault, open: OpenVault) {
     grants: verified.map((member) => ({
       userId: member.userId,
       sealed: sealVaultKeyFor(
-        fromB64url(member.encPublic),
+        member.recipient,
         vault.id,
         open.keyVersion,
         open.keys.get(open.keyVersion)!,
@@ -136,6 +132,7 @@ export async function rotateVault(input: {
   const keyVersion = open.keyVersion + 1;
   const newVaultKey = newKey();
   const inbox = newKeypair();
+  const me = await myRecipient(input.account);
   const others = await memberKeys(
     input.memberIds.filter((id) => id !== input.accountId),
   );
@@ -153,6 +150,9 @@ export async function rotateVault(input: {
       keyVersion,
       inbox.privateKey,
     ),
+    inboxKemPublic: me.kemPublic
+      ? toB64url(kemPublicOf(inboxKemSeed(newVaultKey, vault.id, keyVersion)))
+      : undefined,
     previousKey: sealOldVaultKey(
       newVaultKey,
       vault.id,
@@ -162,17 +162,12 @@ export async function rotateVault(input: {
     grants: [
       {
         userId: input.accountId,
-        sealed: sealVaultKeyFor(
-          input.account.encPublic,
-          vault.id,
-          keyVersion,
-          newVaultKey,
-        ),
+        sealed: sealVaultKeyFor(me, vault.id, keyVersion, newVaultKey),
       },
       ...others.map((member) => ({
         userId: member.userId,
         sealed: sealVaultKeyFor(
-          fromB64url(member.encPublic),
+          member.recipient,
           vault.id,
           keyVersion,
           newVaultKey,

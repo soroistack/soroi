@@ -1,7 +1,8 @@
 import type { StoredAccount } from "~/features/keys/account-client";
 import { useState } from "react";
 import { Button, TextField } from "@soroi/ui";
-import { unlockAccount } from "~/features/keys/account-client";
+import { useQueryClient } from "@tanstack/react-query";
+import { unlockAccount, upgradeToKem } from "~/features/keys/account-client";
 import { MasterPasswordField } from "~/features/keys/components/MasterPasswordField";
 import { TrustDeviceField } from "~/features/keys/components/TrustDeviceField";
 import {
@@ -10,6 +11,7 @@ import {
   storedSecretKey,
 } from "~/features/keys/device-secret-key";
 import { setUnlocked } from "~/features/keys/keys-store";
+import { useTRPC } from "~/platform/trpc-client";
 
 export function UnlockForm({
   account,
@@ -18,6 +20,8 @@ export function UnlockForm({
   account: StoredAccount;
   onForgot: () => void;
 }) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const [remembered, setRemembered] = useState(() =>
     storedSecretKey(account.accountId),
   );
@@ -39,6 +43,10 @@ export function UnlockForm({
         rememberSecretKey(account.accountId, secretKeyText);
       }
       setUnlocked({ accountId: account.accountId, keys });
+      // Runs on the side. After a failure the next unlock tries again.
+      upgradeToKem(account.accountId, keys, () =>
+        queryClient.fetchQuery(trpc.e2e.sync.pull.queryOptions({})),
+      ).catch(() => undefined);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unlock failed.");
     } finally {

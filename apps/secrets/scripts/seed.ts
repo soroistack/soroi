@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { AccountKeys, ItemData } from "@soroi/secrets-crypto";
 import {
+  accountRecipient,
   deriveRecoveryKey,
   formatKeyText,
   newAccountKeys,
@@ -13,6 +14,7 @@ import {
   sealOldVaultKey,
   sealRecoveryKeyset,
   sealVaultKeyFor,
+  signKemBundle,
   signKeyBundle,
   toB64url,
   unlockKey,
@@ -128,6 +130,8 @@ for (const person of Object.keys(people) as Person[]) {
     encPublic: toB64url(keys[person].encPublic),
     sigPublic: toB64url(keys[person].sigPublic),
     keyBundleSig: signKeyBundle(keys[person], userId),
+    kemPublic: toB64url(accountRecipient(keys[person]).kemPublic),
+    kemSig: signKemBundle(keys[person], userId),
     keyset: sealKeyset(auk, keys[person], userId),
     recoveryKeyset: sealRecoveryKeyset(
       deriveRecoveryKey(recoveryCode, userId),
@@ -216,7 +220,7 @@ async function addVault(spec: {
       keyVersion: current.version,
       userId: ids[person],
       sealed: sealVaultKeyFor(
-        keys[person].encPublic,
+        accountRecipient(keys[person]),
         vaultId,
         current.version,
         current.key,

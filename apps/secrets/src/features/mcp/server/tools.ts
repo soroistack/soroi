@@ -269,7 +269,10 @@ async function addItem(
 ) {
   const keyVersion = vault.project.keyVersion;
   const [key] = await ctx.db
-    .select({ inboxPublic: vaultKey.inboxPublic })
+    .select({
+      inboxPublic: vaultKey.inboxPublic,
+      inboxKemPublic: vaultKey.inboxKemPublic,
+    })
     .from(vaultKey)
     .where(
       and(
@@ -306,7 +309,12 @@ async function addItem(
         baseVersion: 0,
         keyVersion,
         blob: sealItemToInbox(
-          fromB64url(key.inboxPublic),
+          {
+            publicKey: fromB64url(key.inboxPublic),
+            kemPublic: key.inboxKemPublic
+              ? fromB64url(key.inboxKemPublic)
+              : undefined,
+          },
           { vaultId: vault.project.id, itemId, version: 1 },
           data,
         ),
