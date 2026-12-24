@@ -1,7 +1,7 @@
 import { bunSql, createAuth, password } from "@soroi/auth";
 import { sendCookies, tanstackStart } from "@soroi/auth/tanstack";
-import { appUrl, suiteOrigins } from "@soroi/suite/urls";
-import { and, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
+import { appUrl, readPinnedApps, suiteOrigins } from "@soroi/suite/urls";
+import { and, eq, inArray, isNotNull, ne, notInArray, sql } from "drizzle-orm";
 import {
   usernameFromClaims,
   validUsername,
@@ -65,6 +65,17 @@ export async function soroiSession(headers: Headers) {
     : null;
 }
 
+/** The apps the person pinned in Soroi Account. */
+export const soroiPinnedApps = (userId: string) =>
+  readPinnedApps(
+    {
+      query: async (text, values) => ({
+        rows: await soroi().client.unsafe(text, values),
+      }),
+    },
+    userId,
+  );
+
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -124,6 +135,14 @@ interface LocalUser {
   username: string | null;
 }
 
+// E-mails are unique here, and in Soroi an address can move to another account. The old row gives it
+// up and gets its new one at that person's next sync.
+const releaseEmail = (email: string, newOwnerId: string) =>
+  db
+    .update(user)
+    .set({ email: sql`${user.id} || '@moved.invalid'` })
+    .where(and(eq(user.email, email), ne(user.id, newOwnerId)));
+
 // Copies a Soroi user into the local user table. The id stays the Soroi uuid, so tokens, keys
 // and authorship keep pointing at the same person. The username is made once and never changes.
 async function upsertLocalUser(
@@ -139,13 +158,16 @@ async function upsertLocalUser(
       local.email !== email ||
       local.name !== name ||
       local.isAdmin !== isAdmin
-    )
+    ) {
+      await releaseEmail(email, person.id);
       await db
         .update(user)
         .set({ email, name, isAdmin })
         .where(eq(user.id, person.id));
+    }
     return;
   }
+  await releaseEmail(email, person.id);
   const username = await freeName(usernameFromClaims("", email), usernameTaken);
   await db
     .insert(user)
@@ -345,6 +367,22 @@ export async function soroiWorkspaceSlug(userId: string, workspaceId: string) {
   if (found) return found;
   await syncSoroiUser(userId, 0);
   return find();
+}
+
+/** The e-mail a person picked in Account for a namespace's Soroi workspace, or null when they picked none. */
+export async function pickedEmail(namespaceId: number, userId: string) {
+  const [row] = await db
+    .select({ workspaceId: namespaces.soroiWorkspaceId })
+    .from(namespaces)
+    .where(eq(namespaces.id, namespaceId))
+    .limit(1);
+  if (!row?.workspaceId) return null;
+  const { client } = soroi();
+  const [member] = (await client`
+    select to_jsonb(m)->>'email' as email from auth.members m
+    where m.workspace_id = ${row.workspaceId}::uuid and m.user_id = ${userId}::uuid
+  `) as { email: string | null }[];
+  return member?.email ?? null;
 }
 
 /** The Soroi workspace id of a Git workspace slug, or null for a namespace made in Git. */

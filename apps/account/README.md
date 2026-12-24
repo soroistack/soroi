@@ -14,18 +14,18 @@ pnpm seed              # Mari, Dev, Jaan and Liis in Acme, and Mari's Side proje
 pnpm dev               # http://account.soroi.localhost:3075
 ```
 
-Every seeded user has the password `soroi-demo-2026`. Mari (`mari@soroi.test`) owns both workspaces. `/auth/dev` signs in as `DEV_LOGIN` without a password. E-mails (sign-up and e-mail change links) print to the dev server console.
+Every seeded user has the password `soroi-demo-2026`. Mari (`mari@soroi.test`) owns both workspaces. `/auth/dev` signs in as `DEV_LOGIN` without a password. E-mails (sign-up and extra e-mail links) print to the dev server console.
 
 ## Pages
 
-| Page                                                            | What it does                                                                               |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `/`                                                             | Greeting, the active workspace, two-factor status, signed-in devices and the suite's apps  |
-| `/profile`                                                      | Name, e-mail change (link to the new address), password, Google link and unlink, delete    |
-| `/security`                                                     | Two-factor sign-in (authenticator app, recovery codes) and signed-in devices with sign-out |
-| `/workspace`                                                    | Rename, members summary, transfer ownership, leave (members) or delete (owner)             |
-| `/people`                                                       | Members, roles, invites                                                                    |
-| `/login`, `/signup`, `/invite`, `/welcome`, `/login/two-factor` | Sign-in flows                                                                              |
+| Page                                                                             | What it does                                                                               |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `/`                                                                              | Greeting, the active workspace, two-factor status, signed-in devices and the suite's apps  |
+| `/profile`                                                                       | Name, e-mail addresses (add, make main, remove), time format, pinned apps, delete          |
+| `/security`                                                                      | Two-factor sign-in (authenticator app, recovery codes) and signed-in devices with sign-out |
+| `/workspace`                                                                     | Rename, members summary, transfer ownership, leave (members) or delete (owner)             |
+| `/people`                                                                        | Members, roles, invites                                                                    |
+| `/login`, `/signup`, `/invite`, `/welcome`, `/welcome/apps`, `/login/two-factor` | Sign-in flows                                                                              |
 
 The workspace switcher in the header is the shared one from `@soroi/suite`. Switching changes the session's active workspace, so every app follows.
 

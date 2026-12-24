@@ -8,7 +8,7 @@ import { accountDatabaseRole, suiteApps } from "@soroi/suite/apps";
 // Apps see who is signed in. They never see password hashes, second factors or e-mail links.
 const READ_AUTH = [
   "grant usage on schema auth to {role}",
-  "grant select (id, email, email_verified_at, name, image, has_password, created_at, time_format) on auth.users to {role}",
+  "grant select (id, email, email_verified_at, name, image, has_password, created_at, time_format, pinned_apps) on auth.users to {role}",
   "grant select on auth.workspaces, auth.members to {role}",
   // Apps read and renew sessions, switch the workspace and sign out. They cannot make a session.
   "grant select, delete on auth.sessions to {role}",
@@ -41,6 +41,9 @@ const MANAGE_PROJECT_KEYS = [
   "grant update (revoked_at, last_used_at) on keys.project_keys to {role}",
 ];
 
+// Notes and Split keep invites by e-mail, and match them with every confirmed e-mail of the person.
+const EXTRA_EMAILS = ["grant select on auth.user_emails to {role}"];
+
 const EXTRA: Partial<Record<string, string[]>> = {
   // Deleting a workspace deletes its secrets.
   secrets: [
@@ -51,7 +54,8 @@ const EXTRA: Partial<Record<string, string[]>> = {
   docs: API_TOKENS,
   pdf: API_TOKENS,
   sheets: API_TOKENS,
-  split: API_TOKENS,
+  notes: EXTRA_EMAILS,
+  split: [...API_TOKENS, ...EXTRA_EMAILS],
   time: API_TOKENS,
   errors: PROJECT_KEYS,
   analytics: PROJECT_KEYS,

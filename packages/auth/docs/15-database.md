@@ -31,6 +31,7 @@ All tables are in the `auth` schema (change it with `schema`):
 | Table | Contents |
 | --- | --- |
 | `users` | id (uuid), email, email_verified_at, name, image, password_hash |
+| `user_emails` | Confirmed extra e-mails of users. The main one is only in `users` |
 | `accounts` | Google/GitHub accounts linked to users |
 | `sessions` | SHA-256 of the token, user, method, active workspace, IP, user agent, expiry |
 | `email_tokens` | Hashes of verification, reset and e-mail change links |

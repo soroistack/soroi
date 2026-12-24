@@ -1,9 +1,10 @@
-import { suiteLinks } from "@soroi/suite";
+import { useAppList } from "@soroi/ui";
 import { getRouteApi, useRouteContext } from "@tanstack/react-router";
 import { AppTile } from "~/features/apps/components/AppTile";
 import { StatusCell } from "~/features/home/components/StatusCell";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { Avatar } from "~/ui/Avatar";
+import { Button } from "~/ui/Button";
 import { Page } from "~/ui/Page";
 
 const route = getRouteApi("/_app/");
@@ -16,7 +17,11 @@ export function HomePage() {
   const { user } = session;
   const firstName =
     user.name?.trim().split(/\s+/)[0] || user.email.split("@")[0];
-  const links = suiteLinks("account", SOROI_DOMAIN);
+  const { links, folded, setExpanded } = useAppList(
+    "account",
+    SOROI_DOMAIN,
+    user.pinnedApps,
+  );
   const role = session.role as keyof typeof ROLE_LABEL | null;
 
   return (
@@ -77,6 +82,15 @@ export function HomePage() {
             <AppTile key={link.id} link={link} />
           ))}
         </ul>
+        {folded ? (
+          <Button
+            variant="ghost"
+            className="self-center"
+            onClick={() => setExpanded(true)}
+          >
+            More apps
+          </Button>
+        ) : null}
       </section>
     </Page>
   );

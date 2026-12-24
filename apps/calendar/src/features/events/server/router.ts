@@ -7,6 +7,7 @@ import {
 } from "~/features/events/repeat";
 import {
   agenda,
+  checkNote,
   createEvent,
   deleteEvent,
   listEvents,
@@ -71,9 +72,27 @@ export const eventsRouter = createTRPCRouter({
     .mutation(({ ctx, input }) => createEvent(ctx.db, ctx.actor, input)),
 
   update: personProcedure
-    .input(fields.extend({ eventId: z.uuid() }))
+    .input(
+      fields.extend({
+        eventId: z.uuid(),
+        notes: fields.shape.notes.optional(),
+      }),
+    )
     .mutation(({ ctx, input: { eventId, ...changes } }) =>
       updateEvent(ctx.db, ctx.actor, eventId, changes),
+    ),
+
+  checkNote: personProcedure
+    .input(
+      z.object({
+        eventId: z.uuid(),
+        line: z.number().int().min(0),
+        text: z.string().max(5000),
+        done: z.boolean(),
+      }),
+    )
+    .mutation(({ ctx, input: { eventId, ...input } }) =>
+      checkNote(ctx.db, ctx.actor, eventId, input),
     ),
 
   remove: personProcedure

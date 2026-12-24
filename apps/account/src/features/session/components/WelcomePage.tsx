@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { messages } from "@soroi/auth/errors";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import {
+  useNavigate,
+  useRouteContext,
+  useRouter,
+} from "@tanstack/react-router";
 import { AuthLayout } from "~/features/session/components/AuthLayout";
 import { createWorkspace } from "~/features/session/functions";
 import { Button } from "~/ui/Button";
@@ -11,6 +15,7 @@ export function WelcomePage() {
   const router = useRouter();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { firstWorkspace } = useRouteContext({ from: "/welcome" });
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -31,7 +36,7 @@ export function WelcomePage() {
           if (!result.ok) return setError(messages.en[result.error]);
           queryClient.clear();
           await router.invalidate();
-          await navigate({ to: "/" });
+          await navigate({ to: firstWorkspace ? "/welcome/apps" : "/" });
         }}
       >
         <TextField

@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { shellQuery } from "~/features/accounts/session";
+import { FeedbackSettings } from "~/features/feedback/components/FeedbackSettings";
 import { GitSettings } from "~/features/git/components/GitSettings";
 import { LabelChip } from "~/features/issues/components/LabelChip";
 import { SettingsSection } from "~/features/workspaces/components/SettingsSection";
@@ -216,6 +217,8 @@ export function SettingsPage({ workspace }: { workspace: WorkspaceRef }) {
           </ConfirmDialog>
         )}
       </SettingsSection>
+
+      {manage && <FeedbackSettings teams={overview.teams} />}
 
       {manage && <GitSettings />}
     </div>

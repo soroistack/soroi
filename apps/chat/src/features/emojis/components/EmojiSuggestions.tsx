@@ -3,7 +3,7 @@ import { cn } from "@soroi/ui";
 import { NotoEmoji } from "~/features/emojis/components/NotoEmoji";
 import { emojiUrl } from "~/features/emojis/emoji-name";
 
-// The list above the composer while someone types :name.
+// The list above the text field while someone types :name.
 export function EmojiSuggestions({
   choices,
   picked,
@@ -19,7 +19,7 @@ export function EmojiSuggestions({
     <ul
       role="listbox"
       aria-label="Emojis"
-      className="rounded-panel bg-surface shadow-menu absolute inset-x-4 bottom-full mb-2 flex flex-col p-1.5"
+      className="rounded-panel bg-surface shadow-menu absolute inset-x-0 bottom-full z-20 mb-2 flex flex-col p-1.5"
     >
       {choices.map((choice, i) => (
         <li key={choice.emoji} role="option" aria-selected={i === picked}>

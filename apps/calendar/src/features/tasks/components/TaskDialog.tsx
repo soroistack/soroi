@@ -1,7 +1,7 @@
 import type { NotesTask } from "~/features/tasks/plan";
 import { useState } from "react";
 import { appUrl } from "@soroi/suite/urls";
-import { Button, Modal } from "@soroi/ui";
+import { Button, cn, Modal } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
@@ -77,7 +77,7 @@ export function TaskDialog({
   return (
     <Modal title={task.title} onClose={onClose}>
       <form
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-3 sm:gap-4"
         onSubmit={(event) => {
           event.preventDefault();
           save();
@@ -90,7 +90,7 @@ export function TaskDialog({
           <ExternalLink className="size-3.5" />
           Open the page in Soroi Notes
         </a>
-        <div className="grid grid-cols-[1fr_auto] items-end gap-3">
+        <div className="grid grid-cols-[1fr_auto] items-end gap-2 sm:gap-3">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="task-start" className="text-sm font-medium">
               Starts
@@ -107,7 +107,7 @@ export function TaskDialog({
             hour12={hour12}
             value={time}
             onChange={setTime}
-            className="w-32"
+            className="w-28 sm:w-32"
           />
           <div className="flex flex-col gap-1.5">
             <label htmlFor="task-end" className="text-sm font-medium">
@@ -126,14 +126,17 @@ export function TaskDialog({
             disabled={!time}
             value={time ? endTime : ""}
             onChange={setEndTime}
-            className="w-32"
+            className="w-28 sm:w-32"
           />
         </div>
-        <div className="flex items-center gap-2">
-          <Button onClick={onClose}>Cancel</Button>
+        <div className="flex flex-wrap-reverse items-center gap-2 sm:flex-nowrap">
+          <Button onClick={onClose} className="max-sm:flex-1">
+            Cancel
+          </Button>
           {calendarId && !task.undated ? (
             <Button
               variant="ghost"
+              className="max-sm:flex-1"
               loading={toEvent.isPending}
               onClick={() =>
                 toEvent.mutate({ pageId: task.pageId, calendarId, timeZone })
@@ -146,13 +149,14 @@ export function TaskDialog({
             <>
               <Button
                 type="submit"
-                className="ml-auto"
+                className="ml-auto max-sm:w-full"
                 loading={setPlan.isPending && setPlan.variables?.done === false}
               >
                 Save
               </Button>
               <Button
                 variant="primary"
+                className="max-sm:w-full"
                 loading={setPlan.isPending && setPlan.variables?.done === true}
                 onClick={() => save(true)}
               >
@@ -165,7 +169,7 @@ export function TaskDialog({
               {task.done ? (
                 <Button
                   variant="ghost"
-                  className="ml-auto"
+                  className="ml-auto max-sm:w-full"
                   loading={
                     setPlan.isPending && setPlan.variables?.done === false
                   }
@@ -177,7 +181,7 @@ export function TaskDialog({
               <Button
                 type="submit"
                 variant="primary"
-                className={task.done ? undefined : "ml-auto"}
+                className={cn("max-sm:w-full", !task.done && "ml-auto")}
                 loading={
                   setPlan.isPending && setPlan.variables?.done === task.done
                 }

@@ -144,7 +144,13 @@ const eventFields = {
       "The repeat ends after this many times, the first included. Not together with repeatUntil.",
     ),
   location: z.string().max(200).optional(),
-  notes: z.string().max(5000).optional(),
+  notes: z
+    .string()
+    .max(5000)
+    .optional()
+    .describe(
+      "Markdown: # headings, **bold**, *italic*, - and 1. lists, [text](https://link), and - [ ] or - [x] lines as checkboxes the person can tick in the event.",
+    ),
 };
 
 // Turns the agent's start and end into stored times. A whole-day end is the last day, inclusive.
@@ -267,7 +273,7 @@ export const tools: McpTool[] = [
     name: "create_event",
     title: "Create event",
     description:
-      "Creates an event. Without calendar it goes to the person's first own calendar. Without end a timed event lasts one hour.",
+      "Creates an event. Without calendar it goes to the person's first own calendar. Without end a timed event lasts one hour. Notes take Markdown, with - [ ] checkboxes.",
     write: true,
     input: z.object({
       calendar: calendarRef.optional(),
@@ -333,7 +339,7 @@ export const tools: McpTool[] = [
     name: "update_event",
     title: "Update event",
     description:
-      "Changes an event. Give only what changes. For a repeating event it changes every occurrence. Give start and end together when the times change.",
+      "Changes an event. Give only what changes. For a repeating event it changes every occurrence. Give start and end together when the times change. Notes take Markdown, with - [ ] checkboxes; new notes replace the old ones, so keep the ticks from list_events.",
     write: true,
     input: z.object({
       event: z.uuid().describe("The event id from list_events."),

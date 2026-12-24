@@ -45,7 +45,7 @@ export function AppShell() {
         ))}
         actions={
           viewer ? (
-            <CommandPalette />
+            <CommandPalette pinnedApps={viewer.pinnedApps} />
           ) : (
             <a
               href={accountUrl("/login")}
@@ -57,7 +57,12 @@ export function AppShell() {
         }
         user={
           viewer
-            ? { email: viewer.email, name: null, color: viewer.color }
+            ? {
+                email: viewer.email,
+                name: null,
+                color: viewer.color,
+                pinnedApps: viewer.pinnedApps,
+              }
             : null
         }
         onSignOut={signOut}

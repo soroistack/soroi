@@ -15,7 +15,11 @@ export default defineConfig({
       "sonner",
     ],
   },
-  server: { port: 3140, strictPort: true },
+  server: {
+    port: 3140,
+    strictPort: true,
+    fs: { allow: [".", "../../packages"] },
+  },
   // MapLibre starts its own web worker from its file URL, which breaks in Vite's pre-bundled copy.
   optimizeDeps: { exclude: ["maplibre-gl"] },
   plugins: [

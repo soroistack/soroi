@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 import type { ScreenSummary } from "~/features/prototypes/prototypes";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import { screenHeight } from "~/features/board/board-layout";
+import { ScreenBar } from "~/features/board/components/ScreenBar";
 import { useElementSize } from "~/features/board/use-element-size";
 import { frameKey, frameUrl } from "~/features/frames/frames";
-import { Button } from "~/ui/Button";
 
 const MARGIN = 32;
 
@@ -74,48 +73,24 @@ export function ScreenView({
 
   return (
     <main className="flex min-h-0 flex-1 flex-col">
-      <div className="bg-surface flex h-12 shrink-0 items-center gap-3 px-3">
-        <Button
-          size="icon"
-          variant="ghost"
-          title="Back to the board (Esc)"
-          onClick={onBack}
-        >
-          <ArrowLeft />
-        </Button>
-        <div className="flex min-w-0 flex-col">
+      <ScreenBar
+        title={
           <h1 className="truncate text-sm font-semibold">{screen.name}</h1>
-          <p className="text-fg-subtle text-2xs truncate">
-            {[board.title, screen.section, `${screen.width} px`, screen.note]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        </div>
-        <div className="ml-auto flex items-center gap-1">
-          <span className="text-fg-subtle text-caption mr-1 font-mono tabular-nums">
-            {index + 1} / {board.screens.length}
-          </span>
-          <Button
-            size="icon"
-            variant="ghost"
-            title="Previous screen (Left)"
-            disabled={!previous}
-            onClick={() => previous && onScreen(previous.id)}
-          >
-            <ChevronLeft />
-          </Button>
-          <Button
-            size="icon"
-            variant="ghost"
-            title="Next screen (Right)"
-            disabled={!next}
-            onClick={() => next && onScreen(next.id)}
-          >
-            <ChevronRight />
-          </Button>
-          {actions}
-        </div>
-      </div>
+        }
+        details={[
+          board.title,
+          screen.section,
+          `${screen.width} px`,
+          screen.note,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+        place={`${index + 1} / ${board.screens.length}`}
+        onBack={onBack}
+        onPrevious={previous && (() => onScreen(previous.id))}
+        onNext={next && (() => onScreen(next.id))}
+        actions={actions}
+      />
       <div ref={setHost} className="bg-board min-h-0 flex-1 overflow-auto">
         {scale > 0 ? (
           <div

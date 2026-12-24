@@ -7,6 +7,8 @@ export { appUrl, DESKTOP_URL, desktopAppUrl, siteUrl, STATUS_URL, suiteOrigins }
 export { appLogos, soroiLogo } from "./logos";
 export type { SuiteLink } from "./links";
 export { suiteLinks } from "./links";
+export { readExtraEmails } from "./extra-emails";
+export { readPinnedApps, splitPinnedApps } from "./pinned-apps";
 export type { SuiteWorkspace } from "./workspaces";
 export type {
   ColoredMember,

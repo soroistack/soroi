@@ -73,7 +73,7 @@ export function NewTaskDialog({
           maxLength={200}
           className={cn(inputClasses, "h-11 text-base font-medium")}
         />
-        <div className="grid grid-cols-[1fr_auto] items-end gap-3">
+        <div className="grid grid-cols-[1fr_auto] items-end gap-2 sm:gap-3">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="task-due" className="text-sm font-medium">
               Due{" "}
@@ -93,7 +93,7 @@ export function NewTaskDialog({
             hour12={hour12}
             value={draft.time}
             onChange={(time) => set({ time })}
-            className="w-32"
+            className="w-28 sm:w-32"
           />
         </div>
         <p className="text-fg-subtle text-caption">

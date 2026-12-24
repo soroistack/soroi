@@ -45,7 +45,7 @@ export function TopBar({
               className={buttonClasses("secondary", "sm")}
             >
               <Icon name="plus" className="size-3.5" />
-              Add app
+              <span className="max-sm:sr-only">Add app</span>
             </Link>
           </>
         ) : (
@@ -58,7 +58,14 @@ export function TopBar({
         )
       }
       user={
-        viewer ? { email: viewer.email, name: null, color: viewer.color } : null
+        viewer
+          ? {
+              email: viewer.email,
+              name: null,
+              color: viewer.color,
+              pinnedApps: viewer.pinnedApps ?? [],
+            }
+          : null
       }
       onSignOut={logOut}
     />

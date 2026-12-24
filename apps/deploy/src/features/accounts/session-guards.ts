@@ -1,4 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
+import { readPinnedApps } from "@soroi/suite";
 import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
@@ -14,6 +15,7 @@ import {
   soroiAuth,
 } from "~/features/accounts/server/auth";
 import { isUnlockedBrowser } from "~/features/accounts/server/browser-lock";
+import { identityConnection } from "~/features/accounts/server/identity-db";
 import { getIdentityWorkspace } from "~/features/accounts/server/service";
 import {
   listSoroiWorkspaces,
@@ -51,12 +53,12 @@ export const requireUser = createServerFn({ method: "GET" })
       throw redirect({ href: unlockUrl(data.redirect), reloadDocument: true });
     }
     const { id, name, email } = viewer.user;
-    const color = await colorFromHeaders(
-      getRequestHeaders(),
-      viewer.session.workspaceId,
-      id,
-    );
-    return { user: { id, name, email, color } };
+    const { pool } = await identityConnection();
+    const [color, pinnedApps] = await Promise.all([
+      colorFromHeaders(getRequestHeaders(), viewer.session.workspaceId, id),
+      readPinnedApps(pool, id),
+    ]);
+    return { user: { id, name, email, color, pinnedApps } };
   });
 
 type SignedIn = Awaited<ReturnType<typeof requireUser>>;
