@@ -89,7 +89,23 @@ try {
   await shot(a, "1-lobby-member");
   const memberName = await a.getByLabel("Your name").inputValue();
   if (!memberName) fail("The member's name is not filled in");
+
+  // On a slow connection people press Join before the page's scripts have run.
+  const scripts = Promise.withResolvers();
+  await a.route("**/*", async (route) => {
+    if (route.request().resourceType() === "script") await scripts.promise;
+    await route.continue();
+  });
+  await a.goto(link, { waitUntil: "commit" });
   await a.getByRole("button", { name: "Join", exact: true }).click();
+  const joined = a.waitForResponse(
+    (response) => response.url().includes("room.join"),
+    { timeout: 20_000 },
+  );
+  scripts.resolve();
+  await joined.catch(() => fail("An early press on Join is lost"));
+  await a.unroute("**/*");
+  console.info("An early press on Join joins the call.");
   await expectCount(a, 1, "The member");
 
   const b = await guest.newPage();
