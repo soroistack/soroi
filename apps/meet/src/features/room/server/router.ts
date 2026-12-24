@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import type { DbOrTx } from "~/platform/db";
+import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 import { CODE_PATTERN } from "~/features/meetings/code";
@@ -22,14 +23,17 @@ const code = z.string().regex(CODE_PATTERN);
 const MISSING = "This meeting does not exist. Check the link.";
 
 // Who opens the link: a member of the meeting's workspace, someone else with an account, or a guest.
+// A personal call has no workspace, so everyone with an account counts as a member.
 async function viewerOf(db: DbOrTx, workspaceId: string) {
   const user = await auth.user();
   if (!user) return null;
-  const role = await memberRole(db, workspaceId, user.id);
+  const member =
+    workspaceId === PERSONAL_SPACE ||
+    (await memberRole(db, workspaceId, user.id)) !== null;
   return {
     id: user.id,
     name: user.name?.trim() || user.email,
-    member: role !== null,
+    member,
   };
 }
 

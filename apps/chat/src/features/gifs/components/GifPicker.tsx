@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { cn } from "@soroi/ui";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
-import { useTRPC } from "~/platform/trpc-client";
+import { useSpaceApi } from "~/features/personal/components/use-space-api";
 
 // KLIPY's trending list mixes in films, sports and holidays. A search for a reaction does not.
 const REACTIONS = [
@@ -28,7 +28,7 @@ export function GifPicker({
   onPick: (gif: Gif) => void;
   onClose: () => void;
 }) {
-  const trpc = useTRPC();
+  const trpc = useSpaceApi();
   const [text, setText] = useState("");
   const [query, setQuery] = useState(POPULAR);
   const timer = useRef<number>(undefined);

@@ -4,8 +4,9 @@ import { rename, rm } from "node:fs/promises";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { listAttachable, openAttachable } from "@soroi/suite/attach-files";
-import { and, isNull, lt } from "drizzle-orm";
+import { and, eq, isNull, lt } from "drizzle-orm";
 import { z } from "zod/v4";
+import { channel } from "~/features/channels/server/schema";
 import { readableChannel } from "~/features/channels/server/service";
 import {
   isImageType,
@@ -19,6 +20,8 @@ import {
   removeFiles,
 } from "~/features/files/server/storage";
 import { isAdminRole } from "~/features/members/roles";
+import { refuseBlocked } from "~/features/personal/server/blocks";
+import { spaceActor } from "~/features/personal/server/space-actor";
 import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
 
@@ -82,12 +85,25 @@ async function currentSender(): Promise<Sender | Response> {
   };
 }
 
+/** The signed-in person in the space of the channel: the current workspace or personal chats. */
+async function senderTo(channelId: string): Promise<Sender | Response> {
+  if (!(await auth.user())) return fail(401, "Sign in first.");
+  if (!/^[0-9a-f-]{36}$/.test(channelId)) return fail(404, "No such channel.");
+  const [room] = await db
+    .select({ workspaceId: channel.workspaceId })
+    .from(channel)
+    .where(eq(channel.id, channelId));
+  const actor = room ? await spaceActor(auth, room.workspaceId) : null;
+  return actor ?? fail(404, "No such channel.");
+}
+
 /** The answer when the person cannot send files to the channel, or null. */
 async function channelProblem(sender: Sender, channelId: string) {
   try {
     if (!/^[0-9a-f-]{36}$/.test(channelId)) throw new Error();
-    const { channel } = await readableChannel(db, sender, channelId);
-    return channel.archivedAt ? fail(400, "The channel is archived.") : null;
+    const { channel: room } = await readableChannel(db, sender, channelId);
+    await refuseBlocked(db, sender, room);
+    return room.archivedAt ? fail(400, "The channel is archived.") : null;
   } catch {
     return fail(404, "No such channel.");
   }
@@ -178,12 +194,12 @@ async function store(sender: Sender, channelId: string, file: Incoming) {
 // One file per request, as the raw body. The name, the channel and an image's size come in headers,
 // so the server streams the body to disk without parsing a form.
 export async function receiveUpload(request: Request) {
-  const sender = await currentSender();
+  const channelId = request.headers.get("x-channel-id") ?? "";
+  const sender = await senderTo(channelId);
   if (sender instanceof Response) return sender;
   if (!request.body) return fail(400, "The request has no file.");
   if (Number(request.headers.get("content-length")) > MAX_FILE_SIZE)
     return fail(413, TOO_BIG);
-  const channelId = request.headers.get("x-channel-id") ?? "";
   const problem = await channelProblem(sender, channelId);
   if (problem) return problem;
   return store(sender, channelId, {

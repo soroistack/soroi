@@ -1,6 +1,9 @@
 import type { Ref } from "react";
 import type { MessageFieldHandle } from "~/features/messages/components/MessageField";
-import type { AttachmentView } from "~/features/messages/server/service";
+import type {
+  AttachmentView,
+  ReplyView,
+} from "~/features/messages/server/service";
 import { useImperativeHandle, useRef, useState } from "react";
 import { appRuns, isLocal } from "@soroi/suite/urls";
 import { AttachDialog, cn } from "@soroi/ui";
@@ -27,6 +30,8 @@ import { GifPopover } from "~/features/gifs/components/GifPopover";
 import { gifBody } from "~/features/gifs/gif-message";
 import { MessageField } from "~/features/messages/components/MessageField";
 import { useSendMessage } from "~/features/messages/components/use-send-message";
+import { ReplyQuote } from "~/features/personal/components/ReplyQuote";
+import { useSpace } from "~/features/personal/components/space-context";
 import { useSession } from "~/features/session/components/use-session";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
@@ -38,21 +43,34 @@ type Upload = {
   file: AttachmentView | null;
 };
 
-export type ComposerHandle = { addFiles: (files: File[]) => void };
+export type ComposerHandle = {
+  addFiles: (files: File[]) => void;
+  focus: () => void;
+};
 
 const MAX_FILES = 10;
+// On a phone the focus would open the keyboard over the chat.
+const hasKeyboard = () =>
+  typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches;
+
 export function Composer({
   channelId,
   parentId = null,
   placeholder,
+  replyTo = null,
+  onReplyChange,
   ref,
 }: {
   channelId: string;
   parentId?: string | null;
   placeholder: string;
+  /** The message to answer, in a personal chat. */
+  replyTo?: ReplyView | null;
+  onReplyChange?: (reply: ReplyView | null) => void;
   ref?: Ref<ComposerHandle>;
 }) {
   const send = useSendMessage(channelId, parentId);
+  const slim = useSpace() === "personal";
   const { hasGifs } = useSession();
   const { startCall } = useStartCall(channelId);
   const [body, setBody] = useState("");
@@ -109,7 +127,10 @@ export function Composer({
     );
   }
 
-  useImperativeHandle(ref, () => ({ addFiles }));
+  useImperativeHandle(ref, () => ({
+    addFiles,
+    focus: () => field.current?.focus(),
+  }));
 
   function submit(text: string) {
     if (uploading || (!text && !ready.length)) return;
@@ -122,17 +143,50 @@ export function Composer({
     const kept = uploads;
     field.current?.setBody("");
     setUploads([]);
+    onReplyChange?.(null);
     send(
-      { body: text, attachments: ready },
+      { body: text, attachments: ready, replyTo },
       {
         onError: (message) => {
           toast.error(message);
           field.current?.setBody(text);
           setUploads(kept);
+          onReplyChange?.(replyTo);
         },
       },
     );
   }
+
+  const pickers = (
+    <>
+      <EmojiPopover
+        label="Add emoji"
+        onPick={(choice) => field.current?.insert(`${choice.emoji} `)}
+        onClose={() => requestAnimationFrame(() => field.current?.focus())}
+        className="rounded-chip text-fg-subtle hover:bg-surface hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors"
+      >
+        <Smile className="size-4" />
+      </EmojiPopover>
+      {hasGifs ? (
+        <GifPopover
+          onPick={(gif) => {
+            onReplyChange?.(null);
+            send(
+              { body: gifBody(gif), attachments: [], replyTo },
+              {
+                onError: (message) => {
+                  toast.error(message);
+                  onReplyChange?.(replyTo);
+                },
+              },
+            );
+          }}
+          onClose={() => requestAnimationFrame(() => field.current?.focus())}
+          className="rounded-chip text-fg-subtle hover:bg-surface hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors"
+        />
+      ) : null}
+    </>
+  );
 
   return (
     <div className="px-4 pb-4">
@@ -143,6 +197,9 @@ export function Composer({
         onChange={setBody}
         onSubmit={submit}
         onFiles={addFiles}
+        onEscape={replyTo ? () => onReplyChange?.(null) : undefined}
+        slim={slim}
+        autoFocus={slim && hasKeyboard()}
         className="rounded-panel bg-raised/70 focus-within:bg-raised transition-colors"
         start={
           <>
@@ -155,7 +212,7 @@ export function Composer({
             >
               <Paperclip className="size-4" />
             </button>
-            {appRuns("files", isLocal(SOROI_DOMAIN)) ? (
+            {!slim && appRuns("files", isLocal(SOROI_DOMAIN)) ? (
               <button
                 type="button"
                 aria-label="Attach from Files"
@@ -166,30 +223,7 @@ export function Composer({
                 <FolderOpen className="size-4" />
               </button>
             ) : null}
-            <EmojiPopover
-              label="Add emoji"
-              onPick={(choice) => field.current?.insert(`${choice.emoji} `)}
-              onClose={() =>
-                requestAnimationFrame(() => field.current?.focus())
-              }
-              className="rounded-chip text-fg-subtle hover:bg-surface hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors"
-            >
-              <Smile className="size-4" />
-            </EmojiPopover>
-            {hasGifs ? (
-              <GifPopover
-                onPick={(gif) =>
-                  send(
-                    { body: gifBody(gif), attachments: [] },
-                    { onError: (message) => toast.error(message) },
-                  )
-                }
-                onClose={() =>
-                  requestAnimationFrame(() => field.current?.focus())
-                }
-                className="rounded-chip text-fg-subtle hover:bg-surface hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors"
-              />
-            ) : null}
+            {slim ? null : pickers}
             <input
               ref={filePicker}
               type="file"
@@ -200,22 +234,38 @@ export function Composer({
                 event.target.value = "";
               }}
             />
-            <span className="bg-line mx-1 h-5 w-px shrink-0" />
+            {slim ? null : <span className="bg-line mx-1 h-5 w-px shrink-0" />}
           </>
         }
         end={
-          <button
-            type="button"
-            aria-label="Send"
-            title="Send"
-            disabled={!canSend}
-            onClick={() => submit(body)}
-            className="rounded-control bg-accent text-accent-ink grid size-9 shrink-0 cursor-pointer place-items-center transition-opacity disabled:cursor-default disabled:opacity-30"
-          >
-            <SendHorizontal className="size-4" />
-          </button>
+          <>
+            {slim ? pickers : null}
+            <button
+              type="button"
+              aria-label="Send"
+              title="Send"
+              disabled={!canSend}
+              onClick={() => submit(body)}
+              className="rounded-control bg-accent text-accent-ink grid size-9 shrink-0 cursor-pointer place-items-center transition-opacity disabled:cursor-default disabled:opacity-30"
+            >
+              <SendHorizontal className="size-4" />
+            </button>
+          </>
         }
       >
+        {replyTo ? (
+          <div className="flex items-center gap-2 px-1.5 pt-1.5">
+            <ReplyQuote reply={replyTo} className="flex-1" />
+            <button
+              type="button"
+              aria-label="Do not reply"
+              onClick={() => onReplyChange?.(null)}
+              className="rounded-chip text-fg-subtle hover:bg-surface hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+        ) : null}
         {uploads.length ? (
           <ul className="flex flex-wrap gap-2 px-3 pt-3">
             {uploads.map((item) => (
@@ -269,10 +319,12 @@ export function Composer({
           }
         />
       ) : null}
-      <p className="text-fg-subtle text-2xs mt-1.5 hidden px-1 sm:block">
-        Enter sends, Shift+Enter adds a line. Type @ to mention someone and :
-        for emojis.{meetRuns ? " /meet starts a call." : null}
-      </p>
+      {slim ? null : (
+        <p className="text-fg-subtle text-2xs mt-1.5 hidden px-1 sm:block">
+          Enter sends, Shift+Enter adds a line. Type @ to mention someone and :
+          for emojis.{meetRuns ? " /meet starts a call." : null}
+        </p>
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { RelayClaims } from "@soroi/mcp";
 import { signRelayToken } from "@soroi/mcp";
+import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
 import { sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
@@ -111,6 +112,20 @@ it("refuses a wrong signature, people outside the workspace and read access", as
   const call = await newCall();
   const other = request({ userId: stranger, workspaceId: otherWorkspace });
   expect((await handleCallPeople(other, call.id)).status).toBe(404);
+});
+
+it("makes a call for a personal chat, only for Soroi Chat", async () => {
+  const personal = { userId: stranger, workspaceId: PERSONAL_SPACE };
+  const title = { title: "Piret Tamm" };
+  const made = await handleCreateCall(request(personal, title));
+  expect(made.status).toBe(201);
+  const agent = request({ ...personal, connectionId: "agent" }, title);
+  expect((await handleCreateCall(agent)).status).toBe(401);
+  const { id } = (await made.json()) as { id: string };
+  // A workspace of the same person does not reach it.
+  const atWork = request({ userId: stranger, workspaceId: otherWorkspace });
+  expect((await handleCallPeople(atWork, id)).status).toBe(404);
+  await db.execute(sql`delete from meet.chat_call where id = ${id}`);
 });
 
 it("tells who is in the call, each person once", async () => {
