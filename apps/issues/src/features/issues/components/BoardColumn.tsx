@@ -109,7 +109,7 @@ export function BoardColumn({
       >
         <div
           ref={setNodeRef}
-          className={`rounded-panel flex min-h-40 flex-1 flex-col gap-2 p-1.5 transition-colors ${targeted ? "bg-accent/6" : "bg-raised/25"}`}
+          className={`rounded-panel flex min-h-40 flex-1 flex-col gap-2 overflow-y-auto p-1.5 transition-colors ${targeted ? "bg-column-target" : "bg-column"}`}
         >
           {cards.map((card) => (
             <SortableCard

@@ -121,7 +121,7 @@ export function NewIncidentDialog({
           maxLength={160}
         />
         {kind === "incident" ? (
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-medium">Impact</span>
               <select
@@ -156,7 +156,7 @@ export function NewIncidentDialog({
             </label>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <TextField
               label={`Starts (${zoneLabel(zone)})`}
               type="datetime-local"

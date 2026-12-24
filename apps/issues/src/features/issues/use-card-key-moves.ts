@@ -2,14 +2,29 @@ import type { CardMove, Columns } from "~/features/issues/board-order";
 import { useEffect } from "react";
 import { isArrowKey, keyMove } from "~/features/issues/board-order";
 
+// The board snaps to column starts, so a scroll to the nearest edge can snap back
+// and cut the card off. A column that is not fully visible scrolls to its start.
+export function scrollToCard(card: Element) {
+  const column = card.closest("[data-column-id]");
+  const board = column?.parentElement?.getBoundingClientRect();
+  if (!column || !board) return;
+  const { left, right } = column.getBoundingClientRect();
+  if (left < board.left || right > board.right)
+    column.scrollIntoView({ block: "nearest", inline: "start" });
+  card.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
 // A card that changes column mounts again and loses focus. This gives focus
-// back to its link once it shows in the new column.
+// back to its link once it shows in the new column, and keeps the card in view.
 function refocus(id: string, stateId: string, frames = 20) {
   requestAnimationFrame(() => {
-    const link = document.querySelector<HTMLElement>(
-      `[data-column-id="${stateId}"] [data-card-id="${id}"] a`,
+    const card = document.querySelector(
+      `[data-column-id="${stateId}"] [data-card-id="${id}"]`,
     );
-    if (link && document.activeElement !== link) link.focus();
+    const link = card?.querySelector("a");
+    if (link && document.activeElement !== link)
+      link.focus({ preventScroll: true });
+    if (card) scrollToCard(card);
     if (frames > 0) refocus(id, stateId, frames - 1);
   });
 }
