@@ -1,7 +1,8 @@
 import { type Core, type RequestContext, assertSameOrigin, limit, link, normalizeEmail, requireEmail, validEmail } from "../core.js";
 import { randomToken, sha256 } from "../crypto.js";
+import type { Db } from "../db.js";
 import { AuthException } from "../errors.js";
-import { requireSession } from "../sessions.js";
+import { lockMainEmail, requireSession } from "../sessions.js";
 import type { User } from "../types.js";
 
 const INVITE_SECONDS = 7 * 24 * 3600;
@@ -157,9 +158,9 @@ export async function remove(core: Core, ctx: RequestContext, input: { workspace
 export async function members(core: Core, ctx: RequestContext, input: { workspaceId?: string } = {}): Promise<Member[]> {
   const { workspace } = await resolve(core, ctx, input?.workspaceId);
   // Soroi Account adds the color and name columns. to_jsonb reads them, and gives null where they do not exist.
-  // A name set for the workspace replaces the account name.
+  // A name and an e-mail set for the workspace replace the ones of the account.
   const rows = await core.db.query<{ id: string; email: string; name: string | null; image: string | null; role: string; created_at: string; color: string | null }>(
-    `select u.id::text, u.email, coalesce(nullif(to_jsonb(m)->>'name', ''), u.name) as name, u.image, m.role, m.created_at,
+    `select u.id::text, coalesce(to_jsonb(m)->>'email', u.email) as email, coalesce(nullif(to_jsonb(m)->>'name', ''), u.name) as name, u.image, m.role, m.created_at,
      to_jsonb(m)->>'color' as color from ${core.s}.members m
      join ${core.s}.users u on u.id = m.user_id where m.workspace_id = $1::uuid order by m.created_at`,
     [workspace.id],
@@ -172,6 +173,25 @@ export async function members(core: Core, ctx: RequestContext, input: { workspac
       color: row.color,
     }))
     .sort((a, b) => rank(core, a.role) - rank(core, b.role));
+}
+
+/** The confirmed e-mail that the other members see. Null shows the main one, also after it changes. */
+export async function setEmail(core: Core, ctx: RequestContext, input: { email: string | null; workspaceId?: string }) {
+  assertSameOrigin(core, ctx);
+  const { user, workspace } = await resolve(core, ctx, input?.workspaceId, undefined, true);
+  const email = input?.email === null ? null : normalizeEmail(String(input?.email ?? ""));
+  await core.db.transaction(async (tx) => {
+    if (email !== null && !(await ownsEmail(core, tx, user.id, email))) throw new AuthException("not_found");
+    await tx.query(`update ${core.s}.members set email = $3 where workspace_id = $1::uuid and user_id = $2::uuid`, [workspace.id, user.id, email]);
+  });
+  return { ok: true as const };
+}
+
+/** "main" or "extra" when the address is confirmed on this user's account. Holds the user row until the transaction ends. */
+async function ownsEmail(core: Core, tx: Db, userId: string, email: string): Promise<"main" | "extra" | null> {
+  if ((await lockMainEmail(core, tx, userId)) === email) return "main";
+  const [extra] = await tx.query(`select 1 from ${core.s}.user_emails where user_id = $1::uuid and email = $2`, [userId, email]);
+  return extra ? "extra" : null;
 }
 
 /** Admins and up can invite. Nobody can invite someone above their own role, or as owner. */
@@ -235,10 +255,15 @@ async function storeAndSendInvite(
 ) {
   const { workspace, inviter: user, email, role } = input;
   const [already] = await core.db.query(
-    `select 1 from ${core.s}.members m join ${core.s}.users u on u.id = m.user_id where m.workspace_id = $1::uuid and u.email = $2`,
+    `select 1 from ${core.s}.members m join ${core.s}.users u on u.id = m.user_id where m.workspace_id = $1::uuid
+     and (u.email = $2 or exists (select 1 from ${core.s}.user_emails e where e.user_id = u.id and e.email = $2))`,
     [workspace.id, email],
   );
   if (already) throw new AuthException("already_member");
+  const [shown] = await core.db.query<{ email: string }>(
+    `select email from ${core.s}.members where workspace_id = $1::uuid and user_id = $2::uuid and email is not null`,
+    [workspace.id, user.id],
+  );
   const token = randomToken();
   await core.db.query(
     `insert into ${core.s}.invites (id, workspace_id, email, role, invited_by, expires_at)
@@ -253,7 +278,7 @@ async function storeAndSendInvite(
     email,
     name: null,
     workspace: workspace.name,
-    invitedBy: user.name ?? user.email,
+    invitedBy: user.name ?? shown?.email ?? user.email,
     role,
   });
 }
@@ -282,9 +307,10 @@ export async function revokeInvite(core: Core, ctx: RequestContext, input: { ema
 export async function inviteInfo(core: Core, input: { token: string }) {
   guard(core);
   const [row] = await core.db.query<{ email: string; role: string; workspace: string; invited_by: string | null }>(
-    `select i.email, i.role, w.name as workspace, coalesce(u.name, u.email) as invited_by
+    `select i.email, i.role, w.name as workspace, coalesce(u.name, m.email, u.email) as invited_by
      from ${core.s}.invites i join ${core.s}.workspaces w on w.id = i.workspace_id
      left join ${core.s}.users u on u.id = i.invited_by
+     left join ${core.s}.members m on m.user_id = u.id and m.workspace_id = w.id
      where i.id = $1 and i.expires_at > now()`,
     [sha256(String(input?.token ?? ""))],
   );
@@ -292,7 +318,7 @@ export async function inviteInfo(core: Core, input: { token: string }) {
   return { ok: true as const, email: row.email, role: row.role, workspace: row.workspace, invitedBy: row.invited_by };
 }
 
-/** The signed-in user's verified e-mail must match the invite. */
+/** The invite must be for a confirmed e-mail of the signed-in user. The workspace then shows that e-mail. */
 export async function acceptInvite(core: Core, ctx: RequestContext, input: { token: string }) {
   guard(core);
   assertSameOrigin(core, ctx);
@@ -304,10 +330,11 @@ export async function acceptInvite(core: Core, ctx: RequestContext, input: { tok
     );
     if (!row) throw new AuthException("invalid_token");
     if (row.expired) throw new AuthException("link_expired");
-    if (row.email !== user.email || !user.emailVerified) throw new AuthException("invite_email_mismatch");
+    const owned = user.emailVerified ? await ownsEmail(core, tx, user.id, row.email) : null;
+    if (!owned) throw new AuthException("invite_email_mismatch");
     await tx.query(
-      `insert into ${core.s}.members (workspace_id, user_id, role) values ($1::uuid, $2::uuid, $3) on conflict do nothing`,
-      [row.workspace_id, user.id, row.role],
+      `insert into ${core.s}.members (workspace_id, user_id, role, email) values ($1::uuid, $2::uuid, $3, $4) on conflict do nothing`,
+      [row.workspace_id, user.id, row.role, owned === "extra" ? row.email : null],
     );
     await tx.query(`delete from ${core.s}.invites where id = $1`, [sha256(String(input.token))]);
     await tx.query(`update ${core.s}.sessions set workspace_id = $2::uuid where id = $1`, [session.id, row.workspace_id]);

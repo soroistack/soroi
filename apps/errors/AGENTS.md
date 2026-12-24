@@ -16,6 +16,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 - Every event goes through `ingestEvent` (`features/events/server/ingest.ts`). It owns grouping and regressions.
 - Every SDK sends the protocol in `features/events/protocol.ts`. Change the SDKs (`packages/sdk/src/errors` = `@soroi/sdk/errors`, `sdk/php`, `sdk/python`, `sdk/rust`) together with it. The `@soroi/sdk` package also sends to `/api/sdk/events` and `/api/sdk/reports` with a Soroi project key (`X-Soroi-Key` or `?key=`, checked against Account's `keys.project_keys`); without `?project=` the key's own project is used, made on the first event (`project.soroi_key_id`).
+- Bug reports and ideas that people write go to Soroi Issues (KAA-162, `features/feedback` there). The Reports tab and the `/reports` endpoints stay until the desktop apps, the apps with only a DSN and `Errors.sendReport` users switch. Do not build on them. `/events/<event id>` opens the error an issue names.
 - SDK code runs inside other people's apps: no dependencies, rate limited, never throws, never sends secret headers.
 - Each guide in `features/docs/guides/` must be tried in a real app of that framework before it changes. Note in the PR which ones were tried.
 - `pnpm seed` must keep working: it is the demo. It reads the demo files, so seeded frames match the real source.

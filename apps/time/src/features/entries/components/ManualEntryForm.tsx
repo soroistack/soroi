@@ -73,7 +73,7 @@ export function ManualEntryForm({ userId }: { userId?: string }) {
           required
           onChange={(event) => setStart(event.target.value)}
           aria-label="Start"
-          className={cn(inputClasses, "h-10 w-28")}
+          className={cn(inputClasses, "h-10 w-28 max-sm:px-1.5")}
         />
         <span className="text-fg-subtle text-sm">to</span>
         <input
@@ -82,7 +82,7 @@ export function ManualEntryForm({ userId }: { userId?: string }) {
           required
           onChange={(event) => setEnd(event.target.value)}
           aria-label="End"
-          className={cn(inputClasses, "h-10 w-28")}
+          className={cn(inputClasses, "h-10 w-28 max-sm:px-1.5")}
         />
         <Button
           type="submit"

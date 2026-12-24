@@ -24,8 +24,16 @@ function codeBlock(frame: StackFrame) {
     .join("\n");
 }
 
+type PromptDetail = {
+  issue: Pick<
+    IssueDetail["issue"],
+    "title" | "subtitle" | "eventCount" | "userCount" | "firstRelease"
+  >;
+  event: Pick<IssueDetail["event"], "request" | "exception" | "breadcrumbs">;
+};
+
 // The text behind "Copy prompt for AI": everything an agent needs to find and fix the bug.
-export function buildAiPrompt(detail: IssueDetail) {
+export function buildAiPrompt(detail: PromptDetail) {
   const { issue, event } = detail;
   const parts: string[] = [
     `Fix this error from production. Find the root cause, not only the symptom.`,

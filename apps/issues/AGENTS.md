@@ -12,8 +12,10 @@ Never run `pnpm build` during normal work. Ask before every commit.
 ## Product
 
 - Soroi Issues is a simple Linear alternative for small teams, part of the Soroi suite. It started as Kanbanana (desktop app, then web app); that repo, its AUR and Homebrew packages are closed. Browser only: do not bring back a desktop client, CLI or packaging without a product decision.
-- Simple on purpose. Workspaces, teams with keys (`WEB-12`), workflow states, priorities, assignees, labels, comments. No cycles, projects, roadmaps, custom fields, triage or integrations without a product decision.
+- Simple on purpose. Workspaces, teams with keys (`WEB-12`), workflow states, priorities, assignees, labels, comments. No cycles, projects, roadmaps, custom fields or integrations without a product decision.
 - Git is the one integration (`features/git`). Each workspace has one signed webhook (`/api/git/<workspaceId>`) for GitHub and Soroi Git push events. A commit links to an issue when its subject names the issue id (`feat: add totals (WEB-12)`); there is no AI matching. The issue shows the commits and the branches they are on. Git never changes an issue's status (owner decision 2026-12-15).
+- Feedback (`features/feedback`, KAA-162): bug reports and ideas of the people who use an app. `POST /api/sdk/feedback` (`Feedback.send` of `@soroi/sdk`, the "Send feedback" dialog of `@soroi/ui`) takes a project key with Errors or Issues, also the public one. So it is an open endpoint: 5 a minute and 20 an hour per address, 100 an hour per project, 64 KB, and answers that say nothing about the workspace. Each one makes an issue in the first `triage` status (added with the first feedback; its column shows only while it has cards), in the team set for the project in Settings (default: the first team). Crashes stay in Soroi Monitor, questions go to Soroi Support.
+- Feedback text comes from strangers. Keep it in `issue_feedback`, show it as plain text, never as Markdown, and mark it as data for agents in MCP answers.
 - Soroi Account signs people in, creates workspaces and handles people, invites and roles. Issues reads the shared `soroi` session cookie through `@soroi/auth`. Do not add sign-in pages, invites or workspace creation here.
 - A workspace is a Soroi workspace. The first request of a workspace adds its default team, states and labels (`ensureWorkspaceSetup`). Admins and owners manage teams, statuses and labels; members do everything else.
 - The header, workspace switcher, apps menu and avatar menu come from `@soroi/ui` (`AppHeader`).
@@ -52,6 +54,7 @@ src/
 - Cards sort by `sort_order` (float). A drop takes the middle between its neighbours (`sortOrderBetween`).
 - Done and canceled issues leave the board 14 days after they close. Canceled issues never show as a column.
 - Activity: status, priority, assignee, label and title changes are rows in `issue_event`, written in the same transaction as the change. Description edits are not recorded (autosave would flood it). The same person changing the same field within a minute edits their last event instead (`eventWrite`). "Created" comes from the issue row itself.
+- Images of descriptions and comments are rows in `file` (Postgres `bytea`, 10 MB, no SVG). The text holds `![](/files/<id>)`. `/files/<id>` checks on every read that the person is a member of the file's workspace. Deleting an issue keeps its images.
 - Live updates: every successful tRPC mutation and MCP write calls `publishChange`, and `/api/live` (server-sent events) tells the workspace's open boards to reload. The bus is in-process (`live-bus.ts`); more than one server process needs Postgres LISTEN/NOTIFY first. A 60-second poll is the fallback.
 
 ## Dev

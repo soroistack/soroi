@@ -185,7 +185,7 @@ export function resolveTarget(
   };
 }
 
-function post(url: string, auth: Auth, body: string, keepalive = false) {
+export function post(url: string, auth: Auth, body: string, keepalive = false) {
   // text/plain keeps the browser from sending a CORS preflight first.
   const headers: Record<string, string> = { "Content-Type": "text/plain" };
   if (auth.inHeader) headers["X-Soroi-Key"] = auth.key;

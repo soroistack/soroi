@@ -1,6 +1,6 @@
 # @soroi/sdk
 
-One package for Soroi: Errors, Analytics, Email and Issues.
+One package for Soroi: Errors, Analytics, Feedback, Email and Issues.
 
 ```sh
 npm install @soroi/sdk
@@ -8,7 +8,7 @@ npm install @soroi/sdk
 
 Make a project key in Soroi Deploy, under SDK keys (deploy.soroi.dev/sdk-keys). A key has two parts:
 
-- the public key (`pk_...`): safe in browser code. It reaches Errors and Analytics.
+- the public key (`pk_...`): safe in browser code. It reaches Errors and Analytics, and sends feedback.
 - the secret key (`sk_...`): server code only. It reaches every product the key allows.
 
 ## Server
@@ -47,12 +47,17 @@ secret key literal. Bundlers that build for the browser get a file that throws f
 
 | Import            | Where    | Key            | What it does                                                          |
 | ----------------- | -------- | -------------- | --------------------------------------------------------------------- |
-| `@soroi/sdk/errors`    | anywhere | public, secret | Uncaught errors, `captureException`, bug reports with `sendReport`    |
+| `@soroi/sdk/errors`    | anywhere | public, secret | Uncaught errors and `captureException`                                |
 | `@soroi/sdk/analytics` | browser  | public         | Page views, single-page navigation included. Does nothing on a server |
+| `@soroi/sdk/feedback`  | anywhere | public, secret | `send({ kind: "bug" \| "idea", message, email })` makes an issue in Triage |
 | `@soroi/sdk/email`     | server   | secret         | `send({ to, subject, text, html })`. 100 recipients a day per key      |
 | `@soroi/sdk/issues`    | server   | secret         | `create({ team, title, description, priority, labels })`              |
 
 `@soroi/sdk/errors` picks its Node or browser build by itself (export conditions).
+
+`soroi.feedback.send` takes what a person writes in your app, a bug report or an idea. It becomes an issue in the
+Triage status of Soroi Issues. A bug report links to the last error of the page. The key needs Errors or Issues. Pick the
+team in Soroi Issues, Settings, Feedback. It resolves `true` when the issue was stored.
 
 Without a `project` (Errors) or `site` (Analytics), the first event makes the key's own project or site,
 named like the key. Analytics links an existing site of the workspace with the same domain. Name one to keep
@@ -66,6 +71,10 @@ Errors.init({ key: "pk_..." }) // or { dsn: "https://<key>@errors.soroi.dev/<pro
 
 import { createEmail } from "@soroi/sdk/email"
 const mail = createEmail({ key: process.env.SOROI_SECRET_KEY })
+
+import { createFeedback } from "@soroi/sdk/feedback"
+const Feedback = createFeedback({ key: "pk_..." })
+await Feedback.send({ kind: "idea", message: "Sort orders by date", email: "ann@example.com" })
 ```
 
 ## Self-hosted Soroi
@@ -74,7 +83,7 @@ const mail = createEmail({ key: process.env.SOROI_SECRET_KEY })
 product's `url` option overrides one app.
 
 Failed calls of `email` and `issues` throw `SoroiError` (from `@soroi/sdk/server`) with `status` and the app's
-message. Errors and Analytics never throw.
+message. Errors, Analytics and Feedback never throw.
 
 ## Versions
 

@@ -1,15 +1,119 @@
-import { LandingPage } from "@soroi/ui";
+import {
+  TrailChanges,
+  TrailLanding,
+  TrailLink,
+  TrailPage,
+  TrailSections,
+  TrailShot,
+} from "@soroi/ui";
+import { BadDaySheet } from "~/features/landing/components/BadDaySheet";
+import { ChecksDemo } from "~/features/landing/components/ChecksDemo";
+import { HeroDemo } from "~/features/landing/components/HeroDemo";
+import { IssueDemo } from "~/features/landing/components/IssueDemo";
+import { MonitorSheet } from "~/features/landing/components/MonitorSheet";
+import { UpdatesDemo } from "~/features/landing/components/UpdatesDemo";
 import { landingShots } from "~/features/landing/landing-shots";
 import { accountLoginUrl } from "~/platform/account-links";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export function Landing() {
+  const signInHref = accountLoginUrl("/");
   return (
-    <LandingPage
-      app="errors"
-      domain={SOROI_DOMAIN}
-      signInHref={accountLoginUrl("/")}
-      shots={landingShots}
-    />
+    <TrailLanding app="errors" domain={SOROI_DOMAIN} signInHref={signInHref}>
+      <HeroDemo signInHref={signInHref} />
+      <TrailSections>
+        <p id="phone" className="trail-statement font-display font-medium">
+          A customer calls and says that the page does not open. Monitor knows{" "}
+          <TrailLink to="since">since when</TrailLink>
+        </p>
+        <TrailPage
+          id="since"
+          title="Since 14:02"
+          sheet={MonitorSheet}
+          back={{ id: "phone", label: "Last check: the phone call" }}
+          side="left"
+          text="Monitor opens your address as often as every minute and writes down the answer. Here you decide how the page answers."
+          next={
+            <>
+              From outside it only says 500. Inside, it is{" "}
+              <TrailLink to="line">one line</TrailLink>
+            </>
+          }
+        >
+          <ChecksDemo />
+        </TrailPage>
+        <TrailPage
+          id="line"
+          title="One line"
+          sheet={MonitorSheet}
+          back={{ id: "since", label: "Last check: Since 14:02" }}
+          side="right"
+          text="A small SDK in your app sends every error with its code. Your own lines come first, the library calls fold away. Copy it all as a prompt for your AI agent, or fix it yourself."
+          next={
+            <>
+              While you fix it, your customers want{" "}
+              <TrailLink to="word">a word from you</TrailLink>
+            </>
+          }
+        >
+          <IssueDemo />
+        </TrailPage>
+        <TrailPage
+          id="word"
+          title="A word from you"
+          sheet={MonitorSheet}
+          back={{ id: "line", label: "Last check: One line" }}
+          side="left"
+          text="Open an incident and write what you know. It shows on your public status page, and everyone who asks gets the same link. Post one here."
+          next={
+            <>
+              That was one page on one day. The rest is on{" "}
+              <TrailLink to="app">one screen</TrailLink>
+            </>
+          }
+        >
+          <UpdatesDemo />
+        </TrailPage>
+        <section
+          id="app"
+          data-sheet="app"
+          className="flex scroll-mt-10 flex-col gap-10"
+        >
+          <TrailShot
+            wide={landingShots.main}
+            phone={landingShots.phone}
+            alt="The monitors of Tamme Pagar in Soroi Monitor, each with its state, its last 30 days and its uptime"
+          />
+          <div className="grid gap-6 lg:grid-cols-5 lg:gap-14">
+            <h2 className="trail-heading font-display font-medium lg:col-span-2">
+              One screen
+            </h2>
+            <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
+              Every site with 90 days of history, next to the errors of every
+              app. SDKs for JavaScript, PHP, Python and Rust, and one JSON
+              request from anything else. Your own AI agent can read it all,
+              post the updates and draft the postmortem over MCP. What is new is
+              under <TrailLink to="changes">Changes</TrailLink>
+            </p>
+          </div>
+        </section>
+        <TrailPage
+          id="changes"
+          title="Changes"
+          sheet={MonitorSheet}
+          back={{ id: "app", label: "Last check: One screen" }}
+          side="right"
+          text="What is new in Monitor, latest first."
+          next={
+            <>
+              And the bakery? It had <TrailLink to="day">one bad day</TrailLink>
+            </>
+          }
+        >
+          <TrailChanges />
+        </TrailPage>
+        <BadDaySheet signInHref={signInHref} />
+      </TrailSections>
+    </TrailLanding>
   );
 }

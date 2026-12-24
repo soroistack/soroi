@@ -66,7 +66,7 @@ src/
 
 ## Landing page
 
-- `/` shows the landing page to signed-out visitors and the overview to signed-in ones. The landing page uses the real chart and table with fixed sample data (`features/landing/landing-data.ts`).
+- `/` shows the landing page to signed-out visitors and the overview to signed-in ones. The landing page is a `Trail` page (`packages/ui/AGENTS.md`). Its demos use the real chart, bars and ingest rules with the sample sites in `features/landing/demo-sites.ts`. Every section is the area under a chart line (`AreaSheet`), and the back links read "Source: ...".
 
 ## Dev
 

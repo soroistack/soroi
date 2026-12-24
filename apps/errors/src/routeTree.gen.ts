@@ -21,6 +21,7 @@ import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as SlugIncidentsIncidentIdRouteImport } from './routes/$slug.incidents.$incidentId'
 import { Route as AppDocsIndexRouteImport } from './routes/_app.docs.index'
 import { Route as AppDocsGuideRouteImport } from './routes/_app.docs.$guide'
+import { Route as AppEventsEventIdRouteImport } from './routes/_app.events.$eventId'
 import { Route as AppPProjectRouteImport } from './routes/_app.p.$project'
 import { Route as ApiProjectEventsRouteImport } from './routes/api.$project.events'
 import { Route as ApiProjectReportsRouteImport } from './routes/api.$project.reports'
@@ -95,6 +96,11 @@ const AppDocsIndexRoute = AppDocsIndexRouteImport.update({
 const AppDocsGuideRoute = AppDocsGuideRouteImport.update({
   id: '/docs/$guide',
   path: '/docs/$guide',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEventsEventIdRoute = AppEventsEventIdRouteImport.update({
+  id: '/events/$eventId',
+  path: '/events/$eventId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPProjectRoute = AppPProjectRouteImport.update({
@@ -197,6 +203,7 @@ export interface FileRoutesByFullPath {
   '/$slug/': typeof SlugIndexRoute
   '/$slug/incidents/$incidentId': typeof SlugIncidentsIncidentIdRoute
   '/docs/$guide': typeof AppDocsGuideRoute
+  '/events/$eventId': typeof AppEventsEventIdRoute
   '/p/$project': typeof AppPProjectRouteWithChildren
   '/api/$project/events': typeof ApiProjectEventsRoute
   '/api/$project/reports': typeof ApiProjectReportsRoute
@@ -226,6 +233,7 @@ export interface FileRoutesByTo {
   '/$slug': typeof SlugIndexRoute
   '/$slug/incidents/$incidentId': typeof SlugIncidentsIncidentIdRoute
   '/docs/$guide': typeof AppDocsGuideRoute
+  '/events/$eventId': typeof AppEventsEventIdRoute
   '/api/$project/events': typeof ApiProjectEventsRoute
   '/api/$project/reports': typeof ApiProjectReportsRoute
   '/api/sdk/events': typeof ApiSdkEventsRoute
@@ -257,6 +265,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/$slug/incidents/$incidentId': typeof SlugIncidentsIncidentIdRoute
   '/_app/docs/$guide': typeof AppDocsGuideRoute
+  '/_app/events/$eventId': typeof AppEventsEventIdRoute
   '/_app/p/$project': typeof AppPProjectRouteWithChildren
   '/api/$project/events': typeof ApiProjectEventsRoute
   '/api/$project/reports': typeof ApiProjectReportsRoute
@@ -288,6 +297,7 @@ export interface FileRouteTypes {
     | '/$slug/'
     | '/$slug/incidents/$incidentId'
     | '/docs/$guide'
+    | '/events/$eventId'
     | '/p/$project'
     | '/api/$project/events'
     | '/api/$project/reports'
@@ -317,6 +327,7 @@ export interface FileRouteTypes {
     | '/$slug'
     | '/$slug/incidents/$incidentId'
     | '/docs/$guide'
+    | '/events/$eventId'
     | '/api/$project/events'
     | '/api/$project/reports'
     | '/api/sdk/events'
@@ -347,6 +358,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/$slug/incidents/$incidentId'
     | '/_app/docs/$guide'
+    | '/_app/events/$eventId'
     | '/_app/p/$project'
     | '/api/$project/events'
     | '/api/$project/reports'
@@ -465,6 +477,13 @@ declare module '@tanstack/react-router' {
       path: '/docs/$guide'
       fullPath: '/docs/$guide'
       preLoaderRoute: typeof AppDocsGuideRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/events/$eventId': {
+      id: '/_app/events/$eventId'
+      path: '/events/$eventId'
+      fullPath: '/events/$eventId'
+      preLoaderRoute: typeof AppEventsEventIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/p/$project': {
@@ -637,6 +656,7 @@ interface AppRouteChildren {
   AppProjectsRoute: typeof AppProjectsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppDocsGuideRoute: typeof AppDocsGuideRoute
+  AppEventsEventIdRoute: typeof AppEventsEventIdRoute
   AppPProjectRoute: typeof AppPProjectRouteWithChildren
   AppDocsIndexRoute: typeof AppDocsIndexRoute
 }
@@ -647,6 +667,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppProjectsRoute: AppProjectsRoute,
   AppIndexRoute: AppIndexRoute,
   AppDocsGuideRoute: AppDocsGuideRoute,
+  AppEventsEventIdRoute: AppEventsEventIdRoute,
   AppPProjectRoute: AppPProjectRouteWithChildren,
   AppDocsIndexRoute: AppDocsIndexRoute,
 }
