@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 import type { LandingAppId } from "./landing-content";
 import type { LandingShots } from "./landing-shot";
+import { desktopApps } from "@soroi/suite";
 
 import { buttonVariants } from "../buttons/button-variants";
 import { landingContent } from "./landing-content";
 import { LandingAccount } from "./LandingAccount";
 import { LandingChanges } from "./LandingChanges";
-import { LandingDesktop } from "./LandingDesktop";
 import { LandingDetail } from "./LandingDetail";
+import { LandingDownload } from "./LandingDownload";
 import { LandingFeatures } from "./LandingFeatures";
 import { LandingFooter } from "./LandingFooter";
 import { LandingHeader } from "./LandingHeader";
@@ -43,14 +44,20 @@ export function LandingPage({
               <a href={signInHref} className={buttonVariants({ variant: "primary", className: "h-11 px-5 text-base" })}>
                 Sign in
               </a>
+              {desktopApps[app] && (
+                <a href="#download" className={buttonVariants({ variant: "secondary", className: "h-11 px-5 text-base" })}>
+                  Download
+                </a>
+              )}
               {extraAction}
             </div>
+            {desktopApps[app] && <p className="text-fg-muted text-sm">In the browser, on Linux and on macOS</p>}
           </div>
           <LandingImage shot={shots.main} alt={content.mainAlt} eager />
         </section>
         <LandingFeatures features={content.features} />
         <LandingDetail detail={content.detail} shot={shots.detail} />
-        {content.desktop && <LandingDesktop app={app} text={content.desktop} />}
+        <LandingDownload app={app} signInHref={signInHref} />
         <LandingChanges />
         <LandingAccount domain={domain} signInHref={signInHref} />
         <LandingFooter app={app} domain={domain} signInHref={signInHref} />

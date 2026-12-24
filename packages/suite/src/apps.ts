@@ -60,8 +60,22 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
   "meet",
 ]);
 
-// The web apps with a Soroi Desktop version under the same id (desktop.soroi.dev/<id>).
-export const desktopApps: ReadonlySet<SuiteAppId> = new Set(["notes", "sheets", "docs", "pdf", "secrets", "time"]);
+// The web apps with a desktop version, and its package name in the soroi-desktop repo.
+export const desktopApps: Partial<Record<SuiteAppId, string>> = {
+  notes: "soroi-notes",
+  calendar: "dayglass",
+  docs: "soroi-docs",
+  pdf: "soroi-pdf",
+  sheets: "soroi-sheets",
+  photos: "soroi-photos",
+  time: "soroi-time",
+  secrets: "soroi-secrets",
+};
+
+/** The id of a desktop package on desktop.soroi.dev, in install.sh and in the AUR. */
+export function desktopId(desktopPackage: string) {
+  return desktopPackage.replace(/^soroi-/, "");
+}
 
 export const suiteApps: SuiteApp[] = [
   { id: "git", name: "Git", job: "Repositories and merge requests", subdomain: "git", devPort: 3005, accountDatabase: "reader" },

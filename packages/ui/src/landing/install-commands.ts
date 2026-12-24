@@ -1,0 +1,14 @@
+import { DESKTOP_URL, desktopId } from "@soroi/suite";
+
+const REPO = "https://github.com/soroistack/soroi-desktop";
+
+export function installCommands(desktopPackage: string): [system: string, command: string][] {
+  const id = desktopId(desktopPackage);
+  const script = `curl -fsSL ${DESKTOP_URL}/install.sh | sh -s --`;
+  return [
+    ["macOS", `brew tap soroistack/soroi-desktop \\\n  ${REPO}\nbrew install ${desktopPackage}`],
+    ["Debian and Ubuntu", `${script} --deb ${id}`],
+    ["Arch Linux", `yay -S soroi-${id}-bin`],
+    ["Any other Linux", `${script} ${id}`],
+  ];
+}

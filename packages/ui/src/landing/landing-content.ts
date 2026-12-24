@@ -10,7 +10,7 @@ export type LandingContent = {
   mainAlt: string;
   features: [name: string, text: string][];
   detail: { title: string; text: string; alt: string };
-  // Only for the apps in desktopApps of @soroi/suite: what their desktop version adds.
+  // Only for the apps in desktopApps of @soroi/suite: what their desktop version adds. Shows next to the downloads.
   desktop?: string;
 };
 
@@ -57,6 +57,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "The map shows photos where they were taken. Move it, and the photos next to it follow.",
       alt: "The map view of Soroi Photos",
     },
+    desktop:
+      "It backs up the photo folders on your computer to your library, RAW and video included. It runs in the tray, sends each file once and never deletes anything.",
   },
   split: {
     title: "Shared costs without the maths",
@@ -181,6 +183,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "The month view shows every active calendar at once, so a busy week stands out before you open it.",
       alt: "The month view of Soroi Calendar",
     },
+    desktop:
+      "On the desktop it is called Dayglass: a month and the day's events, one click away in your menu bar or waybar. It works with no account. Connect it to Soroi to see and add events in the same calendars.",
   },
   sheets: {
     title: "Spreadsheets for the whole team",

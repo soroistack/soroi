@@ -1,5 +1,5 @@
 import type { LandingAppId } from "./landing-content";
-import { appLogos, siteUrl, soroiLogo, suiteApp } from "@soroi/suite";
+import { appLogos, desktopApps, siteUrl, soroiLogo, suiteApp } from "@soroi/suite";
 
 import { buttonVariants } from "../buttons/button-variants";
 
@@ -17,7 +17,15 @@ export function LandingHeader({ app, domain, signInHref }: { app: LandingAppId; 
           <img src={appLogos[app]} alt="" className="size-6 rounded-md" />
           <span className="font-display truncate text-base font-medium tracking-tight">Soroi {suiteApp(app).name}</span>
         </a>
-        <a href={signInHref} className={buttonVariants({ variant: "primary", className: "ml-auto" })}>
+        {desktopApps[app] && (
+          <a href="#download" className={buttonVariants({ variant: "ghost", className: "ml-auto max-sm:hidden" })}>
+            Download
+          </a>
+        )}
+        <a
+          href={signInHref}
+          className={buttonVariants({ variant: "primary", className: desktopApps[app] ? "max-sm:ml-auto" : "ml-auto" })}
+        >
           Sign in
         </a>
       </div>

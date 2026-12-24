@@ -1,5 +1,5 @@
 import type { SuiteAppId } from "./apps";
-import { suiteApp } from "./apps";
+import { desktopId, suiteApp } from "./apps";
 
 export const SITE_DEV_PORT = 3080;
 
@@ -9,9 +9,9 @@ export const DESKTOP_URL = "https://desktop.soroi.dev";
 // Soroi's own public status page in Soroi Monitor.
 export const STATUS_URL = "https://status.soroi.dev/soroi";
 
-/** The page of an app's desktop version on the Soroi Desktop site. */
-export function desktopAppUrl(id: SuiteAppId): string {
-  return `${DESKTOP_URL}/${id}`;
+/** The page with the details and settings of a desktop package. */
+export function desktopPackageUrl(desktopPackage: string): string {
+  return `${DESKTOP_URL}/${desktopId(desktopPackage)}`;
 }
 
 export function isLocal(domain: string) {

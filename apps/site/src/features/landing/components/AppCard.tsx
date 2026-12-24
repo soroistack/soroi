@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { SuiteApp } from "~/features/catalog/apps";
-import { appUrl, desktopApps, desktopAppUrl } from "@soroi/suite";
+import { appUrl, desktopApps } from "@soroi/suite";
 import clsx from "clsx";
 import { ArrowRight } from "lucide-react";
 import { SOROI_DOMAIN } from "~/features/brand/brand";
@@ -14,7 +14,7 @@ export function AppCard({
   className?: string;
 }) {
   const ready = app.status === "ready";
-  const desktopId = ready && "logo" in app && desktopApps.has(app.id) ? app.id : null;
+  const desktop = ready && "logo" in app && app.id in desktopApps;
   return (
     <article
       id={`app-${app.id}`}
@@ -59,9 +59,9 @@ export function AppCard({
       >
         {app.summary}
       </p>
-      {desktopId && (
+      {desktop && (
         <a
-          href={desktopAppUrl(desktopId)}
+          href={appUrl(app.id, SOROI_DOMAIN, "/?about=1#download")}
           className="text-fg-muted hover:text-fg relative mt-auto flex items-center gap-1.5 self-start text-sm"
         >
           Also on Linux and macOS
