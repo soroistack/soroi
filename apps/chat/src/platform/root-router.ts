@@ -2,15 +2,25 @@ import { channelsRouter } from "~/features/channels/server/router";
 import { emojisRouter } from "~/features/emojis/server/router";
 import { membersRouter } from "~/features/members/server/router";
 import { messagesRouter } from "~/features/messages/server/router";
+import { personalRouter } from "~/features/personal/server/router";
 import { syncRouter } from "~/features/sync/server/router";
 import { webhooksRouter } from "~/features/webhooks/server/router";
-import { createTRPCRouter } from "~/platform/trpc";
+import {
+  createTRPCRouter,
+  memberProcedure,
+  personalProcedure,
+} from "~/platform/trpc";
 
 export const appRouter = createTRPCRouter({
+  personal: createTRPCRouter({
+    ...personalRouter,
+    messages: messagesRouter(personalProcedure),
+    emojis: emojisRouter(personalProcedure),
+  }),
   channels: channelsRouter,
-  messages: messagesRouter,
+  messages: messagesRouter(memberProcedure),
   members: membersRouter,
-  emojis: emojisRouter,
+  emojis: emojisRouter(memberProcedure),
   sync: syncRouter,
   webhooks: webhooksRouter,
 });

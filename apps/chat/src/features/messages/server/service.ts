@@ -1,5 +1,6 @@
 import type { Actor } from "~/platform/actor";
 import type { Db, DbOrTx } from "~/platform/db";
+import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { channel, channelMember } from "~/features/channels/server/schema";
@@ -11,9 +12,10 @@ import {
 import { attachment } from "~/features/files/server/schema";
 import { removeFiles } from "~/features/files/server/storage";
 import { publish } from "~/features/live/server/live-bus";
-import { workspaceMembers } from "~/features/members/server/members";
+import { roomPeople } from "~/features/members/server/members";
 import { encodeMentions, mentionedIds } from "~/features/messages/mentions";
 import { message } from "~/features/messages/server/schema";
+import { blockersOf, refuseBlocked } from "~/features/personal/server/blocks";
 import { queueMessageEvent } from "~/features/webhooks/server/service";
 import { wakeDeliveries } from "~/features/webhooks/server/worker";
 
@@ -32,7 +34,20 @@ export type AttachmentView = {
   height: number | null;
 };
 
-function view(row: MessageRow, files: AttachmentView[]) {
+/** The message that a message in a personal chat answers. */
+export type ReplyView = {
+  id: string;
+  authorId: string;
+  body: string;
+  fileName: string | null;
+  deleted: boolean;
+};
+
+function view(
+  row: MessageRow,
+  files: AttachmentView[],
+  replyTo: ReplyView | null,
+) {
   const deleted = Boolean(row.deletedAt);
   return {
     id: row.id,
@@ -52,13 +67,33 @@ function view(row: MessageRow, files: AttachmentView[]) {
     botIconUrl: row.botIconUrl,
     reactions: deleted ? [] : row.reactions,
     attachments: deleted ? [] : files,
+    replyTo,
   };
 }
 
 export type MessageView = ReturnType<typeof view>;
 
-async function withFiles(db: DbOrTx, rows: MessageRow[]) {
+async function quotedMessages(db: DbOrTx, rows: MessageRow[]) {
+  const ids = rows.flatMap((row) => (row.replyToId ? [row.replyToId] : []));
+  if (!ids.length) return new Map<string, ReplyView>();
+  const quoted = await db
+    .select({
+      id: message.id,
+      authorId: message.authorId,
+      body: message.body,
+      deleted: sql<boolean>`${message.deletedAt} is not null`,
+      fileName: sql<string | null>`(
+        select a.name from ${attachment} a
+        where a.message_id = ${message.id} order by a.created_at limit 1)`,
+    })
+    .from(message)
+    .where(inArray(message.id, ids));
+  return new Map(quoted.map((row) => [row.id, row]));
+}
+
+async function viewsOf(db: DbOrTx, rows: MessageRow[]) {
   const ids = rows.map((row) => row.id);
+  const quoted = await quotedMessages(db, rows);
   const files = ids.length
     ? await db
         .select({
@@ -80,6 +115,7 @@ async function withFiles(db: DbOrTx, rows: MessageRow[]) {
       files
         .filter((file) => file.messageId === row.id)
         .map(({ messageId: _messageId, ...file }) => file),
+      quoted.get(row.replyToId ?? "") ?? null,
     ),
   );
 }
@@ -110,7 +146,7 @@ export async function listMessages(
     .limit(limit + 1);
   const page = rows.slice(0, limit).reverse();
   return {
-    messages: await withFiles(db, page),
+    messages: await viewsOf(db, page),
     // The seq to read older messages from, or null at the start of the channel.
     olderCursor: rows.length > limit ? (page[0]?.seq ?? null) : null,
   };
@@ -143,14 +179,14 @@ export async function getThread(db: DbOrTx, actor: Actor, rootId: string) {
     .where(and(eq(message.parentId, root.id), isNull(message.deletedAt)))
     .orderBy(asc(message.seq))
     .limit(MAX_REPLIES);
-  const [rootView, ...replyViews] = await withFiles(db, [root, ...replies]);
+  const [rootView, ...replyViews] = await viewsOf(db, [root, ...replies]);
   return { root: rootView!, replies: replyViews };
 }
 
 /** One message with the replies around it, for links from Activity and MCP. */
 export async function getMessage(db: DbOrTx, actor: Actor, messageId: string) {
   const row = await findMessage(db, actor, messageId);
-  return (await withFiles(db, [row]))[0]!;
+  return (await viewsOf(db, [row]))[0]!;
 }
 
 async function threadPeople(db: DbOrTx, root: MessageRow) {
@@ -165,6 +201,8 @@ export type SendInput = {
   id?: string;
   channelId: string;
   parentId?: string | null;
+  /** The message this one answers. Personal chats have this in place of threads. */
+  replyToId?: string | null;
   body: string;
   attachmentIds?: string[];
   via?: string | null;
@@ -188,6 +226,11 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
       message: `A message can have up to ${MAX_BODY} characters.`,
     });
 
+  const { channel: room, member } = await readableChannel(
+    db,
+    actor,
+    input.channelId,
+  );
   if (input.id) {
     const [existing] = await db
       .select()
@@ -202,21 +245,24 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
           code: "CONFLICT",
           message: "This message id is taken.",
         });
-      return (await withFiles(db, [existing]))[0]!;
+      return (await viewsOf(db, [existing]))[0]!;
     }
   }
 
-  const { channel: room, member } = await readableChannel(
-    db,
-    actor,
-    input.channelId,
-  );
+  await refuseBlocked(db, actor, room);
   if (room.archivedAt)
     throw new TRPCError({
       code: "BAD_REQUEST",
       message: "The channel is archived.",
     });
   if (!member) await joinChannel(db, actor, room.id);
+
+  const personal = room.workspaceId === PERSONAL_SPACE;
+  if (personal ? input.parentId : input.replyToId)
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "You cannot answer like this here.",
+    });
 
   let root: MessageRow | null = null;
   if (input.parentId) {
@@ -231,21 +277,42 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
     root = found;
   }
 
-  // In a direct message only its people can be mentioned: nobody else may read it.
-  const roomPeople = room.kind === "direct" ? await audienceOf(db, room) : null;
-  const people = (await workspaceMembers(db, actor.workspaceId)).filter(
-    (person) => !roomPeople || roomPeople.includes(person.userId),
-  );
+  if (input.replyToId) {
+    const [found] = await db
+      .select({ id: message.id })
+      .from(message)
+      .where(
+        and(
+          eq(message.id, input.replyToId),
+          eq(message.channelId, room.id),
+          isNull(message.deletedAt),
+        ),
+      );
+    if (!found)
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "The message you answer is not there any more.",
+      });
+  }
+
+  // In a direct message or group only its people can be mentioned: nobody else may read it.
+  const audience = await audienceOf(db, room);
+  const people = await roomPeople(db, room, audience);
   const body = encodeMentions(text, people);
   const mentions = mentionedIds(body).filter((id) =>
     people.some((person) => person.userId === id),
   );
   const notify = new Set([
     ...mentions,
-    ...(roomPeople ?? []),
+    ...(audience ?? []),
     ...(root ? await threadPeople(db, root) : []),
   ]);
   notify.delete(actor.userId);
+  if (room.kind === "group") {
+    // Someone who blocked the author gets no notice.
+    for (const id of await blockersOf(db, actor.userId, audience!))
+      notify.delete(id);
+  }
 
   let queued = 0;
   const saved = await db.transaction(async (tx) => {
@@ -256,6 +323,7 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
         workspaceId: actor.workspaceId,
         channelId: room.id,
         parentId: root?.id ?? null,
+        replyToId: input.replyToId ?? null,
         authorId: actor.userId,
         body,
         mentions,
@@ -306,12 +374,12 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
   publish({
     workspaceId: actor.workspaceId,
     channelId: room.id,
-    audience: roomPeople,
+    audience,
     kind: "message",
     messageId: saved.id,
     parentId: saved.parentId,
   });
-  return (await withFiles(db, [saved]))[0]!;
+  return (await viewsOf(db, [saved]))[0]!;
 }
 
 export async function editMessage(
@@ -342,18 +410,20 @@ export async function editMessage(
       message: `A message can have up to ${MAX_BODY} characters.`,
     });
   const { channel: room } = await readableChannel(db, actor, row.channelId);
-  const roomPeople = await audienceOf(db, room);
-  const people = (await workspaceMembers(db, actor.workspaceId)).filter(
-    (person) => !roomPeople || roomPeople.includes(person.userId),
-  );
+  await refuseBlocked(db, actor, room);
+  const audience = await audienceOf(db, room);
+  const people = await roomPeople(db, room, audience);
   const body = encodeMentions(text, people);
-  if (body === row.body) return (await withFiles(db, [row]))[0]!;
+  if (body === row.body) return (await viewsOf(db, [row]))[0]!;
   const mentions = mentionedIds(body).filter((id) =>
     people.some((person) => person.userId === id),
   );
   // A person mentioned in the edit gets a notice too. Nobody loses one.
   const notify = new Set([...row.notify, ...mentions]);
   notify.delete(actor.userId);
+  if (room.kind === "group")
+    for (const id of await blockersOf(db, actor.userId, [...notify]))
+      notify.delete(id);
   const [updated] = await db
     .update(message)
     .set({ body, mentions, notify: [...notify], editedAt: new Date() })
@@ -362,12 +432,12 @@ export async function editMessage(
   publish({
     workspaceId: actor.workspaceId,
     channelId: row.channelId,
-    audience: roomPeople,
+    audience,
     kind: "message",
     messageId: row.id,
     parentId: row.parentId,
   });
-  return (await withFiles(db, [updated!]))[0]!;
+  return (await viewsOf(db, [updated!]))[0]!;
 }
 
 /** Deletes a message and its files. Owners and admins may delete anyone's message. */
@@ -417,9 +487,18 @@ export async function activity(
     .select({ message, channelName: channel.name, channelKind: channel.kind })
     .from(message)
     .innerJoin(channel, eq(channel.id, message.channelId))
+    .leftJoin(
+      channelMember,
+      and(
+        eq(channelMember.channelId, channel.id),
+        eq(channelMember.userId, actor.userId),
+      ),
+    )
     .where(
       and(
         eq(message.workspaceId, actor.workspaceId),
+        // A group the person left is closed to them, notices from before included.
+        sql`(${channel.kind} = 'channel' or ${channelMember.userId} is not null)`,
         sql`${message.notify} @> array[${actor.userId}]::uuid[]`,
         isNull(message.deletedAt),
         input.cursor ? lt(message.seq, input.cursor) : undefined,
@@ -428,7 +507,7 @@ export async function activity(
     .orderBy(desc(message.seq))
     .limit(limit + 1);
   const page = rows.slice(0, limit);
-  const views = await withFiles(
+  const views = await viewsOf(
     db,
     page.map((row) => row.message),
   );

@@ -38,6 +38,7 @@ export function MessageField({
   onEscape,
   onFiles,
   children,
+  slim = false,
   start,
   end,
   className,
@@ -53,6 +54,8 @@ export function MessageField({
   onFiles?: (files: File[]) => void;
   /** Shown in the field above the text. */
   children?: ReactNode;
+  /** One row: the text between the buttons, without the format bar. */
+  slim?: boolean;
   /** Buttons before and after the format bar. */
   start?: ReactNode;
   end?: ReactNode;
@@ -155,6 +158,18 @@ export function MessageField({
     focus: () => editor?.commands.focus(),
   }));
 
+  const padding = slim ? "min-w-0 flex-1 px-1.5 py-1" : "px-3.5 pt-2.5 pb-1";
+  const text = editor ? (
+    <EditorContent
+      editor={editor}
+      className={cn("max-h-60 overflow-y-auto", padding)}
+    />
+  ) : (
+    <p className={cn("text-fg-subtle truncate text-sm leading-6", padding)}>
+      {placeholder}
+    </p>
+  );
+
   return (
     <div className="relative">
       {suggestions.choices.length ? (
@@ -178,24 +193,25 @@ export function MessageField({
       ) : null}
       <div className={cn("flex flex-col", className)}>
         {children}
-        {editor ? (
-          <EditorContent
-            editor={editor}
-            className="max-h-60 overflow-y-auto px-3.5 pt-2.5 pb-1"
-          />
+        {slim ? (
+          <div className="flex items-end gap-1 p-1.5">
+            {start}
+            {text}
+            {end}
+          </div>
         ) : (
-          <p className="text-fg-subtle truncate px-3.5 pt-2.5 pb-1 text-sm leading-6">
-            {placeholder}
-          </p>
+          <>
+            {text}
+            <div className="flex items-center gap-1 p-1.5 pt-0">
+              {start}
+              <FormatBar
+                editor={editor}
+                onLink={() => setLinking((open) => !open)}
+              />
+              {end}
+            </div>
+          </>
         )}
-        <div className="flex items-center gap-1 p-1.5 pt-0">
-          {start}
-          <FormatBar
-            editor={editor}
-            onLink={() => setLinking((open) => !open)}
-          />
-          {end}
-        </div>
       </div>
     </div>
   );
