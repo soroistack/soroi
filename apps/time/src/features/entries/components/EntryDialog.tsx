@@ -127,7 +127,7 @@ export function EntryDialog({
                   required
                   value={start}
                   onChange={(event) => setStart(event.target.value)}
-                  className={cn(inputClasses, "h-10 w-28")}
+                  className={cn(inputClasses, "h-10 w-28 max-sm:px-1.5")}
                 />
               </label>
               {end !== null ? (
@@ -138,7 +138,7 @@ export function EntryDialog({
                     required
                     value={end}
                     onChange={(event) => setEnd(event.target.value)}
-                    className={cn(inputClasses, "h-10 w-28")}
+                    className={cn(inputClasses, "h-10 w-28 max-sm:px-1.5")}
                   />
                 </label>
               ) : (

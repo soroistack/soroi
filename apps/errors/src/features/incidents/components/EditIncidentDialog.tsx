@@ -105,7 +105,7 @@ export function EditIncidentDialog({
             </select>
           </label>
         ) : (
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <TextField
               label={`Starts (${zoneLabel(zone)})`}
               type="datetime-local"

@@ -9,6 +9,7 @@ import {
   nameFromEmail,
   resendInvite,
 } from "~/features/invites/server/service";
+import { peopleKnownTo } from "~/features/members/server/members";
 import { db, pool } from "~/platform/db";
 
 const workspaceId = randomUUID();
@@ -123,6 +124,62 @@ describe("invites by e-mail", () => {
     });
     await expect(resendInvite(db, owner, made.id)).rejects.toThrow(
       /no invite waiting/,
+    );
+  });
+
+  it("links an invite to an extra e-mail of the account", async () => {
+    const groupId = await emptyGroup();
+    const extra = `extra-${tag}@soroi.test`;
+    const made = await invitePerson(db, owner, groupId, { email: extra });
+    expect(made.invite).toBe("sent");
+    await db.execute(
+      sql`insert into auth.user_emails (email, user_id) values (${extra}, ${member.userId})`,
+    );
+    await claimInvites(db, member, { email: memberEmail, emailVerified: true });
+    const group = await getGroup(db, member, groupId);
+    expect(group.people.find((item) => item.id === made.id)).toMatchObject({
+      userId: member.userId,
+      isYou: true,
+    });
+  });
+
+  it("finds an account by its extra e-mail, so nobody is in a group twice", async () => {
+    const groupId = await emptyGroup();
+    const extra = `second-${tag}@soroi.test`;
+    await db.execute(
+      sql`insert into auth.user_emails (email, user_id) values (${extra}, ${member.userId})`,
+    );
+    await invitePerson(db, owner, groupId, { email: memberEmail });
+    await expect(
+      invitePerson(db, owner, groupId, { email: extra }),
+    ).rejects.toThrow();
+    expect((await getGroup(db, owner, groupId)).people).toHaveLength(2);
+
+    const other = await emptyGroup();
+    const made = await invitePerson(db, owner, other, { email: extra });
+    expect(made.invite).toBe("linked");
+    const group = await getGroup(db, owner, other);
+    expect(group.people.find((item) => item.id === made.id)).toMatchObject({
+      name: extra,
+      userId: member.userId,
+    });
+  });
+
+  it("shows colleagues the e-mail a person picked for the workspace", async () => {
+    const colleague = { userId: randomUUID() };
+    const work = `colleague-work-${tag}@soroi.test`;
+    await addUser(colleague, unverifiedEmail, "member");
+    await db.execute(
+      sql`update auth.members set email = ${work} where user_id = ${colleague.userId}`,
+    );
+    const shown = async (viewerId: string) =>
+      (await peopleKnownTo(db, viewerId)).find(
+        (item) => item.userId === colleague.userId,
+      )?.email;
+    expect(await shown(owner.userId)).toBe(work);
+    expect(await shown(colleague.userId)).toBe(unverifiedEmail);
+    await db.execute(
+      sql`delete from auth.users where id = ${colleague.userId}`,
     );
   });
 
