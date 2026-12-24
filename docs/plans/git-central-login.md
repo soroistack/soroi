@@ -15,7 +15,7 @@ Still open: hosted PlainGit data migration (no hosted data is touched yet), and 
 
 ## How it works
 - Suite mode turns on when `SOROI_AUTH_DATABASE_URL` is set. `SOROI_*` variables pass through gitd untouched, so Rust needs no change and `--help` does not show them.
-- Sessions come from `@soroi/auth` (read-only, cookie `soroi`, like `apps/errors/src/platform/auth.ts`).
+- Sessions come from `@soroi/auth` (read-only, cookie `soroi`, like `apps/monitor/src/platform/auth.ts`).
 - The local `user` table stays as a copy of Soroi users (id = Soroi uuid), upserted on each request, so every existing join and foreign key keeps working. Data may sit in SQLite, so a live join to `auth.users` is not possible.
 - Each Soroi workspace becomes an `org` namespace (`namespaces.soroiWorkspaceId`). `org_members` is a copy of `auth.members` (owner/admin -> owner, member -> member), synced per user on web requests and git authorize.
 - Git over HTTPS takes `pgt_` tokens only in suite mode (no passwords). SSH keys and `pgj_` job tokens stay local, keyed by the Soroi uuid.

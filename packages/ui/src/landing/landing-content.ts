@@ -348,7 +348,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The sizes and export page in Soroi Posts",
     },
   },
-  errors: {
+  monitor: {
     title: "What broke, where, and when",
     lead: "Soroi Monitor checks your sites, catches the errors in your code and gives your customers a status page.",
     description:
@@ -449,8 +449,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   support: {
-    title: "Answer your customers from one inbox",
-    lead: "A chat widget for your site and an e-mail address, both in one team inbox. Your agent can read and answer the questions too.",
+    title: "They left, your answer follows",
+    lead: "Customers ask in a chat on your site or by e-mail. Your team answers from one inbox, and if the page is closed by then, the answer arrives by e-mail.",
     description:
       "Soroi Support is a simple customer inbox: a chat widget with one script tag, e-mail in and out, open and closed conversations, assignees and MCP tools for your own agent.",
     mainAlt: "The Soroi Support inbox with open conversations and one customer question",
