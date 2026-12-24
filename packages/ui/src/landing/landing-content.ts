@@ -39,15 +39,15 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "It opens on a page, ready to type, and keeps every page on your computer with no account. Connect it to Soroi to see the same pages here.",
   },
   photos: {
-    title: "All your photos, kept as you took them",
-    lead: "Upload from your phone and computer, scroll through the years, and share albums with the people you pick.",
+    title: "Every photo finds its day",
+    lead: "Upload from your phone and your computer, in any order. Photos puts each one on the day you took it.",
     description:
       "Soroi Photos keeps your original photos and videos on one timeline, with albums, a map, memories and search by what is in the picture.",
-    mainAlt: "The Soroi Photos timeline with a year of photos",
+    mainAlt: "The Soroi Photos timeline in July 2025, with the photos of every day side by side",
     features: [
       ["Originals", "Every file stays as it was, RAW and video too. Duplicates upload once."],
       ["Timeline", "All photos by the day they were taken. Jump to any year from the side."],
-      ["Albums", "Share an album with your workspace, or with anyone through a link."],
+      ["Albums", "Share an album with the people you pick, or with anyone through a link."],
       ["Map", "Photos with a location show where you took them."],
       ["Search", "Find \"beach\" or \"dog\". Your own AI agent labels the photos over MCP."],
       ["Memories", "On this day, one, two or five years ago."],
@@ -101,11 +101,11 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "It opens Word files, saves .docx and PDF, and keeps your documents on your computer with no account. Connect it to Soroi to see the same documents here.",
   },
   files: {
-    title: "Your files, shared on your terms",
-    lead: "Keep files and folders in one place, open them in the browser, and share a folder with a link or with your team.",
+    title: "Send a folder, get it back full",
+    lead: "Share a folder with a link. The other side adds their files to it, without an account.",
     description:
       "Soroi Files stores files and folders, previews them in the browser, and shares them with a link or with people in your workspace.",
-    mainAlt: "A folder in Soroi Files with subfolders, PDFs and images, and the storage used in the sidebar",
+    mainAlt: "My files in Soroi Files with folders, PDFs and a video, and the storage in use",
     features: [
       ["Upload", "Drop files or whole folders. Large files stream straight to storage."],
       ["Preview", "Images, PDFs, video, audio and text open in the browser."],
@@ -348,7 +348,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The sizes and export page in Soroi Posts",
     },
   },
-  errors: {
+  monitor: {
     title: "What broke, where, and when",
     lead: "Soroi Monitor checks your sites, catches the errors in your code and gives your customers a status page.",
     description:
@@ -449,8 +449,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   support: {
-    title: "Answer your customers from one inbox",
-    lead: "A chat widget for your site and an e-mail address, both in one team inbox. Your agent can read and answer the questions too.",
+    title: "They left, your answer follows",
+    lead: "Customers ask in a chat on your site or by e-mail. Your team answers from one inbox, and if the page is closed by then, the answer arrives by e-mail.",
     description:
       "Soroi Support is a simple customer inbox: a chat widget with one script tag, e-mail in and out, open and closed conversations, assignees and MCP tools for your own agent.",
     mainAlt: "The Soroi Support inbox with open conversations and one customer question",

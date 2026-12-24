@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { cn, focusFindField, inputClasses, useFindShortcut } from "@soroi/ui";
+import {
+  cn,
+  focusFindField,
+  inputClasses,
+  noAutofill,
+  useFindShortcut,
+} from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { Search } from "lucide-react";
@@ -44,6 +50,7 @@ export function ConversationList() {
         <label className="relative">
           <Search className="text-fg-subtle pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
           <input
+            {...noAutofill}
             ref={searchBox}
             type="search"
             value={query}

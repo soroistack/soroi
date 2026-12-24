@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseIso6709, wallClockOf } from "~/features/media/server/metadata";
+import { wallClockOf } from "~/features/media/dates";
+import { parseIso6709 } from "~/features/media/server/metadata";
 import { parseRange } from "~/features/media/server/range";
 
 describe("wallClockOf", () => {
