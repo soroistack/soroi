@@ -4,7 +4,7 @@ import { StartClient } from "@tanstack/react-start/client";
 import { hydrateRoot } from "react-dom/client";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
-// TanStack Start's default client entry, with Soroi Errors and Analytics started before React.
+// TanStack Start's default client entry, with Soroi Monitor and Analytics started before React.
 startTelemetry("calendar", SOROI_DOMAIN);
 
 startTransition(() => {

@@ -1,6 +1,6 @@
-// Server side of Soroi Errors for Soroi's own apps. Import it only in server code.
+// Server side of Soroi Monitor for Soroi's own apps. Import it only in server code.
 // The SDK comes from source, so the app builds need no extra package build step.
-import * as Hibi from "../../sdk/src/errors/node";
+import * as Errors from "../../sdk/src/errors/node";
 import type { TelemetryAppId } from "./telemetry";
 import { telemetryConfig } from "./telemetry";
 
@@ -15,18 +15,18 @@ const shared = globalThis as { [REPORTER]?: Reporter };
 export function startServerErrors(app: TelemetryAppId, domain: string) {
   const config = telemetryConfig(app, domain);
   if (config?.publicKey) {
-    Hibi.init({
+    Errors.init({
       key: config.publicKey,
       project: config.errorsProject,
       url: config.errorsUrl,
       environment: config.environment,
     });
   } else if (config?.errorsDsn) {
-    Hibi.init({ dsn: config.errorsDsn, environment: config.environment });
+    Errors.init({ dsn: config.errorsDsn, environment: config.environment });
   } else {
     return;
   }
-  shared[REPORTER] = (error, request, tags) => Hibi.captureException(error, { request, tags });
+  shared[REPORTER] = (error, request, tags) => Errors.captureException(error, { request, tags });
 }
 
 export function reportServerError(error: unknown, request?: Request, tags?: Record<string, string>) {
