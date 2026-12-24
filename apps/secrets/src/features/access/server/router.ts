@@ -6,7 +6,7 @@ import { endGrants } from "~/features/access/server/end-grants";
 import { rotationItems } from "~/features/access/server/rotation";
 import { logActivity } from "~/features/activity/server/log";
 import { auth } from "~/platform/auth";
-import { authUser } from "~/platform/auth-tables";
+import { authUser, emailInWorkspace } from "~/platform/auth-tables";
 import {
   project,
   projectAccess,
@@ -42,7 +42,7 @@ export const accessRouter = createTRPCRouter({
               accessId: projectAccess.id,
               userId: projectAccess.userId,
               name: authUser.name,
-              email: authUser.email,
+              email: emailInWorkspace(ctx.workspace.id),
               canEdit: projectAccess.canEdit,
               grantedAt: projectAccess.grantedAt,
               revokedAt: projectAccess.revokedAt,

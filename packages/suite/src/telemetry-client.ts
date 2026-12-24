@@ -4,8 +4,9 @@
 import { analytics } from "../../sdk/src/analytics/index";
 import { createSoroi } from "../../sdk/src/client";
 import { errors } from "../../sdk/src/errors/browser";
+import { feedback } from "../../sdk/src/feedback/index";
 import type { TelemetryAppId } from "./telemetry";
-import { registerBugReporter, telemetryConfig } from "./telemetry";
+import { registerFeedbackSender, telemetryConfig } from "./telemetry";
 
 // Without a project key the app keeps the script tags from telemetryScripts, so this does nothing.
 export function startTelemetry(app: TelemetryAppId, domain: string) {
@@ -18,9 +19,10 @@ export function startTelemetry(app: TelemetryAppId, domain: string) {
     use: [
       errors({ project: config.errorsProject, url: config.errorsUrl }),
       analytics({ site: config.analyticsSite, url: config.analyticsUrl }),
+      feedback({ url: config.issuesUrl }),
     ],
   });
-  registerBugReporter(soroi.errors.sendReport);
+  registerFeedbackSender(soroi.feedback.send);
 }
 
 // After a deploy, an open tab asks for code chunks that the new build no longer has. A reload loads the new build.

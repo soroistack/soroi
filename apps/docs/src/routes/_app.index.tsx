@@ -4,6 +4,8 @@ import { DocumentsPage } from "~/features/documents/components/DocumentsPage";
 import { landingShots } from "~/features/landing/landing-shots";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
+import landingCss from "~/features/landing/landing.css?url";
+
 export const Route = createFileRoute("/_app/")({
   loader: ({ context }) =>
     context.landing
@@ -11,9 +13,11 @@ export const Route = createFileRoute("/_app/")({
       : context.queryClient.ensureQueryData(
           context.trpc.documents.list.queryOptions(),
         ),
-  head: ({ match }) =>
-    match.context.landing
-      ? landingHead("docs", SOROI_DOMAIN, landingShots)
-      : { meta: [{ title: "Documents · Soroi Docs" }] },
+  head: ({ match }) => {
+    if (!match.context.landing)
+      return { meta: [{ title: "Documents · Soroi Docs" }] };
+    const { meta, links } = landingHead("docs", SOROI_DOMAIN, landingShots);
+    return { meta, links: [...links, { rel: "stylesheet", href: landingCss }] };
+  },
   component: DocumentsPage,
 });

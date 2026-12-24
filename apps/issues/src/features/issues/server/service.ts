@@ -11,6 +11,7 @@ import {
   count,
   desc,
   eq,
+  exists,
   gt,
   ilike,
   inArray,
@@ -19,6 +20,7 @@ import {
   or,
   sql,
 } from "drizzle-orm";
+import { issueFeedback } from "~/features/feedback/server/schema";
 import { issueCommit } from "~/features/git/server/schema";
 import {
   changesOf,
@@ -116,16 +118,7 @@ export async function boardTextMatches(workspaceId: string, text: string) {
     .select({ id: issue.id })
     .from(issue)
     .where(
-      and(
-        eq(issue.workspaceId, workspaceId),
-        onBoard(),
-        ...words.map((word) =>
-          or(
-            ilike(issue.title, `%${escapeLike(word)}%`),
-            ilike(issue.description, `%${escapeLike(word)}%`),
-          ),
-        ),
-      ),
+      and(eq(issue.workspaceId, workspaceId), onBoard(), ...words.map(hasText)),
     );
   return rows.map((r) => r.id);
 }
@@ -157,12 +150,7 @@ export async function findIssues(
           : filter.assigneeId
             ? eq(issue.assigneeId, filter.assigneeId)
             : undefined,
-        text
-          ? or(
-              ilike(issue.title, `%${escapeLike(text)}%`),
-              ilike(issue.description, `%${escapeLike(text)}%`),
-            )
-          : undefined,
+        text ? hasText(text) : undefined,
         filter.includeClosed || filter.stateId
           ? undefined
           : isNull(issue.completedAt),
@@ -179,6 +167,26 @@ export async function findIssues(
 }
 
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, "\\$&");
+
+// The text is in the title, the description or the feedback of a user.
+function hasText(text: string) {
+  const pattern = `%${escapeLike(text)}%`;
+  return or(
+    ilike(issue.title, pattern),
+    ilike(issue.description, pattern),
+    exists(
+      db
+        .select({ id: issueFeedback.issueId })
+        .from(issueFeedback)
+        .where(
+          and(
+            eq(issueFeedback.issueId, issue.id),
+            ilike(issueFeedback.message, pattern),
+          ),
+        ),
+    ),
+  );
+}
 
 export async function issueByRef(workspaceId: string, ref: string) {
   const parsed = parseIdentifier(ref);
@@ -200,7 +208,7 @@ export async function issueByRef(workspaceId: string, ref: string) {
       ),
     );
   if (!row) throw notFound("No such issue");
-  const [labels, comments, events, commits] = await Promise.all([
+  const [labels, comments, events, commits, [feedback]] = await Promise.all([
     labelIdsOf([row.id]),
     db
       .select()
@@ -233,6 +241,7 @@ export async function issueByRef(workspaceId: string, ref: string) {
       .from(issueCommit)
       .where(eq(issueCommit.issueId, row.id))
       .orderBy(asc(issueCommit.createdAt)),
+    db.select().from(issueFeedback).where(eq(issueFeedback.issueId, row.id)),
   ]);
   const { teamKey, number, ...rest } = row;
   return {
@@ -248,6 +257,7 @@ export async function issueByRef(workspaceId: string, ref: string) {
     })),
     events,
     commits,
+    feedback: feedback ?? null,
   };
 }
 
@@ -303,6 +313,7 @@ export async function createIssue(
   workspaceId: string,
   creatorId: string,
   input: z.infer<typeof createIssueInput>,
+  feedback?: Omit<typeof issueFeedback.$inferInsert, "issueId">,
 ) {
   const state = input.stateId
     ? await stateIn(workspaceId, input.stateId)
@@ -339,6 +350,10 @@ export async function createIssue(
       })
       .returning({ id: issue.id });
     if (!created) throw new Error("Insert returned no row");
+    if (feedback)
+      await tx
+        .insert(issueFeedback)
+        .values({ ...feedback, issueId: created.id });
     if (input.labelIds.length > 0) {
       await tx
         .insert(issueLabel)
