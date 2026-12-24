@@ -12,7 +12,8 @@ import { relativeTime } from "~/ui/relative-time";
 export interface ActivityEventData {
   id: string;
   actorId: string;
-  kind: EventKind | "created";
+  // "sent": a user of an app sent it as feedback, `to` names the app.
+  kind: EventKind | "created" | "sent";
   from: string | null;
   to: string | null;
   createdAt: Date;
@@ -26,7 +27,9 @@ export function ActivityEvent({
   lookup: Lookups;
 }) {
   const now = useNow();
-  const actor = lookup.member.get(event.actorId) ?? null;
+  const sent = event.kind === "sent";
+  const actor = sent ? null : (lookup.member.get(event.actorId) ?? null);
+  const formerName = sent ? "A user" : "Former member";
   const state =
     event.kind === "status" && event.to
       ? lookup.state.get(event.to)
@@ -41,7 +44,7 @@ export function ActivityEvent({
         )}
       </span>
       <p className="min-w-0">
-        {strong(actor ? displayName(actor) : "Former member")}{" "}
+        {strong(actor ? displayName(actor) : formerName)}{" "}
         {eventText(event, lookup)}
         {" · "}
         {relativeTime(event.createdAt.getTime() / 1000, now)}
@@ -64,6 +67,8 @@ function eventText(event: ActivityEventData, lookup: Lookups) {
   switch (event.kind) {
     case "created":
       return <>created the issue</>;
+    case "sent":
+      return <>sent this from {strong(to)}</>;
     case "status":
       return (
         <>

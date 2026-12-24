@@ -30,8 +30,10 @@ email: {
 | `accountExists` | Sign-up with an e-mail that has an account | `pages.signIn` |
 | `resetPassword` | `requestReset` | `pages.resetPassword?token=` (1 hour) |
 | `passwordChanged` | `changePassword` | none |
-| `changeEmail` | `changeEmail`, to the new address | `/auth/verify?token=` (24 hours) |
-| `emailChanged` | The new address was confirmed, to the old address | none |
+| `changeEmail` | `changeEmail` and `addEmail`, to the new address | `/auth/verify?token=` (24 hours) |
+| `emailChanged` | The new address was confirmed or became the main one, to the old address | none |
+| `emailAdded` | An extra e-mail was confirmed, to the main one | none |
+| `emailRemoved` | `removeEmail`, to the removed address | none |
 | `accountLinked` | Google or GitHub was linked to the user | none |
 | `tokenCreated` | An API token was created | none |
 | `invite` | `workspaces.invite` | `pages.acceptInvite?token=` (7 days) |
@@ -54,6 +56,8 @@ templates: {
 | --- | --- |
 | all | `appName`, `url`, `email`, `name` |
 | `emailChanged` | also `newEmail` |
+| `emailAdded` | also `newEmail`; no `url` |
+| `emailRemoved` | no `url` |
 | `passwordChanged` | no `url` |
 | `accountLinked` | also `provider` ("Google", "GitHub"); no `url` |
 | `tokenCreated` | also `tokenName`; no `url` |
