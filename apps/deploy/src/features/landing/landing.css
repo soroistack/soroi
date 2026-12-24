@@ -246,6 +246,10 @@
 }
 
 /* Outside the layer, because these beat the utilities of the app's own components. */
+h1.trail-title + div p {
+  text-wrap: balance;
+}
+
 /* Keeps the text clear of the thread from the title. */
 @media (64rem <= width < 88rem) {
   h1.trail-title + div p {
