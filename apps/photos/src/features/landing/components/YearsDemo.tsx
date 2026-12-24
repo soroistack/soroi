@@ -11,7 +11,7 @@ export function YearsDemo() {
       role="region"
       aria-label="The demo photos by day, from July 2025 back to October 2023"
       tabIndex={0}
-      className="photos-years bg-raised/60 rounded-panel relative flex"
+      className="photos-years photos-tray rounded-panel relative flex"
     >
       <div className="min-w-0 flex-1 py-5 pl-4 sm:pl-6">
         <PhotoGrid

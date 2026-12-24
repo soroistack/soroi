@@ -24,7 +24,7 @@ export function MapDemo({ onOpen }: { onOpen: (id: string) => void }) {
   }, []);
 
   return (
-    <div className="bg-raised/60 rounded-panel overflow-hidden">
+    <div className="photos-tray rounded-panel overflow-hidden">
       <div ref={box} className="bg-raised h-80 sm:h-96">
         {near ? (
           <PhotoMap items={library} onView={setInView} onOpen={onOpen} inPage />

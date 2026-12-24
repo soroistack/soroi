@@ -164,6 +164,19 @@
         0.75rem round;
   }
 
+  .photos-tray {
+    background: color-mix(
+      in oklab,
+      var(--raised) 60%,
+      light-dark(var(--surface), oklch(0.205 0.03 262))
+    );
+  }
+
+  .photos-found,
+  .photos-in-view {
+    background: inherit;
+  }
+
   .photos-years {
     --row: 5.5rem;
     height: 28rem;

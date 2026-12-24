@@ -11,7 +11,7 @@ export function SearchDemo() {
   const [text, setText] = useState("dachshund");
   const found = searchDemo(text);
   return (
-    <div className="bg-raised/60 rounded-panel flex flex-col gap-4 p-4 sm:p-6">
+    <div className="photos-tray rounded-panel flex flex-col gap-4 p-4 sm:p-6">
       <label className="relative block">
         <Search className="text-fg-subtle pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2" />
         <input
