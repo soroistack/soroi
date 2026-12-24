@@ -26,4 +26,18 @@ export async function openFile(account: Account, file: Attachment) {
   link.click();
 }
 
+export async function openOutsideFile(
+  account: Account,
+  file: { id: string; path: string },
+) {
+  const res = await fetch(account.base + file.path, {
+    headers: authHeaders(account),
+  });
+  if (!res.ok) throw new Error("The file did not open.");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(await res.blob());
+  link.download = file.id;
+  link.click();
+}
+
 export function wipeFiles() {}

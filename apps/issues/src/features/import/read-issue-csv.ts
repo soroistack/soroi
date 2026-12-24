@@ -156,8 +156,12 @@ export function readIssueCsv(text: string): IssueFile {
     const parts = REF.exec(ref);
     const [, teamKey = "", number] = parts ?? [];
     // A Linear id changes when the issue moves to another team, its UUID does not.
+    // Jira sites count their ids from the same number, so the project key keeps two sites apart.
+    const jiraId = one("Issue id");
     const importId =
-      (source === "jira" ? one("Issue id") : one("UUID")) || ref.toUpperCase();
+      (source === "jira"
+        ? jiraId && `${teamKey.toUpperCase()}:${jiraId}`
+        : one("UUID")) || ref.toUpperCase();
     const reason = !parts
       ? "has no issue id"
       : !title

@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { z } from "zod/v4";
-import { MeetingNotesPage } from "~/features/notes/components/MeetingNotesPage";
+import { MeetingSummaryPage } from "~/features/summary/components/MeetingSummaryPage";
 import { notFoundOnMissing } from "~/platform/not-found-on-missing";
 
 export const Route = createFileRoute("/_app/m/$meetingId")({
@@ -8,7 +8,7 @@ export const Route = createFileRoute("/_app/m/$meetingId")({
     if (!z.uuid().safeParse(params.meetingId).success) throw notFound();
     return notFoundOnMissing(
       context.queryClient.fetchQuery({
-        ...context.trpc.notes.ofMeeting.queryOptions({
+        ...context.trpc.summary.ofMeeting.queryOptions({
           meetingId: params.meetingId,
         }),
         staleTime: 0,
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_app/m/$meetingId")({
     );
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.title ?? "Meeting"} notes · Soroi Meet` }],
+    meta: [{ title: `${loaderData?.title ?? "Meeting"} summary · Soroi Meet` }],
   }),
-  component: MeetingNotesPage,
+  component: MeetingSummaryPage,
 });

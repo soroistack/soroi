@@ -32,6 +32,17 @@ describe("readIcs", () => {
     ]);
   });
 
+  it("gives a whole-day event whole days, also when its end has a time", () => {
+    const file = read(
+      "UID:mess\nSUMMARY:Mess\nDTSTART;VALUE=DATE:20260105\nDTEND:20260106T100000Z",
+    );
+    expect(file.events[0]!.fields).toMatchObject({
+      allDay: true,
+      startsAt: new Date("2026-01-05T00:00:00Z"),
+      endsAt: new Date("2026-01-07T00:00:00Z"),
+    });
+  });
+
   it("keeps a weekly series on its wall-clock time", () => {
     const file = read(
       "UID:trenn\nSUMMARY:Trenn\nDTSTART;TZID=Europe/Tallinn:20261020T180000\nDTEND;TZID=Europe/Tallinn:20261020T193000\nRRULE:FREQ=WEEKLY;BYDAY=TU,TH",

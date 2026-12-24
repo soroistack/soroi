@@ -33,7 +33,12 @@ export async function workspaceMembers(
     .from(authMember)
     .innerJoin(authUser, eq(authUser.id, authMember.userId))
     .where(eq(authMember.workspaceId, workspaceId))
-    .orderBy(asc(sql`lower(coalesce(nullif(to_jsonb(members.*)->>'name', ''), ${authUser.name}))`), asc(authUser.email));
+    .orderBy(
+      asc(
+        sql`lower(coalesce(nullif(to_jsonb(members.*)->>'name', ''), ${authUser.name}))`,
+      ),
+      asc(authUser.email),
+    );
   const colors = assignMemberColors(workspaceId, rows);
   return rows.map(({ joinedAt: _joinedAt, ...row }) => ({
     ...row,

@@ -7,9 +7,13 @@ import { CODE_PATTERN } from "~/features/meetings/code";
 import { guestName, meetingTitle } from "~/features/meetings/meeting-input";
 import { markJoined, meetingByCode } from "~/features/meetings/server/service";
 import { memberRole } from "~/features/members/server/members";
-import { alwaysTranscribes, joinCall } from "~/features/notes/server/service";
-import { signTicket } from "~/features/notes/server/ticket";
 import { joinToken } from "~/features/room/server/livekit";
+import {
+  joinCall,
+  NO_SETTINGS,
+  settingsOf,
+} from "~/features/summary/server/service";
+import { signTicket } from "~/features/summary/server/ticket";
 import { auth } from "~/platform/auth";
 import { env } from "~/platform/env";
 import { createTRPCRouter, publicProcedure } from "~/platform/trpc";
@@ -58,22 +62,33 @@ export const roomRouter = createTRPCRouter({
       // A random part lets one person join from two tabs or devices. LiveKit drops an older
       // connection with the same identity.
       const identity = `${viewer?.id ?? "guest"}-${randomBytes(4).toString("hex")}`;
+      const guest = !viewer?.member;
       const token = joinToken({
         meetingId: row.id,
         identity,
         name: input.name,
-        guest: !viewer?.member,
+        guest,
       });
       const answer = { serverUrl: env.LIVEKIT_URL, token, identity };
-      // Notes belong to a meeting. A call from Soroi Chat has none.
+      // The AI summary belongs to a meeting. A call from Soroi Chat has none.
       if (row.fromChat) return { ...answer, ticket: null };
-      const { id: callId } = await joinCall(ctx.db, row.id, {
-        transcribe: viewer ? await alwaysTranscribes(ctx.db, viewer.id) : false,
-      });
+      const settings = viewer?.member
+        ? await settingsOf(ctx.db, viewer.id)
+        : null;
+      const { id: callId } = await joinCall(
+        ctx.db,
+        row.id,
+        settings ?? NO_SETTINGS,
+      );
       await markJoined(ctx.db, row.id);
       return {
         ...answer,
-        ticket: signTicket({ kind: "person", callId, name: input.name }),
+        ticket: signTicket({
+          callId,
+          identity,
+          // Guests pick any name, so the AI must see who is one.
+          name: guest ? `${input.name} (guest)` : input.name,
+        }),
       };
     }),
 });

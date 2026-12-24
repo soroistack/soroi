@@ -19,8 +19,15 @@
     {
       "idx": 2,
       "version": "7",
-      "when": 1798028095343,
-      "tag": "0002_chat_calls",
+      "when": 1798043846666,
+      "tag": "0002_ai_summary",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798045768333,
+      "tag": "0003_chat_calls",
       "breakpoints": true
     }
   ]

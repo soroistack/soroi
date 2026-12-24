@@ -101,3 +101,56 @@ it("a second import updates, makes no duplicates and keeps edits made here", asy
   // The same ids in another workspace are other issues.
   expect((await knownIssues(randomUUID(), ids)).issues).toEqual([]);
 });
+
+it("lets people add issues while an import runs", async () => {
+  const workspace = randomUUID();
+  const user = randomUUID();
+  await ensureWorkspaceSetup(workspace, "Pood");
+  await importIssues(workspace, user, {
+    source: "linear",
+    issues: [row(1, "Esimene")],
+  });
+  const { teams } = await workspaceOverview(workspace);
+  const teamId = teams.find((t) => t.key === "VEL")?.id ?? "";
+  await Promise.all([
+    importIssues(workspace, user, {
+      source: "linear",
+      issues: Array.from({ length: 60 }, (_, at) => row(at + 2, `Uus ${at}`)),
+    }),
+    ...Array.from({ length: 5 }, () =>
+      createIssue(workspace, user, {
+        teamId,
+        title: "Tagasiside",
+        description: "",
+        priority: 0,
+        assigneeId: null,
+        labelIds: [],
+      }),
+    ),
+  ]);
+  expect(await issuesOf(workspace)).toHaveLength(66);
+});
+
+it("keeps an edit that is saved while the import runs", async () => {
+  const workspace = randomUUID();
+  const user = randomUUID();
+  await ensureWorkspaceSetup(workspace, "Pood");
+  const send = (title: string) =>
+    importIssues(workspace, user, {
+      source: "linear",
+      issues: [row(1, title)],
+    });
+  await send("Failist");
+  let running: Promise<void> | undefined;
+  await db.transaction(async (tx) => {
+    await tx
+      .update(issue)
+      .set({ title: "Oma", updatedAt: new Date() })
+      .where(eq(issue.workspaceId, workspace));
+    running = send("Uuesti failist");
+    // Long enough for the import to reach the row this change holds.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  });
+  await running;
+  expect((await issuesOf(workspace)).map((i) => i.title)).toEqual(["Oma"]);
+});

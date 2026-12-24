@@ -93,13 +93,18 @@ export async function serveOutsideFile(
     );
   const file = row?.mapping.files[Number(index)];
   if (!row || !file) return notFound();
-  const response = await adapterOf(row.bot.service).openFile(
+  let response = await adapterOf(row.bot.service).openFile(
     row,
     file,
     row.mapping,
   );
-  if (!response) return notFound();
-  if (response.status === 302) return withCookies(response, cookies);
+  if (response?.status === 302) {
+    if (!request.headers.has("authorization"))
+      return withCookies(response, cookies);
+    // The phone app sends its token. A redirect could carry it to the other service.
+    response = await fetch(response.headers.get("location")!);
+  }
+  if (!response?.ok) return notFound();
   const image = isImageType(file.type);
   return withCookies(
     new Response(response.body, {

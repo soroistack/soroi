@@ -10,7 +10,8 @@ import { useTRPC } from "~/platform/trpc-client";
 export type JoinedCall = {
   serverUrl: string;
   token: string;
-  // Opens the notes of this call. See features/notes/server/ticket.ts. A call from Chat has no notes.
+  // Shows who this browser is in this call. See features/summary/server/ticket.ts.
+  // A call from Soroi Chat has none, because it has no AI summary.
   ticket: string | null;
   camera: boolean;
   microphone: boolean;
@@ -50,6 +51,10 @@ export function Lobby({
       onError: (error) => toast.error(error.message),
     }),
   );
+
+  // A form action, not onSubmit: React runs an early press on Join when the page is ready.
+  // With onSubmit the browser reloads the page and the press is lost.
+  const submit = () => join.mutate({ code, name });
 
   return (
     <div className="mx-auto grid w-full max-w-5xl items-center gap-8 px-4 py-8 sm:px-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -96,13 +101,7 @@ export function Lobby({
           />
         </div>
       </div>
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          join.mutate({ code, name });
-        }}
-      >
+      <form className="flex flex-col gap-4" action={submit}>
         <div className="flex flex-col gap-1">
           <h1 className="font-display text-title font-medium tracking-tight">
             {title}

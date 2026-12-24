@@ -1,6 +1,7 @@
+import { createHash } from "node:crypto";
 import type { FakeDiscord } from "~/features/bridges/server/fakes/discord";
 import type { Actor } from "~/platform/actor";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   closeDiscordGateway,
@@ -200,12 +201,23 @@ describe("from Discord", () => {
     expect(message!.body).toMatch(
       /^\[kaart\.png\]\(http.+\/api\/bridges\/files\/[0-9a-f-]{36}\/0\)$/,
     );
-    const answer = await serveOutsideFile(
-      new Request("http://chat.test/"),
-      /files\/([0-9a-f-]{36})/.exec(message!.body)![1]!,
-      "0",
+    const open = (headers: Record<string, string>) =>
+      serveOutsideFile(
+        new Request("http://chat.test/", { headers }),
+        /files\/([0-9a-f-]{36})/.exec(message!.body)![1]!,
+        "0",
+      );
+    expect((await open({})).status).toBe(401);
+
+    // A redirect could carry the phone's token to Discord, so the phone gets the file itself.
+    const token = `ch_${"d".repeat(43)}`;
+    await db.execute(
+      sql`insert into auth.api_tokens (id, user_id, workspace_id, name, prefix, scopes)
+        values (${createHash("sha256").update(token).digest("hex")}, ${jaan.userId}, ${space.workspaceId}, 'Chat phone', 'ch_dddddd', 'chat')`,
     );
-    expect(answer.status).toBe(401);
+    const answer = await open({ authorization: `Bearer ${token}` });
+    expect(answer.status).toBe(200);
+    expect(answer.headers.get("content-type")).toBe("image/png");
   });
 });
 

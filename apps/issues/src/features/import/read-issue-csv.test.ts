@@ -82,7 +82,7 @@ describe("a Jira export", () => {
   it("reads repeated columns, wiki markup and a closed status", () => {
     const [issue] = planIssues(readIssueCsv(jira), board, nothing).issues;
     expect(issue).toMatchObject({
-      importId: "10044",
+      importId: "MARKETING:10044",
       team: { key: "MARKE", name: "Turundus" },
       number: 12,
       state: { name: "Won't Do", kind: "canceled" },
@@ -94,6 +94,13 @@ describe("a Jira export", () => {
         "## Steps\n1. Open the **shop**\n   - see [docs](https://velo.test/a)\n```js\nconst a = *1*;\n```",
     });
   });
+});
+
+it("keeps issues of two Jira sites apart, because every site counts its ids from the same number", () => {
+  const idOf = (key: string) =>
+    readIssueCsv(`Summary,Issue key,Issue id\nKett,${key}-1,10001`).issues[0]
+      ?.importId;
+  expect(idOf("SHOP")).not.toBe(idOf("LADU"));
 });
 
 it("refuses other CSV files and does not guess dates", () => {

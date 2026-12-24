@@ -1,7 +1,10 @@
 import type { DbOrTx } from "~/platform/db";
-import { readExtraEmails } from "@soroi/suite/extra-emails";
+import {
+  findExtraEmailOwner,
+  readExtraEmails,
+} from "@soroi/suite/extra-emails";
 import { TRPCError } from "@trpc/server";
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { authMember, authUser } from "~/features/access/server/auth-tables";
 import { pageAccess } from "~/features/access/server/schema";
 import { pageTitle } from "~/features/pages/page-cache";
@@ -75,7 +78,7 @@ export function listAccess(db: DbOrTx, pageId: string) {
       id: pageAccess.id,
       userId: pageAccess.userId,
       name: sql<string>`coalesce(${authUser.name}, '')`,
-      email: sql<string>`coalesce(${authUser.email}, ${pageAccess.email})`,
+      email: sql<string>`coalesce(${pageAccess.email}, ${authUser.email})`,
       pending: sql<boolean>`${pageAccess.userId} is null`,
     })
     .from(pageAccess)
@@ -119,7 +122,7 @@ async function sendInvite(
   });
 }
 
-// Gives one person access by e-mail. An account with that verified e-mail gets it at once.
+// Gives one person access by e-mail. An account with that verified e-mail, main or extra, gets it at once.
 // Anyone else gets an invite that waits until they sign in with the e-mail.
 export async function invite(
   db: DbOrTx,
@@ -135,6 +138,7 @@ export async function invite(
     .where(and(eq(page.id, pageId), eq(page.workspaceId, workspaceId)));
   if (!found) throw notFound();
 
+  const extraOwner = await findExtraEmailOwner(pool, email);
   const [account] = await db
     .select({
       id: authUser.id,
@@ -142,7 +146,9 @@ export async function invite(
     })
     .from(authUser)
     .where(
-      sql`lower(${authUser.email}) = ${email} and ${authUser.emailVerifiedAt} is not null`,
+      extraOwner
+        ? eq(authUser.id, extraOwner)
+        : sql`lower(${authUser.email}) = ${email} and ${authUser.emailVerifiedAt} is not null`,
     );
   if (account?.member)
     throw badRequest(
@@ -155,9 +161,10 @@ export async function invite(
     .where(
       and(
         eq(pageAccess.pageId, pageId),
-        account
-          ? eq(pageAccess.userId, account.id)
-          : eq(pageAccess.email, email),
+        or(
+          eq(pageAccess.email, email),
+          account ? eq(pageAccess.userId, account.id) : undefined,
+        ),
       ),
     );
   if (taken) throw badRequest(`${email} has access already.`);
@@ -165,7 +172,7 @@ export async function invite(
   await db.insert(pageAccess).values({
     pageId,
     userId: account?.id ?? null,
-    email: account ? null : email,
+    email,
     invitedBy: inviterId,
   });
   // A failed send keeps the access. The person then gets the link to pass on.
@@ -260,7 +267,7 @@ export async function claimInvites(db: DbOrTx, viewer: Viewer) {
     if (link.length > 0)
       await tx
         .update(pageAccess)
-        .set({ userId: viewer.id, email: null })
+        .set({ userId: viewer.id })
         .where(
           inArray(
             pageAccess.id,

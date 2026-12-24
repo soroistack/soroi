@@ -14,3 +14,13 @@ export async function readExtraEmails(database: Database, userId: string): Promi
     return [];
   }
 }
+
+/** The account that has this address as an extra e-mail, or null. Give the address in lower case. */
+export async function findExtraEmailOwner(database: Database, email: string): Promise<string | null> {
+  try {
+    const { rows } = await database.query("select user_id from auth.user_emails where email = $1", [email]);
+    return rows[0] ? String(rows[0].user_id) : null;
+  } catch {
+    return null;
+  }
+}
