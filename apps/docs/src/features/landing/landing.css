@@ -1,0 +1,410 @@
+@import "@soroi/ui/trail.css";
+
+@layer components {
+  .docs-desk {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  :has(> .docs-desk) > .trail-threads {
+    --accent: light-dark(oklch(0.52 0.13 125), oklch(0.73 0.17 125));
+  }
+
+  .docs-first {
+    position: relative;
+    z-index: 1;
+  }
+
+  .docs-page {
+    container-type: inline-size;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 210 / 297;
+    background: var(--paper);
+    box-shadow:
+      0 1px 2px var(--paper-shadow),
+      0 12px 32px var(--paper-shadow);
+    color: var(--paper-ink);
+  }
+
+  .docs-page-text {
+    padding: 9cqw;
+    font-size: 3.35cqw;
+  }
+
+  .docs-page .doc {
+    font-size: 1em;
+  }
+
+  .docs-page .doc h1 {
+    font-size: 1.5em;
+  }
+
+  .docs-page .doc h2 {
+    font-size: 1.25em;
+  }
+
+  .docs-page .doc [style*="font-size"] {
+    font-size: inherit !important;
+  }
+
+  .docs-page-text[data-writing]
+    .doc
+    > :is(p, h1, h2):last-child:not(:has(> br))::after,
+  .docs-page-text[data-writing] .doc > p:last-child:has(> br)::before,
+  .docs-page-text[data-writing]
+    .doc
+    > ul:last-child
+    > li:last-child
+    > p::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 1.15em;
+    margin-right: -2px;
+    background: var(--paper-ink);
+    vertical-align: text-bottom;
+  }
+
+  .docs-page-number {
+    position: absolute;
+    right: 9cqw;
+    bottom: 3.5cqw;
+    color: var(--paper-muted);
+    font-size: 2.6cqw;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .docs-page-end {
+    position: absolute;
+    right: 9%;
+    bottom: 6.4%;
+    left: 9%;
+    height: 1px;
+  }
+
+  .docs-signed {
+    position: absolute;
+    top: 66%;
+    left: 9%;
+    width: 48%;
+    height: 1px;
+  }
+
+  .docs-files {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+
+  .docs-file {
+    display: grid;
+    flex-shrink: 0;
+    place-items: end start;
+    width: 2.75rem;
+    aspect-ratio: 210 / 297;
+    padding: 0.25rem 0.375rem;
+    clip-path: polygon(0 0, 68% 0, 100% 23%, 100% 100%, 0 100%);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .docs-menu {
+    position: absolute;
+    right: 1rem;
+    bottom: 3.5rem;
+    z-index: 10;
+    opacity: 0;
+    scale: 0.96;
+    transform-origin: 85% 100%;
+    transition:
+      opacity 150ms ease-out,
+      scale 150ms ease-out;
+  }
+
+  .docs-menu[data-open] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .docs-section {
+    --mark: color-mix(in oklab, var(--accent) 55%, transparent);
+    --at: 1rem;
+    position: relative;
+    box-shadow:
+      0 1px 2px var(--paper-shadow),
+      0 16px 48px -12px var(--menu-shadow);
+  }
+
+  .docs-section::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--at) - 0.75rem);
+    pointer-events: none;
+    background:
+      linear-gradient(var(--mark) 0 0) 0 0.75rem / 0.75rem 1px,
+      linear-gradient(var(--mark) 0 0) 0.75rem 0 / 1px 0.75rem,
+      linear-gradient(var(--mark) 0 0) 100% 0.75rem / 0.75rem 1px,
+      linear-gradient(var(--mark) 0 0) calc(100% - 0.75rem) 0 / 1px 0.75rem,
+      linear-gradient(var(--mark) 0 0) 0 calc(100% - 0.75rem) / 0.75rem 1px,
+      linear-gradient(var(--mark) 0 0) 0.75rem 100% / 1px 0.75rem,
+      linear-gradient(var(--mark) 0 0) 100% calc(100% - 0.75rem) / 0.75rem 1px,
+      linear-gradient(var(--mark) 0 0) calc(100% - 0.75rem) 100% / 1px 0.75rem;
+    background-repeat: no-repeat;
+  }
+
+  .docs-window {
+    position: relative;
+    overflow: hidden auto;
+    border-radius: var(--radius-control);
+  }
+
+  .docs-read {
+    height: 23rem;
+  }
+
+  .docs-drop {
+    height: 26.25rem;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .docs-drop::before {
+    content: "";
+    position: absolute;
+    inset: 2rem 1rem 0;
+    z-index: -1;
+    background: light-dark(
+      color-mix(in oklab, var(--paper) 45%, transparent),
+      color-mix(in oklab, var(--paper) 5%, transparent)
+    );
+  }
+
+  .docs-fit {
+    --scale: 0.39;
+    height: 34rem;
+  }
+
+  .docs-fit .docs-scaled {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 53rem;
+    transform: scale(var(--scale)) translateX(-50%);
+    transform-origin: 0 0;
+  }
+
+  .docs-fit .paper {
+    width: var(--page-w);
+    max-width: none;
+    padding: var(--page-margin);
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--paper) 0 var(--page-h),
+      transparent var(--page-h) calc(var(--page-h) + var(--page-gap))
+    );
+  }
+
+  .docs-fit .page-flow {
+    min-height: calc(
+      var(--pages, 1) * (var(--page-h) + var(--page-gap)) - var(--page-gap) -
+        2 * var(--page-margin)
+    );
+  }
+
+  .docs-send {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .docs-reader {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    height: 26rem;
+    overflow: hidden;
+    padding: 1rem;
+  }
+
+  .docs-reader .docs-page-text {
+    padding: 8cqw;
+    font-size: 4.4cqw;
+  }
+
+  .docs-arrive {
+    animation: docs-arrive 300ms cubic-bezier(0.2, 1, 0.3, 1);
+  }
+
+  .docs-blank {
+    background: var(--paper);
+    box-shadow:
+      0 1px 2px var(--paper-shadow),
+      0 16px 48px -12px var(--menu-shadow);
+    padding: 4rem 1.5rem 8rem;
+    color: var(--paper-ink);
+  }
+
+  .docs-blank .trail-caret,
+  .docs-blank-button {
+    background: oklch(0.52 0.13 125);
+    color: oklch(0.98 0.02 125);
+  }
+
+  .docs-print {
+    display: none;
+  }
+
+  @media (width < 40rem) {
+    .docs-desk {
+      margin-right: 0.75rem;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .docs-read {
+      height: 28rem;
+    }
+
+    .docs-drop {
+      height: 31.25rem;
+    }
+
+    .docs-desk {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 3rem;
+    }
+
+    .docs-section {
+      --at: 1.75rem;
+    }
+
+    .docs-fit {
+      --scale: 0.52;
+      height: 45rem;
+    }
+
+    .docs-send {
+      grid-template-columns: 1fr 1.1fr;
+    }
+
+    .docs-blank {
+      padding: 6.5rem 6rem 12rem;
+    }
+  }
+
+  @media (width >= 52.5rem) {
+    .docs-read .docs-scaled {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 53rem;
+      transform: scale(0.58) translateX(-50%);
+      transform-origin: 0 0;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .docs-fit {
+      --scale: 0.47;
+      height: 40rem;
+    }
+  }
+
+  @media (width >= 80rem) {
+    .docs-desk {
+      grid-template-columns: 1fr 1fr 20rem;
+      grid-template-rows: auto 1fr;
+      column-gap: 4rem;
+      margin-top: 4rem;
+    }
+
+    .docs-first,
+    .docs-second {
+      grid-row: 1 / -1;
+    }
+
+    .docs-tools {
+      margin-top: 13rem;
+    }
+
+    .docs-menu {
+      top: calc(100% - 0.75rem);
+      bottom: auto;
+      transform-origin: 85% 0;
+    }
+
+    .docs-files {
+      align-content: end;
+      padding-bottom: 2rem;
+    }
+
+    .docs-page-text {
+      padding: 12.1cqw;
+      font-size: 3.02cqw;
+    }
+
+    .docs-page-number {
+      right: 12.1cqw;
+    }
+
+    .docs-page-end {
+      right: 12.1%;
+      bottom: 8.5%;
+      left: 12.1%;
+    }
+
+    .docs-signed {
+      top: 62%;
+      left: 12.1%;
+    }
+
+    .docs-read .docs-scaled {
+      transform: scale(0.72) translateX(-50%);
+    }
+
+    .docs-fit {
+      --scale: 0.52;
+      height: 45rem;
+    }
+  }
+}
+
+@media (width >= 80rem) {
+  .trail-title:has([data-link="hub"]) + div {
+    position: absolute;
+    top: calc(7.25rem + 1.12 * clamp(2.25rem, 5vw, 5.25rem));
+    right: 2rem;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 20rem;
+    padding: 0;
+  }
+}
+
+@media print {
+  :root[data-print-offer] .trail {
+    display: none;
+  }
+
+  :root[data-print-offer] .docs-print {
+    display: block;
+  }
+
+  .docs-print .doc + .doc {
+    break-before: page;
+  }
+
+  @page {
+    size: A4;
+    margin: 25.4mm;
+  }
+}
+
+@keyframes docs-arrive {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}

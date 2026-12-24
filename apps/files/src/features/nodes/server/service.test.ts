@@ -94,6 +94,14 @@ describe("files are private until shared", () => {
       userId: ben.userId,
       role: "view",
     });
+    // Only the owner sees that a file is shared.
+    const sharedFor = async (actor: Member) =>
+      (await getNode(db, actor, folder.id)).item.shared;
+    expect(await sharedFor(ann)).toBe(true);
+    expect(await sharedFor(ben)).toBe(false);
+    const mine = await listMyFiles(db, ann);
+    expect(mine.find((row) => row.id === folder.id)?.shared).toBe(true);
+
     const shared = await listSharedWithMe(db, ben);
     expect(shared.map((row) => [row.name, row.role, row.ownerName])).toEqual([
       ["Clients", "view", "Ann"],
