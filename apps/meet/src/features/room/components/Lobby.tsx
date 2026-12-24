@@ -51,6 +51,10 @@ export function Lobby({
     }),
   );
 
+  // A form action, not onSubmit: React runs an early press on Join when the page is ready.
+  // With onSubmit the browser reloads the page and the press is lost.
+  const submit = () => join.mutate({ code, name });
+
   return (
     <div className="mx-auto grid w-full max-w-5xl items-center gap-8 px-4 py-8 sm:px-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="flex flex-col gap-4">
@@ -96,13 +100,7 @@ export function Lobby({
           />
         </div>
       </div>
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          join.mutate({ code, name });
-        }}
-      >
+      <form className="flex flex-col gap-4" action={submit}>
         <div className="flex flex-col gap-1">
           <h1 className="font-display text-title font-medium tracking-tight">
             {title}
