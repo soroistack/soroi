@@ -7,10 +7,12 @@ type LiveEvent = {
   kind: "message" | "channel" | "read" | "emoji" | "elsewhere";
   messageId?: string;
   parentId?: string | null;
+  // Set for personal chats: their queries are a branch of their own.
+  personal?: true;
 };
 
 // Keeps open pages current: the server sends an event for every change in the workspace,
-// also changes made by an agent over MCP. After a lost connection everything reloads once.
+// also changes made by an agent over MCP, and for every change in the person's personal chats. After a lost connection everything reloads once.
 export function useLiveUpdates() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -23,6 +25,24 @@ export function useLiveUpdates() {
     };
     source.onmessage = (message: MessageEvent<string>) => {
       const event = JSON.parse(message.data) as LiveEvent;
+      if (event.personal) {
+        const { personal } = trpc;
+        if (event.kind === "channel") {
+          void queryClient.invalidateQueries(personal.pathFilter());
+          return;
+        }
+        void queryClient.invalidateQueries(
+          personal.channels.sidebar.pathFilter(),
+        );
+        void queryClient.invalidateQueries(personal.waiting.pathFilter());
+        if (event.kind !== "read")
+          void queryClient.invalidateQueries(
+            personal.messages.list.infiniteQueryFilter({
+              channelId: event.channelId,
+            }),
+          );
+        return;
+      }
       if (event.kind !== "channel" && event.kind !== "emoji")
         void queryClient.invalidateQueries(
           trpc.channels.unreadByWorkspace.pathFilter(),

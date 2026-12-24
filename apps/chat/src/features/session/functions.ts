@@ -4,6 +4,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { timeZoneFromCookie } from "~/features/clock/time-zone-cookie";
 import { isAdminRole } from "~/features/members/roles";
+import { lastSpace } from "~/features/personal/last-space";
 import { auth } from "~/platform/auth";
 import { pool } from "~/platform/db";
 
@@ -25,6 +26,7 @@ export const getSession = createServerFn().handler(async () => {
     auth.workspaces.current(),
     auth.workspaces.list(),
   ]);
+  const cookies = getRequestHeaders().get("cookie");
   const [color, pinnedApps] = await Promise.all([
     viewerColor(auth.workspaces, current?.workspace.id, user.id),
     readPinnedApps(pool, user.id),
@@ -41,9 +43,8 @@ export const getSession = createServerFn().handler(async () => {
     role: current?.role ?? null,
     isAdmin: isAdminRole(current?.role),
     // Server and browser format times in this zone, so the first page matches after hydration.
-    timeZone: validTimeZone(
-      timeZoneFromCookie(getRequestHeaders().get("cookie")),
-    ),
+    timeZone: validTimeZone(timeZoneFromCookie(cookies)),
+    lastSpace: lastSpace(cookies),
     workspaces: workspaces.map((row) => ({ ...row.workspace, role: row.role })),
   };
 });

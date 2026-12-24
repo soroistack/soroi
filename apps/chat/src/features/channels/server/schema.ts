@@ -1,7 +1,9 @@
+import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
 import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
+  check,
   index,
   primaryKey,
   text,
@@ -11,7 +13,8 @@ import {
 } from "drizzle-orm/pg-core";
 import { changedIn, chatSchema } from "~/platform/chat-schema";
 
-export const CHANNEL_KINDS = ["channel", "direct"] as const;
+// A group is a personal chat of several people. A workspace has none.
+export const CHANNEL_KINDS = ["channel", "direct", "group"] as const;
 export type ChannelKind = (typeof CHANNEL_KINDS)[number];
 
 export const channel = chatSchema.table(
@@ -44,6 +47,11 @@ export const channel = chatSchema.table(
       .on(table.workspaceId)
       .where(sql`${table.isDefault}`),
     index().on(table.workspaceId, table.xid),
+    // Everyone in a workspace may read its channels, so the personal space can never hold one.
+    check(
+      "channel_kind_fits_space",
+      sql`case when ${table.workspaceId} = ${sql.raw(`'${PERSONAL_SPACE}'`)} then ${table.kind} in ('direct', 'group') else ${table.kind} in ('channel', 'direct') end`,
+    ),
   ],
 );
 

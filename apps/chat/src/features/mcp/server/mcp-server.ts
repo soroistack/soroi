@@ -10,7 +10,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Soroi Chat is team chat in a Soroi workspace: channels anyone in the workspace can read, direct messages between people, and threads under a message. You read and post as the person who connected you, and your posts show your client name. Mention people with @Name. Give the user the links from the answers.";
+  "Soroi Chat is team chat in a Soroi workspace: channels anyone in the workspace can read, direct messages between people, and threads under a message. You read and post as the person who connected you, and your posts show your client name. Mention people with @Name. Give the user the links from the answers. Personal chats are outside the workspace and only the person can read them, in the browser.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =

@@ -21,7 +21,7 @@ export type HeaderWorkspaces = {
   workspaces: SuiteWorkspace[];
   currentId: string | null;
   onSwitch: (workspaceId: string) => Promise<unknown>;
-  reloadTo?: string;
+  reloadTo?: string | ((workspaceId: string) => string);
   // Names what `itemCount` counts in this app, like { one: "open issue", other: "open issues" }.
   itemNoun?: WorkspaceItemNoun;
   // `itemCount` counts things that wait for the person, like unread chats. The header then
