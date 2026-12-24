@@ -2,6 +2,7 @@ import type { JoinedCall } from "~/features/room/components/Lobby";
 import { LiveKitRoom, RoomAudioRenderer } from "@livekit/components-react";
 import { DisconnectReason } from "livekit-client";
 import { toast } from "sonner";
+import { deviceProblem } from "~/features/room/device-problem";
 import { CallBody } from "~/features/summary/components/CallBody";
 
 export function CallView({
@@ -37,11 +38,16 @@ export function CallView({
         toast.error("Could not reach the media server. Try again.");
         onLeft("failed");
       }}
-      onMediaDeviceFailure={() =>
-        toast.error(
-          "The browser blocks the camera or the microphone. Allow them in the address bar.",
-        )
-      }
+      onMediaDeviceFailure={(failure, kind) => {
+        // No kind: the person closed the screen picker.
+        if (kind)
+          toast.error(
+            deviceProblem(
+              kind === "videoinput" ? "camera" : "microphone",
+              failure,
+            ),
+          );
+      }}
       className="flex h-dvh flex-col"
     >
       <CallBody call={call} title={title} code={code} member={member} />

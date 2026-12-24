@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button, cn, inputClasses } from "@soroi/ui";
 import { useMutation } from "@tanstack/react-query";
 import { Mic, MicOff, Video, VideoOff } from "lucide-react";
 import { toast } from "sonner";
+import { CameraPreview } from "~/features/room/components/CameraPreview";
 import { MediaToggle } from "~/features/room/components/MediaToggle";
-import { useMediaPreview } from "~/features/room/components/use-media-preview";
+import { useDevice } from "~/features/room/components/use-device";
+import { useVoiceLevel } from "~/features/room/components/use-voice-level";
+import { VoiceRing } from "~/features/room/components/VoiceRing";
 import { useTRPC } from "~/platform/trpc-client";
 
 export type JoinedCall = {
@@ -16,7 +19,8 @@ export type JoinedCall = {
   microphone: boolean;
 };
 
-// The page before the call: camera preview, microphone and camera on or off, and the name.
+// The page before the call: the browser asks for the camera and the microphone, the person sees and
+// hears that both work, and types the name.
 export function Lobby({
   code,
   title,
@@ -31,11 +35,11 @@ export function Lobby({
   onJoined: (call: JoinedCall) => void;
 }) {
   const trpc = useTRPC();
-  const [camera, setCamera] = useState(true);
-  const [microphone, setMicrophone] = useState(true);
   const [name, setName] = useState(defaultName);
-  const preview = useMediaPreview(camera, microphone);
-  const blocked = preview.state === "blocked";
+  const camera = useDevice("camera");
+  const microphone = useDevice("microphone");
+  const check = useRef<HTMLDivElement>(null);
+  const heard = useVoiceLevel(microphone.stream, check);
 
   const join = useMutation(
     trpc.room.join.mutationOptions({
@@ -44,8 +48,8 @@ export function Lobby({
           serverUrl: answer.serverUrl,
           token: answer.token,
           ticket: answer.ticket,
-          camera: camera && !blocked,
-          microphone: microphone && !blocked,
+          camera: camera.on,
+          microphone: microphone.on,
         }),
       onError: (error) => toast.error(error.message),
     }),
@@ -55,50 +59,52 @@ export function Lobby({
   // With onSubmit the browser reloads the page and the press is lost.
   const submit = () => join.mutate({ code, name });
 
+  let microphoneText = "Your microphone is off.";
+  if (microphone.on)
+    microphoneText = "Starting the microphone. Allow it if the browser asks.";
+  if (microphone.stream)
+    microphoneText = heard
+      ? "Your microphone works."
+      : "Say something to test your microphone.";
+
   return (
     <div className="mx-auto grid w-full max-w-5xl items-center gap-8 px-4 py-8 sm:px-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <div className="flex flex-col gap-4">
-        <div className="rounded-panel bg-surface relative grid aspect-video place-items-center overflow-hidden">
-          <video
-            ref={preview.videoRef}
-            autoPlay
-            muted
-            playsInline
-            className={cn(
-              "absolute inset-0 size-full -scale-x-100 object-cover",
-              preview.state !== "on" && "invisible",
-            )}
-          />
-          {preview.state === "on" ? null : (
-            <p className="text-fg-muted px-6 text-center text-sm">
-              {blocked
-                ? "The browser blocks the camera and the microphone. Allow them in the address bar, or join without them."
-                : camera
-                  ? "Starting the camera…"
-                  : "Your camera is off."}
-            </p>
-          )}
-        </div>
-        <div className="flex justify-center gap-3">
+      <div ref={check} className="flex flex-col gap-4">
+        <CameraPreview
+          name={name}
+          stream={camera.stream}
+          text={
+            camera.problem ??
+            (camera.on
+              ? "Starting the camera. Allow it if the browser asks."
+              : "Your camera is off.")
+          }
+        />
+        <div className="flex justify-center gap-6">
+          <VoiceRing>
+            <MediaToggle
+              on={microphone.on}
+              label={
+                microphone.on
+                  ? "Turn the microphone off"
+                  : "Turn the microphone on"
+              }
+              onIcon={Mic}
+              offIcon={MicOff}
+              onClick={microphone.toggle}
+            />
+          </VoiceRing>
           <MediaToggle
-            on={microphone && !blocked}
-            disabled={blocked}
-            label={
-              microphone ? "Turn the microphone off" : "Turn the microphone on"
-            }
-            onIcon={Mic}
-            offIcon={MicOff}
-            onClick={() => setMicrophone((value) => !value)}
-          />
-          <MediaToggle
-            on={camera && !blocked}
-            disabled={blocked}
-            label={camera ? "Turn the camera off" : "Turn the camera on"}
+            on={camera.on}
+            label={camera.on ? "Turn the camera off" : "Turn the camera on"}
             onIcon={Video}
             offIcon={VideoOff}
-            onClick={() => setCamera((value) => !value)}
+            onClick={camera.toggle}
           />
         </div>
+        <p role="status" className="text-fg-muted text-center text-sm">
+          {microphone.problem ?? microphoneText}
+        </p>
       </div>
       <form className="flex flex-col gap-4" action={submit}>
         <div className="flex flex-col gap-1">

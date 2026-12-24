@@ -89,6 +89,27 @@ try {
   await shot(a, "1-lobby-member");
   const memberName = await a.getByLabel("Your name").inputValue();
   if (!memberName) fail("The member's name is not filled in");
+  await a
+    .getByText("Your microphone works.")
+    .waitFor({ timeout: 10_000 })
+    .catch(() => fail("The lobby does not hear the microphone"));
+
+  // Without a camera the browser still asks for the microphone, and it works.
+  const noCamera = await member.newPage();
+  await noCamera.addInitScript(() => {
+    const devices = navigator.mediaDevices;
+    const real = devices.getUserMedia.bind(devices);
+    devices.getUserMedia = (wants) =>
+      wants.video
+        ? Promise.reject(new DOMException("", "NotFoundError"))
+        : real(wants);
+  });
+  await noCamera.goto(link);
+  await noCamera.getByText("The browser finds no camera.").waitFor();
+  await noCamera.getByText("Your microphone works.").waitFor();
+  await shot(noCamera, "1-lobby-no-camera");
+  await noCamera.close();
+  console.info("The lobby checks the microphone, also without a camera.");
 
   // On a slow connection people press Join before the page's scripts have run.
   const scripts = Promise.withResolvers();
