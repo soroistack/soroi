@@ -41,12 +41,35 @@ export const toSession = (row: Row): Session => ({
   providerEmail: (row.s_provider_email as string | null) ?? null,
 });
 
+/** By e-mail it finds the user of any confirmed address. The returned `email` is always the main one. */
 export async function getUser(core: Core, db: Db, where: "id" | "email", value: string): Promise<(User & { passwordHash: string | null }) | null> {
   const [row] = await db.query(
-    `select ${userColumns("u")}, u.password_hash from ${core.s}.users u where ${where === "id" ? "u.id = $1::uuid" : "u.email = $1"}`,
+    `select ${userColumns("u")}, u.password_hash from ${core.s}.users u
+     where ${where === "id" ? "u.id = $1::uuid" : `u.email = $1 or u.id = (select user_id from ${core.s}.user_emails where email = $1)`}`,
     [value],
   );
   return row ? { ...toUser(row), passwordHash: (row.password_hash as string | null) ?? null } : null;
+}
+
+/**
+ * True when no other user has the address, as main or extra e-mail. Two tables hold addresses, so no unique index
+ * covers both: the lock makes claims of one address wait for each other until the transaction ends.
+ */
+export async function claimEmail(core: Core, tx: Db, email: string, userId: string | null = null): Promise<boolean> {
+  await tx.query("select pg_advisory_xact_lock(hashtext($1))", [`soroi-auth:${core.s}:${email}`]);
+  const [taken] = await tx.query(
+    `select 1 from ${core.s}.users where email = $1 and id is distinct from $2::uuid
+     union all select 1 from ${core.s}.user_emails where email = $1 and user_id is distinct from $2::uuid`,
+    [email, userId],
+  );
+  return !taken;
+}
+
+/** Reads the main e-mail and holds the user row, so e-mail changes and workspace picks of one user do not overlap. */
+export async function lockMainEmail(core: Core, tx: Db, userId: string): Promise<string> {
+  const [row] = await tx.query<{ email: string }>(`select email from ${core.s}.users where id = $1::uuid for update`, [userId]);
+  if (!row) throw new AuthException("not_signed_in");
+  return row.email;
 }
 
 export async function insertUser(
@@ -55,6 +78,7 @@ export async function insertUser(
   then?: (user: User, tx: Db) => Promise<void>,
 ): Promise<User> {
   return core.db.transaction(async (tx) => {
+    if (!(await claimEmail(core, tx, data.email))) throw new AuthException("email_taken");
     const [row] = await tx.query(
       `insert into ${core.s}.users as u (email, name, image, password_hash, email_verified_at)
        values ($1, $2, $3, $4, case when $5::boolean then now() end)
@@ -169,7 +193,7 @@ export async function revokeAccess(core: Core, db: Db, userId: string, exceptSes
   await db.query(`delete from ${core.s}.api_tokens where user_id = $1::uuid`, [userId]);
   await db.query(`delete from ${core.s}.oauth_token where user_id = $1`, [userId]);
   await db.query(`delete from ${core.s}.oauth_authorization where user_id = $1`, [userId]);
-  await db.query(`delete from ${core.s}.email_tokens where user_id = $1::uuid and kind = 'change_email'`, [userId]);
+  await db.query(`delete from ${core.s}.email_tokens where user_id = $1::uuid and kind in ('change_email', 'add_email')`, [userId]);
   await db.query(`delete from ${core.s}.challenges where user_id = $1::uuid`, [userId]);
 }
 

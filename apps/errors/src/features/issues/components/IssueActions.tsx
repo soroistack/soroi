@@ -1,19 +1,22 @@
 import type { IssueStatus } from "~/platform/schema";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Bot, Check, EyeOff, RotateCcw } from "lucide-react";
+import { Bot, Check, CirclePlus, EyeOff, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
+import { buttonVariants } from "~/ui/button-variants";
 
 export function IssueActions({
   project,
   issueId,
+  newIssueHref,
   status,
   prompt,
 }: {
   project: string;
   issueId: number;
+  newIssueHref: string;
   status: IssueStatus;
   prompt: string;
 }) {
@@ -75,6 +78,15 @@ export function IssueActions({
           Reopen
         </Button>
       )}
+      <a
+        href={newIssueHref}
+        target="_blank"
+        rel="noreferrer"
+        className={buttonVariants({ size: "sm" })}
+      >
+        <CirclePlus />
+        Create issue
+      </a>
       <Button size="sm" variant="primary" onClick={() => void copyPrompt()}>
         {copied ? <Check /> : <Bot />}
         Copy prompt for AI

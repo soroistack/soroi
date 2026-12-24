@@ -96,6 +96,8 @@ export function TrailThreads({
     }
     const resize = new ResizeObserver(measure);
     resize.observe(element);
+    // A late font moves the links but can leave the section as tall as before.
+    for (const { link } of pairs) resize.observe(link);
     const view = new IntersectionObserver(
       (entries) => {
         const ids = entries

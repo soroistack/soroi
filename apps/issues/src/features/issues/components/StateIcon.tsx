@@ -1,7 +1,7 @@
 import type { StateKind, Tone } from "~/features/workspaces/workspaces";
 import { toneText } from "~/ui/tone-classes";
 
-// Linear's status shapes: dashed for backlog, empty for todo, a filled share for work in
+// Linear's status shapes: two arrows for triage, dashed for backlog, empty for todo, a filled share for work in
 // progress, a check for done, a cross for canceled.
 export function StateIcon({
   kind,
@@ -21,6 +21,19 @@ export function StateIcon({
       className={`shrink-0 ${color} ${className}`}
       aria-hidden
     >
+      {kind === "triage" && (
+        <>
+          <circle cx="7" cy="7" r="6.25" fill="currentColor" />
+          <path
+            d="M5.2 4.8L3 7l2.2 2.2M8.8 4.8L11 7 8.8 9.2"
+            fill="none"
+            stroke="var(--canvas)"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
+      )}
       {kind === "backlog" && (
         <circle
           cx="7"

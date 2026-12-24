@@ -1,5 +1,7 @@
+import type { EmailBlock } from "@soroi/suite/email";
 import type { AuditActor } from "~/features/audit/server/service";
 import type { DomainDeps } from "~/features/domains/server/domain-deps";
+import type { DeployEmail } from "~/features/email/server/send-email";
 import type { DbOrTx } from "~/platform/db";
 import { and, eq, inArray, isNotNull, isNull, lt, lte, or } from "drizzle-orm";
 import { getUserEmails } from "~/features/accounts/server/service";
@@ -221,7 +223,12 @@ export async function renewRegistration(
     });
     await alertOperators(deps, {
       subject: `Soroi Deploy: renewing ${registration.name} failed`,
-      text: `Renewing ${registration.name} at ${registration.registrar} failed: ${result.message}\nDokkr refunded the card. The domain expires on ${registration.expiresAt.toISOString()}.`,
+      title: `Renewing ${registration.name} failed`,
+      mark: registration.name,
+      body: [
+        `Renewing ${registration.name} at ${registration.registrar} failed: ${result.message}`,
+        `Soroi Deploy refunded the card. The domain expires on ${registration.expiresAt.toISOString()}.`,
+      ],
     });
     return {
       ok: false,
@@ -270,7 +277,7 @@ export async function workspaceManagerEmails(db: DbOrTx, workspaceId: string) {
 export async function emailManagers(
   db: DbOrTx,
   workspaceId: string,
-  email: { subject: string; text: string },
+  email: DeployEmail,
   deps: DomainDeps,
 ) {
   for (const to of await workspaceManagerEmails(db, workspaceId)) {
@@ -358,13 +365,16 @@ export async function runDueRenewals(db: DbOrTx, deps: DomainDeps) {
         registration.workspaceId,
         {
           subject: `Action needed: ${registration.name} was not renewed`,
-          text: [
+          mark: registration.name,
+          body: [
             `Soroi Deploy could not renew ${registration.name}: ${outcome.message}`,
-            "",
             `It expires on ${day(registration.expiresAt)}. Soroi Deploy tries again tomorrow.`,
-            `Update your card in Billing: ${baseUrl}/billing`,
-            `Or renew it yourself: ${domainPageUrl(baseUrl, registration)}`,
-          ].join("\n"),
+            { button: "Update your card", url: `${baseUrl}/billing` },
+            {
+              link: "Or renew it yourself",
+              url: domainPageUrl(baseUrl, registration),
+            },
+          ],
         },
         deps,
       );
@@ -405,16 +415,20 @@ export async function sendExpiryReminders(db: DbOrTx, deps: DomainDeps) {
     }
     const url = domainPageUrl(baseUrl, registration);
     const when = `${day(registration.expiresAt)} (in ${daysLeft} ${daysLeft === 1 ? "day" : "days"})`;
-    const text = registration.autoRenew
+    const body: EmailBlock[] = registration.autoRenew
       ? [
           `${registration.name} renews automatically before ${when}.`,
           `Soroi Deploy charges about ${euros(registration.renewalCents)} to your card for one more year.`,
-          `To let it expire instead, turn off auto-renew: ${url}`,
+          "To let it expire instead, turn off auto-renew.",
+          { button: "Open the domain", url },
         ]
       : [
           `${registration.name} expires on ${when}. Auto-renew is off.`,
-          `Renew it for ${euros(registration.renewalCents)}: ${url}`,
           "After it expires, the domain stops working and someone else may register it.",
+          {
+            button: `Renew it for ${euros(registration.renewalCents)}`,
+            url,
+          },
         ];
     await emailManagers(
       db,
@@ -423,7 +437,8 @@ export async function sendExpiryReminders(db: DbOrTx, deps: DomainDeps) {
         subject: registration.autoRenew
           ? `${registration.name} renews in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}`
           : `${registration.name} expires in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}`,
-        text: text.join("\n"),
+        mark: registration.name,
+        body,
       },
       deps,
     );

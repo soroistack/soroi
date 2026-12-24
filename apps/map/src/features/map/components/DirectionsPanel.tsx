@@ -94,12 +94,14 @@ export function DirectionsPanel({
             The browser did not share your location. Pick a start instead.
           </p>
         ) : null}
-        <TripTime />
+        <TripTime search={search} setSearch={setSearch} />
       </div>
 
       <div className="border-line flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto border-t px-4 pt-3 pb-4">
         {mode === "car" ? (
           <ParkingPicker
+            search={search}
+            setSearch={setSearch}
             lots={directions.lots.data ?? []}
             loading={ready && directions.lots.isPending}
             chosen={lot}

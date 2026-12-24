@@ -95,16 +95,3 @@ export function previewOf(body: string) {
   const flat = body.replace(/\s+/g, " ").trim();
   return flat.length > 160 ? `${flat.slice(0, 157)}...` : flat;
 }
-
-export const escapeHtml = (value: string) =>
-  value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
-
-export function textToHtml(text: string) {
-  return text
-    .split(/\n{2,}/)
-    .map(
-      (block) =>
-        `<p style="margin:0 0 12px;line-height:1.5">${escapeHtml(block).replace(/\n/g, "<br>")}</p>`,
-    )
-    .join("");
-}

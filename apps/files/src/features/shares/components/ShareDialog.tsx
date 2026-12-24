@@ -61,10 +61,10 @@ export function ShareDialog({
                 {data.people.map((person) => (
                   <li
                     key={person.id}
-                    className="rounded-control bg-raised/40 flex items-center gap-3 px-3 py-2"
+                    className="rounded-control bg-raised/40 flex items-center gap-3 px-3 py-2 max-sm:flex-wrap"
                   >
                     <Avatar name={person.name} email={person.email} />
-                    <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="flex min-w-0 flex-1 flex-col max-sm:basis-1/2">
                       <span className="truncate text-sm">{person.name}</span>
                       <span className="text-fg-subtle text-caption truncate">
                         {person.email}
@@ -80,7 +80,7 @@ export function ShareDialog({
                           role: event.target.value as "view" | "edit",
                         })
                       }
-                      className={selectClasses}
+                      className={cn(selectClasses, "max-sm:ml-10")}
                     >
                       <option value="view">Can view</option>
                       <option value="edit">Can edit</option>
@@ -119,7 +119,10 @@ export function ShareDialog({
                   aria-label="Person"
                   value={personId}
                   onChange={(event) => setPersonId(event.target.value)}
-                  className={cn(selectClasses, "min-w-0 flex-1")}
+                  className={cn(
+                    selectClasses,
+                    "min-w-0 flex-1 max-sm:basis-full",
+                  )}
                 >
                   <option value="">Pick a person…</option>
                   {data.candidates.map((person) => (

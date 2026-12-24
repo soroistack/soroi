@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import { IssueActions } from "~/features/issues/components/IssueActions";
 import { StatusBadge } from "~/features/issues/components/StatusBadge";
+import { newIssueUrl } from "~/features/issues/new-issue-url";
 import { formatCount, formatRelative } from "~/ui/format-relative";
 
 export function IssueHeader({
@@ -86,6 +87,7 @@ export function IssueHeader({
         <IssueActions
           project={project}
           issueId={issue.id}
+          newIssueHref={newIssueUrl(project, issue)}
           status={issue.status}
           prompt={prompt}
         />

@@ -112,7 +112,7 @@ export function MeetingDialog({
           At a set time
         </label>
         {planned ? (
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-medium">Starts</span>
               <input
@@ -148,7 +148,7 @@ export function MeetingDialog({
             ? "The link works at any time. After saving, add the meeting to Soroi Calendar from the list."
             : "The link works at any time. Send it, then join when you are ready."}
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {meeting ? (
             <ConfirmButton
               variant="ghost"
@@ -159,16 +159,16 @@ export function MeetingDialog({
               Delete
             </ConfirmButton>
           ) : null}
-          <Button onClick={onClose} className="ml-auto">
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            loading={create.isPending || update.isPending}
-          >
-            Save
-          </Button>
+          <div className="ml-auto flex gap-2">
+            <Button onClick={onClose}>Cancel</Button>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={create.isPending || update.isPending}
+            >
+              Save
+            </Button>
+          </div>
         </div>
       </form>
     </Modal>

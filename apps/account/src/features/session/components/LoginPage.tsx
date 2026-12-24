@@ -14,7 +14,11 @@ export function LoginPage() {
   const { next, error: linkError, verified } = route.useSearch();
   const options = route.useLoaderData();
   const [error, setError] = useState<string | null>(
-    linkError ? messages.en[linkError] : null,
+    linkError === "email_taken"
+      ? "This Google address is an extra e-mail of a Soroi account. Sign in with that account's password or its main e-mail, then connect Google on the Security page."
+      : linkError
+        ? messages.en[linkError]
+        : null,
   );
   const [pending, setPending] = useState(false);
 

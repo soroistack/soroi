@@ -16,6 +16,7 @@ await build({
     errors: "src/errors/node.ts",
     email: "src/email/index.ts",
     issues: "src/issues/index.ts",
+    feedback: "src/feedback/index.ts",
   },
 });
 
@@ -27,6 +28,7 @@ await build({
     client: "src/client.ts",
     errors: "src/errors/browser.ts",
     analytics: "src/analytics/index.ts",
+    feedback: "src/feedback/index.ts",
     "server-browser": "src/server-browser.ts",
     "server-only": "src/server-only.ts",
   },

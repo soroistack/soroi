@@ -8,11 +8,16 @@ export const Route = createFileRoute("/settings")({
       context.queryClient.ensureQueryData(
         context.trpc.workspaces.overview.queryOptions(),
       ),
-      canManage(context.workspace.role)
-        ? context.queryClient.ensureQueryData(
-            context.trpc.git.webhook.queryOptions(),
-          )
-        : null,
+      ...(canManage(context.workspace.role)
+        ? [
+            context.queryClient.ensureQueryData(
+              context.trpc.git.webhook.queryOptions(),
+            ),
+            context.queryClient.ensureQueryData(
+              context.trpc.feedback.projects.queryOptions(),
+            ),
+          ]
+        : []),
     ]),
   head: () => ({ meta: [{ title: "Settings · Soroi Issues" }] }),
   component: RouteComponent,

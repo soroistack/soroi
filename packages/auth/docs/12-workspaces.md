@@ -61,6 +61,8 @@ await auth.workspaces.leave();                                // owner_cannot_le
 await auth.workspaces.transferOwnership({ userId });          // the old owner gets the second role
 ```
 
+`await auth.workspaces.setEmail({ email })` picks which confirmed e-mail the other members see in `members()`. `null` follows the main e-mail.
+
 Nobody can give a role above their own, change the owner's role, or remove the owner.
 
 ## Invites
@@ -93,4 +95,4 @@ const result = await auth.workspaces.acceptInvite({ token });
 // { ok: true, workspace: { id, name, createdAt }, role } | errors: invalid_token, link_expired, invite_email_mismatch
 ```
 
-The signed-in user's verified e-mail must match the invite. A new user can sign up with Google, or with a password and the verification link, and then accept.
+The invite must be for the main e-mail or a confirmed extra e-mail of the signed-in user. Members then see the invited e-mail. A new user can sign up with Google, or with a password and the verification link, and then accept.

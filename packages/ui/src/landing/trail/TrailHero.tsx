@@ -9,12 +9,15 @@ export function TrailHero({
   title,
   lead,
   signInHref,
+  signInLabel = "Sign in",
   shown,
   children,
 }: {
   title: ReactNode;
   lead: string;
   signInHref: string;
+  // The text of the button, for an app that opens without an account.
+  signInLabel?: string;
   shown: string[];
   children: ReactNode;
 }) {
@@ -28,7 +31,7 @@ export function TrailHero({
           href={signInHref}
           className="rounded-control bg-accent text-accent-ink inline-flex h-12 items-center self-start px-7 text-base font-semibold transition-opacity duration-150 hover:opacity-85 sm:self-auto"
         >
-          Sign in
+          {signInLabel}
         </a>
       </div>
       {children}
