@@ -104,7 +104,7 @@ export function PersonalChat({ channelId }: { channelId: string }) {
             channelId={channelId}
             placeholder={`Message ${title}`}
             replyTo={replyTo}
-            onReplyDone={() => setReplyTo(null)}
+            onReplyChange={setReplyTo}
           />
         ) : (
           <BlockedBar channel={chat} />

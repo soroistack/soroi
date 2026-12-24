@@ -58,7 +58,7 @@ export function Composer({
   parentId = null,
   placeholder,
   replyTo = null,
-  onReplyDone,
+  onReplyChange,
   ref,
 }: {
   channelId: string;
@@ -66,7 +66,7 @@ export function Composer({
   placeholder: string;
   /** The message to answer, in a personal chat. */
   replyTo?: ReplyView | null;
-  onReplyDone?: () => void;
+  onReplyChange?: (reply: ReplyView | null) => void;
   ref?: Ref<ComposerHandle>;
 }) {
   const send = useSendMessage(channelId, parentId);
@@ -143,7 +143,7 @@ export function Composer({
     const kept = uploads;
     field.current?.setBody("");
     setUploads([]);
-    onReplyDone?.();
+    onReplyChange?.(null);
     send(
       { body: text, attachments: ready, replyTo },
       {
@@ -151,6 +151,7 @@ export function Composer({
           toast.error(message);
           field.current?.setBody(text);
           setUploads(kept);
+          onReplyChange?.(replyTo);
         },
       },
     );
@@ -168,12 +169,18 @@ export function Composer({
       </EmojiPopover>
       {hasGifs ? (
         <GifPopover
-          onPick={(gif) =>
+          onPick={(gif) => {
+            onReplyChange?.(null);
             send(
-              { body: gifBody(gif), attachments: [] },
-              { onError: (message) => toast.error(message) },
-            )
-          }
+              { body: gifBody(gif), attachments: [], replyTo },
+              {
+                onError: (message) => {
+                  toast.error(message);
+                  onReplyChange?.(replyTo);
+                },
+              },
+            );
+          }}
           onClose={() => requestAnimationFrame(() => field.current?.focus())}
           className="rounded-chip text-fg-subtle hover:bg-surface hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors"
         />
@@ -190,7 +197,7 @@ export function Composer({
         onChange={setBody}
         onSubmit={submit}
         onFiles={addFiles}
-        onEscape={onReplyDone}
+        onEscape={replyTo ? () => onReplyChange?.(null) : undefined}
         slim={slim}
         autoFocus={slim && hasKeyboard()}
         className="rounded-panel bg-raised/70 focus-within:bg-raised transition-colors"
@@ -252,7 +259,7 @@ export function Composer({
             <button
               type="button"
               aria-label="Do not reply"
-              onClick={onReplyDone}
+              onClick={() => onReplyChange?.(null)}
               className="rounded-chip text-fg-subtle hover:bg-surface hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors"
             >
               <X className="size-4" />
