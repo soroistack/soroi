@@ -183,8 +183,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   sheets: {
-    title: "Spreadsheets for the whole team",
-    lead: "Tabs, formulas and the keys you already know. Paste from any other spreadsheet.",
+    title: "Watch the total keep up",
+    lead: "Type what things cost and click the cells to add up. Change a price later, and every sum that needs it is right again.",
     description:
       "Soroi Sheets keeps your workspace's spreadsheets: tabs, formulas, CSV files and copy and paste with other spreadsheet apps.",
     mainAlt: "A budget in Soroi Sheets with sums in the last row",
@@ -205,8 +205,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "It opens CSV files from your bank or from Excel and keeps your sheets on your computer with no account. Connect it to Soroi to see the same sheets here.",
   },
   time: {
-    title: "Track hours, then send the invoice",
-    lead: "Start a timer from the web, Chrome or the menu bar. At the end of the month, export the hours per project.",
+    title: "Every hour on the invoice",
+    lead: "Press Start when you start working. At the end of the month, the client's hours come out as a PDF.",
     description:
       "Soroi Time tracks your team's hours per client and project, and gives the admin an export for invoices, a clean-up list and locked periods.",
     mainAlt: "A week of time entries in Soroi Time with a running timer on top",

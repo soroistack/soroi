@@ -2,7 +2,20 @@ import type { SheetCommands } from "~/features/grid/components/use-sheet-command
 import { cellName } from "~/features/formulas/address";
 
 // The active cell's address and what it holds. Typing here edits the cell.
-export function FormulaBar({ sheet }: { sheet: SheetCommands }) {
+export function FormulaBar({
+  sheet,
+}: {
+  sheet: Pick<
+    SheetCommands,
+    | "active"
+    | "activeCell"
+    | "area"
+    | "edit"
+    | "onEditorKey"
+    | "setEdit"
+    | "startEdit"
+  >;
+}) {
   const { active, edit, area } = sheet;
   const many = area.top !== area.bottom || area.left !== area.right;
   const address = many
