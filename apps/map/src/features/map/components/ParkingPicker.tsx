@@ -1,9 +1,9 @@
 import type { NavRoute } from "@soroi/map-nav";
+import type { SearchState } from "~/features/map/map-url";
 import type { ParkingLot } from "~/features/parking/parking-lot";
 import { useState } from "react";
 import { formatDistance, formatDuration } from "@soroi/map-nav";
 import { cn } from "@soroi/ui";
-import { useMapSearch } from "~/features/map/use-map-search";
 import {
   parkingDetails,
   parkingTitle,
@@ -11,17 +11,18 @@ import {
 } from "~/features/parking/parking-lot";
 
 export function ParkingPicker({
+  search,
+  setSearch,
   lots,
   loading,
   chosen,
   walk,
-}: {
+}: SearchState & {
   lots: ParkingLot[];
   loading: boolean;
   chosen: ParkingLot | null;
   walk: NavRoute | null;
 }) {
-  const { search, setSearch } = useMapSearch();
   const [showAll, setShowAll] = useState(false);
   const chosenIndex = lots.findIndex((lot) => lot.id === chosen?.id);
   const shown = showAll ? lots : lots.slice(0, Math.max(3, chosenIndex + 1));

@@ -91,6 +91,8 @@ export type Templates = {
   resetPassword(data: TemplateData): EmailContent;
   changeEmail(data: TemplateData): EmailContent;
   emailChanged(data: TemplateData & { newEmail: string }): EmailContent;
+  emailAdded(data: Omit<TemplateData, "url"> & { newEmail: string }): EmailContent;
+  emailRemoved(data: Omit<TemplateData, "url">): EmailContent;
   passwordChanged(data: Omit<TemplateData, "url">): EmailContent;
   accountExists(data: TemplateData): EmailContent;
   accountLinked(data: Omit<TemplateData, "url"> & { provider: string }): EmailContent;

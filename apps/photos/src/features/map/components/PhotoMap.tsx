@@ -1,6 +1,7 @@
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from "maplibre-gl";
 import type { PlacedItem } from "~/platform/router-types";
 import { useEffect, useRef } from "react";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { mapStyleUrl } from "~/features/map/map-style";
 import { mediaUrl } from "~/features/media/media-item";
 
@@ -51,6 +52,7 @@ export function PhotoMap({ items, focusId, onView, onOpen }: Props) {
 
     void import("maplibre-gl").then((maplibre) => {
       if (cancelled || !container.current) return;
+      maplibre.setWorkerUrl(workerUrl);
       const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       const focus = items.find((item) => item.id === focusId);
       const current = new maplibre.Map({

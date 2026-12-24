@@ -5,6 +5,7 @@ const RESERVED = new Set([
   "auth",
   "badge",
   "docs",
+  "events",
   "favicon",
   "incidents",
   "login",
