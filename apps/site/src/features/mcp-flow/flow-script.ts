@@ -23,5 +23,5 @@ export const flowCalls: FlowCall[] = [
   { app: "mail", tool: "create_template" },
   { app: "posts", tool: "create_post" },
   { app: "analytics", tool: "get_app_stats" },
-  { app: "errors", tool: "set_issue_status" },
+  { app: "monitor", tool: "set_issue_status" },
 ];

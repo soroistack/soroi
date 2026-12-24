@@ -1,10 +1,13 @@
+import { shortStamp } from "~/features/clock/format";
 import { ConversationHeader } from "~/features/conversations/components/ConversationHeader";
 import { MessageItem } from "~/features/conversations/components/MessageItem";
 import { ReplyBox } from "~/features/conversations/components/ReplyBox";
 import { useConversation } from "~/features/conversations/components/use-conversation";
+import { useSession } from "~/features/session/components/use-session";
 
 export function ConversationPage() {
   const { conversation, messages } = useConversation();
+  const session = useSession();
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ConversationHeader conversation={conversation} />
@@ -16,6 +19,7 @@ export function ConversationPage() {
               key={item.id}
               item={item}
               conversation={conversation}
+              time={shortStamp(item.createdAt, session.timeZone)}
             />
           ))}
         </ol>
