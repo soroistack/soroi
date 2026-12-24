@@ -85,6 +85,8 @@ function install() {
   document.addEventListener(
     "click",
     (event) => {
+      // An app marks what must stay on the page, like the names of encrypted items.
+      if (event.target instanceof Element && event.target.closest("[data-private]")) return;
       const label = describeTarget(event.target);
       if (label) addBreadcrumb({ category: "click", message: label });
     },

@@ -18,6 +18,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 - Every vault is end-to-end encrypted (spec in `packages/secrets-crypto/SPEC.md`). The server stores only ciphertext and public keys from clients. Never add a server path that opens an item, a vault key or a keyset, and never add a setting that turns this off.
 - Item history (`item_version`) is append-only.
 - A share link is sealed in the browser with a key that stays in the URL fragment (`open-share.ts`). The server only stores the box.
+- Error reports hold the text of clicked buttons and links. Put `data-private` on anything clickable that shows item data, such as a name.
 - No MCP tool returns a secret value. Relayed answers from devices pass through `cleanFoundItems`, which keeps only names and ids.
 - Agent requests wait in memory (`relay-hub.ts`) for a device to answer. Run Secrets as one process, or move the hub to a shared bus first.
 - A revoke deletes the person's `vault_key_grant` rows, ends their share links and sets `rotateDue`. A client then makes a new vault key.

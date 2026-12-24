@@ -111,6 +111,17 @@ test("feedback goes to Issues, and a bug report names the last error", async () 
   assert.equal(JSON.parse(http.take()[0]?.body ?? "{}").lastEventId, undefined);
 });
 
+test("a click inside data-private is not recorded", async () => {
+  const list = document.createElement("ul");
+  list.setAttribute("data-private", "");
+  list.innerHTML = "<li><button>Swedbank · mari</button></li>";
+  document.body.append(list);
+  list.querySelector("button")?.click();
+  soroi.errors.captureException(new Error("private boom"));
+  await soroi.errors.flush();
+  assert.doesNotMatch(http.take()[0]?.body ?? "Swedbank", /Swedbank/);
+});
+
 test("feedback resolves false when it was refused or sent too often", async () => {
   http.answer(Response.json({ error: "Too much feedback." }, { status: 429 }));
   assert.equal(await soroi.feedback.send({ kind: "idea", message: "x" }), false);
