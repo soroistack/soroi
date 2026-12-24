@@ -73,6 +73,11 @@ function view(
 
 export type MessageView = ReturnType<typeof view>;
 
+// The nested eq keeps the table names. A bare `message.id` here loses its table and matches the file's own id.
+export const firstFileName = sql<string | null>`(
+  select name from ${attachment}
+  where ${eq(attachment.messageId, message.id)} order by created_at limit 1)`;
+
 async function quotedMessages(db: DbOrTx, rows: MessageRow[]) {
   const ids = rows.flatMap((row) => (row.replyToId ? [row.replyToId] : []));
   if (!ids.length) return new Map<string, ReplyView>();
@@ -82,9 +87,7 @@ async function quotedMessages(db: DbOrTx, rows: MessageRow[]) {
       authorId: message.authorId,
       body: message.body,
       deleted: sql<boolean>`${message.deletedAt} is not null`,
-      fileName: sql<string | null>`(
-        select a.name from ${attachment} a
-        where a.message_id = ${message.id} order by a.created_at limit 1)`,
+      fileName: firstFileName,
     })
     .from(message)
     .where(inArray(message.id, ids));
