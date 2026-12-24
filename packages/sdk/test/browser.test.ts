@@ -80,8 +80,34 @@ test("the key in a #fragment and the text of a labelled button never leave the p
   const calls = http.take();
   assert.equal(calls.length, 2);
   for (const call of calls) assert.doesNotMatch(call.body, /share-key|287 082/);
-  assert.equal(JSON.parse(calls[0]?.body ?? "{}").u, "https://shop.example.com/s/abc?from=mail");
+  assert.equal(JSON.parse(calls[0]?.body ?? "{}").u, "https://shop.example.com/s/abc");
   assert.match(calls[1]?.body ?? "", /Copy 2FA code/);
+  history.pushState({}, "", "/cart");
+  http.take();
+});
+
+test("a token in an address never leaves the page", async () => {
+  const share = "Zx8-3kQpLm29_vTrYw51AbCd";
+  history.pushState({}, "", "/invite?token=reset-token&utm_source=mail");
+  await fetch("/_serverFn/abc?payload=%7B%22token%22%3A%22reset-token%22%7D");
+  history.pushState({}, "", "/login?next=%2Finvite%3Ftoken%3Dreset-token");
+  history.pushState({}, "", `/s/${share}`);
+  http.take().forEach((call) => {
+    if (call.url.includes("/api/event")) assert.doesNotMatch(call.body, /reset-token|Zx8/);
+    if (call.body.includes("/invite")) assert.match(call.body, /utm_source=mail/);
+  });
+  const error = new Error("No answer from https://shop.example.com/invite?token=reset-token. Is /cart open?");
+  error.stack = "Error: x\n    at https://cdn.example.com/invite?token=reset-token:12:3";
+  soroi.errors.captureException(error);
+  await soroi.errors.sendReport({ message: "I opened /orders?id=5" });
+  await soroi.feedback.send({ kind: "bug", message: "It broke" });
+  const calls = http.take();
+  assert.equal(calls.length, 3);
+  for (const call of calls) assert.doesNotMatch(call.body, /reset-token|Zx8/);
+  const event = JSON.parse(calls[0]?.body ?? "{}");
+  assert.equal(event.request.url, "https://shop.example.com/s/***");
+  assert.match(calls[0]?.body ?? "", /GET \/_serverFn\/abc 200/);
+  assert.equal(JSON.parse(calls[1]?.body ?? "{}").message, "I opened /orders?id=5");
   history.pushState({}, "", "/cart");
   http.take();
 });

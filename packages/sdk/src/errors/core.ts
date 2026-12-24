@@ -1,5 +1,6 @@
 import type { Frame } from "./stack.js";
 import { parseStack } from "./stack.js";
+import { cleanAddresses } from "../shared.js";
 
 export type Level = "fatal" | "error" | "warning" | "info";
 
@@ -247,6 +248,7 @@ export function addBreadcrumb(crumb: Breadcrumb) {
   if (!state) return;
   state.breadcrumbs.push({
     ...crumb,
+    message: cleanAddresses(crumb.message),
     timestamp: crumb.timestamp ?? new Date().toISOString(),
   });
   if (state.breadcrumbs.length > 50) state.breadcrumbs.shift();
@@ -311,12 +313,19 @@ function rateLimited(current: State) {
   return current.sentThisMinute > MAX_EVENTS_PER_MINUTE;
 }
 
+// The fields of an event that can hold an address. The source lines around an error stay as they are.
+const ADDRESS_FIELDS = new Set(["url", "referer", "message", "file"]);
+
 async function send(current: State, event: SoroiEvent) {
   const final = current.options.beforeSend
     ? current.options.beforeSend(event)
     : event;
   if (!final) return;
-  const body = JSON.stringify(final);
+  const body = JSON.stringify(final, (key, value: unknown) =>
+    ADDRESS_FIELDS.has(key) && typeof value === "string"
+      ? cleanAddresses(value)
+      : value,
+  );
   try {
     const response = await post(
       current.endpoint,

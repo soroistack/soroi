@@ -1,4 +1,6 @@
-// What the browser says about itself, for errors and feedback. The path has no query, which can hold secrets.
+import { cleanAddresses } from "../shared.js";
+
+// What the browser says about itself, for errors and feedback.
 export function browserTags() {
   const ua = navigator.userAgent;
   const browser = /(Firefox|Edg|OPR|Chrome|Safari)\/(\d+)/.exec(ua);
@@ -11,6 +13,6 @@ export function browserTags() {
     os: (os ?? "Unknown")
       .replace("Mac OS X", "macOS")
       .replace("iPhone OS", "iOS"),
-    url: location.pathname,
+    url: cleanAddresses(location.pathname),
   };
 }
