@@ -4,6 +4,8 @@ import { landingShots } from "~/features/landing/landing-shots";
 import { WorkbookList } from "~/features/workbooks/components/WorkbookList";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
+import landingCss from "~/features/landing/landing.css?url";
+
 export const Route = createFileRoute("/_app/")({
   loader: async ({ context }) => {
     if (context.landing) return;
@@ -11,9 +13,10 @@ export const Route = createFileRoute("/_app/")({
       context.trpc.workbooks.list.queryOptions(),
     );
   },
-  head: ({ match }) =>
-    match.context.landing
-      ? landingHead("sheets", SOROI_DOMAIN, landingShots)
-      : { meta: [{ title: "Soroi Sheets" }] },
+  head: ({ match }) => {
+    if (!match.context.landing) return { meta: [{ title: "Soroi Sheets" }] };
+    const { meta, links } = landingHead("sheets", SOROI_DOMAIN, landingShots);
+    return { meta, links: [...links, { rel: "stylesheet", href: landingCss }] };
+  },
   component: WorkbookList,
 });

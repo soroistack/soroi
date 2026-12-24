@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useLocalParticipant, useRoomContext } from "@livekit/components-react";
 import {
   Mic,
@@ -11,22 +12,16 @@ import {
 import { toast } from "sonner";
 import { MediaToggle } from "~/features/room/components/MediaToggle";
 
-function mediaError(error: unknown, what: string) {
+function screenError(error: unknown) {
   // The person closed the screen picker. Nothing went wrong.
-  if (
-    error instanceof Error &&
-    error.name === "NotAllowedError" &&
-    what === "screen"
-  )
-    return;
-  toast.error(
-    what === "screen"
-      ? "Could not share the screen."
-      : `Could not turn the ${what} on. Check that the browser may use it.`,
-  );
+  if (error instanceof Error && error.name === "NotAllowedError") return;
+  toast.error("Could not share the screen.");
 }
 
-export function ControlBar() {
+// CallView shows why the camera or the microphone failed (onMediaDeviceFailure).
+const shownByCallView = () => {};
+
+export function ControlBar({ extra }: { extra?: ReactNode }) {
   const room = useRoomContext();
   const {
     localParticipant,
@@ -52,7 +47,7 @@ export function ControlBar() {
         onClick={() =>
           void localParticipant
             .setMicrophoneEnabled(!isMicrophoneEnabled)
-            .catch((error: unknown) => mediaError(error, "microphone"))
+            .catch(shownByCallView)
         }
       />
       <MediaToggle
@@ -63,7 +58,7 @@ export function ControlBar() {
         onClick={() =>
           void localParticipant
             .setCameraEnabled(!isCameraEnabled)
-            .catch((error: unknown) => mediaError(error, "camera"))
+            .catch(shownByCallView)
         }
       />
       {canShare ? (
@@ -72,7 +67,7 @@ export function ControlBar() {
           onClick={() =>
             void localParticipant
               .setScreenShareEnabled(!isScreenShareEnabled, { audio: true })
-              .catch((error: unknown) => mediaError(error, "screen"))
+              .catch(screenError)
           }
           aria-label={
             isScreenShareEnabled ? "Stop sharing" : "Share your screen"
@@ -92,6 +87,7 @@ export function ControlBar() {
           )}
         </button>
       ) : null}
+      {extra}
       <button
         type="button"
         onClick={() => void room.disconnect()}
