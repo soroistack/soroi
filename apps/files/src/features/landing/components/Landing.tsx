@@ -23,16 +23,17 @@ export function Landing() {
       <HeroDemo signInHref={signInHref} />
       <TrailSections>
         <p id="why" className="trail-statement font-display font-medium">
-          The carpenter needs the kitchen, not the rest of your life. A link
-          does <TrailLink to="job">one job</TrailLink>
+          The carpenter needs your floor plan, the measurements and the wish
+          list. Put them in a folder and send{" "}
+          <TrailLink to="link">one link</TrailLink>
         </p>
         <TrailPage
-          id="job"
-          title="One job"
+          id="link"
+          title="One link"
           sheet={FolderSheet}
           back={{ id: "why", label: "Up to The carpenter" }}
           side="left"
-          text="A link can show a folder, or show it and take files in. Turn it off and it is gone for good. The next one gets a new address. Change it here, and be the carpenter below."
+          text="It opens this folder and none of your other files. You choose if the carpenter can only look, or add files too. When the kitchen is done, turn the link off and it stops working. Change the setting here and see what the carpenter gets."
           next={
             <>
               What is inside opens right there, with{" "}
@@ -46,7 +47,7 @@ export function Landing() {
           id="open"
           title="Nothing to download"
           sheet={FolderSheet}
-          back={{ id: "job", label: "Up to One job" }}
+          back={{ id: "link", label: "Up to One link" }}
           side="right"
           text="Images, PDFs, video, audio and text open in the browser, for you and for whoever has the link. Try it with a file of your own. It stays in this tab."
           next={
