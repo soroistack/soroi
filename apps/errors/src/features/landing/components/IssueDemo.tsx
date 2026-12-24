@@ -1,6 +1,7 @@
 import type { DemoCall } from "~/features/landing/demo-api";
 import type { IssueStatus } from "~/platform/schema";
 import { useState } from "react";
+import { appUrl } from "@soroi/suite/urls";
 import { RotateCw } from "lucide-react";
 import { buildAiPrompt } from "~/features/issues/ai-prompt";
 import { IssueActions } from "~/features/issues/components/IssueActions";
@@ -13,6 +14,7 @@ import {
   ORDER_URL,
   PROJECT,
 } from "~/features/landing/demo-bakery";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { Button } from "~/ui/Button";
 import { formatCount } from "~/ui/format-relative";
 
@@ -72,6 +74,7 @@ export function IssueDemo() {
           <IssueActions
             project={PROJECT}
             issueId={41}
+            newIssueHref={appUrl("issues", SOROI_DOMAIN)}
             status={status}
             prompt={prompt}
           />
