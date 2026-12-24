@@ -6,6 +6,8 @@ import { ISSUE_TABS } from "~/features/issues/issue-tabs";
 import { landingShots } from "~/features/landing/landing-shots";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
+import landingCss from "~/features/landing/landing.css?url";
+
 const searchSchema = z.object({
   tab: z.enum(ISSUE_TABS).optional().catch(undefined),
   q: z.string().optional().catch(undefined),
@@ -25,9 +27,13 @@ export const Route = createFileRoute("/_app/")({
             environment: deps.env,
           }),
         ),
-  head: ({ match }) =>
-    match.context.viewer
-      ? { meta: [{ title: "Latest errors and bug reports · Soroi Monitor" }] }
-      : landingHead("errors", SOROI_DOMAIN, landingShots),
+  head: ({ match }) => {
+    if (match.context.viewer)
+      return {
+        meta: [{ title: "Latest errors and bug reports · Soroi Monitor" }],
+      };
+    const { meta, links } = landingHead("errors", SOROI_DOMAIN, landingShots);
+    return { meta, links: [...links, { rel: "stylesheet", href: landingCss }] };
+  },
   component: AllIssuesPage,
 });
