@@ -15,6 +15,7 @@ import {
   filterLines,
   logText,
 } from "~/features/apps/components/deploy-log";
+import { DeployLogLine } from "~/features/apps/components/DeployLogLine";
 import { LOG_STREAMS } from "~/features/apps/host-protocol";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
@@ -29,18 +30,6 @@ const STREAM_LABELS: Record<LogStream, string> = {
   deploy: "Deploy",
   runtime: "Runtime",
 };
-
-const STREAM_COLORS: Record<LogStream, string> = {
-  build: "text-fg-subtle",
-  release: "text-plasma/80",
-  deploy: "text-ion/80",
-  runtime: "text-flare/80",
-};
-
-const TONE_CLASSES = {
-  danger: "text-danger",
-  flare: "text-flare",
-} as const;
 
 // Pixels from the bottom that still count as "at the bottom".
 const STICK_PX = 24;
@@ -206,24 +195,7 @@ export function DeployLogViewer({
           ) : (
             <ol>
               {shown.map((line) => (
-                <li
-                  key={line.id}
-                  className="hover:bg-raised/40 grid grid-cols-[4.25rem_minmax(0,1fr)] gap-2 px-3"
-                >
-                  <span
-                    className={cn("select-none", STREAM_COLORS[line.stream])}
-                  >
-                    {line.stream}
-                  </span>
-                  <span
-                    className={cn(
-                      "break-words whitespace-pre-wrap",
-                      line.tone ? TONE_CLASSES[line.tone] : "text-fg",
-                    )}
-                  >
-                    {line.text || " "}
-                  </span>
-                </li>
+                <DeployLogLine key={line.id} line={line} />
               ))}
             </ol>
           )}
