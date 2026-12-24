@@ -9,7 +9,7 @@ begin;
 
 -- These apps keep their tables in this database, each in its own schema.
 create temp table tenant (role text primary key);
-insert into tenant values ('soroi_notes'), ('soroi_issues'), ('soroi_translate'), ('soroi_design'), ('soroi_secrets'), ('soroi_posts'), ('soroi_calendar'), ('soroi_docs'), ('soroi_files'), ('soroi_pdf'), ('soroi_slides'), ('soroi_sheets'), ('soroi_photos'), ('soroi_split'), ('soroi_map'), ('soroi_time'), ('soroi_chat'), ('soroi_support'), ('soroi_meet'), ('soroi_errors');
+insert into tenant values ('soroi_notes'), ('soroi_issues'), ('soroi_translate'), ('soroi_design'), ('soroi_secrets'), ('soroi_posts'), ('soroi_calendar'), ('soroi_docs'), ('soroi_files'), ('soroi_pdf'), ('soroi_slides'), ('soroi_sheets'), ('soroi_photos'), ('soroi_split'), ('soroi_map'), ('soroi_time'), ('soroi_chat'), ('soroi_support'), ('soroi_meet'), ('soroi_monitor');
 -- These apps have their own database and only read who is signed in.
 -- Deploy runs outside Docker on the same server and reads this database through 127.0.0.1:15432.
 create temp table reader (role text primary key);
@@ -80,8 +80,8 @@ alter role soroi_meet password :'meet_password';
 \if :{?analytics_password}
 alter role soroi_analytics password :'analytics_password';
 \endif
-\if :{?errors_password}
-alter role soroi_errors password :'errors_password';
+\if :{?monitor_password}
+alter role soroi_monitor password :'monitor_password';
 \endif
 \if :{?git_password}
 alter role soroi_git password :'git_password';

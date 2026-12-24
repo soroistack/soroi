@@ -109,7 +109,7 @@ export function TileResult({
           <span className={small}>HTTPS, backups on</span>
         </div>
       );
-    case "errors":
+    case "monitor":
       return (
         <div className="flex flex-col">
           <span className={mono}>TypeError: slot is null</span>

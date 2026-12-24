@@ -101,11 +101,11 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "It opens Word files, saves .docx and PDF, and keeps your documents on your computer with no account. Connect it to Soroi to see the same documents here.",
   },
   files: {
-    title: "Your files, shared on your terms",
-    lead: "Keep files and folders in one place, open them in the browser, and share a folder with a link or with your team.",
+    title: "Send a folder, get it back full",
+    lead: "Share a folder with a link. The other side adds their files to it, without an account.",
     description:
       "Soroi Files stores files and folders, previews them in the browser, and shares them with a link or with people in your workspace.",
-    mainAlt: "A folder in Soroi Files with subfolders, PDFs and images, and the storage used in the sidebar",
+    mainAlt: "My files in Soroi Files with folders, PDFs and a video, and the storage in use",
     features: [
       ["Upload", "Drop files or whole folders. Large files stream straight to storage."],
       ["Preview", "Images, PDFs, video, audio and text open in the browser."],
@@ -348,7 +348,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The sizes and export page in Soroi Posts",
     },
   },
-  errors: {
+  monitor: {
     title: "What broke, where, and when",
     lead: "Soroi Monitor checks your sites, catches the errors in your code and gives your customers a status page.",
     description:

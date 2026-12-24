@@ -190,13 +190,13 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.72 0.14 180)",
   },
   {
-    id: "errors",
-    status: statusOf("errors"),
+    id: "monitor",
+    status: statusOf("monitor"),
     name: "Monitor",
     job: "Errors, uptime and status pages",
     summary:
       "Errors from all your apps in one inbox, uptime checks for your sites, and public status pages for your customers.",
-    logo: appLogos.errors,
+    logo: appLogos.monitor,
     accent: "oklch(0.72 0.13 75)",
   },
   {
