@@ -1,6 +1,6 @@
 import type { SuiteWorkspace } from "@soroi/suite";
 import type { Viewer } from "~/features/accounts/accounts";
-import { AppHeader } from "@soroi/ui";
+import { AppHeader, cn } from "@soroi/ui";
 import { accountUrl } from "~/features/accounts/account-links";
 import { logOut, openWorkspace } from "~/features/accounts/auth-actions";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
@@ -36,7 +36,7 @@ export function TopBar({
           <>
             <Link
               href={accountUrl("/agents")}
-              className={buttonClasses("ghost", "sm")}
+              className={cn(buttonClasses("ghost", "sm"), "max-sm:hidden")}
             >
               AI agents
             </Link>
@@ -45,7 +45,7 @@ export function TopBar({
               className={buttonClasses("secondary", "sm")}
             >
               <Icon name="plus" className="size-3.5" />
-              Add app
+              <span className="max-sm:sr-only">Add app</span>
             </Link>
           </>
         ) : (

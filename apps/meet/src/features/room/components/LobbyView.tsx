@@ -1,15 +1,17 @@
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import { Button, cn, inputClasses } from "@soroi/ui";
 import { Mic, MicOff, Video, VideoOff } from "lucide-react";
 import { MediaToggle } from "~/features/room/components/MediaToggle";
+import { VoiceRing } from "~/features/room/components/VoiceRing";
 
 export function LobbyView({
+  check,
   title,
   member,
   preview,
-  blocked,
   camera,
   microphone,
+  microphoneText,
   name,
   autoFocus,
   joining,
@@ -18,12 +20,13 @@ export function LobbyView({
   onName,
   onJoin,
 }: {
+  check?: RefObject<HTMLDivElement | null>;
   title: ReactNode;
   member: boolean;
   preview: ReactNode;
-  blocked?: boolean;
   camera: boolean;
   microphone: boolean;
+  microphoneText: string;
   name: string;
   autoFocus?: boolean;
   joining?: boolean;
@@ -34,38 +37,35 @@ export function LobbyView({
 }) {
   return (
     <div className="mx-auto grid w-full max-w-5xl items-center gap-8 px-4 py-8 sm:px-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <div className="flex flex-col gap-4">
-        <div className="rounded-panel bg-surface relative grid aspect-video place-items-center overflow-hidden">
-          {preview}
-        </div>
-        <div className="flex justify-center gap-3">
+      <div ref={check} className="flex flex-col gap-4">
+        {preview}
+        <div className="flex justify-center gap-6">
+          <VoiceRing>
+            <MediaToggle
+              on={microphone}
+              label={
+                microphone
+                  ? "Turn the microphone off"
+                  : "Turn the microphone on"
+              }
+              onIcon={Mic}
+              offIcon={MicOff}
+              onClick={onMicrophone}
+            />
+          </VoiceRing>
           <MediaToggle
-            on={microphone && !blocked}
-            disabled={blocked}
-            label={
-              microphone ? "Turn the microphone off" : "Turn the microphone on"
-            }
-            onIcon={Mic}
-            offIcon={MicOff}
-            onClick={onMicrophone}
-          />
-          <MediaToggle
-            on={camera && !blocked}
-            disabled={blocked}
+            on={camera}
             label={camera ? "Turn the camera off" : "Turn the camera on"}
             onIcon={Video}
             offIcon={VideoOff}
             onClick={onCamera}
           />
         </div>
+        <p role="status" className="text-fg-muted text-center text-sm">
+          {microphoneText}
+        </p>
       </div>
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          onJoin();
-        }}
-      >
+      <form className="flex flex-col gap-4" action={onJoin}>
         <div className="flex flex-col gap-1">
           {title}
           <p className="text-fg-muted">

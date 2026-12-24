@@ -2,6 +2,7 @@ import type { DemoPerson } from "~/features/landing/demo-call";
 import { DemoStage } from "~/features/landing/components/DemoStage";
 import { MEETING } from "~/features/landing/demo-call";
 import { LobbyView } from "~/features/room/components/LobbyView";
+import { PreviewView } from "~/features/room/components/PreviewView";
 
 const nothing = () => undefined;
 
@@ -41,20 +42,23 @@ export function JoinerScreen({
               }
               member={!person.guest}
               preview={
-                person.picture ? (
-                  <img
-                    src={person.picture}
-                    alt=""
-                    className="absolute inset-0 size-full -scale-x-100 object-cover"
-                  />
-                ) : (
-                  <p className="text-fg-muted px-6 text-center text-sm">
-                    Your camera is off.
-                  </p>
-                )
+                <PreviewView
+                  name={typed}
+                  text="Your camera is off."
+                  video={
+                    person.picture ? (
+                      <img
+                        src={person.picture}
+                        alt=""
+                        className="absolute inset-0 size-full -scale-x-100 object-cover"
+                      />
+                    ) : undefined
+                  }
+                />
               }
               camera={person.picture !== undefined}
               microphone
+              microphoneText="Your microphone works."
               name={typed}
               onCamera={nothing}
               onMicrophone={nothing}

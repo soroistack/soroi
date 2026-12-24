@@ -22,7 +22,7 @@ function dropEmptyImages(node: DocNode): DocNode {
 }
 
 /** Reads a .docx in the browser. Images are uploaded; ones the app cannot store are left out. */
-export async function importDocx(file: File) {
+export async function importDocx(file: File, saveImage = uploadImage) {
   const result = await mammoth.convertToHtml(
     { arrayBuffer: await file.arrayBuffer() },
     {
@@ -31,7 +31,7 @@ export async function importDocx(file: File) {
         const bytes = await image.readAsArrayBuffer();
         const upload = new File([bytes], "image", { type: image.contentType });
         // Word also embeds EMF and WMF drawings, which browsers cannot show.
-        const src = await uploadImage(upload).catch(() => "");
+        const src = await saveImage(upload).catch(() => "");
         return { src };
       }),
     },

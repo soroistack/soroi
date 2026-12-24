@@ -6,6 +6,7 @@ import { mari, MEETING } from "~/features/landing/demo-call";
 import { heroFrames, joiners } from "~/features/landing/hero-script";
 import { ControlBarView } from "~/features/room/components/ControlBarView";
 import { TopBarView } from "~/features/room/components/TopBarView";
+import { AiSummaryButton } from "~/features/summary/components/AiSummaryButton";
 
 const nothing = () => undefined;
 
@@ -59,6 +60,11 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
               camera
               sharing={false}
               canShare
+              extra={
+                <span className="hidden sm:contents">
+                  <AiSummaryButton on={false} onClick={nothing} />
+                </span>
+              }
               onMicrophone={nothing}
               onCamera={nothing}
               onShare={nothing}

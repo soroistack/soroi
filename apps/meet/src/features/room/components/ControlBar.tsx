@@ -1,23 +1,18 @@
+import type { ReactNode } from "react";
 import { useLocalParticipant, useRoomContext } from "@livekit/components-react";
 import { toast } from "sonner";
 import { ControlBarView } from "~/features/room/components/ControlBarView";
 
-function mediaError(error: unknown, what: string) {
+function screenError(error: unknown) {
   // The person closed the screen picker. Nothing went wrong.
-  if (
-    error instanceof Error &&
-    error.name === "NotAllowedError" &&
-    what === "screen"
-  )
-    return;
-  toast.error(
-    what === "screen"
-      ? "Could not share the screen."
-      : `Could not turn the ${what} on. Check that the browser may use it.`,
-  );
+  if (error instanceof Error && error.name === "NotAllowedError") return;
+  toast.error("Could not share the screen.");
 }
 
-export function ControlBar() {
+// CallView shows why the camera or the microphone failed (onMediaDeviceFailure).
+const shownByCallView = () => {};
+
+export function ControlBar({ extra }: { extra?: ReactNode }) {
   const room = useRoomContext();
   const {
     localParticipant,
@@ -35,20 +30,21 @@ export function ControlBar() {
       camera={isCameraEnabled}
       sharing={isScreenShareEnabled}
       canShare={canShare}
+      extra={extra}
       onMicrophone={() =>
         void localParticipant
           .setMicrophoneEnabled(!isMicrophoneEnabled)
-          .catch((error: unknown) => mediaError(error, "microphone"))
+          .catch(shownByCallView)
       }
       onCamera={() =>
         void localParticipant
           .setCameraEnabled(!isCameraEnabled)
-          .catch((error: unknown) => mediaError(error, "camera"))
+          .catch(shownByCallView)
       }
       onShare={() =>
         void localParticipant
           .setScreenShareEnabled(!isScreenShareEnabled, { audio: true })
-          .catch((error: unknown) => mediaError(error, "screen"))
+          .catch(screenError)
       }
       onLeave={() => void room.disconnect()}
     />

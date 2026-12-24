@@ -10,6 +10,8 @@ import { PAGE_GAP_PX, pagePx } from "~/features/documents/page-setup";
 type Options = {
   pageSize: () => PageSize;
   onPages: (pages: number) => void;
+  // Shows pages on a narrow screen too.
+  alwaysPaged: boolean;
 };
 
 const key = new PluginKey<DecorationSet>("pagination");
@@ -46,7 +48,7 @@ function sameGaps(a: Decoration[], b: { pos: number; height: number }[]) {
 // A gap moves only the blocks after it, so a second pass gives the same result and the loop stops.
 function paginate(view: EditorView, options: Options) {
   const current = key.getState(view.state)?.find() ?? [];
-  const paged = window.matchMedia(PAGED_MEDIA).matches;
+  const paged = options.alwaysPaged || window.matchMedia(PAGED_MEDIA).matches;
   const blocks: LayoutBlock[] = [];
   const positions: number[] = [];
   if (paged) {
@@ -98,7 +100,7 @@ export const Pagination = Extension.create<Options>({
   name: "pagination",
 
   addOptions() {
-    return { pageSize: () => "a4", onPages: () => {} };
+    return { pageSize: () => "a4", onPages: () => {}, alwaysPaged: false };
   },
 
   addProseMirrorPlugins() {

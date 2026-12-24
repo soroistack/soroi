@@ -3,9 +3,9 @@ import type { SuiteAppId, SuiteWorkspace } from "@soroi/suite";
 import type { ReactNode } from "react";
 import { appLogos, suiteApp } from "@soroi/suite";
 import { canAskQuestions, openSupportChat } from "@soroi/suite/support-chat";
-import { canReportBugs } from "@soroi/suite/telemetry";
+import { feedbackKinds } from "@soroi/suite/telemetry";
 import { Link } from "@tanstack/react-router";
-import { Bug, LifeBuoy } from "lucide-react";
+import { Bug, LifeBuoy, MessageSquarePlus } from "lucide-react";
 import { useState } from "react";
 
 import type { UserMenuItem } from "./user-menu-item";
@@ -32,8 +32,8 @@ export type HeaderWorkspaces = {
 // The top bar of every Soroi app: app switcher, app name, workspace, pages, then the person.
 // `nav` holds NavLinks for wide screens, `mobileNav` holds NavTabs for a second row on small ones.
 // `userMenuItems` adds the app's own entries to the avatar menu. "Ask a question" (Soroi Support,
-// see support-chat.ts) and "Report a bug" (when the app has a Soroi Errors project, see
-// telemetry.ts) follow them.
+// see support-chat.ts) and "Send feedback" (bug reports and ideas, see telemetry.ts) follow them.
+// An app that can send only bug reports says "Report a bug".
 export function AppHeader({
   app,
   domain,
@@ -65,6 +65,7 @@ export function AppHeader({
   className?: string;
 }) {
   const [reporting, setReporting] = useState(false);
+  const kinds = feedbackKinds(app, domain);
   const menuItems: UserMenuItem[] = [
     ...(userMenuItems ?? []),
     ...(canAskQuestions(domain)
@@ -76,8 +77,14 @@ export function AppHeader({
           },
         ]
       : []),
-    ...(canReportBugs(app, domain)
-      ? [{ label: "Report a bug", icon: Bug, onSelect: () => setReporting(true) }]
+    ...(kinds.length > 0
+      ? [
+          {
+            label: kinds.length > 1 ? "Send feedback" : "Report a bug",
+            icon: kinds.length > 1 ? MessageSquarePlus : Bug,
+            onSelect: () => setReporting(true),
+          },
+        ]
       : []),
   ];
   return (

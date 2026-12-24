@@ -31,6 +31,7 @@ export const authErrors = [
   "owner_cannot_leave",
   "transfer_ownership_first",
   "email_unavailable",
+  "main_email",
 ] as const;
 
 export type AuthError = (typeof authErrors)[number];
@@ -94,5 +95,6 @@ export const messages: { en: Record<AuthError, string> } = {
     owner_cannot_leave: "Transfer the ownership before you leave.",
     transfer_ownership_first: "Transfer or delete your workspaces first.",
     email_unavailable: "E-mail is not set up here yet, so this does not work. Ask the owner.",
+    main_email: "This is your main e-mail. Make another one the main e-mail first.",
   },
 };

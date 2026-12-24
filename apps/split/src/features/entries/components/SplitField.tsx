@@ -53,7 +53,7 @@ export function SplitField({ form }: { form: ExpenseForm }) {
               aria-checked={mode === item}
               onClick={() => form.changeMode(item)}
               className={cn(
-                "rounded-chip text-caption h-7 cursor-pointer px-2.5 transition-colors",
+                "rounded-chip text-caption h-7 cursor-pointer px-2 transition-colors sm:px-2.5",
                 mode === item
                   ? "bg-accent text-accent-ink"
                   : "text-fg-muted hover:text-fg",

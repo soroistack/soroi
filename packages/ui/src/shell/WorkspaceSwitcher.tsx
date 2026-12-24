@@ -65,14 +65,14 @@ export function WorkspaceSwitcher({
 
   return (
     <div className="flex min-w-0 items-center gap-1">
-      <div ref={root} className="relative min-w-0">
+      <div ref={root} className="relative max-w-52 min-w-0">
         <button
           type="button"
           aria-haspopup="menu"
           aria-expanded={open}
           disabled={busy}
           onClick={() => setOpen((value) => !value)}
-          className="text-fg hover:bg-raised/70 rounded-control aria-expanded:bg-raised flex max-w-52 cursor-pointer items-center gap-1.5 px-2 py-1 text-sm font-medium disabled:opacity-60"
+          className="text-fg hover:bg-raised/70 rounded-control aria-expanded:bg-raised flex max-w-full cursor-pointer items-center gap-1.5 px-2 py-1 text-sm font-medium disabled:opacity-60"
         >
           <span className="truncate">
             {failed ? "Could not switch" : (current?.name ?? "Workspace")}

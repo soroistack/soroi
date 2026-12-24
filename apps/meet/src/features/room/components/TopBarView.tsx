@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Users } from "lucide-react";
 import { CopyLinkButton } from "~/features/meetings/components/CopyLinkButton";
 
@@ -6,11 +7,13 @@ export function TopBarView({
   code,
   people,
   note,
+  problem,
 }: {
   title: string;
   code: string;
   people: number;
-  note?: string;
+  note?: ReactNode;
+  problem?: string;
 }) {
   return (
     <div className="flex shrink-0 items-center gap-3 px-4 pt-3">
@@ -18,9 +21,10 @@ export function TopBarView({
         <span className="truncate font-medium">{title}</span>
         <span className="text-fg-subtle text-caption font-mono">{code}</span>
       </div>
-      {note ? (
+      {note}
+      {problem ? (
         <span role="status" className="text-fg-muted text-caption">
-          {note}
+          {problem}
         </span>
       ) : null}
       <span

@@ -6,7 +6,7 @@ import type { SignedInShell } from "~/features/accounts/session";
 import type { AppRouter } from "~/platform/root-router";
 import { suiteRuntimeScript } from "@soroi/suite/runtime";
 import { telemetryScripts } from "@soroi/suite/telemetry";
-import { SuiteSwitcher } from "@soroi/ui";
+import { SuiteSwitcher, Toaster } from "@soroi/ui";
 import {
   createRootRouteWithContext,
   HeadContent,
@@ -30,12 +30,13 @@ export const Route = createRootRouteWithContext<{
   // Soroi Account signs people in and creates workspaces. Issues only shows boards.
   beforeLoad: async ({ location, context }) => {
     const shell = await context.queryClient.fetchQuery(shellQuery);
-    // Signed-out visitors see the landing page at "/", but an old issue link ("/?issue=WEB-12") asks for
-    // the login. The board and the shell render only with a viewer.
+    // Signed-out visitors see the landing page at "/", but an old issue link ("/?issue=WEB-12") or a
+    // filled-in new issue ("/?newTitle=...") asks for the login. The board and the shell render only with a viewer.
     if (
       !shell.viewer &&
       location.pathname === "/" &&
-      !("issue" in location.search)
+      !("issue" in location.search) &&
+      !("newTitle" in location.search)
     )
       return { ...(shell as unknown as SignedInShell), landing: true };
     if (!shell.viewer) throw redirect({ href: accountLoginUrl(location.href) });
@@ -123,6 +124,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
+        <Toaster />
         <Scripts />
       </body>
     </html>

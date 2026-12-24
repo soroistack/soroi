@@ -8,6 +8,7 @@ import {
   visitorPicture,
 } from "~/features/landing/demo-call";
 import { LobbyView } from "~/features/room/components/LobbyView";
+import { PreviewView } from "~/features/room/components/PreviewView";
 
 const others = [mari, liis, { ...jaan, picture: undefined }];
 
@@ -37,22 +38,29 @@ export function JoinDemo() {
           }
           member={false}
           preview={
-            camera ? (
-              <img
-                src={visitorPicture}
-                alt=""
-                className="absolute inset-0 size-full -scale-x-100 object-cover"
-              />
-            ) : (
-              <p className="text-fg-muted px-6 text-center text-sm">
-                Your camera is off.
-              </p>
-            )
+            <PreviewView
+              name={name}
+              text="Your camera is off."
+              video={
+                camera ? (
+                  <img
+                    src={visitorPicture}
+                    alt=""
+                    className="absolute inset-0 size-full -scale-x-100 object-cover"
+                  />
+                ) : undefined
+              }
+            />
           }
           camera={camera}
           name={name}
           onCamera={onCamera}
           onName={setName}
+          microphoneText={
+            controls.microphone
+              ? "Your microphone works."
+              : "Your microphone is off."
+          }
           {...controls}
         />
       )}
