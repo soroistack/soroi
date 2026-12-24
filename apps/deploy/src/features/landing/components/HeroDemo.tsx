@@ -43,7 +43,7 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
           Go ahead, <TrailWord>push</TrailWord> on Friday
         </>
       }
-      lead="Soroi Deploy builds your app from Git on your own server. The old version serves until the new one is healthy. Open to invited workspaces for now."
+      lead="Soroi Deploy builds your app from Git on your own server. The old version serves until the new one is healthy."
       signInHref={signInHref}
       shown={scene.version ? ["hub", "version"] : ["hub"]}
     >

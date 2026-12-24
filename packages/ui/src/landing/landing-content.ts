@@ -390,7 +390,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
   },
   deploy: {
     title: "Go ahead, push on Friday",
-    lead: "Soroi Deploy builds your app from Git on your own server. The old version serves until the new one is healthy. Open to invited workspaces for now.",
+    lead: "Soroi Deploy builds your app from Git on your own server. The old version serves until the new one is healthy.",
     description:
       "Soroi Deploy builds your apps from Git and runs them on your own servers, with databases, domains and backups.",
     mainAlt: "Soroi Deploy with two servers, the apps on each one and the latest deploys",

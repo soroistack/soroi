@@ -15,8 +15,7 @@ export function NextPush({ signInHref }: { signInHref: string }) {
         </h2>
         <div className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-fg-muted max-w-md text-lg leading-8">
-            Start with a server, then add an app from GitHub. Deploy is open to
-            invited workspaces for now.
+            Start with a server, then add an app from GitHub.
           </p>
           <a
             href={signInHref}
