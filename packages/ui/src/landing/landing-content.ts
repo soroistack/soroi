@@ -79,8 +79,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   docs: {
-    title: "Documents on real pages",
-    lead: "Write letters, offers and reports the way they will print. Open a Word file and carry on.",
+    title: "See where the page ends",
+    lead: "Write offers, letters and contracts on real A4 pages. Open a Word file, and send one back.",
     description:
       "Soroi Docs writes documents on A4 or Letter pages, opens and saves Word files, and prints to PDF.",
     mainAlt: "A two-page offer in Soroi Docs with a heading, a table and a page break",
@@ -183,8 +183,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   sheets: {
-    title: "Spreadsheets for the whole team",
-    lead: "Tabs, formulas and the keys you already know. Paste from any other spreadsheet.",
+    title: "Watch the total keep up",
+    lead: "Type what things cost and click the cells to add up. Change a price later, and every sum that needs it is right again.",
     description:
       "Soroi Sheets keeps your workspace's spreadsheets: tabs, formulas, CSV files and copy and paste with other spreadsheet apps.",
     mainAlt: "A budget in Soroi Sheets with sums in the last row",
@@ -205,8 +205,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "It opens CSV files from your bank or from Excel and keeps your sheets on your computer with no account. Connect it to Soroi to see the same sheets here.",
   },
   time: {
-    title: "Track hours, then send the invoice",
-    lead: "Start a timer from the web, Chrome or the menu bar. At the end of the month, export the hours per project.",
+    title: "Every hour on the invoice",
+    lead: "Press Start when you start working. At the end of the month, the client's hours come out as a PDF.",
     description:
       "Soroi Time tracks your team's hours per client and project, and gives the admin an export for invoices, a clean-up list and locked periods.",
     mainAlt: "A week of time entries in Soroi Time with a running timer on top",
@@ -267,15 +267,15 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   translate: {
-    title: "Your app's texts, in every language",
-    lead: "One sheet with a row per text and a column per language. Every change keeps its reason.",
+    title: "Say the same in every language",
+    lead: "One sheet for the texts of your app, a column per language. Change one, and the others are marked until someone checks them.",
     description:
-      "Soroi Translate keeps an app's texts in one sheet, with history, drafts, a command line tool and MCP.",
+      "Soroi Translate keeps an app's texts in one sheet, with history, branches, a command line tool and MCP.",
     mainAlt: "The Soroi Translate sheet with a row per text and a column per language",
     features: [
       ["Sheet", "Edit texts in place, then save them together with a message."],
       ["History", "Every save is a numbered change set. Every text shows its own past, word by word."],
-      ["Drafts", "Prepare texts for a release. They go live when someone publishes them."],
+      ["Branches", "Prepare texts for a release on a branch, then merge them into main."],
       ["Command line", "translate pull writes your JSON files, and translate check stops CI when a text is missing."],
       ["MCP", "Your AI client reads keys and writes texts as change sets with a reason."],
       ["Out of sync", "When one language changes, the others are marked until someone checks them."],
@@ -349,8 +349,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   errors: {
-    title: "What breaks in your apps, in one place",
-    lead: "Errors from inside your code, uptime checks from outside, and a public status page that tells your customers what you are fixing.",
+    title: "What broke, where, and when",
+    lead: "Soroi Monitor checks your sites, catches the errors in your code and gives your customers a status page.",
     description:
       "Soroi Monitor collects errors from your apps, checks your sites on an interval, and shows public status pages with incidents and postmortems.",
     mainAlt: "The Soroi Monitor inbox of a project with its issues",

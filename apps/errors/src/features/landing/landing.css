@@ -1,0 +1,488 @@
+@import "@soroi/ui/trail.css";
+
+@layer components {
+  .mon-stage {
+    --drop: calc(5.9 * min(2.25rem, 9.2vw));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-top: 3.25rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .mon-stage > div > :is(.mon-monitor, .trail-sheet) {
+    width: calc(100% - 1.75rem);
+  }
+
+  .mon-line {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .mon-line > * {
+    position: absolute;
+  }
+
+  .mon-up,
+  .mon-tail {
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .mon-up {
+    top: 0.4375rem;
+    left: 0;
+    right: 2.25rem;
+    transform-origin: 0 0;
+    scale: var(--up) 1;
+    transition: scale 550ms linear;
+  }
+
+  .mon-check {
+    top: 0.25rem;
+    left: calc((100% - 2.25rem) * var(--at));
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    scale: 0;
+  }
+
+  .mon-check[data-on] {
+    scale: 1;
+    transition: scale 250ms cubic-bezier(0.2, 1.6, 0.4, 1) 100ms;
+  }
+
+  .mon-fall,
+  .mon-rise {
+    fill: none;
+    overflow: visible;
+    stroke-width: 2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  .mon-fall {
+    top: 0.4375rem;
+    stroke: var(--state-down);
+  }
+
+  .mon-rise {
+    stroke: var(--accent);
+  }
+
+  .mon-line[data-fell] .mon-fall,
+  .mon-line[data-back] .mon-rise {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition: stroke-dashoffset 450ms cubic-bezier(0.5, 0, 0.6, 1);
+  }
+
+  .mon-line[data-fell] .mon-fall {
+    transition-delay: 750ms;
+  }
+
+  .mon-wide {
+    display: none;
+  }
+
+  .mon-narrow {
+    right: 0.25rem;
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .mon-down {
+    top: 2.4375rem;
+    right: 0.25rem;
+    bottom: 2.5rem;
+    width: 2px;
+    background: var(--state-down);
+    transform-origin: 0 0;
+    scale: 1 var(--down);
+    transition: scale 700ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .mon-tail {
+    right: 0.25rem;
+    bottom: 0;
+    width: 2px;
+    height: 2.5rem;
+    transform-origin: 0 0;
+    scale: 1 0;
+  }
+
+  .mon-line[data-back] .mon-tail {
+    scale: 1 1;
+    transition: scale 400ms ease-out;
+  }
+
+  .mon-tail::after {
+    content: "";
+    position: absolute;
+    right: -0.25rem;
+    bottom: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .mon-broke,
+  .mon-hang {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--state-down);
+    scale: 0;
+  }
+
+  .mon-broke {
+    top: 0.1875rem;
+    right: 2rem;
+  }
+
+  .mon-hang {
+    display: none;
+  }
+
+  .mon-line[data-fell] .mon-broke,
+  .mon-hang[data-on] {
+    scale: 1;
+    transition: scale 300ms cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+
+  .mon-line[data-fell] .mon-broke {
+    transition-delay: 600ms;
+  }
+
+  .mon-note {
+    top: 1rem;
+    right: 2.75rem;
+    opacity: 0;
+  }
+
+  .mon-line[data-fell] .mon-note {
+    opacity: 1;
+    transition: opacity 200ms ease-out 1100ms;
+  }
+
+  .mon-hub {
+    top: 0.5rem;
+    left: calc(var(--drop) - 44px);
+    width: 134px;
+    height: 0;
+  }
+
+  .mon-stage .trail-sheet::before {
+    content: "";
+    position: absolute;
+    top: 2rem;
+    left: 100%;
+    width: 1.5rem;
+    height: 2px;
+    background: var(--state-down);
+  }
+
+  .mon-page {
+    display: grid;
+    align-items: start;
+  }
+
+  .mon-page > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .mon-arrive {
+    animation: mon-arrive 380ms cubic-bezier(0.2, 1.2, 0.4, 1);
+  }
+
+  .mon-count {
+    display: inline-block;
+    animation: mon-count 260ms ease-out;
+  }
+
+  .mon-sheet {
+    --step: 1.75rem;
+    --high: 25%;
+    --bend: 2.25rem;
+    position: relative;
+    border-radius: var(--radius-panel) 0 var(--radius-panel) var(--radius-panel);
+    background: var(--surface);
+  }
+
+  .mon-sheet::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: calc(100% - 1px);
+    width: var(--high);
+    height: calc(var(--step) + 1px);
+    border-top-right-radius: var(--radius-panel);
+    background: var(--surface);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 28' preserveAspectRatio='none'%3E%3Cpath d='M0 28C34 28 30 0 64 0V28Z'/%3E%3C/svg%3E")
+        0 0 / var(--bend) 100% no-repeat,
+      linear-gradient(#000 0 0) 100% 0 / calc(100% - var(--bend) + 1px) 100%
+        no-repeat;
+  }
+
+  #changes .mon-sheet {
+    border-radius: 0 var(--radius-panel) var(--radius-panel) var(--radius-panel);
+  }
+
+  #changes .mon-sheet::before {
+    right: auto;
+    left: 0;
+    scale: -1 1;
+  }
+
+  .mon-path {
+    position: relative;
+    height: 7.5rem;
+  }
+
+  .mon-path svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mon-path path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  .mon-path span {
+    position: absolute;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin: -0.3125rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .mon-path span:last-child {
+    animation: mon-count 260ms ease-out;
+  }
+
+  .mon-path path[data-result="slow"] {
+    stroke: var(--state-warn);
+  }
+
+  .mon-path path[data-result="fail"] {
+    stroke: var(--state-down);
+  }
+
+  .mon-path span[data-result="slow"] {
+    background: var(--state-warn);
+  }
+
+  .mon-path span[data-result="fail"] {
+    background: var(--state-down);
+  }
+
+  @media (width < 64rem) {
+    .trail-threads [data-thread="issue"],
+    .trail-threads [data-thread="page"] {
+      display: none;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .mon-stage {
+      --drop: calc(5.51 * var(--title));
+      display: grid;
+      grid-template-columns: calc(var(--drop) - 2.5rem) minmax(0, 1fr) minmax(
+          0,
+          1fr
+        );
+      column-gap: 2.5rem;
+      align-items: start;
+      padding-top: 9.5rem;
+      padding-bottom: 0;
+    }
+
+    :root {
+      --title: clamp(2.25rem, 5vw, 5rem);
+    }
+
+    h1.trail-title {
+      font-size: var(--title);
+    }
+
+    h1.trail-title + div {
+      padding-left: calc(5.51 * var(--title) + 4rem);
+    }
+
+    .mon-stage > div > :is(.mon-monitor, .trail-sheet) {
+      width: 100%;
+    }
+
+    .mon-monitor {
+      margin-top: -7.5rem;
+    }
+
+    .mon-stage .trail-sheet::before {
+      display: none;
+    }
+
+    .mon-narrow {
+      display: none;
+    }
+
+    .mon-wide {
+      display: block;
+      width: 4rem;
+      height: 5.625rem;
+    }
+
+    .mon-up {
+      right: auto;
+      width: var(--drop);
+    }
+
+    .mon-check {
+      left: calc(var(--drop) * var(--at));
+    }
+
+    .mon-fall {
+      left: var(--drop);
+    }
+
+    .mon-broke {
+      right: auto;
+      left: calc(var(--drop) - 0.3125rem);
+    }
+
+    .mon-down {
+      top: 5.9375rem;
+      right: 6rem;
+      bottom: auto;
+      left: calc(var(--drop) + 4rem);
+      width: auto;
+      height: 2px;
+      scale: var(--down) 1;
+    }
+
+    .mon-rise {
+      top: 0.4375rem;
+      right: 2rem;
+    }
+
+    .mon-tail {
+      top: 0.4375rem;
+      right: 0;
+      bottom: auto;
+      width: 2rem;
+      height: 2px;
+      scale: 0 1;
+    }
+
+    .mon-line[data-back] .mon-tail {
+      transition-delay: 400ms;
+    }
+
+    .mon-tail::after {
+      top: -0.25rem;
+      right: 0;
+      bottom: auto;
+    }
+
+    .mon-hang {
+      top: 5.6875rem;
+      display: block;
+    }
+
+    .mon-hang-issue {
+      left: calc(var(--drop) + 6rem);
+    }
+
+    .mon-hang-page {
+      left: calc(var(--drop) + 50% - var(--drop) / 2 + 7.25rem);
+    }
+
+    .mon-note {
+      top: 4.25rem;
+      right: auto;
+      left: calc(var(--drop) + 5.25rem);
+    }
+
+    .mon-sheet {
+      --step: 2.5rem;
+      --high: 38%;
+      --bend: 4rem;
+    }
+  }
+}
+
+/* Outside the layer, because these sizes are utilities in the app's own parts. */
+.mon-checks li {
+  grid-template-columns: 5.75rem 3.5rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  padding-inline: 1rem;
+}
+
+.mon-checks li > :nth-child(3) {
+  display: none;
+}
+
+.trail td:first-child {
+  min-width: 2.75rem;
+}
+
+@media (width < 40rem) {
+  .mon-monitor li:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+@media (width >= 40rem) {
+  .trail-demo .mon-checks li {
+    grid-template-columns: 6.5rem 4rem 4.5rem minmax(0, 1fr);
+  }
+
+  .trail-demo .mon-checks li > :nth-child(3) {
+    display: block;
+  }
+}
+
+@media (64rem <= width < 78rem) {
+  .mon-monitor .mon-checks li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .mon-monitor .mon-checks li > :nth-child(4) {
+    display: none;
+  }
+}
+
+.mon-days [role="img"] {
+  height: 4rem;
+}
+
+@media (width >= 40rem) {
+  .mon-days [role="img"] {
+    height: 6rem;
+  }
+}
+
+@keyframes mon-arrive {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+@keyframes mon-count {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
