@@ -11,7 +11,7 @@ import {
   listIssues,
 } from "~/features/issues/server/queries";
 import { listReports } from "~/features/reports/server/reports";
-import { issue, project } from "~/platform/schema";
+import { event, issue, project } from "~/platform/schema";
 import {
   createTRPCRouter,
   memberProcedure,
@@ -80,6 +80,26 @@ export const issuesRouter = createTRPCRouter({
       if (!detail)
         throw new TRPCError({ code: "NOT_FOUND", message: "Issue not found." });
       return { ...detail, now, prompt: buildAiPrompt(detail) };
+    }),
+
+  // Soroi Issues links a bug report to the last error by its event id alone.
+  byEvent: memberProcedure
+    .input(z.object({ eventId: z.string().max(64) }))
+    .query(({ ctx, input }) => {
+      const found = ctx.db
+        .select({ project: event.projectId, issueId: event.issueId })
+        .from(event)
+        .innerJoin(project, eq(project.id, event.projectId))
+        .where(
+          and(
+            eq(event.id, input.eventId),
+            eq(project.workspaceId, ctx.workspaceId),
+          ),
+        )
+        .get();
+      if (!found)
+        throw new TRPCError({ code: "NOT_FOUND", message: "Event not found." });
+      return found;
     }),
 
   setStatus: projectProcedure

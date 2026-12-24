@@ -1,6 +1,7 @@
 import { z } from "zod/v4";
 
 export const stateKinds = [
+  "triage",
   "backlog",
   "unstarted",
   "started",
@@ -10,6 +11,7 @@ export const stateKinds = [
 export type StateKind = (typeof stateKinds)[number];
 
 export const stateKindLabels: Record<StateKind, string> = {
+  triage: "Triage",
   backlog: "Backlog",
   unstarted: "Unstarted",
   started: "Started",
@@ -17,7 +19,7 @@ export const stateKindLabels: Record<StateKind, string> = {
   canceled: "Canceled",
 };
 
-// Statuses stay grouped by kind on the board: backlog first, canceled last.
+// Statuses stay grouped by kind on the board: triage first, canceled last.
 export function orderStates<T extends { kind: StateKind; position: number }>(
   states: T[],
 ) {
@@ -62,6 +64,7 @@ export type Role = (typeof roles)[number];
 
 export const canManage = (role: Role) => role !== "member";
 
+// No Triage here: the first feedback of a user adds it (triageStateId).
 export const defaultStates: { name: string; kind: StateKind; tone: Tone }[] = [
   { name: "Backlog", kind: "backlog", tone: "gray" },
   { name: "Todo", kind: "unstarted", tone: "gray" },

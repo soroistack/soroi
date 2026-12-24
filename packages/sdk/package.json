@@ -1,7 +1,7 @@
 {
   "name": "@soroi/sdk",
   "version": "0.1.0",
-  "description": "One SDK for Soroi: Errors, Analytics, Email and Issues.",
+  "description": "One SDK for Soroi: Errors, Analytics, Feedback, Email and Issues.",
   "type": "module",
   "license": "MIT",
   "homepage": "https://soroi.dev",
@@ -39,6 +39,14 @@
     "./analytics": {
       "types": "./dist/types/analytics/index.d.ts",
       "default": "./dist/browser/analytics.js"
+    },
+    "./feedback": {
+      "types": "./dist/types/feedback/index.d.ts",
+      "browser": "./dist/browser/feedback.js",
+      "node": "./dist/server/feedback.js",
+      "bun": "./dist/server/feedback.js",
+      "deno": "./dist/server/feedback.js",
+      "default": "./dist/browser/feedback.js"
     },
     "./email": {
       "types": "./dist/types/email/index.d.ts",

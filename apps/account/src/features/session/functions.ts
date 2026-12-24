@@ -98,6 +98,14 @@ export const inviteInfo = createServerFn()
   .validator((data: { token: string }) => data)
   .handler(({ data }) => auth.workspaces.inviteInfo(data));
 
+// The signed-in person's e-mails for the invite page. Null means signed out.
+export const getInvitee = createServerFn().handler(async () => {
+  const user = await auth.user();
+  if (!user) return null;
+  const { main, extra, pending } = await auth.account.emails();
+  return { hasPassword: user.hasPassword, main, extra, pending };
+});
+
 export const acceptInvite = createServerFn({ method: "POST" })
   .validator((data: { token: string }) => data)
   .handler(({ data }) => auth.workspaces.acceptInvite(data));
