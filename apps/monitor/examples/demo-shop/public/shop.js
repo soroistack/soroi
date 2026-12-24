@@ -1,4 +1,4 @@
-// Demo Shop front end. Each bug below is on purpose: Hibi catches it.
+// Demo Shop front end. Each bug below is on purpose: Soroi Monitor catches it.
 
 const products = [
   { id: "mug", name: "Kintsugi mug", price: 2400, discount: { percent: 20 } },
@@ -91,6 +91,6 @@ function onAction(event) {
   actions[button.dataset.action]?.();
 }
 
-window.Hibi?.setUser({ id: "u_4821", email: "mari@example.com" });
+window.SoroiMonitor?.setUser({ id: "u_4821", email: "mari@example.com" });
 document.addEventListener("click", onAction);
 renderCart();

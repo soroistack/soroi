@@ -1,9 +1,9 @@
-//! Soroi Errors for Rust apps.
+//! Soroi Monitor for Rust apps.
 //!
 //! ```no_run
-//! soroi_errors::set_enabled(true); // The app's "Send crash reports" setting.
-//! soroi_errors::init(soroi_errors::Options {
-//!     dsn: "https://<key>@errors.soroi.dev/<project>".into(),
+//! soroi_monitor::set_enabled(true); // The app's "Send crash reports" setting.
+//! soroi_monitor::init(soroi_monitor::Options {
+//!     dsn: "https://<key>@monitor.soroi.dev/<project>".into(),
 //!     release: Some(concat!("my-app@", env!("CARGO_PKG_VERSION")).into()),
 //!     environment: Some("production".into()),
 //!     state_dir: "/home/me/.local/state/my-app".into(),
@@ -33,7 +33,7 @@ mod transport;
 use frames::Frame;
 use transport::Sent;
 
-const SDK_NAME: &str = "soroi-errors";
+const SDK_NAME: &str = "soroi-monitor";
 const MAX_EVENTS_PER_MINUTE: u64 = 30;
 const MAX_REPORTS_PER_MINUTE: u64 = 5;
 const MAX_BREADCRUMBS: usize = 50;
@@ -86,7 +86,7 @@ pub enum ReportError {
     Empty,
     /// More than 5 reports in a minute.
     RateLimited,
-    /// Soroi Errors answered with this HTTP status.
+    /// Soroi Monitor answered with this HTTP status.
     Rejected(u16),
     /// No answer: offline, DNS or a timeout.
     Network(String),
@@ -95,7 +95,7 @@ pub enum ReportError {
 impl std::fmt::Display for ReportError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            ReportError::NotInitialized => write!(f, "Soroi Errors is not set up"),
+            ReportError::NotInitialized => write!(f, "Soroi Monitor is not set up"),
             ReportError::Empty => write!(f, "the report is empty"),
             ReportError::RateLimited => write!(f, "too many reports, try again in a minute"),
             ReportError::Rejected(status) => {
@@ -153,8 +153,8 @@ static REPORTS: RateLimit = RateLimit::new();
 static HOOK: Once = Once::new();
 
 fn debug(message: impl FnOnce() -> String) {
-    if std::env::var_os("SOROI_ERRORS_DEBUG").is_some() {
-        eprintln!("[soroi-errors] {}", message());
+    if std::env::var_os("SOROI_MONITOR_DEBUG").is_some() {
+        eprintln!("[soroi-monitor] {}", message());
     }
 }
 
@@ -199,7 +199,7 @@ fn set_last_event_id(id: &str) {
 pub fn init(options: Options) -> bool {
     let Some(dsn) = dsn::parse_dsn(&options.dsn) else {
         eprintln!(
-            "[soroi-errors] The DSN \"{}\" is not valid. Copy it from the project's setup page.",
+            "[soroi-monitor] The DSN \"{}\" is not valid. Copy it from the project's setup page.",
             options.dsn
         );
         return false;
@@ -229,7 +229,7 @@ pub fn init(options: Options) -> bool {
         }));
     });
     let spawned = std::thread::Builder::new()
-        .name("soroi-errors".into())
+        .name("soroi-monitor".into())
         .spawn(move || {
             os::tags();
             send_queued(&client);
@@ -408,7 +408,7 @@ fn send_queued(client: &Client) {
 
 fn send_now(client: Arc<Client>, id: String, timestamp: u64, event: Value) {
     let spawned = std::thread::Builder::new()
-        .name("soroi-errors".into())
+        .name("soroi-monitor".into())
         .spawn(move || {
             let body = event.to_string();
             match transport::post(&client.dsn.events_url, &client.dsn.key, &body) {

@@ -91,6 +91,6 @@ analytics.{$SOROI_DOMAIN} {
 }
 
 # Soroi Monitor serves its public status pages on status.<domain> too.
-errors.{$SOROI_DOMAIN}, status.{$SOROI_DOMAIN} {
-	reverse_proxy errors:3000
+monitor.{$SOROI_DOMAIN}, status.{$SOROI_DOMAIN} {
+	reverse_proxy monitor:3000
 }

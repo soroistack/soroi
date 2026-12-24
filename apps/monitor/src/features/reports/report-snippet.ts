@@ -11,7 +11,7 @@ export function reportSnippet(project: {
   if (guide?.id === "rust") {
     return {
       language: "rust",
-      code: `soroi_errors::send_report(soroi_errors::Report {
+      code: `soroi_monitor::send_report(soroi_monitor::Report {
     message: text,
     email: Some(email),
 })?;`,
@@ -20,13 +20,13 @@ export function reportSnippet(project: {
   if (guide?.sdk === "js") {
     return {
       language: "js",
-      code: `await Hibi.sendReport({ message: text, email });`,
+      code: `await Errors.sendReport({ message: text, email });`,
     };
   }
   return {
     language: "sh",
     code: `curl ${project.baseUrl}/api/${project.id}/reports \\
-  -H "X-Hibi-Key: ${project.publicKey}" \\
+  -H "X-Monitor-Key: ${project.publicKey}" \\
   -H "Content-Type: application/json" \\
   -d '{ "message": "The export button does nothing." }'`,
   };

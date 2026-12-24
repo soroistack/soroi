@@ -133,7 +133,7 @@ export const issuesRouter = createTRPCRouter({
       environment: "test",
       message: null,
       exception: {
-        type: "HibiTestError",
+        type: "SoroiTestError",
         message:
           "This is a test event from the setup page. Resolve it any time.",
         frames: [],

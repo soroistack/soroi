@@ -67,7 +67,7 @@ reporting to it: `errors({ project: "shop" })`, `analytics({ site: "<site id>" }
 
 ```ts
 import * as Errors from "@soroi/sdk/errors"
-Errors.init({ key: "pk_..." }) // or { dsn: "https://<key>@errors.soroi.dev/<project>" }
+Errors.init({ key: "pk_..." }) // or { dsn: "https://<key>@monitor.soroi.dev/<project>" }
 
 import { createEmail } from "@soroi/sdk/email"
 const mail = createEmail({ key: process.env.SOROI_SECRET_KEY })
@@ -79,7 +79,7 @@ await Feedback.send({ kind: "idea", message: "Sort orders by date", email: "ann@
 
 ## Self-hosted Soroi
 
-`createSoroi({ domain: "soroi.example.com", ... })` sends to `errors.soroi.example.com` and so on. A
+`createSoroi({ domain: "soroi.example.com", ... })` sends to `monitor.soroi.example.com` and so on. A
 product's `url` option overrides one app.
 
 Failed calls of `email` and `issues` throw `SoroiError` (from `@soroi/sdk/server`) with `status` and the app's

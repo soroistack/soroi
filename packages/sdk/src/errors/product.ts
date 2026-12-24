@@ -34,7 +34,7 @@ export const errorsApi = {
 export type ErrorsApi = typeof errorsApi;
 
 export type ErrorsOptions = Omit<Options, "dsn" | "key" | "url"> & {
-  // An Errors project id of the key's workspace. Without it, events go to the key's own project.
+  // A Monitor project id of the key's workspace. Without it, events go to the key's own project.
   project?: string;
   url?: string;
 };
@@ -49,7 +49,7 @@ export function errorsProduct(init: (options: Options) => void) {
         release: setup.release,
         ...options,
         key: setup.key,
-        url: options.url ?? appUrl("errors", setup.domain),
+        url: options.url ?? appUrl("monitor", setup.domain),
       });
       return errorsApi;
     },

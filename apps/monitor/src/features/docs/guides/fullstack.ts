@@ -91,7 +91,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
         code: { file: ".env", language: "sh", code: "VITE_ERRORS_DSN={DSN}" },
       },
       {
-        title: "Start Soroi Errors and catch server errors",
+        title: "Start Soroi Monitor and catch server errors",
         text: "src/start.ts runs on the server and in the browser. The request middleware sends errors from API routes and SSR. The function middleware sends errors from server functions. Keep the CSRF middleware: a custom list replaces the default one.",
         code: {
           file: "src/start.ts",
@@ -172,7 +172,7 @@ export function getRouter() {
       {
         title: "Catch Vue errors",
         code: {
-          file: "plugins/soroi-errors.ts",
+          file: "plugins/soroi-monitor.ts",
           language: "ts",
           code: `import * as Errors from "@soroi/sdk/errors";
 
@@ -186,7 +186,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       {
         title: "Catch server errors",
         code: {
-          file: "server/plugins/soroi-errors.ts",
+          file: "server/plugins/soroi-monitor.ts",
           language: "ts",
           code: `import * as Errors from "@soroi/sdk/errors";
 

@@ -19,7 +19,7 @@ import { SOROI_DOMAIN } from "~/platform/suite-domain";
 export function Landing() {
   const signInHref = accountLoginUrl("/");
   return (
-    <TrailLanding app="errors" domain={SOROI_DOMAIN} signInHref={signInHref}>
+    <TrailLanding app="monitor" domain={SOROI_DOMAIN} signInHref={signInHref}>
       <HeroDemo signInHref={signInHref} />
       <TrailSections>
         <p id="phone" className="trail-statement font-display font-medium">

@@ -3,10 +3,10 @@ import { isLocal } from "@soroi/suite/urls";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 // Public pages and badges live on status.<domain>. It is a second domain of this app,
-// so customers never see the word "errors" in the address.
+// so customers never see the app's own name in the address.
 export function statusOrigin() {
   return isLocal(SOROI_DOMAIN)
-    ? `http://status.${SOROI_DOMAIN}:${suiteApp("errors").devPort}`
+    ? `http://status.${SOROI_DOMAIN}:${suiteApp("monitor").devPort}`
     : `https://status.${SOROI_DOMAIN}`;
 }
 

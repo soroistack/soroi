@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_app/docs/$guide")({
     return { name: guide.name };
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.name ?? "Guide"} · Hibi docs` }],
+    meta: [{ title: `${loaderData?.name ?? "Guide"} · Soroi Monitor docs` }],
   }),
   component: DocsGuidePage,
 });

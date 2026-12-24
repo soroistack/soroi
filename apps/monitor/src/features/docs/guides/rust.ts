@@ -16,7 +16,7 @@ export const rustGuides: Guide[] = [
           file: "Cargo.toml",
           language: "toml",
           code: `[dependencies]
-soroi-errors = { git = "https://github.com/soroistack/soroi", branch = "main" }`,
+soroi-monitor = { git = "https://github.com/soroistack/soroi", branch = "main" }`,
         },
       },
       {
@@ -26,8 +26,8 @@ soroi-errors = { git = "https://github.com/soroistack/soroi", branch = "main" }`
           file: "src/main.rs",
           language: "rust",
           code: `fn main() {
-    soroi_errors::set_enabled(settings.send_crash_reports);
-    soroi_errors::init(soroi_errors::Options {
+    soroi_monitor::set_enabled(settings.send_crash_reports);
+    soroi_monitor::init(soroi_monitor::Options {
         dsn: "{DSN}".into(),
         release: Some(concat!("my-app@", env!("CARGO_PKG_VERSION")).into()),
         environment: Some("production".into()),
@@ -42,13 +42,13 @@ soroi-errors = { git = "https://github.com/soroistack/soroi", branch = "main" }`
         text: 'Breadcrumbs show under "What happened before". Errors and messages go on a background thread, at most 30 a minute.',
         code: {
           language: "rust",
-          code: `soroi_errors::add_breadcrumb("sync", "pulled 12 notes");
+          code: `soroi_monitor::add_breadcrumb("sync", "pulled 12 notes");
 
 if let Err(error) = save(&note) {
-    soroi_errors::capture_error(&error);
+    soroi_monitor::capture_error(&error);
 }
 
-soroi_errors::capture_message("Sync gave up after 5 tries", soroi_errors::Level::Warning);`,
+soroi_monitor::capture_message("Sync gave up after 5 tries", soroi_monitor::Level::Warning);`,
         },
       },
       {
@@ -57,7 +57,7 @@ soroi_errors::capture_message("Sync gave up after 5 tries", soroi_errors::Level:
         code: {
           language: "rust",
           code: `std::thread::spawn(move || {
-    let sent = soroi_errors::send_report(soroi_errors::Report {
+    let sent = soroi_monitor::send_report(soroi_monitor::Report {
         message: text,
         email: Some(email).filter(|e| !e.is_empty()),
     });

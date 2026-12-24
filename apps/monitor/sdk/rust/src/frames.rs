@@ -180,7 +180,7 @@ const CAPTURE_MACHINERY: &[&str] = &[
     "std::backtrace",
     "<std::backtrace",
     "backtrace::",
-    "soroi_errors::",
+    "soroi_monitor::",
     "<alloc::boxed::Box<F,A> as core::ops::function::Fn",
 ];
 
@@ -281,8 +281,8 @@ mod tests {
              at /rustc/abc/library/std/src/../../backtrace/src/backtrace/libunwind.rs:117:9
    1: std::backtrace::Backtrace::create
              at /rustc/abc/library/std/src/backtrace.rs:331:13
-   2: soroi_errors::panic_hook::h0123456789abcdef
-             at /home/ann/soroi/apps/errors/sdk/rust/src/lib.rs:200:22
+   2: soroi_monitor::panic_hook::h0123456789abcdef
+             at /home/ann/soroi/apps/monitor/sdk/rust/src/lib.rs:200:22
    3: <alloc::boxed::Box<F,A> as core::ops::function::Fn<Args>>::call
              at /rustc/abc/library/alloc/src/boxed.rs:1999:9
    4: std::panicking::rust_panic_with_hook
@@ -355,7 +355,7 @@ mod tests {
     fn cleans_the_names_of_a_full_backtrace() {
         let trace = "   3:     0x559f2887b595 - <std[68c81ae915296b05]::backtrace::Backtrace>::force_capture
                                at /rustc/58cf/library/std/src/backtrace.rs:312:9
-   4:     0x559f2886568a - soroi_errors[822d65ddfa470172]::capture_error::<std[68c81ae915296b05]::io::error::Error>
+   4:     0x559f2886568a - soroi_monitor[822d65ddfa470172]::capture_error::<std[68c81ae915296b05]::io::error::Error>
                                at /home/ann/soroi/sdk/rust/src/lib.rs:1:22
    5:     0x559f288657ce - btp[822d65ddfa470172]::outer
                                at /home/ann/btp/src/main.rs:2:31

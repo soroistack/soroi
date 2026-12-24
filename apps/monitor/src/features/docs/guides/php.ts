@@ -2,7 +2,7 @@ import type { Guide } from "~/features/docs/guide-types";
 
 const install = {
   title: "Install",
-  code: { language: "sh", code: "composer require hibi/hibi-php" },
+  code: { language: "sh", code: "composer require soroi/monitor" },
 };
 
 export const phpGuides: Guide[] = [
@@ -16,15 +16,15 @@ export const phpGuides: Guide[] = [
       install,
       {
         title: "Add the DSN",
-        text: "That is all. Laravel finds the package, and Hibi listens to Laravel's exception handler. 404s and validation errors stay out. The logged-in user and the route come with each error.",
-        code: { file: ".env", language: "sh", code: "HIBI_DSN={DSN}" },
+        text: "That is all. Laravel finds the package, and Soroi Monitor listens to Laravel's exception handler. 404s and validation errors stay out. The logged-in user and the route come with each error.",
+        code: { file: ".env", language: "sh", code: "SOROI_MONITOR_DSN={DSN}" },
       },
       {
         title: "Send a test error",
         text: "If you cached the config, run php artisan config:clear first.",
         code: {
           language: "sh",
-          code: `php artisan tinker --execute="report(new Exception('Hibi test error'))"`,
+          code: `php artisan tinker --execute="report(new Exception('Soroi Monitor test error'))"`,
         },
       },
       {
@@ -50,7 +50,7 @@ export const phpGuides: Guide[] = [
       install,
       {
         title: "Add the DSN",
-        code: { file: ".env", language: "sh", code: "HIBI_DSN={DSN}" },
+        code: { file: ".env", language: "sh", code: "SOROI_MONITOR_DSN={DSN}" },
       },
       {
         title: "Register the listener",
@@ -59,8 +59,8 @@ export const phpGuides: Guide[] = [
           file: "config/services.yaml",
           language: "yaml",
           code: `services:
-    Hibi\\Symfony\\ExceptionListener:
-        arguments: ['%env(HIBI_DSN)%', '%kernel.environment%']
+    Soroi\\Monitor\\Symfony\\ExceptionListener:
+        arguments: ['%env(SOROI_MONITOR_DSN)%', '%kernel.environment%']
         tags:
             - { name: kernel.event_listener, event: kernel.exception }`,
         },
@@ -76,7 +76,7 @@ export const phpGuides: Guide[] = [
     steps: [
       install,
       {
-        title: "Start Hibi",
+        title: "Start Soroi Monitor",
         text: "Uncaught exceptions and fatal errors are sent.",
         code: {
           file: "index.php",
@@ -85,7 +85,7 @@ export const phpGuides: Guide[] = [
 
 require __DIR__ . '/vendor/autoload.php';
 
-\\Hibi\\init(['dsn' => '{DSN}']);`,
+\\Soroi\\Monitor\\init(['dsn' => '{DSN}']);`,
         },
       },
       {
@@ -95,7 +95,7 @@ require __DIR__ . '/vendor/autoload.php';
           code: `try {
     chargeCard($order);
 } catch (Throwable $error) {
-    \\Hibi\\captureException($error, ['tags' => ['order' => (string) $order->id]]);
+    \\Soroi\\Monitor\\captureException($error, ['tags' => ['order' => (string) $order->id]]);
 }`,
         },
       },

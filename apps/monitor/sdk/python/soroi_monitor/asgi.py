@@ -1,9 +1,9 @@
-"""FastAPI, Starlette and any ASGI app: app.add_middleware(HibiMiddleware)."""
+"""FastAPI, Starlette and any ASGI app: app.add_middleware(MonitorMiddleware)."""
 
-import hibi
+import soroi_monitor
 
 
-class HibiMiddleware:
+class MonitorMiddleware:
     def __init__(self, app):
         self.app = app
 
@@ -18,7 +18,7 @@ class HibiMiddleware:
             query = scope.get("query_string", b"").decode("latin-1")
             url = f"{scope.get('scheme', 'http')}://{host}{scope.get('path', '/')}" + (f"?{query}" if query else "")
             route = scope.get("route")
-            hibi.capture_exception(
+            soroi_monitor.capture_exception(
                 error,
                 request={"method": scope.get("method", "GET"), "url": url, "headers": headers},
                 tags={"route": route.path} if route is not None and hasattr(route, "path") else None,

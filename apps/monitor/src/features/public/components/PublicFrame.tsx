@@ -42,8 +42,8 @@ export function PublicFrame({
         {children}
       </main>
       <footer className="text-fg-subtle text-caption mx-auto flex w-full max-w-4xl items-center gap-2 px-5 pb-10 sm:px-6">
-        <img src={appLogos.errors} alt="" className="size-4 rounded" />
-        <a href={appUrl("errors", SOROI_DOMAIN)} className="hover:text-fg">
+        <img src={appLogos.monitor} alt="" className="size-4 rounded" />
+        <a href={appUrl("monitor", SOROI_DOMAIN)} className="hover:text-fg">
           Powered by Soroi Monitor
         </a>
       </footer>

@@ -2,13 +2,13 @@ import type { Guide } from "~/features/docs/guide-types";
 
 const install = {
   title: "Install",
-  code: { language: "sh", code: "pip install hibi" },
+  code: { language: "sh", code: "pip install soroi-monitor" },
 };
 
 const env = {
   title: "Add the DSN",
-  text: "hibi.init() reads HIBI_DSN from the environment.",
-  code: { file: ".env", language: "sh", code: "HIBI_DSN={DSN}" },
+  text: "soroi_monitor.init() reads SOROI_MONITOR_DSN from the environment.",
+  code: { file: ".env", language: "sh", code: "SOROI_MONITOR_DSN={DSN}" },
 };
 
 export const pythonGuides: Guide[] = [
@@ -22,18 +22,18 @@ export const pythonGuides: Guide[] = [
       install,
       env,
       {
-        title: "Start Hibi and add the middleware",
+        title: "Start Soroi Monitor and add the middleware",
         text: "Put the middleware last. 404, 403 and 400 errors stay out. The logged-in user comes with each error.",
         code: {
           file: "settings.py",
           language: "python",
-          code: `import hibi
+          code: `import soroi_monitor
 
-hibi.init()
+soroi_monitor.init()
 
 MIDDLEWARE = [
     # ...Django's middleware
-    "hibi.django.HibiMiddleware",
+    "soroi_monitor.django.MonitorMiddleware",
 ]`,
         },
       },
@@ -49,18 +49,18 @@ MIDDLEWARE = [
       install,
       env,
       {
-        title: "Start Hibi",
+        title: "Start Soroi Monitor",
         code: {
           file: "app.py",
           language: "python",
-          code: `import hibi
-import hibi.flask
+          code: `import soroi_monitor
+import soroi_monitor.flask
 from flask import Flask
 
-hibi.init()
+soroi_monitor.init()
 
 app = Flask(__name__)
-hibi.flask.init_app(app)`,
+soroi_monitor.flask.init_app(app)`,
         },
       },
     ],
@@ -75,18 +75,18 @@ hibi.flask.init_app(app)`,
       install,
       env,
       {
-        title: "Start Hibi and add the middleware",
+        title: "Start Soroi Monitor and add the middleware",
         code: {
           file: "main.py",
           language: "python",
-          code: `import hibi
+          code: `import soroi_monitor
 from fastapi import FastAPI
-from hibi.fastapi import HibiMiddleware
+from soroi_monitor.fastapi import MonitorMiddleware
 
-hibi.init()
+soroi_monitor.init()
 
 app = FastAPI()
-app.add_middleware(HibiMiddleware)`,
+app.add_middleware(MonitorMiddleware)`,
         },
       },
     ],
@@ -100,14 +100,14 @@ app.add_middleware(HibiMiddleware)`,
     steps: [
       install,
       {
-        title: "Start Hibi",
+        title: "Start Soroi Monitor",
         text: "Uncaught errors, also in threads, are sent before the program exits.",
         code: {
           file: "main.py",
           language: "python",
-          code: `import hibi
+          code: `import soroi_monitor
 
-hibi.init(dsn="{DSN}")`,
+soroi_monitor.init(dsn="{DSN}")`,
         },
       },
       {
@@ -117,7 +117,7 @@ hibi.init(dsn="{DSN}")`,
           code: `try:
     charge_card(order)
 except Exception:
-    hibi.capture_exception(tags={"order": str(order.id)})`,
+    soroi_monitor.capture_exception(tags={"order": str(order.id)})`,
         },
       },
     ],

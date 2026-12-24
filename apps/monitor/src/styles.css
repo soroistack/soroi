@@ -5,7 +5,7 @@
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/jetbrains-mono";
 
-/* Token names and values follow Dokkr, PlainGit and Copydeck. Hibi's lead color is accent: the gold of kintsugi, which repairs a crack.
+/* Token names and values follow Dokkr, PlainGit and Copydeck. Monitor's lead color is accent: the gold of kintsugi, which repairs a crack.
    Danger marks errors. Plasma marks regressions, because they need a person again. */
 :root {
   --canvas: oklch(0.975 0.008 240);

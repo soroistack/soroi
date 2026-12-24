@@ -1,5 +1,5 @@
-"""FastAPI: app.add_middleware(HibiMiddleware)."""
+"""FastAPI: app.add_middleware(MonitorMiddleware)."""
 
-from hibi.asgi import HibiMiddleware
+from soroi_monitor.asgi import MonitorMiddleware
 
-__all__ = ["HibiMiddleware"]
+__all__ = ["MonitorMiddleware"]

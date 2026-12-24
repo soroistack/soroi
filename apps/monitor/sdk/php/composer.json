@@ -1,6 +1,6 @@
 {
-  "name": "hibi/hibi-php",
-  "description": "Hibi error tracking for PHP, Laravel and Symfony.",
+  "name": "soroi/monitor",
+  "description": "Soroi Monitor error tracking for PHP, Laravel and Symfony.",
   "type": "library",
   "license": "MIT",
   "require": {
@@ -9,7 +9,7 @@
   },
   "autoload": {
     "psr-4": {
-      "Hibi\\": "src/"
+      "Soroi\\Monitor\\": "src/"
     },
     "files": [
       "src/functions.php"
@@ -18,7 +18,7 @@
   "extra": {
     "laravel": {
       "providers": [
-        "Hibi\\Laravel\\HibiServiceProvider"
+        "Soroi\\Monitor\\Laravel\\MonitorServiceProvider"
       ]
     }
   }

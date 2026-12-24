@@ -20,7 +20,7 @@ export function AppShell() {
   return (
     <div className="flex h-dvh flex-col">
       <AppHeader
-        app="errors"
+        app="monitor"
         domain={SOROI_DOMAIN}
         workspaces={
           viewer

@@ -48,7 +48,7 @@ export function PostmortemSection({
     }),
   );
   // The app has no AI of its own. The person's own agent writes the draft over MCP.
-  const prompt = `Write the postmortem for the Soroi Monitor incident "${title}" (id ${incidentId}). Read it with errors_get_incident, ask me what you need, then save it with errors_write_postmortem.`;
+  const prompt = `Write the postmortem for the Soroi Monitor incident "${title}" (id ${incidentId}). Read it with monitor_get_incident, ask me what you need, then save it with monitor_write_postmortem.`;
 
   async function copyPrompt() {
     await navigator.clipboard.writeText(prompt);

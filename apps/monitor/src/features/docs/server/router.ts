@@ -9,7 +9,7 @@ export const docsRouter = createTRPCRouter({
     return {
       baseUrl,
       js: `${baseUrl}/sdk/soroi-sdk-0.1.0.tgz`,
-      python: `${baseUrl}/sdk/hibi-0.1.0.tar.gz`,
+      python: `${baseUrl}/sdk/soroi-monitor-0.1.0.tar.gz`,
       phpPath: resolve("sdk/php"),
     };
   }),

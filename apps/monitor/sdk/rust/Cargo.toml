@@ -1,12 +1,12 @@
 [package]
-name = "soroi-errors"
+name = "soroi-monitor"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.81"
 license = "MIT"
-description = "Soroi Errors for Rust apps: panics, errors and bug reports."
+description = "Soroi Monitor for Rust apps: panics, errors and bug reports."
 repository = "https://github.com/soroistack/soroi"
-homepage = "https://errors.soroi.dev/docs/rust"
+homepage = "https://monitor.soroi.dev/docs/rust"
 readme = "README.md"
 
 [dependencies]

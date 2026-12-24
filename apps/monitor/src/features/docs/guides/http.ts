@@ -15,7 +15,7 @@ export const httpGuides: Guide[] = [
         code: {
           language: "sh",
           code: `curl {BASE_URL}/api/{PROJECT}/events \\
-  -H "X-Hibi-Key: {KEY}" \\
+  -H "X-Monitor-Key: {KEY}" \\
   -H "Content-Type: application/json" \\
   -d '{
     "platform": "go",
@@ -44,7 +44,7 @@ export const httpGuides: Guide[] = [
         code: {
           language: "sh",
           code: `curl {BASE_URL}/api/{PROJECT}/reports \\
-  -H "X-Hibi-Key: {KEY}" \\
+  -H "X-Monitor-Key: {KEY}" \\
   -H "Content-Type: application/json" \\
   -d '{
     "message": "The export button does nothing.",

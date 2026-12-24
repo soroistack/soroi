@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Hibi;
+namespace Soroi\Monitor;
 
-// Hibi for PHP. Call \Hibi\init(['dsn' => '...']) once, early. Laravel does it for you from HIBI_DSN.
+// Soroi Monitor for PHP. Call \Soroi\Monitor\init(['dsn' => '...']) once, early. Laravel does it for you from SOROI_MONITOR_DSN.
 
 const SDK_VERSION = '0.1.0';
-const SECRET_HEADERS = ['authorization', 'cookie', 'set-cookie', 'x-api-key', 'x-hibi-key', 'proxy-authorization'];
+const SECRET_HEADERS = ['authorization', 'cookie', 'set-cookie', 'x-api-key', 'x-monitor-key', 'proxy-authorization'];
 
 /** @internal Holds the client state for the request or the script. */
 function &state(): array
@@ -38,7 +38,7 @@ function init(array $options): void
         return;
     }
     if (!preg_match('#^(https?)://([^@/]+)@([^/]+)/([\w-]+)/?$#', $dsn, $match)) {
-        error_log("[hibi] The DSN \"$dsn\" is not valid. Copy it from the project's setup page.");
+        error_log("[soroi monitor] The DSN \"$dsn\" is not valid. Copy it from the project's setup page.");
         return;
     }
     $state['enabled'] = true;
@@ -99,7 +99,7 @@ function addBreadcrumb(string $category, string $message, string $level = 'info'
 }
 
 /**
- * Sends the error to Hibi. Returns the event id, or null when the SDK is off.
+ * Sends the error to Soroi Monitor. Returns the event id, or null when the SDK is off.
  *
  * @param array{level?: string, tags?: array<string, string>, user?: array, request?: array} $context
  */
@@ -233,7 +233,7 @@ function send(array $event, array $context): ?string
         'id' => $id,
         'timestamp' => gmdate('Y-m-d\TH:i:s\Z'),
         'platform' => 'php',
-        'sdk' => ['name' => 'hibi.php', 'version' => SDK_VERSION],
+        'sdk' => ['name' => 'soroi.php', 'version' => SDK_VERSION],
         'release' => $state['options']['release'] ?? null,
         'environment' => $state['options']['environment'] ?? null,
         'request' => $request,
@@ -257,13 +257,13 @@ function send(array $event, array $context): ?string
     return $id;
 }
 
-/** @internal Short timeouts: a slow Hibi server must never slow the app down much. */
+/** @internal Short timeouts: a slow Soroi Monitor server must never slow the app down much. */
 function post(string $endpoint, string $key, string|false $body): void
 {
     if ($body === false) {
         return;
     }
-    $headers = ['Content-Type: application/json', 'X-Hibi-Key: ' . $key];
+    $headers = ['Content-Type: application/json', 'X-Monitor-Key: ' . $key];
     if (function_exists('curl_init')) {
         $curl = curl_init($endpoint);
         curl_setopt_array($curl, [

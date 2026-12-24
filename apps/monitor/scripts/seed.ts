@@ -158,7 +158,7 @@ function browserEvent(
 ): IncomingEvent {
   return {
     platform: "javascript",
-    sdk: { name: "hibi.js", version: "0.1.0" },
+    sdk: { name: "soroi.js", version: "0.1.0" },
     release: webRelease(at),
     environment: "production",
     exception: { type, message, frames },
@@ -284,7 +284,7 @@ function nodeEvent(
 ): IncomingEvent {
   return {
     platform: "node",
-    sdk: { name: "hibi.js", version: "0.1.0" },
+    sdk: { name: "soroi.js", version: "0.1.0" },
     release: at.getTime() < NOW - 30 * HOUR ? "api@d3e4f5a" : "api@e4f5a6b",
     environment: "production",
     exception: { type, message, frames },
@@ -400,7 +400,7 @@ const INVOICE_CODE = [
 function seedBilling() {
   spread("billing", 13.5, 0.4, 18, (at) => ({
     platform: "php",
-    sdk: { name: "hibi.php", version: "0.1.0" },
+    sdk: { name: "soroi.php", version: "0.1.0" },
     release: "2.4.0",
     environment: "production",
     exception: {
@@ -440,7 +440,7 @@ function seedBilling() {
   }));
   spread("billing", 70, 1, 26, (at) => ({
     platform: "php",
-    sdk: { name: "hibi.php", version: "0.1.0" },
+    sdk: { name: "soroi.php", version: "0.1.0" },
     release: at.getTime() < NOW - 14 * HOUR ? "2.3.9" : "2.4.0",
     environment: "production",
     exception: {
@@ -476,7 +476,7 @@ function seedBilling() {
 function seedReports() {
   spread("reports", 80, 0.8, 11, () => ({
     platform: "python",
-    sdk: { name: "hibi.python", version: "0.1.0" },
+    sdk: { name: "soroi.python", version: "0.1.0" },
     release: "reports@1.8.1",
     environment: "production",
     exception: {
@@ -528,7 +528,7 @@ const DESKTOP_TAGS = [
 function seedNotesDesktop() {
   spread("notes-desktop", 40, 0.3, 7, () => ({
     platform: "rust",
-    sdk: { name: "soroi-errors", version: "0.1.0" },
+    sdk: { name: "soroi-monitor", version: "0.1.0" },
     level: "fatal",
     release: "soroi-notes@0.3.0",
     environment: "production",
@@ -591,7 +591,7 @@ function seedBugReports() {
         release: "soroi-notes@0.3.0",
         environment: "production",
         platform: "rust",
-        sdk: { name: "soroi-errors", version: "0.1.0" },
+        sdk: { name: "soroi-monitor", version: "0.1.0" },
         tags: { os: "Arch Linux", arch: "x86_64" },
         breadcrumbs: [
           { category: "app", message: "started 0.3.0" },
@@ -607,7 +607,7 @@ function seedBugReports() {
         message: "Dark mode text in the sidebar is hard to read.",
         release: "soroi-notes@0.2.9",
         platform: "rust",
-        sdk: { name: "soroi-errors", version: "0.1.0" },
+        sdk: { name: "soroi-monitor", version: "0.1.0" },
         tags: { os: "macOS 15.2", arch: "aarch64" },
       },
     ],
@@ -620,7 +620,7 @@ function seedBugReports() {
         release: "web@8c41d2e",
         environment: "production",
         platform: "javascript",
-        sdk: { name: "hibi.js", version: "0.1.0" },
+        sdk: { name: "soroi.js", version: "0.1.0" },
         tags: { browser: "Safari 19", os: "iOS", url: "/checkout" },
         breadcrumbs: [
           { category: "navigation", message: "/cart" },

@@ -3,10 +3,12 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
 
-import * as Hibi from "../../../../packages/sdk/dist/server/errors.js";
+import * as Errors from "../../../../packages/sdk/dist/server/errors.js";
 
-Hibi.init({
-  dsn: process.env.HIBI_DSN ?? "http://shopapi_pk_demo@localhost:3060/shop-api",
+Errors.init({
+  dsn:
+    process.env.SOROI_MONITOR_DSN ??
+    "http://shopapi_pk_demo@localhost:3060/shop-api",
   release: "api@e4f5a6b",
 });
 
@@ -87,7 +89,7 @@ async function route(request, response) {
 
 createServer((request, response) => {
   route(request, response).catch((error) => {
-    Hibi.captureException(error, { request });
+    Errors.captureException(error, { request });
     console.error(error);
     sendJson(response, 500, { error: "Internal Server Error" });
   });

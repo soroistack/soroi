@@ -1,12 +1,12 @@
-"""Flask: hibi.init(...), then hibi.flask.init_app(app)."""
+"""Flask: soroi_monitor.init(...), then soroi_monitor.flask.init_app(app)."""
 
 from flask import got_request_exception, request
 
-import hibi
+import soroi_monitor
 
 
 def _on_exception(sender, exception, **extra):
-    hibi.capture_exception(
+    soroi_monitor.capture_exception(
         exception,
         request={"method": request.method, "url": request.url, "headers": dict(request.headers)},
         tags={"route": request.url_rule.rule} if request.url_rule else None,

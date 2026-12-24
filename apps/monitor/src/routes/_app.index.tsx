@@ -32,7 +32,7 @@ export const Route = createFileRoute("/_app/")({
       return {
         meta: [{ title: "Latest errors and bug reports · Soroi Monitor" }],
       };
-    const { meta, links } = landingHead("errors", SOROI_DOMAIN, landingShots);
+    const { meta, links } = landingHead("monitor", SOROI_DOMAIN, landingShots);
     return { meta, links: [...links, { rel: "stylesheet", href: landingCss }] };
   },
   component: AllIssuesPage,
