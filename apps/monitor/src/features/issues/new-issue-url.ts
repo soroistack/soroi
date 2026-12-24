@@ -7,7 +7,7 @@ export function newIssueUrl(
   issue: { id: number; title: string; subtitle: string },
 ) {
   const error = appUrl(
-    "errors",
+    "monitor",
     SOROI_DOMAIN,
     `/p/${encodeURIComponent(project)}/issues/${issue.id}`,
   );
