@@ -368,14 +368,6 @@
   background: var(--soft);
 }
 
-.support-chat-brand {
-  padding-bottom: 8px;
-  background: var(--soft);
-  color: var(--chat-muted);
-  font-size: 11px;
-  text-align: center;
-}
-
 @keyframes support-pop {
   from {
     opacity: 0;

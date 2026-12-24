@@ -1,5 +1,5 @@
 import type { ConversationView } from "~/features/conversations/server/service";
-import { Button, cn, inputClasses } from "@soroi/ui";
+import { Button, cn, inputClasses, noAutofill } from "@soroi/ui";
 
 export function ReplyForm({
   conversation,
@@ -30,6 +30,7 @@ export function ReplyForm({
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-2">
         <textarea
+          {...noAutofill}
           value={body}
           onChange={(event) => onBody(event.target.value)}
           onKeyDown={(event) => {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, cn, inputClasses } from "@soroi/ui";
+import { Button, cn, inputClasses, noAutofill } from "@soroi/ui";
 
 export function MailReply({
   example,
@@ -20,6 +20,7 @@ export function MailReply({
       }}
     >
       <input
+        {...noAutofill}
         value={body}
         onChange={(event) => setBody(event.target.value)}
         placeholder="Reply"

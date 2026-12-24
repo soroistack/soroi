@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 import type { MessageView } from "~/features/conversations/server/service";
+import { noAutofill } from "@soroi/ui";
 import { GREETING, INBOX_NAME } from "~/features/landing/demo-inbox";
 
 // The chat of public/widget.js, with its texts, order and look.
@@ -64,6 +65,7 @@ export function ChatWindow({
               }}
             >
               <input
+                {...noAutofill}
                 type="email"
                 required
                 placeholder="you@example.com"
@@ -84,6 +86,7 @@ export function ChatWindow({
         }}
       >
         <textarea
+          {...noAutofill}
           rows={1}
           placeholder="Write a message"
           aria-label="Message"
@@ -100,7 +103,6 @@ export function ChatWindow({
           Send
         </button>
       </form>
-      <p className="support-chat-brand">Runs on Soroi Support</p>
     </div>
   );
 }
