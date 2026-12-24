@@ -96,11 +96,9 @@ export const settleBook = demoBook([
   },
 ]);
 
-export const emptyBook = demoBook([{ name: "Sheet1", cells: [] }]);
-
 // The Excel file that the other family sends.
 export const RASMUS_FILE = "rasmus.xlsx";
-export const rasmusTabs = [
+export const rasmusBook = demoBook([
   {
     name: "Saaremaa",
     cells: [
@@ -131,4 +129,4 @@ export const rasmusTabs = [
       demoCell("B3", "=B1-B2"),
     ],
   },
-];
+]);
