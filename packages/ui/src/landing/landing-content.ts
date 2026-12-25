@@ -142,26 +142,6 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     desktop:
       "It opens any PDF on your computer to read, mark up and fill in, with no account. Connect it to Soroi to see the same PDFs here.",
   },
-  slides: {
-    title: "Slides that look designed",
-    lead: "Write the words and the numbers. Slides lays out every slide, draws the charts and moves calmly from one to the next.",
-    description:
-      "Soroi Slides makes clean, professional decks from slide kinds: statements, numbers, charts, tables, timelines and a proper ending. Present full screen, share a link, save a PDF.",
-    mainAlt: "A deck in Soroi Slides: slide list on the left, a bar chart slide in the middle, its fields on the right",
-    features: [
-      ["Slide kinds", "Cover, statement, numbers, chart, compare, table, timeline, quote, picture and close."],
-      ["Charts", "Bars, lines, slope and donut, with direct labels and one highlight."],
-      ["Motion", "Soft fades, text that glides to its new place, builds one click at a time."],
-      ["Present", "Full screen with a speaker view: notes, the next slide and a timer."],
-      ["Share", "A public link opens the deck as a presentation. PDF for the rest."],
-      ["Agents", "Your own AI agent drafts decks over MCP. Slides checks every slide it writes."],
-    ],
-    detail: {
-      title: "Clean by default",
-      text: "One font, one accent colour, a fixed grid. No templates gallery, no clip art, no transition menu, no bullet walls.",
-      alt: "A chart slide presented full screen in Soroi Slides",
-    },
-  },
   calendar: {
     title: "Calendars you share on your terms",
     lead: "Keep several calendars, pick who sees each one, and put your team's calendars next to yours.",

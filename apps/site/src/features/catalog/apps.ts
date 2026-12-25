@@ -111,16 +111,6 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.7 0.16 22)",
   },
   {
-    id: "slides",
-    status: statusOf("slides"),
-    name: "Slides",
-    job: "Slide decks",
-    summary:
-      "Decks that look made by a designer. Write the words and numbers, Slides does the layout, charts and motion.",
-    logo: appLogos.slides,
-    accent: "oklch(0.87 0.14 95)",
-  },
-  {
     id: "chat",
     status: statusOf("chat"),
     name: "Chat",

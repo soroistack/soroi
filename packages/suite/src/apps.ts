@@ -14,7 +14,6 @@ export type SuiteAppId =
   | "docs"
   | "files"
   | "pdf"
-  | "slides"
   | "sheets"
   | "photos"
   | "split"
@@ -56,7 +55,6 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
   "map",
   "time",
   "chat",
-  "slides",
   "meet",
 ]);
 
@@ -78,7 +76,6 @@ export const suiteApps: SuiteApp[] = [
   { id: "docs", name: "Docs", job: "Documents on real pages", subdomain: "docs", devPort: 3145, accountDatabase: "tenant" },
   { id: "files", name: "Files", job: "Files and folders you share", subdomain: "files", devPort: 3225, accountDatabase: "tenant" },
   { id: "pdf", name: "PDF", job: "Read, mark up and fill in PDFs", subdomain: "pdf", devPort: 3245, accountDatabase: "tenant" },
-  { id: "slides", name: "Slides", job: "Slide decks", subdomain: "slides", devPort: 3185, accountDatabase: "tenant" },
   { id: "sheets", name: "Sheets", job: "Spreadsheets", subdomain: "sheets", devPort: 3150, accountDatabase: "tenant" },
   { id: "photos", name: "Photos", job: "Photos and videos", subdomain: "photos", devPort: 3140, accountDatabase: "tenant" },
   { id: "split", name: "Split", job: "Shared expenses", subdomain: "split", devPort: 3160, accountDatabase: "tenant" },

@@ -44,10 +44,6 @@ pdf.{$SOROI_DOMAIN} {
 	reverse_proxy pdf:3000
 }
 
-slides.{$SOROI_DOMAIN} {
-	reverse_proxy slides:3000
-}
-
 sheets.{$SOROI_DOMAIN} {
 	reverse_proxy sheets:3000
 }

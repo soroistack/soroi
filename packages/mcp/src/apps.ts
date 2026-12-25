@@ -8,7 +8,6 @@ export const MCP_APPS = [
   "docs",
   "files",
   "pdf",
-  "slides",
   "calendar",
   "sheets",
   "photos",

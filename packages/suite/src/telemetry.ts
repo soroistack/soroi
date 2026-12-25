@@ -35,7 +35,6 @@ const errorsDsns: Partial<Record<TelemetryAppId, string>> = {
   git: "https://4ef47cd1783e03dbf9ebcaf04c3c0b71@monitor.soroi.dev/soroi-git",
   posts: "https://830e41fe24f9de83523b3e0a48213fe5@monitor.soroi.dev/soroi-posts",
   chat: "https://3f6d4e2d18352d4435d74eb30d0c0c06@monitor.soroi.dev/soroi-chat",
-  slides: "https://9b7a8c32b84f8941e02ad647d1ea6d98@monitor.soroi.dev/soroi-slides",
   files: "https://70103477fbcb56881f2b558c3b125664@monitor.soroi.dev/soroi-files",
 };
 
