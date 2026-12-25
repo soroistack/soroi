@@ -9,7 +9,7 @@ const targets = {
   account: "apps/account/public/favicon.svg",
   git: "apps/git/apps/web/public/favicon.svg",
   deploy: "apps/deploy/public/favicon.svg",
-  errors: "apps/errors/public/favicon.svg",
+  monitor: "apps/monitor/public/favicon.svg",
   analytics: "apps/analytics/public/favicon.svg",
   translate: "apps/translate/public/favicon.svg",
   secrets: "apps/secrets/public/favicon.svg",

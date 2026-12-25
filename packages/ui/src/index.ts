@@ -11,6 +11,7 @@ export { memberSwatch, memberTint } from "./display/member-tint";
 export { Kbd } from "./display/Kbd";
 export { Toaster } from "./feedback/Toaster";
 export { inputClasses } from "./forms/input-classes";
+export { noAutofill } from "./forms/no-autofill";
 export { TextField } from "./forms/TextField";
 export type { ImportPlan, SkippedItem } from "./import/import-plan";
 export { plural } from "./import/import-plan";

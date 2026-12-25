@@ -46,7 +46,7 @@ jobs:
           - { image: meet, dockerfile: apps/meet/Dockerfile, context: . }
           - { image: secrets, dockerfile: apps/secrets/Dockerfile, context: . }
           - { image: analytics, dockerfile: apps/analytics/Dockerfile, context: . }
-          - { image: errors, dockerfile: apps/errors/Dockerfile, context: . }
+          - { image: monitor, dockerfile: apps/monitor/Dockerfile, context: . }
           - { image: git, dockerfile: apps/git/suite.Dockerfile, context: . }
           - { image: site, dockerfile: apps/site/Dockerfile, context: . }
           - { image: auth, dockerfile: packages/auth/Dockerfile, context: packages/auth }

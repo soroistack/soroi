@@ -2,7 +2,7 @@ export type SuiteAppId =
   | "account"
   | "git"
   | "deploy"
-  | "errors"
+  | "monitor"
   | "analytics"
   | "translate"
   | "secrets"
@@ -45,7 +45,7 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
   "translate",
   "secrets",
   "analytics",
-  "errors",
+  "monitor",
   "design",
   "git",
   "posts",
@@ -67,7 +67,7 @@ export const desktopApps: ReadonlySet<SuiteAppId> = new Set(["notes", "sheets", 
 export const suiteApps: SuiteApp[] = [
   { id: "git", name: "Git", job: "Repositories and merge requests", subdomain: "git", devPort: 3005, accountDatabase: "reader" },
   { id: "deploy", name: "Deploy", job: "Servers and deploys", subdomain: "deploy", devPort: 3010, accountDatabase: "reader" },
-  { id: "errors", name: "Monitor", job: "Errors, uptime and status pages", subdomain: "errors", devPort: 3060, accountDatabase: "tenant" },
+  { id: "monitor", name: "Monitor", job: "Errors, uptime and status pages", subdomain: "monitor", devPort: 3060, accountDatabase: "tenant" },
   { id: "analytics", name: "Analytics", job: "Website traffic", subdomain: "analytics", devPort: 3014, accountDatabase: "reader" },
   { id: "translate", name: "Translate", job: "App texts in every language", subdomain: "translate", devPort: 3055, accountDatabase: "tenant" },
   { id: "secrets", name: "Secrets", job: "Team secrets", subdomain: "secrets", devPort: 3086, accountDatabase: "tenant" },

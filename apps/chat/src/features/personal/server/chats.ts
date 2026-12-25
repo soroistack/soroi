@@ -4,9 +4,9 @@ import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { channel, channelMember } from "~/features/channels/server/schema";
 import { joinedChannels } from "~/features/channels/server/service";
-import { attachment } from "~/features/files/server/schema";
 import { personalPeople } from "~/features/members/server/members";
 import { message } from "~/features/messages/server/schema";
+import { firstFileName } from "~/features/messages/server/service";
 import { personalBlock } from "~/features/personal/server/schema";
 
 /** The people the person blocked. */
@@ -28,9 +28,7 @@ async function lastMessages(db: DbOrTx, channelIds: string[]) {
       authorId: message.authorId,
       body: message.body,
       createdAt: message.createdAt,
-      fileName: sql<string | null>`(
-        select a.name from ${attachment} a
-        where a.message_id = ${message.id} order by a.created_at limit 1)`,
+      fileName: firstFileName,
     })
     .from(message)
     .where(

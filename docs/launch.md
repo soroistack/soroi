@@ -42,10 +42,10 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 | `send` (not made yet) | `apps/send/Dockerfile` | `/api/health` | `node .output/release.cjs` | send.soroi.dev | Account's, role `soroi_send`; Amazon SES, see `apps/send/README.md` |
 | `pdf` (added 2026-12-10) | `apps/pdf/Dockerfile` | `/api/health` | `node .output/release.cjs` | pdf.soroi.dev | Account's, role `soroi_pdf`; persistent folder `/data` (`PDF_DIR`) or an attached bucket |
 | `analytics` | `apps/analytics/Dockerfile` | `/api/health` | `node .output/release.mjs` | analytics.soroi.dev | its own, plus role `soroi_analytics` |
-| `errors` | `apps/errors/Dockerfile` | `/api/health` | none | errors.soroi.dev | SQLite in `/data`, plus role `soroi_errors` |
+| `monitor` (on Soroi Deploy still `errors`) | `apps/monitor/Dockerfile` | `/api/health` | none | monitor.soroi.dev | SQLite in `/data`, plus role `soroi_monitor` |
 | `git` | `apps/git/suite.Dockerfile` | `/health` | none | git.soroi.dev | its own, repos in `/data`, plus role `soroi_git` |
 
-`/data` of Errors, Git and Photos is not in the nightly copies. Photos keeps every original there, so it stays a beta until its files have a backup or object storage (KAA-36). Deploy moves last (`docs/plans/deploy-central-login.md`).
+`/data` of Monitor, Git and Photos is not in the nightly copies. Photos keeps every original there, so it stays a beta until its files have a backup or object storage (KAA-36). Deploy moves last (`docs/plans/deploy-central-login.md`).
 
 ## Env
 
@@ -61,7 +61,7 @@ Second wave, next to `SOROI_DOMAIN` and the shared `AUTH_SECRET`:
 
 - translate, design, secrets, posts, calendar, docs, sheets, photos, split, time, chat, support, send: `BASE_URL`, `POSTGRES_URL` with their role. Calendar fetches public holidays from https://date.nager.at, so it needs outbound HTTPS.
 - analytics: `BASE_URL`, `IDENTITY_DATABASE_URL` with its role. Dokkr sets `DATABASE_URL`.
-- errors: `BASE_URL`, `IDENTITY_DATABASE_URL` with its role. Persistent folder `/data`.
+- monitor: `BASE_URL`, `POSTGRES_URL` with its role. Persistent folder `/data`.
 - git: `PLAINGIT_URL`, `SOROI_AUTH_DATABASE_URL` with its role, `SOROI_AUTH_SECRET`, `SOROI_GIT_ADMINS`. Dokkr sets `DATABASE_URL`. Persistent folder `/data`. HTTPS only, no SSH.
 
 The image sets `APP_ENV`, `NODE_ENV` and `PORT`. The domain is baked in at build time (`VITE_SOROI_DOMAIN`, default soroi.dev). Never set `DEV_LOGIN`.
@@ -101,7 +101,7 @@ Soroi Deploy (deploy.soroi.dev) gives each app its own Docker network. Postgres 
 | `send` | `soroi_send` | `POSTGRES_URL` |
 | `map` | `soroi_map` | `POSTGRES_URL` |
 | `analytics` | `soroi_analytics` | `IDENTITY_DATABASE_URL` |
-| `errors` | `soroi_errors` | `IDENTITY_DATABASE_URL` |
+| `errors` (Monitor) | `soroi_monitor` | `POSTGRES_URL` |
 | `git` | `soroi_git` | `SOROI_AUTH_DATABASE_URL` |
 
 Deploy gives the role a new password, writes the URL into `envKey` and restarts the app. The role keeps its schema. Account's release grants its rights again on every deploy. `soroi_deploy` is not an app on Dokkr and stays as it is.

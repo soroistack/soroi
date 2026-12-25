@@ -1,1 +1,0 @@
-ALTER TABLE "chat"."message" ADD COLUMN "reply_to_id" uuid;

@@ -26,36 +26,29 @@
     {
       "idx": 3,
       "version": "7",
-      "when": 1797904768602,
-      "tag": "0003_calls",
+      "when": 1798153692448,
+      "tag": "0003_personal_chats",
       "breakpoints": true
     },
     {
       "idx": 4,
       "version": "7",
-      "when": 1797941015825,
-      "tag": "0004_bridges",
+      "when": 1798153752448,
+      "tag": "0004_calls",
       "breakpoints": true
     },
     {
       "idx": 5,
       "version": "7",
-      "when": 1797941074564,
-      "tag": "0005_push",
+      "when": 1798153812448,
+      "tag": "0005_bridges",
       "breakpoints": true
     },
     {
       "idx": 6,
       "version": "7",
-      "when": 1798027186628,
-      "tag": "0006_personal",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1798043694662,
-      "tag": "0007_reply_to",
+      "when": 1798153872448,
+      "tag": "0006_push",
       "breakpoints": true
     }
   ]

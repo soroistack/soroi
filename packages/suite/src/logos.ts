@@ -8,7 +8,7 @@ import design from "./logos/design.svg?url";
 import docs from "./logos/docs.svg?url";
 import files from "./logos/files.svg?url";
 import pdf from "./logos/pdf.svg?url";
-import errors from "./logos/errors.svg?url";
+import monitor from "./logos/monitor.svg?url";
 import git from "./logos/git.svg?url";
 import issues from "./logos/issues.svg?url";
 import posts from "./logos/posts.svg?url";
@@ -36,7 +36,7 @@ export const appLogos: Record<SuiteAppId, string> = {
   docs,
   files,
   pdf,
-  errors,
+  monitor,
   git,
   issues,
   posts,

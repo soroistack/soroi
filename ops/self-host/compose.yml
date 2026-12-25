@@ -306,17 +306,17 @@ services:
       DATABASE_URL: postgres://soroi_analytics:${SOROI_DB_PASSWORD}@postgres:5432/analytics
       IDENTITY_DATABASE_URL: postgres://soroi_analytics:${SOROI_DB_PASSWORD}@postgres:5432/soroi
 
-  # Errors keeps its issues in SQLite and migrates when it starts.
-  errors:
+  # Monitor keeps its issues in SQLite and migrates when it starts.
+  monitor:
     <<: *app
-    image: ghcr.io/soroistack/errors:${SOROI_VERSION:-main}
-    profiles: [errors]
+    image: ghcr.io/soroistack/monitor:${SOROI_VERSION:-main}
+    profiles: [monitor]
     environment:
       <<: *env
-      BASE_URL: https://errors.${SOROI_DOMAIN}
-      POSTGRES_URL: postgres://soroi_errors:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      BASE_URL: https://monitor.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_monitor:${SOROI_DB_PASSWORD}@postgres:5432/soroi
     volumes:
-      - errors:/data
+      - monitor:/data
 
 volumes:
   postgres:
@@ -325,4 +325,4 @@ volumes:
   files:
   pdf:
   chat:
-  errors:
+  monitor:

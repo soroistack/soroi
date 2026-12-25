@@ -24,7 +24,7 @@ export const MCP_APPS = [
   "analytics",
   "posts",
   "secrets",
-  "errors",
+  "monitor",
 ] as const;
 
 export type McpAppId = (typeof MCP_APPS)[number];

@@ -10,7 +10,7 @@ export const uses = [
     apps: [
       "git",
       "deploy",
-      "errors",
+      "monitor",
       "issues",
       "analytics",
       "translate",

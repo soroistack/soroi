@@ -18,7 +18,7 @@ cd soroi/ops/self-host
 cp .env.example .env
 ```
 
-In `.env`, set your domain, the apps and three secrets. Make each secret with `openssl rand -base64 32`. The apps are: notes, issues, translate, secrets, design, posts, calendar, docs, files, pdf, slides, sheets, photos, split, map, time, chat, support, send, meet, analytics, errors (Soroi Monitor: errors, uptime checks and status pages on status.<domain>). Calendar starts Notes too, because it shows the dated pages of Notes.
+In `.env`, set your domain, the apps and three secrets. Make each secret with `openssl rand -base64 32`. The apps are: notes, issues, translate, secrets, design, posts, calendar, docs, files, pdf, slides, sheets, photos, split, map, time, chat, support, send, meet, analytics, monitor (Soroi Monitor: errors, uptime checks and status pages on status.<domain>). Calendar starts Notes too, because it shows the dated pages of Notes.
 
 ```sh
 SOROI_DOMAIN=example.com
@@ -65,11 +65,28 @@ docker compose pull
 docker compose up -d
 ```
 
-Back up the database with `pg_dumpall`. Photos keeps the originals in the `photos` volume, Chat its files in the `chat` volume, and Monitor keeps its error data in the `errors` volume. Copy those too.
+Back up the database with `pg_dumpall`. Photos keeps the originals in the `photos` volume, Chat its files in the `chat` volume, and Monitor keeps its error data in the `monitor` volume. Copy those too.
 
 ```sh
 docker compose exec postgres pg_dumpall -U postgres > soroi.sql
 ```
+
+### From Errors to Monitor
+
+Soroi Errors is now Soroi Monitor, at `monitor.<domain>`. If you ran it as `errors`, move its database role and its data once:
+
+```sh
+docker compose stop errors
+git pull
+sed -i '/^COMPOSE_PROFILES=/s/errors/monitor/' .env
+docker compose exec postgres psql -U postgres -c 'alter role soroi_errors rename to soroi_monitor'
+docker compose pull
+docker compose create monitor
+docker run --rm -v self-host_errors:/from -v self-host_monitor:/to alpine cp -a /from/. /to/
+docker compose up -d --remove-orphans
+```
+
+Then change `errors.` to `monitor.` in the DSNs of your apps. The `self-host_errors` volume stays as a backup.
 
 ## AI agents
 

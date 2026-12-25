@@ -295,6 +295,14 @@ describe("work and private", () => {
     expect(await fileStatus(await browser(siim), file)).toBe(404);
     expect(await fileStatus(await phone(mari), file)).toBe(404);
     expect(await fileStatus({}, file)).toBe(401);
+
+    const { directs } = await personalChats(db, mari.me);
+    expect(directs.find((item) => item.id === chat)?.last?.fileName).toBe(
+      "note.txt",
+    );
+    expect((await say(mari, chat, "Thanks", sent.id)).replyTo?.fileName).toBe(
+      "note.txt",
+    );
   });
 
   it("cannot hold a channel everyone may read, nor send an event to everyone", async () => {
