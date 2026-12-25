@@ -26,6 +26,7 @@ import {
   executePlan,
   getPlan,
   listPendingPlans,
+  listReviewedPlans,
   planOperation,
   rejectPlan,
   runOperation,
@@ -337,6 +338,72 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
     );
     expect(again).toMatchObject({ ok: false, reason: "not_approved" });
     expect(executions.get(planned.plan.id)).toBe(1);
+  });
+
+  it("lists decided plans and expired agent plans as history", async () => {
+    const { workspace, actor, user: member } = await createMember();
+    const stranger = await createMember();
+    const agent: Actor = {
+      type: "mcp",
+      userId: member.id,
+      tokenId: randomUUID(),
+      scope: "write",
+      spendCapCents: 0,
+    };
+    const planDelete = async (by: Actor, server: string) =>
+      (
+        await mustPlan({
+          workspace,
+          actor: by,
+          operation: "test.delete",
+          input: { server },
+        })
+      ).plan.id;
+    const approved = await planDelete(agent, "approved");
+    await approvePlan(db, { planId: approved, workspace, user: member });
+    const rejected = await planDelete(agent, "rejected");
+    await rejectPlan(db, { planId: rejected, workspace, user: member });
+    const unanswered = await planDelete(agent, "unanswered");
+    const closedDialog = await planDelete(actor, "closed dialog");
+    for (const planId of [unanswered, closedDialog]) {
+      await db
+        .update(OperationPlan)
+        .set({ expiresAt: new Date(Date.now() - 1000) })
+        .where(eq(OperationPlan.id, planId));
+    }
+    await planDelete(agent, "still waiting");
+    await runOperation(
+      db,
+      {
+        workspace,
+        actor,
+        operation: "test.rename_workspace",
+        input: { name: "Automatic" },
+      },
+      deps,
+    );
+
+    const first = await listReviewedPlans(db, workspace.id, { limit: 2 });
+    expect(first.items).toMatchObject([
+      { id: unanswered, status: "expired", review: null, reviewerName: null },
+      {
+        id: rejected,
+        review: { approved: false, userId: member.id },
+        reviewerName: "Test",
+      },
+    ]);
+    const second = await listReviewedPlans(db, workspace.id, {
+      limit: 2,
+      cursor: first.nextCursor,
+    });
+    expect(second).toMatchObject({
+      items: [{ id: approved, review: { approved: true, userId: member.id } }],
+      nextCursor: null,
+    });
+    const foreign = await listReviewedPlans(db, stranger.workspace.id, {
+      limit: 20,
+    });
+    expect(foreign.items).toEqual([]);
   });
 
   it("rejects a pending plan", async () => {

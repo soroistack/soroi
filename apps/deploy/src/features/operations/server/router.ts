@@ -5,6 +5,7 @@ import { z } from "zod/v4";
 import { assertRecentSignIn } from "~/features/accounts/server/step-up";
 import {
   MAX_BATCH_PLANS,
+  planHistoryInput,
   planIdInput,
   planOperationInput,
 } from "~/features/operations/operations";
@@ -20,8 +21,10 @@ import {
   executePlan,
   getPlan,
   listPendingPlans,
+  listReviewedPlans,
   rejectPlan,
   runOperation,
+  withReviewerNames,
 } from "~/features/operations/server/service";
 import {
   createTRPCRouter,
@@ -76,13 +79,20 @@ export const operationsRouter = createTRPCRouter({
       planId: input.planId,
       workspaceId: ctx.workspace.id,
     });
-    if (!plan) throw trpcError("NOT_FOUND", "Plan not found.");
-    return plan;
+    const [named] = await withReviewerNames(plan ? [plan] : []);
+    if (!named) throw trpcError("NOT_FOUND", "Plan not found.");
+    return named;
   }),
 
   listPending: workspaceProcedure.query(({ ctx }) =>
     listPendingPlans(ctx.db, ctx.workspace.id),
   ),
+
+  history: workspaceProcedure
+    .input(planHistoryInput)
+    .query(({ ctx, input }) =>
+      listReviewedPlans(ctx.db, ctx.workspace.id, input),
+    ),
 
   approve: workspaceProcedure
     .input(planIdInput)

@@ -1,7 +1,9 @@
-import type { StoredActor } from "~/features/operations/operations";
+import type { Plan, StoredActor } from "~/features/operations/operations";
 
 // How often the approvals list and the nav count check for new plans.
 export const PENDING_REFETCH_MS = 15_000;
+
+export const HISTORY_PAGE_SIZE = 20;
 
 const euros = new Intl.NumberFormat("en-IE", {
   style: "currency",
@@ -67,6 +69,23 @@ const utc = new Intl.DateTimeFormat("en-GB", {
 
 export function formatUtc(date: Date) {
   return `${utc.format(date)} UTC`;
+}
+
+// What became of a plan's approval, e.g. "Approved" and "by Kaarel, 24 Dec 2026, 18:02 UTC".
+export function describeReview(
+  plan: Pick<Plan, "review"> & { reviewerName: string | null },
+) {
+  const { review, reviewerName } = plan;
+  if (!review) {
+    return { label: "Expired", detail: "nobody answered in time" };
+  }
+  const by = review.userId
+    ? `by ${reviewerName ?? "a former member"}`
+    : "automatically";
+  return {
+    label: review.approved ? "Approved" : "Rejected",
+    detail: `${by}, ${formatUtc(review.at)}`,
+  };
 }
 
 // "12:04" for minutes and seconds left. Zero when the time passed.

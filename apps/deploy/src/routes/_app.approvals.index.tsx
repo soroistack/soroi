@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { HISTORY_PAGE_SIZE } from "~/features/approvals/approvals";
 import { ApprovalList } from "~/features/approvals/components/ApprovalList";
 
 export const Route = createFileRoute("/_app/approvals/")({
@@ -7,6 +8,12 @@ export const Route = createFileRoute("/_app/approvals/")({
     await Promise.all([
       context.queryClient.ensureQueryData(
         context.trpc.operations.listPending.queryOptions(),
+      ),
+      context.queryClient.ensureInfiniteQueryData(
+        context.trpc.operations.history.infiniteQueryOptions(
+          { limit: HISTORY_PAGE_SIZE },
+          { getNextPageParam: (page) => page.nextCursor },
+        ),
       ),
       context.queryClient.ensureQueryData(
         context.trpc.mcp.agentNames.queryOptions(),
