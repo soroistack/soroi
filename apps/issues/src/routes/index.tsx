@@ -1,4 +1,5 @@
 import type { BoardSearch } from "~/features/issues/issues";
+import { useCallback } from "react";
 import { landingHead } from "@soroi/ui";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { BoardPage } from "~/features/issues/components/BoardPage";
@@ -44,18 +45,22 @@ function RouteComponent() {
       search: (prev) => ({ ...prev, ...patch }),
       replace: "q" in patch || "backlog" in patch || "newTitle" in patch,
     });
+  // Stable, so the memoized cards do not all render again when a dragged card changes column.
+  const openIssue = useCallback(
+    (ref: string) =>
+      navigate({
+        to: "/issue/$ref",
+        params: { ref },
+        state: { fromBoard: true },
+      }),
+    [navigate],
+  );
   if (landing) return <Landing />;
   return (
     <BoardPage
       search={search}
       setSearch={setSearch}
-      openIssue={(ref) =>
-        navigate({
-          to: "/issue/$ref",
-          params: { ref },
-          state: { fromBoard: true },
-        })
-      }
+      openIssue={openIssue}
       viewerId={viewer.id}
     />
   );

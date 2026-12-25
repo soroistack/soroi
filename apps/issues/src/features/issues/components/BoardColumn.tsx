@@ -62,6 +62,8 @@ export function BoardColumn({
       </section>
     );
   }
+  // contain-paint lets the browser handle each column on its own. Without it, every frame
+  // of a drag compares all cards on the board, which takes over 100 ms.
   return (
     <section
       ref={(el) => {
@@ -109,7 +111,7 @@ export function BoardColumn({
       >
         <div
           ref={setNodeRef}
-          className={`rounded-panel flex min-h-40 flex-1 flex-col gap-2 overflow-y-auto p-1.5 transition-colors ${targeted ? "bg-column-target" : "bg-column"}`}
+          className={`rounded-panel flex min-h-40 flex-1 flex-col gap-2 overflow-y-auto p-1.5 transition-colors contain-paint ${targeted ? "bg-column-target" : "bg-column"}`}
         >
           {cards.map((card) => (
             <SortableCard

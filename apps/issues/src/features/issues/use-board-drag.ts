@@ -51,9 +51,14 @@ export function useBoardDrag({
 
   // The column under the pointer wins. Inside it, the nearest card is the target.
   const collisionDetection: CollisionDetection = (args) => {
-    const columnId = pointerWithin(args)
-      .map((hit) => columnOf(items, String(hit.id)))
-      .find(Boolean);
+    const columnId = pointerWithin({
+      ...args,
+      droppableContainers: args.droppableContainers.filter(
+        (c) => c.id in items,
+      ),
+    })
+      .map((hit) => String(hit.id))
+      .at(0);
     if (!columnId) return lastOver.current ? [{ id: lastOver.current }] : [];
     const ids = items[columnId] ?? [];
     const hits =
