@@ -3,10 +3,12 @@ import { analytics } from "@soroi/sdk/analytics";
 import { createSoroi } from "@soroi/sdk/client";
 import { email } from "@soroi/sdk/email";
 import { errors } from "@soroi/sdk/errors";
+import { feedback } from "@soroi/sdk/feedback";
 import { issues } from "@soroi/sdk/issues";
 import { createSoroi as createServerSoroi } from "@soroi/sdk/server";
 
-const client = createSoroi({ publicKey: "pk_123", use: [errors(), analytics()] });
+const client = createSoroi({ publicKey: "pk_123", use: [errors(), analytics(), feedback()] });
+void client.feedback.send({ kind: "bug", message: "Checkout fails" });
 client.errors.captureException(new Error("x"));
 client.analytics.pageview();
 

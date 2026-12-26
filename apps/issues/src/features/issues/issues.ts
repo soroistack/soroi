@@ -127,6 +127,9 @@ export const boardSearchSchema = z.object({
   // Backlog starts collapsed. true shows it.
   backlog: z.boolean().optional().catch(undefined),
   issue: z.string().optional().catch(undefined),
+  // Open the new issue dialog filled in. Soroi Monitor links here from an error.
+  newTitle: z.string().max(240).optional().catch(undefined),
+  newText: z.string().max(2000).optional().catch(undefined),
 });
 
 export type BoardSearch = z.infer<typeof boardSearchSchema>;

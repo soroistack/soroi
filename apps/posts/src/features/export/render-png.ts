@@ -24,7 +24,6 @@ export async function renderPng(
     height,
     scale: 1,
     type: "image/png",
-    font: { preferredFormat: "woff2" },
   });
 }
 

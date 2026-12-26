@@ -19,7 +19,7 @@ export function ForgotPasswordPage() {
       title="Reset your password"
       description={
         sentTo
-          ? `If ${sentTo} has an account, it gets a link. Open it within 1 hour.`
+          ? `If ${sentTo} has an account, we sent a link to the main e-mail of that account. Open it within 1 hour.`
           : options.email
             ? "We send you a link to choose a new one."
             : "Password reset is not open yet. Ask the owner of your workspace."

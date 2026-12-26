@@ -2,34 +2,28 @@ import type { Plan } from "~/features/operations/operations";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
-import { formatPlanCost } from "~/features/approvals/approvals";
+import { ApproveButton } from "~/features/approvals/components/ApproveButton";
+import { PlanReviewLabel } from "~/features/approvals/components/PlanReviewLabel";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
-import { ConfirmDialog } from "~/ui/ConfirmDialog";
 
 function message(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
 }
 
-export function ApprovalActions({ plan }: { plan: Plan }) {
+export function ApprovalActions({
+  plan,
+}: {
+  plan: Plan & { reviewerName: string | null };
+}) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const approve = useMutation(trpc.operations.approve.mutationOptions());
   const execute = useMutation(trpc.operations.execute.mutationOptions());
   const reject = useMutation(trpc.operations.reject.mutationOptions());
 
-  async function refresh() {
-    await Promise.all([
-      queryClient.invalidateQueries({
-        queryKey: trpc.operations.get.queryKey({ planId: plan.id }),
-      }),
-      queryClient.invalidateQueries({
-        queryKey: trpc.operations.listPending.queryKey(),
-      }),
-    ]);
-  }
+  const refresh = () =>
+    queryClient.invalidateQueries({ queryKey: trpc.operations.pathKey() });
 
   async function run() {
     try {
@@ -38,26 +32,8 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
     } catch (error) {
       toast.error(message(error, "The plan did not run."));
     }
-  }
-
-  async function approveAndRun() {
-    try {
-      await approve.mutateAsync({ planId: plan.id });
-    } catch (error) {
-      toast.error(message(error, "Approval failed. Try again."));
-      await refresh();
-      return;
-    }
-    await run();
     await refresh();
-    await navigate({ to: "/approvals" });
   }
-
-  useResumeAfterReauth<{ planId: string }>(
-    trpc.operations.approve.mutationKey(),
-    () => void approveAndRun(),
-    (input) => input.planId === plan.id && plan.status === "pending",
-  );
 
   async function rejectPlan() {
     try {
@@ -69,67 +45,37 @@ export function ApprovalActions({ plan }: { plan: Plan }) {
     await refresh();
   }
 
-  if (plan.status === "approved") {
+  if (plan.status !== "pending") {
     return (
-      <Button
-        variant="primary"
-        loading={execute.isPending}
-        onClick={() => void run().then(refresh)}
-      >
-        Run approved plan
-      </Button>
+      <>
+        <PlanReviewLabel plan={plan} className="text-sm" />
+        {plan.status === "approved" ? (
+          <Button
+            variant="primary"
+            loading={execute.isPending}
+            onClick={() => void run()}
+          >
+            Run approved plan
+          </Button>
+        ) : null}
+      </>
     );
   }
-  if (plan.status !== "pending") return null;
 
   return (
     <div className="flex flex-col-reverse gap-2 sm:flex-row">
       <Button
         variant="ghost"
         loading={reject.isPending}
-        disabled={approve.isPending || execute.isPending}
         onClick={() => void rejectPlan()}
       >
         Reject
       </Button>
-      <ConfirmDialog
-        trigger={
-          <Button
-            variant={plan.destructive ? "danger" : "primary"}
-            disabled={reject.isPending}
-          >
-            Approve
-          </Button>
-        }
-        title={
-          plan.destructive
-            ? "Approve a destructive change?"
-            : "Approve this change?"
-        }
-        description={plan.summary}
-        tone={plan.destructive ? "danger" : "primary"}
-        confirmLabel="Approve and run"
-        onConfirm={approveAndRun}
-      >
-        {plan.paid ? (
-          <p className="text-fg-muted text-sm">
-            Cost:{" "}
-            <span className="text-fg font-mono tabular-nums">
-              {formatPlanCost(plan.cost)}
-            </span>
-          </p>
-        ) : null}
-        <details className="group text-sm">
-          <summary className="text-fg-muted hover:text-fg cursor-pointer">
-            Show details
-          </summary>
-          <ul className="text-fg-muted mt-2 flex list-disc flex-col gap-1 pl-4">
-            {plan.effects.map((effect) => (
-              <li key={effect}>{effect}</li>
-            ))}
-          </ul>
-        </details>
-      </ConfirmDialog>
+      <ApproveButton
+        plan={plan}
+        disabled={reject.isPending}
+        onDone={() => navigate({ to: "/approvals" })}
+      />
     </div>
   );
 }

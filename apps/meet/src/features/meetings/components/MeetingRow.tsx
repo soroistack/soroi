@@ -1,7 +1,7 @@
 import type { MeetingSummary } from "~/features/meetings/server/service";
 import { buttonVariants, cn } from "@soroi/ui";
 import { Link } from "@tanstack/react-router";
-import { CalendarPlus, Pencil } from "lucide-react";
+import { CalendarPlus, NotebookText, Pencil } from "lucide-react";
 import { CopyLinkButton } from "~/features/meetings/components/CopyLinkButton";
 import { calendarEventLink } from "~/features/meetings/links";
 import { meetingTitle } from "~/features/meetings/meeting-input";
@@ -24,7 +24,7 @@ export function MeetingRow({
         ? `Last used ${dateTime(item.lastJoinedAt, zone)}`
         : `Made ${dateTime(item.createdAt, zone)}`;
   return (
-    <li className="rounded-control hover:bg-raised/60 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors">
+    <li className="rounded-control hover:bg-raised/60 grid grid-cols-1 items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors sm:grid-cols-[minmax(0,1fr)_auto]">
       <div className="flex min-w-0 flex-col">
         <span className="flex min-w-0 items-baseline gap-2.5">
           <span className="truncate font-medium">{title}</span>
@@ -40,7 +40,7 @@ export function MeetingRow({
           {item.createdByName}
         </span>
       </div>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 max-sm:-ml-2.5">
         <CopyLinkButton code={item.code} />
         {item.startsAt && item.endsAt ? (
           <a
@@ -57,6 +57,17 @@ export function MeetingRow({
             <span className="max-sm:hidden">Calendar</span>
           </a>
         ) : null}
+        {item.hasSummary ? (
+          <Link
+            to="/m/$meetingId"
+            params={{ meetingId: item.id }}
+            aria-label={`Summary of ${title}`}
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
+            <NotebookText />
+            <span className="max-sm:hidden">Summary</span>
+          </Link>
+        ) : null}
         <button
           type="button"
           onClick={onEdit}
@@ -70,7 +81,7 @@ export function MeetingRow({
           params={{ code: item.code }}
           className={cn(
             buttonVariants({ variant: "secondary", size: "sm" }),
-            "ml-1",
+            "ml-1 max-sm:ml-auto",
           )}
         >
           Join

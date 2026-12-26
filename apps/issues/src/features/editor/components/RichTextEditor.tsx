@@ -8,16 +8,12 @@ import { FormatBar } from "~/features/editor/components/FormatBar";
 import { LinkPopover } from "~/features/editor/components/LinkPopover";
 import { LinkPreview } from "~/features/editor/components/LinkPreview";
 import { editorExtensions } from "~/features/editor/editor-extensions";
-import { insertImages } from "~/features/editor/insert-images";
+import { insertImages, pastedImages } from "~/features/editor/insert-images";
 import { linkAt, normalizeHref } from "~/features/editor/link-href";
 import { replacesText } from "~/features/editor/replaces-text";
 import { SlashCommand, slashMenuKey } from "~/features/editor/slash-command";
 import { IMAGE_TYPES, MAX_FILE_BYTES } from "~/features/files/file-limits";
-import {
-  copyImage,
-  pastedImages,
-  uploadImage,
-} from "~/features/files/upload-image";
+import { copyImage, uploadImage } from "~/features/files/upload-image";
 import { Markdown } from "~/ui/Markdown";
 import { prose } from "~/ui/prose-classes";
 

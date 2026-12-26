@@ -34,6 +34,7 @@ export function RoomPage() {
           call={stage.call}
           title={meeting.title}
           code={meeting.code}
+          member={member}
           onLeft={(reason) => setStage({ name: "left", reason })}
         />
       </Suspense>

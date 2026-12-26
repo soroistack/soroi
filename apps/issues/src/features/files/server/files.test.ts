@@ -44,6 +44,7 @@ describe("issue images", () => {
 
     const own = await serveFile(mari.request(url), id);
     expect(own.headers.get("content-type")).toBe("image/png");
+    expect(own.headers.get("x-content-type-options")).toBe("nosniff");
     expect(own.headers.get("cache-control")).toContain("private");
     expect(await own.text()).toBe("pixels");
 

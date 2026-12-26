@@ -51,7 +51,7 @@ const columns = {
   size: node.size,
   updatedAt: node.updatedAt,
   ownerId: node.ownerId,
-  shared: sql<boolean>`exists (select 1 from files.share s where s.node_id = ${node.id})`,
+  shared: sql<boolean>`exists (select 1 from files.share s where s.node_id = ${node}.id)`,
 };
 
 async function withOwners(

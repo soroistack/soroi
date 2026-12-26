@@ -6,7 +6,7 @@ import { symBox } from "~/features/e2e/e2e-input";
 import { e2eProcedure } from "~/features/e2e/server/e2e-procedure";
 import { vaultAccess } from "~/features/e2e/server/vault-access";
 import { SHARE_HOURS } from "~/features/shares/share-options";
-import { authUser } from "~/platform/auth-tables";
+import { authUser, emailInWorkspace } from "~/platform/auth-tables";
 import { item, share } from "~/platform/schema";
 import { createTRPCRouter, publicProcedure } from "~/platform/trpc";
 
@@ -96,7 +96,7 @@ export const sharesRouter = createTRPCRouter({
           expiresAt: share.expiresAt,
           viewsLeft: share.viewsLeft,
           createdAt: share.createdAt,
-          createdBy: authUser.email,
+          createdBy: emailInWorkspace(ctx.workspaceId),
         })
         .from(share)
         .leftJoin(authUser, eq(authUser.id, share.createdBy))

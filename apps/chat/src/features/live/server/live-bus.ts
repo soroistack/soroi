@@ -1,10 +1,11 @@
 import { EventEmitter } from "node:events";
+import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
 
 export type LiveEvent = {
   workspaceId: string;
   // Empty for workspace-wide changes, like a new emoji.
   channelId: string;
-  // Only these people get the event. Null: everyone in the workspace.
+  // Only these people get the event. Null: everyone in the workspace, and nobody in the personal space.
   audience: string[] | null;
   kind: "message" | "channel" | "read" | "emoji";
   messageId?: string;
@@ -26,7 +27,8 @@ export function subscribe(
   listener: (event: LiveEvent) => void,
 ) {
   const filtered = (event: LiveEvent) => {
-    if (!event.audience || event.audience.includes(userId)) listener(event);
+    if (event.audience?.includes(userId) ?? workspaceId !== PERSONAL_SPACE)
+      listener(event);
   };
   bus.on(workspaceId, filtered);
   return () => {

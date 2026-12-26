@@ -1,97 +1,124 @@
+import type { AuthError } from "@soroi/auth/errors";
 import { useState } from "react";
-import { changeEmail } from "~/features/profile/functions";
-import { authMessage } from "~/ui/auth-message";
+import { useRouter } from "@tanstack/react-router";
+import { toast } from "sonner";
+import { ReauthError } from "~/features/profile/components/ReauthError";
+import { makeMainEmail, removeEmail } from "~/features/profile/functions";
+import { Badge } from "~/ui/Badge";
 import { Button } from "~/ui/Button";
-import { FormError } from "~/ui/FormError";
 import { SettingRow } from "~/ui/SettingRow";
 import { TextField } from "~/ui/TextField";
 
+const CHANGES = {
+  main: {
+    text: "It then resets your password and gets the security notices. Workspaces that follow your main e-mail show it too. We send a notice to the old one.",
+    submit: "Make main",
+    done: "Main e-mail changed",
+    run: makeMainEmail,
+  },
+  remove: {
+    text: "You can no longer sign in with it, and a Google account with this address is disconnected. Workspaces that show it show your main e-mail instead. We send a notice to it.",
+    submit: "Remove e-mail",
+    done: "E-mail removed",
+    run: removeEmail,
+  },
+};
+
 export function EmailRow({
   email,
+  isMain,
+  workspaces,
   hasPassword,
-  canChange,
 }: {
   email: string;
+  isMain: boolean;
+  workspaces: string[];
   hasPassword: boolean;
-  canChange: boolean;
 }) {
-  const [editing, setEditing] = useState(false);
-  const [sentTo, setSentTo] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+  const [asking, setAsking] = useState<keyof typeof CHANGES | null>(null);
+  const [error, setError] = useState<AuthError | null>(null);
   const [pending, setPending] = useState(false);
+  const change = asking && CHANGES[asking];
+  const ask = (next: typeof asking) => {
+    setError(null);
+    setAsking(next);
+  };
+  const shownIn = workspaces.length
+    ? `People in ${workspaces.join(", ")} see it.`
+    : null;
   return (
     <SettingRow
-      label="E-mail"
-      value={email}
+      label={
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="min-w-0 break-all">{email}</span>
+          {isMain ? <Badge tone="accent">Main</Badge> : null}
+        </span>
+      }
+      value={
+        shownIn ??
+        (isMain
+          ? "Resets your password and gets security notices."
+          : "Signs in with your password. No workspace shows it.")
+      }
       action={
-        editing || !canChange ? null : (
-          <Button
-            size="sm"
-            onClick={() => {
-              setSentTo(null);
-              setEditing(true);
-            }}
-          >
-            Change
-          </Button>
+        isMain || asking ? null : (
+          <>
+            <Button size="sm" onClick={() => ask("main")}>
+              Make main
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => ask("remove")}>
+              Remove
+            </Button>
+          </>
         )
       }
     >
-      {sentTo ? (
-        <p className="rounded-control bg-raised/60 text-fg-muted px-3 py-2.5 text-sm">
-          We sent a link to <span className="text-fg">{sentTo}</span>. Open it
-          in this browser within 24 hours. Your e-mail changes after that.
-        </p>
-      ) : null}
-      {editing ? (
+      {change ? (
         <form
           className="flex flex-col gap-3"
           onSubmit={async (event) => {
             event.preventDefault();
             const form = new FormData(event.currentTarget);
-            const next = String(form.get("email")).trim();
             setPending(true);
-            const result = await changeEmail({
+            const result = await change.run({
               data: {
-                email: next,
+                email,
                 password: hasPassword
                   ? String(form.get("password"))
                   : undefined,
               },
             });
             setPending(false);
-            if (!result.ok)
-              return setError(authMessage(result.error, hasPassword));
-            setError(null);
-            setEditing(false);
-            setSentTo(next);
+            if (!result.ok) return setError(result.error);
+            setAsking(null);
+            toast.success(change.done);
+            await router.invalidate();
           }}
         >
-          <div className="grid gap-3 sm:grid-cols-2">
+          <p className="text-fg-muted max-w-xl text-sm">{change.text}</p>
+          {hasPassword ? (
             <TextField
-              label="New e-mail"
-              name="email"
-              type="email"
-              autoComplete="email"
+              label="Your password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
               required
               autoFocus
+              className="max-w-sm"
             />
-            {hasPassword ? (
-              <TextField
-                label="Your password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-              />
-            ) : null}
-          </div>
-          <FormError message={error} />
+          ) : null}
+          <ReauthError error={error} />
           <div className="flex gap-2">
-            <Button type="submit" variant="primary" size="sm" loading={pending}>
-              Send link
+            <Button
+              type="submit"
+              variant={asking === "remove" ? "danger" : "primary"}
+              size="sm"
+              loading={pending}
+            >
+              {change.submit}
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
+            <Button variant="ghost" size="sm" onClick={() => ask(null)}>
               Cancel
             </Button>
           </div>
