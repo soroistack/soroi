@@ -3,21 +3,12 @@ import { useState } from "react";
 import { Button, cn, ConfirmButton, inputClasses, Modal } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { LENGTHS, lengthLabel } from "~/features/meetings/meeting-length";
 import { useZone } from "~/features/session/components/use-zone";
 import { fromLocalInput, toLocalInput } from "~/features/time/format";
 import { useTRPC } from "~/platform/trpc-client";
 
 const field = cn(inputClasses, "h-10");
-
-const LENGTHS = [15, 30, 45, 60, 90, 120, 180];
-
-function lengthLabel(minutes: number) {
-  if (minutes < 60) return `${minutes} min`;
-  const hours = minutes / 60;
-  return Number.isInteger(hours)
-    ? `${hours} h`
-    : `${Math.floor(hours)} h 30 min`;
-}
 
 // The next full half hour, so a new meeting starts at a round time.
 function nextSlot(now: Date) {
@@ -112,7 +103,7 @@ export function MeetingDialog({
           At a set time
         </label>
         {planned ? (
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-medium">Starts</span>
               <input
@@ -148,7 +139,7 @@ export function MeetingDialog({
             ? "The link works at any time. After saving, add the meeting to Soroi Calendar from the list."
             : "The link works at any time. Send it, then join when you are ready."}
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {meeting ? (
             <ConfirmButton
               variant="ghost"
@@ -159,16 +150,16 @@ export function MeetingDialog({
               Delete
             </ConfirmButton>
           ) : null}
-          <Button onClick={onClose} className="ml-auto">
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            loading={create.isPending || update.isPending}
-          >
-            Save
-          </Button>
+          <div className="ml-auto flex gap-2">
+            <Button onClick={onClose}>Cancel</Button>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={create.isPending || update.isPending}
+            >
+              Save
+            </Button>
+          </div>
         </div>
       </form>
     </Modal>

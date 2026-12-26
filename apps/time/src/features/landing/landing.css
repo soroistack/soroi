@@ -1,0 +1,249 @@
+@import "@soroi/ui/trail.css";
+
+:root {
+  --day-sheet: color-mix(in oklab, var(--accent) 9%, var(--canvas));
+  --day-track: color-mix(in oklab, var(--accent) 14%, var(--canvas));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --day-sheet: color-mix(in oklab, var(--accent) 11%, var(--canvas));
+    --day-track: color-mix(in oklab, var(--accent) 24%, var(--canvas));
+  }
+
+  /* The cards of the demos are lighter than the sheet they lie on. */
+  .day-sheet .trail-demo {
+    --surface: oklch(0.265 0.035 235);
+    --raised: oklch(0.33 0.035 235);
+  }
+}
+
+@layer components {
+  .time-stage {
+    display: grid;
+  }
+
+  .time-day {
+    position: relative;
+    padding-top: 1.75rem;
+  }
+
+  .time-day::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--start);
+    width: 2px;
+    height: 1.75rem;
+    background: var(--accent);
+    scale: 1 0;
+    transform-origin: top;
+  }
+
+  .time-day[data-running]::before {
+    scale: 1;
+    transition: scale 300ms ease-out;
+  }
+
+  .time-end {
+    position: absolute;
+    top: 1.75rem;
+    left: calc(var(--end) - 4px);
+    width: 6px;
+    height: 0.625rem;
+  }
+
+  .day-track {
+    position: relative;
+    height: 0.625rem;
+    border-radius: 0.3125rem;
+    background: var(--day-track);
+  }
+
+  .day-work {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 0.3125rem;
+  }
+
+  .day-hours {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    padding-top: 0.375rem;
+  }
+
+  .time-result {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    padding-top: 2.5rem;
+  }
+
+  .time-result .trail-sheet {
+    width: calc(100% - 1.75rem);
+  }
+
+  .time-friday {
+    position: absolute;
+    top: 0;
+    left: calc(100% * 4.5 / 7 - 44px);
+    width: 134px;
+    height: 1px;
+  }
+
+  .time-stack {
+    position: relative;
+    display: grid;
+    align-items: start;
+  }
+
+  .time-stack > div,
+  .time-stack > section {
+    grid-area: 1 / 1;
+  }
+
+  .time-total {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.875rem;
+    width: 2.75rem;
+    height: 1.75rem;
+  }
+
+  .time-press {
+    transition: scale 150ms ease-out;
+  }
+
+  .time-press[data-pressed] {
+    scale: 0.94;
+  }
+
+  .day-sheet {
+    position: relative;
+    background: var(--day-sheet);
+  }
+
+  .day-sheet > .day-line {
+    position: absolute;
+    inset: 1.25rem 1.25rem auto;
+  }
+
+  #start .day-work:nth-child(n + 3),
+  #clean .day-work:nth-child(n + 4),
+  #export .day-work:nth-child(n + 5) {
+    display: none;
+  }
+
+  @media (width < 40rem) {
+    .day-hours span:nth-child(even) {
+      visibility: hidden;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .day-sheet > .day-line {
+      inset: 1.75rem 3rem auto;
+    }
+  }
+
+  @media (width >= 64rem) {
+    /* The lead starts to the right of the thread from the title. */
+    h1.trail-title + div {
+      padding-left: calc(5.5 * clamp(2.25rem, 5vw, 5.25rem));
+    }
+
+    .time-try {
+      min-height: 25rem;
+    }
+
+    .time-try > p {
+      display: grid;
+      flex: 1;
+      place-items: center;
+    }
+
+    .time-clean {
+      min-height: 26rem;
+    }
+
+    .time-result {
+      display: grid;
+      grid-template-columns: 8fr 6fr;
+      gap: 5rem;
+      align-items: start;
+      padding-top: 2rem;
+    }
+
+    .time-result .trail-sheet {
+      width: 100%;
+    }
+  }
+}
+
+/* Outside the layer, because these change utilities of the app's own components. */
+.time-figure {
+  transition: background-color 400ms ease-out;
+}
+
+.time-figure[data-fresh] {
+  background: color-mix(in oklab, var(--accent) 13%, transparent);
+}
+
+.day-sheet.trail-page {
+  padding-top: 6rem;
+}
+
+@media (width < 40rem) {
+  .time-export :is(th, td) {
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .time-export tr > :first-child {
+    padding-left: 1rem;
+  }
+
+  .time-export tr > :last-child {
+    padding-right: 1rem;
+  }
+
+  .time-export tr > :nth-child(4) {
+    display: none;
+  }
+}
+
+@media (width >= 40rem) {
+  .time-try form {
+    flex-wrap: wrap;
+  }
+
+  .time-try form > input[maxlength="500"] {
+    flex: 1 1 100%;
+  }
+
+  .time-try form > select {
+    flex: 1 1 10rem;
+  }
+}
+
+.time-clean li {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.time-rows li > button:first-child {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.time-rows li > button:first-child > :nth-child(n + 3) {
+  justify-self: end;
+}
+
+.time-rows li > button:first-child > :nth-child(2) {
+  order: 3;
+}
+
+.time-rows li > button:first-child > :nth-child(3) {
+  order: 4;
+}

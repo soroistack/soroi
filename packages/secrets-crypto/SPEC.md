@@ -11,8 +11,8 @@ This file is the contract between the web app (`apps/secrets`), the desktop app 
 
 ## Implementations
 
-- TypeScript: this package, `@soroi/secrets-crypto`, on `@noble/ciphers`, `@noble/curves`, `@noble/hashes`. Used by web, extension and phone. Pure JS, so it runs in Hermes (no WASM there).
-- Rust: soroi-desktop `crates/secrets-crypto`, on RustCrypto (`chacha20poly1305`, `x25519-dalek`, `ed25519-dalek`, `hkdf`, `sha2`, `argon2`).
+- TypeScript: this package, `@soroi/secrets-crypto`, on `@noble/ciphers`, `@noble/curves`, `@noble/hashes`, `@noble/post-quantum`. Used by web, extension and phone. Pure JS, so it runs in Hermes (no WASM there).
+- Rust: soroi-desktop `crates/secrets-crypto`, on RustCrypto (`chacha20poly1305`, `x25519-dalek`, `ed25519-dalek`, `ml-kem`, `hkdf`, `sha2`, `argon2`).
 - Two implementations, one contract: both run `test-vectors.json` in their test suites.
 
 ## Encoding
@@ -29,6 +29,7 @@ This file is the contract between the web app (`apps/secrets`), the desktop app 
 | `hkdf(ikm, salt, info)` | HKDF-SHA256, 32-byte output |
 | `aead` | XChaCha20-Poly1305, 24-byte random nonce |
 | `dh` | X25519 |
+| `kem` | ML-KEM-768 (FIPS 203), keys from a 64-byte seed |
 | `sign` | Ed25519 |
 
 ### Symmetric box: `x1.`
@@ -54,6 +55,22 @@ nonce = random(24)
 ct    = aead.encrypt(key, nonce, plaintext, aad = utf8(context))
 out   = "s1." + b64url(eph.public || nonce || ct)
 ```
+
+### Post-quantum public-key box: `s2.`
+
+A stolen copy of the database must stay closed when quantum computers can break X25519. `s2.` needs both X25519 and ML-KEM-768 to break.
+
+```
+eph            = x25519 keypair
+kemCt, kemKey  = kem.encapsulate(kemPublic)
+salt           = sha256(eph.public || recipientPublic || kemCt || kemPublic)
+key            = hkdf(dh(eph.private, recipientPublic) || kemKey, salt, info = "soroi-secrets/v2/seal")
+nonce          = random(24)
+ct             = aead.encrypt(key, nonce, plaintext, aad = utf8(context))
+out            = "s2." + b64url(eph.public || kemCt (1088 bytes) || nonce || ct)
+```
+
+`sealTo` makes an `s2.` box when the recipient has a `kemPublic`, else an `s1.` box. Readers open both. Pairing boxes stay `s1.`: the key lives for minutes and the box is deleted after use.
 
 ## Account keys
 
@@ -95,6 +112,20 @@ The server could swap a member's public key when someone shares a project with t
 keyBundleSig = sign(sigPrivate, utf8("soroi-secrets/v1/key-bundle:" + accountId + ":" + b64url(encPublic)))
 ```
 
+The account's ML-KEM key comes from the signing seed, so the keyset, the recovery kit and the backups stay as they are:
+
+```
+kemSeed   = hkdf(sigPrivate, salt = "", info = "soroi-secrets/v2/account-kem", 64 bytes)
+kemPublic = the public key of kemSeed (1184 bytes)
+kemSig    = sign(sigPrivate, utf8("soroi-secrets/v2/key-bundle:" + accountId + ":" + b64url(encPublic) + ":" + b64url(kemPublic)))
+```
+
+`sigPrivate` is the 32-byte Ed25519 seed. A quantum computer can get the signing scalar from `sigPublic`, but the scalar is a hash of the seed and does not give the seed back.
+
+The server stores `kemPublic` and `kemSig` (plain, null for accounts from before ML-KEM). A client that finds a `kemPublic` with a bad `kemSig` does not share with that person.
+
+Accounts from before ML-KEM: after an unlock the client sends `kemPublic` with `account.addKem`, then replaces its own `s1.` grants with `vaults.upgradeKey`. `addKem` answers `{ ok: false }` and stores nothing while a desktop or phone app of this person that never called it was in use in the last 30 days, because an app from before ML-KEM cannot open `s2.`. Until it answers `{ ok: true }`, a client seals its own grants as `s1.` and tries again on the next sync or unlock.
+
 The web shows a short fingerprint (first 8 bytes of SHA-256 of `sigPublic`, Crockford base32) on the person page for out-of-band checks.
 
 ## Vaults
@@ -109,6 +140,7 @@ A vault is a project from the current app. Each vault has a `kind`:
 - `vaultKey`: 32 random bytes, with a `keyVersion` (integer from 1).
 - For every person with an active grant: `vaultKeyGrant` = `sealTo(member.encPublic, vaultKey, "vault-key:<vaultId>:<keyVersion>")`.
 - Write-only key for agents: an X25519 keypair per vault and key version. `inboxPublic` is plain. `inboxPrivate` is stored as `sealSym(vaultKey, inboxPrivate, "vault-inbox:<vaultId>:<keyVersion>")`.
+- The inbox also has an ML-KEM key that every holder of the vault key can make: `inboxKemSeed = hkdf(vaultKey, salt = utf8("vault-inbox:<vaultId>:<keyVersion>"), info = "soroi-secrets/v2/inbox-kem", 64 bytes)`. Its public key is `inboxKemPublic` (plain, null until a client adds it).
 - Old keys stay readable: on rotation, the client seals each old key with the new one: `sealSym(newKey, oldKey, "vault-key-history:<vaultId>:<oldVersion>")`.
 
 ### Team recovery
@@ -202,7 +234,7 @@ An agent cannot read the vault key. The server (or the agent's tool) seals the n
 blob = sealTo(inboxPublic[keyVersion], json, "item:<vaultId>:<itemId>:<version>")
 ```
 
-The blob starts with `s1.`, so readers know which key to use. The next client that syncs with the vault key re-seals it with `sealSym` as a new version (`source` stays the agent's).
+The blob starts with `s1.` or `s2.`, so readers know which key to use. The next client that syncs with the vault key re-seals it with `sealSym` as a new version (`source` stays the agent's).
 
 ### History
 
@@ -218,15 +250,17 @@ Transport like Notes: tRPC over HTTP at `/api/trpc/<procedure>` with superjson b
 
 | Procedure | Input | Output |
 |---|---|---|
-| `e2e.account.get` | none | `{ accountId, salt, encPublic, sigPublic, keyBundleSig, keyset, recoveryKeyset } \| null` |
+| `e2e.account.get` | none | `{ accountId, salt, encPublic, sigPublic, keyBundleSig, kemPublic, kemSig, keyset, recoveryKeyset } \| null` |
 | `e2e.account.create` | the same fields | `{ ok }`. Fails if one exists. |
 | `e2e.account.updateKeyset` | `{ keyset, recoveryKeyset? }` | `{ ok }` |
-| `e2e.people.keys` | `{ userIds }` | `[{ userId, encPublic, sigPublic, keyBundleSig }]` |
-| `e2e.sync.pull` | `{ cursors?: { [vaultId]: seq } }` | `{ vaults: [{ id, kind, name, canEdit, keyVersion, rotateDue, keys: [{ keyVersion, inboxPublic, inboxPrivate, previousKey, myGrant }], pendingMembers: [{ userId, encPublic, sigPublic, keyBundleSig }], items: [{ id, version, keyVersion, blob, source, createdBy, createdAt, updatedBy, updatedAt, deletedAt, valueChangedAt }], cursor }] }` |
+| `e2e.account.addKem` | `{ kemPublic, kemSig }` | `{ ok }`. False: another device is too old, see Accounts from before ML-KEM. |
+| `e2e.people.keys` | `{ userIds }` | `[{ userId, encPublic, sigPublic, keyBundleSig, kemPublic, kemSig }]` |
+| `e2e.sync.pull` | `{ cursors?: { [vaultId]: seq } }` | `{ vaults: [{ id, kind, name, canEdit, keyVersion, rotateDue, keys: [{ keyVersion, inboxPublic, inboxPrivate, inboxKemPublic, previousKey, myGrant }], pendingMembers: [{ userId, encPublic, sigPublic, keyBundleSig, kemPublic, kemSig }], items: [{ id, version, keyVersion, blob, source, createdBy, createdAt, updatedBy, updatedAt, deletedAt, valueChangedAt }], cursor }] }` |
 | `e2e.sync.push` | `{ items: [{ id, vaultId, baseVersion, keyVersion, blob, valueChanged, deleted }] }` | `{ results: [{ id, status: "accepted", version } \| { id, status: "conflict" \| "rejected", reason }] }` |
-| `e2e.vaults.create` | `{ id, kind, name, inboxPublic, inboxPrivate, myGrant }` | `{ id }` |
+| `e2e.vaults.create` | `{ id, kind, name, inboxPublic, inboxPrivate, inboxKemPublic?, myGrant }` | `{ id }` |
 | `e2e.vaults.grantKeys` | `{ vaultId, keyVersion, grants: [{ userId, sealed }] }` | `{ granted }` |
-| `e2e.vaults.rotate` | `{ vaultId, keyVersion, inboxPublic, inboxPrivate, previousKey, grants, items: [{ id, baseVersion, blob }] }` | `{ keyVersion }` |
+| `e2e.vaults.upgradeKey` | `{ vaultId, keyVersion, myGrant, inboxKemPublic }` | `{ ok }`. Replaces only the caller's own grant, with an `s2.` box. |
+| `e2e.vaults.rotate` | `{ vaultId, keyVersion, inboxPublic, inboxPrivate, inboxKemPublic?, previousKey, grants, items: [{ id, baseVersion, blob }] }` | `{ keyVersion }` |
 | `e2e.items.history` | `{ itemId }` | `[{ version, keyVersion, blob, source, deleted, valueChanged, updatedAt, updatedBy }]` |
 | `e2e.devices.*` | see Devices | |
 | `e2e.relay.*` | see MCP | |
@@ -347,4 +381,4 @@ A share link gives one item to a person without an account. The sharing client:
 
 ## Test vectors
 
-`test-vectors.json` has fixed inputs (keys, nonces, ephemeral keys) and expected outputs for: `kdf`, `auk`, `rk`, `sealSym`, `sealTo`, key bundle signature, secret key and recovery code text format, and `passkey` (PKCS#8, COSE key, authenticator data, attestation object, signature, and an item box with a passkey). Implementations take the random parts as parameters in their test builds.
+`test-vectors.json` has fixed inputs (keys, nonces, ephemeral keys) and expected outputs for: `kdf`, `auk`, `rk`, `sealSym`, `sealTo` (`s1.` and `s2.`), the ML-KEM seeds and signature, key bundle signature, secret key and recovery code text format, and `passkey` (PKCS#8, COSE key, authenticator data, attestation object, signature, and an item box with a passkey). Implementations take the random parts as parameters in their test builds.
