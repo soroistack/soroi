@@ -1,9 +1,8 @@
-import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
-import type { AppRouter } from "~/platform/root-router";
+import type { SpaceApi } from "~/features/personal/components/use-space-api";
 
 // Route loaders and the page share these options, so the server-rendered page has the same query.
 export function messagesQuery(
-  trpc: TRPCOptionsProxy<AppRouter>,
+  trpc: Pick<SpaceApi, "messages">,
   channelId: string,
 ) {
   return trpc.messages.list.infiniteQueryOptions(

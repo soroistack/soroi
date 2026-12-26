@@ -36,7 +36,7 @@ test("server errors send the secret key in a header, never in the URL", async ()
   soroi.errors.captureException(new Error("key boom"));
   await soroi.errors.flush();
   const [call] = http.take();
-  assert.equal(call?.url, "https://errors.soroi.dev/api/sdk/events");
+  assert.equal(call?.url, "https://monitor.soroi.dev/api/sdk/events");
   assert.equal(call.headers["x-soroi-key"], "sk_secret");
   assert.equal(JSON.parse(call.body).environment, "test");
 });
@@ -59,7 +59,7 @@ test("server errors send to a named project of the key's workspace", async () =>
   Errors.captureMessage("hello", "error");
   await Errors.flush();
   const [call] = http.take();
-  assert.equal(call?.url, "https://errors.soroi.dev/api/sdk/events?project=api");
+  assert.equal(call?.url, "https://monitor.soroi.dev/api/sdk/events?project=api");
 });
 
 test("email posts to Soroi Account with the secret key", async () => {

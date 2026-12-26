@@ -19,6 +19,9 @@ export const e2eAccount = secretsSchema.table("e2e_account", {
   encPublic: text().notNull(),
   sigPublic: text().notNull(),
   keyBundleSig: text().notNull(),
+  // Null until the person opens a client that knows ML-KEM.
+  kemPublic: text(),
+  kemSig: text(),
   keyset: text().notNull(),
   recoveryKeyset: text().notNull(),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -34,6 +37,7 @@ export const vaultKey = secretsSchema.table(
     keyVersion: integer().notNull(),
     inboxPublic: text().notNull(),
     inboxPrivate: text().notNull(),
+    inboxKemPublic: text(),
     // The key of keyVersion - 1, sealed with this one. Null for version 1.
     previousKey: text(),
     createdBy: uuid().notNull(),
@@ -127,6 +131,8 @@ export const device = secretsSchema.table(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     lastSeenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     revokedAt: timestamp({ withTimezone: true }),
+    // The app on it opens `s2.` boxes.
+    hybrid: boolean().notNull().default(false),
   },
   (t) => [uniqueIndex().on(t.userId, t.deviceId), index().on(t.tokenId)],
 );

@@ -10,7 +10,7 @@ import { WorkspaceOption } from "./WorkspaceOption";
 
 // The same workspace menu in every Soroi app. Switching changes the active workspace of the
 // shared session, so every app follows; the page reloads because all page data depends on it.
-// `reloadTo` opens that path instead, for apps whose pages belong to one workspace.
+// `reloadTo` opens the path it gives for the picked workspace instead, for apps whose pages belong to one.
 export function WorkspaceSwitcher({
   workspaces,
   currentId,
@@ -24,7 +24,7 @@ export function WorkspaceSwitcher({
   currentId: string | null;
   domain: string;
   onSwitch: (workspaceId: string) => Promise<unknown>;
-  reloadTo?: string;
+  reloadTo?: string | ((workspaceId: string) => string);
   itemNoun?: WorkspaceItemNoun;
   alertElsewhere?: boolean;
 }) {
@@ -59,8 +59,11 @@ export function WorkspaceSwitcher({
       setFailed(true);
       return;
     }
-    if (reloadTo) window.location.assign(reloadTo);
-    else window.location.reload();
+    if (!reloadTo) window.location.reload();
+    else
+      window.location.assign(
+        typeof reloadTo === "string" ? reloadTo : reloadTo(workspaceId),
+      );
   }
 
   return (
