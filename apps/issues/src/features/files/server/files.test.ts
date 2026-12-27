@@ -26,13 +26,18 @@ async function member() {
 
 type Session = Awaited<ReturnType<typeof member>>;
 
-function upload(session: Session, content: string, type: string) {
+function upload(
+  session: Session,
+  content: string,
+  type: string,
+  name = "shot",
+) {
   const body = new FormData();
-  body.set("file", new File([content], "shot", { type }));
+  body.set("file", new File([content], name, { type }));
   return uploadFile(session.request("/api/files", { method: "POST", body }));
 }
 
-describe("issue images", () => {
+describe("issue files", () => {
   it("shows an image to its workspace only", async () => {
     const [mari, jaan] = [await member(), await member()];
     const { url } = (await (
@@ -53,9 +58,24 @@ describe("issue images", () => {
     expect((await serveFile(signedOut, id)).status).toBe(404);
   });
 
-  it("refuses other file types, big images and signed-out uploads", async () => {
+  it("only downloads a file that is not an image, under its own name", async () => {
     const mari = await member();
-    expect((await upload(mari, "<svg/>", "image/svg+xml")).status).toBe(415);
+    for (const type of ["text/html", "image/svg+xml", ""]) {
+      const { url, name } = (await (
+        await upload(mari, "<script>", type, "../leping (1).html")
+      ).json()) as { url: string; name: string };
+      expect(name).toBe("..leping (1).html");
+      expect(url).toMatch(
+        /^\/files\/[0-9a-f-]{36}\/\.\.leping%20%281%29\.html$/,
+      );
+      const own = await serveFile(mari.request(url), url.split("/")[2] ?? "");
+      expect(own.headers.get("content-type")).toBe("application/octet-stream");
+      expect(own.headers.get("content-disposition")).toBe("attachment");
+    }
+  });
+
+  it("refuses big files and signed-out uploads", async () => {
+    const mari = await member();
     const big = "x".repeat(MAX_FILE_BYTES + 1);
     expect((await upload(mari, big, "image/png")).status).toBe(413);
     const signedOut = new Request(mari.request("/api/files").url, {
@@ -65,7 +85,7 @@ describe("issue images", () => {
   });
 });
 
-describe("images from Soroi Files", () => {
+describe("a copy from Soroi Files", () => {
   const fileId = randomUUID();
 
   // Stands in for Soroi Files: one file with this type and size.
@@ -116,11 +136,9 @@ describe("images from Soroi Files", () => {
     expect(init?.headers).toEqual({ cookie: mari.cookie });
   });
 
-  it("keeps the upload limits and passes on a refusal", async () => {
+  it("keeps the size limit and passes on a refusal", async () => {
     const mari = await member();
-    files("application/pdf", 6);
-    expect((await copy(mari)).status).toBe(415);
-    files("image/png", MAX_FILE_BYTES + 1);
+    files("application/pdf", MAX_FILE_BYTES + 1);
     expect((await copy(mari)).status).toBe(413);
     files("image/png", 6, 404);
     const refused = await copy(mari);

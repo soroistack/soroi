@@ -1,11 +1,11 @@
+import type { StoredFile } from "~/features/files/file-limits";
 import { listAttachable, openAttachable } from "@soroi/suite/attach-files";
 import { z } from "zod/v4";
 import { auth } from "~/features/accounts/server/auth";
 import {
-  IMAGE_TOO_BIG,
+  FILE_TOO_BIG,
   IMAGE_TYPES,
   MAX_FILE_BYTES,
-  WRONG_IMAGE_TYPE,
 } from "~/features/files/file-limits";
 import { file } from "~/features/files/server/schema";
 import { db } from "~/platform/db";
@@ -16,11 +16,22 @@ function fail(status: number, message: string) {
   return Response.json({ message }, { status });
 }
 
-/** The answer for a file that cannot be in a text, or null when it can. */
-function refused(type: string, size: number) {
-  if (!IMAGE_TYPES.includes(type)) return fail(415, WRONG_IMAGE_TYPE);
-  if (size > MAX_FILE_BYTES) return fail(413, IMAGE_TOO_BIG);
-  return null;
+// The name is the last part of the URL, so the browser saves the file under it.
+function fileUrl(id: string, name: string) {
+  const part = encodeURIComponent(name).replace(
+    /[!'()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16)}`,
+  );
+  return `/files/${id}/${part}`;
+}
+
+// No path parts and no control characters.
+function cleanName(name: string) {
+  const clean = [...name.trim()]
+    .filter((char) => char.charCodeAt(0) >= 32 && char !== "/" && char !== "\\")
+    .slice(-200)
+    .join("");
+  return clean || "file";
 }
 
 interface Member {
@@ -28,7 +39,11 @@ interface Member {
   workspaceId: string;
 }
 
-async function store(member: Member, mime: string, bytes: Buffer) {
+async function store(
+  member: Member,
+  upload: { name: string; mime: string; bytes: Buffer },
+) {
+  const { mime, bytes } = upload;
   const id = crypto.randomUUID();
   await db.insert(file).values({
     id,
@@ -38,7 +53,12 @@ async function store(member: Member, mime: string, bytes: Buffer) {
     bytes,
     createdBy: member.userId,
   });
-  return Response.json({ url: `/files/${id}` });
+  const name = IMAGE_TYPES.includes(mime) ? null : cleanName(upload.name);
+  const stored: StoredFile = {
+    url: name === null ? `/files/${id}` : fileUrl(id, name),
+    name,
+  };
+  return Response.json(stored);
 }
 
 // Runs `answer` for a signed-in person in the active workspace.
@@ -60,16 +80,18 @@ async function asMember(
   return response;
 }
 
-/** Stores one image in the active workspace and returns its URL for the text. */
+/** Stores one file in the active workspace and returns its URL for the text. */
 export function uploadFile(request: Request) {
   return asMember(request, async (member) => {
     const form = await request.formData().catch(() => null);
     const upload = form?.get("file");
     if (!(upload instanceof File)) return fail(400, "No file in the request.");
-    const problem = refused(upload.type, upload.size);
-    if (problem) return problem;
-    const bytes = Buffer.from(await upload.arrayBuffer());
-    return store(member, upload.type, bytes);
+    if (upload.size > MAX_FILE_BYTES) return fail(413, FILE_TOO_BIG);
+    return store(member, {
+      name: upload.name,
+      mime: upload.type,
+      bytes: Buffer.from(await upload.arrayBuffer()),
+    });
   });
 }
 
@@ -80,7 +102,7 @@ export function listFromFiles(request: Request) {
   );
 }
 
-/** Copies one image from Soroi Files, which checks that the person may open it in this workspace. */
+/** Copies one file from Soroi Files, which checks that the person may open it in this workspace. */
 export function copyFromFiles(request: Request) {
   return asMember(request, async (member) => {
     const input = COPY.safeParse(await request.json().catch(() => null));
@@ -91,12 +113,14 @@ export function copyFromFiles(request: Request) {
       input.data.fileId,
     );
     if (found instanceof Response) return found;
-    const problem = refused(found.type, found.size);
-    if (problem) {
+    if (found.size > MAX_FILE_BYTES) {
       await found.body.cancel();
-      return problem;
+      return fail(413, FILE_TOO_BIG);
     }
-    const bytes = Buffer.from(await new Response(found.body).arrayBuffer());
-    return store(member, found.type, bytes);
+    return store(member, {
+      name: found.name,
+      mime: found.type,
+      bytes: Buffer.from(await new Response(found.body).arrayBuffer()),
+    });
   });
 }

@@ -6,17 +6,16 @@ import {
   Bold,
   Code,
   FolderOpen,
-  ImagePlus,
   Italic,
   Link,
   LoaderCircle,
+  Paperclip,
   Strikethrough,
   Underline,
 } from "lucide-react";
 import { BLOCK_COMMANDS } from "~/features/editor/block-commands";
 import { FormatButton } from "~/features/editor/components/FormatButton";
 import { isMac } from "~/features/editor/shortcut-label";
-import { IMAGE_TYPES } from "~/features/files/file-limits";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 const MARKS = [
@@ -46,21 +45,21 @@ function run(
   if (editor) apply(editor.chain().focus()).run();
 }
 
-// Buttons for the formats the shortcuts and the "/" menu also give, plus links and images.
+// Buttons for the formats the shortcuts and the "/" menu also give, plus links and files.
 export function FormatBar({
   editor,
   uploading,
   onLink,
-  onImages,
+  onFiles,
   onFromFiles,
 }: {
   editor: Editor | null;
   uploading: boolean;
   onLink: () => void;
-  onImages: (files: File[]) => void;
+  onFiles: (files: File[]) => void;
   onFromFiles: () => void;
 }) {
-  const imageInput = useRef<HTMLInputElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const active = useEditorState({
     editor,
     selector: ({ editor: current }) =>
@@ -134,13 +133,13 @@ export function FormatBar({
         />
       ))}
       <FormatButton
-        label={uploading ? "Uploading image" : "Image"}
-        icon={uploading ? LoaderCircle : ImagePlus}
+        label={uploading ? "Uploading" : "Attach file or image"}
+        icon={uploading ? LoaderCircle : Paperclip}
         spin={uploading}
         keys={null}
         mac={mac}
         disabled={disabled || uploading}
-        onClick={() => imageInput.current?.click()}
+        onClick={() => fileInput.current?.click()}
       />
       {appRuns("files", isLocal(SOROI_DOMAIN)) && (
         <FormatButton
@@ -153,13 +152,12 @@ export function FormatBar({
         />
       )}
       <input
-        ref={imageInput}
+        ref={fileInput}
         type="file"
-        accept={IMAGE_TYPES.join(",")}
         multiple
         hidden
         onChange={(event) => {
-          onImages(Array.from(event.target.files ?? []));
+          onFiles(Array.from(event.target.files ?? []));
           event.target.value = "";
         }}
       />

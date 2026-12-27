@@ -8,12 +8,12 @@ import { FormatBar } from "~/features/editor/components/FormatBar";
 import { LinkPopover } from "~/features/editor/components/LinkPopover";
 import { LinkPreview } from "~/features/editor/components/LinkPreview";
 import { editorExtensions } from "~/features/editor/editor-extensions";
-import { insertImages, pastedImages } from "~/features/editor/insert-images";
+import { insertFiles, pastedFiles } from "~/features/editor/insert-files";
 import { linkAt, normalizeHref } from "~/features/editor/link-href";
 import { replacesText } from "~/features/editor/replaces-text";
 import { SlashCommand, slashMenuKey } from "~/features/editor/slash-command";
-import { IMAGE_TYPES, MAX_FILE_BYTES } from "~/features/files/file-limits";
-import { copyImage, uploadImage } from "~/features/files/upload-image";
+import { MAX_FILE_BYTES } from "~/features/files/file-limits";
+import { copyFile, uploadFile } from "~/features/files/upload-file";
 import { Markdown } from "~/ui/Markdown";
 import { prose } from "~/ui/prose-classes";
 
@@ -37,7 +37,7 @@ type LinkUi =
   | LinkEdit;
 
 // Rich text over Markdown. People see formatted text only: "[ ] " makes a checkbox, "- " a list,
-// "# " a heading. The bar and the "/" menu give the same formats, and images are pasted, dropped or
+// "# " a heading. The bar and the "/" menu give the same formats, and files are pasted, dropped or
 // picked. The value going in and out stays Markdown, which the API and MCP use.
 export function RichTextEditor({
   value,
@@ -54,7 +54,7 @@ export function RichTextEditor({
   onChange?: (markdown: string) => void;
   onBlur?: (markdown: string) => void;
   onSubmit?: (event: KeyboardEvent) => void;
-  /** An image joins the text only after its upload, so a form waits with sending until then. */
+  /** A file joins the text only after its upload, so a form waits with sending until then. */
   onUploading?: (uploading: boolean) => void;
   placeholder?: string;
   label: string;
@@ -77,9 +77,9 @@ export function RichTextEditor({
   const [uploading, setUploading] = useState(false);
   const [picking, setPicking] = useState(false);
 
-  const addImages = async (
+  const addFiles = async (
     view: EditorView,
-    images: (() => Promise<string>)[],
+    files: Parameters<typeof insertFiles>[1],
     at?: number,
   ) => {
     const count = (change: number) => {
@@ -88,14 +88,14 @@ export function RichTextEditor({
       handlers.current.onUploading?.(uploads.current > 0);
     };
     count(1);
-    await insertImages(view, images, at);
+    await insertFiles(view, files, at);
     count(-1);
   };
 
   const addUploads = (view: EditorView, files: File[], at?: number) =>
-    addImages(
+    addFiles(
       view,
-      files.map((file) => () => uploadImage(file)),
+      files.map((file) => () => uploadFile(file)),
       at,
     );
 
@@ -189,12 +189,11 @@ export function RichTextEditor({
         },
       },
       handlePaste: (view, event) => {
-        const files = pastedImages(event.clipboardData);
+        const files = pastedFiles(event.clipboardData);
         if (files.length === 0) return false;
         void addUploads(view, files);
         return true;
       },
-      // Takes every file, also a wrong type: without this the browser opens it and leaves the page.
       handleDrop: (view, event, _slice, moved) => {
         const files = Array.from(event.dataTransfer?.files ?? []);
         if (moved || files.length === 0) return false;
@@ -314,7 +313,7 @@ export function RichTextEditor({
         editor={editor}
         uploading={uploading}
         onLink={editLink}
-        onImages={(files) => {
+        onFiles={(files) => {
           if (!editor) return;
           editor.commands.focus();
           void addUploads(editor.view, files);
@@ -323,17 +322,13 @@ export function RichTextEditor({
       />
       {picking && editor && (
         <AttachDialog
-          limits={{
-            types: IMAGE_TYPES,
-            wrongType: "Not an image",
-            maxBytes: MAX_FILE_BYTES,
-          }}
+          limits={{ maxBytes: MAX_FILE_BYTES }}
           onClose={() => setPicking(false)}
           onAttach={(files) => {
             editor.commands.focus();
-            return addImages(
+            return addFiles(
               editor.view,
-              files.map((file) => () => copyImage(file.id)),
+              files.map((file) => () => copyFile(file.id)),
             );
           }}
         />
