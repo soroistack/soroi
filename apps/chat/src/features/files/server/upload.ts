@@ -3,7 +3,8 @@ import { createWriteStream } from "node:fs";
 import { rename, rm } from "node:fs/promises";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { and, isNull, lt } from "drizzle-orm";
+import { and, eq, isNull, lt } from "drizzle-orm";
+import { channel } from "~/features/channels/server/schema";
 import { readableChannel } from "~/features/channels/server/service";
 import {
   isImageType,
@@ -16,7 +17,8 @@ import {
   filePath,
   removeFiles,
 } from "~/features/files/server/storage";
-import { isAdminRole } from "~/features/members/roles";
+import { refuseBlocked } from "~/features/personal/server/blocks";
+import { spaceActor } from "~/features/personal/server/space-actor";
 import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
 
@@ -65,24 +67,24 @@ async function removeOrphans() {
 // One file per request, as the raw body. The name, the channel and an image's size come in headers,
 // so the server streams the body to disk without parsing a form.
 export async function receiveUpload(request: Request) {
-  const user = await auth.user();
-  if (!user) return fail(401, "Sign in first.");
-  const current = await auth.workspaces.current();
-  if (!current) return fail(403, "Pick a workspace first.");
+  if (!(await auth.user())) return fail(401, "Sign in first.");
   if (!request.body) return fail(400, "The request has no file.");
   const declared = Number(request.headers.get("content-length"));
   if (declared > MAX_FILE_SIZE) return fail(413, "Files can be up to 50 MB.");
 
-  const actor = {
-    userId: user.id,
-    workspaceId: current.workspace.id,
-    isAdmin: isAdminRole(current.role),
-  };
   const channelId = request.headers.get("x-channel-id") ?? "";
+  if (!/^[0-9a-f-]{36}$/.test(channelId)) return fail(404, "No such channel.");
+  // A personal chat needs no workspace, so the channel decides who the sender is.
+  const [space] = await db
+    .select({ workspaceId: channel.workspaceId })
+    .from(channel)
+    .where(eq(channel.id, channelId));
+  const actor = space ? await spaceActor(auth, space.workspaceId) : null;
+  if (!actor) return fail(404, "No such channel.");
   try {
-    if (!/^[0-9a-f-]{36}$/.test(channelId)) throw new Error();
-    const { channel } = await readableChannel(db, actor, channelId);
-    if (channel.archivedAt) return fail(400, "The channel is archived.");
+    const { channel: room } = await readableChannel(db, actor, channelId);
+    await refuseBlocked(db, actor, room);
+    if (room.archivedAt) return fail(400, "The channel is archived.");
   } catch {
     return fail(404, "No such channel.");
   }
