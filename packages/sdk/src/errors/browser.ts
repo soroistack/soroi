@@ -4,7 +4,6 @@ import { addBreadcrumb, captureException, setupClient } from "./core.js";
 import { browserTags } from "./browser-tags.js";
 import { errorsProduct } from "./product.js";
 import { contextFromLines } from "./stack.js";
-import { pageUrl } from "../shared.js";
 
 export {
   addBreadcrumb,
@@ -158,7 +157,7 @@ const platform: Platform = {
     hasWindow
       ? {
           method: "GET",
-          url: pageUrl(),
+          url: location.href,
           headers: { "user-agent": navigator.userAgent },
         }
       : undefined,

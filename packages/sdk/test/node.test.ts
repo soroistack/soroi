@@ -54,6 +54,18 @@ test("a 4xx answer to a request is no error, a 5xx is", async () => {
   assert.equal(JSON.parse(calls[0]!.body).exception.message, "Server Error");
 });
 
+test("server errors send addresses without the query", async () => {
+  setup();
+  const request = new Request("http://localhost/auth/verify?token=mail-token", {
+    headers: { referer: "http://localhost/reset-password?token=mail-token" },
+  });
+  Errors.captureRequestError(new Error("Database is away"), request);
+  await Errors.flush();
+  const event = JSON.parse(http.take()[0]?.body ?? "{}");
+  assert.equal(event.request.url, "http://localhost/auth/verify");
+  assert.equal(event.request.headers.referer, "http://localhost/reset-password");
+});
+
 test("server errors send to a named project of the key's workspace", async () => {
   createSoroi({ key: "sk_secret", use: [Errors.errors({ project: "api" })] });
   Errors.captureMessage("hello", "error");
