@@ -23,7 +23,7 @@ Files is a Drive for a workspace: folders, uploads, previews, trash, sharing, an
 - Blob keys are `<workspaceId>/<uuid>`. A new version gets a new key, and the old blob is removed after the row points at the new one.
 - Uploads stream: `PUT /api/upload` needs `content-length`, and the store checks the byte count (`SizeMismatchError`). Never buffer a whole file in memory.
 - The S3 signer sends `UNSIGNED-PAYLOAD`. `sigv4.test.ts` checks it against AWS's published example. Keep that test when you change the signer.
-- Limits come from env: `FILES_MAX_FILE_MB` (default 2048) and `FILES_WORKSPACE_QUOTA_GB` (default 20). The trash counts toward the quota until it is purged.
+- Limits come from env: `FILES_MAX_FILE_MB` (default 2048) and `FILES_WORKSPACE_QUOTA_GB` (default 20). `FILES_TOTAL_QUOTA_GB` (off by default) caps all workspaces together. Keep it under 4 on Soroi Deploy without a bucket: nightly copies skip a bigger folder. The trash counts toward the quota until it is purged.
 
 ## Access rules
 
