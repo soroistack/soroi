@@ -5,6 +5,7 @@ import {
   buttonVariants,
   cn,
   inputClasses,
+  noAutofill,
   PageHeader,
   TextField,
 } from "@soroi/ui";
@@ -101,6 +102,7 @@ export function SettingsPage() {
               <span className="text-sm font-medium">Address name</span>
               <div className="flex items-center gap-2">
                 <input
+                  {...noAutofill}
                   value={form.emailName}
                   onChange={set("emailName")}
                   className={cn(inputClasses, "h-10 flex-1 font-mono")}
@@ -111,6 +113,7 @@ export function SettingsPage() {
               </div>
             </label>
             <TextField
+              {...noAutofill}
               label="Send new questions to"
               type="email"
               placeholder="Nobody"
@@ -131,6 +134,7 @@ export function SettingsPage() {
             text="Customers see the name and the greeting at the top of the chat."
           >
             <TextField
+              {...noAutofill}
               label="Name"
               value={form.name}
               onChange={set("name")}
@@ -139,6 +143,7 @@ export function SettingsPage() {
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-medium">Greeting</span>
               <textarea
+                {...noAutofill}
                 rows={2}
                 value={form.greeting}
                 onChange={set("greeting")}
@@ -153,6 +158,7 @@ export function SettingsPage() {
             text="The sites that may show the widget, one per line. Leave it empty to allow every site."
           >
             <textarea
+              {...noAutofill}
               rows={3}
               value={form.allowedOrigins}
               onChange={set("allowedOrigins")}

@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Chat is team chat in one workspace (KAA-58): channels, direct messages between two people (or a note to yourself), threads, mentions, unread state, files and images, live updates, MCP tools, webhooks (KAA-75), and workspace emojis and reactions (KAA-74). The desktop app is KAA-59 and the phone app KAA-60. Do not add private channels, group direct messages, search, presence, typing dots or browser notifications without a decision in KAA-58.
+Chat is team chat in one workspace (KAA-58): channels, direct messages between two people (or a note to yourself), threads, mentions, unread state, files and images, live updates, MCP tools, webhooks (KAA-75), and workspace emojis and reactions (KAA-74). The desktop app is KAA-59 and the phone app KAA-60. Personal chats (KAA-89) are a space of their own next to the workspaces. Do not add private channels, group direct messages in a workspace, search, presence, typing dots or browser notifications without a decision in KAA-58.
 
 ## Structure
 
@@ -75,6 +75,24 @@ KAA-75. Set up in channel settings by the channel's maker, owners and admins. Ch
 - `GET /api/events` is a server-sent event stream per person and workspace. Every change publishes an event after its transaction (`features/live/server/live-bus.ts`); the browser invalidates the matching queries.
 - The bus is in-process. Running more than one process needs Postgres LISTEN/NOTIFY in its place.
 - Message lists scroll bottom-up (`flex-col-reverse`), so the server-rendered page opens at the newest message.
+
+## Personal chats
+
+KAA-89, web only. `features/personal`. Chats with people outside any workspace, one to one or in a group.
+
+- They use the tables of the workspace chats with `workspace_id` = `PERSONAL_SPACE` (`@soroi/suite/personal-space`), an id that no workspace has. Every query filters on the actor's workspace, so neither side reads the other. A database check keeps kind `group` in this space and kind `channel` out of it. A new query without that filter breaks the wall: `personal.test.ts` tests it.
+- The browser uses the `personal.*` branch of the tRPC router. `personalProcedure` takes only a browser session. API tokens (phone, desktop), sync, MCP, webhooks and workspace emojis do not reach personal chats.
+- It looks like a messenger, not like a workspace: a list of chats with the last message, and bubbles (`PersonalShell`, `ChatList`, `PersonalChat`). A phone shows the list or the chat. Do not put channel parts (sidebar sections, threads, Activity) into it.
+- The header's workspace switcher picks the space, "Personal" first (`useHeaderWorkspaces`). The cookie `soroi_chat_space` keeps the last one, and `/` opens it.
+- An answer quotes one message of the same chat (`message.reply_to_id`). There are no threads: the server refuses `parentId` here and `replyToId` in a workspace.
+- Routers that serve both spaces are functions of the procedure (`SpaceProcedure`). Components that serve both use `useSpaceApi` in place of `useTRPC`.
+- Workspace pages show only the number of things that wait next to "Personal", never a name.
+- Never say if an e-mail address has an account. A request is saved as typed and answers the same for every address. The sender sees "No answer yet" also after a decline. It reaches only a person who confirmed that address, main or extra. No e-mail is sent. 20 requests a day.
+- An invite link works 7 days for everyone who has it. Each person has one, and a new one replaces it. The code is in the query, not in the path, so page paths in telemetry do not hold it.
+- A group has up to 20 people, open invites included. A person invites only people they already chat with, and those accept first. Everyone in it can invite and rename. New people read the earlier messages. When the last person leaves, the group and its files are deleted.
+- After a block nobody can write, react or add files in the one-to-one chat, and the blocked person's requests, links and invites do not arrive. Both stay in shared groups, but the blocked person's messages there give the blocker no notice. The blocked person is not told.
+- People see each other's account name. Only a request shows the sender's e-mail address.
+- Release Account before Chat (its grant for `auth.user_emails`).
 
 ## Sync
 

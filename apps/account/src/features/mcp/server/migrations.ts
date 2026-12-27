@@ -91,6 +91,24 @@ const migrations: Migration[] = [
       `alter table auth.users add column if not exists signup_uses text[]`,
     ],
   },
+  {
+    id: 7,
+    statements: [
+      // Monitor's app id was "errors". Without a row an agent gets the default access, so an agent
+      // that is off or read-only would gain rights. The old rows stay for a rollback of Account.
+      `insert into mcp.connection_access (connection_id, workspace_id, app, level, updated_at)
+       select connection_id, workspace_id, 'monitor', level, updated_at
+       from mcp.connection_access where app = 'errors'
+       on conflict do nothing`,
+      // Both ids stay next to each other: apps from before the rename know only "errors", and each app skips ids it does not know.
+      `update auth.users set pinned_apps = (
+         select array_agg(id order by position, id = 'errors')
+         from unnest(pinned_apps) with ordinality as pins(app, position),
+           unnest(case when app = 'errors' then array['monitor', 'errors'] else array[app] end) as id
+       )
+       where 'errors' = any(pinned_apps) and not 'monitor' = any(pinned_apps)`,
+    ],
+  },
 ];
 
 export function migrateMcp(pool: pg.Pool) {

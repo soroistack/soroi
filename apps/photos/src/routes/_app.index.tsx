@@ -6,6 +6,8 @@ import { photoSearch } from "~/features/media/photo-search";
 import { prefetchPhoto } from "~/features/media/prefetch";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
+import landingCss from "~/features/landing/landing.css?url";
+
 export const Route = createFileRoute("/_app/")({
   validateSearch: photoSearch,
   loaderDeps: ({ search }) => ({ photo: search.photo }),
@@ -22,9 +24,10 @@ export const Route = createFileRoute("/_app/")({
     ]);
     return { today: context.today };
   },
-  head: ({ match }) =>
-    match.context.landing
-      ? landingHead("photos", SOROI_DOMAIN, landingShots)
-      : { meta: [{ title: "Soroi Photos" }] },
+  head: ({ match }) => {
+    if (!match.context.landing) return { meta: [{ title: "Soroi Photos" }] };
+    const { meta, links } = landingHead("photos", SOROI_DOMAIN, landingShots);
+    return { meta, links: [...links, { rel: "stylesheet", href: landingCss }] };
+  },
   component: TimelinePage,
 });

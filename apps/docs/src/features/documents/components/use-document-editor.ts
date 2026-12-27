@@ -10,9 +10,14 @@ import { Pagination } from "~/features/documents/components/pagination";
 import { documentExtensions } from "~/features/documents/editor-extensions";
 import { isImage, uploadImage } from "~/features/files/upload-image";
 
-function insertImages(view: EditorView, files: File[], at?: number) {
+function insertImages(
+  view: EditorView,
+  files: File[],
+  saveImage: typeof uploadImage,
+  at?: number,
+) {
   for (const file of files) {
-    uploadImage(file).then(
+    saveImage(file).then(
       (src) => {
         const node = view.state.schema.nodes.image!.create({ src });
         const tr =
@@ -39,6 +44,8 @@ export function useDocumentEditor(
     pageSize: PageSize;
     onChange: (body: DocNode) => void;
     onPages: (pages: number) => void;
+    alwaysPaged?: boolean;
+    saveImage?: typeof uploadImage;
   },
 ) {
   // The editor keeps its first options, so callbacks read the latest values through a ref.
@@ -68,6 +75,7 @@ export function useDocumentEditor(
         Pagination.configure({
           pageSize: () => latest.current.pageSize,
           onPages: (pages) => latest.current.onPages(pages),
+          alwaysPaged: options.alwaysPaged,
         }),
       ],
       editorProps: {
@@ -75,7 +83,7 @@ export function useDocumentEditor(
         handlePaste: (view, event) => {
           const files = imagesIn(event.clipboardData);
           if (files.length === 0) return false;
-          insertImages(view, files);
+          insertImages(view, files, options.saveImage ?? uploadImage);
           return true;
         },
         handleDrop: (view, event, _slice, moved) => {
@@ -86,7 +94,7 @@ export function useDocumentEditor(
             left: event.clientX,
             top: event.clientY,
           })?.pos;
-          insertImages(view, files, at);
+          insertImages(view, files, options.saveImage ?? uploadImage, at);
           return true;
         },
       },
