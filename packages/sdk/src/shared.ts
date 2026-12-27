@@ -30,6 +30,11 @@ export function appUrl(app: string, domain: string) {
   return `https://${app}.${domain}`;
 }
 
+// The page address without the #fragment. A fragment can hold a key that the server must never see.
+export function pageUrl() {
+  return location.origin + location.pathname + location.search;
+}
+
 export function setupProducts(
   products: readonly Product[],
   setup: Setup,
