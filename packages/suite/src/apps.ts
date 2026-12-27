@@ -49,6 +49,7 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
   "posts",
   "calendar",
   "docs",
+  "files",
   "photos",
   "split",
   "sheets",
