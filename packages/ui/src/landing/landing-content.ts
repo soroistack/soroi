@@ -122,7 +122,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
   },
   pdf: {
     title: "PDFs you fill in, not print",
-    lead: "Type into the form, mark what matters and sign it by hand. Then save it, all in the browser.",
+    lead: "Type, highlight and draw on the page, then save it. All in the browser.",
     description:
       "Soroi PDF keeps your team's PDFs: read them, change their pages, mark them up and fill in forms in the browser.",
     mainAlt: "A contract in Soroi PDF with page thumbnails on the left and a highlighted paragraph",

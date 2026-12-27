@@ -29,19 +29,19 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
           not print
         </>
       }
-      lead="Type into the form, mark what matters and sign it by hand. Then save it, all in the browser."
+      lead="Type, highlight and draw on the page, then save it. All in the browser."
       signInHref={signInHref}
       shown={scene.saved ? ["hub", "saved"] : ["hub"]}
     >
       <div
         ref={stage}
         role="img"
-        aria-label="Mari fills in the form for a class trip to Naissaar, highlights what to pack, signs it and saves it as a new PDF"
+        aria-label="Mari fills in the form for a class trip to Naissaar, highlights what to pack, circles what to bring and saves it as a new PDF"
         className="pdf-stage"
       >
         <div inert className="pdf-hero-page">
           <span data-sheet="hub" className="pdf-first-field" />
-          <span data-link="saved" className="pdf-signature-line" />
+          <span data-link="saved" className="pdf-thread-start" />
           <div className="pdf-camera" data-look={scene.look}>
             <DemoEditor plan={scene.plan} tool={scene.tool}>
               <DemoPage size={TRIP} image={trip} fields={tripFields}>
