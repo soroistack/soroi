@@ -8,6 +8,7 @@ export default defineConfig({
     "./server-plugins/security-headers.ts",
     "./server-plugins/errors.ts",
     "./server-plugins/purge-trash.ts",
+    "./server-plugins/slow-uploads.ts",
   ],
   routeRules: {
     "/**": { headers: SECURITY_HEADERS },
