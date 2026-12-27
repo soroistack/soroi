@@ -36,7 +36,7 @@
     right: 6.05%;
   }
 
-  .pdf-signature-line {
+  .pdf-thread-start {
     position: absolute;
     bottom: 21.7%;
     left: 53.45%;
@@ -122,31 +122,30 @@
     translate: 0.4rem 0.4rem;
   }
 
-  #line .pdf-sheet::before {
+  #last .pdf-sheet::before {
     display: none;
   }
 
-  #line .pdf-sheet::after {
+  #last .pdf-sheet::after {
     translate: 0 0;
   }
 
-  .pdf-sign-here {
+  .pdf-draw-here {
     position: absolute;
-    inset: 63% 8.2% 13.4%;
-    display: flex;
-    align-items: end;
+    inset: 49.3% 8.2% 6.7%;
+    display: grid;
+    place-items: center;
     cursor: crosshair;
     touch-action: none;
     user-select: none;
   }
 
-  .pdf-sign-here span {
-    padding-bottom: 0.5rem;
+  .pdf-draw-here span {
     color: oklch(0.55 0.03 255);
     transition: opacity 150ms ease-out;
   }
 
-  .pdf-sign-here span[data-hidden] {
+  .pdf-draw-here span[data-hidden] {
     opacity: 0;
   }
 
@@ -214,11 +213,6 @@
     left: auto;
   }
 
-  .pdf-line {
-    background: radial-gradient(circle, var(--fg-subtle) 1.6px, transparent 2px)
-      0 100% / 9px 5px round no-repeat;
-  }
-
   @media (width < 40rem) {
     .pdf-camera {
       transform-origin: 0 0;
@@ -237,7 +231,7 @@
       scale: 1.75;
     }
 
-    .pdf-camera[data-look="signature"] {
+    .pdf-camera[data-look="choice"] {
       transform-origin: 98% 78%;
       scale: 1.75;
     }

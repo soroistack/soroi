@@ -6,12 +6,12 @@ import {
   TrailSections,
   TrailShot,
 } from "@soroi/ui";
+import { FillDemo } from "~/features/landing/components/FillDemo";
 import { HeroDemo } from "~/features/landing/components/HeroDemo";
 import { LastPage } from "~/features/landing/components/LastPage";
 import { PagesDemo } from "~/features/landing/components/PagesDemo";
 import { PageSheet } from "~/features/landing/components/PageSheet";
 import { SearchDemo } from "~/features/landing/components/SearchDemo";
-import { SignDemo } from "~/features/landing/components/SignDemo";
 import { landingShots } from "~/features/landing/landing-shots";
 import { accountLoginUrl } from "~/platform/account-links";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
@@ -23,35 +23,35 @@ export function Landing() {
       <HeroDemo signInHref={signInHref} />
       <TrailSections>
         <p id="print" className="trail-statement font-display font-medium">
-          Print it, sign it, scan it, send it. Or just{" "}
-          <TrailLink to="sign">sign it</TrailLink>
+          Print it, fill it in, scan it, send it. Or just{" "}
+          <TrailLink to="fill">fill it in</TrailLink>
         </p>
         <TrailPage
-          id="sign"
-          title="Sign it"
+          id="fill"
+          title="Fill it in"
           sheet={PageSheet}
           back={{ id: "print", label: "Page before: Print it" }}
           side="left"
-          text="Type your name, then sign with the mouse or a finger. The download is a real PDF, and your own browser makes it."
+          text="Name the cat, tick what is true and draw it with the mouse or a finger. The download is a real PDF, and your own browser makes it."
           next={
             <>
-              That was one page. Next to it lies{" "}
+              May the cat stay in the flat? See{" "}
               <TrailLink to="lease">the lease</TrailLink>
             </>
           }
         >
-          <SignDemo />
+          <FillDemo />
         </TrailPage>
         <TrailPage
           id="lease"
           title="The lease"
           sheet={PageSheet}
-          back={{ id: "sign", label: "Page before: Sign it" }}
+          back={{ id: "fill", label: "Page before: Fill it in" }}
           side="right"
           text="Five pages, and you need one line. Type a word and pick a match. Look for the deposit, the sauna or the cat."
           next={
             <>
-              The signed copy came back through a scanner, in a hurry. Look at{" "}
+              A copy went through the scanner, in a hurry. Look at{" "}
               <TrailLink to="pages">the pages</TrailLink>
             </>
           }
@@ -106,8 +106,7 @@ export function Landing() {
           text="What is new in PDF, latest first."
           next={
             <>
-              One page left, and on it{" "}
-              <TrailLink to="line">the dotted line</TrailLink>
+              One page left, <TrailLink to="last">the last one</TrailLink>
             </>
           }
         >
