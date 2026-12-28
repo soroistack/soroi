@@ -1,0 +1,228 @@
+@import "@soroi/ui/trail.css";
+
+@layer components {
+  .send-stage {
+    margin-inline: -1rem;
+    padding: 0 1rem 1.5rem;
+    overflow-x: clip;
+  }
+
+  .send-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, min(24rem, 84vw));
+    gap: 3.5rem;
+    align-items: start;
+    width: max-content;
+    transition: translate 800ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .send-track[data-side="theirs"] {
+    translate: min(0px, calc(-100% + 100vw - 2rem));
+  }
+
+  .send-theirs {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .send-inbox {
+    height: 18.5rem;
+  }
+
+  .send-row {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows 400ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 300ms ease-out;
+  }
+
+  .send-row[data-slot="out"],
+  .send-row[data-slot="wide"] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  .send-arrival {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  .send-arrival[data-here] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition:
+      grid-template-rows 450ms cubic-bezier(0.2, 1, 0.3, 1),
+      opacity 250ms ease-out;
+  }
+
+  .send-track [data-refused] path {
+    stroke: var(--del);
+    stroke-dasharray: 0.02 0.02;
+  }
+
+  .send-track [data-refused] circle {
+    fill: var(--del);
+  }
+
+  .send-envelope {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 6;
+    width: 2.25rem;
+    offset-rotate: 0deg;
+    offset-distance: 0%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .send-envelope rect {
+    fill: var(--accent);
+  }
+
+  .send-envelope path {
+    fill: none;
+    stroke: var(--accent-ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .send-envelope[data-trip="out"] {
+    offset-distance: 100%;
+    opacity: 1;
+    transition:
+      offset-distance 1000ms cubic-bezier(0.5, 0, 0.2, 1),
+      opacity 150ms ease-out;
+  }
+
+  .send-envelope[data-trip="arrived"] {
+    offset-distance: 100%;
+    scale: 0.5;
+    transition:
+      scale 250ms ease-out,
+      opacity 250ms ease-out;
+  }
+
+  .send-envelope:is([data-trip="back"], [data-trip="home"]) rect {
+    fill: var(--del);
+  }
+
+  .send-envelope[data-trip="back"] {
+    offset-distance: 0%;
+    opacity: 1;
+    transition: offset-distance 900ms cubic-bezier(0.5, 0, 0.2, 1);
+  }
+
+  .send-envelope[data-trip="home"] {
+    scale: 0.5;
+    transition:
+      scale 250ms ease-out,
+      opacity 250ms ease-out;
+  }
+
+  @media (width >= 40rem) {
+    .send-stage {
+      margin-inline: -2rem;
+      padding-inline: 2rem;
+    }
+
+    .send-track[data-side="theirs"] {
+      translate: min(0px, calc(-100% + 100vw - 4rem));
+    }
+  }
+
+  @media (width >= 64rem) {
+    .send-stage {
+      margin-inline: 0;
+      padding: 0;
+      overflow-x: visible;
+    }
+
+    .send-track {
+      grid-template-columns: minmax(0, 1fr) 21rem;
+      gap: 6rem;
+      width: auto;
+      align-items: stretch;
+    }
+
+    .send-track[data-side="theirs"] {
+      translate: none;
+    }
+
+    .send-theirs {
+      justify-content: space-between;
+    }
+
+    .send-row[data-slot="wide"] {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+  }
+
+  @media (width >= 88rem) {
+    .send-track {
+      grid-template-columns: minmax(0, 1fr) 25rem;
+      gap: 9rem;
+    }
+  }
+
+  .send-flap {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% - 1px);
+    left: 0;
+    height: clamp(1.25rem, 3.5vw, 3.25rem);
+    background: color-mix(in oklab, var(--surface), var(--accent) 14%);
+    clip-path: polygon(0 100%, 5% 0, 95% 0, 100% 100%);
+  }
+
+  .send-envelope-back {
+    border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+    background: var(--surface);
+    box-shadow: 0 24px 48px -28px var(--menu-shadow);
+  }
+
+  .send-folded {
+    border-radius: 0.25rem;
+    background: linear-gradient(
+      var(--surface) calc(33.3% - 3.5rem),
+      color-mix(in oklab, var(--surface), var(--accent) 8%) 33.3%,
+      var(--surface) 33.3%,
+      var(--surface) calc(66.6% - 3.5rem),
+      color-mix(in oklab, var(--surface), var(--accent) 8%) 66.6%,
+      var(--surface) 66.6%
+    );
+    box-shadow: 0 24px 48px -28px var(--menu-shadow);
+  }
+
+  .send-step {
+    animation: send-step 250ms ease-out;
+  }
+
+  .send-front {
+    background: color-mix(in oklab, var(--canvas), var(--accent) 14%);
+    box-shadow: 0 24px 48px -28px var(--menu-shadow);
+  }
+
+  .send-stamp {
+    --hole: 4px;
+    width: 7rem;
+    padding: calc(1.5 * var(--hole));
+    background: light-dark(#fff, #e8f3f0);
+    mask:
+      radial-gradient(50% 50%, transparent 66%, #000 67%) round var(--hole)
+        var(--hole) / calc(2 * var(--hole)) calc(2 * var(--hole)),
+      conic-gradient(#000 0 0) content-box;
+  }
+}
+
+@keyframes send-step {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}

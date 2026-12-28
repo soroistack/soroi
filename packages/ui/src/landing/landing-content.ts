@@ -449,8 +449,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   send: {
-    title: "The e-mails your apps send",
-    lead: "Receipts, invites and password resets go out from your own domain. See what happened to each one.",
+    title: "Know if your e-mail arrived",
+    lead: "Your apps send receipts, invites and password resets from your own domain. Send shows what happened to each one, and stops writing to addresses that do not exist.",
     description:
       "Soroi Send sends e-mail from your apps and your own domain, with a log of every e-mail, a suppression list, signed webhooks and an API that takes the same requests as Resend.",
     mainAlt: "The Soroi Send log with recipients, subjects and the status of each e-mail",
