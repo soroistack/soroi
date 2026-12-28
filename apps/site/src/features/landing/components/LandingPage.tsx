@@ -4,6 +4,7 @@ import { ChangesSection } from "~/features/landing/components/ChangesSection";
 import { Hero } from "~/features/landing/components/Hero";
 import { MoreSection } from "~/features/landing/components/MoreSection";
 import { PlansSection } from "~/features/landing/components/PlansSection";
+import { SecurityNote } from "~/features/landing/components/SecurityNote";
 import { SiteFooter } from "~/features/landing/components/SiteFooter";
 import { SiteHeader } from "~/features/landing/components/SiteHeader";
 import { McpFlowSection } from "~/features/mcp-flow/components/McpFlowSection";
@@ -20,6 +21,7 @@ export function LandingPage() {
         <AccountSection />
         <MoreSection />
         <PlansSection />
+        <SecurityNote />
         <SiteFooter />
       </main>
     </>

@@ -26,6 +26,7 @@ Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the accou
 - Images and files up to 50 MB: pick, paste or drop them.
 - Live: new messages show at once in every open tab.
 - Channels linked to a Telegram group, a Discord channel or a Slack channel, with messages both ways.
+- Personal chats next to the workspace, for friends and family: start one by exact e-mail or an invite link, chat one to one or in a group, block someone, leave a group. Nothing of them shows in a workspace.
 - MCP tools for the user's own agent: list channels, read messages, post a message.
 
 It also runs on your own server with [`ops/self-host`](../../ops/self-host/README.md).

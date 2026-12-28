@@ -6,7 +6,7 @@ import { identityQuery } from "~/features/accounts/server/service";
 import { recordEvent } from "~/features/audit/server/service";
 
 // SDK keys live in schema "keys" of Account's database. Account runs the migrations and grants
-// Deploy its rights; Errors, Analytics and Issues check the keys that the SDK sends.
+// Deploy its rights; Monitor, Analytics and Issues check the keys that the SDK sends.
 // The audit events go to Deploy's own database, so they are not in one transaction with the key.
 
 interface KeyRow {

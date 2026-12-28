@@ -4,13 +4,8 @@ import { Button, cn, inputClasses, Modal } from "@soroi/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, Globe, Users } from "lucide-react";
 import { toast } from "sonner";
+import { AccessSelect } from "~/features/albums/components/AccessSelect";
 import { useTRPC } from "~/platform/trpc-client";
-
-const LEVELS = [
-  { value: "none", label: "No access" },
-  { value: "view", label: "Can look" },
-  { value: "add", label: "Can add photos" },
-] as const;
 
 export function ShareAlbumDialog({
   album,
@@ -70,28 +65,17 @@ export function ShareAlbumDialog({
                     {person.email}
                   </span>
                 </span>
-                <select
+                <AccessSelect
+                  name={person.name}
                   value={person.level}
-                  aria-label={`Access for ${person.name}`}
-                  onChange={(event) =>
+                  onChange={(level) =>
                     setShare.mutate({
                       id: album.id,
                       userId: person.userId,
-                      level: event.target
-                        .value as (typeof LEVELS)[number]["value"],
+                      level,
                     })
                   }
-                  className={cn(
-                    inputClasses,
-                    "h-9 w-40 shrink-0 cursor-pointer",
-                  )}
-                >
-                  {LEVELS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+                />
               </li>
             ))}
           </ul>

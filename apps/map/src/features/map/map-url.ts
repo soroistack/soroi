@@ -22,6 +22,11 @@ export const mapSearchSchema = z.object({
 
 export type MapSearch = z.infer<typeof mapSearchSchema>;
 
+export type SearchState = {
+  search: MapSearch;
+  setSearch: (next: MapSearch, options?: { replace?: boolean }) => void;
+};
+
 export function pointRef([lng, lat]: LngLat): string {
   return `${lng.toFixed(6)},${lat.toFixed(6)}`;
 }

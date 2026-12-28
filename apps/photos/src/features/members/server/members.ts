@@ -21,7 +21,8 @@ export async function peopleKnownTo(
     .select({
       userId: authMember.userId,
       name: sql<string>`coalesce(${authUser.name}, '')`,
-      email: authUser.email,
+      // The e-mail the person picked for the workspace in Account, or their main one.
+      email: sql<string>`coalesce(to_jsonb(members.*)->>'email', ${authUser.email})`,
     })
     .from(authMember)
     .innerJoin(authUser, eq(authUser.id, authMember.userId))

@@ -1,0 +1,371 @@
+@import "@soroi/ui/trail.css";
+
+:root {
+  --sheets-line: light-dark(
+    oklch(0.35 0.04 260 / 0.08),
+    oklch(0.82 0.04 240 / 0.08)
+  );
+  --sheets-paper: color-mix(in oklab, var(--accent) 7%, var(--surface));
+  --sheets-head: color-mix(in oklab, var(--accent) 14%, var(--surface));
+}
+
+@layer components {
+  .sheets-hero,
+  .sheets-frame {
+    --grid-line: var(--sheets-line);
+  }
+
+  .sheets-hero {
+    --zoom: 1;
+    position: relative;
+    isolation: isolate;
+  }
+
+  .sheets-hero-grid {
+    zoom: var(--zoom);
+    overflow: clip;
+    border-radius: calc(var(--radius-panel) / var(--zoom));
+  }
+
+  .sheets-hub {
+    position: absolute;
+    top: calc(108px * var(--zoom));
+    left: calc(524px * var(--zoom));
+    width: calc(160px * var(--zoom));
+  }
+
+  .sheets-threads {
+    position: absolute;
+    inset: 0;
+    z-index: 11;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .sheets-threads path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: calc(2 / var(--zoom));
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  .sheets-threads circle {
+    fill: var(--accent);
+    scale: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .sheets-threads [data-drawn] path:not(.sheets-pulse) {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition: stroke-dashoffset 800ms cubic-bezier(0.5, 0, 0.2, 1);
+  }
+
+  .sheets-threads [data-drawn] circle {
+    scale: 1;
+    transition: scale 300ms cubic-bezier(0.2, 1.6, 0.4, 1) 600ms;
+  }
+
+  .sheets-threads [data-pulse] .sheets-pulse {
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 0.16 2;
+    animation: sheets-pulse 600ms cubic-bezier(0.4, 0, 0.3, 1);
+  }
+
+  .sheets-threads [data-pulse] + [data-pulse] .sheets-pulse {
+    animation-delay: 550ms;
+  }
+
+  .sheets-count {
+    position: absolute;
+    opacity: 0;
+    animation: sheets-count 900ms ease-out 450ms;
+  }
+
+  .sheets-count + .sheets-count {
+    animation-delay: 950ms;
+  }
+
+  .sheets-pointer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 30;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: var(--fg);
+    color: var(--surface);
+    opacity: 0;
+    transition:
+      translate 420ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 200ms ease-out;
+  }
+
+  .sheets-pointer[data-on] {
+    opacity: 1;
+  }
+
+  .sheets-paper {
+    --gutter: 2rem;
+    position: relative;
+    overflow: hidden;
+    padding: 1.75rem 0 0 var(--gutter);
+    background: var(--sheets-paper);
+  }
+
+  .sheets-cols,
+  .sheets-rows {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    background: var(--sheets-head);
+    color: var(--fg-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sheets-cols {
+    right: 0;
+    height: 1.75rem;
+    padding-left: var(--gutter);
+    counter-reset: col var(--col, 0);
+  }
+
+  .sheets-rows {
+    top: 1.75rem;
+    bottom: 0;
+    width: var(--gutter);
+    flex-direction: column;
+    counter-reset: row var(--row, 0);
+  }
+
+  .sheets-cols span,
+  .sheets-rows span {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sheets-cols span {
+    width: 7rem;
+    counter-increment: col;
+  }
+
+  .sheets-cols span::before {
+    content: counter(col, upper-alpha);
+  }
+
+  .sheets-rows::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2rem;
+    background: linear-gradient(transparent, var(--sheets-head) 60%);
+  }
+
+  .sheets-rows span {
+    height: 2rem;
+    counter-increment: row;
+  }
+
+  .sheets-rows span::before {
+    content: counter(row);
+  }
+
+  #excel {
+    --col: 3;
+    --row: 24;
+  }
+
+  #link {
+    --row: 48;
+  }
+
+  #changes {
+    --col: 3;
+    --row: 96;
+  }
+
+  .sheets-frame {
+    overflow: hidden;
+    border-radius: var(--radius-control);
+    background: var(--surface);
+  }
+
+  .sheets-guest {
+    position: relative;
+    height: 26rem;
+    background: var(--canvas);
+  }
+
+  .sheets-guest-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--surface);
+    transition: opacity 200ms ease-out;
+  }
+
+  .sheets-guest:not([data-shared]) .sheets-guest-page {
+    opacity: 0;
+  }
+
+  .sheets-guest-gone {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--fg-muted);
+    pointer-events: none;
+  }
+
+  .sheets-link {
+    transition:
+      color 200ms ease-out,
+      opacity 200ms ease-out;
+  }
+
+  .sheets-link[data-dead] {
+    color: var(--fg-subtle);
+    text-decoration: line-through;
+  }
+
+  .sheets-empty {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) 0 0;
+    grid-template-rows: 2rem auto 4.5rem 4.5rem;
+    overflow: hidden;
+  }
+
+  .sheets-empty > span {
+    display: grid;
+    place-items: center;
+    background: var(--sheets-head);
+    color: var(--fg-muted);
+    font-size: 0.875rem;
+  }
+
+  .sheets-empty > i {
+    box-shadow:
+      inset -1px 0 0 var(--sheets-line),
+      inset 0 -1px 0 var(--sheets-line);
+  }
+
+  .sheets-empty > h2 {
+    padding: 2.5rem 1.5rem;
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+  }
+
+  @media (width < 24rem) {
+    .sheets-hero {
+      --zoom: 0.9;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .sheets-hero {
+      --zoom: 1.25;
+    }
+
+    .sheets-paper {
+      --gutter: 3rem;
+    }
+
+    .sheets-cols span {
+      width: 10rem;
+    }
+
+    .sheets-empty {
+      grid-template-columns: 3rem max-content 1fr 1fr;
+    }
+
+    .sheets-empty > h2 {
+      padding: 3.5rem 2.5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .sheets-hero {
+      --zoom: 1;
+    }
+  }
+
+  @media (width >= 80rem) {
+    .sheets-hero {
+      --zoom: 1.25;
+    }
+  }
+
+  @media (width >= 96rem) {
+    .sheets-hero {
+      --zoom: 1.5;
+    }
+  }
+}
+
+/* Outside the layer, because the width of the lead is a utility. The thread of the title goes past
+   the end of the lead. */
+@media (64rem <= width < 80rem) {
+  h1.trail-title + div > p {
+    max-width: 23rem;
+  }
+}
+
+/* Outside the layer, because the size and the scrolling of the grid are utilities. The wheel
+   scrolls the page and not the grid. */
+.sheets-try [role="grid"] {
+  flex: none;
+  height: 24.5rem;
+}
+
+.sheets-try [role="grid"],
+.sheets-guest-page > .overflow-auto {
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+@media (width < 40rem) {
+  .sheets-frame {
+    --zoom: 0.9;
+    zoom: var(--zoom);
+    margin-inline: calc(-1.25rem / var(--zoom));
+    border-radius: 0;
+  }
+
+  .sheets-try input {
+    font-size: 1.125rem;
+  }
+}
+
+@media (width < 24rem) {
+  .sheets-frame {
+    --zoom: 0.8;
+  }
+}
+
+@keyframes sheets-pulse {
+  from {
+    stroke-dashoffset: 0.16;
+    opacity: 1;
+  }
+
+  to {
+    stroke-dashoffset: -1;
+    opacity: 1;
+  }
+}
+
+@keyframes sheets-count {
+  from {
+    opacity: 1;
+  }
+}

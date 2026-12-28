@@ -1,0 +1,1006 @@
+[
+  [
+    {
+      "str": "Residential lease",
+      "transform": [23, 0, 0, 23, 66, 757.9],
+      "width": 186.6,
+      "height": 23,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 721.9],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "Tallinn, 24 February 2026",
+      "transform": [10.5, 0, 0, 10.5, 66, 721.9],
+      "width": 118.5,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "Landlord: Peeter Kask, Tallinn.",
+      "transform": [10.5, 0, 0, 10.5, 66, 697.2],
+      "width": 142.2,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "Tenants: Mari Tamm and Jaan Tamm, who answer for this lease together.",
+      "transform": [10.5, 0, 0, 10.5, 66, 680.7],
+      "width": 339.9,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 642.4],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "1. The flat",
+      "transform": [12.5, 0, 0, 12.5, 66, 642.4],
+      "width": 58.3,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 619.9],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The landlord lets flat 8 at Kopli 52 in Tallinn to the tenants. It has two rooms and a kitchen, 48.6",
+      "transform": [10.5, 0, 0, 10.5, 66, 619.9],
+      "width": 440.5,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "square metres in all, on the third floor. The stove in the kitchen works and may be used.",
+      "transform": [10.5, 0, 0, 10.5, 66, 603.4],
+      "width": 406,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "The cupboard in the hall, the kitchen table and four chairs belong to the flat. A list with photographs",
+      "transform": [10.5, 0, 0, 10.5, 66, 578.7],
+      "width": 458.2,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "is added to this lease and both sides keep a copy.",
+      "transform": [10.5, 0, 0, 10.5, 66, 562.2],
+      "width": 231.5,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 523.9],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "2. The term",
+      "transform": [12.5, 0, 0, 12.5, 66, 523.9],
+      "width": 66.6,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 501.4],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The lease starts on 1 March 2026 and runs for two years. If nobody ends it in writing at least two",
+      "transform": [10.5, 0, 0, 10.5, 66, 501.4],
+      "width": 446.5,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "months before the last day, it goes on without an end date and on the same terms.",
+      "transform": [10.5, 0, 0, 10.5, 66, 484.9],
+      "width": 382.1,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 446.7],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "3. The rent",
+      "transform": [12.5, 0, 0, 12.5, 66, 446.7],
+      "width": 63.2,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 424.2],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The rent is 640 euros a month. It is paid by the fifth day of each month to the account of the",
+      "transform": [10.5, 0, 0, 10.5, 66, 424.2],
+      "width": 423.8,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "landlord. The first rent and the deposit are paid before the keys are handed over.",
+      "transform": [10.5, 0, 0, 10.5, 66, 407.7],
+      "width": 374,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "The landlord may raise the rent once a year, and not in the first year. A letter with the new rent and",
+      "transform": [10.5, 0, 0, 10.5, 66, 382.9],
+      "width": 455.3,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "the reason comes at least 30 days before.",
+      "transform": [10.5, 0, 0, 10.5, 66, 366.4],
+      "width": 195.5,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "If the rent is late, the landlord first calls. A late payment costs nothing in the first seven days. After",
+      "transform": [10.5, 0, 0, 10.5, 66, 341.7],
+      "width": 450.6,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "that the interest set by law is added for each day.",
+      "transform": [10.5, 0, 0, 10.5, 66, 325.2],
+      "width": 227.4,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [8.5, 0, 0, 8.5, 66, 39.4],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "Lease, Kopli 52, flat 8",
+      "transform": [8.5, 0, 0, 8.5, 66, 39.4],
+      "width": 81.7,
+      "height": 8.5,
+      "hasEOL": false
+    },
+    {
+      "str": " ",
+      "transform": [8.5, 0, 0, 8.5, 147.7, 39.4],
+      "width": 450.4,
+      "height": 0,
+      "hasEOL": false
+    },
+    {
+      "str": "Page 1 of 5",
+      "transform": [8.5, 0, 0, 8.5, 485.5, 39.4],
+      "width": 43.5,
+      "height": 8.5,
+      "hasEOL": false
+    }
+  ],
+  [
+    {
+      "str": "4. Bills and heating",
+      "transform": [12.5, 0, 0, 12.5, 66, 767.7],
+      "width": 113.8,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 745.2],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The tenants pay for electricity, water, heating and waste by the meters and the bills of the housing",
+      "transform": [10.5, 0, 0, 10.5, 66, 745.2],
+      "width": 452.7,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "association. The bills come once a month, by e-mail.",
+      "transform": [10.5, 0, 0, 10.5, 66, 728.7],
+      "width": 243.8,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "Heating is included in the bills of the housing association from October to April. Firewood for the",
+      "transform": [10.5, 0, 0, 10.5, 66, 704.7],
+      "width": 443.6,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "stove is bought by the tenants. The chimney is swept once a year and the landlord pays for it.",
+      "transform": [10.5, 0, 0, 10.5, 66, 688.2],
+      "width": 433.5,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 649.2],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "5. The deposit",
+      "transform": [12.5, 0, 0, 12.5, 66, 649.2],
+      "width": 84,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 626.7],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The tenants pay a deposit of 1280 euros, which is two months of rent. The landlord keeps it in a",
+      "transform": [10.5, 0, 0, 10.5, 66, 626.7],
+      "width": 443.4,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "separate bank account. The interest belongs to the tenants.",
+      "transform": [10.5, 0, 0, 10.5, 66, 610.2],
+      "width": 276.5,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "The deposit covers unpaid rent, unpaid bills and damage that is more than normal wear. Marks",
+      "transform": [10.5, 0, 0, 10.5, 66, 586.2],
+      "width": 439.5,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "where pictures hung are normal wear. A hole in a door is not.",
+      "transform": [10.5, 0, 0, 10.5, 66, 569.7],
+      "width": 281.9,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "The deposit is not the last rent. The rent of the last month is paid like every other rent.",
+      "transform": [10.5, 0, 0, 10.5, 66, 544.9],
+      "width": 397.3,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 506.7],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "6. Paying in parts",
+      "transform": [12.5, 0, 0, 12.5, 66, 506.7],
+      "width": 103.4,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 484.2],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The tenants may pay the deposit in two equal parts, the first before the keys and the second within",
+      "transform": [10.5, 0, 0, 10.5, 66, 484.2],
+      "width": 457,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "60 days. The landlord confirms each part by e-mail.",
+      "transform": [10.5, 0, 0, 10.5, 66, 467.7],
+      "width": 238.5,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 428.7],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "7. Internet",
+      "transform": [12.5, 0, 0, 12.5, 66, 428.7],
+      "width": 59.7,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 406.2],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The flat has a cable in the hall. The tenants choose the provider and make the contract in their own",
+      "transform": [10.5, 0, 0, 10.5, 66, 406.2],
+      "width": 459.2,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "name. New cables are run along the skirting boards and not across the ceiling.",
+      "transform": [10.5, 0, 0, 10.5, 66, 389.7],
+      "width": 364.8,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [8.5, 0, 0, 8.5, 66, 39.4],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "Lease, Kopli 52, flat 8",
+      "transform": [8.5, 0, 0, 8.5, 66, 39.4],
+      "width": 81.7,
+      "height": 8.5,
+      "hasEOL": false
+    },
+    {
+      "str": " ",
+      "transform": [8.5, 0, 0, 8.5, 147.7, 39.4],
+      "width": 450.4,
+      "height": 0,
+      "hasEOL": false
+    },
+    {
+      "str": "Page 2 of 5",
+      "transform": [8.5, 0, 0, 8.5, 485.5, 39.4],
+      "width": 43.5,
+      "height": 8.5,
+      "hasEOL": false
+    }
+  ],
+  [
+    {
+      "str": "8. Living in the flat",
+      "transform": [12.5, 0, 0, 12.5, 66, 767.7],
+      "width": 109.7,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 745.2],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The flat is a home and not an office with visitors. The tenants may work from home. It is quiet in the",
+      "transform": [10.5, 0, 0, 10.5, 66, 745.2],
+      "width": 459.5,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "house from 23:00 to 7:00.",
+      "transform": [10.5, 0, 0, 10.5, 66, 728.7],
+      "width": 119.7,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "Nobody smokes in the flat, on the stairs or under the windows of the neighbours.",
+      "transform": [10.5, 0, 0, 10.5, 66, 704.7],
+      "width": 373.5,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 665.7],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "9. Pets",
+      "transform": [12.5, 0, 0, 12.5, 66, 665.7],
+      "width": 40.3,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 643.2],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The cat may stay. Other pets need the written consent of the landlord, which is given unless there is",
+      "transform": [10.5, 0, 0, 10.5, 66, 643.2],
+      "width": 462.6,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "a good reason against it. Pets are not left alone on the balcony.",
+      "transform": [10.5, 0, 0, 10.5, 66, 626.7],
+      "width": 293.4,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 588.4],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "10. The sauna in the cellar",
+      "transform": [12.5, 0, 0, 12.5, 66, 588.4],
+      "width": 155.5,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 565.9],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The sauna is shared by the whole house. The turn of flat 8 is on Thursday from 18:00 to 20:00.",
+      "transform": [10.5, 0, 0, 10.5, 66, 565.9],
+      "width": 439.1,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "After the sauna the floor is washed, the ash is taken out and the window is left open.",
+      "transform": [10.5, 0, 0, 10.5, 66, 549.4],
+      "width": 391.1,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 511.2],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "11. Bicycles and the cellar",
+      "transform": [12.5, 0, 0, 12.5, 66, 511.2],
+      "width": 154.9,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 488.7],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "Storage room 8 in the cellar belongs to the flat. Bicycles are kept there or in the yard, not on the",
+      "transform": [10.5, 0, 0, 10.5, 66, 488.7],
+      "width": 443.6,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "stairs. Paint, petrol and gas bottles are not kept in the cellar.",
+      "transform": [10.5, 0, 0, 10.5, 66, 472.2],
+      "width": 278.4,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 433.2],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "12. Changes to the flat",
+      "transform": [12.5, 0, 0, 12.5, 66, 433.2],
+      "width": 133.3,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 410.7],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The tenants may paint the walls in light colours. For anything that needs a drill bigger than 10",
+      "transform": [10.5, 0, 0, 10.5, 66, 410.7],
+      "width": 431.9,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "millimetres they ask first. What is fixed to the walls stays or the walls are repaired.",
+      "transform": [10.5, 0, 0, 10.5, 66, 394.2],
+      "width": 379.3,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [8.5, 0, 0, 8.5, 66, 39.4],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "Lease, Kopli 52, flat 8",
+      "transform": [8.5, 0, 0, 8.5, 66, 39.4],
+      "width": 81.7,
+      "height": 8.5,
+      "hasEOL": false
+    },
+    {
+      "str": " ",
+      "transform": [8.5, 0, 0, 8.5, 147.7, 39.4],
+      "width": 450.4,
+      "height": 0,
+      "hasEOL": false
+    },
+    {
+      "str": "Page 3 of 5",
+      "transform": [8.5, 0, 0, 8.5, 485.5, 39.4],
+      "width": 43.5,
+      "height": 8.5,
+      "hasEOL": false
+    }
+  ],
+  [
+    {
+      "str": "13. Repairs",
+      "transform": [12.5, 0, 0, 12.5, 66, 767.7],
+      "width": 66.7,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 745.2],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The landlord repairs the stove, the pipes, the windows and the kitchen machines that belong to the",
+      "transform": [10.5, 0, 0, 10.5, 66, 745.2],
+      "width": 457,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "flat. The tenants change light bulbs, clean the drains and tell the landlord about damage within",
+      "transform": [10.5, 0, 0, 10.5, 66, 728.7],
+      "width": 437,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "three days.",
+      "transform": [10.5, 0, 0, 10.5, 66, 712.2],
+      "width": 51.9,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "If the heating or the water stops, the tenants call at once, also at night. The landlord sends",
+      "transform": [10.5, 0, 0, 10.5, 66, 688.2],
+      "width": 418.3,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "someone within 24 hours. A repair up to 80 euros may be ordered by the tenants and taken off the",
+      "transform": [10.5, 0, 0, 10.5, 66, 671.7],
+      "width": 454.5,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "next rent.",
+      "transform": [10.5, 0, 0, 10.5, 66, 655.2],
+      "width": 43.8,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "Costs of repairs that are the duty of the landlord are never taken from the deposit.",
+      "transform": [10.5, 0, 0, 10.5, 66, 630.4],
+      "width": 378.8,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 592.2],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "14. Visits by the landlord",
+      "transform": [12.5, 0, 0, 12.5, 66, 592.2],
+      "width": 146.9,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 569.7],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The landlord may visit twice a year and says so at least five days before. In an emergency, like a",
+      "transform": [10.5, 0, 0, 10.5, 66, 569.7],
+      "width": 447.4,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "burst pipe, the landlord may come in without asking and leaves a note about what was done.",
+      "transform": [10.5, 0, 0, 10.5, 66, 553.2],
+      "width": 429.6,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 514.2],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "15. Insurance",
+      "transform": [12.5, 0, 0, 12.5, 66, 514.2],
+      "width": 79.9,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 491.7],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The landlord insures the flat. The tenants insure their own things and their liability to the",
+      "transform": [10.5, 0, 0, 10.5, 66, 491.7],
+      "width": 406,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "neighbours, and send a copy of the policy within 30 days.",
+      "transform": [10.5, 0, 0, 10.5, 66, 475.2],
+      "width": 266.2,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 436.9],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "16. Subletting",
+      "transform": [12.5, 0, 0, 12.5, 66, 436.9],
+      "width": 81.9,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 414.4],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The tenants may let one room to another person with the written consent of the landlord. Guests",
+      "transform": [10.5, 0, 0, 10.5, 66, 414.4],
+      "width": 445.9,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "may stay for up to three weeks without asking anyone.",
+      "transform": [10.5, 0, 0, 10.5, 66, 397.9],
+      "width": 252.7,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [8.5, 0, 0, 8.5, 66, 39.4],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "Lease, Kopli 52, flat 8",
+      "transform": [8.5, 0, 0, 8.5, 66, 39.4],
+      "width": 81.7,
+      "height": 8.5,
+      "hasEOL": false
+    },
+    {
+      "str": " ",
+      "transform": [8.5, 0, 0, 8.5, 147.7, 39.4],
+      "width": 450.4,
+      "height": 0,
+      "hasEOL": false
+    },
+    {
+      "str": "Page 4 of 5",
+      "transform": [8.5, 0, 0, 8.5, 485.5, 39.4],
+      "width": 43.5,
+      "height": 8.5,
+      "hasEOL": false
+    }
+  ],
+  [
+    {
+      "str": "17. Ending the lease",
+      "transform": [12.5, 0, 0, 12.5, 66, 767.7],
+      "width": 120.1,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 745.2],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "After the first year the tenants may end the lease with one month of notice. The landlord may end it",
+      "transform": [10.5, 0, 0, 10.5, 66, 745.2],
+      "width": 458.6,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "with three months of notice, if the flat is needed for the family of the landlord.",
+      "transform": [10.5, 0, 0, 10.5, 66, 728.7],
+      "width": 354.9,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 690.4],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "18. Handing back the flat",
+      "transform": [12.5, 0, 0, 12.5, 66, 690.4],
+      "width": 147.2,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 667.9],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "On the last day both sides walk through the flat with the list of clause 1. The tenants hand back four",
+      "transform": [10.5, 0, 0, 10.5, 66, 667.9],
+      "width": 460.3,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "keys: two for the flat, one for the street door and one for the cellar.",
+      "transform": [10.5, 0, 0, 10.5, 66, 651.4],
+      "width": 306.4,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "The deposit is paid back within 14 days after the keys. If something is taken from the deposit, the",
+      "transform": [10.5, 0, 0, 10.5, 66, 626.7],
+      "width": 449.4,
+      "height": 10.5,
+      "hasEOL": true
+    },
+    {
+      "str": "landlord sends the bill for it in the same time.",
+      "transform": [10.5, 0, 0, 10.5, 66, 610.2],
+      "width": 207.8,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 571.9],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "19. Disputes",
+      "transform": [12.5, 0, 0, 12.5, 66, 571.9],
+      "width": 73.6,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 549.4],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "The sides first try to agree. If that does not work, the lease committee of Tallinn decides.",
+      "transform": [10.5, 0, 0, 10.5, 66, 549.4],
+      "width": 407.8,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [12.5, 0, 0, 12.5, 66, 511.2],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "Signatures",
+      "transform": [12.5, 0, 0, 12.5, 66, 511.2],
+      "width": 64.6,
+      "height": 12.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [10.5, 0, 0, 10.5, 66, 488.7],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "Both sides have read all five pages and have one copy each.",
+      "transform": [10.5, 0, 0, 10.5, 66, 488.7],
+      "width": 283.1,
+      "height": 10.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [9.5, 0, 0, 9.5, 66, 394.2],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "Landlord, Peeter Kask",
+      "transform": [9.5, 0, 0, 9.5, 66, 394.2],
+      "width": 93.9,
+      "height": 9.5,
+      "hasEOL": false
+    },
+    {
+      "str": " ",
+      "transform": [9.5, 0, 0, 9.5, 159.9, 394.2],
+      "width": 210.1,
+      "height": 0,
+      "hasEOL": false
+    },
+    {
+      "str": "Tenants, Mari Tamm and Jaan Tamm",
+      "transform": [9.5, 0, 0, 9.5, 317.5, 394.2],
+      "width": 155.3,
+      "height": 9.5,
+      "hasEOL": false
+    },
+    {
+      "str": "",
+      "transform": [8.5, 0, 0, 8.5, 66, 39.4],
+      "width": 0,
+      "height": 0,
+      "hasEOL": true
+    },
+    {
+      "str": "Lease, Kopli 52, flat 8",
+      "transform": [8.5, 0, 0, 8.5, 66, 39.4],
+      "width": 81.7,
+      "height": 8.5,
+      "hasEOL": false
+    },
+    {
+      "str": " ",
+      "transform": [8.5, 0, 0, 8.5, 147.7, 39.4],
+      "width": 450.4,
+      "height": 0,
+      "hasEOL": false
+    },
+    {
+      "str": "Page 5 of 5",
+      "transform": [8.5, 0, 0, 8.5, 485.5, 39.4],
+      "width": 43.5,
+      "height": 8.5,
+      "hasEOL": false
+    }
+  ]
+]

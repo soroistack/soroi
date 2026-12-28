@@ -1,6 +1,7 @@
 import type { Options, Platform } from "./core.js";
 import type { Frame } from "./stack.js";
 import { addBreadcrumb, captureException, setupClient } from "./core.js";
+import { browserTags } from "./browser-tags.js";
 import { errorsProduct } from "./product.js";
 import { contextFromLines } from "./stack.js";
 
@@ -59,31 +60,16 @@ async function addSourceContext(frames: Frame[]) {
   );
 }
 
-function browserTags() {
-  const ua = navigator.userAgent;
-  const browser = /(Firefox|Edg|OPR|Chrome|Safari)\/(\d+)/.exec(ua);
-  const names: Record<string, string> = { Edg: "Edge", OPR: "Opera" };
-  const os = /(Windows|Mac OS X|Android|iPhone OS|iPad|Linux)/.exec(ua)?.[1];
-  return {
-    browser: browser
-      ? `${names[browser[1] ?? ""] ?? browser[1]} ${browser[2]}`
-      : "Unknown",
-    os: (os ?? "Unknown")
-      .replace("Mac OS X", "macOS")
-      .replace("iPhone OS", "iOS"),
-    url: location.pathname,
-  };
-}
-
 function describeTarget(target: EventTarget | null) {
   const element =
     target instanceof Element
       ? target.closest("button, a, [role=button], input, label")
       : null;
   if (!element) return null;
+  // The label first: the text of a button can be a secret, like the 2FA codes in Soroi Secrets.
   const text = element.textContent?.trim().replace(/\s+/g, " ").slice(0, 80);
   return (
-    text || element.getAttribute("aria-label") || element.tagName.toLowerCase()
+    element.getAttribute("aria-label") || text || element.tagName.toLowerCase()
   );
 }
 
@@ -98,6 +84,8 @@ function install() {
   document.addEventListener(
     "click",
     (event) => {
+      // An app marks what must stay on the page, like the names of encrypted items.
+      if (event.target instanceof Element && event.target.closest("[data-private]")) return;
       const label = describeTarget(event.target);
       if (label) addBreadcrumb({ category: "click", message: label });
     },
@@ -123,7 +111,7 @@ function install() {
       init?.method ?? (input instanceof Request ? input.method : "GET")
     ).toUpperCase();
     // The SDK's own requests would only add noise.
-    if (/\/api\/[\w-]+\/(events|reports)(\?|$)/.test(url)) {
+    if (/\/api\/[\w-]+\/(events|reports|feedback)(\?|$)/.test(url)) {
       return originalFetch(input, init);
     }
     try {

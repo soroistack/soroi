@@ -1,9 +1,21 @@
 import type { Box } from "~/features/editor/form-annotations";
 import { useState } from "react";
 import { StickyNote } from "lucide-react";
+import {
+  NOTE_BUBBLE_WIDTH,
+  noteBubbleLeft,
+} from "~/features/editor/note-position";
 
 // A note the PDF already has. It shows its text on hover and on click.
-export function PdfNote({ text, box }: { text: string; box: Box }) {
+export function PdfNote({
+  text,
+  box,
+  pageWidth,
+}: {
+  text: string;
+  box: Box;
+  pageWidth: number;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <div
@@ -21,7 +33,13 @@ export function PdfNote({ text, box }: { text: string; box: Box }) {
         <StickyNote className="size-4 text-amber-600" />
       </button>
       {open ? (
-        <p className="rounded-control bg-surface shadow-menu absolute top-6 left-0 w-60 p-3 text-sm whitespace-pre-wrap">
+        <p
+          className="rounded-control bg-surface shadow-menu absolute top-6 p-3 text-sm whitespace-pre-wrap"
+          style={{
+            left: noteBubbleLeft(box.left, pageWidth) - box.left,
+            width: NOTE_BUBBLE_WIDTH,
+          }}
+        >
           {text}
         </p>
       ) : null}

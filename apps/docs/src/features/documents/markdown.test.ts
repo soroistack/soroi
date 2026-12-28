@@ -101,7 +101,10 @@ describe("importMarkdown", () => {
     );
     const { title, body } = await importMarkdown(file);
     expect(title).toBe("meeting notes");
-    expect(body.content?.map((node) => node.type)).toEqual(["heading", "image"]);
+    expect(body.content?.map((node) => node.type)).toEqual([
+      "heading",
+      "image",
+    ]);
     expect(body.content?.[1]?.attrs?.src).toBe("https://soroi.dev/logo.png");
   });
 });

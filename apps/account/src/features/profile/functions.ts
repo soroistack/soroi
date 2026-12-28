@@ -9,21 +9,33 @@ import { isSameOrigin } from "~/platform/same-origin";
 type Password = { password?: string };
 
 export const getProfile = createServerFn().handler(async () => {
-  const [user, linked] = await Promise.all([
+  const [user, linked, emails] = await Promise.all([
     auth.user(),
     auth.account.linked(),
+    auth.account.emails(),
   ]);
   if (!user) throw new Error("not_signed_in");
-  const prefs = await pool.query<{ time_format: string | null }>(
-    "select time_format from auth.users where id = $1::uuid",
-    [user.id],
-  );
+  const [prefs, shownIn] = await Promise.all([
+    pool.query<{ time_format: string | null }>(
+      "select time_format from auth.users where id = $1::uuid",
+      [user.id],
+    ),
+    pool.query<{ workspace: string; email: string }>(
+      `select w.name as workspace, coalesce(m.email, u.email) as email
+       from auth.members m join auth.workspaces w on w.id = m.workspace_id
+       join auth.users u on u.id = m.user_id
+       where m.user_id = $1::uuid order by w.created_at`,
+      [user.id],
+    ),
+  ]);
   return {
     user: {
       name: user.name,
       email: user.email,
       createdAt: user.createdAt,
     },
+    emails,
+    shownIn: shownIn.rows,
     timeFormat: timeFormatOf(prefs.rows[0]?.time_format),
     hasPassword: linked.hasPassword,
     emailEnabled,
@@ -65,10 +77,18 @@ export const setTimeFormat = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
-// Sends a link to the new address. The change happens when it is opened while signed in.
-export const changeEmail = createServerFn({ method: "POST" })
+// Sends a link to the address. It joins the account when the link is opened while signed in, then `next` opens.
+export const addEmail = createServerFn({ method: "POST" })
+  .validator((data: Password & { email: string; next: string }) => data)
+  .handler(({ data }) => auth.account.addEmail(data));
+
+export const makeMainEmail = createServerFn({ method: "POST" })
   .validator((data: Password & { email: string }) => data)
-  .handler(({ data }) => auth.account.changeEmail(data));
+  .handler(({ data }) => auth.account.makeMainEmail(data));
+
+export const removeEmail = createServerFn({ method: "POST" })
+  .validator((data: Password & { email: string }) => data)
+  .handler(({ data }) => auth.account.removeEmail(data));
 
 // Also deletes the workspaces the user owns alone.
 export const deleteAccount = createServerFn({ method: "POST" })

@@ -5,7 +5,7 @@ import { appUrl, suiteApp } from "@soroi/suite";
 import { landingContent } from "./landing-content";
 
 /** The route head of the landing page. Link previews need absolute URLs. */
-export function landingHead(app: LandingAppId, domain: string, shots: LandingShots) {
+export function landingHead(app: LandingAppId, domain: string, shots: Pick<LandingShots, "main">) {
   const { title, description } = landingContent[app];
   const name = `Soroi ${suiteApp(app).name}`;
   const url = appUrl(app, domain);

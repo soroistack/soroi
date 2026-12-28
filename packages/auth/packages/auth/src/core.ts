@@ -343,7 +343,7 @@ export const normalizeEmail = (email: string) => email.trim().toLowerCase();
 export const validEmail = (email: string) =>
   email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-export type EmailTokenKind = "verify_email" | "reset_password" | "change_email";
+export type EmailTokenKind = "verify_email" | "reset_password" | "change_email" | "add_email";
 
 export async function issueEmailToken(
   core: Core,
@@ -377,9 +377,9 @@ export async function consumeEmailToken(
 ): Promise<EmailToken | "invalid_token" | "link_expired"> {
   if (!token || token.length > 200) return "invalid_token";
   const [row] = await db.query<{ user_id: string; kind: EmailTokenKind; email: string; browser: string | null; expired: boolean }>(
-    `delete from ${core.s}.email_tokens where id = $1 and kind in ($2, $3)
+    `delete from ${core.s}.email_tokens where id = $1 and kind in (${kinds.map((_, i) => `$${i + 2}`).join(", ")})
      returning user_id::text, kind, email, browser, expires_at < now() as expired`,
-    [sha256(token), kinds[0], kinds[1] ?? kinds[0]],
+    [sha256(token), ...kinds],
   );
   if (!row) return "invalid_token";
   if (row.expired) return "link_expired";

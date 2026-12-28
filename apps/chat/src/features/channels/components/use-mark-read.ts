@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTRPC } from "~/platform/trpc-client";
+import { useSpaceApi } from "~/features/personal/components/use-space-api";
 
 // Marks the channel read up to `seq` while the page is visible. A hidden tab waits until it is shown.
 export function useMarkRead(channelId: string, seq: number, enabled: boolean) {
-  const trpc = useTRPC();
+  const trpc = useSpaceApi();
   const queryClient = useQueryClient();
   const sent = useRef(0);
   const { mutate } = useMutation(

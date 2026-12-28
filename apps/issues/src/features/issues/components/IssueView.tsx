@@ -4,6 +4,7 @@ import { Menu } from "@base-ui/react/menu";
 import { ConfirmDialog } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { displayName } from "~/features/accounts/accounts";
+import { FeedbackPanel } from "~/features/feedback/components/FeedbackPanel";
 import { AssigneePicker } from "~/features/issues/components/AssigneePicker";
 import { IssueActivity } from "~/features/issues/components/IssueActivity";
 import { IssueBar } from "~/features/issues/components/IssueBar";
@@ -107,6 +108,7 @@ export function IssueView({
             title={issue.title}
             onSave={(title) => save({ title })}
           />
+          {issue.feedback && <FeedbackPanel feedback={issue.feedback} />}
           <IssueDescriptionEditor
             key={issue.id}
             description={issue.description}
@@ -158,10 +160,14 @@ export function IssueView({
             </IssueProperty>
           )}
           <div className="text-fg-subtle mt-3 flex flex-col gap-2 px-2.5 pb-2 text-xs">
-            <span className="flex items-center gap-2">
-              <Avatar user={creator ?? null} />
-              Created by {creator ? displayName(creator) : "a former member"}
-            </span>
+            {issue.feedback ? (
+              <span>Sent by a user of {issue.feedback.source}</span>
+            ) : (
+              <span className="flex items-center gap-2">
+                <Avatar user={creator ?? null} />
+                Created by {creator ? displayName(creator) : "a former member"}
+              </span>
+            )}
             <span>
               Created {relativeTime(issue.createdAt.getTime() / 1000, now)}
             </span>
