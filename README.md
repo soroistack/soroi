@@ -17,6 +17,7 @@ All your apps, one login: the same people and workspaces in every app, and ⌘K 
 | `apps/notes` | Soroi Notes | MVP |
 | `apps/issues` | Soroi Issues (was Kanbanana) | first pass |
 | `apps/meet` | Soroi Meet | first pass |
+| `apps/apis` | Soroi APIs | first pass |
 
 ## Packages
 
@@ -50,6 +51,7 @@ Every app runs on `<app>.soroi.localhost:<port>` and shares one session cookie o
 | Notes | http://notes.soroi.localhost:3070 |
 | Issues | http://issues.soroi.localhost:3017 |
 | Meet | http://meet.soroi.localhost:3235 |
+| APIs | http://apis.soroi.localhost:3265 |
 
 Production still runs the old repos (Dokkr, Glance, PlainGit). Nothing here deploys yet.
 

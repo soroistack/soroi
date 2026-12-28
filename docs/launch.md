@@ -40,6 +40,7 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 | `chat` (added 2026-12-08) | `apps/chat/Dockerfile` | `/api/health` | `node .output/release.cjs` | chat.soroi.dev | Account's, role `soroi_chat`; persistent folder `/data` (files) |
 | `support` (added 2026-12-09) | `apps/support/Dockerfile` | `/api/health` | `node .output/release.cjs` | support.soroi.dev | Account's, role `soroi_support`; MX of support.soroi.dev to Resend Receiving |
 | `send` (not made yet) | `apps/send/Dockerfile` | `/api/health` | `node .output/release.cjs` | send.soroi.dev | Account's, role `soroi_send`; Amazon SES, see `apps/send/README.md` |
+| `apis` (not made yet) | `apps/apis/Dockerfile` | `/api/health` | `node .output/release.cjs` | apis.soroi.dev | Account's, role `soroi_apis` |
 | `pdf` (added 2026-12-10) | `apps/pdf/Dockerfile` | `/api/health` | `node .output/release.cjs` | pdf.soroi.dev | Account's, role `soroi_pdf`; persistent folder `/data` (`PDF_DIR`) or an attached bucket |
 | `analytics` | `apps/analytics/Dockerfile` | `/api/health` | `node .output/release.mjs` | analytics.soroi.dev | its own, plus role `soroi_analytics` |
 | `monitor` (on Soroi Deploy still `errors`) | `apps/monitor/Dockerfile` | `/api/health` | none | monitor.soroi.dev | SQLite in `/data`, plus role `soroi_monitor` |
@@ -59,7 +60,7 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 
 Second wave, next to `SOROI_DOMAIN` and the shared `AUTH_SECRET`:
 
-- translate, design, secrets, posts, calendar, docs, sheets, photos, split, time, chat, support, send: `BASE_URL`, `POSTGRES_URL` with their role. Calendar fetches public holidays from https://date.nager.at, so it needs outbound HTTPS.
+- translate, design, secrets, posts, calendar, docs, sheets, photos, split, time, chat, support, send, apis: `BASE_URL`, `POSTGRES_URL` with their role. Calendar fetches public holidays from https://date.nager.at, so it needs outbound HTTPS.
 - analytics: `BASE_URL`, `IDENTITY_DATABASE_URL` with its role. Dokkr sets `DATABASE_URL`.
 - monitor: `BASE_URL`, `POSTGRES_URL` with its role. Persistent folder `/data`.
 - git: `PLAINGIT_URL`, `SOROI_AUTH_DATABASE_URL` with its role, `SOROI_AUTH_SECRET`, `SOROI_GIT_ADMINS`. Dokkr sets `DATABASE_URL`. Persistent folder `/data`. HTTPS only, no SSH.
@@ -99,6 +100,7 @@ Soroi Deploy (deploy.soroi.dev) gives each app its own Docker network. Postgres 
 | `chat` | `soroi_chat` | `POSTGRES_URL` |
 | `support` | `soroi_support` | `POSTGRES_URL` |
 | `send` | `soroi_send` | `POSTGRES_URL` |
+| `apis` | `soroi_apis` | `POSTGRES_URL` |
 | `map` | `soroi_map` | `POSTGRES_URL` |
 | `analytics` | `soroi_analytics` | `IDENTITY_DATABASE_URL` |
 | `errors` (Monitor) | `soroi_monitor` | `POSTGRES_URL` |

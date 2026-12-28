@@ -448,6 +448,26 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "A conversation in Soroi Support with the customer's messages, a team answer and the assignee",
     },
   },
+  apis: {
+    title: "API docs that keep up with your code",
+    lead: "Your own agent reads the code and writes the docs. Your team opens them in the browser, and your customers get a public page.",
+    description:
+      "Soroi APIs keeps the docs of your APIs current: endpoints, example answers, curl and guides, for your team and on a public page with only what you pick.",
+    mainAlt: "An endpoint in Soroi APIs with its parameters, body fields, a curl command and an example answer",
+    features: [
+      ["From your code", "Your own agent reads the routes and saves what changed over MCP. The app has no AI of its own."],
+      ["Every endpoint", "Parameters, body fields, example answers and a curl command to copy."],
+      ["Guides", "Flows show which calls to make, in what order, and what to keep from each answer."],
+      ["Public page", "Off until you publish. You pick the endpoints, guides and servers it shows."],
+      ["Private parts", "Source links, test cases and internal steps are for the team. They never reach the public page."],
+      ["OpenAPI", "Start from an OpenAPI 3 file in JSON."],
+    ],
+    detail: {
+      title: "You see what goes out",
+      text: "Tick the endpoints for the public page and look at a preview before anybody else can.",
+      alt: "The public page settings in Soroi APIs with the endpoints that go out and the ones that stay private",
+    },
+  },
   send: {
     title: "Send e-mail from your code",
     lead: "Receipts, password links and invites leave your app with one call, from your own domain. Use the Soroi SDK, or plain HTTP from any language.",

@@ -285,6 +285,15 @@ services:
       SES_SNS_TOPIC_ARN: ${SES_SNS_TOPIC_ARN:-}
       SES_MAX_PER_SECOND: ${SES_MAX_PER_SECOND:-10}
 
+  apis:
+    <<: *app
+    image: ghcr.io/soroistack/apis:${SOROI_VERSION:-main}
+    profiles: [apis]
+    environment:
+      <<: *env
+      BASE_URL: https://apis.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_apis:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
   # Analytics keeps the visits in its own database and reads only who is signed in from Account's.
   analytics:
     <<: *app
