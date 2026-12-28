@@ -1,5 +1,6 @@
 import { AppHeader, cn } from "@soroi/ui";
 import { Outlet, useMatch } from "@tanstack/react-router";
+import { IncomingCalls } from "~/features/calls/components/IncomingCalls";
 import { useLiveUpdates } from "~/features/live/use-live-updates";
 import { ChatList } from "~/features/personal/components/ChatList";
 import { useSession } from "~/features/session/components/use-session";
@@ -43,6 +44,7 @@ export function PersonalShell() {
           <Outlet />
         </main>
       </div>
+      <IncomingCalls />
     </div>
   );
 }

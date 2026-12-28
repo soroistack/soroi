@@ -1,8 +1,12 @@
+import type { CallView } from "~/features/calls/server/views";
 import type { Actor } from "~/platform/actor";
 import type { Db, DbOrTx } from "~/platform/db";
 import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import { queueBridgeJobs, wakeBridges } from "~/features/bridges/server/jobs";
+import { call } from "~/features/calls/server/schema";
+import { callsOfMessages } from "~/features/calls/server/views";
 import { channel, channelMember } from "~/features/channels/server/schema";
 import {
   audienceOf,
@@ -46,6 +50,7 @@ export type ReplyView = {
 function view(
   row: MessageRow,
   files: AttachmentView[],
+  call: CallView | null,
   replyTo: ReplyView | null,
 ) {
   const deleted = Boolean(row.deletedAt);
@@ -67,6 +72,7 @@ function view(
     botIconUrl: row.botIconUrl,
     reactions: deleted ? [] : row.reactions,
     attachments: deleted ? [] : files,
+    call,
     replyTo,
   };
 }
@@ -94,8 +100,9 @@ async function quotedMessages(db: DbOrTx, rows: MessageRow[]) {
   return new Map(quoted.map((row) => [row.id, row]));
 }
 
-async function viewsOf(db: DbOrTx, rows: MessageRow[]) {
+async function viewsOf(db: DbOrTx, actor: Actor, rows: MessageRow[]) {
   const ids = rows.map((row) => row.id);
+  const calls = await callsOfMessages(db, actor, ids);
   const quoted = await quotedMessages(db, rows);
   const files = ids.length
     ? await db
@@ -118,6 +125,7 @@ async function viewsOf(db: DbOrTx, rows: MessageRow[]) {
       files
         .filter((file) => file.messageId === row.id)
         .map(({ messageId: _messageId, ...file }) => file),
+      calls.get(row.id) ?? null,
       quoted.get(row.replyToId ?? "") ?? null,
     ),
   );
@@ -149,7 +157,7 @@ export async function listMessages(
     .limit(limit + 1);
   const page = rows.slice(0, limit).reverse();
   return {
-    messages: await viewsOf(db, page),
+    messages: await viewsOf(db, actor, page),
     // The seq to read older messages from, or null at the start of the channel.
     olderCursor: rows.length > limit ? (page[0]?.seq ?? null) : null,
   };
@@ -182,14 +190,17 @@ export async function getThread(db: DbOrTx, actor: Actor, rootId: string) {
     .where(and(eq(message.parentId, root.id), isNull(message.deletedAt)))
     .orderBy(asc(message.seq))
     .limit(MAX_REPLIES);
-  const [rootView, ...replyViews] = await viewsOf(db, [root, ...replies]);
+  const [rootView, ...replyViews] = await viewsOf(db, actor, [
+    root,
+    ...replies,
+  ]);
   return { root: rootView!, replies: replyViews };
 }
 
 /** One message with the replies around it, for links from Activity and MCP. */
 export async function getMessage(db: DbOrTx, actor: Actor, messageId: string) {
   const row = await findMessage(db, actor, messageId);
-  return (await viewsOf(db, [row]))[0]!;
+  return (await viewsOf(db, actor, [row]))[0]!;
 }
 
 async function threadPeople(db: DbOrTx, root: MessageRow) {
@@ -209,6 +220,8 @@ export type SendInput = {
   body: string;
   attachmentIds?: string[];
   via?: string | null;
+  /** The call on Soroi Meet that this message is the card of. */
+  call?: { meetId: string; code: string; title: string };
 };
 
 /**
@@ -248,7 +261,7 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
           code: "CONFLICT",
           message: "This message id is taken.",
         });
-      return (await viewsOf(db, [existing]))[0]!;
+      return (await viewsOf(db, actor, [existing]))[0]!;
     }
   }
 
@@ -318,6 +331,7 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
   }
 
   let queued = 0;
+  let bridged = 0;
   const saved = await db.transaction(async (tx) => {
     const [row] = await tx
       .insert(message)
@@ -346,6 +360,14 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
             isNull(attachment.messageId),
           ),
         );
+    if (input.call)
+      await tx.insert(call).values({
+        ...input.call,
+        messageId: row!.id,
+        channelId: room.id,
+        workspaceId: actor.workspaceId,
+        startedBy: actor.userId,
+      });
     if (root)
       await tx
         .update(message)
@@ -370,9 +392,11 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
         ),
       );
     queued = await queueMessageEvent(tx, room, row!, people);
+    bridged = await queueBridgeJobs(tx, row!);
     return row!;
   });
   if (queued) wakeDeliveries(db);
+  if (bridged) wakeBridges(db);
 
   publish({
     workspaceId: actor.workspaceId,
@@ -382,7 +406,7 @@ export async function sendMessage(db: Db, actor: Actor, input: SendInput) {
     messageId: saved.id,
     parentId: saved.parentId,
   });
-  return (await viewsOf(db, [saved]))[0]!;
+  return (await viewsOf(db, actor, [saved]))[0]!;
 }
 
 export async function editMessage(
@@ -395,6 +419,15 @@ export async function editMessage(
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "You can edit only your own messages.",
+    });
+  const [card] = await db
+    .select({ messageId: call.messageId })
+    .from(call)
+    .where(eq(call.messageId, row.id));
+  if (card)
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "The card of a call cannot be edited.",
     });
   const text = input.body.trim();
   const { count } = await db
@@ -417,7 +450,7 @@ export async function editMessage(
   const audience = await audienceOf(db, room);
   const people = await roomPeople(db, room, audience);
   const body = encodeMentions(text, people);
-  if (body === row.body) return (await viewsOf(db, [row]))[0]!;
+  if (body === row.body) return (await viewsOf(db, actor, [row]))[0]!;
   const mentions = mentionedIds(body).filter((id) =>
     people.some((person) => person.userId === id),
   );
@@ -432,6 +465,7 @@ export async function editMessage(
     .set({ body, mentions, notify: [...notify], editedAt: new Date() })
     .where(eq(message.id, row.id))
     .returning();
+  if (await queueBridgeJobs(db, row)) wakeBridges(db);
   publish({
     workspaceId: actor.workspaceId,
     channelId: row.channelId,
@@ -440,7 +474,7 @@ export async function editMessage(
     messageId: row.id,
     parentId: row.parentId,
   });
-  return (await viewsOf(db, [updated!]))[0]!;
+  return (await viewsOf(db, actor, [updated!]))[0]!;
 }
 
 /** Deletes a message and its files. Owners and admins may delete anyone's message. */
@@ -453,22 +487,26 @@ export async function deleteMessage(db: Db, actor: Actor, messageId: string) {
       message: "You can delete only your own messages.",
     });
   const { channel: room } = await readableChannel(db, actor, row.channelId);
+  let bridged = 0;
   const files = await db.transaction(async (tx) => {
     await tx
       .update(message)
       .set({ deletedAt: new Date(), body: "", mentions: [], notify: [] })
       .where(eq(message.id, row.id));
+    await tx.delete(call).where(eq(call.messageId, row.id));
     if (row.parentId)
       await tx
         .update(message)
         .set({ replyCount: sql`greatest(${message.replyCount} - 1, 0)` })
         .where(eq(message.id, row.parentId));
+    bridged = await queueBridgeJobs(tx, row);
     return tx
       .delete(attachment)
       .where(eq(attachment.messageId, row.id))
       .returning({ id: attachment.id });
   });
   await removeFiles(files.map((file) => file.id));
+  if (bridged) wakeBridges(db);
   publish({
     workspaceId: actor.workspaceId,
     channelId: row.channelId,
@@ -512,6 +550,7 @@ export async function activity(
   const page = rows.slice(0, limit);
   const views = await viewsOf(
     db,
+    actor,
     page.map((row) => row.message),
   );
   return {

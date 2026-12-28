@@ -7,7 +7,7 @@ export type LiveEvent = {
   channelId: string;
   // Only these people get the event. Null: everyone in the workspace, and nobody in the personal space.
   audience: string[] | null;
-  kind: "message" | "channel" | "read" | "emoji";
+  kind: "message" | "channel" | "read" | "emoji" | "call";
   messageId?: string;
   parentId?: string | null;
 };
