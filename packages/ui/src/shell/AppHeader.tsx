@@ -73,7 +73,7 @@ export function AppHeader({
           {
             label: "Ask a question",
             icon: LifeBuoy,
-            onSelect: () => openSupportChat(domain, user ?? undefined),
+            onSelect: () => openSupportChat(app, domain, user ?? undefined),
           },
         ]
       : []),

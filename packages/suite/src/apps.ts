@@ -57,6 +57,7 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
   "map",
   "time",
   "chat",
+  "support",
   "meet",
   "apis",
 ]);
