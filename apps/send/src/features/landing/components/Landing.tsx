@@ -10,8 +10,8 @@ import { AgainDemo } from "~/features/landing/components/AgainDemo";
 import { CodeDemo } from "~/features/landing/components/CodeDemo";
 import { DomainDemo } from "~/features/landing/components/DomainDemo";
 import { EnvelopeSheet } from "~/features/landing/components/EnvelopeSheet";
-import { FoldedSheet } from "~/features/landing/components/FoldedSheet";
 import { HeroDemo } from "~/features/landing/components/HeroDemo";
+import { LetterSheet } from "~/features/landing/components/LetterSheet";
 import { LogDemo } from "~/features/landing/components/LogDemo";
 import { StartSheet } from "~/features/landing/components/StartSheet";
 import { landingShots } from "~/features/landing/landing-shots";
@@ -47,7 +47,7 @@ export function Landing() {
         <TrailPage
           id="domain"
           title="Your own domain"
-          sheet={FoldedSheet}
+          sheet={LetterSheet}
           back={{ id: "code", label: "From: One call" }}
           side="right"
           text="Send shows the DNS records to set and checks them every 10 minutes. Once it finds the required ones, your code can send from any address on the domain."
@@ -79,7 +79,7 @@ export function Landing() {
         <TrailPage
           id="steps"
           title="What happened"
-          sheet={FoldedSheet}
+          sheet={LetterSheet}
           back={{ id: "again", label: "From: A good name" }}
           side="right"
           text="Pick an e-mail and read its steps, from your code to the server that took it or refused it. Your app can get the same news over signed webhooks."
