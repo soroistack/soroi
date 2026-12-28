@@ -24,73 +24,73 @@ export function Landing() {
     <TrailLanding app="send" domain={SOROI_DOMAIN} signInHref={signInHref}>
       <HeroDemo signInHref={signInHref} />
       <TrailSections>
-        <p id="never" className="trail-statement font-display font-medium">
-          A customer says the receipt never came. Look up the address and see{" "}
-          <TrailLink to="steps">what happened</TrailLink>
+        <p id="order" className="trail-statement font-display font-medium">
+          A customer orders coffee, and your shop owes them a receipt. Sending
+          it takes <TrailLink to="code">one call</TrailLink>
         </p>
         <TrailPage
-          id="steps"
-          title="What happened"
+          id="code"
+          title="One call"
           sheet={EnvelopeSheet}
-          back={{ id: "never", label: "From: a customer" }}
+          back={{ id: "order", label: "From: a customer" }}
           side="left"
-          text="Pick an e-mail and read its steps, from your app to the server that took it or refused it. The answer of that server is there word for word."
+          text="Install the Soroi SDK, set your key and call send. Add copies, files and a reply address when you need them. Code in another language sends the same e-mail with one HTTP request."
           next={
             <>
-              An address that bounced for good gets{" "}
-              <TrailLink to="again">no second e-mail</TrailLink>
-            </>
-          }
-        >
-          <LogDemo />
-        </TrailPage>
-        <TrailPage
-          id="again"
-          title="No second e-mail"
-          sheet={FoldedSheet}
-          back={{ id: "steps", label: "From: What happened" }}
-          side="right"
-          text="Mail providers trust a sender less when it keeps writing to dead addresses, or to people who report spam. Send stops that by itself. Send two e-mails to the same person and compare."
-          next={
-            <>
-              They trust a sender more when the e-mail comes from{" "}
+              Your customers see that it comes from{" "}
               <TrailLink to="domain">your own domain</TrailLink>
             </>
           }
         >
-          <AgainDemo />
+          <CodeDemo />
         </TrailPage>
         <TrailPage
           id="domain"
           title="Your own domain"
-          sheet={EnvelopeSheet}
-          back={{ id: "again", label: "From: No second e-mail" }}
-          side="left"
-          text="Send shows the DNS records to set and checks them every 10 minutes. It sends from the domain once it finds the required ones."
+          sheet={FoldedSheet}
+          back={{ id: "code", label: "From: One call" }}
+          side="right"
+          text="Send shows the DNS records to set and checks them every 10 minutes. Once it finds the required ones, your code can send from any address on the domain."
           next={
             <>
-              Then the first e-mail takes{" "}
-              <TrailLink to="code">a few lines of code</TrailLink>
+              Send also helps the domain keep{" "}
+              <TrailLink to="again">a good name</TrailLink>
             </>
           }
         >
           <DomainDemo />
         </TrailPage>
         <TrailPage
-          id="code"
-          title="A few lines of code"
-          sheet={FoldedSheet}
+          id="again"
+          title="A good name"
+          sheet={EnvelopeSheet}
           back={{ id: "domain", label: "From: Your own domain" }}
-          side="right"
-          text="Install the Soroi SDK, give it your key and the address you send from. An app in another language sends one HTTP request. Signed webhooks tell your app what happened."
+          side="left"
+          text="Mail providers trust a sender less when it keeps writing to dead addresses, or to people who report spam. Send stops that by itself. Send two e-mails to the same person and compare."
           next={
             <>
-              Whatever your apps send, your team finds it in{" "}
+              If a customer asks where an e-mail is, look up{" "}
+              <TrailLink to="steps">what happened</TrailLink>
+            </>
+          }
+        >
+          <AgainDemo />
+        </TrailPage>
+        <TrailPage
+          id="steps"
+          title="What happened"
+          sheet={FoldedSheet}
+          back={{ id: "again", label: "From: A good name" }}
+          side="right"
+          text="Pick an e-mail and read its steps, from your code to the server that took it or refused it. Your app can get the same news over signed webhooks."
+          next={
+            <>
+              The e-mails of all your apps are in{" "}
               <TrailLink to="app">one log</TrailLink>
             </>
           }
         >
-          <CodeDemo />
+          <LogDemo />
         </TrailPage>
         <section
           id="app"

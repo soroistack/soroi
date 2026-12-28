@@ -22,27 +22,27 @@ function place(element: HTMLElement, track: HTMLElement) {
   return { left, top };
 }
 
-// The way of each envelope: from its row (data-from) at the edge of the log to the header of
-// the panel it goes to (data-to).
+// The way of each envelope: from its call (data-from) at the edge of the code to the header of
+// the inbox it goes to (data-to).
 export function useHeroRoutes(track: RefObject<HTMLElement | null>) {
   const [routes, setRoutes] = useState<HeroRoute[]>([]);
 
-  // effect: only the browser knows where the rows and the panels are.
+  // effect: only the browser knows where the calls and the inboxes are.
   useEffect(() => {
     const element = track.current;
     if (!element) return;
-    const log = element.querySelector<HTMLElement>('[data-sheet="hub"]')!;
-    const rows = [...element.querySelectorAll<HTMLElement>("[data-from]")];
+    const code = element.querySelector<HTMLElement>('[data-sheet="hub"]')!;
+    const calls = [...element.querySelectorAll<HTMLElement>("[data-from]")];
     const measure = () => {
-      const x1 = place(log, element).left + log.offsetWidth;
+      const x1 = place(code, element).left + code.offsetWidth;
       setRoutes(
-        rows.map((row) => {
-          const id = row.dataset.from!;
+        calls.map((call) => {
+          const id = call.dataset.from!;
           const panel = place(
             element.querySelector<HTMLElement>(`[data-to="${id}"]`)!,
             element,
           );
-          const y1 = place(row, element).top + row.offsetHeight / 2;
+          const y1 = place(call, element).top + call.offsetHeight / 2;
           const x2 = panel.left;
           const y2 = panel.top + HEADER_CENTER;
           const bend = (x2 - x1) * 0.6;
@@ -56,10 +56,7 @@ export function useHeroRoutes(track: RefObject<HTMLElement | null>) {
     };
     const resize = new ResizeObserver(measure);
     resize.observe(element);
-    resize.observe(log);
-    // Rows push each other down when a new one comes in.
-    for (const row of element.querySelectorAll(".send-row"))
-      resize.observe(row);
+    resize.observe(code);
     return () => resize.disconnect();
   }, [track]);
 

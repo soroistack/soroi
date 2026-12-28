@@ -252,9 +252,9 @@ export const apps: SuiteApp[] = [
     id: "send",
     status: statusOf("send"),
     name: "Send",
-    job: "E-mail from your apps",
+    job: "E-mail from your code",
     summary:
-      "Send e-mail from your apps and your own domain, and see what happened to each one. Use the Soroi SDK or plain HTTP.",
+      "Send receipts, password links and invites from your code and your own domain. Use the Soroi SDK or plain HTTP, and see what happened to each e-mail.",
     logo: appLogos.send,
     accent: "oklch(0.72 0.1 180)",
   },

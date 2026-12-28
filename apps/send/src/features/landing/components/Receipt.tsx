@@ -25,6 +25,7 @@ export function Receipt() {
           <dd className="tabular-nums">45.70 €</dd>
         </div>
       </dl>
+      <p>We post your coffee tomorrow.</p>
     </div>
   );
 }

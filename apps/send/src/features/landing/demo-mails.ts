@@ -70,12 +70,6 @@ export const bounced = mail(
   ["sent", "09:13:32"],
   ["bounced", "09:13:36", UNKNOWN],
 );
-export const suppressed = mail(
-  "info@vana-pood.ee",
-  "Invoice 2598 for 32.40 €",
-  "09:14:20",
-  ["suppressed", "09:14:20", { reason: "bounced" }],
-);
 
 export const earlier = [
   mail(

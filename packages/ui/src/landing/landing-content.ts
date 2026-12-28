@@ -449,14 +449,14 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   send: {
-    title: "Know if your e-mail arrived",
-    lead: "Your apps send receipts, invites and password resets from your own domain. Send shows what happened to each one, and stops writing to addresses that do not exist.",
+    title: "Send e-mail from your code",
+    lead: "Receipts, password links and invites leave your app with one call, from your own domain. Use the Soroi SDK, or plain HTTP from any language.",
     description:
-      "Soroi Send sends e-mail from your apps and your own domain, with a log of every e-mail, a suppression list, signed webhooks and the Soroi SDK.",
+      "Soroi Send sends e-mail from your code and your own domain, with the Soroi SDK or plain HTTP. It logs every e-mail and tells your app what happened to it.",
     mainAlt: "The Soroi Send log with recipients, subjects and the status of each e-mail",
     features: [
+      ["One call", "Use the Soroi SDK, or send one HTTP request from any language."],
       ["Your domain", "Set the DNS records it shows you. Send checks them and tells you which one is missing."],
-      ["A few lines of code", "Use the Soroi SDK, or send one HTTP request from any language."],
       ["Every e-mail", "Sent, delivered, bounced or marked as spam, with the answer of the receiving server."],
       ["Suppression", "An address that bounced or reported spam gets no more e-mail."],
       ["Webhooks", "Your app hears what happened to its e-mails. Every message is signed."],

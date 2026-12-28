@@ -7,6 +7,7 @@ const mail = {
   from: "orders@your-domain.com",
   to: "you@example.com",
   subject: "Hello",
+  text: "It works.",
 };
 
 export function SetupCode({ apiKey = "snd_your_key" }: { apiKey?: string }) {
@@ -23,7 +24,7 @@ export function SetupCode({ apiKey = "snd_your_key" }: { apiKey?: string }) {
         value={`curl ${appUrl("send", SOROI_DOMAIN, "/api/emails")} \\
   -H "Authorization: Bearer ${apiKey}" \\
   -H "Content-Type: application/json" \\
-  -d '{"from":"${mail.from}","to":"${mail.to}","subject":"${mail.subject}","text":"It works."}'`}
+  -d '{"from":"${mail.from}","to":"${mail.to}","subject":"${mail.subject}","text":"${mail.text}"}'`}
       />
     </>
   );

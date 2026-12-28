@@ -36,8 +36,7 @@ export const Route = createRootRouteWithContext<{
       { title: "Soroi Send" },
       {
         name: "description",
-        content:
-          "Send e-mail from your apps and see what happened to each one.",
+        content: "Send e-mail from your code and your own domain.",
       },
     ],
   }),

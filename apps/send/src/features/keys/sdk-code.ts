@@ -7,7 +7,12 @@ const url =
     ? ""
     : `\n  url: "${appUrl("send", SOROI_DOMAIN, "")}",`;
 
-export function sdkCode(mail: { from: string; to: string; subject: string }) {
+export function sdkCode(mail: {
+  from: string;
+  to: string;
+  subject: string;
+  text: string;
+}) {
   return `import { createEmail } from "@soroi/sdk/email";
 
 const email = createEmail({
@@ -18,6 +23,6 @@ const email = createEmail({
 await email.send({
   to: "${mail.to}",
   subject: "${mail.subject}",
-  text: "It works.",
+  text: "${mail.text}",
 });`;
 }

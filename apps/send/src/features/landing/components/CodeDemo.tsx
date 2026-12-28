@@ -22,12 +22,35 @@ SOROI_SEND_KEY=snd_your_key`,
           from: "Kask & Tamm Coffee <tellimused@kaskjatamm.ee>",
           to: "grete.saar@kodupost.ee",
           subject: "Thank you for order 1204",
+          text: "We got your order.",
         }),
       },
     ],
   },
   {
-    name: "Any other app",
+    name: "With a file",
+    fields: [
+      {
+        label: "Add a copy and an attachment",
+        value: `import { readFile } from "node:fs/promises";
+
+await email.send({
+  to: "peeter@magi.ee",
+  cc: "raamatupidaja@magi.ee",
+  subject: "Invoice 2596 for 47.80 €",
+  text: "The invoice is attached.",
+  attachments: [
+    {
+      filename: "invoice-2596.pdf",
+      content: await readFile("invoice-2596.pdf"),
+    },
+  ],
+});`,
+      },
+    ],
+  },
+  {
+    name: "Any language",
     fields: [
       {
         label: "One HTTP request",
@@ -40,26 +63,6 @@ SOROI_SEND_KEY=snd_your_key`,
     "subject": "Thank you for order 1204",
     "text": "We got your order."
   }'`,
-      },
-    ],
-  },
-  {
-    name: "Webhook",
-    fields: [
-      {
-        label: "What your app gets when an e-mail bounces",
-        value: `{
-  "type": "email.bounced",
-  "created_at": "2026-12-28T07:13:36.000Z",
-  "data": {
-    "to": ["info@vana-pood.ee"],
-    "subject": "Your order 1203 is on its way",
-    "bounce": {
-      "type": "Permanent",
-      "message": "smtp; 550 5.1.1 user unknown"
-    }
-  }
-}`,
       },
     ],
   },
