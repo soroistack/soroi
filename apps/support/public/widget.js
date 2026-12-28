@@ -111,9 +111,7 @@
     "textarea{resize:none;max-height:140px;line-height:1.45}" +
     ".send,.save{border:0;border-radius:10px;background:var(--accent);color:var(--ink);font-weight:600;font-size:14px;padding:0 14px;height:38px;cursor:pointer;flex-shrink:0}" +
     ".send:disabled{opacity:.5;cursor:default}" +
-    ".err{color:#e5484d;font-size:13px;padding:0 16px 8px;background:var(--soft)}" +
-    ".brand{font-size:11px;color:var(--muted);text-align:center;padding:0 0 8px;background:var(--soft)}" +
-    ".brand a{color:inherit}";
+    ".err{color:#e5484d;font-size:13px;padding:0 16px 8px;background:var(--soft)}";
 
   var host = document.createElement("div");
   host.setAttribute("data-soroi-support", "");
@@ -130,6 +128,15 @@
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
+  }
+
+  // Keeps password managers off a field that never holds a login.
+  function noAutofill(field) {
+    field.setAttribute("data-1p-ignore", "");
+    field.setAttribute("data-lpignore", "true");
+    field.setAttribute("data-bwignore", "");
+    field.setAttribute("data-form-type", "other");
+    field.autocomplete = "off";
   }
 
   var chatIcon =
@@ -206,6 +213,7 @@
       input.required = true;
       input.placeholder = "you@example.com";
       input.setAttribute("aria-label", "Your e-mail");
+      noAutofill(input);
       var save = el("button", "save", "Save");
       save.type = "submit";
       form.appendChild(input);
@@ -227,6 +235,7 @@
     area.rows = 1;
     area.placeholder = "Write a message";
     area.setAttribute("aria-label", "Message");
+    noAutofill(area);
     area.value = draft;
     area.oninput = function () {
       draft = area.value;
@@ -250,14 +259,6 @@
     compose.appendChild(area);
     compose.appendChild(send);
     inner.appendChild(compose);
-    var brand = el("div", "brand");
-    var link = el("a", null, "Soroi Support");
-    link.href = "https://soroi.dev";
-    link.target = "_blank";
-    link.rel = "noopener";
-    brand.appendChild(document.createTextNode("Runs on "));
-    brand.appendChild(link);
-    inner.appendChild(brand);
     root.appendChild(panel);
     list.scrollTop = list.scrollHeight;
     if (focused || mode === "page") area.focus();

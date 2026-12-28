@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. Customers are people outside the workspace. They write in the chat widget or by e-mail; the team answers from one inbox. Team chat is Soroi Chat, bug and crash reports are Soroi Errors. No AI of its own: the user's agent reads and answers over MCP. Do not add help-center articles, canned answers, tags, SLAs, ratings or several inboxes per workspace without a decision in KAA-91.
+Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. Customers are people outside the workspace. They write in the chat widget or by e-mail; the team answers from one inbox. Team chat is Soroi Chat, bug and crash reports are Soroi Monitor. No AI of its own: the user's agent reads and answers over MCP. Do not add help-center articles, canned answers, tags, SLAs, ratings or several inboxes per workspace without a decision in KAA-91.
 
 ## Structure
 

@@ -9,7 +9,7 @@ All your apps, one login: the same people and workspaces in every app, and ⌘K 
 | `apps/site` | soroi.dev landing page | first pass |
 | `apps/git` | Soroi Git (was PlainGit) | v0.1.0 |
 | `apps/deploy` | Soroi Deploy (was Dokkr) | in production |
-| `apps/errors` | Soroi Monitor: errors, uptime and status pages (was Errors and Status) | demo |
+| `apps/monitor` | Soroi Monitor: errors, uptime and status pages (was Errors and Status) | demo |
 | `apps/analytics` | Soroi Analytics (was Glance) | MVP |
 | `apps/translate` | Soroi Translate (was Copydeck) | v1 |
 | `apps/secrets` | Soroi Secrets (was Kura) | first pass |
@@ -42,7 +42,7 @@ Every app runs on `<app>.soroi.localhost:<port>` and shares one session cookie o
 | Account | http://account.soroi.localhost:3075 |
 | Git | http://git.soroi.localhost:3005 (suite mode: see `apps/git/AGENTS.md`) |
 | Deploy | http://deploy.soroi.localhost:3010 (own login for now) |
-| Monitor | http://errors.soroi.localhost:3060 (status pages on status.soroi.localhost:3060) |
+| Monitor | http://monitor.soroi.localhost:3060 (status pages on status.soroi.localhost:3060) |
 | Analytics | http://analytics.soroi.localhost:3014 |
 | Translate | http://translate.soroi.localhost:3055 |
 | Secrets | http://secrets.soroi.localhost:3086 |
@@ -58,4 +58,4 @@ Production still runs the old repos (Dokkr, Glance, PlainGit). Nothing here depl
 [AGPL-3.0](LICENSE), except the code you put into your own projects, which is MIT:
 
 - `packages/auth`
-- `apps/errors/sdk` (JavaScript, PHP, Python)
+- `apps/monitor/sdk` (JavaScript, PHP, Python)

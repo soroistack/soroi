@@ -3,12 +3,12 @@ import type { MessageView } from "~/features/messages/server/service";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { applyReaction } from "~/features/emojis/reaction-list";
+import { useSpaceApi } from "~/features/personal/components/use-space-api";
 import { useSession } from "~/features/session/components/use-session";
-import { useTRPC } from "~/platform/trpc-client";
 
 // Shows the reaction at once in the channel and the thread. The answer or the live update corrects it.
 export function useReaction(message: MessageView) {
-  const trpc = useTRPC();
+  const trpc = useSpaceApi();
   const queryClient = useQueryClient();
   const session = useSession();
   const listKey = trpc.messages.list.infiniteQueryKey({

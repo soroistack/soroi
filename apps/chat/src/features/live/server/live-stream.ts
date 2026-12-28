@@ -1,19 +1,25 @@
+import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
 import { subscribe } from "~/features/live/server/live-bus";
+import { personalActor } from "~/features/personal/server/actor";
 import { auth } from "~/platform/auth";
 
 // Server-sent events for the person's open pages: one JSON event per change in their workspace,
-// plus an "elsewhere" event when another of their workspaces gets a message.
+// plus an "elsewhere" event when another of their workspaces gets a message. A browser also gets
+// the changes in the person's personal chats, marked as personal.
 export async function handleLiveRequest(request: Request) {
-  const user = await auth.user();
-  if (!user) return new Response("Sign in first.", { status: 401 });
+  const signedIn = await auth.session();
+  if (!signedIn) return new Response("Sign in first.", { status: 401 });
+  const { user } = signedIn;
+  const personal = personalActor(signedIn);
   const [current, workspaces] = await Promise.all([
     auth.workspaces.current(),
     auth.workspaces.list(),
   ]);
-  if (!current) return new Response("Pick a workspace first.", { status: 403 });
+  if (!current && !personal)
+    return new Response("Pick a workspace first.", { status: 403 });
   const others = workspaces
     .map((row) => row.workspace.id)
-    .filter((id) => id !== current.workspace.id);
+    .filter((id) => id !== current?.workspace.id);
 
   const encoder = new TextEncoder();
   let cleanup = () => {};
@@ -28,9 +34,22 @@ export async function handleLiveRequest(request: Request) {
       };
       send("retry: 3000\n\n");
       const unsubscribes = [
-        subscribe(current.workspace.id, user.id, (event) =>
-          send(`data: ${JSON.stringify(event)}\n\n`),
-        ),
+        ...(current
+          ? [
+              subscribe(current.workspace.id, user.id, (event) =>
+                send(`data: ${JSON.stringify(event)}\n\n`),
+              ),
+            ]
+          : []),
+        ...(personal
+          ? [
+              subscribe(PERSONAL_SPACE, user.id, (event) =>
+                send(
+                  `data: ${JSON.stringify({ ...event, audience: null, personal: true })}\n\n`,
+                ),
+              ),
+            ]
+          : []),
         // Other workspaces only say that their unread count may have changed, never what.
         ...others.map((workspaceId) =>
           subscribe(workspaceId, user.id, (event) => {

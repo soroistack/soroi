@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Files is a Drive for a workspace: folders, uploads, previews, trash, sharing, and MCP tools. KAA-84 has the decisions. Moving other apps' uploads into Files and the "Attach from Files" picker are follow-up issues. Do not add them without a decision there.
+Files is a Drive for a workspace: folders, uploads, previews, trash, sharing, and MCP tools. KAA-84 has the decisions. Moving other apps' uploads into Files is a follow-up issue. Do not add it without a decision there.
 
 ## Structure
 
@@ -42,6 +42,12 @@ Files is a Drive for a workspace: folders, uploads, previews, trash, sharing, an
 - `/api/zip` (KAA-102) zips folders and selections while the client reads: one chunk of one file at a time, never a whole file or zip in memory. Already compressed types are stored, the rest is deflated. ZIP64 starts past 4 GB.
 - The zip checks `accessTo` for each picked id and leaves out what the actor cannot see. Everything under a visible folder is in, except the trash. A missing blob skips that file, not the whole zip.
 - Long selections come as a POST form with `id` fields, because they do not fit in a URL.
+
+## Attach from Files
+
+- `GET /api/attach` (one folder or a search) and `GET /api/attach/:id` (the bytes) serve the "Attach from Files" picker of Notes, Issues and Chat (KAA-100). Only their servers call it (`@soroi/suite/attach-files`), with the person's own session cookie. There is no app secret, so another app never gets more than the person has.
+- The caller names the workspace the copy goes to (`?workspace=`). Files checks that the person is a member and has `view` on the file, in that workspace and not in the one Files has open.
+- The other app stores a copy. Sharing in Files stays as it is, and later changes in Files do not reach the copy.
 
 ## WebDAV for desktop apps
 

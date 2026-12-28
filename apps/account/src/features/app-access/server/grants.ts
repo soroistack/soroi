@@ -26,7 +26,7 @@ const API_TOKENS = [
   "grant select, insert, update, delete on auth.rate_limits to {role}",
 ];
 
-// Errors, Analytics and Issues check Soroi project keys from the SDK. They see the secret key's hash only.
+// Monitor, Analytics and Issues check Soroi project keys from the SDK. They see the secret key's hash only.
 // The update reads last_used_at in its WHERE, so select needs that column too.
 const PROJECT_KEYS = [
   "grant usage on schema keys to {role}",
@@ -41,7 +41,7 @@ const MANAGE_PROJECT_KEYS = [
   "grant update (revoked_at, last_used_at) on keys.project_keys to {role}",
 ];
 
-// Notes and Split keep invites by e-mail, and match them with every confirmed e-mail of the person.
+// Chat, Notes and Split keep invites by e-mail, and match them with every confirmed e-mail of the person.
 const EXTRA_EMAILS = ["grant select on auth.user_emails to {role}"];
 
 const EXTRA: Partial<Record<string, string[]>> = {
@@ -51,13 +51,14 @@ const EXTRA: Partial<Record<string, string[]>> = {
     "grant references (id) on auth.workspaces to {role}",
   ],
   calendar: API_TOKENS,
+  chat: EXTRA_EMAILS,
   docs: API_TOKENS,
   pdf: API_TOKENS,
   sheets: API_TOKENS,
   notes: EXTRA_EMAILS,
   split: [...API_TOKENS, ...EXTRA_EMAILS],
   time: API_TOKENS,
-  errors: PROJECT_KEYS,
+  monitor: PROJECT_KEYS,
   analytics: PROJECT_KEYS,
   issues: PROJECT_KEYS,
   deploy: MANAGE_PROJECT_KEYS,

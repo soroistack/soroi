@@ -214,7 +214,7 @@ Copies start after 01:00 UTC each night (03:00 in Tallinn in winter). A new data
 15 minutes. Soroi Deploy's own database is copied too, as `dokkr/<date>.dump.gpg`. The shared Postgres page shows the
 last copy of each database and any error.
 
-Apps with a persistent folder (Soroi Errors' SQLite, Soroi Git's repositories) get a copy of the folder each night
+Apps with a persistent folder (Soroi Monitor's SQLite, Soroi Git's repositories) get a copy of the folder each night
 too, as `data/<server>/<app>/<date>.tar.gpg`: a tar, encrypted with the same passphrase. SQLite files are copied
 while the app is paused for a few seconds; everything else is packed while the app runs. Folders over 4 GB are
 skipped. The app's Settings tab shows the last copy, the kept copies and any error. The same 30-day lock and
