@@ -13,7 +13,7 @@ import {
   quotaBytes,
   usedBytes,
 } from "~/features/mailbox/server/service";
-import { isMember } from "~/features/members/server/is-member";
+import { findUser } from "~/features/members/server/find-user";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
@@ -31,7 +31,8 @@ async function recipient(address: string): Promise<Mailbox> {
       ? await mailboxByInboundName(db, address.slice(0, at))
       : null;
   // One answer for every reason, so nobody learns which addresses exist.
-  if (!box || !(await isMember(db, box))) throw refusal(550, "No such address");
+  if (!box || !(await findUser(db, box.userId)))
+    throw refusal(550, "No such address");
   if ((await usedBytes(db, box)) >= quotaBytes())
     throw refusal(452, "The mailbox is full");
   return box;

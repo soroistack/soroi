@@ -2,13 +2,18 @@ import type { DraftView } from "~/features/compose/server/service";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useBox } from "~/features/mailbox/components/use-box";
 import { useTRPC } from "~/platform/trpc-client";
 
 const PAUSE = 800;
 
 /** The text of an open draft. It is saved a moment after the last key, and when the form closes. */
-export function useDraftContent(draft: DraftView) {
+export function useDraftContent(
+  draft: DraftView,
+  onChange?: (content: DraftView["content"]) => void,
+) {
   const trpc = useTRPC();
+  const box = useBox();
   const [content, setContent] = useState(draft.content);
   const save = useMutation(
     trpc.drafts.save.mutationOptions({
@@ -30,8 +35,9 @@ export function useDraftContent(draft: DraftView) {
   const change = (part: Partial<typeof content>) => {
     const next = { ...content, ...part };
     setContent(next);
+    onChange?.(next);
     settle(false);
-    const saveNext = () => save.mutate({ id: draft.id, content: next });
+    const saveNext = () => save.mutate({ box, id: draft.id, content: next });
     waiting.current = {
       save: saveNext,
       timer: window.setTimeout(() => {

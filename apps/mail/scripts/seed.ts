@@ -1,34 +1,46 @@
 import { randomUUID } from "node:crypto";
 import type { SendMailOptions } from "nodemailer";
+import type { Mailbox } from "~/features/mailbox/server/schema";
 import type { FileOptions } from "~/features/threads/server/file-message";
 import { eq } from "drizzle-orm";
 import MailComposer from "nodemailer/lib/mail-composer";
 import { createDraft } from "~/features/compose/server/service";
+import { SEED_TOKEN } from "~/features/google/testing/fake-google";
 import { parseMessage } from "~/features/inbound/server/parse-mail";
 import { mailbox } from "~/features/mailbox/server/schema";
-import { ensureMailbox } from "~/features/mailbox/server/service";
+import {
+  addMailbox,
+  ownMailboxes,
+  setGoogle,
+} from "~/features/mailbox/server/service";
 import { fileMessage } from "~/features/threads/server/file-message";
+import { getThread } from "~/features/threads/server/service";
 import { db, pool } from "~/platform/db";
 
-// Demo mail for one person of Account's demo workspace. Run Account's seed first.
-// pnpm seed [workspace] [e-mail]
-const [workspaceName = "Acme", email = "mari@soroi.test"] =
-  process.argv.slice(2);
-const { rows } = await pool.query<{ workspaceId: string; userId: string }>(
-  `select m.workspace_id as "workspaceId", m.user_id as "userId" from auth.members m
-   join auth.workspaces w on w.id = m.workspace_id join auth.users u on u.id = m.user_id
-   where w.name = $1 and u.email = $2 limit 1`,
-  [workspaceName, email],
+// Demo mail for one person: two addresses. Run Account's seed first.
+// pnpm seed [e-mail]
+const [email = "mari@soroi.test"] = process.argv.slice(2);
+const { rows } = await pool.query<{ id: string; email: string }>(
+  "select id, email from auth.users where email = $1",
+  [email],
 );
-const person = rows[0];
-if (!person)
-  throw new Error(
-    `No ${email} in the workspace "${workspaceName}". Run Account's seed first.`,
-  );
-await db.delete(mailbox).where(eq(mailbox.userId, person.userId));
-const box = await ensureMailbox(db, person);
+const user = rows[0];
+if (!user) throw new Error(`No ${email}. Run Account's seed first.`);
+await db.delete(mailbox).where(eq(mailbox.userId, user.id));
 
-const ME = { name: "Mari Tamm", address: "mari.tamm@gmail.example" };
+const HOME = { name: "Mari Tamm", address: "mari.tamm@gmail.example" };
+const WORK = { name: "Mari Tamm", address: "mari@puuviljaaed.example" };
+const connect = (box: Mailbox, me: typeof HOME) =>
+  setGoogle(db, box, {
+    email: me.address,
+    name: me.name,
+    refreshToken: SEED_TOKEN,
+  });
+
+const [first] = await ownMailboxes(db, user);
+await connect(first!, HOME);
+let box = first!;
+let ME = HOME;
 const minutes = (count: number) => new Date(Date.now() - count * 60_000);
 const HOUR = 60;
 const DAY = 24 * HOUR;
@@ -57,6 +69,14 @@ async function add(
   });
   return filed.threadId;
 }
+
+const plain = (
+  ago: number,
+  from: string,
+  subject: string,
+  text: string,
+  options: Partial<FileOptions> = {},
+) => add(ago, { from, subject, text }, options);
 
 const mine = { outgoing: true, place: "archive", senderCheck: null } as const;
 const PNG = Buffer.from(
@@ -209,5 +229,109 @@ await createDraft(db, box, {
     text: "Hei, Kati!\n\nMis sa arvad, kui võtaks jaanuaris ",
   },
 });
+
+await plain(
+  95,
+  "Omniva <teavitus@omniva.example>",
+  "Pakk ootab automaadis",
+  "Sinu pakk EE407718352 on Telliskivi pakiautomaadis. Uksekood on 60418. Pakk ootab 4. jaanuarini.",
+  { unread: true },
+);
+await plain(
+  5 * HOUR,
+  "Kati Saar <kati@saar.example>",
+  "Jaanuari raamat",
+  "Hei, Mari!\n\nMinu poolt Viivi Luige Seitsmes rahukevad. Kas 21. jaanuar kell 19 meie juures sobib? Teen pirukat.\n\nKati",
+  { unread: true },
+);
+await plain(
+  9 * HOUR,
+  "Kase 5 KÜ <juhatus@kase5.example>",
+  "Lumekoristus ja treppide liivatamine",
+  "Tere!\n\nAlates esmaspäevast koristab lund OÜ Puhas Hoov, hommikuti enne kella 7. Palun jätke autod hoovis paremale poole.\n\nToomas, juhatus",
+);
+await plain(
+  28 * HOUR,
+  "Apotheka <tellimus@apotheka.example>",
+  "Tellimus 5530918 on teel",
+  "Tellimus 5530918, 31,86 €. Kuller toob selle homme kella 9 ja 17 vahel.",
+);
+await plain(
+  34 * HOUR,
+  "Uku Lepik <uku@lepik.example>",
+  "Suvila veetorud",
+  "Tere, Mari!\n\nLasin vee välja ja keerasin peakraani kinni. Pump on sinise tekiga kaetud. Kevadel tuleb filter vahetada, 24 €.\n\nUku",
+);
+await plain(
+  2.5 * DAY,
+  "Tallinna Keskraamatukogu <laenutus@raamatukogu.example>",
+  "Tähtaeg on 3. jaanuar",
+  "Kolme raamatu tähtaeg on 3. jaanuar: Rehepapp, Nõiutud saar ja Eesti seened. Pikenda e-kataloogis.",
+);
+await plain(
+  4 * DAY,
+  "Elron <pilet@elron.example>",
+  "Pilet Tartu, 27. detsember",
+  "Tallinn 9.18, Tartu 11.21. Vagun 2, koht 34. Hind 14,60 €.",
+);
+await plain(
+  6 * DAY,
+  "Hambakliinik Kaarli <aeg@kaarliklinik.example>",
+  "Aeg 8. jaanuaril kell 10.40",
+  "Tere, Mari! Ootame sind 8. jaanuaril kell 10.40, dr Piret Oja. Kui aeg ei sobi, helista 6 445 210.",
+);
+
+box = await addMailbox(db, user, WORK.address);
+await connect(box, WORK);
+ME = WORK;
+const order = "<tellimus-41@kohvikrada.example>";
+const wanted = await add(
+  40,
+  {
+    from: "Rain Kask <rain@kohvikrada.example>",
+    subject: "Õunamahl jaanuariks",
+    messageId: order,
+    text: "Tere, Mari!\n\nVõtaksime jaanuariks 48 pudelit õunamahla ja 12 purki pohlamoosi. Kas saate tuua 7. jaanuari hommikul? Eelmine arve on makstud.\n\nRain",
+  },
+  { unread: true, labels: ["Tellimused"] },
+);
+const { messages } = await getThread(db, box, wanted);
+await createDraft(db, box, {
+  mode: "reply",
+  messageId: messages[0]!.id,
+  timeZone: "Europe/Tallinn",
+  content: {
+    text: "Tere, Rain!\n\n48 pudelit ja 12 purki on olemas, toon need 7. jaanuaril enne kella 9. Kokku 211,20 € koos käibemaksuga.\n\nMari",
+  },
+});
+await plain(
+  4 * HOUR,
+  "Merit Tarkvara <arved@merit.example>",
+  "Detsembri käibedeklaratsioon",
+  "Deklaratsioon on koostatud. Tasuda 312,47 €, tähtaeg 20. jaanuar.",
+  { unread: true, labels: ["Raamatupidamine"] },
+);
+await plain(
+  27 * HOUR,
+  "Tiit Vaher <tiit@pudelid.example>",
+  "Uued pudelid, 0,75 l",
+  "Tere!\n\nLaos on 1200 pudelit, 0,41 € tükk. Alla 500 tükki 0,46 €. Kork on hinna sees.\n\nTiit Vaher",
+);
+await plain(
+  3 * DAY,
+  "Telliskivi turg <turg@telliskivi.example>",
+  "Müügikoht 16. jaanuaril",
+  "Koht 27 on teile kinni, rent 35 €. Lauad paneme üles kell 8, müük algab kell 10.",
+);
+await add(
+  2 * DAY,
+  {
+    from: WORK,
+    to: "Tiit Vaher <tiit@pudelid.example>",
+    subject: "Pudelite hind",
+    text: "Tere!\n\nMis hinnaga saaks 600 pudelit, 0,75 l? Vajame neid veebruaris.\n\nMari Tamm\nPuuviljaaed OÜ",
+  },
+  mine,
+);
 await pool.end();
-console.info(`Seeded the mail of ${email} in ${workspaceName}.`);
+console.info(`Seeded the mail of ${email}.`);

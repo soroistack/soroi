@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { PART_BYTES } from "~/features/imports/part-size";
 import { isUploading } from "~/features/imports/upload-mbox";
+import { useBox } from "~/features/mailbox/components/use-box";
 import { useTRPC } from "~/platform/trpc-client";
 
 const many = (count: number, word: string) =>
@@ -11,6 +12,7 @@ const many = (count: number, word: string) =>
 
 export function ImportRow({ item }: { item: ReturnType<typeof importView> }) {
   const trpc = useTRPC();
+  const box = useBox();
   const queryClient = useQueryClient();
   const cancel = useMutation(
     trpc.imports.cancel.mutationOptions({
@@ -56,7 +58,7 @@ export function ImportRow({ item }: { item: ReturnType<typeof importView> }) {
           size="sm"
           variant="ghost"
           loading={cancel.isPending}
-          onClick={() => cancel.mutate({ id: item.id })}
+          onClick={() => cancel.mutate({ box, id: item.id })}
         >
           Remove
         </Button>

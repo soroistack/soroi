@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { signRelayToken } from "@soroi/mcp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getDraft } from "~/features/compose/server/service";
 import { parseMessage } from "~/features/inbound/server/parse-mail";
+import { addMailbox, addressOf } from "~/features/mailbox/server/service";
 import { makePeople } from "~/features/mailbox/testing/people";
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
 import { fileMessage } from "~/features/threads/server/file-message";
@@ -23,8 +25,8 @@ async function call(
   const token = signRelayToken(env.AUTH_SECRET, {
     app: "mail",
     access,
-    userId: people.userId(name),
-    workspaceId: people.workspaceId,
+    userId: people.user(name).id,
+    workspaceId: randomUUID(),
     clientName: "Claude Code",
     connectionId: "test",
   });
@@ -132,9 +134,9 @@ describe("mail tools", () => {
     expect(
       result!.result.tools.map((item: { name: string }) => item.name).sort(),
     ).toEqual([
-      "get_mailbox",
       "get_thread",
       "list_drafts",
+      "list_mailboxes",
       "list_threads",
       "search_mail",
     ]);
@@ -150,7 +152,7 @@ describe("mail tools", () => {
     ).toBe("archive");
   });
 
-  it("shows a colleague's agent nothing", async () => {
+  it("shows another person's agent nothing", async () => {
     expect(
       (await tool("jaan", "search_mail", { query: "laager" })).data.threads,
     ).toEqual([]);
@@ -167,7 +169,23 @@ describe("mail tools", () => {
     ).toBe(true);
   });
 
-  it("refuses calls without a token and people who left", async () => {
+  it("asks which mailbox when there are several", async () => {
+    const own = addressOf(await people.box("mari"));
+    await addMailbox(db, people.user("mari"), "mari@puuviljaaed.example");
+    const vague = await tool("mari", "search_mail", { query: "laager" });
+    expect(vague).toMatchObject({ isError: true });
+    expect(vague.text).toContain(own);
+    const [home, work] = await Promise.all(
+      [own, "mari@puuviljaaed.example"].map((mailbox) =>
+        tool("mari", "search_mail", { mailbox, query: "laager" }),
+      ),
+    );
+    expect(home!.data.threads).toHaveLength(1);
+    expect(home!.data.threads[0].url).toMatch(`/mail/1/${threadId}`);
+    expect(work!.data.threads).toEqual([]);
+  });
+
+  it("refuses calls without a token and people whose account is gone", async () => {
     const bare = await handleMcpRequest(
       new Request("http://mail.soroi.localhost:3265/mcp", { method: "POST" }),
     );

@@ -3,13 +3,17 @@ import { shortStamp } from "~/features/clock/format";
 import { ConfirmForwarding } from "~/features/mailbox/components/ConfirmForwarding";
 import { CopyField } from "~/features/mailbox/components/CopyField";
 import { SettingsSection } from "~/features/mailbox/components/SettingsSection";
+import { useBox } from "~/features/mailbox/components/use-box";
 import { useSession } from "~/features/session/components/use-session";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function ForwardingSection() {
   const trpc = useTRPC();
+  const box = useBox();
   const { timeZone } = useSession();
-  const { data: setup } = useSuspenseQuery(trpc.mailbox.setup.queryOptions());
+  const { data: setup } = useSuspenseQuery(
+    trpc.mailbox.setup.queryOptions({ box }),
+  );
   return (
     <SettingsSection
       title="New mail"

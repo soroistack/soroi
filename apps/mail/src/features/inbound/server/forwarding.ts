@@ -59,7 +59,7 @@ export async function catchForwardingRequest(
   const request = readForwardingRequest(parsed);
   if (!request) return false;
   await setForwarding(db, box, request);
-  publish(box.id, {});
+  publish(box);
   // The person proved that this Gmail is theirs by connecting it, so nothing is left to ask.
   if (googleOf(box)?.email === request.email)
     await openLink(db, box, request).catch((error: unknown) =>
@@ -133,5 +133,5 @@ async function openLink(db: Db, box: Mailbox, request: ForwardingRequest) {
     if (!answer.ok) throw new Error(`The form answered ${answer.status}.`);
   }
   await setForwarding(db, box, { ...request, confirmed: true });
-  publish(box.id, {});
+  publish(box);
 }

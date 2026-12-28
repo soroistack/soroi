@@ -7,10 +7,10 @@ export const isUploading = (id: string) => active.has(id);
 
 const TRIES = 5;
 
-async function putPart(id: string, part: number, bytes: Blob) {
+async function putPart(box: number, id: string, part: number, bytes: Blob) {
   for (let attempt = 1; ; attempt += 1) {
     const response = await fetch(
-      `/api/import-part?${new URLSearchParams({ import: id, part: String(part) })}`,
+      `/api/import-part?${new URLSearchParams({ box: String(box), import: id, part: String(part) })}`,
       {
         method: "PUT",
         headers: { "content-type": "application/octet-stream" },
@@ -31,6 +31,7 @@ async function putPart(id: string, part: number, bytes: Blob) {
 }
 
 export async function uploadMbox(
+  box: number,
   file: File,
   started: { id: string; parts: number },
   onPart: () => void,
@@ -40,6 +41,7 @@ export async function uploadMbox(
   try {
     for (let part = started.parts; part * PART_BYTES < file.size; part += 1) {
       await putPart(
+        box,
         started.id,
         part,
         file.slice(part * PART_BYTES, (part + 1) * PART_BYTES),

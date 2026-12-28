@@ -1,47 +1,74 @@
-import { AppHeader, NavLink, NavTab } from "@soroi/ui";
-import { useQuery } from "@tanstack/react-query";
-import { Outlet, useRouteContext } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { AppHeader, buttonVariants, onOpenSuiteSwitcher } from "@soroi/ui";
+import { Link, Outlet, useRouteContext } from "@tanstack/react-router";
+import { Keyboard, Settings } from "lucide-react";
+import { NewMailButton } from "~/features/compose/components/NewMailButton";
 import { useLiveUpdates } from "~/features/live/use-live-updates";
-import { openWorkspace, signOut } from "~/features/session/functions";
+import { useBox } from "~/features/mailbox/components/use-box";
+import { signOut } from "~/features/session/functions";
+import { AccountTabs } from "~/features/shell/components/AccountTabs";
+import { CommandPalette } from "~/features/shell/components/CommandPalette";
+import { SearchBox } from "~/features/shell/components/SearchBox";
+import { useShellKeys } from "~/features/shell/components/use-shell-keys";
+import { focusPage } from "~/features/shortcuts/bindings";
+import { KeyHelp } from "~/features/shortcuts/components/KeyHelp";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
-import { useTRPC } from "~/platform/trpc-client";
 
 export function AppShell() {
   const { session } = useRouteContext({ from: "/_app" });
-  const trpc = useTRPC();
-  const { data: counts } = useQuery(trpc.threads.counts.queryOptions());
+  const box = useBox();
+  // Null while the command list is closed, else the text it opens with.
+  const [commands, setCommands] = useState<string | null>(null);
+  const [help, setHelp] = useState(false);
   useLiveUpdates();
+  useShellKeys({ openCommands: setCommands, openHelp: () => setHelp(true) });
+  useEffect(() => onOpenSuiteSwitcher(() => setCommands("")), []);
   return (
     <div className="flex h-dvh flex-col">
       <AppHeader
         app="mail"
         domain={SOROI_DOMAIN}
-        workspaces={{
-          workspaces: session.workspaces,
-          currentId: session.workspace?.id ?? null,
-          onSwitch: openWorkspace,
-          reloadTo: "/",
-        }}
-        nav={
+        nav={<AccountTabs />}
+        mobileNav={<AccountTabs />}
+        actions={
           <>
-            <NavLink to="/mail" count={counts?.unread ?? 0}>
-              Mail
-            </NavLink>
-            <NavLink to="/settings">Settings</NavLink>
-          </>
-        }
-        mobileNav={
-          <>
-            <NavTab to="/mail">Mail</NavTab>
-            <NavTab to="/settings">Settings</NavTab>
+            <SearchBox className="hidden w-44 lg:block xl:w-64" />
+            <NewMailButton />
+            <Link
+              to="/mail/$box/settings"
+              params={{ box: String(box) }}
+              aria-label="Settings"
+              title="Settings"
+              className={buttonVariants({ variant: "ghost", size: "icon" })}
+            >
+              <Settings />
+            </Link>
           </>
         }
         user={session.user}
         onSignOut={signOut}
+        userMenuItems={[
+          { label: "All keys", icon: Keyboard, onSelect: () => setHelp(true) },
+        ]}
       />
-      <main className="flex min-h-0 flex-1">
+      <main className="flex min-h-0 flex-1 flex-col">
         <Outlet />
       </main>
+      {commands === null ? null : (
+        <CommandPalette
+          startText={commands}
+          pinnedApps={session.user.pinnedApps}
+          onClose={() => setCommands(null)}
+        />
+      )}
+      {help ? (
+        <KeyHelp
+          onClose={() => {
+            setHelp(false);
+            requestAnimationFrame(focusPage);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

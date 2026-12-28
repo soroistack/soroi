@@ -1,6 +1,7 @@
 import { Button } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useBox } from "~/features/mailbox/components/use-box";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function ConfirmForwarding({
@@ -14,6 +15,7 @@ export function ConfirmForwarding({
   };
 }) {
   const trpc = useTRPC();
+  const box = useBox();
   const queryClient = useQueryClient();
   const confirm = useMutation(
     trpc.mailbox.confirmForwarding.mutationOptions({
@@ -42,7 +44,7 @@ export function ConfirmForwarding({
             size="sm"
             variant="primary"
             loading={confirm.isPending}
-            onClick={() => confirm.mutate()}
+            onClick={() => confirm.mutate({ box })}
           >
             Confirm forwarding
           </Button>

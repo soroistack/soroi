@@ -21,7 +21,7 @@ import {
 } from "~/features/threads/server/service";
 import { db } from "~/platform/db";
 
-// Both sit in one workspace. Nothing of Mari's may reach Jaan.
+// Nothing of Mari's may reach Jaan.
 const people = await makePeople("mari", "jaan");
 
 async function file(
@@ -137,7 +137,7 @@ describe("mailbox of one person", () => {
   });
 });
 
-describe("another person in the same workspace", () => {
+describe("another person", () => {
   it("sees none of it", async () => {
     const jaan = await people.box("jaan");
     for (const folder of ["inbox", "archive", "trash", "sent"] as const)

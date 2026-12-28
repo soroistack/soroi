@@ -4,14 +4,26 @@ import type { AppRouter } from "~/platform/root-router";
 
 type Trpc = TRPCOptionsProxy<AppRouter>;
 
-export const folderOptions = (trpc: Trpc, { folder, label }: MailSearch) =>
+const folderOptions = (
+  trpc: Trpc,
+  box: number,
+  { folder, label }: MailSearch,
+) =>
   trpc.threads.list.infiniteQueryOptions(
-    { folder: folder ?? "inbox", labelId: label },
+    { box, folder: folder ?? "inbox", labelId: label },
     { getNextPageParam: (page) => page.next },
   );
 
-export const searchOptions = (trpc: Trpc, query: string) =>
+const searchOptions = (trpc: Trpc, box: number, query: string) =>
   trpc.threads.search.infiniteQueryOptions(
-    { query },
+    { box, query },
     { getNextPageParam: (page) => page.next },
   );
+
+/** The list that the address of the page asks for. A search answers in the same shape as a folder. */
+export const listOptions = (trpc: Trpc, box: number, search: MailSearch) =>
+  search.q
+    ? (searchOptions(trpc, box, search.q) as never as ReturnType<
+        typeof folderOptions
+      >)
+    : folderOptions(trpc, box, search);

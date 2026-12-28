@@ -12,21 +12,21 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
-import { Route as AppMailRouteImport } from './routes/_app.mail'
-import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as ApiDraftFileRouteImport } from './routes/api.draft-file'
 import { Route as ApiEventsRouteImport } from './routes/api.events'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as ApiImportPartRouteImport } from './routes/api.import-part'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
-import { Route as AppMailListRouteImport } from './routes/_app.mail._list'
+import { Route as AppMailIndexRouteImport } from './routes/_app.mail.index'
+import { Route as AppMailBoxRouteImport } from './routes/_app.mail.$box'
 import { Route as ApiGoogleCallbackRouteImport } from './routes/api.google.callback'
 import { Route as ApiGoogleConnectRouteImport } from './routes/api.google.connect'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
-import { Route as AppMailListIndexRouteImport } from './routes/_app.mail._list.index'
-import { Route as AppMailListThreadIdRouteImport } from './routes/_app.mail._list.$threadId'
-import { Route as AppMailDraftsIndexRouteImport } from './routes/_app.mail.drafts.index'
-import { Route as AppMailDraftsDraftIdRouteImport } from './routes/_app.mail.drafts.$draftId'
+import { Route as AppMailBoxIndexRouteImport } from './routes/_app.mail.$box.index'
+import { Route as AppMailBoxThreadIdRouteImport } from './routes/_app.mail.$box.$threadId'
+import { Route as AppMailBoxSettingsRouteImport } from './routes/_app.mail.$box.settings'
+import { Route as AppMailBoxDraftsIndexRouteImport } from './routes/_app.mail.$box.drafts.index'
+import { Route as AppMailBoxDraftsDraftIdRouteImport } from './routes/_app.mail.$box.drafts.$draftId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -40,16 +40,6 @@ const McpRoute = McpRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMailRoute = AppMailRouteImport.update({
-  id: '/mail',
-  path: '/mail',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSettingsRoute = AppSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiDraftFileRoute = ApiDraftFileRouteImport.update({
@@ -77,9 +67,15 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
   path: '/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppMailListRoute = AppMailListRouteImport.update({
-  id: '/_list',
-  getParentRoute: () => AppMailRoute,
+const AppMailIndexRoute = AppMailIndexRouteImport.update({
+  id: '/mail/',
+  path: '/mail/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMailBoxRoute = AppMailBoxRouteImport.update({
+  id: '/mail/$box',
+  path: '/mail/$box',
+  getParentRoute: () => AppRoute,
 } as any)
 const ApiGoogleCallbackRoute = ApiGoogleCallbackRouteImport.update({
   id: '/api/google/callback',
@@ -96,49 +92,53 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   path: '/api/trpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppMailListIndexRoute = AppMailListIndexRouteImport.update({
+const AppMailBoxIndexRoute = AppMailBoxIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppMailListRoute,
+  getParentRoute: () => AppMailBoxRoute,
 } as any)
-const AppMailListThreadIdRoute = AppMailListThreadIdRouteImport.update({
+const AppMailBoxThreadIdRoute = AppMailBoxThreadIdRouteImport.update({
   id: '/$threadId',
   path: '/$threadId',
-  getParentRoute: () => AppMailListRoute,
+  getParentRoute: () => AppMailBoxRoute,
 } as any)
-const AppMailDraftsIndexRoute = AppMailDraftsIndexRouteImport.update({
+const AppMailBoxSettingsRoute = AppMailBoxSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppMailBoxRoute,
+} as any)
+const AppMailBoxDraftsIndexRoute = AppMailBoxDraftsIndexRouteImport.update({
   id: '/drafts/',
   path: '/drafts/',
-  getParentRoute: () => AppMailRoute,
+  getParentRoute: () => AppMailBoxRoute,
 } as any)
-const AppMailDraftsDraftIdRoute = AppMailDraftsDraftIdRouteImport.update({
+const AppMailBoxDraftsDraftIdRoute = AppMailBoxDraftsDraftIdRouteImport.update({
   id: '/drafts/$draftId',
   path: '/drafts/$draftId',
-  getParentRoute: () => AppMailRoute,
+  getParentRoute: () => AppMailBoxRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/mcp': typeof McpRoute
-  '/mail': typeof AppMailRouteWithChildren
-  '/settings': typeof AppSettingsRoute
   '/api/draft-file': typeof ApiDraftFileRoute
   '/api/events': typeof ApiEventsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/import-part': typeof ApiImportPartRoute
   '/auth/$': typeof AuthSplatRoute
+  '/mail/$box': typeof AppMailBoxRouteWithChildren
   '/api/google/callback': typeof ApiGoogleCallbackRoute
   '/api/google/connect': typeof ApiGoogleConnectRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
-  '/mail/$threadId': typeof AppMailListThreadIdRoute
-  '/mail/drafts/$draftId': typeof AppMailDraftsDraftIdRoute
-  '/mail/': typeof AppMailListIndexRoute
-  '/mail/drafts/': typeof AppMailDraftsIndexRoute
+  '/mail/': typeof AppMailIndexRoute
+  '/mail/$box/$threadId': typeof AppMailBoxThreadIdRoute
+  '/mail/$box/settings': typeof AppMailBoxSettingsRoute
+  '/mail/$box/': typeof AppMailBoxIndexRoute
+  '/mail/$box/drafts/$draftId': typeof AppMailBoxDraftsDraftIdRoute
+  '/mail/$box/drafts/': typeof AppMailBoxDraftsIndexRoute
 }
 export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
-  '/mail': typeof AppMailListIndexRoute
-  '/settings': typeof AppSettingsRoute
   '/api/draft-file': typeof ApiDraftFileRoute
   '/api/events': typeof ApiEventsRoute
   '/api/health': typeof ApiHealthRoute
@@ -148,55 +148,57 @@ export interface FileRoutesByTo {
   '/api/google/callback': typeof ApiGoogleCallbackRoute
   '/api/google/connect': typeof ApiGoogleConnectRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
-  '/mail/$threadId': typeof AppMailListThreadIdRoute
-  '/mail/drafts/$draftId': typeof AppMailDraftsDraftIdRoute
-  '/mail/drafts': typeof AppMailDraftsIndexRoute
+  '/mail': typeof AppMailIndexRoute
+  '/mail/$box/$threadId': typeof AppMailBoxThreadIdRoute
+  '/mail/$box/settings': typeof AppMailBoxSettingsRoute
+  '/mail/$box': typeof AppMailBoxIndexRoute
+  '/mail/$box/drafts/$draftId': typeof AppMailBoxDraftsDraftIdRoute
+  '/mail/$box/drafts': typeof AppMailBoxDraftsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/mcp': typeof McpRoute
-  '/_app/mail': typeof AppMailRouteWithChildren
-  '/_app/settings': typeof AppSettingsRoute
   '/api/draft-file': typeof ApiDraftFileRoute
   '/api/events': typeof ApiEventsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/import-part': typeof ApiImportPartRoute
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
-  '/_app/mail/_list': typeof AppMailListRouteWithChildren
+  '/_app/mail/$box': typeof AppMailBoxRouteWithChildren
   '/api/google/callback': typeof ApiGoogleCallbackRoute
   '/api/google/connect': typeof ApiGoogleConnectRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
-  '/_app/mail/_list/$threadId': typeof AppMailListThreadIdRoute
-  '/_app/mail/drafts/$draftId': typeof AppMailDraftsDraftIdRoute
-  '/_app/mail/_list/': typeof AppMailListIndexRoute
-  '/_app/mail/drafts/': typeof AppMailDraftsIndexRoute
+  '/_app/mail/': typeof AppMailIndexRoute
+  '/_app/mail/$box/$threadId': typeof AppMailBoxThreadIdRoute
+  '/_app/mail/$box/settings': typeof AppMailBoxSettingsRoute
+  '/_app/mail/$box/': typeof AppMailBoxIndexRoute
+  '/_app/mail/$box/drafts/$draftId': typeof AppMailBoxDraftsDraftIdRoute
+  '/_app/mail/$box/drafts/': typeof AppMailBoxDraftsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/mcp'
-    | '/mail'
-    | '/settings'
     | '/api/draft-file'
     | '/api/events'
     | '/api/health'
     | '/api/import-part'
     | '/auth/$'
+    | '/mail/$box'
     | '/api/google/callback'
     | '/api/google/connect'
     | '/api/trpc/$'
-    | '/mail/$threadId'
-    | '/mail/drafts/$draftId'
     | '/mail/'
-    | '/mail/drafts/'
+    | '/mail/$box/$threadId'
+    | '/mail/$box/settings'
+    | '/mail/$box/'
+    | '/mail/$box/drafts/$draftId'
+    | '/mail/$box/drafts/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/mcp'
-    | '/mail'
-    | '/settings'
     | '/api/draft-file'
     | '/api/events'
     | '/api/health'
@@ -206,29 +208,32 @@ export interface FileRouteTypes {
     | '/api/google/callback'
     | '/api/google/connect'
     | '/api/trpc/$'
-    | '/mail/$threadId'
-    | '/mail/drafts/$draftId'
-    | '/mail/drafts'
+    | '/mail'
+    | '/mail/$box/$threadId'
+    | '/mail/$box/settings'
+    | '/mail/$box'
+    | '/mail/$box/drafts/$draftId'
+    | '/mail/$box/drafts'
   id:
     | '__root__'
     | '/_app'
     | '/mcp'
-    | '/_app/mail'
-    | '/_app/settings'
     | '/api/draft-file'
     | '/api/events'
     | '/api/health'
     | '/api/import-part'
     | '/auth/$'
     | '/_app/'
-    | '/_app/mail/_list'
+    | '/_app/mail/$box'
     | '/api/google/callback'
     | '/api/google/connect'
     | '/api/trpc/$'
-    | '/_app/mail/_list/$threadId'
-    | '/_app/mail/drafts/$draftId'
-    | '/_app/mail/_list/'
-    | '/_app/mail/drafts/'
+    | '/_app/mail/'
+    | '/_app/mail/$box/$threadId'
+    | '/_app/mail/$box/settings'
+    | '/_app/mail/$box/'
+    | '/_app/mail/$box/drafts/$draftId'
+    | '/_app/mail/$box/drafts/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -267,20 +272,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/mail': {
-      id: '/_app/mail'
-      path: '/mail'
-      fullPath: '/mail'
-      preLoaderRoute: typeof AppMailRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/settings': {
-      id: '/_app/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AppSettingsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/api/draft-file': {
       id: '/api/draft-file'
       path: '/api/draft-file'
@@ -316,12 +307,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/mail/_list': {
-      id: '/_app/mail/_list'
-      path: ''
-      fullPath: '/mail'
-      preLoaderRoute: typeof AppMailListRouteImport
-      parentRoute: typeof AppMailRoute
+    '/_app/mail/': {
+      id: '/_app/mail/'
+      path: '/mail'
+      fullPath: '/mail/'
+      preLoaderRoute: typeof AppMailIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/mail/$box': {
+      id: '/_app/mail/$box'
+      path: '/mail/$box'
+      fullPath: '/mail/$box'
+      preLoaderRoute: typeof AppMailBoxRouteImport
+      parentRoute: typeof AppRoute
     }
     '/api/google/callback': {
       id: '/api/google/callback'
@@ -344,76 +342,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTrpcSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/mail/_list/': {
-      id: '/_app/mail/_list/'
+    '/_app/mail/$box/': {
+      id: '/_app/mail/$box/'
       path: '/'
-      fullPath: '/mail/'
-      preLoaderRoute: typeof AppMailListIndexRouteImport
-      parentRoute: typeof AppMailListRoute
+      fullPath: '/mail/$box/'
+      preLoaderRoute: typeof AppMailBoxIndexRouteImport
+      parentRoute: typeof AppMailBoxRoute
     }
-    '/_app/mail/_list/$threadId': {
-      id: '/_app/mail/_list/$threadId'
+    '/_app/mail/$box/$threadId': {
+      id: '/_app/mail/$box/$threadId'
       path: '/$threadId'
-      fullPath: '/mail/$threadId'
-      preLoaderRoute: typeof AppMailListThreadIdRouteImport
-      parentRoute: typeof AppMailListRoute
+      fullPath: '/mail/$box/$threadId'
+      preLoaderRoute: typeof AppMailBoxThreadIdRouteImport
+      parentRoute: typeof AppMailBoxRoute
     }
-    '/_app/mail/drafts/': {
-      id: '/_app/mail/drafts/'
+    '/_app/mail/$box/settings': {
+      id: '/_app/mail/$box/settings'
+      path: '/settings'
+      fullPath: '/mail/$box/settings'
+      preLoaderRoute: typeof AppMailBoxSettingsRouteImport
+      parentRoute: typeof AppMailBoxRoute
+    }
+    '/_app/mail/$box/drafts/': {
+      id: '/_app/mail/$box/drafts/'
       path: '/drafts'
-      fullPath: '/mail/drafts/'
-      preLoaderRoute: typeof AppMailDraftsIndexRouteImport
-      parentRoute: typeof AppMailRoute
+      fullPath: '/mail/$box/drafts/'
+      preLoaderRoute: typeof AppMailBoxDraftsIndexRouteImport
+      parentRoute: typeof AppMailBoxRoute
     }
-    '/_app/mail/drafts/$draftId': {
-      id: '/_app/mail/drafts/$draftId'
+    '/_app/mail/$box/drafts/$draftId': {
+      id: '/_app/mail/$box/drafts/$draftId'
       path: '/drafts/$draftId'
-      fullPath: '/mail/drafts/$draftId'
-      preLoaderRoute: typeof AppMailDraftsDraftIdRouteImport
-      parentRoute: typeof AppMailRoute
+      fullPath: '/mail/$box/drafts/$draftId'
+      preLoaderRoute: typeof AppMailBoxDraftsDraftIdRouteImport
+      parentRoute: typeof AppMailBoxRoute
     }
   }
 }
 
-interface AppMailListRouteChildren {
-  AppMailListThreadIdRoute: typeof AppMailListThreadIdRoute
-  AppMailListIndexRoute: typeof AppMailListIndexRoute
+interface AppMailBoxRouteChildren {
+  AppMailBoxThreadIdRoute: typeof AppMailBoxThreadIdRoute
+  AppMailBoxSettingsRoute: typeof AppMailBoxSettingsRoute
+  AppMailBoxIndexRoute: typeof AppMailBoxIndexRoute
+  AppMailBoxDraftsDraftIdRoute: typeof AppMailBoxDraftsDraftIdRoute
+  AppMailBoxDraftsIndexRoute: typeof AppMailBoxDraftsIndexRoute
 }
 
-const AppMailListRouteChildren: AppMailListRouteChildren = {
-  AppMailListThreadIdRoute: AppMailListThreadIdRoute,
-  AppMailListIndexRoute: AppMailListIndexRoute,
+const AppMailBoxRouteChildren: AppMailBoxRouteChildren = {
+  AppMailBoxThreadIdRoute: AppMailBoxThreadIdRoute,
+  AppMailBoxSettingsRoute: AppMailBoxSettingsRoute,
+  AppMailBoxIndexRoute: AppMailBoxIndexRoute,
+  AppMailBoxDraftsDraftIdRoute: AppMailBoxDraftsDraftIdRoute,
+  AppMailBoxDraftsIndexRoute: AppMailBoxDraftsIndexRoute,
 }
 
-const AppMailListRouteWithChildren = AppMailListRoute._addFileChildren(
-  AppMailListRouteChildren,
+const AppMailBoxRouteWithChildren = AppMailBoxRoute._addFileChildren(
+  AppMailBoxRouteChildren,
 )
 
-interface AppMailRouteChildren {
-  AppMailListRoute: typeof AppMailListRouteWithChildren
-  AppMailDraftsDraftIdRoute: typeof AppMailDraftsDraftIdRoute
-  AppMailDraftsIndexRoute: typeof AppMailDraftsIndexRoute
-}
-
-const AppMailRouteChildren: AppMailRouteChildren = {
-  AppMailListRoute: AppMailListRouteWithChildren,
-  AppMailDraftsDraftIdRoute: AppMailDraftsDraftIdRoute,
-  AppMailDraftsIndexRoute: AppMailDraftsIndexRoute,
-}
-
-const AppMailRouteWithChildren =
-  AppMailRoute._addFileChildren(AppMailRouteChildren)
-
 interface AppRouteChildren {
-  AppMailRoute: typeof AppMailRouteWithChildren
-  AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppMailBoxRoute: typeof AppMailBoxRouteWithChildren
+  AppMailIndexRoute: typeof AppMailIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppMailRoute: AppMailRouteWithChildren,
-  AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
+  AppMailBoxRoute: AppMailBoxRouteWithChildren,
+  AppMailIndexRoute: AppMailIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

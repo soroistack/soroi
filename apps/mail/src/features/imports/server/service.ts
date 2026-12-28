@@ -82,7 +82,7 @@ export async function startImport(
       state: "uploading",
     })
     .returning();
-  publish(box.id, {});
+  publish(box);
   return importView(row!);
 }
 
@@ -115,7 +115,7 @@ export async function addPart(
     .where(and(eq(mailImport.id, id), eq(mailImport.parts, part)))
     .returning({ id: mailImport.id });
   if (updated && last) {
-    publish(box.id, {});
+    publish(box);
     queueImport(db, id);
   }
   return { parts: part + 1 };
@@ -129,7 +129,7 @@ export async function cancelUpload(db: Db, box: Mailbox, id: string) {
       message: "This file is already uploaded.",
     });
   await dropUpload(db, row);
-  publish(box.id, {});
+  publish(box);
 }
 
 async function dropUpload(db: Db, row: MailImport) {

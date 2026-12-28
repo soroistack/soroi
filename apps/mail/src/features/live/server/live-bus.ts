@@ -1,23 +1,23 @@
 import { EventEmitter } from "node:events";
+import type { Mailbox } from "~/features/mailbox/server/schema";
 
-/** What changed. Without a thread the whole mailbox did, like during an import. */
-export type LiveEvent = { threadId?: string };
-
-// In-process fan-out to the open pages of one mailbox. Mail runs as one process; several would
-// need Postgres LISTEN/NOTIFY instead. The state lives on globalThis, so dev reloads keep one.
+// In-process fan-out to the open pages of one person: every page also shows what is unread at their other
+// addresses. Mail runs as one process; several would need Postgres LISTEN/NOTIFY instead. The state lives
+// on globalThis, so dev reloads keep one.
 const store = globalThis as { mailLiveBus?: EventEmitter };
 const bus = (store.mailLiveBus ??= new EventEmitter().setMaxListeners(0));
 
-export function publish(mailboxId: string, event: LiveEvent) {
-  bus.emit(mailboxId, event);
+/** Something in this mailbox changed. */
+export function publish(box: Pick<Mailbox, "userId" | "number">) {
+  bus.emit(box.userId, { box: box.number });
 }
 
 export function subscribe(
-  mailboxId: string,
-  listener: (event: LiveEvent) => void,
+  userId: string,
+  listener: (event: { box: number }) => void,
 ) {
-  bus.on(mailboxId, listener);
+  bus.on(userId, listener);
   return () => {
-    bus.off(mailboxId, listener);
+    bus.off(userId, listener);
   };
 }

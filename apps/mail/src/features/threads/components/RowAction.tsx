@@ -14,8 +14,9 @@ export function RowAction({
       type="button"
       title={label}
       aria-label={label}
+      tabIndex={-1}
       onClick={onClick}
-      className="text-fg-muted hover:text-fg hover:bg-surface rounded-chip grid size-7 cursor-pointer place-items-center transition-colors"
+      className="text-fg-muted hover:text-fg hover:bg-raised rounded-chip grid size-7 cursor-pointer place-items-center transition-colors"
     >
       <Icon className="size-4" />
     </button>

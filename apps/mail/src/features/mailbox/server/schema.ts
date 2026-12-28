@@ -1,14 +1,17 @@
 import type { Stored } from "@soroi/encryption";
-import { text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { integer, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { mailSchema } from "~/platform/mail-schema";
 
-/** One person in one workspace. Nobody else reads it, workspace owners neither. */
+/** One e-mail address of one person. Nobody else reads it. */
 export const mailbox = mailSchema.table(
   "mailbox",
   {
     id: uuid().primaryKey(),
-    workspaceId: uuid().notNull(),
     userId: uuid().notNull(),
+    // 1 to 9: the place in the address of the page, and the key that opens it.
+    number: integer().notNull(),
+    // The person's own address, like mari.tamm@gmail.com.
+    address: text().$type<Stored<string>>().notNull(),
     // The secret part of the forwarding address: <inbound_name>@MAIL_INBOUND_DOMAIN.
     inboundName: text().notNull().unique(),
     // Hashes the Message-IDs, subjects and label names that SQL must look up.
@@ -22,7 +25,7 @@ export const mailbox = mailSchema.table(
     lastInboundAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [unique().on(table.workspaceId, table.userId)],
+  (table) => [unique().on(table.userId, table.number)],
 );
 
 export type Mailbox = typeof mailbox.$inferSelect;

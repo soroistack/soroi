@@ -12,6 +12,8 @@ export const FAKE_PERSON = {
   email: "mari.tamm@gmail.example",
   name: "Mari Tamm",
 };
+/** The seeded mailboxes are connected with this one, also after a restart. */
+export const SEED_TOKEN = "1//seed";
 const SEND_SCOPE = "https://www.googleapis.com/auth/gmail.send";
 
 interface SentMail {
@@ -21,6 +23,7 @@ interface SentMail {
 }
 
 interface Grant {
+  email: string;
   redirectUri: string;
   challenge: string;
   scope: string;
@@ -132,7 +135,7 @@ export async function startFakeGoogle(
       .join("");
     return page(
       response,
-      `<h1>Fake Google</h1><p>Soroi Mail wants to access the account <b>${FAKE_PERSON.email}</b>.</p><form action="/fake/consent">${hidden}<p><label><input type="checkbox" name="send" value="1" checked> Send email on your behalf</label></p><button name="answer" value="allow">Continue</button><button name="answer" value="deny">Cancel</button></form>`,
+      `<h1>Fake Google</h1><p>Soroi Mail wants to access your account.</p><form action="/fake/consent">${hidden}<p><label>Account <input name="email" value="${escape(query.get("login_hint") ?? FAKE_PERSON.email)}" size="32"></label></p><p><label><input type="checkbox" name="send" value="1" checked> Send email on your behalf</label></p><button name="answer" value="allow">Continue</button><button name="answer" value="deny">Cancel</button></form>`,
     );
   }
 
@@ -143,6 +146,7 @@ export async function startFakeGoogle(
       const code = `4/${randomBytes(16).toString("base64url")}`;
       const asked = (query.get("scope") ?? "").split(" ");
       grants.set(code, {
+        email: query.get("email") ?? FAKE_PERSON.email,
         redirectUri: query.get("redirect_uri") ?? "",
         challenge: query.get("code_challenge") ?? "",
         scope: asked
@@ -163,7 +167,8 @@ export async function startFakeGoogle(
       return json(response, 401, { error: "invalid_client" });
     const access = `ya29.${randomBytes(16).toString("base64url")}`;
     if (form.get("grant_type") === "refresh_token") {
-      if (!refreshTokens.has(form.get("refresh_token") ?? ""))
+      const refresh = form.get("refresh_token") ?? "";
+      if (!refreshTokens.has(refresh) && refresh !== SEED_TOKEN)
         return json(response, 400, {
           error: "invalid_grant",
           error_description: "Token has been expired or revoked.",
@@ -191,9 +196,9 @@ export async function startFakeGoogle(
     const refresh = `1//${randomBytes(16).toString("base64url")}`;
     refreshTokens.add(refresh);
     accessTokens.add(access);
-    const claims = Buffer.from(JSON.stringify(FAKE_PERSON)).toString(
-      "base64url",
-    );
+    const claims = Buffer.from(
+      JSON.stringify({ ...FAKE_PERSON, email: grant.email }),
+    ).toString("base64url");
     return json(response, 200, {
       access_token: access,
       expires_in: 3599,

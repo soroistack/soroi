@@ -1,5 +1,5 @@
 {
-  "id": "eee87c41-bce8-4d3e-9e0c-86804dad085f",
+  "id": "a5dbd9c5-43c3-4911-9b42-9a5f117fcbfb",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -312,15 +312,21 @@
           "primaryKey": true,
           "notNull": true
         },
-        "workspace_id": {
-          "name": "workspace_id",
+        "user_id": {
+          "name": "user_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
+        "number": {
+          "name": "number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address": {
+          "name": "address",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
@@ -379,12 +385,12 @@
             "inbound_name"
           ]
         },
-        "mailbox_workspaceId_userId_unique": {
-          "name": "mailbox_workspaceId_userId_unique",
+        "mailbox_userId_number_unique": {
+          "name": "mailbox_userId_number_unique",
           "nullsNotDistinct": false,
           "columns": [
-            "workspace_id",
-            "user_id"
+            "user_id",
+            "number"
           ]
         }
       },

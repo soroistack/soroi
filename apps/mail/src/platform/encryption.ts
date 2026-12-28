@@ -13,7 +13,7 @@ export const keys = keysFromEnv(process.env, "MAIL_ENCRYPTION_KEYS");
 
 // Every sealed column. The seal holds the table, the column and the row id.
 export const SEALED = {
-  mailbox: ["lookup_key", "google", "forwarding"],
+  mailbox: ["address", "lookup_key", "google", "forwarding"],
   thread: ["head"],
   message: ["head", "text", "html", "files"],
   label: ["name"],

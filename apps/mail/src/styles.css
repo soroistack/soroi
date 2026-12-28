@@ -5,13 +5,20 @@
 @import "@fontsource-variable/jetbrains-mono";
 
 /* The Soroi theme comes from @soroi/ui. Mail adds an ink blue accent. */
+/* No lines anywhere: the shared header, menus and dialogs lose theirs too. */
 :root {
+  --line: transparent;
+  --line-strong: transparent;
+  --grid-line: transparent;
   --accent: oklch(0.47 0.12 238);
   --accent-ink: oklch(0.98 0.015 238);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
+    --line: transparent;
+    --line-strong: transparent;
+    --grid-line: transparent;
     --accent: oklch(0.8 0.1 232);
     --accent-ink: oklch(0.2 0.04 238);
   }
@@ -22,4 +29,8 @@ select option,
 select optgroup {
   background-color: var(--surface);
   color: var(--fg);
+}
+
+* {
+  scrollbar-color: color-mix(in oklch, var(--fg) 20%, transparent) transparent;
 }

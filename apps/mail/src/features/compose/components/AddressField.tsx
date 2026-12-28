@@ -1,5 +1,3 @@
-import { cn, inputClasses } from "@soroi/ui";
-
 export function AddressField({
   label,
   value,
@@ -12,7 +10,7 @@ export function AddressField({
   autoFocus?: boolean;
 }) {
   return (
-    <label className="flex items-center gap-2">
+    <label className="focus-within:bg-accent/12 rounded-control flex items-center gap-2 px-3 transition-colors">
       <span className="text-fg-subtle w-9 shrink-0 text-sm">{label}</span>
       <input
         type="text"
@@ -21,7 +19,7 @@ export function AddressField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         autoFocus={autoFocus}
-        className={cn(inputClasses, "h-9")}
+        className="h-9 w-full min-w-0 text-sm outline-none"
       />
     </label>
   );

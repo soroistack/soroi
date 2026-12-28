@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { buttonVariants, ConfirmButton } from "@soroi/ui";
 import {
   useMutation,
@@ -6,14 +7,21 @@ import {
 } from "@tanstack/react-query";
 import { useSearch } from "@tanstack/react-router";
 import { SettingsSection } from "~/features/mailbox/components/SettingsSection";
+import { useBox } from "~/features/mailbox/components/use-box";
 import { GOOGLE_RESULTS } from "~/features/mailbox/google-results";
+import { KeyHint } from "~/features/shortcuts/components/KeyHint";
+import { useKeys } from "~/features/shortcuts/use-keys";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function SendingSection() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const { google: result } = useSearch({ from: "/_app/settings" });
-  const { data: setup } = useSuspenseQuery(trpc.mailbox.setup.queryOptions());
+  const box = useBox();
+  const link = useRef<HTMLAnchorElement>(null);
+  const { google: result } = useSearch({ from: "/_app/mail/$box/settings" });
+  const { data: setup } = useSuspenseQuery(
+    trpc.mailbox.setup.queryOptions({ box }),
+  );
   const disconnect = useMutation(
     trpc.mailbox.disconnectGoogle.mutationOptions({
       onSuccess: () =>
@@ -22,6 +30,10 @@ export function SendingSection() {
   );
   const { google } = setup;
   const working = google && !google.lost;
+  useKeys({
+    connect:
+      !working && setup.googleReady ? () => link.current?.click() : undefined,
+  });
   return (
     <SettingsSection
       title="Sending"
@@ -53,10 +65,12 @@ export function SendingSection() {
       <div className="flex flex-wrap items-center gap-2">
         {working ? null : setup.googleReady ? (
           <a
-            href="/api/google/connect"
+            ref={link}
+            href={`/api/google/connect?box=${box}`}
             className={buttonVariants({ variant: "primary" })}
           >
             Connect Gmail
+            <KeyHint id="connect" />
           </a>
         ) : (
           <p className="text-fg-muted text-sm">
@@ -67,8 +81,9 @@ export function SendingSection() {
           <ConfirmButton
             confirmLabel="Disconnect"
             variant="ghost"
+            className={working ? "-ml-4" : undefined}
             loading={disconnect.isPending}
-            onConfirm={() => disconnect.mutate()}
+            onConfirm={() => disconnect.mutate({ box })}
           >
             Disconnect
           </ConfirmButton>

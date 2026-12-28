@@ -19,7 +19,7 @@ import {
   parseMessage,
 } from "~/features/inbound/server/parse-mail";
 import { publish } from "~/features/live/server/live-bus";
-import { forwardingOf, googleOf } from "~/features/mailbox/server/service";
+import { googleOf, ownAddresses } from "~/features/mailbox/server/service";
 import {
   blobStore,
   getSealed,
@@ -135,7 +135,6 @@ export async function createDraft(
   let attachments: { name: string; type: string; bytes: Buffer }[] = [];
   if (input.mode && input.messageId) {
     const original = await requireMessage(db, box, input.messageId);
-    const own = [googleOf(box)?.email, forwardingOf(box)?.email];
     content = draftFrom(
       input.mode,
       {
@@ -144,7 +143,7 @@ export async function createDraft(
         at: original.at,
         outgoing: original.outgoing,
       },
-      new Set(own.filter((address) => address !== undefined)),
+      ownAddresses(box),
       input.timeZone ?? "UTC",
     );
     if (input.mode === "forward") {
@@ -174,7 +173,7 @@ export async function createDraft(
     replyToId,
   });
   for (const file of attachments) await addDraftFile(db, box, id, file);
-  publish(box.id, {});
+  publish(box);
   return id;
 }
 
@@ -199,7 +198,7 @@ export async function deleteDraft(db: Db, box: Mailbox, id: string) {
   const files = await filesOf(db, [id]);
   await db.delete(draft).where(eq(draft.id, id));
   for (const file of files) await blobStore().remove(fileKey(box, file.id));
-  publish(box.id, {});
+  publish(box);
 }
 
 export async function addDraftFile(

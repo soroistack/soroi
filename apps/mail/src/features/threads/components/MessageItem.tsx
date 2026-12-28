@@ -1,5 +1,4 @@
 import type { MessageView } from "~/features/threads/server/service";
-import { useState } from "react";
 import { Avatar, cn } from "@soroi/ui";
 import { ShieldAlert } from "lucide-react";
 import { FileList } from "~/features/attachments/components/FileList";
@@ -11,21 +10,36 @@ import { MessagePeople } from "~/features/threads/components/MessagePeople";
 
 export function MessageItem({
   item,
-  startsOpen,
+  open,
+  current,
+  images,
+  onShowImages,
+  onToggle,
 }: {
   item: MessageView;
-  startsOpen: boolean;
+  open: boolean;
+  /** The one that the message keys act on. */
+  current: boolean;
+  images: boolean;
+  onShowImages: () => void;
+  onToggle: () => void;
 }) {
-  const [open, setOpen] = useState(startsOpen);
   const { timeZone } = useSession();
   const { from } = item.head;
   return (
-    <article className="bg-surface/70 rounded-panel">
+    <article
+      id={`message-${item.id}`}
+      aria-current={current || undefined}
+      className={cn(
+        "rounded-panel transition-colors",
+        current && "bg-surface/70",
+      )}
+    >
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
-        className="hover:bg-raised/40 rounded-panel flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors"
+        onClick={onToggle}
+        className="hover:bg-raised/40 rounded-panel flex w-full cursor-pointer items-center gap-3 px-3 py-3 text-left transition-colors sm:px-4"
       >
         <Avatar
           name={from.name || null}
@@ -51,20 +65,29 @@ export function MessageItem({
           {shortStamp(item.at, timeZone)}
         </span>
       </button>
-      <div className={cn("flex-col gap-3 px-4 pb-4", open ? "flex" : "hidden")}>
-        <MessagePeople head={item.head} />
-        {item.senderCheck === "fail" ? (
-          <p className="bg-danger/12 rounded-control flex items-start gap-2 px-3 py-2 text-sm">
-            <ShieldAlert className="text-danger mt-0.5 size-4 shrink-0" />
-            We could not confirm that this mail really comes from{" "}
-            {from.address.split("@")[1] || "its sender"}. Be careful with its
-            links and files.
-          </p>
-        ) : null}
-        {open && item.hasHtml ? <MailFrame messageId={item.id} /> : null}
-        {item.hasHtml ? null : <MailText text={item.text} />}
-        <FileList messageId={item.id} files={item.files} />
-      </div>
+      {open ? (
+        <div className="flex flex-col gap-3 px-3 pb-5 sm:pr-4 sm:pl-15">
+          <MessagePeople head={item.head} />
+          {item.senderCheck === "fail" ? (
+            <p className="bg-danger/12 rounded-control flex items-start gap-2 px-3 py-2 text-sm">
+              <ShieldAlert className="text-danger mt-0.5 size-4 shrink-0" />
+              We could not confirm that this mail really comes from{" "}
+              {from.address.split("@")[1] || "its sender"}. Be careful with its
+              links and files.
+            </p>
+          ) : null}
+          {item.hasHtml ? (
+            <MailFrame
+              messageId={item.id}
+              images={images}
+              onShowImages={onShowImages}
+            />
+          ) : (
+            <MailText text={item.text} />
+          )}
+          <FileList messageId={item.id} files={item.files} />
+        </div>
+      ) : null}
     </article>
   );
 }

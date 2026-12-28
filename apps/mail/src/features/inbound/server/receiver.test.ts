@@ -123,7 +123,7 @@ describe("mail receiver", () => {
     expect(sauna[0]).toMatchObject({ messages: 2, unread: 2 });
   });
 
-  it("refuses unknown addresses and people who left the workspace", async () => {
+  it("refuses unknown addresses and people whose account is gone", async () => {
     const left = await people.box("peeter");
     await people.leave("peeter");
     for (const to of [

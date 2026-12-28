@@ -1,11 +1,16 @@
+import type { ListState } from "~/features/threads/components/list-state";
+import { useState } from "react";
 import { Outlet } from "@tanstack/react-router";
-import { FolderBar } from "~/features/threads/components/FolderBar";
+import {
+  EMPTY_LIST,
+  ListStateContext,
+} from "~/features/threads/components/list-state";
 
 export function MailLayout() {
+  const [state, setState] = useState<ListState>(EMPTY_LIST);
   return (
-    <div className="flex min-h-0 min-w-0 flex-1">
-      <FolderBar />
+    <ListStateContext value={{ state, setState }}>
       <Outlet />
-    </div>
+    </ListStateContext>
   );
 }

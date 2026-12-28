@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Button, buttonVariants } from "@soroi/ui";
 import { Check, Copy } from "lucide-react";
 import { SettingsSection } from "~/features/mailbox/components/SettingsSection";
+import { softButton } from "~/features/shell/look";
+import { KeyHint } from "~/features/shortcuts/components/KeyHint";
+import { useKeys } from "~/features/shortcuts/use-keys";
 import { accountUrl } from "~/platform/account-links";
 
 const PROMPT =
@@ -9,6 +12,11 @@ const PROMPT =
 
 export function AgentSection() {
   const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    await navigator.clipboard.writeText(PROMPT);
+    setCopied(true);
+  };
+  useKeys({ copyPrompt: () => void copy() });
   return (
     <SettingsSection
       title="Your agent"
@@ -16,14 +24,10 @@ export function AgentSection() {
     >
       <p className="bg-raised/60 rounded-control px-4 py-3 text-sm">{PROMPT}</p>
       <div className="flex flex-wrap gap-2">
-        <Button
-          onClick={async () => {
-            await navigator.clipboard.writeText(PROMPT);
-            setCopied(true);
-          }}
-        >
+        <Button className={softButton} onClick={() => void copy()}>
           {copied ? <Check /> : <Copy />}
           {copied ? "Copied" : "Copy prompt"}
+          <KeyHint id="copyPrompt" />
         </Button>
         <a
           href={accountUrl("/agents")}

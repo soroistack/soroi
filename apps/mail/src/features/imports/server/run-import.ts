@@ -10,7 +10,7 @@ import { mailImport } from "~/features/imports/server/schema";
 import { hexId, parseMessage } from "~/features/inbound/server/parse-mail";
 import { publish } from "~/features/live/server/live-bus";
 import { mailbox } from "~/features/mailbox/server/schema";
-import { forwardingOf, googleOf } from "~/features/mailbox/server/service";
+import { ownAddresses } from "~/features/mailbox/server/service";
 import { blobStore, getSealed } from "~/features/storage/server/blob-store";
 import { fileMessage } from "~/features/threads/server/file-message";
 
@@ -77,11 +77,7 @@ export async function runImport(db: Db, id: string) {
     .where(eq(mailImport.id, id));
   if (!found || found.import.state !== "running") return;
   const { import: row, mailbox: box } = found;
-  const own = new Set(
-    [googleOf(box)?.email, forwardingOf(box)?.email].filter(
-      (address) => address !== undefined,
-    ),
-  );
+  const own = ownAddresses(box);
   const { added, duplicates, skipped, readBytes } = row;
   const progress = { added, duplicates, skipped, readBytes };
   const save = async (state: MailImport["state"]) => {
@@ -89,7 +85,7 @@ export async function runImport(db: Db, id: string) {
       .update(mailImport)
       .set({ ...progress, state })
       .where(eq(mailImport.id, id));
-    publish(box.id, {});
+    publish(box);
   };
   try {
     let sinceSave = 0;

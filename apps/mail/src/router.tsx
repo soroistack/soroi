@@ -26,6 +26,8 @@ export function getRouter() {
     defaultNotFoundComponent: NotFound,
     defaultErrorComponent: ErrorPage,
     scrollRestoration: true,
+    // Without this the next mail opens as far down as the last one was.
+    scrollToTopSelectors: ["[data-page]"],
     Wrap: (props) => (
       <TRPCProvider
         trpcClient={trpcClient}

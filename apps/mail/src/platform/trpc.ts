@@ -1,7 +1,7 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { z, ZodError } from "zod/v4";
-import { ensureMailbox } from "~/features/mailbox/server/service";
+import { ownMailbox } from "~/features/mailbox/server/service";
 import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
 
@@ -42,18 +42,10 @@ export const userProcedure = publicProcedure.use(async ({ next }) => {
   return next({ ctx: { user } });
 });
 
-// Every procedure works on the person's own mailbox in the open workspace. No input ever names a mailbox.
-export const mailboxProcedure = userProcedure.use(async ({ ctx, next }) => {
-  const current = await auth.workspaces.current();
-  if (!current) {
-    throw new TRPCError({
-      code: "FORBIDDEN",
-      message: "Pick a workspace first.",
-    });
-  }
-  const mailbox = await ensureMailbox(ctx.db, {
-    workspaceId: current.workspace.id,
-    userId: ctx.user.id,
-  });
-  return next({ ctx: { mailbox } });
-});
+// Every procedure works on one of the person's own mailboxes. The input names it by its number, which
+// means nothing for anyone else.
+export const mailboxProcedure = userProcedure
+  .input(z.object({ box: z.number().int() }))
+  .use(async ({ ctx, input, next }) =>
+    next({ ctx: { mailbox: await ownMailbox(ctx.db, ctx.user, input.box) } }),
+  );

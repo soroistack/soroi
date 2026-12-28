@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { useBox } from "~/features/mailbox/components/use-box";
 import { useSession } from "~/features/session/components/use-session";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -9,18 +10,17 @@ export function useCreateDraft() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const box = useBox();
   const { timeZone } = useSession();
   const create = useMutation(
     trpc.drafts.create.mutationOptions({
       onSuccess: async ({ id }, input) => {
-        await Promise.all([
-          queryClient.invalidateQueries(trpc.drafts.pathFilter()),
-          queryClient.invalidateQueries(trpc.threads.counts.pathFilter()),
-        ]);
+        void queryClient.invalidateQueries(trpc.drafts.pathFilter());
+        void queryClient.invalidateQueries(trpc.threads.counts.pathFilter());
         if (!input.mode || input.mode === "forward")
           await navigate({
-            to: "/mail/drafts/$draftId",
-            params: { draftId: id },
+            to: "/mail/$box/drafts/$draftId",
+            params: { box: String(input.box), draftId: id },
           });
       },
       onError: (error) => toast.error(error.message),
@@ -28,7 +28,15 @@ export function useCreateDraft() {
   );
   return {
     isPending: create.isPending,
-    mutate: (input: Omit<Parameters<typeof create.mutate>[0], "timeZone">) =>
-      create.mutate({ ...input, timeZone }),
+    start: (
+      input: Omit<Parameters<typeof create.mutate>[0], "timeZone" | "box">,
+      onStarted?: (id: string) => void,
+    ) => {
+      if (create.isPending) return;
+      create.mutate(
+        { ...input, box, timeZone },
+        { onSuccess: ({ id }) => onStarted?.(id) },
+      );
+    },
   };
 }

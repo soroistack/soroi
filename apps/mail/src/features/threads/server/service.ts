@@ -56,6 +56,8 @@ export interface ThreadView {
   hasFiles: boolean;
   at: Date;
   labels: LabelView[];
+  /** An answer waits here, for example one an agent wrote. */
+  hasDraft: boolean;
 }
 
 export interface FileView {
@@ -126,11 +128,15 @@ export async function threadViews(
   rows: Thread[],
 ): Promise<ThreadView[]> {
   if (rows.length === 0) return [];
-  const labelsOf = await labelsOfThreads(
-    db,
-    box,
-    rows.map((row) => row.id),
-  );
+  const ids = rows.map((row) => row.id);
+  const [labelsOf, drafts] = await Promise.all([
+    labelsOfThreads(db, box, ids),
+    db
+      .select({ threadId: message.threadId })
+      .from(draft)
+      .innerJoin(message, eq(message.id, draft.replyToId))
+      .where(and(eq(draft.mailboxId, box.id), inArray(message.threadId, ids))),
+  ]);
   return rows.map((row) => {
     let head;
     try {
@@ -153,6 +159,7 @@ export async function threadViews(
       hasFiles: row.hasFiles,
       at: row.lastMessageAt,
       labels: labelsOf(row.id),
+      hasDraft: drafts.some((item) => item.threadId === row.id),
     };
   });
 }
@@ -359,7 +366,7 @@ export async function updateThreads(
           ),
         );
   });
-  publish(box.id, ids.length === 1 ? { threadId: ids[0] } : {});
+  publish(box);
 }
 
 /** Deletes for good. Only from the trash, so one wrong click never loses a mail. */
@@ -377,12 +384,12 @@ export async function deleteThreads(db: Db, box: Mailbox, ids: string[]) {
   await db.delete(thread).where(inArray(thread.id, ids));
   // Rows go first: a file that stays behind is only an orphan.
   for (const row of messages) await blobStore().remove(rawKey(row));
-  publish(box.id, {});
+  publish(box);
 }
 
 export async function createLabel(db: Db, box: Mailbox, name: string) {
   const row = await ensureLabel(db, box, lookupHasher(box), name.trim());
-  publish(box.id, {});
+  publish(box);
   return { id: row.id, name: open("mail.label.name", row.id, row.name) };
 }
 
@@ -407,11 +414,11 @@ export async function renameLabel(
     .update(label)
     .set({ name: seal("mail.label.name", id, name.trim()), nameKey })
     .where(eq(label.id, id));
-  publish(box.id, {});
+  publish(box);
 }
 
 export async function deleteLabel(db: Db, box: Mailbox, id: string) {
   await requireLabels(db, box, [id]);
   await db.delete(label).where(eq(label.id, id));
-  publish(box.id, {});
+  publish(box);
 }

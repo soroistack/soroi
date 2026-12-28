@@ -33,8 +33,9 @@ CREATE TABLE "mail"."import" (
 --> statement-breakpoint
 CREATE TABLE "mail"."mailbox" (
 	"id" uuid PRIMARY KEY NOT NULL,
-	"workspace_id" uuid NOT NULL,
 	"user_id" uuid NOT NULL,
+	"number" integer NOT NULL,
+	"address" text NOT NULL,
 	"inbound_name" text NOT NULL,
 	"lookup_key" text NOT NULL,
 	"google" text,
@@ -43,7 +44,7 @@ CREATE TABLE "mail"."mailbox" (
 	"last_inbound_at" timestamp with time zone,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "mailbox_inboundName_unique" UNIQUE("inbound_name"),
-	CONSTRAINT "mailbox_workspaceId_userId_unique" UNIQUE("workspace_id","user_id")
+	CONSTRAINT "mailbox_userId_number_unique" UNIQUE("user_id","number")
 );
 --> statement-breakpoint
 CREATE TABLE "mail"."label" (

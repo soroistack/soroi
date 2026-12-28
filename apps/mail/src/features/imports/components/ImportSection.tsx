@@ -11,15 +11,22 @@ import { fileSize } from "~/features/attachments/file-size";
 import { ImportRow } from "~/features/imports/components/ImportRow";
 import { uploadMbox } from "~/features/imports/upload-mbox";
 import { SettingsSection } from "~/features/mailbox/components/SettingsSection";
+import { useBox } from "~/features/mailbox/components/use-box";
+import { softButton } from "~/features/shell/look";
+import { KeyHint } from "~/features/shortcuts/components/KeyHint";
+import { useKeys } from "~/features/shortcuts/use-keys";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function ImportSection() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const box = useBox();
   const picker = useRef<HTMLInputElement>(null);
-  const { data: imports } = useSuspenseQuery(trpc.imports.list.queryOptions());
+  const { data: imports } = useSuspenseQuery(
+    trpc.imports.list.queryOptions({ box }),
+  );
   const { data: storage } = useSuspenseQuery(
-    trpc.mailbox.storage.queryOptions(),
+    trpc.mailbox.storage.queryOptions({ box }),
   );
   const refresh = () =>
     void queryClient.invalidateQueries(trpc.imports.pathFilter());
@@ -29,14 +36,16 @@ export function ImportSection() {
   const upload = async (file: File) => {
     try {
       const started = await start.mutateAsync({
+        box,
         name: file.name,
         size: file.size,
       });
-      await uploadMbox(file, started, refresh);
+      await uploadMbox(box, file, started, refresh);
     } catch (error) {
       toast.error((error as Error).message);
     }
   };
+  useKeys({ importFile: () => picker.current?.click() });
   return (
     <SettingsSection
       title="Old mail"
@@ -76,11 +85,13 @@ export function ImportSection() {
       />
       <div className="flex flex-wrap items-center gap-3">
         <Button
+          className={softButton}
           loading={start.isPending}
           onClick={() => picker.current?.click()}
         >
           <Upload />
           Import an .mbox file
+          <KeyHint id="importFile" />
         </Button>
         <span className="text-fg-subtle text-sm">
           {fileSize(storage.used)} of {fileSize(storage.quota)} used

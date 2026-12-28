@@ -1,11 +1,17 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Mailbox } from "~/features/mailbox/server/schema";
 import type { GoogleAccount } from "~/features/mailbox/server/service";
+import { eq } from "drizzle-orm";
 import { forgetAccessToken } from "~/features/google/server/gmail";
 import { googleUrl } from "~/features/google/server/hosts";
 import { publish } from "~/features/live/server/live-bus";
 import { requestMailbox } from "~/features/mailbox/server/request-mailbox";
-import { googleOf, setGoogle } from "~/features/mailbox/server/service";
+import { mailbox } from "~/features/mailbox/server/schema";
+import {
+  addressOf,
+  googleOf,
+  setGoogle,
+} from "~/features/mailbox/server/service";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
@@ -25,16 +31,16 @@ function cookie(value: string, maxAge: number) {
   return `${COOKIE}=${value}; Path=/api/google; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
 }
 
-function back(headers: Headers, result: string) {
-  headers.set("location", `/settings?google=${result}`);
+function back(headers: Headers, box: Mailbox, result: string) {
+  headers.set("location", `/mail/${box.number}/settings?google=${result}`);
   headers.append("set-cookie", cookie("", 0));
   return new Response(null, { status: 302, headers });
 }
 
-/** GET /api/google/connect: sends the person to Google's consent page. */
+/** GET /api/google/connect?box=<number>: sends the person to Google's consent page. */
 export async function startGoogle(request: Request) {
-  const { mailbox, headers } = await requestMailbox(request);
-  if (!mailbox || !googleReady())
+  const { mailbox: box, headers } = await requestMailbox(request);
+  if (!box || !googleReady())
     return new Response("Not found", { status: 404, headers });
   const state = randomBytes(24).toString("base64url");
   const verifier = randomBytes(32).toString("base64url");
@@ -47,12 +53,14 @@ export async function startGoogle(request: Request) {
     // Without these two Google gives no refresh token on a second connect.
     access_type: "offline",
     prompt: "consent",
+    // Google opens with this account picked, not with the first one in the browser.
+    login_hint: addressOf(box),
     code_challenge: createHash("sha256").update(verifier).digest("base64url"),
     code_challenge_method: "S256",
   });
   headers.append(
     "set-cookie",
-    cookie(`${state}.${verifier}.${mailbox.id}`, 600),
+    cookie(`${state}.${verifier}.${box.number}`, 600),
   );
   headers.set(
     "location",
@@ -66,33 +74,42 @@ const same = (a: string, b: string) =>
 
 /** GET /api/google/callback: Google sends the person back here with a code. */
 export async function finishGoogle(request: Request) {
-  const { mailbox, headers } = await requestMailbox(request);
-  if (!mailbox) return new Response("Not found", { status: 404, headers });
   const query = new URL(request.url).searchParams;
   const saved = new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`).exec(
     request.headers.get("cookie") ?? "",
   )?.[1];
-  const [state = "", verifier = "", mailboxId = ""] = saved?.split(".") ?? [];
-  // The mailbox is checked too: the person may have switched workspaces on another tab.
-  if (
-    !state ||
-    !same(state, query.get("state") ?? "") ||
-    mailboxId !== mailbox.id
-  )
-    return back(headers, "expired");
+  const [state = "", verifier = "", number = "1"] = saved?.split(".") ?? [];
+  // Only a number of the signed-in person's own mailboxes finds one.
+  const { mailbox: box, headers } = await requestMailbox(
+    request,
+    Number(number),
+  );
+  if (!box) return new Response("Not found", { status: 404, headers });
+  if (!state || !same(state, query.get("state") ?? ""))
+    return back(headers, box, "expired");
   const code = query.get("code");
-  if (!code) return back(headers, "denied");
+  if (!code) return back(headers, box, "denied");
   try {
     const account = await exchange(code, verifier);
-    if (!account) return back(headers, "missing");
-    await setGoogle(db, mailbox, account);
-    forgetAccessToken(mailbox);
-    publish(mailbox.id, {});
-    return back(headers, "connected");
+    if (!account) return back(headers, box, "missing");
+    if (await hasOther(box, account.email)) return back(headers, box, "other");
+    await setGoogle(db, box, account);
+    forgetAccessToken(box);
+    publish(box);
+    return back(headers, box, "connected");
   } catch (error) {
     console.error("Connecting Google failed", error);
-    return back(headers, "failed");
+    return back(headers, box, "failed");
   }
+}
+
+/** Whether another mailbox of the person already has this address. */
+async function hasOther(box: Mailbox, address: string) {
+  const own = await db
+    .select()
+    .from(mailbox)
+    .where(eq(mailbox.userId, box.userId));
+  return own.some((item) => item.id !== box.id && addressOf(item) === address);
 }
 
 /** Null when the person did not tick the box for sending. */
@@ -143,7 +160,7 @@ export async function disconnectGoogle(box: Mailbox) {
   if (!account) return;
   await setGoogle(db, box, null);
   forgetAccessToken(box);
-  publish(box.id, {});
+  publish(box);
   const answer = await fetch(
     googleUrl("https://oauth2.googleapis.com/revoke"),
     {

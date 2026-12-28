@@ -1,25 +1,32 @@
 import { TRPCError } from "@trpc/server";
-import { ensureMailbox } from "~/features/mailbox/server/service";
+import { ownMailboxes } from "~/features/mailbox/server/service";
 import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
 
 /**
- * The signed-in person's own mailbox for a plain HTTP request. It reads the session from the request
- * itself, so it works outside a TanStack request too. `headers` may renew the cookie: put them on the response.
+ * The signed-in person's mailbox for a plain HTTP request, by the number in `?box=`. It reads the session
+ * from the request itself, so it works outside a TanStack request too. `headers` may renew the cookie:
+ * put them on the response.
  */
-export async function requestMailbox(request: Request) {
+export async function requestMailbox(
+  request: Request,
+  number = Number(new URL(request.url).searchParams.get("box")),
+) {
+  const { user, headers } = await requestUser(request);
+  const boxes = user ? await ownMailboxes(db, user) : [];
+  return {
+    mailbox: boxes.find((box) => box.number === number) ?? null,
+    headers,
+  };
+}
+
+export async function requestUser(request: Request) {
   const headers = new Headers();
   const api = auth.withRequest(request);
   const user = await api.user();
   for (const cookie of api.headers.getSetCookie())
     headers.append("set-cookie", cookie);
-  const current = user && (await api.workspaces.current());
-  if (!user || !current) return { mailbox: null, headers };
-  const mailbox = await ensureMailbox(db, {
-    workspaceId: current.workspace.id,
-    userId: user.id,
-  });
-  return { mailbox, headers };
+  return { user, headers };
 }
 
 const STATUS: Partial<Record<TRPCError["code"], number>> = {

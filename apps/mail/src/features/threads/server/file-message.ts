@@ -344,7 +344,7 @@ export async function fileMessage(
     throw error;
   }
   if (!result.added) await blobStore().remove(key);
-  publish(box.id, { threadId: result.threadId });
+  publish(box);
   return result;
 }
 

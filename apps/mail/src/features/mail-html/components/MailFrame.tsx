@@ -1,20 +1,33 @@
 import { useRef, useState } from "react";
 import { Button } from "@soroi/ui";
 import { ImageOff } from "lucide-react";
+import { useBox } from "~/features/mailbox/components/use-box";
+import { onPress } from "~/features/shortcuts/bindings";
+import { KeyHint } from "~/features/shortcuts/components/KeyHint";
 
 // The sandbox has no allow-scripts, so nothing in the mail runs. allow-same-origin only lets this page
 // read the height and the number of blocked images.
 const SANDBOX = "allow-same-origin allow-popups allow-popups-to-escape-sandbox";
 const MAX_HEIGHT = 20_000;
 
-export function MailFrame({ messageId }: { messageId: string }) {
+export function MailFrame({
+  messageId,
+  images,
+  onShowImages,
+}: {
+  messageId: string;
+  images: boolean;
+  onShowImages: () => void;
+}) {
+  const box = useBox();
   const frame = useRef<HTMLIFrameElement>(null);
-  const [images, setImages] = useState(false);
   const [height, setHeight] = useState(160);
   const [blocked, setBlocked] = useState(0);
   const measure = () => {
     const page = frame.current?.contentDocument;
     if (!page?.body) return;
+    // A click into the mail moves the keys into the frame. They still belong to the page around it.
+    page.addEventListener("keydown", onPress);
     setBlocked(
       Number(
         page
@@ -35,8 +48,9 @@ export function MailFrame({ messageId }: { messageId: string }) {
             Images are off. Loading them tells the sender that you opened this
             mail.
           </span>
-          <Button size="sm" variant="ghost" onClick={() => setImages(true)}>
+          <Button size="sm" variant="ghost" onClick={onShowImages}>
             Show images
+            <KeyHint id="images" />
           </Button>
         </div>
       ) : null}
@@ -44,7 +58,7 @@ export function MailFrame({ messageId }: { messageId: string }) {
         ref={frame}
         key={String(images)}
         title="Mail"
-        src={`/api/mail-html/${messageId}${images ? "?images=1" : ""}`}
+        src={`/api/mail-html/${messageId}?box=${box}${images ? "&images=1" : ""}`}
         sandbox={SANDBOX}
         referrerPolicy="no-referrer"
         onLoad={measure}

@@ -3,7 +3,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Landing } from "~/features/landing/components/Landing";
 import { getSession } from "~/features/session/functions";
 import { AppShell } from "~/features/shell/components/AppShell";
-import { accountLoginUrl, accountUrl } from "~/platform/account-links";
+import { accountLoginUrl } from "~/platform/account-links";
 
 // Signed-out visitors go to the Soroi Account login, except at "/": there they see the landing page.
 // The shell and the pages under it render only with a session.
@@ -13,13 +13,12 @@ export const Route = createFileRoute("/_app")({
     if (!session && location.pathname === "/")
       return { session: null as unknown as SessionData, landing: true };
     if (!session) throw redirect({ href: accountLoginUrl(location.href) });
-    if (!session.workspace) throw redirect({ href: accountUrl("/welcome") });
     return { session, landing: false };
   },
   loader: async ({ context }) => {
     if (context.landing) return;
     await context.queryClient.ensureQueryData(
-      context.trpc.threads.counts.queryOptions(),
+      context.trpc.mailbox.list.queryOptions(),
     );
   },
   component: RouteComponent,
