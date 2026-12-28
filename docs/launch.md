@@ -40,7 +40,7 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 | `chat` (added 2026-12-08) | `apps/chat/Dockerfile` | `/api/health` | `node .output/release.cjs` | chat.soroi.dev | Account's, role `soroi_chat`; persistent folder `/data` (files) |
 | `support` (added 2026-12-09) | `apps/support/Dockerfile` | `/api/health` | `node .output/release.cjs` | support.soroi.dev | Account's, role `soroi_support`; MX of support.soroi.dev to Resend Receiving |
 | `send` (not made yet) | `apps/send/Dockerfile` | `/api/health` | `node .output/release.cjs` | send.soroi.dev | Account's, role `soroi_send`; Amazon SES, see `apps/send/README.md` |
-| `apis` (not made yet) | `apps/apis/Dockerfile` | `/api/health` | `node .output/release.cjs` | apis.soroi.dev | Account's, role `soroi_apis` |
+| `apis` | `apps/apis/Dockerfile` | `/api/health` | `node .output/release.cjs` | apis.soroi.dev | Account's, role `soroi_apis` |
 | `pdf` (added 2026-12-10) | `apps/pdf/Dockerfile` | `/api/health` | `node .output/release.cjs` | pdf.soroi.dev | Account's, role `soroi_pdf`; persistent folder `/data` (`PDF_DIR`) or an attached bucket |
 | `analytics` | `apps/analytics/Dockerfile` | `/api/health` | `node .output/release.mjs` | analytics.soroi.dev | its own, plus role `soroi_analytics` |
 | `monitor` (on Soroi Deploy still `errors`) | `apps/monitor/Dockerfile` | `/api/health` | none | monitor.soroi.dev | SQLite in `/data`, plus role `soroi_monitor` |
