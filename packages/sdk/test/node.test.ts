@@ -90,6 +90,42 @@ test("email posts to Soroi Account with the secret key", async () => {
   });
 });
 
+test("a key from Soroi Send sends from the own domain", async () => {
+  const shop = createSoroi({
+    key: "sk_secret",
+    use: [email({ key: "snd_shop", from: "Acme <orders@acme.test>", replyTo: "hi@acme.test" })],
+  });
+  await shop.email.send({
+    to: "ann@example.com",
+    subject: "Your invoice",
+    text: "Thanks!",
+    attachments: [{ filename: "invoice.txt", content: new TextEncoder().encode("12 €") }],
+  });
+  const [call] = http.take();
+  assert.equal(call?.url, "https://send.soroi.dev/api/emails");
+  assert.equal(call.headers.authorization, "Bearer snd_shop");
+  assert.deepEqual(JSON.parse(call.body), {
+    to: "ann@example.com",
+    subject: "Your invoice",
+    text: "Thanks!",
+    from: "Acme <orders@acme.test>",
+    reply_to: "hi@acme.test",
+    attachments: [{ filename: "invoice.txt", content: "MTIg4oKs" }],
+  });
+
+  http.answer(
+    Response.json({ statusCode: 403, message: "The acme.test domain is not confirmed." }, { status: 403 }),
+  );
+  await assert.rejects(shop.email.send({ to: "ann@example.com", subject: "x", text: "x" }), /not confirmed/);
+  http.take();
+});
+
+test("the project key refuses a sender of its own instead of dropping it", async () => {
+  const mail = createEmail({ key: "sk_secret", from: "orders@acme.test" });
+  await assert.rejects(mail.send({ to: "a@example.com", subject: "x", text: "x" }), /key from Soroi Send/);
+  assert.equal(http.calls.length, 0);
+});
+
 test("issues posts to Soroi Issues and returns the id", async () => {
   http.answer(Response.json({ id: "WEB-12", url: "https://issues.soroi.dev/issue/WEB-12" }));
   const created = await soroi.issues.create({ team: "WEB", title: "Checkout fails" });

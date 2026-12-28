@@ -8,6 +8,8 @@ export type EmailBlock =
   | { text: string }
   | { quote: string }
   | { facts: [label: string, value: string][] }
+  // Things with a page of their own, like the apps on a server.
+  | { list: { label: string; url: string; note: string }[] }
   | { button: string; url: string }
   | { link: string; url: string };
 
@@ -128,18 +130,35 @@ function titleHtml(title: string, mark: string | undefined, { light }: Theme) {
   return `${escapeHtml(title.slice(0, start))}<span class="s-mark" style="${wrap}padding:0 6px;background:${light.wash};color:${light.accent};border-bottom:3px solid ${light.accent};border-radius:5px 5px 0 0;-webkit-box-decoration-break:clone;box-decoration-break:clone">${escapeHtml(words)}</span>${escapeHtml(title.slice(start + words.length))}`;
 }
 
-function blockHtml(block: EmailBlock, { light }: Theme): string {
+// `label` and `value` are HTML.
+function rows(items: [label: string, value: string][], { light }: Theme) {
+  return `<table ${TABLE} width="100%" style="margin:0 0 20px"><tr><td class="s-box" bgcolor="${light.box}" style="background:${light.box};border-radius:12px;padding:16px 20px 8px"><table ${TABLE}>${items
+    .map(
+      ([label, value]) =>
+        `<tr><td class="s-muted" valign="top" style="padding:0 16px 8px 0;font-size:14px;line-height:20px;${MUTED};${FONT}">${label}</td><td class="s-fg" valign="top" style="padding:0 0 8px;font-size:14px;line-height:20px;font-weight:600;${FG};${FONT};word-break:break-word">${value}</td></tr>`,
+    )
+    .join("")}</table></td></tr></table>`;
+}
+
+function blockHtml(block: EmailBlock, theme: Theme): string {
+  const { light } = theme;
   if (typeof block === "string") return paragraph(escapeHtml(oneLine(block)));
   if ("text" in block) return paragraphs(block.text).join("");
   if ("quote" in block)
     return `<table ${TABLE} width="100%" style="margin:0 0 20px"><tr><td class="s-box" bgcolor="${light.box}" style="background:${light.box};border-radius:12px;padding:16px 20px 0">${paragraphs(block.quote).join("")}</td></tr></table>`;
   if ("facts" in block)
-    return `<table ${TABLE} width="100%" style="margin:0 0 20px"><tr><td class="s-box" bgcolor="${light.box}" style="background:${light.box};border-radius:12px;padding:16px 20px 8px"><table ${TABLE}>${block.facts
-      .map(
-        ([label, value]) =>
-          `<tr><td class="s-muted" valign="top" style="padding:0 16px 8px 0;font-size:14px;line-height:20px;${MUTED};${FONT}">${escapeHtml(oneLine(label))}</td><td class="s-fg" valign="top" style="padding:0 0 8px;font-size:14px;line-height:20px;font-weight:600;${FG};${FONT};word-break:break-word">${escapeHtml(oneLine(value))}</td></tr>`,
-      )
-      .join("")}</table></td></tr></table>`;
+    return rows(
+      block.facts.map(([label, value]) => [escapeHtml(oneLine(label)), escapeHtml(oneLine(value))]),
+      theme,
+    );
+  if ("list" in block)
+    return rows(
+      block.list.map(({ label, url, note }) => [
+        `<a class="s-fg" href="${escapeHtml(url)}" style="${FG};font-weight:600;text-decoration:underline">${escapeHtml(oneLine(label))}</a>`,
+        `<span class="s-muted" style="${MUTED};font-weight:400">${escapeHtml(oneLine(note))}</span>`,
+      ]),
+      theme,
+    );
   const url = escapeHtml(block.url);
   if ("link" in block)
     return paragraph(
@@ -155,6 +174,10 @@ function blockText(block: EmailBlock): string {
   if ("facts" in block)
     return block.facts
       .map(([label, value]) => `${oneLine(label)}: ${oneLine(value)}`)
+      .join("\n");
+  if ("list" in block)
+    return block.list
+      .map(({ label, url, note }) => `${oneLine(label)}: ${oneLine(note)}\n${url}`)
       .join("\n");
   return `${oneLine("link" in block ? block.link : block.button)}:\n${block.url}`;
 }

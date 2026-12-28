@@ -1,6 +1,7 @@
 import type { SuiteAppId } from "./apps";
 import account from "./logos/account.svg?url";
 import analytics from "./logos/analytics.svg?url";
+import apis from "./logos/apis.svg?url";
 import calendar from "./logos/calendar.svg?url";
 import chat from "./logos/chat.svg?url";
 import deploy from "./logos/deploy.svg?url";
@@ -18,6 +19,7 @@ import notes from "./logos/notes.svg?url";
 import photos from "./logos/photos.svg?url";
 import secrets from "./logos/secrets.svg?url";
 import sheets from "./logos/sheets.svg?url";
+import send from "./logos/send.svg?url";
 import split from "./logos/split.svg?url";
 import support from "./logos/support.svg?url";
 import soroi from "./logos/soroi.svg?url";
@@ -27,6 +29,7 @@ import translate from "./logos/translate.svg?url";
 export const appLogos: Record<SuiteAppId, string> = {
   account,
   analytics,
+  apis,
   calendar,
   chat,
   deploy,
@@ -43,6 +46,7 @@ export const appLogos: Record<SuiteAppId, string> = {
   notes,
   photos,
   secrets,
+  send,
   sheets,
   split,
   support,

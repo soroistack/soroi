@@ -20,6 +20,8 @@ const targets = {
   map: "apps/map/public/favicon.svg",
   chat: "apps/chat/public/favicon.svg",
   support: "apps/support/public/favicon.svg",
+  send: "apps/send/public/favicon.svg",
+  apis: "apps/apis/public/favicon.svg",
   files: "apps/files/public/favicon.svg",
   pdf: "apps/pdf/public/favicon.svg",
 };

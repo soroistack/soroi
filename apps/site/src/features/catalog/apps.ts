@@ -1,7 +1,6 @@
 import type { SuiteAppId } from "@soroi/suite";
 import type { LucideIcon } from "lucide-react";
 import { appLogos, liveApps } from "@soroi/suite";
-import { Mail } from "lucide-react";
 
 type BuiltApp = {
   id: SuiteAppId;
@@ -250,12 +249,24 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.76 0.11 35)",
   },
   {
-    id: "mail",
-    status: "soon",
-    name: "Mail",
-    job: "E-mail and SMS",
-    summary: "One API to send e-mail and SMS from all your apps.",
-    icon: Mail,
+    id: "send",
+    status: statusOf("send"),
+    name: "Send",
+    job: "E-mail from your code",
+    summary:
+      "Send receipts, password links and invites from your code and your own domain. Use the Soroi SDK or plain HTTP, and see what happened to each e-mail.",
+    logo: appLogos.send,
+    accent: "oklch(0.72 0.1 180)",
+  },
+  {
+    id: "apis",
+    status: statusOf("apis"),
+    name: "APIs",
+    job: "API docs",
+    summary:
+      "API docs that your own agent writes from your code. Your team reads all of it, and a public page shows the endpoints you pick.",
+    logo: appLogos.apis,
+    accent: "oklch(0.78 0.12 95)",
   },
 ];
 

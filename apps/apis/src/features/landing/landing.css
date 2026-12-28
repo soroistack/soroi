@@ -1,0 +1,62 @@
+@import "@soroi/ui/trail.css";
+
+@layer components {
+  .apis-divider {
+    --paper: var(--surface);
+    position: relative;
+    filter: drop-shadow(0 24px 24px var(--menu-shadow));
+  }
+
+  .apis-divider::before {
+    content: "";
+    position: absolute;
+    right: 3rem;
+    bottom: calc(100% - 1px);
+    width: 144px;
+    height: 28px;
+    background: var(--paper);
+    clip-path: path("M0 28C14 28 12 0 26 0H118C132 0 130 28 144 28Z");
+  }
+
+  [data-sheet]:nth-of-type(even) .apis-divider::before {
+    right: 14rem;
+  }
+
+  .apis-start {
+    --paper: color-mix(in oklab, var(--canvas), var(--accent) 14%);
+  }
+
+  .apis-start > div {
+    background: var(--paper);
+  }
+
+  .apis-line {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 450ms cubic-bezier(0.2, 1, 0.3, 1),
+      opacity 300ms ease-out;
+  }
+
+  .apis-line > span {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .apis-line[data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .apis-step {
+    animation: apis-step 250ms ease-out;
+  }
+}
+
+@keyframes apis-step {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}

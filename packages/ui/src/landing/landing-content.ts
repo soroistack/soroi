@@ -448,4 +448,44 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "A conversation in Soroi Support with the customer's messages, a team answer and the assignee",
     },
   },
+  apis: {
+    title: "API docs that keep up with your code",
+    lead: "Your own agent reads the code and writes the docs. Your team opens them in the browser, and your customers get a public page.",
+    description:
+      "Soroi APIs keeps the docs of your APIs current: endpoints, example answers, curl and guides, for your team and on a public page with only what you pick.",
+    mainAlt: "An endpoint in Soroi APIs with its parameters, body fields, a curl command and an example answer",
+    features: [
+      ["From your code", "Your own agent reads the routes and saves what changed over MCP. The app has no AI of its own."],
+      ["Every endpoint", "Parameters, body fields, example answers and a curl command to copy."],
+      ["Guides", "Flows show which calls to make, in what order, and what to keep from each answer."],
+      ["Public page", "Off until you publish. You pick the endpoints, guides and servers it shows."],
+      ["Private parts", "Source links, test cases and internal steps are for the team. They never reach the public page."],
+      ["OpenAPI", "Start from an OpenAPI 3 file in JSON."],
+    ],
+    detail: {
+      title: "You see what goes out",
+      text: "Tick the endpoints for the public page and look at a preview before anybody else can.",
+      alt: "The public page settings in Soroi APIs with the endpoints that go out and the ones that stay private",
+    },
+  },
+  send: {
+    title: "Send e-mail from your code",
+    lead: "Receipts, password links and invites leave your app with one call, from your own domain. Use the Soroi SDK, or plain HTTP from any language.",
+    description:
+      "Soroi Send sends e-mail from your code and your own domain, with the Soroi SDK or plain HTTP. It logs every e-mail and tells your app what happened to it.",
+    mainAlt: "The Soroi Send log with recipients, subjects and the status of each e-mail",
+    features: [
+      ["One call", "Use the Soroi SDK, or send one HTTP request from any language."],
+      ["Your domain", "Set the DNS records it shows you. Send checks them and tells you which one is missing."],
+      ["Every e-mail", "Sent, delivered, bounced or marked as spam, with the answer of the receiving server."],
+      ["Suppression", "An address that bounced or reported spam gets no more e-mail."],
+      ["Webhooks", "Your app hears what happened to its e-mails. Every message is signed."],
+      ["Your agent", "Your own agent reads the log and checks domains over MCP. The app has no AI of its own."],
+    ],
+    detail: {
+      title: "Find out why it did not arrive",
+      text: "Open it to read each step, from your app to the receiving server and its answer.",
+      alt: "A bounced e-mail in Soroi Send with its steps and the answer of the receiving server",
+    },
+  },
 };

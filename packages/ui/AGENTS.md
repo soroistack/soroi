@@ -11,5 +11,6 @@
 - Only shared things live here. A component used by one app stays in that app.
 - Render the same markup on the server and the client. No layout measured in JS.
 - New landing pages use the `Trail*` parts in `landing/trail/`. Notes (`apps/notes/src/features/landing`) is the example. The demo, the surface and the texts stay in the app. `LandingPage` is the old look and goes away when the last app has moved.
+- A landing page sells what people open the app to do. Before you write it, finish this line: "People use X to ..., instead of Y". The title, the lead, the hero demo and the first section show that act, done by the person who does it (for Send: a developer whose code sends an e-mail). Logs, checks, safety and other extras come later on the page. To check it, read only the title and watch the hero: if a stranger would name another use, the story is wrong.
 - React, React DOM and the router are peer dependencies. Every app must dedupe them in Vite.
 - A change here changes every app. Run `pnpm typecheck` here and in each app that uses the changed part.
