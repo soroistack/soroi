@@ -78,11 +78,15 @@ const run = async (name: string, args: unknown) => {
 };
 
 describe("meet MCP", () => {
-  it("hides the write tool with read access", async () => {
-    expect(await toolNames("read")).toEqual(["list_meetings"]);
+  it("hides the write tools with read access", async () => {
+    expect(await toolNames("read")).toEqual(["list_meetings", "read_summary"]);
     expect(await toolNames("write")).toEqual([
       "list_meetings",
       "create_meeting",
+      "read_summary",
+      "follow_call",
+      "write_summary",
+      "draw_whiteboard",
     ]);
   });
 

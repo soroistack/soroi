@@ -39,15 +39,15 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "It opens on a page, ready to type, and keeps every page on your computer with no account. Connect it to Soroi to see the same pages here.",
   },
   photos: {
-    title: "All your photos, kept as you took them",
-    lead: "Upload from your phone and computer, scroll through the years, and share albums with the people you pick.",
+    title: "Every photo finds its day",
+    lead: "Upload from your phone and your computer, in any order. Photos puts each one on the day you took it.",
     description:
       "Soroi Photos keeps your original photos and videos on one timeline, with albums, a map, memories and search by what is in the picture.",
-    mainAlt: "The Soroi Photos timeline with a year of photos",
+    mainAlt: "The Soroi Photos timeline in July 2025, with the photos of every day side by side",
     features: [
       ["Originals", "Every file stays as it was, RAW and video too. Duplicates upload once."],
       ["Timeline", "All photos by the day they were taken. Jump to any year from the side."],
-      ["Albums", "Share an album with your workspace, or with anyone through a link."],
+      ["Albums", "Share an album with the people you pick, or with anyone through a link."],
       ["Map", "Photos with a location show where you took them."],
       ["Search", "Find \"beach\" or \"dog\". Your own AI agent labels the photos over MCP."],
       ["Memories", "On this day, one, two or five years ago."],
@@ -79,8 +79,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   docs: {
-    title: "Documents on real pages",
-    lead: "Write letters, offers and reports the way they will print. Open a Word file and carry on.",
+    title: "See where the page ends",
+    lead: "Write offers, letters and contracts on real A4 pages. Open a Word file, and send one back.",
     description:
       "Soroi Docs writes documents on A4 or Letter pages, opens and saves Word files, and prints to PDF.",
     mainAlt: "A two-page offer in Soroi Docs with a heading, a table and a page break",
@@ -101,11 +101,11 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "It opens Word files, saves .docx and PDF, and keeps your documents on your computer with no account. Connect it to Soroi to see the same documents here.",
   },
   files: {
-    title: "Your files, shared on your terms",
-    lead: "Keep files and folders in one place, open them in the browser, and share a folder with a link or with your team.",
+    title: "Send a folder, get it back full",
+    lead: "Share a folder with a link. The other side adds their files to it, without an account.",
     description:
       "Soroi Files stores files and folders, previews them in the browser, and shares them with a link or with people in your workspace.",
-    mainAlt: "A folder in Soroi Files with subfolders, PDFs and images, and the storage used in the sidebar",
+    mainAlt: "My files in Soroi Files with folders, PDFs and a video, and the storage in use",
     features: [
       ["Upload", "Drop files or whole folders. Large files stream straight to storage."],
       ["Preview", "Images, PDFs, video, audio and text open in the browser."],
@@ -121,8 +121,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   pdf: {
-    title: "PDFs you can read, mark up and fill in",
-    lead: "Open a PDF in the browser, highlight it, fill in its form and save it again. Your agent reads it too.",
+    title: "PDFs you fill in, not print",
+    lead: "Type, highlight and draw on the page, then save it. All in the browser.",
     description:
       "Soroi PDF keeps your team's PDFs: read them, change their pages, mark them up and fill in forms in the browser.",
     mainAlt: "A contract in Soroi PDF with page thumbnails on the left and a highlighted paragraph",
@@ -141,26 +141,6 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
     desktop:
       "It opens any PDF on your computer to read, mark up and fill in, with no account. Connect it to Soroi to see the same PDFs here.",
-  },
-  slides: {
-    title: "Slides that look designed",
-    lead: "Write the words and the numbers. Slides lays out every slide, draws the charts and moves calmly from one to the next.",
-    description:
-      "Soroi Slides makes clean, professional decks from slide kinds: statements, numbers, charts, tables, timelines and a proper ending. Present full screen, share a link, save a PDF.",
-    mainAlt: "A deck in Soroi Slides: slide list on the left, a bar chart slide in the middle, its fields on the right",
-    features: [
-      ["Slide kinds", "Cover, statement, numbers, chart, compare, table, timeline, quote, picture and close."],
-      ["Charts", "Bars, lines, slope and donut, with direct labels and one highlight."],
-      ["Motion", "Soft fades, text that glides to its new place, builds one click at a time."],
-      ["Present", "Full screen with a speaker view: notes, the next slide and a timer."],
-      ["Share", "A public link opens the deck as a presentation. PDF for the rest."],
-      ["Agents", "Your own AI agent drafts decks over MCP. Slides checks every slide it writes."],
-    ],
-    detail: {
-      title: "Clean by default",
-      text: "One font, one accent colour, a fixed grid. No templates gallery, no clip art, no transition menu, no bullet walls.",
-      alt: "A chart slide presented full screen in Soroi Slides",
-    },
   },
   calendar: {
     title: "Calendars you share on your terms",
@@ -183,8 +163,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   sheets: {
-    title: "Spreadsheets for the whole team",
-    lead: "Tabs, formulas and the keys you already know. Paste from any other spreadsheet.",
+    title: "Watch the total keep up",
+    lead: "Type what things cost and click the cells to add up. Change a price later, and every sum that needs it is right again.",
     description:
       "Soroi Sheets keeps your workspace's spreadsheets: tabs, formulas, CSV files and copy and paste with other spreadsheet apps.",
     mainAlt: "A budget in Soroi Sheets with sums in the last row",
@@ -205,8 +185,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "It opens CSV files from your bank or from Excel and keeps your sheets on your computer with no account. Connect it to Soroi to see the same sheets here.",
   },
   time: {
-    title: "Track hours, then send the invoice",
-    lead: "Start a timer from the web, Chrome or the menu bar. At the end of the month, export the hours per project.",
+    title: "Every hour on the invoice",
+    lead: "Press Start when you start working. At the end of the month, the client's hours come out as a PDF.",
     description:
       "Soroi Time tracks your team's hours per client and project, and gives the admin an export for invoices, a clean-up list and locked periods.",
     mainAlt: "A week of time entries in Soroi Time with a running timer on top",
@@ -227,11 +207,11 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "A small window and a timer in the tray or menu bar, with no account. Connect it to Soroi to use the same timer here.",
   },
   meet: {
-    title: "Video meetings from a link",
-    lead: "Start a meeting and send the link. People in your workspace join with their account, guests with just a name.",
+    title: "Send a link and talk",
+    lead: "Video meetings in the browser. Open the link, say who you are and you are in.",
     description:
       "Soroi Meet runs video meetings in the browser: camera, microphone, screen share and a grid of everyone in the call, on a media server you host.",
-    mainAlt: "A Soroi Meet call with four people in a grid and the call controls below",
+    mainAlt: "The list of meetings in Soroi Meet: planned ones first, then the ones used before",
     features: [
       ["One link", "Start a meeting at once, or plan one ahead. The link stays the same."],
       ["Guests", "People without an account join with a name. Nothing to install."],
@@ -247,8 +227,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   issues: {
-    title: "Issues on boards, for small teams",
-    lead: "One board, one column per status. Drag a card, or press a key.",
+    title: "Write it down, see it done",
+    lead: "An issue board for small teams. Press C, write one line, and move the card until the work is finished.",
     description:
       "Soroi Issues is a fast issue board for small teams, with teams, labels, priorities and comments.",
     mainAlt: "A Soroi Issues board with a column per status and issue cards",
@@ -267,15 +247,15 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   translate: {
-    title: "Your app's texts, in every language",
-    lead: "One sheet with a row per text and a column per language. Every change keeps its reason.",
+    title: "Say the same in every language",
+    lead: "One sheet for the texts of your app, a column per language. Change one, and the others are marked until someone checks them.",
     description:
-      "Soroi Translate keeps an app's texts in one sheet, with history, drafts, a command line tool and MCP.",
+      "Soroi Translate keeps an app's texts in one sheet, with history, branches, a command line tool and MCP.",
     mainAlt: "The Soroi Translate sheet with a row per text and a column per language",
     features: [
       ["Sheet", "Edit texts in place, then save them together with a message."],
       ["History", "Every save is a numbered change set. Every text shows its own past, word by word."],
-      ["Drafts", "Prepare texts for a release. They go live when someone publishes them."],
+      ["Branches", "Prepare texts for a release on a branch, then merge them into main."],
       ["Command line", "translate pull writes your JSON files, and translate check stops CI when a text is missing."],
       ["MCP", "Your AI client reads keys and writes texts as change sets with a reason."],
       ["Out of sync", "When one language changes, the others are marked until someone checks them."],
@@ -287,11 +267,11 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   secrets: {
-    title: "Shared secrets, with a way back",
-    lead: "Keep a team's passwords and keys per project. When someone leaves, one click ends their access and lists what to change.",
+    title: "Remember one password",
+    lead: "A password manager for you, your family and your team. It keeps the rest, and encrypts it before it leaves your browser.",
     description:
-      "Soroi Secrets holds a team's secrets per project, with access per person, one-click revoke and a rotation list.",
-    mainAlt: "A project in Soroi Secrets with its logins, keys and env files",
+      "Soroi Secrets is a password manager for you, your family and your team. Logins, 2FA codes, keys and notes are encrypted before they leave your browser.",
+    mainAlt: "The personal vault in Soroi Secrets with logins, notes and 2FA codes",
     features: [
       ["Access", "Each person reads or edits only the projects you give them."],
       ["Revoke", "One click ends all access of a person, and the share links they made."],
@@ -310,7 +290,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
   },
   design: {
     title: "Every screen on one board",
-    lead: "Your AI agent designs the screens in React and Tailwind and pushes them here. Pan and zoom across all of them, with everyone's cursors.",
+    lead: "Your own agent designs them and pushes them here. You look at them side by side, together.",
     description:
       "Soroi Design is a board for the screens your AI agent designs: React and Tailwind over MCP, side by side like on a Figma board, with live cursors and share links.",
     mainAlt: "Desktop and phone screens of a bakery site side by side on a Soroi Design board",
@@ -329,11 +309,11 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   posts: {
-    title: "Social posts and ads, in every size",
-    lead: "Design posts on an open canvas in your brand's style. Your AI agent makes designs and copies through MCP, and every size exports in one zip.",
+    title: "Get every size from one post",
+    lead: "Put it together on an open canvas, in the look of your brand. Then download it for Instagram, Facebook and Google Ads in one zip.",
     description:
       "Soroi Posts makes social posts and ads on an open canvas, with brand design languages, MCP for AI agents and export in every size.",
-    mainAlt: "The Soroi Posts editor with a post and a snap guide",
+    mainAlt: "The posts of a bakery in Soroi Posts, each with its picked design",
     features: [
       ["Open canvas", "Text, boxes and circles anywhere. No fixed templates."],
       ["Snapping", "Elements snap to edges, centres and equal gaps. Click a gap to set it."],
@@ -348,9 +328,9 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The sizes and export page in Soroi Posts",
     },
   },
-  errors: {
-    title: "What breaks in your apps, in one place",
-    lead: "Errors from inside your code, uptime checks from outside, and a public status page that tells your customers what you are fixing.",
+  monitor: {
+    title: "What broke, where, and when",
+    lead: "Soroi Monitor checks your sites, catches the errors in your code and gives your customers a status page.",
     description:
       "Soroi Monitor collects errors from your apps, checks your sites on an interval, and shows public status pages with incidents and postmortems.",
     mainAlt: "The Soroi Monitor inbox of a project with its issues",
@@ -369,10 +349,10 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   analytics: {
-    title: "All your sites at a glance",
-    lead: "The traffic of every site side by side, so you see what grew and what dropped. No cookies, so no consent banner.",
+    title: "See which site grew and why",
+    lead: "The visitors of all your sites on one chart. When a line jumps, open the site and see who sent them. No cookies, so no consent banner.",
     description:
-      "Soroi Analytics shows the traffic of all your sites on one screen, without cookies or stored IP addresses.",
+      "Soroi Analytics shows the visitors of all your sites on one chart and who sent them, without cookies or stored IP addresses.",
     mainAlt: "The Soroi Analytics overview with a chart and a row per site",
     features: [
       ["Overview", "Visitors today and this week, the change and a 14-day trend for each site."],
@@ -389,11 +369,11 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   deploy: {
-    title: "Push a repo, and it runs",
-    lead: "Deploy apps to your own servers: built from Git, live over HTTPS, with a database and nightly copies. Open to invited workspaces for now.",
+    title: "Go ahead, push on Friday",
+    lead: "Soroi Deploy builds your app from Git on your own server. The old version serves until the new one is healthy.",
     description:
       "Soroi Deploy builds your apps from Git and runs them on your own servers, with databases, domains and backups.",
-    mainAlt: "An app in Soroi Deploy with its deploys and their state",
+    mainAlt: "Soroi Deploy with two servers, the apps on each one and the latest deploys",
     features: [
       ["Apps", "Every push builds and goes live after a health check. The old version serves until then."],
       ["Servers", "Many small apps share one server, with live CPU, memory and disk."],
@@ -404,27 +384,27 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     ],
     detail: {
       title: "Logs, metrics and the way back",
-      text: "Read what the app prints as it runs, see what it uses, and roll back to any earlier deploy.",
+      text: "Read what the app prints as it runs, see what it uses, and roll back to the version before.",
       alt: "The live logs of an app in Soroi Deploy",
     },
   },
   map: {
-    title: "Maps and routes that run on our own servers",
-    lead: "Search a place, pick a route and drive. Traffic and road works come from open data.",
+    title: "The quick way from here",
+    lead: "Routes by car, bike or on foot. In Estonia they go around jams and closed roads.",
     description:
-      "Soroi Map shows the map, finds places and addresses, and plans routes by car, bike or on foot, with live traffic and road works in Estonia.",
-    mainAlt: "A car route across Tallinn in Soroi Map, with slow streets in orange",
+      "Soroi Map finds places and addresses and plans routes by car, bike or on foot. In Estonia the routes go around jams and closed roads. No account needed.",
+    mainAlt: "A car route across Tallinn in Soroi Map with three choices and their times",
     features: [
       ["Search", "Places, shops and street addresses. Right-click the map to see what is there."],
       ["Routes", "By car, bike or on foot, with turn-by-turn steps and up to three choices."],
-      ["Live traffic", "Slow streets from city bus positions and from drivers who share their speed."],
-      ["Road works", "Closures, detours and speed limits from the Estonian Transport Administration."],
-      ["Speed cameras", "Fixed cameras on the map and a warning before you reach one."],
-      ["Phone app", "Voice guidance, the next turn in big letters, and a new route when you miss one."],
+      ["Jams", "Tallinn's buses show which streets are slow. The delay is part of the time."],
+      ["Closed roads", "Closures and speed limits on national roads from the Estonian Transport Administration."],
+      ["Trip times", "Leave at or arrive by a set time."],
+      ["Parking", "Public lots near the destination, with the walk from the lot counted in."],
     ],
     detail: {
-      title: "Traffic you can see before you leave",
-      text: "Each route shows its delay from traffic. Closed and slow roads are on the map, so you know why a route goes the long way.",
+      title: "The delay is in the time",
+      text: "Each route shows how long it takes and how much of that is traffic. The map itself stays calm.",
       alt: "Three route choices in Soroi Map with their times and traffic delays",
     },
   },
@@ -449,8 +429,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   support: {
-    title: "Answer your customers from one inbox",
-    lead: "A chat widget for your site and an e-mail address, both in one team inbox. Your agent can read and answer the questions too.",
+    title: "They left, your answer follows",
+    lead: "Customers ask in a chat on your site or by e-mail. Your team answers from one inbox, and if the page is closed by then, the answer arrives by e-mail.",
     description:
       "Soroi Support is a simple customer inbox: a chat widget with one script tag, e-mail in and out, open and closed conversations, assignees and MCP tools for your own agent.",
     mainAlt: "The Soroi Support inbox with open conversations and one customer question",

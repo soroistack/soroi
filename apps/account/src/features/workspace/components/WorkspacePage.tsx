@@ -3,6 +3,7 @@ import { DeleteWorkspaceRow } from "~/features/workspace/components/DeleteWorksp
 import { LeaveWorkspaceRow } from "~/features/workspace/components/LeaveWorkspaceRow";
 import { MembersRow } from "~/features/workspace/components/MembersRow";
 import { MyColorRow } from "~/features/workspace/components/MyColorRow";
+import { MyEmailRow } from "~/features/workspace/components/MyEmailRow";
 import { MyNameRow } from "~/features/workspace/components/MyNameRow";
 import { TransferOwnershipRow } from "~/features/workspace/components/TransferOwnershipRow";
 import { WorkspaceNameRow } from "~/features/workspace/components/WorkspaceNameRow";
@@ -21,7 +22,7 @@ const ROLE_TEXT: Record<string, string> = {
 };
 
 export function WorkspacePage() {
-  const { workspace, role, meId, members, myColor, myName } =
+  const { workspace, role, meId, members, myColor, myName, myEmail } =
     route.useLoaderData();
   const me = members.find((member) => member.id === meId);
   const isOwner = role === "owner";
@@ -41,6 +42,12 @@ export function WorkspacePage() {
           workspaceName={workspace.name}
           own={myName.own}
           account={myName.account}
+        />
+        <MyEmailRow
+          workspaceName={workspace.name}
+          picked={myEmail.picked}
+          main={myEmail.main}
+          extra={myEmail.extra}
         />
         {me ? (
           <MyColorRow

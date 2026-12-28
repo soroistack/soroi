@@ -8,6 +8,7 @@ import type { Role } from "~/features/repos/repos";
 import type { Failure, Repo } from "~/features/repos/server/service";
 import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { user } from "~/features/accounts/server/auth-schema";
+import { pickedEmail } from "~/features/accounts/server/soroi";
 import { rangeLog } from "~/features/browse/server/log";
 import { renderComment } from "~/features/browse/server/markdown";
 import { branchSha, mergeBase } from "~/features/browse/server/refs";
@@ -322,13 +323,16 @@ export async function checkMerge(
   return { state: "ok", ...shas, tree };
 }
 
-async function identity(userId: string) {
+// Commits keep an e-mail for good, so they carry the one the person picked for this workspace.
+async function identity(userId: string, namespaceId: number) {
   const [row] = await db
     .select({ username: user.username, email: user.email })
     .from(user)
     .where(eq(user.id, userId))
     .limit(1);
-  return row ? { name: row.username ?? "", email: row.email } : null;
+  if (!row) return null;
+  const email = (await pickedEmail(namespaceId, userId)) ?? row.email;
+  return { name: row.username ?? "", email };
 }
 
 export interface MergeInput {
@@ -362,7 +366,10 @@ export async function mergeMr(
   if (check.state === "merged")
     return fail(400, "The target branch already has these commits");
 
-  const merger = { name: viewer.username, email: viewer.email };
+  const merger = {
+    name: viewer.username,
+    email: (await pickedEmail(repo.namespaceId, viewer.id)) ?? viewer.email,
+  };
   let author = merger;
   let message = `Merge branch '${mr.sourceBranch}' into '${mr.targetBranch}'\n\n${mr.title}\n\nMerge request !${mr.number}\n`;
   let parents = ["-p", check.targetSha, "-p", check.headSha];
@@ -374,7 +381,9 @@ export async function mergeMr(
     if (subjects.length > 0)
       message += `\n${subjects.map((c) => `* ${c.subject}`).join("\n")}\n`;
     parents = ["-p", check.targetSha];
-    const original = mr.authorId ? await identity(mr.authorId) : null;
+    const original = mr.authorId
+      ? await identity(mr.authorId, repo.namespaceId)
+      : null;
     if (original) author = original;
   }
   const commit = await git(repo.dir, ["commit-tree", check.tree, ...parents], {

@@ -53,7 +53,7 @@ export function PersonRow({
   }
 
   return (
-    <li className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
+    <li className="grid grid-cols-[1fr_auto] items-center gap-2 sm:grid-cols-[1fr_1fr_auto]">
       <input
         value={name}
         onChange={(event) => setName(event.target.value)}
@@ -69,7 +69,7 @@ export function PersonRow({
         className={cn(inputClasses, "h-9")}
       />
       {person.email && !person.userId ? (
-        <div className="flex min-w-0 items-center justify-between gap-2 px-1">
+        <div className="flex min-w-0 items-center justify-between gap-2 px-1 max-sm:order-last max-sm:col-span-2">
           <span className="text-fg-muted truncate text-sm" title={person.email}>
             Invited: {person.email}
           </span>
@@ -92,7 +92,10 @@ export function PersonRow({
             })
           }
           aria-label={`Account of ${person.name}`}
-          className={cn(inputClasses, "h-9")}
+          className={cn(
+            inputClasses,
+            "h-9 max-sm:order-last max-sm:col-span-2",
+          )}
         >
           <option value="">Guest, no account</option>
           {members

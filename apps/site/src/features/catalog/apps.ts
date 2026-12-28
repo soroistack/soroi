@@ -110,16 +110,6 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.7 0.16 22)",
   },
   {
-    id: "slides",
-    status: statusOf("slides"),
-    name: "Slides",
-    job: "Slide decks",
-    summary:
-      "Decks that look made by a designer. Write the words and numbers, Slides does the layout, charts and motion.",
-    logo: appLogos.slides,
-    accent: "oklch(0.87 0.14 95)",
-  },
-  {
     id: "chat",
     status: statusOf("chat"),
     name: "Chat",
@@ -189,13 +179,13 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.72 0.14 180)",
   },
   {
-    id: "errors",
-    status: statusOf("errors"),
+    id: "monitor",
+    status: statusOf("monitor"),
     name: "Monitor",
     job: "Errors, uptime and status pages",
     summary:
       "Errors from all your apps in one inbox, uptime checks for your sites, and public status pages for your customers.",
-    logo: appLogos.errors,
+    logo: appLogos.monitor,
     accent: "oklch(0.72 0.13 75)",
   },
   {

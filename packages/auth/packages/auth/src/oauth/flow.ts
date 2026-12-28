@@ -152,6 +152,9 @@ async function userForProfile(core: Core, profile: Profile): Promise<string> {
   if (!profile.email || !profile.emailVerified) throw new AuthException("oauth_email_unverified");
   const email = normalizeEmail(profile.email);
   const existing = await getUser(core, core.db, "email", email);
+  // An extra e-mail does not open the account by itself, like in a password reset. The owner can connect
+  // this provider account while signed in.
+  if (existing && existing.email !== email) throw new AuthException("email_taken");
   if (existing) {
     if (!(await canSignIn(core, email))) throw new AuthException("access_denied");
     await core.db.transaction(async (tx) => {

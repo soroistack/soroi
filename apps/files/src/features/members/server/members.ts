@@ -9,7 +9,8 @@ export async function workspaceMembers(
   workspaceId: string,
 ): Promise<Member[]> {
   const result = await db.execute<Member>(sql`
-    select u.id, coalesce(nullif(to_jsonb(m)->>'name', ''), nullif(u.name, ''), u.email) as name, u.email
+    select u.id, coalesce(nullif(to_jsonb(m)->>'name', ''), nullif(u.name, ''), to_jsonb(m)->>'email', u.email) as name,
+      coalesce(to_jsonb(m)->>'email', u.email) as email
     from auth.members m join auth.users u on u.id = m.user_id
     where m.workspace_id = ${workspaceId}
     order by lower(coalesce(nullif(to_jsonb(m)->>'name', ''), nullif(u.name, ''), u.email))`);

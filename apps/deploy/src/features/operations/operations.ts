@@ -81,6 +81,13 @@ export interface PlanSubject {
   label: string;
 }
 
+// Who approved or rejected a plan, and when. userId is null when the approval policy decided it.
+export interface PlanReview {
+  approved: boolean;
+  at: Date;
+  userId: string | null;
+}
+
 export interface Plan {
   id: string;
   operation: string;
@@ -98,6 +105,8 @@ export interface Plan {
   createdAt: Date;
   executedAt: Date | null;
   error: string | null;
+  // Null while the plan waits, and when it expired without an answer.
+  review: PlanReview | null;
   // The steps of a plan bundle, in run order. Null for a single operation.
   steps: PlanStep[] | null;
 }
@@ -115,6 +124,11 @@ export const planIdInput = z.object({ planId: z.uuid() });
 
 // How many plans a person may approve or reject with one confirmation.
 export const MAX_BATCH_PLANS = 50;
+
+export const planHistoryInput = z.object({
+  cursor: z.uuid().nullish(),
+  limit: z.number().int().min(1).max(100).default(20),
+});
 
 export const planOperationInput = z.object({
   operation: z.string().min(1).max(100),

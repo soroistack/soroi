@@ -123,7 +123,7 @@ describe("production has no reachable fake", () => {
     await sendEmail({
       to: "owner@dokkr.test",
       subject: "Reset your Dokkr password",
-      text: "https://dokkr.dev/reset-password?token=secret-link",
+      body: ["https://dokkr.dev/reset-password?token=secret-link"],
     });
     const printed = [...warn.mock.calls, ...info.mock.calls].flat().join(" ");
     expect(printed).not.toContain("secret-link");

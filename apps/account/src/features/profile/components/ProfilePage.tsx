@@ -1,7 +1,7 @@
 import { getRouteApi } from "@tanstack/react-router";
 import { PinnedAppsRow } from "~/features/pinned-apps/components/PinnedAppsRow";
 import { DeleteAccountRow } from "~/features/profile/components/DeleteAccountRow";
-import { EmailRow } from "~/features/profile/components/EmailRow";
+import { EmailsSection } from "~/features/profile/components/EmailsSection";
 import { NameRow } from "~/features/profile/components/NameRow";
 import { TimeFormatRow } from "~/features/profile/components/TimeFormatRow";
 import { formatDate } from "~/ui/format-date";
@@ -14,24 +14,27 @@ const route = getRouteApi("/_app/profile/");
 
 export function ProfilePage() {
   const profile = route.useLoaderData();
+  const { error } = route.useSearch();
   return (
     <Page>
       <PageHeader
         title="Profile"
-        description="Your name and e-mail show to the people in your workspaces. You can set another name per workspace on the Workspace page."
+        description="Your name and e-mail show to the people in your workspaces. You can set another name and e-mail per workspace on the Workspace page."
       />
       <Section title="Your details">
         <NameRow name={profile.user.name} />
-        <EmailRow
-          email={profile.user.email}
-          hasPassword={profile.hasPassword}
-          canChange={profile.emailEnabled}
-        />
         <SettingRow
           label="Member since"
           value={formatDate(profile.user.createdAt)}
         />
       </Section>
+      <EmailsSection
+        emails={profile.emails}
+        shownIn={profile.shownIn}
+        hasPassword={profile.hasPassword}
+        canAdd={profile.emailEnabled}
+        linkError={error}
+      />
       <Section title="Preferences">
         <TimeFormatRow timeFormat={profile.timeFormat} />
         <PinnedAppsRow />

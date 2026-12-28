@@ -1,21 +1,27 @@
+import { isAuthError } from "@soroi/auth/errors";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { InvitePage } from "~/features/session/components/InvitePage";
-import { getSession, inviteInfo } from "~/features/session/functions";
+import { getInvitee, inviteInfo } from "~/features/session/functions";
 import { safeNext } from "~/features/session/safe-next";
 
 export const Route = createFileRoute("/invite")({
   validateSearch: z.object({
     token: z.string().catch(""),
     next: z.string().optional().transform(safeNext),
+    // A link that could not add the invited e-mail comes back here with ?error=<code>.
+    error: z
+      .string()
+      .optional()
+      .transform((value) => (isAuthError(value) ? value : undefined)),
   }),
   loaderDeps: ({ search }) => ({ token: search.token }),
   loader: async ({ deps }) => {
-    const [info, session] = await Promise.all([
+    const [info, invitee] = await Promise.all([
       inviteInfo({ data: { token: deps.token } }),
-      getSession(),
+      getInvitee(),
     ]);
-    return { info, signedInAs: session?.user.email ?? null };
+    return { info, invitee };
   },
   head: () => ({ meta: [{ title: "Invite · Soroi Account" }] }),
   component: InvitePage,
