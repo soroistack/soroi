@@ -112,4 +112,5 @@ it("opens with the master password and the secret key alone", async () => {
   );
   expect(data.fields[0]!.value).toBe("one");
   expect(typeof row.createdAt).toBe("string");
-});
+  // It makes the slow password key twice, about 3 seconds each on a busy computer.
+}, 30_000);
