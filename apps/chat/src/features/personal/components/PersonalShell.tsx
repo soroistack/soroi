@@ -1,10 +1,11 @@
 import { AppHeader, cn } from "@soroi/ui";
 import { Outlet, useMatch } from "@tanstack/react-router";
 import { IncomingCalls } from "~/features/calls/components/IncomingCalls";
+import { landingShots } from "~/features/landing/landing-shots";
 import { useLiveUpdates } from "~/features/live/use-live-updates";
 import { ChatList } from "~/features/personal/components/ChatList";
 import { useSession } from "~/features/session/components/use-session";
-import { signOut } from "~/features/session/functions";
+import { finishIntro, signOut } from "~/features/session/functions";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
 import { useHeaderWorkspaces } from "~/features/shell/components/use-header-workspaces";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
@@ -24,6 +25,12 @@ export function PersonalShell() {
         actions={<CommandPalette />}
         user={session.user}
         onSignOut={signOut}
+        intro={{
+          firstOpen: session.user.firstOpen,
+          home: "/personal",
+          shot: landingShots.main,
+          onDone: finishIntro,
+        }}
         className={onList ? undefined : "max-md:hidden"}
       />
       <div className="flex min-h-0 flex-1">

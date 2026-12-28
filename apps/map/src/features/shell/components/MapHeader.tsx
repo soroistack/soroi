@@ -1,7 +1,12 @@
 import { AppHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { sessionQuery, signOut } from "~/features/session/functions";
+import { landingShots } from "~/features/landing/landing-shots";
+import {
+  finishIntro,
+  sessionQuery,
+  signOut,
+} from "~/features/session/functions";
 import { accountLoginUrl } from "~/platform/account-links";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
@@ -30,6 +35,11 @@ export function MapHeader() {
       }
       user={session?.user}
       onSignOut={session ? signOut : undefined}
+      intro={{
+        firstOpen: session?.user.firstOpen ?? false,
+        shot: landingShots.main,
+        onDone: finishIntro,
+      }}
     />
   );
 }

@@ -1,6 +1,11 @@
 import { AppHeader, SuiteSwitcher } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
-import { openWorkspace, signOut } from "~/features/session/functions";
+import { landingShots } from "~/features/landing/landing-shots";
+import {
+  finishIntro,
+  openWorkspace,
+  signOut,
+} from "~/features/session/functions";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export function AppShell() {
@@ -18,6 +23,11 @@ export function AppShell() {
         }}
         user={session.user}
         onSignOut={signOut}
+        intro={{
+          firstOpen: session.user.firstOpen,
+          shot: landingShots.main,
+          onDone: finishIntro,
+        }}
         sticky
       />
       <Outlet />

@@ -10,6 +10,7 @@ export type { SuiteLink } from "./links";
 export { suiteLinks } from "./links";
 export { readExtraEmails } from "./extra-emails";
 export { readPinnedApps, splitPinnedApps } from "./pinned-apps";
+export { markAppOpened, readFirstOpen } from "./opened-apps";
 export type { SuiteWorkspace } from "./workspaces";
 export type {
   ColoredMember,

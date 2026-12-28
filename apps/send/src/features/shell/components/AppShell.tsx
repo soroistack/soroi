@@ -1,6 +1,11 @@
 import { AppHeader, NavLink, NavTab } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
-import { openWorkspace, signOut } from "~/features/session/functions";
+import { landingShots } from "~/features/landing/landing-shots";
+import {
+  finishIntro,
+  openWorkspace,
+  signOut,
+} from "~/features/session/functions";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 const PAGES = [
@@ -36,6 +41,12 @@ export function AppShell() {
         ))}
         user={session.user}
         onSignOut={signOut}
+        intro={{
+          firstOpen: session.user.firstOpen,
+          home: "/emails",
+          shot: landingShots.main,
+          onDone: finishIntro,
+        }}
       />
       <main data-private className="min-h-0 flex-1 overflow-y-auto">
         <Outlet />

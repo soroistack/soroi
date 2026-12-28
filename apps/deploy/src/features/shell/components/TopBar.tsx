@@ -2,7 +2,12 @@ import type { UserMenuItem } from "@soroi/ui";
 import { AppHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMatch, useNavigate } from "@tanstack/react-router";
-import { openWorkspace, signOut } from "~/features/accounts/session-guards";
+import {
+  finishIntro,
+  openWorkspace,
+  signOut,
+} from "~/features/accounts/session-guards";
+import { landingShots } from "~/features/landing/landing-shots";
 import { CommandButton } from "~/features/shell/components/CommandButton";
 import { UtcClock } from "~/features/shell/components/UtcClock";
 import { navItemsIn } from "~/features/shell/nav-items";
@@ -57,6 +62,11 @@ export function TopBar() {
           : null
       }
       onSignOut={signOut}
+      intro={{
+        firstOpen: user?.firstOpen ?? false,
+        shot: landingShots.main,
+        onDone: finishIntro,
+      }}
       userMenuItems={items}
     />
   );

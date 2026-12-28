@@ -28,6 +28,7 @@ export function getRouter() {
       workspaces: [],
       activeWorkspace: null,
       pinnedApps: [],
+      firstOpen: false,
       instanceName: "Soroi Git",
       baseUrl: "",
       suite: null,

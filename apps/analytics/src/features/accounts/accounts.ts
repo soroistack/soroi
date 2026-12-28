@@ -11,4 +11,5 @@ export interface Viewer {
   color?: MemberColorId | null;
   /** Set only in the page shell, for the app menu. */
   pinnedApps?: SuiteAppId[];
+  firstOpen?: boolean;
 }

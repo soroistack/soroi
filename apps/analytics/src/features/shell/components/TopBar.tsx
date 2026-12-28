@@ -2,7 +2,12 @@ import type { SuiteWorkspace } from "@soroi/suite";
 import type { Viewer } from "~/features/accounts/accounts";
 import { AppHeader, cn } from "@soroi/ui";
 import { accountUrl } from "~/features/accounts/account-links";
-import { logOut, openWorkspace } from "~/features/accounts/auth-actions";
+import {
+  finishIntro,
+  logOut,
+  openWorkspace,
+} from "~/features/accounts/auth-actions";
+import { landingShots } from "~/features/landing/landing-shots";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { buttonClasses } from "~/ui/button-classes";
 import { Icon } from "~/ui/Icon";
@@ -68,6 +73,11 @@ export function TopBar({
           : null
       }
       onSignOut={logOut}
+      intro={{
+        firstOpen: viewer?.firstOpen ?? false,
+        shot: landingShots.main,
+        onDone: finishIntro,
+      }}
     />
   );
 }

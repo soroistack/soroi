@@ -3,38 +3,17 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { accountLoginHref } from "~/features/accounts/suite-links";
 import { PushTerminal } from "~/features/landing/components/PushTerminal";
 import { SuiteFooter } from "~/features/landing/components/SuiteFooter";
+import { gitFeatures } from "~/features/landing/git-features";
 import { RepoList } from "~/features/repos/components/RepoList";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonClasses } from "~/ui/button-classes";
 import { Kbd } from "~/ui/Kbd";
 import { Link } from "~/ui/Link";
 
-const features: [string, string][] = [
-  [
-    "Push and pull",
-    "Over SSH with your keys, or over HTTPS with an access token.",
-  ],
-  ["Browse code", "Files, READMEs, commits, branches, tags, blame and diffs."],
-  [
-    "Merge requests",
-    "Comment on lines, approve, see conflicts early, and merge with one click.",
-  ],
-  [
-    "CI results",
-    "Every run shows on its commit and merge request. Start builds in any CI with webhooks.",
-  ],
-  [
-    "Import and mirror",
-    "Copy a repository from GitHub once, or keep it in sync.",
-  ],
-  [
-    "Single sign-on",
-    "Log in with Keycloak, Authentik, Google or any other OIDC provider.",
-  ],
-];
-
 // The hosted Git signs people in through Soroi and has no single sign-on of its own.
-const suiteFeatures = features.filter(([title]) => title !== "Single sign-on");
+const suiteFeatures = gitFeatures.filter(
+  ([title]) => title !== "Single sign-on",
+);
 
 const suiteFacts = ["merge requests", "⌘K to any line", "webhooks for any CI"];
 
@@ -115,7 +94,7 @@ export function LandingPage(data: Props) {
       <section className="grid grid-cols-1 gap-8 lg:grid-cols-[2fr_3fr] lg:gap-10">
         <h2 className={sectionTitle}>What you get</h2>
         <dl className="divide-line border-line divide-y border-y">
-          {(data.suite ? suiteFeatures : features).map(([title, text]) => (
+          {(data.suite ? suiteFeatures : gitFeatures).map(([title, text]) => (
             <div
               key={title}
               className="grid gap-1 py-4 sm:grid-cols-[12rem_1fr] sm:gap-6"

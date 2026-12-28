@@ -1,4 +1,9 @@
-import { readPinnedApps, viewerColor } from "@soroi/suite";
+import {
+  markAppOpened,
+  readFirstOpen,
+  readPinnedApps,
+  viewerColor,
+} from "@soroi/suite";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { timeZoneFromCookie } from "~/features/clock/time-zone-cookie";
@@ -19,9 +24,10 @@ export const getSession = createServerFn().handler(async () => {
   const user = await auth.user();
   if (!user) return null;
   const current = await auth.workspaces.current();
-  const [color, pinnedApps] = await Promise.all([
+  const [color, pinnedApps, firstOpen] = await Promise.all([
     viewerColor(auth.workspaces, current?.workspace.id, user.id),
     readPinnedApps(pool, user.id),
+    readFirstOpen(pool, user.id, "mail"),
   ]);
   return {
     user: {
@@ -30,6 +36,7 @@ export const getSession = createServerFn().handler(async () => {
       name: user.name,
       color,
       pinnedApps,
+      firstOpen,
     },
     timeZone: validTimeZone(
       timeZoneFromCookie(getRequestHeaders().get("cookie")),
@@ -41,4 +48,11 @@ export type SessionData = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 
 export const signOut = createServerFn({ method: "POST" }).handler(() =>
   auth.signOut(),
+);
+
+export const finishIntro = createServerFn({ method: "POST" }).handler(
+  async () => {
+    const user = await auth.user();
+    if (user) await markAppOpened(pool, user.id, "mail");
+  },
 );

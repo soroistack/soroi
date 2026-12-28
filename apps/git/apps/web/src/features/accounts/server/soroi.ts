@@ -1,6 +1,12 @@
 import { bunSql, createAuth, password } from "@soroi/auth";
 import { sendCookies, tanstackStart } from "@soroi/auth/tanstack";
-import { appUrl, readPinnedApps, suiteOrigins } from "@soroi/suite/urls";
+import {
+  appUrl,
+  markAppOpened,
+  readFirstOpen,
+  readPinnedApps,
+  suiteOrigins,
+} from "@soroi/suite/urls";
 import { and, eq, inArray, isNotNull, ne, notInArray, sql } from "drizzle-orm";
 import {
   usernameFromClaims,
@@ -65,16 +71,21 @@ export async function soroiSession(headers: Headers) {
     : null;
 }
 
+const identityDatabase = {
+  query: async (text: string, values: unknown[]) => ({
+    rows: await soroi().client.unsafe(text, values),
+  }),
+};
+
 /** The apps the person pinned in Soroi Account. */
 export const soroiPinnedApps = (userId: string) =>
-  readPinnedApps(
-    {
-      query: async (text, values) => ({
-        rows: await soroi().client.unsafe(text, values),
-      }),
-    },
-    userId,
-  );
+  readPinnedApps(identityDatabase, userId);
+
+export const soroiFirstOpen = (userId: string) =>
+  readFirstOpen(identityDatabase, userId, "git");
+
+export const markGitOpened = (userId: string) =>
+  markAppOpened(identityDatabase, userId, "git");
 
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
