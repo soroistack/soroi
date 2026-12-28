@@ -205,7 +205,9 @@ describe("work and private", () => {
       "general",
     ]);
     expect((await activity(db, boss, {})).items).toEqual([]);
-    expect(await unreadChannelCounts(db, boss.userId)).toEqual({});
+    expect(
+      await unreadChannelCounts(db, boss.userId, [boss.workspaceId]),
+    ).toEqual({});
     const synced = await pull(db, boss);
     expect(synced.messages).toEqual([]);
     expect(synced.channels.map((item) => item.name)).toEqual(["general"]);
@@ -291,7 +293,7 @@ describe("work and private", () => {
     expect(await fileStatus(await browser(liis), file)).toBe(200);
     expect(await fileStatus(await browser(jaan), file)).toBe(404);
     expect(await fileStatus(await browser(siim), file)).toBe(404);
-    expect(await fileStatus(await phone(mari), file)).toBe(401);
+    expect(await fileStatus(await phone(mari), file)).toBe(404);
     expect(await fileStatus({}, file)).toBe(401);
 
     const { directs } = await personalChats(db, mari.me);

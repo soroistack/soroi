@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PersonalRouteImport } from './routes/personal'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
@@ -27,6 +28,8 @@ import { Route as PersonalChannelIdRouteImport } from './routes/personal.$channe
 import { Route as PersonalJoinRouteImport } from './routes/personal.join'
 import { Route as AppCChannelIdRouteImport } from './routes/_app.c.$channelId'
 import { Route as ApiHooksSecretRouteImport } from './routes/api.hooks.$secret'
+import { Route as ApiMobileSignOutRouteImport } from './routes/api.mobile.sign-out'
+import { Route as ApiMobileTokenRouteImport } from './routes/api.mobile.token'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as ApiBridgesSlackBotIdRouteImport } from './routes/api.bridges.slack.$botId'
 import { Route as ApiBridgesSlackOauthRouteImport } from './routes/api.bridges.slack.oauth'
@@ -35,6 +38,11 @@ import { Route as ApiBridgesSlackInstallBotIdRouteImport } from './routes/api.br
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesktopRoute = DesktopRouteImport.update({
+  id: '/desktop',
+  path: '/desktop',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -122,6 +130,16 @@ const ApiHooksSecretRoute = ApiHooksSecretRouteImport.update({
   path: '/api/hooks/$secret',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMobileSignOutRoute = ApiMobileSignOutRouteImport.update({
+  id: '/api/mobile/sign-out',
+  path: '/api/mobile/sign-out',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileTokenRoute = ApiMobileTokenRouteImport.update({
+  id: '/api/mobile/token',
+  path: '/api/mobile/token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -151,6 +169,7 @@ const ApiBridgesSlackInstallBotIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/personal': typeof PersonalRouteWithChildren
   '/activity': typeof AppActivityRoute
@@ -167,6 +186,8 @@ export interface FileRoutesByFullPath {
   '/personal/': typeof PersonalIndexRoute
   '/c/$channelId': typeof AppCChannelIdRoute
   '/api/hooks/$secret': typeof ApiHooksSecretRoute
+  '/api/mobile/sign-out': typeof ApiMobileSignOutRoute
+  '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/bridges/slack/$botId': typeof ApiBridgesSlackBotIdRoute
   '/api/bridges/slack/oauth': typeof ApiBridgesSlackOauthRoute
@@ -174,6 +195,7 @@ export interface FileRoutesByFullPath {
   '/api/bridges/slack/install/$botId': typeof ApiBridgesSlackInstallBotIdRoute
 }
 export interface FileRoutesByTo {
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/activity': typeof AppActivityRoute
   '/channels': typeof AppChannelsRoute
@@ -190,6 +212,8 @@ export interface FileRoutesByTo {
   '/personal': typeof PersonalIndexRoute
   '/c/$channelId': typeof AppCChannelIdRoute
   '/api/hooks/$secret': typeof ApiHooksSecretRoute
+  '/api/mobile/sign-out': typeof ApiMobileSignOutRoute
+  '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/bridges/slack/$botId': typeof ApiBridgesSlackBotIdRoute
   '/api/bridges/slack/oauth': typeof ApiBridgesSlackOauthRoute
@@ -199,6 +223,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/personal': typeof PersonalRouteWithChildren
   '/_app/activity': typeof AppActivityRoute
@@ -216,6 +241,8 @@ export interface FileRoutesById {
   '/personal/': typeof PersonalIndexRoute
   '/_app/c/$channelId': typeof AppCChannelIdRoute
   '/api/hooks/$secret': typeof ApiHooksSecretRoute
+  '/api/mobile/sign-out': typeof ApiMobileSignOutRoute
+  '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/bridges/slack/$botId': typeof ApiBridgesSlackBotIdRoute
   '/api/bridges/slack/oauth': typeof ApiBridgesSlackOauthRoute
@@ -226,6 +253,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/desktop'
     | '/mcp'
     | '/personal'
     | '/activity'
@@ -242,6 +270,8 @@ export interface FileRouteTypes {
     | '/personal/'
     | '/c/$channelId'
     | '/api/hooks/$secret'
+    | '/api/mobile/sign-out'
+    | '/api/mobile/token'
     | '/api/trpc/$'
     | '/api/bridges/slack/$botId'
     | '/api/bridges/slack/oauth'
@@ -249,6 +279,7 @@ export interface FileRouteTypes {
     | '/api/bridges/slack/install/$botId'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/desktop'
     | '/mcp'
     | '/activity'
     | '/channels'
@@ -265,6 +296,8 @@ export interface FileRouteTypes {
     | '/personal'
     | '/c/$channelId'
     | '/api/hooks/$secret'
+    | '/api/mobile/sign-out'
+    | '/api/mobile/token'
     | '/api/trpc/$'
     | '/api/bridges/slack/$botId'
     | '/api/bridges/slack/oauth'
@@ -273,6 +306,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/desktop'
     | '/mcp'
     | '/personal'
     | '/_app/activity'
@@ -290,6 +324,8 @@ export interface FileRouteTypes {
     | '/personal/'
     | '/_app/c/$channelId'
     | '/api/hooks/$secret'
+    | '/api/mobile/sign-out'
+    | '/api/mobile/token'
     | '/api/trpc/$'
     | '/api/bridges/slack/$botId'
     | '/api/bridges/slack/oauth'
@@ -299,6 +335,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  DesktopRoute: typeof DesktopRoute
   McpRoute: typeof McpRoute
   PersonalRoute: typeof PersonalRouteWithChildren
   ApiEmojisRoute: typeof ApiEmojisRoute
@@ -308,6 +345,8 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
   ApiHooksSecretRoute: typeof ApiHooksSecretRoute
+  ApiMobileSignOutRoute: typeof ApiMobileSignOutRoute
+  ApiMobileTokenRoute: typeof ApiMobileTokenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   ApiBridgesSlackBotIdRoute: typeof ApiBridgesSlackBotIdRoute
   ApiBridgesSlackOauthRoute: typeof ApiBridgesSlackOauthRoute
@@ -322,6 +361,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/desktop': {
+      id: '/desktop'
+      path: '/desktop'
+      fullPath: '/desktop'
+      preLoaderRoute: typeof DesktopRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -443,6 +489,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHooksSecretRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mobile/sign-out': {
+      id: '/api/mobile/sign-out'
+      path: '/api/mobile/sign-out'
+      fullPath: '/api/mobile/sign-out'
+      preLoaderRoute: typeof ApiMobileSignOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/token': {
+      id: '/api/mobile/token'
+      path: '/api/mobile/token'
+      fullPath: '/api/mobile/token'
+      preLoaderRoute: typeof ApiMobileTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -517,6 +577,7 @@ const PersonalRouteWithChildren = PersonalRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  DesktopRoute: DesktopRoute,
   McpRoute: McpRoute,
   PersonalRoute: PersonalRouteWithChildren,
   ApiEmojisRoute: ApiEmojisRoute,
@@ -526,6 +587,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
   ApiHooksSecretRoute: ApiHooksSecretRoute,
+  ApiMobileSignOutRoute: ApiMobileSignOutRoute,
+  ApiMobileTokenRoute: ApiMobileTokenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   ApiBridgesSlackBotIdRoute: ApiBridgesSlackBotIdRoute,
   ApiBridgesSlackOauthRoute: ApiBridgesSlackOauthRoute,
