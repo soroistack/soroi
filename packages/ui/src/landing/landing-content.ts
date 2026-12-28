@@ -452,14 +452,14 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     title: "Your Gmail, in a calmer place",
     lead: "Keep your Gmail address. New mail comes in by forwarding, old mail from a Google Takeout file, and what you send still leaves from Gmail.",
     description:
-      "Soroi Mail is another home for your Gmail: threads, labels, search, attachments and replies from the same address, with your mail encrypted at rest.",
-    mainAlt: "The Soroi Mail inbox with a list of threads and one open conversation",
+      "Soroi Mail is another home for your Gmail: a list and a conversation you go through with the keyboard, labels, search and replies from the same address, encrypted at rest.",
+    mainAlt: "The Soroi Mail inbox with two addresses at the top and one line per conversation",
     features: [
-      ["Same address", "People write to your Gmail address and get answers from it."],
+      ["All by keyboard", "Every action has a key. Archive one mail and the next one opens."],
+      ["All your addresses", "Keep several Gmail addresses side by side. A number key opens each one."],
       ["Old mail too", "Upload the .mbox file from Google Takeout. Messages you already have are left out."],
       ["Safe HTML", "Mails are cleaned and shown in a closed frame. Images from the web stay blocked until you ask."],
-      ["Search", "Find words, or narrow it with from:, subject: and has:attachment."],
-      ["Private", "Only you see your mailbox, also in a shared workspace. The text is encrypted at rest."],
+      ["Private", "Only you see your mail. The text is encrypted at rest."],
       ["Your agent", "Your own agent can sort, search and draft over MCP. Only you press Send."],
     ],
     detail: {

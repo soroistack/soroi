@@ -8,7 +8,7 @@ Your Gmail in Soroi. Gmail forwards new mail in, old mail comes from a Google Ta
 cp .env.example .env   # set AUTH_SECRET to the suite's local secret, make a MAIL_ENCRYPTION_KEYS
 pnpm install
 pnpm db:migrate
-pnpm seed              # demo mail for mari@soroi.test in Account's demo workspace
+pnpm seed              # two demo addresses with mail for mari@soroi.test
 pnpm fake-google       # Google's consent page and Gmail's send call, on port 3299
 pnpm dev               # http://mail.soroi.localhost:3265, mail receiver on port 2526
 ```
@@ -29,7 +29,7 @@ Image: `apps/mail/Dockerfile` (context = repo root), release command `node .outp
 | `MAIL_ENCRYPTION_KEYS`                     | `openssl rand -base64 32`. A lost key means lost mail: keep a copy in the password manager. |
 | `MAIL_INBOUND_DOMAIN`                      | `in.mail.soroi.dev`                                                                         |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | from the Google project below                                                               |
-| `MAIL_QUOTA_GB`                            | space per mailbox, 20 if not set                                                            |
+| `MAIL_QUOTA_GB`                            | space per person, over all addresses, 20 if not set                                         |
 
 ## Inbound address
 

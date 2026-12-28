@@ -113,7 +113,7 @@ Mail seals from its first day, so it has no plain rows to convert. The setting i
 
 | Where | What |
 | --- | --- |
-| `mail.mailbox` | the key of the lookup hashes, the Google connection, the forwarding question |
+| `mail.mailbox` | the person's address, the key of the lookup hashes, the Google connection, the forwarding question |
 | `mail.thread.head`, `mail.message.{head,text,html,files}` | subject, people, ids, preview, text, HTML, file names |
 | `mail.label.name`, `mail.draft.content`, `mail.draft_file.head`, `mail.import.name` | names and drafts |
 | `FILES_DIR` or the bucket | the raw mails, draft files and import parts, each sealed with its file name |

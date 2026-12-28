@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-A calm place for the person's Gmail (KAA-37). Mail comes in by forwarding and from a Takeout `.mbox`, and goes out through the Gmail API as the person. No @soroi addresses, no outbound mail server, no scope that reads Gmail, no AI of its own. Do not add rules, snooze, shared mailboxes or rich text without a decision in KAA-37.
+A calm place for the person's Gmail (KAA-37). Mail comes in by forwarding and from a Takeout `.mbox`, and goes out through the Gmail API as the person. No @soroi addresses, no outbound mail server, no scope that reads Gmail, no AI of its own. Do not add workspaces, rules, snooze, shared mailboxes or rich text without a decision in KAA-37.
 
 ## Structure
 
@@ -18,10 +18,17 @@ A calm place for the person's Gmail (KAA-37). Mail comes in by forwarding and fr
 
 ## Privacy
 
-- One mailbox per person per workspace. Every query filters by the mailbox of the signed-in person (`requestMailbox`, `mailboxProcedure`); a workspace owner has no way in. What belongs to someone else answers 404, the same as what does not exist.
+- A mailbox is one e-mail address of one person, not of a workspace. Its number (1 to 9) is in the page address and is the key that opens it. Every query filters by the mailbox of the signed-in person (`requestMailbox`, `mailboxProcedure`). What belongs to someone else answers 404, the same as what does not exist.
 - Text, people, subjects, label names, file names and Google tokens are sealed (`SEALED` in `platform/encryption.ts`, `docs/plans/encryption-at-rest.md`). A new column with content goes there and gets the type `Stored`.
 - Lookups use HMACs with the mailbox's own key (`id_key`, `ref_keys`, `subject_key`, `name_key`), never the plain value.
 - Agents are off for Mail until the person turns them on in Account (`defaultAccess`). There is no send tool: an agent writes a draft, the person presses Send. Tool answers mark mail text as data from strangers.
+
+## Keys and look
+
+- Everything a person can do in Mail has a shortcut in `features/shortcuts/keys.ts`. The listener, the command list, the help, the hint bar and the hints on buttons all read that table. Bind a key with `useKeys` in the component that does the work.
+- The list and one conversation are two pages, never side by side. After Archive or Trash the next conversation opens.
+- A change shows at once and goes to the server after that (`useChangeThreads`). It can be undone.
+- No borders. Fields and buttons stand out by their fill (`shell/look.ts`), and focus is a brighter one.
 
 ## HTML mail
 
