@@ -25,7 +25,7 @@ A calm place for the person's Gmail (KAA-37). Mail comes in by forwarding and fr
 
 ## Keys and look
 
-- Everything a person can do in Mail has a shortcut in `features/shortcuts/keys.ts`. The listener, the command list, the help, the hint bar and the hints on buttons all read that table. Bind a key with `useKeys` in the component that does the work.
+- Everything a person does with mail has a shortcut in `features/shortcuts/keys.ts`. The listener, the command list, the help, the hint bar and the hints on buttons all read that table. Bind a key with `useKeys` in the component that does the work.
 - The list and one conversation are two pages, never side by side. After Archive or Trash the next conversation opens.
 - A change shows at once and goes to the server after that (`useChangeThreads`). It can be undone.
 - No borders. Fields and buttons stand out by their fill (`shell/look.ts`), and focus is a brighter one.

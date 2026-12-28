@@ -455,7 +455,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "Soroi Mail is another home for your Gmail: a list and a conversation you go through with the keyboard, labels, search and replies from the same address, encrypted at rest.",
     mainAlt: "The Soroi Mail inbox with two addresses at the top and one line per conversation",
     features: [
-      ["All by keyboard", "Every action has a key. Archive one mail and the next one opens."],
+      ["All by keyboard", "Read, sort, answer and send with keys. Archive one mail and the next one opens."],
       ["All your addresses", "Keep several Gmail addresses side by side. A number key opens each one."],
       ["Old mail too", "Upload the .mbox file from Google Takeout. Messages you already have are left out."],
       ["Safe HTML", "Mails are cleaned and shown in a closed frame. Images from the web stay blocked until you ask."],
