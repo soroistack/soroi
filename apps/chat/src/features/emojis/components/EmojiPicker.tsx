@@ -18,6 +18,7 @@ import {
   searchEmojis,
   unicodeChoice,
 } from "~/features/emojis/emoji-search";
+import { useSpace } from "~/features/personal/components/space-context";
 
 type Section = { title: string; items: EmojiChoice[] };
 
@@ -28,6 +29,7 @@ export function EmojiPicker({
   onPick: (choice: EmojiChoice) => void;
   onClose: () => void;
 }) {
+  const space = useSpace();
   const { emojis, emojiOf } = useEmojis();
   const unicode = useQuery(unicodeEmojisQuery);
   const [query, setQuery] = useState("");
@@ -145,13 +147,15 @@ export function EmojiPicker({
         <span className={cn("truncate", !hovered && "text-fg-subtle")}>
           {hovered ? hovered.label : "Pick an emoji"}
         </span>
-        <Link
-          to="/emojis"
-          onClick={onClose}
-          className="text-accent shrink-0 font-medium hover:underline"
-        >
-          Add your own
-        </Link>
+        {space === "workspace" ? (
+          <Link
+            to="/emojis"
+            onClick={onClose}
+            className="text-accent shrink-0 font-medium hover:underline"
+          >
+            Add your own
+          </Link>
+        ) : null}
       </div>
     </div>
   );

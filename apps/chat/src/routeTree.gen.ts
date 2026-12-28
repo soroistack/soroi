@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as PersonalRouteImport } from './routes/personal'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as AppChannelsRouteImport } from './routes/_app.channels'
@@ -18,11 +19,19 @@ import { Route as AppEmojisRouteImport } from './routes/_app.emojis'
 import { Route as ApiEmojisRouteImport } from './routes/api.emojis'
 import { Route as ApiEventsRouteImport } from './routes/api.events'
 import { Route as ApiFilesRouteImport } from './routes/api.files'
+import { Route as ApiFromFilesRouteImport } from './routes/api.from-files'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
+import { Route as PersonalIndexRouteImport } from './routes/personal.index'
+import { Route as PersonalChannelIdRouteImport } from './routes/personal.$channelId'
+import { Route as PersonalJoinRouteImport } from './routes/personal.join'
 import { Route as AppCChannelIdRouteImport } from './routes/_app.c.$channelId'
 import { Route as ApiHooksSecretRouteImport } from './routes/api.hooks.$secret'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
+import { Route as ApiBridgesSlackBotIdRouteImport } from './routes/api.bridges.slack.$botId'
+import { Route as ApiBridgesSlackOauthRouteImport } from './routes/api.bridges.slack.oauth'
+import { Route as ApiBridgesTelegramBotIdRouteImport } from './routes/api.bridges.telegram.$botId'
+import { Route as ApiBridgesSlackInstallBotIdRouteImport } from './routes/api.bridges.slack.install.$botId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -31,6 +40,11 @@ const AppRoute = AppRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalRoute = PersonalRouteImport.update({
+  id: '/personal',
+  path: '/personal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -68,6 +82,11 @@ const ApiFilesRoute = ApiFilesRouteImport.update({
   path: '/api/files',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFromFilesRoute = ApiFromFilesRouteImport.update({
+  id: '/api/from-files',
+  path: '/api/from-files',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -77,6 +96,21 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
   id: '/auth/$',
   path: '/auth/$',
   getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalIndexRoute = PersonalIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PersonalRoute,
+} as any)
+const PersonalChannelIdRoute = PersonalChannelIdRouteImport.update({
+  id: '/$channelId',
+  path: '/$channelId',
+  getParentRoute: () => PersonalRoute,
+} as any)
+const PersonalJoinRoute = PersonalJoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => PersonalRoute,
 } as any)
 const AppCChannelIdRoute = AppCChannelIdRouteImport.update({
   id: '/c/$channelId',
@@ -93,21 +127,51 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   path: '/api/trpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBridgesSlackBotIdRoute = ApiBridgesSlackBotIdRouteImport.update({
+  id: '/api/bridges/slack/$botId',
+  path: '/api/bridges/slack/$botId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBridgesSlackOauthRoute = ApiBridgesSlackOauthRouteImport.update({
+  id: '/api/bridges/slack/oauth',
+  path: '/api/bridges/slack/oauth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBridgesTelegramBotIdRoute = ApiBridgesTelegramBotIdRouteImport.update({
+  id: '/api/bridges/telegram/$botId',
+  path: '/api/bridges/telegram/$botId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBridgesSlackInstallBotIdRoute =
+  ApiBridgesSlackInstallBotIdRouteImport.update({
+    id: '/api/bridges/slack/install/$botId',
+    path: '/api/bridges/slack/install/$botId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/mcp': typeof McpRoute
+  '/personal': typeof PersonalRouteWithChildren
   '/activity': typeof AppActivityRoute
   '/channels': typeof AppChannelsRoute
   '/emojis': typeof AppEmojisRoute
   '/api/emojis': typeof ApiEmojisRoute
   '/api/events': typeof ApiEventsRoute
   '/api/files': typeof ApiFilesRoute
+  '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/personal/$channelId': typeof PersonalChannelIdRoute
+  '/personal/join': typeof PersonalJoinRoute
+  '/personal/': typeof PersonalIndexRoute
   '/c/$channelId': typeof AppCChannelIdRoute
   '/api/hooks/$secret': typeof ApiHooksSecretRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/bridges/slack/$botId': typeof ApiBridgesSlackBotIdRoute
+  '/api/bridges/slack/oauth': typeof ApiBridgesSlackOauthRoute
+  '/api/bridges/telegram/$botId': typeof ApiBridgesTelegramBotIdRoute
+  '/api/bridges/slack/install/$botId': typeof ApiBridgesSlackInstallBotIdRoute
 }
 export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
@@ -117,46 +181,72 @@ export interface FileRoutesByTo {
   '/api/emojis': typeof ApiEmojisRoute
   '/api/events': typeof ApiEventsRoute
   '/api/files': typeof ApiFilesRoute
+  '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/personal/$channelId': typeof PersonalChannelIdRoute
+  '/personal/join': typeof PersonalJoinRoute
   '/': typeof AppIndexRoute
+  '/personal': typeof PersonalIndexRoute
   '/c/$channelId': typeof AppCChannelIdRoute
   '/api/hooks/$secret': typeof ApiHooksSecretRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/bridges/slack/$botId': typeof ApiBridgesSlackBotIdRoute
+  '/api/bridges/slack/oauth': typeof ApiBridgesSlackOauthRoute
+  '/api/bridges/telegram/$botId': typeof ApiBridgesTelegramBotIdRoute
+  '/api/bridges/slack/install/$botId': typeof ApiBridgesSlackInstallBotIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/mcp': typeof McpRoute
+  '/personal': typeof PersonalRouteWithChildren
   '/_app/activity': typeof AppActivityRoute
   '/_app/channels': typeof AppChannelsRoute
   '/_app/emojis': typeof AppEmojisRoute
   '/api/emojis': typeof ApiEmojisRoute
   '/api/events': typeof ApiEventsRoute
   '/api/files': typeof ApiFilesRoute
+  '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/personal/$channelId': typeof PersonalChannelIdRoute
+  '/personal/join': typeof PersonalJoinRoute
   '/_app/': typeof AppIndexRoute
+  '/personal/': typeof PersonalIndexRoute
   '/_app/c/$channelId': typeof AppCChannelIdRoute
   '/api/hooks/$secret': typeof ApiHooksSecretRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/bridges/slack/$botId': typeof ApiBridgesSlackBotIdRoute
+  '/api/bridges/slack/oauth': typeof ApiBridgesSlackOauthRoute
+  '/api/bridges/telegram/$botId': typeof ApiBridgesTelegramBotIdRoute
+  '/api/bridges/slack/install/$botId': typeof ApiBridgesSlackInstallBotIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/mcp'
+    | '/personal'
     | '/activity'
     | '/channels'
     | '/emojis'
     | '/api/emojis'
     | '/api/events'
     | '/api/files'
+    | '/api/from-files'
     | '/api/health'
     | '/auth/$'
+    | '/personal/$channelId'
+    | '/personal/join'
+    | '/personal/'
     | '/c/$channelId'
     | '/api/hooks/$secret'
     | '/api/trpc/$'
+    | '/api/bridges/slack/$botId'
+    | '/api/bridges/slack/oauth'
+    | '/api/bridges/telegram/$botId'
+    | '/api/bridges/slack/install/$botId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/mcp'
@@ -166,40 +256,63 @@ export interface FileRouteTypes {
     | '/api/emojis'
     | '/api/events'
     | '/api/files'
+    | '/api/from-files'
     | '/api/health'
     | '/auth/$'
+    | '/personal/$channelId'
+    | '/personal/join'
     | '/'
+    | '/personal'
     | '/c/$channelId'
     | '/api/hooks/$secret'
     | '/api/trpc/$'
+    | '/api/bridges/slack/$botId'
+    | '/api/bridges/slack/oauth'
+    | '/api/bridges/telegram/$botId'
+    | '/api/bridges/slack/install/$botId'
   id:
     | '__root__'
     | '/_app'
     | '/mcp'
+    | '/personal'
     | '/_app/activity'
     | '/_app/channels'
     | '/_app/emojis'
     | '/api/emojis'
     | '/api/events'
     | '/api/files'
+    | '/api/from-files'
     | '/api/health'
     | '/auth/$'
+    | '/personal/$channelId'
+    | '/personal/join'
     | '/_app/'
+    | '/personal/'
     | '/_app/c/$channelId'
     | '/api/hooks/$secret'
     | '/api/trpc/$'
+    | '/api/bridges/slack/$botId'
+    | '/api/bridges/slack/oauth'
+    | '/api/bridges/telegram/$botId'
+    | '/api/bridges/slack/install/$botId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   McpRoute: typeof McpRoute
+  PersonalRoute: typeof PersonalRouteWithChildren
   ApiEmojisRoute: typeof ApiEmojisRoute
   ApiEventsRoute: typeof ApiEventsRoute
   ApiFilesRoute: typeof ApiFilesRoute
+  ApiFromFilesRoute: typeof ApiFromFilesRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
   ApiHooksSecretRoute: typeof ApiHooksSecretRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
+  ApiBridgesSlackBotIdRoute: typeof ApiBridgesSlackBotIdRoute
+  ApiBridgesSlackOauthRoute: typeof ApiBridgesSlackOauthRoute
+  ApiBridgesTelegramBotIdRoute: typeof ApiBridgesTelegramBotIdRoute
+  ApiBridgesSlackInstallBotIdRoute: typeof ApiBridgesSlackInstallBotIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -216,6 +329,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personal': {
+      id: '/personal'
+      path: '/personal'
+      fullPath: '/personal'
+      preLoaderRoute: typeof PersonalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -267,6 +387,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiFilesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/from-files': {
+      id: '/api/from-files'
+      path: '/api/from-files'
+      fullPath: '/api/from-files'
+      preLoaderRoute: typeof ApiFromFilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -280,6 +407,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth/$'
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/personal/': {
+      id: '/personal/'
+      path: '/'
+      fullPath: '/personal/'
+      preLoaderRoute: typeof PersonalIndexRouteImport
+      parentRoute: typeof PersonalRoute
+    }
+    '/personal/$channelId': {
+      id: '/personal/$channelId'
+      path: '/$channelId'
+      fullPath: '/personal/$channelId'
+      preLoaderRoute: typeof PersonalChannelIdRouteImport
+      parentRoute: typeof PersonalRoute
+    }
+    '/personal/join': {
+      id: '/personal/join'
+      path: '/join'
+      fullPath: '/personal/join'
+      preLoaderRoute: typeof PersonalJoinRouteImport
+      parentRoute: typeof PersonalRoute
     }
     '/_app/c/$channelId': {
       id: '/_app/c/$channelId'
@@ -300,6 +448,34 @@ declare module '@tanstack/react-router' {
       path: '/api/trpc/$'
       fullPath: '/api/trpc/$'
       preLoaderRoute: typeof ApiTrpcSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/bridges/slack/$botId': {
+      id: '/api/bridges/slack/$botId'
+      path: '/api/bridges/slack/$botId'
+      fullPath: '/api/bridges/slack/$botId'
+      preLoaderRoute: typeof ApiBridgesSlackBotIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/bridges/slack/oauth': {
+      id: '/api/bridges/slack/oauth'
+      path: '/api/bridges/slack/oauth'
+      fullPath: '/api/bridges/slack/oauth'
+      preLoaderRoute: typeof ApiBridgesSlackOauthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/bridges/telegram/$botId': {
+      id: '/api/bridges/telegram/$botId'
+      path: '/api/bridges/telegram/$botId'
+      fullPath: '/api/bridges/telegram/$botId'
+      preLoaderRoute: typeof ApiBridgesTelegramBotIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/bridges/slack/install/$botId': {
+      id: '/api/bridges/slack/install/$botId'
+      path: '/api/bridges/slack/install/$botId'
+      fullPath: '/api/bridges/slack/install/$botId'
+      preLoaderRoute: typeof ApiBridgesSlackInstallBotIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -323,16 +499,38 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface PersonalRouteChildren {
+  PersonalChannelIdRoute: typeof PersonalChannelIdRoute
+  PersonalJoinRoute: typeof PersonalJoinRoute
+  PersonalIndexRoute: typeof PersonalIndexRoute
+}
+
+const PersonalRouteChildren: PersonalRouteChildren = {
+  PersonalChannelIdRoute: PersonalChannelIdRoute,
+  PersonalJoinRoute: PersonalJoinRoute,
+  PersonalIndexRoute: PersonalIndexRoute,
+}
+
+const PersonalRouteWithChildren = PersonalRoute._addFileChildren(
+  PersonalRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   McpRoute: McpRoute,
+  PersonalRoute: PersonalRouteWithChildren,
   ApiEmojisRoute: ApiEmojisRoute,
   ApiEventsRoute: ApiEventsRoute,
   ApiFilesRoute: ApiFilesRoute,
+  ApiFromFilesRoute: ApiFromFilesRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
   ApiHooksSecretRoute: ApiHooksSecretRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
+  ApiBridgesSlackBotIdRoute: ApiBridgesSlackBotIdRoute,
+  ApiBridgesSlackOauthRoute: ApiBridgesSlackOauthRoute,
+  ApiBridgesTelegramBotIdRoute: ApiBridgesTelegramBotIdRoute,
+  ApiBridgesSlackInstallBotIdRoute: ApiBridgesSlackInstallBotIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

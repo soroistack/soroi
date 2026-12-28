@@ -60,7 +60,7 @@ test("browser errors send the public key in the URL, so there is no preflight", 
   soroi.errors.captureException(new Error("click boom"));
   await soroi.errors.flush();
   const [call] = http.take();
-  assert.equal(call?.url, "https://errors.soroi.dev/api/sdk/events?project=web&key=pk_public");
+  assert.equal(call?.url, "https://monitor.soroi.dev/api/sdk/events?project=web&key=pk_public");
   assert.equal(call.headers["content-type"], "text/plain");
   assert.equal(call.headers["x-soroi-key"], undefined);
   const event = JSON.parse(call.body);
@@ -68,11 +68,55 @@ test("browser errors send the public key in the URL, so there is no preflight", 
   assert.equal(event.tags.url, "/cart");
 });
 
+test("the key in a #fragment and the text of a labelled button never leave the page", async () => {
+  history.pushState({}, "", "/s/abc?from=mail#share-key");
+  const button = document.createElement("button");
+  button.setAttribute("aria-label", "Copy 2FA code");
+  button.textContent = "287 082";
+  document.body.append(button);
+  button.click();
+  soroi.errors.captureException(new Error("share boom"));
+  await soroi.errors.flush();
+  const calls = http.take();
+  assert.equal(calls.length, 2);
+  for (const call of calls) assert.doesNotMatch(call.body, /share-key|287 082/);
+  assert.equal(JSON.parse(calls[0]?.body ?? "{}").u, "https://shop.example.com/s/abc");
+  assert.match(calls[1]?.body ?? "", /Copy 2FA code/);
+  history.pushState({}, "", "/cart");
+  http.take();
+});
+
+test("a token in an address never leaves the page", async () => {
+  const share = "Zx8-3kQpLm29_vTrYw51AbCd";
+  history.pushState({}, "", "/invite?token=reset-token&utm_source=mail");
+  await fetch("/_serverFn/abc?payload=%7B%22token%22%3A%22reset-token%22%7D");
+  history.pushState({}, "", "/login?next=%2Finvite%3Ftoken%3Dreset-token");
+  history.pushState({}, "", `/s/${share}`);
+  http.take().forEach((call) => {
+    if (call.url.includes("/api/event")) assert.doesNotMatch(call.body, /reset-token|Zx8/);
+    if (call.body.includes("/invite")) assert.match(call.body, /utm_source=mail/);
+  });
+  const error = new Error("No answer from https://shop.example.com/invite?token=reset-token. Is /cart open?");
+  error.stack = "Error: x\n    at https://cdn.example.com/invite?token=reset-token:12:3";
+  soroi.errors.captureException(error);
+  await soroi.errors.sendReport({ message: "I opened /orders?id=5" });
+  await soroi.feedback.send({ kind: "bug", message: "It broke" });
+  const calls = http.take();
+  assert.equal(calls.length, 3);
+  for (const call of calls) assert.doesNotMatch(call.body, /reset-token|Zx8/);
+  const event = JSON.parse(calls[0]?.body ?? "{}");
+  assert.equal(event.request.url, "https://shop.example.com/s/***");
+  assert.match(calls[0]?.body ?? "", /GET \/_serverFn\/abc 200/);
+  assert.equal(JSON.parse(calls[1]?.body ?? "{}").message, "I opened /orders?id=5");
+  history.pushState({}, "", "/cart");
+  http.take();
+});
+
 test("bug reports go to the reports endpoint", async () => {
   http.answer(Response.json({ id: 1 }));
   assert.equal(await soroi.errors.sendReport({ message: "The button does nothing" }), true);
   const [call] = http.take();
-  assert.equal(call?.url, "https://errors.soroi.dev/api/sdk/reports?project=web&key=pk_public");
+  assert.equal(call?.url, "https://monitor.soroi.dev/api/sdk/reports?project=web&key=pk_public");
 });
 
 test("feedback goes to Issues, and a bug report names the last error", async () => {
@@ -91,6 +135,17 @@ test("feedback goes to Issues, and a bug report names the last error", async () 
 
   await soroi.feedback.send({ kind: "idea", message: "Dark mode" });
   assert.equal(JSON.parse(http.take()[0]?.body ?? "{}").lastEventId, undefined);
+});
+
+test("a click inside data-private is not recorded", async () => {
+  const list = document.createElement("ul");
+  list.setAttribute("data-private", "");
+  list.innerHTML = "<li><button>Swedbank · mari</button></li>";
+  document.body.append(list);
+  list.querySelector("button")?.click();
+  soroi.errors.captureException(new Error("private boom"));
+  await soroi.errors.flush();
+  assert.doesNotMatch(http.take()[0]?.body ?? "Swedbank", /Swedbank/);
 });
 
 test("feedback resolves false when it was refused or sent too often", async () => {
