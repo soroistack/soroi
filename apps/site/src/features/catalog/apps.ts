@@ -254,7 +254,7 @@ export const apps: SuiteApp[] = [
     name: "Send",
     job: "E-mail from your apps",
     summary:
-      "Send e-mail from your apps and your own domain, and see what happened to each one. Takes the same API requests as Resend.",
+      "Send e-mail from your apps and your own domain, and see what happened to each one. Use the Soroi SDK or plain HTTP.",
     logo: appLogos.send,
     accent: "oklch(0.72 0.1 180)",
   },

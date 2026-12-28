@@ -107,11 +107,11 @@ export async function callApi<Result>(
     );
   }
   const data = (await response.json().catch(() => null)) as
-    | (Result & { error?: string })
+    | (Result & { error?: string; message?: string })
     | null;
   if (!response.ok || !data) {
     throw new SoroiError(
-      data?.error ?? `${new URL(url).host} answered ${response.status}.`,
+      data?.error ?? data?.message ?? `${new URL(url).host} answered ${response.status}.`,
       response.status,
     );
   }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { appUrl } from "@soroi/suite/urls";
 import { cn } from "@soroi/ui";
+import { sdkCode } from "~/features/keys/sdk-code";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { CodeField } from "~/ui/CodeField";
 
@@ -8,23 +9,20 @@ const api = appUrl("send", SOROI_DOMAIN, "/api");
 
 const ways = [
   {
-    name: "Resend SDK",
+    name: "Soroi SDK",
     fields: [
       {
-        label: "Change these two lines",
-        value: `RESEND_BASE_URL=${api}
-RESEND_API_KEY=snd_your_key`,
+        label: "Install it and set your key",
+        value: `npm install @soroi/sdk
+SOROI_SEND_KEY=snd_your_key`,
       },
       {
-        label: "Your code stays as it is",
-        value: `const resend = new Resend(process.env.RESEND_API_KEY);
-
-await resend.emails.send({
-  from: "Kask & Tamm Coffee <tellimused@kaskjatamm.ee>",
-  to: "grete.saar@kodupost.ee",
-  subject: "Thank you for order 1204",
-  html,
-});`,
+        label: "Send from your code",
+        value: sdkCode({
+          from: "Kask & Tamm Coffee <tellimused@kaskjatamm.ee>",
+          to: "grete.saar@kodupost.ee",
+          subject: "Thank you for order 1204",
+        }),
       },
     ],
   },
@@ -67,7 +65,7 @@ await resend.emails.send({
   },
 ];
 
-export function SwitchDemo() {
+export function CodeDemo() {
   const [way, setWay] = useState(ways[0]!);
   return (
     <div className="flex flex-col gap-6">
@@ -91,7 +89,7 @@ export function SwitchDemo() {
       </div>
       <div
         key={way.name}
-        className="send-step flex min-h-100 flex-col gap-6 sm:min-h-96"
+        className="send-step flex min-h-124 flex-col gap-6 sm:min-h-104"
       >
         {way.fields.map((field) => (
           <CodeField key={field.label} {...field} />

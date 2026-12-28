@@ -38,7 +38,7 @@ export function FirstSteps() {
       </Section>
       <Section
         title="Send"
-        text="The API takes the same requests as Resend. An app that uses Resend changes only its base URL and key."
+        text="Use the Soroi SDK, or send an HTTP request from any language."
       >
         <SetupCode />
       </Section>

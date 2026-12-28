@@ -7,13 +7,13 @@ import {
   TrailShot,
 } from "@soroi/ui";
 import { AgainDemo } from "~/features/landing/components/AgainDemo";
+import { CodeDemo } from "~/features/landing/components/CodeDemo";
 import { DomainDemo } from "~/features/landing/components/DomainDemo";
 import { EnvelopeSheet } from "~/features/landing/components/EnvelopeSheet";
 import { FoldedSheet } from "~/features/landing/components/FoldedSheet";
 import { HeroDemo } from "~/features/landing/components/HeroDemo";
 import { LogDemo } from "~/features/landing/components/LogDemo";
 import { StartSheet } from "~/features/landing/components/StartSheet";
-import { SwitchDemo } from "~/features/landing/components/SwitchDemo";
 import { landingShots } from "~/features/landing/landing-shots";
 import { accountLoginUrl } from "~/platform/account-links";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
@@ -69,20 +69,20 @@ export function Landing() {
           text="Send shows the DNS records to set and checks them every 10 minutes. It sends from the domain once it finds the required ones."
           next={
             <>
-              Then an app that uses Resend needs{" "}
-              <TrailLink to="switch">two new lines</TrailLink>
+              Then the first e-mail takes{" "}
+              <TrailLink to="code">a few lines of code</TrailLink>
             </>
           }
         >
           <DomainDemo />
         </TrailPage>
         <TrailPage
-          id="switch"
-          title="Two new lines"
+          id="code"
+          title="A few lines of code"
           sheet={FoldedSheet}
           back={{ id: "domain", label: "From: Your own domain" }}
           side="right"
-          text="The API takes the same requests as Resend, so its SDK keeps working. Other apps send one HTTP request. Signed webhooks tell your app what happened."
+          text="Install the Soroi SDK, give it your key and the address you send from. An app in another language sends one HTTP request. Signed webhooks tell your app what happened."
           next={
             <>
               Whatever your apps send, your team finds it in{" "}
@@ -90,7 +90,7 @@ export function Landing() {
             </>
           }
         >
-          <SwitchDemo />
+          <CodeDemo />
         </TrailPage>
         <section
           id="app"

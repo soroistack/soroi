@@ -37,7 +37,7 @@ export const Route = createRootRouteWithContext<{
       {
         name: "description",
         content:
-          "Send e-mail from your apps and see what happened to each one. It takes the same API requests as Resend.",
+          "Send e-mail from your apps and see what happened to each one.",
       },
     ],
   }),

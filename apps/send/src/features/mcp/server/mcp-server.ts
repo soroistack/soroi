@@ -10,7 +10,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Soroi Send sends the transactional e-mail of the workspace's apps through Amazon SES, like Resend. Use it to find out why an e-mail did not arrive and to set up sending domains. A domain sends only after its DNS records are set and checked. API keys and webhook secrets are made in the app, never here. Give the user the links from the answers.";
+  "Soroi Send sends the transactional e-mail of the workspace's apps through Amazon SES. Use it to find out why an e-mail did not arrive and to set up sending domains. A domain sends only after its DNS records are set and checked. API keys and webhook secrets are made in the app, never here. Give the user the links from the answers.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =

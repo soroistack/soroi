@@ -1,6 +1,6 @@
 # Soroi Send
 
-E-mail for your apps, through Amazon SES: own domains, API keys, a log of every e-mail, a suppression list, signed webhooks and MCP tools. The API takes the same requests as Resend. Runs at send.soroi.dev.
+E-mail for your apps, through Amazon SES: own domains, API keys, a log of every e-mail, a suppression list, signed webhooks and MCP tools. Apps send with `@soroi/sdk` or plain HTTP. Runs at send.soroi.dev.
 
 ## Local
 
@@ -16,9 +16,23 @@ Nothing goes to AWS. E-mail goes to the mail catcher at `SMTP_URL` (Mailroom or 
 
 Tests need a database `soroi_send_test`: `createdb soroi_send_test && pnpm db:migrate:test && pnpm test`.
 
-## Switch an app from Resend
+## Send from an app
 
-An app with the `resend` package needs two settings and no code:
+```ts
+import { createEmail } from "@soroi/sdk/email";
+
+const email = createEmail({
+  key: process.env.SOROI_SEND_KEY, // snd_...
+  from: "Acme <orders@acme.com>",
+});
+await email.send({ to: "ann@example.com", subject: "Your order", html });
+```
+
+The SDK needs a version after 0.2.0. Self-hosted: add `url: "https://send.example.com"`.
+
+## Move an app from Resend
+
+The API takes the same requests as Resend, so an app can move before its code does. With the `resend` package it needs two settings:
 
 ```sh
 RESEND_BASE_URL=https://send.soroi.dev/api
