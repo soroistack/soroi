@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useTRPC } from "~/platform/trpc-client";
+import { useSpaceApi } from "~/features/personal/components/use-space-api";
 
 // Starts a call and opens it in a new tab. The live update brings the card.
 export function useStartCall(channelId: string) {
-  const trpc = useTRPC();
+  const trpc = useSpaceApi();
   const queryClient = useQueryClient();
   const { mutateAsync, isPending } = useMutation(
     trpc.calls.start.mutationOptions(),

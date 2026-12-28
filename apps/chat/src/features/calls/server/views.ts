@@ -1,9 +1,11 @@
 import type { Actor } from "~/platform/actor";
 import type { DbOrTx } from "~/platform/db";
+import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
 import { appUrl } from "@soroi/suite/urls";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { call } from "~/features/calls/server/schema";
 import { channel, channelMember } from "~/features/channels/server/schema";
+import { personalBlock } from "~/features/personal/server/schema";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 type CallRow = typeof call.$inferSelect;
@@ -50,6 +52,8 @@ export async function openCalls(db: DbOrTx, actor: Actor) {
       call,
       kind: channel.kind,
       joined: sql<boolean>`${actor.userId}::uuid = any(${call.joined})`,
+      blockedCaller: sql<boolean>`exists (select 1 from ${personalBlock} b
+        where b.user_id = ${actor.userId} and b.blocked_id = ${call.startedBy})`,
     })
     .from(call)
     .innerJoin(channelMember, mine(actor))
@@ -60,7 +64,10 @@ export async function openCalls(db: DbOrTx, actor: Actor) {
     messageId: row.call.messageId,
     channelId: row.call.channelId,
     startedBy: row.call.startedBy,
-    direct: row.kind === "direct",
+    // It rings. In personal chats, not for a call from someone the person blocked.
+    direct:
+      row.kind !== "channel" &&
+      !(actor.workspaceId === PERSONAL_SPACE && row.blockedCaller),
     joined: row.joined,
   }));
 }

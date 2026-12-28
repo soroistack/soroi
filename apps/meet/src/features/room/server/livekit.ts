@@ -87,50 +87,67 @@ function apiUrl() {
   return env.LIVEKIT_API_URL ?? env.LIVEKIT_URL.replace(/^ws/, "http");
 }
 
-// LiveKit's RoomService: Twirp with JSON.
-function roomService(method: string, video: VideoGrant, body: unknown) {
-  const token = signLiveKitToken(keys(), { ttlSeconds: 60, video });
-  return fetch(`${apiUrl()}/twirp/livekit.RoomService/${method}`, {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${token}`,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(2000),
-  });
-}
-
 type ListedRoom = {
   name?: string;
   numParticipants?: number;
   num_participants?: number;
 };
 
+// LiveKit's RoomService: Twirp with JSON.
+async function roomService(method: string, video: VideoGrant, body: unknown) {
+  const token = signLiveKitToken(keys(), { ttlSeconds: 60, video });
+  const response = await fetch(
+    `${apiUrl()}/twirp/livekit.RoomService/${method}`,
+    {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(2000),
+    },
+  );
+  // LiveKit's answer for the people in an empty room.
+  if (response.status === 404 && method === "ListParticipants") return {};
+  if (!response.ok) throw new Error(`LiveKit answered ${response.status}`);
+  return response.json() as Promise<unknown>;
+}
+
+async function countPeople(meetingIds: string[]) {
+  const body = (await roomService(
+    "ListRooms",
+    { roomList: true },
+    { names: meetingIds },
+  )) as { rooms?: ListedRoom[] };
+  return new Map(
+    (body.rooms ?? []).map((room) => [
+      room.name ?? "",
+      room.numParticipants ?? room.num_participants ?? 0,
+    ]),
+  );
+}
+
 // How many people are in each meeting now, from LiveKit.
 // The list still shows when LiveKit is down.
 export async function peopleInRooms(meetingIds: string[]) {
-  const counts = new Map<string, number>();
-  if (meetingIds.length === 0) return counts;
+  if (meetingIds.length === 0) return new Map<string, number>();
   try {
-    const response = await roomService(
-      "ListRooms",
-      { roomList: true },
-      { names: meetingIds },
-    );
-    if (!response.ok) throw new Error(`LiveKit answered ${response.status}`);
-    const body = (await response.json()) as { rooms?: ListedRoom[] };
-    for (const room of body.rooms ?? []) {
-      if (room.name)
-        counts.set(
-          room.name,
-          room.numParticipants ?? room.num_participants ?? 0,
-        );
-    }
+    return await countPeople(meetingIds);
   } catch (error) {
     console.warn("Could not read the LiveKit rooms", error);
+    return new Map<string, number>();
   }
-  return counts;
+}
+
+// Null when LiveKit does not answer: then nobody knows if the room is empty.
+export async function peopleInRoom(meetingId: string) {
+  try {
+    return (await countPeople([meetingId])).get(meetingId) ?? 0;
+  } catch (error) {
+    console.warn("Could not read the LiveKit room", error);
+    return null;
+  }
 }
 
 type ListedParticipant = {
@@ -139,21 +156,21 @@ type ListedParticipant = {
   metadata?: string;
 };
 
-/** Who is in one room now, each person once. Throws when LiveKit does not answer. */
-export async function peopleInRoom(room: string): Promise<PersonInCall[]> {
-  const response = await roomService(
+async function listParticipants(room: string) {
+  const { participants = [] } = (await roomService(
     "ListParticipants",
     { roomAdmin: true, room },
     { room },
-  );
-  // LiveKit has no room before the first person joins and after the last one leaves.
-  if (response.status === 404) return [];
-  if (!response.ok) throw new Error(`LiveKit answered ${response.status}`);
-  const body = (await response.json()) as {
-    participants?: ListedParticipant[];
-  };
+  )) as { participants?: ListedParticipant[] };
+  return participants;
+}
+
+/** Who is in one room now, each person once. Throws when LiveKit does not answer. */
+export async function participantsInRoom(
+  room: string,
+): Promise<PersonInCall[]> {
   const people = new Map<string, PersonInCall>();
-  for (const item of body.participants ?? []) {
+  for (const item of await listParticipants(room)) {
     if (!item.identity) continue;
     // The identity is "<user id>-<random>", see room/server/router.ts.
     const userId = guestOf(item.metadata)
@@ -162,4 +179,15 @@ export async function peopleInRoom(room: string): Promise<PersonInCall[]> {
     people.set(userId ?? item.identity, { userId, name: item.name ?? "" });
   }
   return [...people.values()];
+}
+
+// Null when LiveKit does not answer.
+export async function isInRoom(meetingId: string, identity: string) {
+  try {
+    const participants = await listParticipants(meetingId);
+    return participants.some((person) => person.identity === identity);
+  } catch (error) {
+    console.warn("Could not read the people in the LiveKit room", error);
+    return null;
+  }
 }

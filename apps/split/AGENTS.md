@@ -27,7 +27,7 @@ Split keeps shared expenses in groups: people, expenses split four ways (equal, 
 - Split ignores workspaces (KAA-17, 2026-12-07): friends share costs without sharing a workspace. A group belongs to the people linked in it (`inYourGroups`). Only they see and change it, whatever workspace is active. The header has no workspace switcher, and Split works for an account without a workspace.
 - A person is a name in one group. `userId` links a Soroi account (one person per account per group); guests have none. "You" in the UI is the person linked to the viewer. Removing that person takes the group away from them. The maker of a group is always linked in it.
 - A group links an account directly only when the actor knows it: the account shares a workspace or a group with them (`peopleKnownTo`). Anyone else is added by e-mail.
-- A person added by e-mail: an account with that verified e-mail is linked at once. Anyone else gets an e-mail from Split itself (`RESEND_API_KEY`, `platform/email.ts`) with a link to Account's `/signup?email=…&next=<group page>`, and `person.email` holds the e-mail until they sign in. No workspace invite is made. Without e-mail set up, the person is added and no e-mail goes out; "Send again" sends it later.
+- A person added by e-mail: an account with that verified e-mail, main or extra, is linked at once. Anyone else gets an e-mail from Split itself (`RESEND_API_KEY`, `platform/email.ts`) with a link to Account's `/signup?email=…&next=<group page>`, and `person.email` holds the e-mail until they sign in. No workspace invite is made. Without e-mail set up, the person is added and no e-mail goes out; "Send again" sends it later.
 - `claimInvites` runs on `groups.list` and `entries.group`: a viewer with a verified e-mail is linked to the waiting people with that e-mail, in every group.
 - Amounts are integers in the group currency's minor unit (`currencyDigits`). The currency changes only while a group has no entries.
 - An entry is an expense or a payment. Each person in it has one `share` row: `paid` and `owed`. A balance is `sum(paid - owed)`; positive means the group owes them. Payments are entries with one payer and one exact share.
@@ -52,7 +52,7 @@ Split keeps shared expenses in groups: people, expenses split four ways (equal, 
 
 - The phone app signs in with PKCE: `/mobile` shows the consent page, `POST /api/connect/token` swaps the one-time code (2 minutes, in memory) and the verifier for an API token.
 - The token has the prefix `sp_` and the scope `split`. @soroi/auth binds it to the active workspace, so `/mobile` still needs one; Split reads only the person. Other suite apps do not accept it. The token is named "Soroi Split phone".
-- `appRedirect` allows only `soroisplit://connect` and Expo Go's `exp://…/--/connect`. Every other redirect becomes `soroisplit://connect`.
+- `appRedirect` allows only `soroisplit://connect`, and Expo Go's `exp://…/--/connect` with a local server. Every other redirect becomes `soroisplit://connect`.
 
 ## Sync
 

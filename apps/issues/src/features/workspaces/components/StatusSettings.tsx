@@ -81,6 +81,11 @@ export function StatusSettings({
                   }}
                 />
               ))}
+              {group.length === 0 && adding !== kind && (
+                <li className="text-fg-subtle px-4 py-2.5 text-sm">
+                  Added with the first bug report or idea of a user.
+                </li>
+              )}
               {adding === kind && (
                 <li>
                   <form

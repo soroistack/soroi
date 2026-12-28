@@ -49,7 +49,7 @@ export const serverEnvSchema = z.object({
   // only the hard-coded superadmin (features/accounts/server/superadmin.ts) opens /admin.
   OPERATOR_EMAILS: commaList,
   RESEND_API_KEY: z.string().default(""),
-  EMAIL_FROM: z.string().default("Soroi Deploy <hello@dokkr.dev>"),
+  EMAIL_FROM: z.string().default("Soroi Deploy <no-reply@soroi.dev>"),
   HETZNER_API_BASE: z.string().default(""),
   // How often the resource mirror lists every Hetzner project. Each run costs about 13 requests per project.
   RESOURCE_SYNC_INTERVAL_MS: optionalNumber.pipe(

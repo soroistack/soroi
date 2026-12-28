@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { RelayClaims } from "@soroi/mcp";
 import { signRelayToken } from "@soroi/mcp";
+import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
 import { sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
@@ -11,8 +12,10 @@ import {
   listMeetings,
   meetingByCode,
 } from "~/features/meetings/server/service";
+import { auth } from "~/platform/auth";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
+import { appRouter } from "~/platform/root-router";
 
 const workspaceId = randomUUID();
 const otherWorkspace = randomUUID();
@@ -90,6 +93,14 @@ it("makes a call that opens by its link and shows in no list", async () => {
   expect([...list.recent, ...list.upcoming]).toEqual([]);
 });
 
+it("lets people join a call from Chat, without notes", async () => {
+  const call = await newCall();
+  vi.spyOn(auth, "user").mockResolvedValueOnce(null);
+  const api = appRouter.createCaller({ db, headers: new Headers() });
+  const joined = await api.room.join({ code: call.code, name: "Gus" });
+  expect(joined).toMatchObject({ ticket: null, token: expect.any(String) });
+});
+
 it("refuses a wrong signature, people outside the workspace and read access", async () => {
   const title = { title: "#general" };
   const forged = request({}, title, "x".repeat(40));
@@ -101,6 +112,20 @@ it("refuses a wrong signature, people outside the workspace and read access", as
   const call = await newCall();
   const other = request({ userId: stranger, workspaceId: otherWorkspace });
   expect((await handleCallPeople(other, call.id)).status).toBe(404);
+});
+
+it("makes a call for a personal chat, only for Soroi Chat", async () => {
+  const personal = { userId: stranger, workspaceId: PERSONAL_SPACE };
+  const title = { title: "Piret Tamm" };
+  const made = await handleCreateCall(request(personal, title));
+  expect(made.status).toBe(201);
+  const agent = request({ ...personal, connectionId: "agent" }, title);
+  expect((await handleCreateCall(agent)).status).toBe(401);
+  const { id } = (await made.json()) as { id: string };
+  // A workspace of the same person does not reach it.
+  const atWork = request({ userId: stranger, workspaceId: otherWorkspace });
+  expect((await handleCallPeople(atWork, id)).status).toBe(404);
+  await db.execute(sql`delete from meet.chat_call where id = ${id}`);
 });
 
 it("tells who is in the call, each person once", async () => {

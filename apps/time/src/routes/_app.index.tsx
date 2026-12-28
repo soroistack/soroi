@@ -5,6 +5,8 @@ import { TimerPage } from "~/features/entries/components/TimerPage";
 import { landingShots } from "~/features/landing/landing-shots";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
+import landingCss from "~/features/landing/landing.css?url";
+
 export const Route = createFileRoute("/_app/")({
   validateSearch: validateWeekSearch,
   loaderDeps: ({ search }) => ({ week: search.week }),
@@ -22,10 +24,11 @@ export const Route = createFileRoute("/_app/")({
       ),
     ]);
   },
-  head: ({ match }) =>
-    match.context.landing
-      ? landingHead("time", SOROI_DOMAIN, landingShots)
-      : { meta: [{ title: "Soroi Time" }] },
+  head: ({ match }) => {
+    if (!match.context.landing) return { meta: [{ title: "Soroi Time" }] };
+    const { meta, links } = landingHead("time", SOROI_DOMAIN, landingShots);
+    return { meta, links: [...links, { rel: "stylesheet", href: landingCss }] };
+  },
   component: RouteComponent,
 });
 

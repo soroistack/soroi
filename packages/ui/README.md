@@ -4,6 +4,7 @@ The shared look of the Soroi apps: theme tokens, small primitives and the app sh
 
 - `theme.css`: colors, fonts, radius, shadows and base styles. Apps set only their own `--accent` and `--accent-ink`.
 - Primitives: `Button`, `buttonVariants`, `ConfirmButton`, `Modal`, `Kbd`, `Avatar`, `Toaster`, `TextField`, `inputClasses`, `PageHeader`, `cn`.
+- `AttachDialog`: the "Attach from Files" picker of Notes, Issues and Chat. The app serves `/api/from-files` with `@soroi/suite/attach-files`; `copyFromFiles` asks it for a copy.
 - Status pages: `NotFoundPage`, `ErrorPage` and the `StatusPage` layout under them. Every app uses them for its 404 and error pages.
 - Shell: `AppHeader` (app switcher, app name, workspace, pages, apps menu, person), `AppsMenu`, `NavLink`, `NavTab`, `UserMenu`, `WorkspaceSwitcher`, `SuiteSwitcher`, `SuiteButton`.
 

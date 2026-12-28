@@ -1,8 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useTRPC } from "~/platform/trpc-client";
+import { useSpaceApi } from "~/features/personal/components/use-space-api";
 
 export function useOpenCalls() {
-  const trpc = useTRPC();
+  const trpc = useSpaceApi();
   return useSuspenseQuery(trpc.calls.open.queryOptions()).data;
 }
 

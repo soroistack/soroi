@@ -8,7 +8,6 @@ export const MCP_APPS = [
   "docs",
   "files",
   "pdf",
-  "slides",
   "calendar",
   "sheets",
   "photos",
@@ -23,7 +22,7 @@ export const MCP_APPS = [
   "analytics",
   "posts",
   "secrets",
-  "errors",
+  "monitor",
 ] as const;
 
 export type McpAppId = (typeof MCP_APPS)[number];

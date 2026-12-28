@@ -9,6 +9,7 @@ import {
   PENDING_REFETCH_MS,
 } from "~/features/approvals/approvals";
 import { ApprovalBatchBar } from "~/features/approvals/components/ApprovalBatchBar";
+import { ApprovalHistory } from "~/features/approvals/components/ApprovalHistory";
 import { ApprovalRow } from "~/features/approvals/components/ApprovalRow";
 import { useBatchApprove } from "~/features/approvals/components/use-batch-approve";
 import { useTRPC } from "~/platform/trpc-client";
@@ -132,6 +133,7 @@ export function ApprovalList() {
           </>
         )}
       </GlassPanel>
+      <ApprovalHistory />
     </div>
   );
 }

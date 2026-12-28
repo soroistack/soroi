@@ -53,7 +53,11 @@ export async function checkRegistrarBalances(db: DbOrTx, deps: DomainDeps) {
       const euros = (cents: number) => `€${(cents / 100).toFixed(2)}`;
       await alertOperators(deps, {
         subject: `Soroi Deploy: ${id} balance is low (${euros(balanceEurCents)})`,
-        text: `The ${id} prepaid balance is ${euros(balanceEurCents)}, below ${euros(config.lowBalanceEurCents)}. Domain purchases and renewals fail and get refunded until it is topped up.`,
+        title: `${id} balance is low`,
+        mark: id,
+        body: [
+          `The ${id} prepaid balance is ${euros(balanceEurCents)}, below ${euros(config.lowBalanceEurCents)}. Domain purchases and renewals fail and get refunded until it is topped up.`,
+        ],
       });
       await recordEvent(db, {
         workspaceId: null,

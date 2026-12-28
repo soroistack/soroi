@@ -1,5 +1,7 @@
 import type { PulledVault } from "~/features/items/vault-types";
 import {
+  accountKeypair,
+  accountRecipient,
   fromB64url,
   newAccountKeys,
   newKey,
@@ -58,7 +60,7 @@ it("opens with the master password and the secret key alone", async () => {
         inboxPublic: toB64url(inbox.publicKey),
         inboxPrivate: sealInboxPrivate(v2, vaultId, 2, inbox.privateKey),
         previousKey: sealOldVaultKey(v2, vaultId, 1, v1),
-        myGrant: sealVaultKeyFor(keys.encPublic, vaultId, 2, v2),
+        myGrant: sealVaultKeyFor(accountRecipient(keys), vaultId, 2, v2),
       },
     ],
     items: [
@@ -96,7 +98,7 @@ it("opens with the master password and the secret key alone", async () => {
   const opened = openKeyset(again, file.keyset, file.accountId);
   const grant = file.grants[0]!;
   const newest = openVaultKey(
-    { privateKey: opened.encPrivate, publicKey: opened.encPublic },
+    accountKeypair(opened),
     grant.vaultId,
     grant.keyVersion,
     grant.grant,
