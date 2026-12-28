@@ -53,7 +53,7 @@ export async function blockState(
   return (await blockersOf(db, actor.userId, [other])).length ? "theirs" : null;
 }
 
-/** Between two people a block stops both sides: messages, edits, reactions and files. */
+/** Between two people a block stops both sides: messages, edits, reactions, files and calls. */
 export async function refuseBlocked(
   db: DbOrTx,
   actor: Actor,

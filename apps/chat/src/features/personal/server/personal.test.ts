@@ -5,6 +5,7 @@ import type { Actor } from "~/platform/actor";
 import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
 import { eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { startCall } from "~/features/calls/server/service";
 import { channel } from "~/features/channels/server/schema";
 import {
   browseChannels,
@@ -217,6 +218,7 @@ describe("work and private", () => {
       () => sendMessage(db, boss, { channelId: chat, body: "Hi" }),
       // The person's own message id does not open it either.
       () => sendMessage(db, boss, { id: reply.id, channelId: chat, body: "x" }),
+      () => startCall(db, boss, { channelId: chat }),
     ])
       await expect(attempt()).rejects.toThrow("No such channel");
     for (const attempt of [
@@ -508,6 +510,9 @@ describe("blocking", () => {
       await expect(
         setReaction(db, who.me, { messageId: old.id, emoji: "👍", on: true }),
       ).rejects.toThrow("cannot write");
+      await expect(startCall(db, who.me, { channelId: chat })).rejects.toThrow(
+        "cannot write",
+      );
     }
     await expect(
       editMessage(db, liis.me, { id: old.id, body: "Changed" }),

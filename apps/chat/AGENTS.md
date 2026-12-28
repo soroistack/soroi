@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Chat is team chat in one workspace (KAA-58): channels, direct messages between two people (or a note to yourself), threads, mentions, unread state, files and images, live updates, MCP tools, webhooks (KAA-75), and workspace emojis and reactions (KAA-74). The desktop app is KAA-59 and the phone app KAA-60. Personal chats (KAA-89) are a space of their own next to the workspaces. Do not add private channels, group direct messages in a workspace, search, presence, typing dots or browser notifications without a decision in KAA-58.
+Chat is team chat in one workspace (KAA-58): channels, direct messages between two people (or a note to yourself), threads, mentions, unread state, files and images, live updates, MCP tools, webhooks (KAA-75), bridges to Telegram, Discord and Slack (KAA-73), workspace emojis and reactions (KAA-74), and calls on Soroi Meet (KAA-79). The desktop app is KAA-59 and the phone app KAA-60. Personal chats (KAA-89) are a space of their own next to the workspaces. Do not add private channels, group direct messages in a workspace, search, presence, typing dots or browser notifications without a decision in KAA-58.
 
 ## Structure
 
@@ -60,6 +60,35 @@ KAA-75. Set up in channel settings by the channel's maker, owners and admins. Ch
 - Events are signed like Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature: v1,<base64 HMAC>`, key `whsec_...`). The id stays the same on retries.
 - The worker (`server-plugins/webhook-worker.ts`) polls every 15 seconds. 7 attempts: now, then 10 s, 1 min, 5 min, 30 min, 2 h, 6 h. Only 2xx counts; redirects fail. Finished rows go after 7 days.
 - Production refuses http and private, loopback and link-local receivers, also when DNS points there at send time. Development and test allow them.
+
+## Bridges
+
+KAA-73. A channel can be linked to one Telegram group, one Discord channel and one Slack channel (`features/bridges`). Owners and admins connect them in channel settings. The bots belong to the workspace: its admin makes them and gives Chat the keys.
+
+- One model for all three: `bridge_bot` (keys), `bridge` (a linked channel), `bridge_message` (which outside message is which Chat message) and `bridge_job` (what still has to go out). A service adds an `Adapter` and a `Dialect`; nothing else knows which service it is.
+- Keys are sealed with a key derived from `AUTH_SECRET` (`secrets.ts`) and never leave the server. With a new `AUTH_SECRET` the bots must be added again.
+- Every incoming event is checked: Telegram's secret token, Slack's signature with a 5 minute limit, and for Discord the bot's own Gateway connection.
+- A message from outside has `author_id` = the bridge id, `bot_name` = the person and `via` = the service. The mapping row goes in first, in the same transaction, so an event sent twice makes one message.
+- Only what people write crosses. A message never goes back to the link it came from; it does go to the channel's other links. Posts of other bots stay outside, and posts of incoming webhooks stay in Chat.
+- An outside message notifies at most 5 named people. With more names it notifies nobody. `@here` and `@everyone` are plain text. Chat text cannot ping anyone outside.
+- The side that wrote a message edits and deletes it. Telegram tells bots nothing about deleted messages, so those stay in Chat, and a bot deletes its own only for 48 hours.
+- Outgoing messages go one by one per link, in order. `syncMessage` compares the outside copies with the message as it is now, so running it again is safe. Tries: now, then 5 s, 30 s, 2 min, 10 min; a 429 waits as long as the service asks.
+- Files cross as links. Chat's files get a signed address that works while the channel is linked. Outside files open through Chat, for people of the workspace.
+- The Discord Gateway connection lives in the app process (`discord-gateway.ts`). After a restart Chat reads the new channel messages it missed. It does not read missed thread replies, edits and deletes.
+- `server/fakes` has a small server for each service, for the tests and demos. `TELEGRAM_API_URL`, `DISCORD_API_URL` and `SLACK_API_URL` point Chat at them.
+
+## Calls
+
+KAA-79. A call runs on Soroi Meet. Chat starts it, posts its card and follows who is in it.
+
+- `chat.call` belongs to one message, the card. The message body is plain text ("Started a call") for MCP, sync, webhooks and Activity. The card is not in `sync.pull` yet.
+- Only members of the channel get the card and the link: `calls/server/views.ts` joins `channel_member` on every read. Someone who reads a channel without being in it sees only the text. Never put the link in the message body.
+- One running call per channel (`call_one_open`). Starting a second one returns the first. No calls in a note to yourself.
+- Chat calls Meet's `/api/calls` as the person, with the relay token of `@soroi/mcp` (shared `AUTH_SECRET`, app `meet`). The worker asks as any current member of the channel, so a call goes on when its starter leaves the workspace. In a personal chat it asks as the starter, because there is no workspace to check.
+- `server-plugins/call-worker.ts` asks Meet every 5 seconds about the running calls. A call ends 30 seconds after the last person left, and its length counts to the last time someone was seen. A call that nobody joins ends after 10 minutes, and so does one that Meet stops telling about.
+- Deleting the card deletes the call's row. The meeting itself goes on for the people in it.
+- The direct message notice (`IncomingCalls`) comes from `calls.open`, not from the event, so it survives a reload and goes away when the call ends.
+- Without Meet in the suite (`meetRuns`) there is no call button, and `/meet` is plain text.
 
 ## Emojis and reactions
 

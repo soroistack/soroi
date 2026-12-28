@@ -1,6 +1,7 @@
 import type { MessageView } from "~/features/messages/server/service";
 import { useState } from "react";
 import { cn, memberTint } from "@soroi/ui";
+import { CallCard } from "~/features/calls/components/CallCard";
 import { shortStamp, timeLabel } from "~/features/clock/format";
 import { ReactionBar } from "~/features/emojis/components/ReactionBar";
 import { AttachmentList } from "~/features/files/components/AttachmentList";
@@ -86,9 +87,10 @@ export function Bubble({
           <MessageEditor message={message} onDone={() => setEditing(false)} />
         ) : (
           <>
+            {message.call ? <CallCard call={message.call} /> : null}
             <AttachmentList files={message.attachments} />
             <div className="flex flex-wrap items-end justify-end gap-x-3">
-              {message.body ? (
+              {message.body && !message.call ? (
                 <div className="mr-auto min-w-0">
                   <MessageBody body={message.body} />
                 </div>

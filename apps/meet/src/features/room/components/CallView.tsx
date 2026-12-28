@@ -2,6 +2,9 @@ import type { JoinedCall } from "~/features/room/components/Lobby";
 import { LiveKitRoom, RoomAudioRenderer } from "@livekit/components-react";
 import { DisconnectReason } from "livekit-client";
 import { toast } from "sonner";
+import { CallStage } from "~/features/room/components/CallStage";
+import { CallTopBar } from "~/features/room/components/CallTopBar";
+import { ControlBar } from "~/features/room/components/ControlBar";
 import { deviceProblem } from "~/features/room/device-problem";
 import { CallBody } from "~/features/summary/components/CallBody";
 
@@ -50,7 +53,20 @@ export function CallView({
       }}
       className="flex h-dvh flex-col"
     >
-      <CallBody call={call} title={title} code={code} member={member} />
+      {call.ticket ? (
+        <CallBody
+          ticket={call.ticket}
+          title={title}
+          code={code}
+          member={member}
+        />
+      ) : (
+        <>
+          <CallTopBar title={title} code={code} note={null} />
+          <CallStage aiTile={null} aiView={null} />
+          <ControlBar />
+        </>
+      )}
       <RoomAudioRenderer />
     </LiveKitRoom>
   );

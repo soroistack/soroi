@@ -1,3 +1,5 @@
+import { bridgesRouter } from "~/features/bridges/server/router";
+import { callsRouter } from "~/features/calls/server/router";
 import { channelsRouter } from "~/features/channels/server/router";
 import { emojisRouter } from "~/features/emojis/server/router";
 import { membersRouter } from "~/features/members/server/router";
@@ -16,13 +18,16 @@ export const appRouter = createTRPCRouter({
     ...personalRouter,
     messages: messagesRouter(personalProcedure),
     emojis: emojisRouter(personalProcedure),
+    calls: callsRouter(personalProcedure),
   }),
+  calls: callsRouter(memberProcedure),
   channels: channelsRouter,
   messages: messagesRouter(memberProcedure),
   members: membersRouter,
   emojis: emojisRouter(memberProcedure),
   sync: syncRouter,
   webhooks: webhooksRouter,
+  bridges: bridgesRouter,
 });
 
 export type AppRouter = typeof appRouter;
