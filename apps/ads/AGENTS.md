@@ -8,7 +8,9 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Ads is one calm place for Google Ads and Meta: results and spend per campaign, a month budget per platform, daily budgets, pause and resume, ads from Soroi Posts, boosts of Facebook and Instagram posts, a calendar of the month, and approvals for agent changes (KAA-85). No targeting, keywords, audiences, bidding or campaign creation without a decision in KAA-85: the platforms do those differently, and the point is to stay simple. The phone app is KAA-87.
+Ads is one calm place for Google Ads and Meta: results and spend per campaign, a month budget per platform, daily budgets, pause and resume, ads from Soroi Posts, boosts of Facebook and Instagram posts, a calendar of the month, and approvals for agent changes (KAA-85). No targeting, keywords, audiences, bidding or campaign creation without a decision in KAA-85: the platforms do those differently, and the point is to stay simple. The phone app is KAA-87. Posts on own profiles and answers to threads are in Soroi Posts.
+
+The app's id is `ads`, but its host is `campaigns.`: ad blockers stop everything from `ads.` hosts.
 
 ## Mock platform
 

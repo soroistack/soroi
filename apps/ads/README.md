@@ -13,7 +13,7 @@ pnpm install
 pnpm db:migrate        # auth tables, then the "ads" schema
 pnpm db:migrate:test
 pnpm seed              # Google and Meta demo accounts in Acme, with history and 2 proposals
-pnpm dev               # http://ads.soroi.localhost:3215
+pnpm dev               # http://campaigns.soroi.localhost:3215
 ```
 
 Sign in as `mari@soroi.test` with the password `soroi-demo-2026` (from the account seed).
