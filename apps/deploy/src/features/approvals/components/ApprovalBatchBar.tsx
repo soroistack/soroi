@@ -8,6 +8,8 @@ import {
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
+import { Checkbox } from "~/ui/Checkbox";
+import { cn } from "~/ui/class-names";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
 
 function message(error: unknown, fallback: string) {
@@ -18,14 +20,18 @@ function plural(count: number, word: string) {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
-// Approve or reject the selected plans with one confirmation. Approve leaves destructive plans
-// out: each of those is read and approved on its own page.
+// Select all waiting plans, then approve or reject the selected ones with one confirmation. Approve
+// leaves destructive plans out: each of those is read and approved on its own page.
 export function ApprovalBatchBar({
   plans,
+  waiting,
+  onSelectAll,
   approve,
   onDone,
 }: {
   plans: Plan[];
+  waiting: number;
+  onSelectAll: (on: boolean) => void;
   approve: (planIds: string[]) => Promise<void>;
   onDone: () => void;
 }) {
@@ -69,16 +75,30 @@ export function ApprovalBatchBar({
 
   return (
     <div className="border-line bg-raised/60 flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
-      <span className="text-fg text-sm">
-        {plural(plans.length, "plan")} selected
-        {destructive.length > 0 ? (
-          <span className="text-fg-muted">
-            {" "}
-            · destructive plans are approved one at a time
+      <Checkbox
+        checked={plans.length === waiting}
+        indeterminate={plans.length > 0 && plans.length < waiting}
+        onCheckedChange={(on) => onSelectAll(on)}
+        label={
+          <span>
+            {plans.length === 0
+              ? `Select all ${plural(waiting, "plan")}`
+              : `${plans.length} of ${plural(waiting, "plan")} selected`}
+            {destructive.length > 0 ? (
+              <span className="text-fg-muted">
+                {" "}
+                · destructive plans are approved one at a time
+              </span>
+            ) : null}
           </span>
-        ) : null}
-      </span>
-      <div className="flex gap-2">
+        }
+      />
+      <div
+        className={cn(
+          "flex gap-2",
+          plans.length === 0 && "hidden sm:invisible sm:flex",
+        )}
+      >
         <ConfirmDialog
           trigger={<Button variant="ghost">Reject {plans.length}</Button>}
           title={`Reject ${plural(plans.length, "plan")}?`}

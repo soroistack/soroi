@@ -69,9 +69,16 @@ export function ApprovalList() {
           />
         ) : (
           <>
-            {selected.length > 0 ? (
+            {plans.length > 1 || selected.length > 0 ? (
               <ApprovalBatchBar
                 plans={selected}
+                waiting={plans.length}
+                onSelectAll={(on) =>
+                  toggle(
+                    plans.map((plan) => plan.id),
+                    on,
+                  )
+                }
                 approve={approve}
                 onDone={() => setChecked(new Set())}
               />

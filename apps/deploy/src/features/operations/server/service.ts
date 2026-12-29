@@ -34,7 +34,7 @@ import {
   recordEvents,
   redactSecrets,
 } from "~/features/audit/server/service";
-import { PLAN_TTL_MS } from "~/features/operations/operations";
+import { MAX_BATCH_PLANS, PLAN_TTL_MS } from "~/features/operations/operations";
 import { recordActions } from "~/features/operations/server/action-tracker";
 import { decideApproval } from "~/features/operations/server/approval-policy";
 import {
@@ -637,7 +637,7 @@ export async function listPendingPlans(db: DbOrTx, workspaceId: string) {
       ),
     )
     .orderBy(desc(OperationPlan.createdAt))
-    .limit(100);
+    .limit(MAX_BATCH_PLANS);
   return rows.map((row) => toPlan(row, now));
 }
 

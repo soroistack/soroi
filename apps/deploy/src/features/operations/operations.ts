@@ -122,8 +122,8 @@ export type ApprovalDecision =
 
 export const planIdInput = z.object({ planId: z.uuid() });
 
-// How many plans a person may approve or reject with one confirmation.
-export const MAX_BATCH_PLANS = 50;
+// How many plans the Approvals page lists, and how many a person may approve or reject with one confirmation.
+export const MAX_BATCH_PLANS = 100;
 
 export const planHistoryInput = z.object({
   cursor: z.uuid().nullish(),
