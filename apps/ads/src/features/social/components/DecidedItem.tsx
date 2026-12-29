@@ -4,28 +4,34 @@ import { SocialMark } from "~/features/social/components/SocialMark";
 
 export function DecidedItem({ item }: { item: SocialItemData }) {
   const address = item.sentUrl ?? item.url;
+  const sent = item.status === "sent";
   return (
-    <li className="flex items-center gap-3 px-5 py-3 text-sm">
+    <li className="flex items-start gap-3 px-5 py-3 text-sm">
       <SocialMark network={item.network} />
-      {address ? (
-        <a
-          href={address}
-          target="_blank"
-          rel="noreferrer"
-          className="min-w-0 flex-1 truncate font-medium hover:underline"
-        >
-          {item.title}
-        </a>
-      ) : (
-        <span className="min-w-0 flex-1 truncate font-medium">
-          {item.title}
-        </span>
-      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        {address ? (
+          <a
+            href={address}
+            target="_blank"
+            rel="noreferrer"
+            className="truncate font-medium hover:underline"
+          >
+            {item.title}
+          </a>
+        ) : (
+          <span className="truncate font-medium">{item.title}</span>
+        )}
+        {sent && item.sentText ? (
+          <p className="text-fg-muted max-w-prose break-words whitespace-pre-line">
+            {item.sentText}
+          </p>
+        ) : null}
+      </div>
       <span
         suppressHydrationWarning
         className="text-fg-subtle text-caption shrink-0"
       >
-        {item.status === "sent" ? "Sent" : "Skipped"}
+        {sent ? "Posted" : "Skipped"}
         {item.decidedAt ? ` ${formatRelative(item.decidedAt)}` : ""}
       </span>
     </li>
