@@ -9,4 +9,11 @@ export default defineConfig({
     "./server-plugins/errors.ts",
   ],
   routeRules: { "/**": { headers: SECURITY_HEADERS } },
+  handlers: [
+    {
+      route: "/api/social/picture/:id",
+      method: "GET",
+      handler: "./src/features/social-api/server/picture-route.ts",
+    },
+  ],
 });

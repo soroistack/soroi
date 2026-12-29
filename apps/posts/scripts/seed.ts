@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { normalizeCopy } from "~/features/copies/copy";
 import { createLanguage } from "~/features/languages/server/service";
 import { createPostType } from "~/features/post-types/server/service";
@@ -8,8 +8,22 @@ import {
   createPost,
   pick,
 } from "~/features/posts/server/service";
+import {
+  addItem,
+  addProfile,
+  finishRun,
+  logStep,
+  saveBrief,
+  startRun,
+} from "~/features/social/server/service";
 import { db, pool } from "~/platform/db";
-import { language, post, postType } from "~/platform/schema";
+import {
+  language,
+  post,
+  postType,
+  socialProfile,
+  socialRun,
+} from "~/platform/schema";
 
 import { ACME_LANGUAGE, ACME_POST_TYPES, EXAMPLES } from "./examples";
 
@@ -93,6 +107,44 @@ for (const example of [...EXAMPLES].reverse()) {
   }
   console.info(`${example.title}: ${row.id}`);
 }
+
+const actor = {
+  workspaceId: workspace.id,
+  userId: owner.id,
+  agentName: "Claude Code",
+};
+await db.delete(socialRun).where(eq(socialRun.workspaceId, workspace.id));
+await db
+  .delete(socialProfile)
+  .where(eq(socialProfile.workspaceId, workspace.id));
+await saveBrief(
+  db,
+  actor,
+  "Acme makes invoicing for freelancers. Look for people who ask how to get paid on time or which invoicing tool to use. Short, friendly answers. Say that we make it.",
+);
+await addProfile(db, actor, { network: "instagram", handle: "acme.invoices" });
+await addProfile(db, actor, { network: "bluesky", handle: "acme.example" });
+await addProfile(db, actor, { network: "reddit", handle: "acme_invoices" });
+const run = await startRun(db, actor);
+await logStep(
+  db,
+  workspace.id,
+  run.id,
+  "Searched Reddit for late invoices. 9 threads, 1 fits.",
+);
+await addItem(db, workspace.id, run.id, {
+  kind: "reply",
+  network: "reddit",
+  url: "https://www.reddit.com/r/freelance/comments/demo1/",
+  title: "Client pays 40 days late every time, what do you do?",
+  why: "Asks how to get paid on time, which is what we do.",
+  draft:
+    "What helped me: a due date of 7 days instead of 30, and a reminder the day before, not after. I make an invoicing tool that sends those by itself, but a calendar entry works too.",
+});
+await finishRun(db, workspace.id, run.id, {
+  summary: "1 thread from Reddit.",
+  failed: false,
+});
 
 await pool.end();
 console.info(`Seeded ${EXAMPLES.length} example posts in ${WORKSPACE}.`);
