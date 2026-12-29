@@ -26,7 +26,8 @@ export function RunRow({ run, open }: { run: SocialRunData; open: boolean }) {
           </span>
           <span suppressHydrationWarning className="text-fg-subtle">
             {" "}
-            · {formatRelative(run.startedAt, new Date())} · {run.agentName} ·{" "}
+            · {run.brand} · {formatRelative(run.startedAt, new Date())} ·{" "}
+            {run.agentName} ·{" "}
             {run.items === 1 ? "1 found" : `${run.items} found`}
           </span>
           {run.summary ? (

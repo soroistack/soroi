@@ -18,6 +18,7 @@ import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppSocialRouteImport } from './routes/_app.social'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
+import { Route as AppBrandsBrandIdRouteImport } from './routes/_app.brands.$brandId'
 import { Route as AppLanguagesIndexRouteImport } from './routes/_app.languages.index'
 import { Route as AppLanguagesLanguageIdRouteImport } from './routes/_app.languages.$languageId'
 import { Route as AppPPostIdRouteImport } from './routes/_app.p.$postId'
@@ -26,7 +27,6 @@ import { Route as ApiSocialActionRouteImport } from './routes/api.social.$action
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as AppPPostIdIndexRouteImport } from './routes/_app.p.$postId.index'
 import { Route as AppPPostIdExportRouteImport } from './routes/_app.p.$postId.export'
-import { Route as AppPPostIdPublishRouteImport } from './routes/_app.p.$postId.publish'
 import { Route as AppPPostIdDDesignIdRouteImport } from './routes/_app.p.$postId.d.$designId'
 
 const AppRoute = AppRouteImport.update({
@@ -73,6 +73,11 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
   path: '/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppBrandsBrandIdRoute = AppBrandsBrandIdRouteImport.update({
+  id: '/brands/$brandId',
+  path: '/brands/$brandId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppLanguagesIndexRoute = AppLanguagesIndexRouteImport.update({
   id: '/languages/',
   path: '/languages/',
@@ -113,11 +118,6 @@ const AppPPostIdExportRoute = AppPPostIdExportRouteImport.update({
   path: '/export',
   getParentRoute: () => AppPPostIdRoute,
 } as any)
-const AppPPostIdPublishRoute = AppPPostIdPublishRouteImport.update({
-  id: '/publish',
-  path: '/publish',
-  getParentRoute: () => AppPPostIdRoute,
-} as any)
 const AppPPostIdDDesignIdRoute = AppPPostIdDDesignIdRouteImport.update({
   id: '/d/$designId',
   path: '/d/$designId',
@@ -133,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/social': typeof AppSocialRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/brands/$brandId': typeof AppBrandsBrandIdRoute
   '/languages/$languageId': typeof AppLanguagesLanguageIdRoute
   '/p/$postId': typeof AppPPostIdRouteWithChildren
   '/api/social/$action': typeof ApiSocialActionRoute
@@ -140,7 +141,6 @@ export interface FileRoutesByFullPath {
   '/languages/': typeof AppLanguagesIndexRoute
   '/api/social/': typeof ApiSocialIndexRoute
   '/p/$postId/export': typeof AppPPostIdExportRoute
-  '/p/$postId/publish': typeof AppPPostIdPublishRoute
   '/p/$postId/': typeof AppPPostIdIndexRoute
   '/p/$postId/d/$designId': typeof AppPPostIdDDesignIdRoute
 }
@@ -153,13 +153,13 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
+  '/brands/$brandId': typeof AppBrandsBrandIdRoute
   '/languages/$languageId': typeof AppLanguagesLanguageIdRoute
   '/api/social/$action': typeof ApiSocialActionRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/languages': typeof AppLanguagesIndexRoute
   '/api/social': typeof ApiSocialIndexRoute
   '/p/$postId/export': typeof AppPPostIdExportRoute
-  '/p/$postId/publish': typeof AppPPostIdPublishRoute
   '/p/$postId': typeof AppPPostIdIndexRoute
   '/p/$postId/d/$designId': typeof AppPPostIdDDesignIdRoute
 }
@@ -174,6 +174,7 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/brands/$brandId': typeof AppBrandsBrandIdRoute
   '/_app/languages/$languageId': typeof AppLanguagesLanguageIdRoute
   '/_app/p/$postId': typeof AppPPostIdRouteWithChildren
   '/api/social/$action': typeof ApiSocialActionRoute
@@ -181,7 +182,6 @@ export interface FileRoutesById {
   '/_app/languages/': typeof AppLanguagesIndexRoute
   '/api/social/': typeof ApiSocialIndexRoute
   '/_app/p/$postId/export': typeof AppPPostIdExportRoute
-  '/_app/p/$postId/publish': typeof AppPPostIdPublishRoute
   '/_app/p/$postId/': typeof AppPPostIdIndexRoute
   '/_app/p/$postId/d/$designId': typeof AppPPostIdDDesignIdRoute
 }
@@ -196,6 +196,7 @@ export interface FileRouteTypes {
     | '/social'
     | '/api/health'
     | '/auth/$'
+    | '/brands/$brandId'
     | '/languages/$languageId'
     | '/p/$postId'
     | '/api/social/$action'
@@ -203,7 +204,6 @@ export interface FileRouteTypes {
     | '/languages/'
     | '/api/social/'
     | '/p/$postId/export'
-    | '/p/$postId/publish'
     | '/p/$postId/'
     | '/p/$postId/d/$designId'
   fileRoutesByTo: FileRoutesByTo
@@ -216,13 +216,13 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/'
+    | '/brands/$brandId'
     | '/languages/$languageId'
     | '/api/social/$action'
     | '/api/trpc/$'
     | '/languages'
     | '/api/social'
     | '/p/$postId/export'
-    | '/p/$postId/publish'
     | '/p/$postId'
     | '/p/$postId/d/$designId'
   id:
@@ -236,6 +236,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/_app/'
+    | '/_app/brands/$brandId'
     | '/_app/languages/$languageId'
     | '/_app/p/$postId'
     | '/api/social/$action'
@@ -243,7 +244,6 @@ export interface FileRouteTypes {
     | '/_app/languages/'
     | '/api/social/'
     | '/_app/p/$postId/export'
-    | '/_app/p/$postId/publish'
     | '/_app/p/$postId/'
     | '/_app/p/$postId/d/$designId'
   fileRoutesById: FileRoutesById
@@ -324,6 +324,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/brands/$brandId': {
+      id: '/_app/brands/$brandId'
+      path: '/brands/$brandId'
+      fullPath: '/brands/$brandId'
+      preLoaderRoute: typeof AppBrandsBrandIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/languages/': {
       id: '/_app/languages/'
       path: '/languages'
@@ -380,13 +387,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPPostIdExportRouteImport
       parentRoute: typeof AppPPostIdRoute
     }
-    '/_app/p/$postId/publish': {
-      id: '/_app/p/$postId/publish'
-      path: '/publish'
-      fullPath: '/p/$postId/publish'
-      preLoaderRoute: typeof AppPPostIdPublishRouteImport
-      parentRoute: typeof AppPPostIdRoute
-    }
     '/_app/p/$postId/d/$designId': {
       id: '/_app/p/$postId/d/$designId'
       path: '/d/$designId'
@@ -399,14 +399,12 @@ declare module '@tanstack/react-router' {
 
 interface AppPPostIdRouteChildren {
   AppPPostIdExportRoute: typeof AppPPostIdExportRoute
-  AppPPostIdPublishRoute: typeof AppPPostIdPublishRoute
   AppPPostIdIndexRoute: typeof AppPPostIdIndexRoute
   AppPPostIdDDesignIdRoute: typeof AppPPostIdDDesignIdRoute
 }
 
 const AppPPostIdRouteChildren: AppPPostIdRouteChildren = {
   AppPPostIdExportRoute: AppPPostIdExportRoute,
-  AppPPostIdPublishRoute: AppPPostIdPublishRoute,
   AppPPostIdIndexRoute: AppPPostIdIndexRoute,
   AppPPostIdDDesignIdRoute: AppPPostIdDDesignIdRoute,
 }
@@ -420,6 +418,7 @@ interface AppRouteChildren {
   AppSettingsRoute: typeof AppSettingsRoute
   AppSocialRoute: typeof AppSocialRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppBrandsBrandIdRoute: typeof AppBrandsBrandIdRoute
   AppLanguagesLanguageIdRoute: typeof AppLanguagesLanguageIdRoute
   AppPPostIdRoute: typeof AppPPostIdRouteWithChildren
   AppLanguagesIndexRoute: typeof AppLanguagesIndexRoute
@@ -430,6 +429,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsRoute: AppSettingsRoute,
   AppSocialRoute: AppSocialRoute,
   AppIndexRoute: AppIndexRoute,
+  AppBrandsBrandIdRoute: AppBrandsBrandIdRoute,
   AppLanguagesLanguageIdRoute: AppLanguagesLanguageIdRoute,
   AppPPostIdRoute: AppPPostIdRouteWithChildren,
   AppLanguagesIndexRoute: AppLanguagesIndexRoute,
