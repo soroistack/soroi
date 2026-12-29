@@ -7,6 +7,7 @@ import {
   groupPendingPlans,
   isAgentActor,
   splitForBatchApprove,
+  withRunningPlans,
 } from "~/features/approvals/approvals";
 
 const agent: Actor = {
@@ -44,6 +45,17 @@ describe("batch approvals", () => {
       ["4"],
       ["5"],
     ]);
+  });
+
+  it("keeps a plan that still runs in its place after it left the waiting list", () => {
+    const at = (id: string, minute: number) => ({
+      id,
+      createdAt: new Date(Date.UTC(2026, 11, 29, 12, minute)),
+    });
+    const running = [at("2", 2), at("1", 1)];
+    expect(
+      withRunningPlans([at("3", 3), at("1", 1)], running).map((p) => p.id),
+    ).toEqual(["3", "2", "1"]);
   });
 
   it("leaves destructive plans out of a batch approve", () => {

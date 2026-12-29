@@ -1,5 +1,7 @@
+import type { Plan } from "~/features/operations/operations";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useApprovalRun } from "~/features/approvals/components/use-approval-run";
 import { useTRPC } from "~/platform/trpc-client";
 
 function message(error: unknown, fallback: string) {
@@ -23,14 +25,15 @@ export function useBatchApprove() {
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: trpc.operations.pathKey() });
 
-  return async function approveAndRun(planIds: string[]) {
+  const start = useApprovalRun(async (plans) => {
+    const planIds = plans.map((plan) => plan.id);
     let results;
     try {
       results = await approveMany.mutateAsync({ planIds });
     } catch (error) {
       toast.error(message(error, "Approval failed. Try again."));
       await refresh();
-      throw error;
+      return false;
     }
     const failed: string[] = results
       .filter((result) => !result.ok)
@@ -54,5 +57,10 @@ export function useBatchApprove() {
       );
     }
     await refresh();
+    return true;
+  });
+
+  return async function approveAndRun(plans: Plan[]) {
+    if (!(await start(plans))) throw new Error("Approval failed.");
   };
 }

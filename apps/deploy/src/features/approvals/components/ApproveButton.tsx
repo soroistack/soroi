@@ -1,9 +1,14 @@
 import type { Plan } from "~/features/operations/operations";
 import type { ButtonProps } from "~/ui/Button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useIsPresent } from "motion/react";
 import { toast } from "sonner";
 import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
 import { formatPlanCost } from "~/features/approvals/approvals";
+import {
+  useApprovalRun,
+  useRunningPlans,
+} from "~/features/approvals/components/use-approval-run";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
@@ -37,7 +42,7 @@ export function ApproveButton({
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: trpc.operations.pathKey() });
 
-  async function approveAndRun() {
+  const start = useApprovalRun(async () => {
     try {
       await approve.mutateAsync({ planId: plan.id });
     } catch (error) {
@@ -53,7 +58,10 @@ export function ApproveButton({
     }
     await refresh();
     await onDone?.();
-  }
+  });
+  const approveAndRun = () => start([plan]);
+  const running = useRunningPlans().some((other) => other.id === plan.id);
+  const leaving = !useIsPresent();
 
   useResumeAfterReauth<{ planId: string }>(
     trpc.operations.approve.mutationKey(),
@@ -67,7 +75,8 @@ export function ApproveButton({
         variant="primary"
         size={size}
         disabled={disabled}
-        loading={approve.isPending || execute.isPending}
+        loading={running || leaving}
+        className="min-w-26"
         aria-label={`Approve "${plan.summary}"`}
         onClick={() => void approveAndRun()}
       >
@@ -83,6 +92,8 @@ export function ApproveButton({
           variant={plan.destructive ? "danger" : "primary"}
           size={size}
           disabled={disabled}
+          loading={running || leaving}
+          className="min-w-26"
         >
           Approve
         </Button>

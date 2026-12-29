@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ApproveButton } from "~/features/approvals/components/ApproveButton";
 import { PlanReviewLabel } from "~/features/approvals/components/PlanReviewLabel";
+import { useRunningPlans } from "~/features/approvals/components/use-approval-run";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 
@@ -21,6 +22,9 @@ export function ApprovalActions({
   const navigate = useNavigate();
   const execute = useMutation(trpc.operations.execute.mutationOptions());
   const reject = useMutation(trpc.operations.reject.mutationOptions());
+
+  const running = useRunningPlans().some((other) => other.id === plan.id);
+  const rejecting = reject.isPending || reject.isSuccess;
 
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: trpc.operations.pathKey() });
@@ -45,7 +49,7 @@ export function ApprovalActions({
     await refresh();
   }
 
-  if (plan.status !== "pending") {
+  if (plan.status !== "pending" && !running) {
     return (
       <>
         <PlanReviewLabel plan={plan} className="text-sm" />
@@ -66,14 +70,14 @@ export function ApprovalActions({
     <div className="flex flex-col-reverse gap-2 sm:flex-row">
       <Button
         variant="ghost"
-        loading={reject.isPending}
+        loading={rejecting}
         onClick={() => void rejectPlan()}
       >
         Reject
       </Button>
       <ApproveButton
         plan={plan}
-        disabled={reject.isPending}
+        disabled={rejecting}
         onDone={() => navigate({ to: "/approvals" })}
       />
     </div>

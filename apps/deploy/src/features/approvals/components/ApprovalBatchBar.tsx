@@ -1,4 +1,5 @@
 import type { Plan } from "~/features/operations/operations";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -32,13 +33,16 @@ export function ApprovalBatchBar({
   plans: Plan[];
   waiting: number;
   onSelectAll: (on: boolean) => void;
-  approve: (planIds: string[]) => Promise<void>;
+  approve: (plans: Plan[]) => Promise<void>;
   onDone: () => void;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const rejectMany = useMutation(trpc.operations.rejectMany.mutationOptions());
-  const { approvable, destructive } = splitForBatchApprove(plans);
+  // What the open dialog shows. The selection empties while the dialog closes.
+  const [asked, setAsked] = useState(plans);
+  const selected = splitForBatchApprove(plans);
+  const { approvable, destructive } = splitForBatchApprove(asked);
   const total = {
     monthlyCents: approvable.reduce((sum, p) => sum + p.cost.monthlyCents, 0),
     oneOffCents: approvable.reduce(
@@ -51,14 +55,14 @@ export function ApprovalBatchBar({
     queryClient.invalidateQueries({ queryKey: trpc.operations.pathKey() });
 
   async function approveAndRun() {
-    await approve(approvable.map((plan) => plan.id));
+    await approve(approvable);
     onDone();
   }
 
   async function rejectAll() {
     try {
       const results = await rejectMany.mutateAsync({
-        planIds: plans.map((plan) => plan.id),
+        planIds: asked.map((plan) => plan.id),
       });
       const failed = results.filter((result) => !result.ok);
       if (failed.length === 0) {
@@ -84,7 +88,7 @@ export function ApprovalBatchBar({
             {plans.length === 0
               ? `Select all ${plural(waiting, "plan")}`
               : `${plans.length} of ${plural(waiting, "plan")} selected`}
-            {destructive.length > 0 ? (
+            {selected.destructive.length > 0 ? (
               <span className="text-fg-muted">
                 {" "}
                 · destructive plans are approved one at a time
@@ -101,25 +105,30 @@ export function ApprovalBatchBar({
       >
         <ConfirmDialog
           trigger={<Button variant="ghost">Reject {plans.length}</Button>}
-          title={`Reject ${plural(plans.length, "plan")}?`}
+          onOpenChange={(open) => open && setAsked(plans)}
+          title={`Reject ${plural(asked.length, "plan")}?`}
           description="Nothing in them runs. Agents must plan the changes again."
-          confirmLabel={`Reject ${plans.length}`}
+          confirmLabel={`Reject ${asked.length}`}
           tone="danger"
           size="md"
           onConfirm={rejectAll}
         >
           <ul className="text-fg flex max-h-64 list-disc flex-col gap-1 overflow-auto pl-4 text-sm">
-            {plans.map((plan) => (
+            {asked.map((plan) => (
               <li key={plan.id}>{plan.summary}</li>
             ))}
           </ul>
         </ConfirmDialog>
         <ConfirmDialog
           trigger={
-            <Button variant="primary" disabled={approvable.length === 0}>
-              Approve {approvable.length}
+            <Button
+              variant="primary"
+              disabled={selected.approvable.length === 0}
+            >
+              Approve {selected.approvable.length}
             </Button>
           }
+          onOpenChange={(open) => open && setAsked(plans)}
           title={`Approve ${plural(approvable.length, "change")}?`}
           description="Soroi Deploy approves all of them, then runs them one after another."
           confirmLabel={`Approve and run ${approvable.length}`}
