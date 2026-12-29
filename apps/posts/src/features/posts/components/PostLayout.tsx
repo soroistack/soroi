@@ -53,6 +53,7 @@ export function PostLayout() {
               Design
             </NavTab>
             <NavTab to={`/p/${post.id}/export`}>Sizes and export</NavTab>
+            <NavTab to={`/p/${post.id}/publish`}>Publish</NavTab>
           </nav>
         </div>
       </div>

@@ -1,10 +1,5 @@
 import type { Channel } from "~/features/export/formats";
-
-const MEDIUM: Record<Channel, string> = {
-  instagram: "social",
-  facebook: "social",
-  google: "display",
-};
+import type { ProfileNetwork } from "~/features/social/network";
 
 export function campaignSlug(title: string) {
   return (
@@ -19,7 +14,11 @@ export function campaignSlug(title: string) {
 }
 
 // Tags the post link per channel, so Soroi Analytics and Google Analytics can tell the traffic apart.
-export function utmLink(link: string, channel: Channel, title: string) {
+export function utmLink(
+  link: string,
+  channel: Channel | ProfileNetwork,
+  title: string,
+) {
   let url: URL;
   try {
     url = new URL(link);
@@ -27,7 +26,10 @@ export function utmLink(link: string, channel: Channel, title: string) {
     return null;
   }
   url.searchParams.set("utm_source", channel);
-  url.searchParams.set("utm_medium", MEDIUM[channel]);
+  url.searchParams.set(
+    "utm_medium",
+    channel === "google" ? "display" : "social",
+  );
   url.searchParams.set("utm_campaign", campaignSlug(title));
   return url.toString();
 }
