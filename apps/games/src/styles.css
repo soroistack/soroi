@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "@soroi/ui/theme.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+:root,
+:root:root {
+  --canvas: oklch(0.17 0.028 235);
+  --surface: oklch(0.215 0.031 235);
+  --raised: oklch(0.27 0.034 235);
+  --fg: oklch(0.975 0.012 90);
+  --fg-muted: oklch(0.8 0.015 100);
+  --fg-subtle: oklch(0.66 0.02 220);
+  --accent: oklch(0.68 0.19 32);
+  --accent-ink: oklch(0.17 0.03 32);
+  --danger: oklch(0.74 0.16 25);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+}

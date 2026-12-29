@@ -18,7 +18,7 @@ const READ_AUTH = [
 // Tenants keep their migration journals in the shared "drizzle" schema, one table each.
 const TENANT = ["grant usage, create on schema drizzle to {role}"];
 
-// APIs, Calendar, Chat, Docs, PDF, Secrets, Sheets, Split and Time make API tokens for their desktop and phone apps and read them on each call.
+// APIs, Calendar, Chat, Docs, Games, PDF, Secrets, Sheets, Split and Time make API tokens for their desktop and phone apps and read them on each call.
 // Each app's token prefix keeps its tokens out of the other apps.
 const API_TOKENS = [
   "grant select, insert, delete on auth.api_tokens to {role}",
@@ -59,6 +59,7 @@ const EXTRA: Partial<Record<string, string[]>> = {
   notes: EXTRA_EMAILS,
   split: [...API_TOKENS, ...EXTRA_EMAILS],
   time: API_TOKENS,
+  games: API_TOKENS,
   monitor: PROJECT_KEYS,
   analytics: PROJECT_KEYS,
   issues: PROJECT_KEYS,

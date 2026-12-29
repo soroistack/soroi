@@ -24,6 +24,7 @@ const targets = {
   apis: "apps/apis/public/favicon.svg",
   files: "apps/files/public/favicon.svg",
   pdf: "apps/pdf/public/favicon.svg",
+  games: "apps/games/public/favicon.svg",
 };
 
 for (const [logo, target] of Object.entries(targets)) {

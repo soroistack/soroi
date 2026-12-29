@@ -23,7 +23,8 @@ export type SuiteAppId =
   | "support"
   | "send"
   | "apis"
-  | "meet";
+  | "meet"
+  | "games";
 
 export type SuiteApp = {
   id: SuiteAppId;
@@ -90,6 +91,7 @@ export const suiteApps: SuiteApp[] = [
   { id: "send", name: "Send", job: "E-mail from your apps", subdomain: "send", devPort: 3255, accountDatabase: "tenant" },
   { id: "apis", name: "APIs", job: "API docs for your team and the public", subdomain: "apis", devPort: 3265, accountDatabase: "tenant" },
   { id: "meet", name: "Meet", job: "Video meetings", subdomain: "meet", devPort: 3235, accountDatabase: "tenant" },
+  { id: "games", name: "Games", job: "Games and leaderboards", subdomain: "games", devPort: 3275, accountDatabase: "tenant" },
   { id: "account", name: "Account", job: "Profile, workspaces and sessions", subdomain: "account", devPort: 3075 },
 ];
 

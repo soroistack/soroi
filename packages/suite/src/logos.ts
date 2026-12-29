@@ -10,6 +10,7 @@ import docs from "./logos/docs.svg?url";
 import files from "./logos/files.svg?url";
 import pdf from "./logos/pdf.svg?url";
 import monitor from "./logos/monitor.svg?url";
+import games from "./logos/games.svg?url";
 import git from "./logos/git.svg?url";
 import issues from "./logos/issues.svg?url";
 import posts from "./logos/posts.svg?url";
@@ -38,6 +39,7 @@ export const appLogos: Record<SuiteAppId, string> = {
   files,
   pdf,
   monitor,
+  games,
   git,
   issues,
   posts,

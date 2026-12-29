@@ -44,6 +44,7 @@ jobs:
           - { image: send, dockerfile: apps/send/Dockerfile, context: . }
           - { image: apis, dockerfile: apps/apis/Dockerfile, context: . }
           - { image: meet, dockerfile: apps/meet/Dockerfile, context: . }
+          - { image: games, dockerfile: apps/games/Dockerfile, context: . }
           - { image: secrets, dockerfile: apps/secrets/Dockerfile, context: . }
           - { image: analytics, dockerfile: apps/analytics/Dockerfile, context: . }
           - { image: monitor, dockerfile: apps/monitor/Dockerfile, context: . }
