@@ -2,13 +2,17 @@ import { z } from "zod/v4";
 import { SOCIAL_NETWORKS } from "~/features/social/network";
 import {
   addProfile,
+  approveItem,
   briefOf,
-  decideItem,
   decidedItems,
   listProfiles,
   listRuns,
+  markSent,
+  outgoingItems,
   removeProfile,
+  reopenItem,
   saveBrief,
+  skipItem,
   waitingItems,
 } from "~/features/social/server/service";
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
@@ -24,15 +28,30 @@ export const socialRouter = createTRPCRouter({
 
   runs: memberProcedure.query(({ ctx }) => listRuns(ctx.db, ctx.workspace.id)),
 
-  decide: memberProcedure
+  outgoing: memberProcedure.query(({ ctx }) =>
+    outgoingItems(ctx.db, ctx.workspace.id),
+  ),
+
+  approve: memberProcedure
     .input(
       z.object({
         itemId: z.uuid(),
-        status: z.enum(["sent", "skipped"]),
-        text: z.string().trim().max(10_000),
+        text: z.string().trim().min(1, "Write the text first.").max(10_000),
       }),
     )
-    .mutation(({ ctx, input }) => decideItem(ctx.db, ctx.actor, input)),
+    .mutation(({ ctx, input }) => approveItem(ctx.db, ctx.actor, input)),
+
+  skip: memberProcedure
+    .input(z.object({ itemId: z.uuid() }))
+    .mutation(({ ctx, input }) => skipItem(ctx.db, ctx.actor, input.itemId)),
+
+  markSent: memberProcedure
+    .input(z.object({ itemId: z.uuid() }))
+    .mutation(({ ctx, input }) => markSent(ctx.db, ctx.actor, input.itemId)),
+
+  reopen: memberProcedure
+    .input(z.object({ itemId: z.uuid() }))
+    .mutation(({ ctx, input }) => reopenItem(ctx.db, ctx.actor, input.itemId)),
 
   profiles: memberProcedure.query(({ ctx }) =>
     listProfiles(ctx.db, ctx.workspace.id),

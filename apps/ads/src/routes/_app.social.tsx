@@ -8,6 +8,9 @@ export const Route = createFileRoute("/_app/social")({
         context.trpc.social.waiting.queryOptions(),
       ),
       context.queryClient.ensureQueryData(
+        context.trpc.social.outgoing.queryOptions(),
+      ),
+      context.queryClient.ensureQueryData(
         context.trpc.social.runs.queryOptions(),
       ),
       context.queryClient.ensureQueryData(

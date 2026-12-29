@@ -1,8 +1,8 @@
 import type { SocialNetwork } from "~/features/social/network";
-import type { ItemKind, RunState } from "~/features/social/social";
+import type { ItemKind, ItemStatus, RunState } from "~/features/social/social";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, asc, count, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { socialNetworkName, takesDrafts } from "~/features/social/network";
 import {
   socialBrief,
@@ -102,11 +102,32 @@ export function decidedItems(db: DbOrTx, workspaceId: string) {
     .where(
       and(
         eq(socialItem.workspaceId, workspaceId),
-        ne(socialItem.status, "waiting"),
+        inArray(socialItem.status, ["sent", "skipped"]),
       ),
     )
     .orderBy(desc(socialItem.decidedAt))
     .limit(50);
+}
+
+// Approved texts on their way to the network.
+export async function outgoingItems(db: DbOrTx, workspaceId: string) {
+  const rows = await db
+    .select()
+    .from(socialItem)
+    .where(
+      and(
+        eq(socialItem.workspaceId, workspaceId),
+        inArray(socialItem.status, ["approved", "posting", "failed"]),
+      ),
+    )
+    .orderBy(asc(socialItem.decidedAt));
+  return rows.map((row) => ({
+    ...row,
+    stopped:
+      row.status === "posting" &&
+      row.postingAt !== null &&
+      Date.now() - row.postingAt.getTime() > STOPPED_AFTER_MS,
+  }));
 }
 
 function stateOf(run: typeof socialRun.$inferSelect): RunState {
@@ -142,33 +163,121 @@ export async function listRuns(db: DbOrTx, workspaceId: string) {
   }));
 }
 
-export async function decideItem(
+// Moves an item on, only from one of the given statuses, so two people or agents never both do it.
+async function moveItem(
   db: DbOrTx,
-  actor: Actor,
-  input: { itemId: string; status: "sent" | "skipped"; text: string },
+  workspaceId: string,
+  itemId: string,
+  from: ItemStatus[],
+  set: Partial<typeof socialItem.$inferInsert>,
 ) {
   const [row] = await db
     .update(socialItem)
-    .set({
-      status: input.status,
-      sentText: input.status === "sent" ? input.text : null,
-      decidedBy: actor.userId,
-      decidedAt: new Date(),
-    })
+    .set(set)
+    .where(
+      and(
+        eq(socialItem.id, itemId),
+        eq(socialItem.workspaceId, workspaceId),
+        inArray(socialItem.status, from),
+      ),
+    )
+    .returning();
+  if (!row) {
+    throw new TRPCError({
+      code: "CONFLICT",
+      message: "This one changed in the meantime. Look at it again.",
+    });
+  }
+  return row;
+}
+
+const decidedNow = (actor: Actor) => ({
+  decidedBy: actor.userId,
+  decidedAt: new Date(),
+});
+
+export async function approveItem(
+  db: DbOrTx,
+  actor: Actor,
+  input: { itemId: string; text: string },
+) {
+  const [item] = await db
+    .select({ network: socialItem.network })
+    .from(socialItem)
     .where(
       and(
         eq(socialItem.id, input.itemId),
         eq(socialItem.workspaceId, actor.workspaceId),
-        eq(socialItem.status, "waiting"),
       ),
-    )
-    .returning({ id: socialItem.id });
-  if (!row) {
+    );
+  if (item && !takesDrafts(item.network)) {
     throw new TRPCError({
-      code: "CONFLICT",
-      message: "This one was already sent or skipped.",
+      code: "BAD_REQUEST",
+      message: `Your agent does not post on ${socialNetworkName[item.network]}. Answer there yourself.`,
     });
   }
+  await moveItem(db, actor.workspaceId, input.itemId, ["waiting"], {
+    status: "approved",
+    sentText: input.text,
+    ...decidedNow(actor),
+  });
+}
+
+export async function skipItem(db: DbOrTx, actor: Actor, itemId: string) {
+  await moveItem(
+    db,
+    actor.workspaceId,
+    itemId,
+    ["waiting", "approved", "failed"],
+    { status: "skipped", ...decidedNow(actor) },
+  );
+}
+
+// The person sent it, or saw that an interrupted post did go out.
+export async function markSent(db: DbOrTx, actor: Actor, itemId: string) {
+  await moveItem(
+    db,
+    actor.workspaceId,
+    itemId,
+    ["waiting", "posting", "failed"],
+    { status: "sent", error: null, ...decidedNow(actor) },
+  );
+}
+
+// Back to the person's list, with the text they approved.
+export async function reopenItem(db: DbOrTx, actor: Actor, itemId: string) {
+  await moveItem(
+    db,
+    actor.workspaceId,
+    itemId,
+    ["approved", "posting", "failed"],
+    { status: "waiting", error: null, postingAt: null },
+  );
+}
+
+// Hands an approved text to the agent once.
+export function startPosting(db: DbOrTx, workspaceId: string, itemId: string) {
+  return moveItem(db, workspaceId, itemId, ["approved"], {
+    status: "posting",
+    postingAt: new Date(),
+  });
+}
+
+export async function finishPosting(
+  db: DbOrTx,
+  workspaceId: string,
+  itemId: string,
+  result: { url: string | null } | { error: string },
+) {
+  await moveItem(
+    db,
+    workspaceId,
+    itemId,
+    ["posting"],
+    "error" in result
+      ? { status: "failed", error: result.error }
+      : { status: "sent", sentUrl: result.url, decidedAt: new Date() },
+  );
 }
 
 export async function startRun(

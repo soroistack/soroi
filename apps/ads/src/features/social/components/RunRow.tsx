@@ -24,7 +24,7 @@ export function RunRow({ run, open }: { run: SocialRunData; open: boolean }) {
           <span className={cn("font-medium", state.className)}>
             {state.label}
           </span>
-          <span className="text-fg-subtle">
+          <span suppressHydrationWarning className="text-fg-subtle">
             {" "}
             · {formatRelative(run.startedAt)} · {run.agentName} ·{" "}
             {run.items === 1 ? "1 found" : `${run.items} found`}

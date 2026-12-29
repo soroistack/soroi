@@ -1,6 +1,7 @@
 import { PageHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { DecidedItem } from "~/features/social/components/DecidedItem";
+import { OutgoingItem } from "~/features/social/components/OutgoingItem";
 import { RunPrompt } from "~/features/social/components/RunPrompt";
 import { RunRow } from "~/features/social/components/RunRow";
 import { WaitingItem } from "~/features/social/components/WaitingItem";
@@ -23,14 +24,19 @@ export function SocialPage() {
     ...trpc.social.waiting.queryOptions(),
     refetchInterval: running ? RUNNING_POLL_MS : IDLE_POLL_MS,
   });
-  const { data: decided } = useSuspenseQuery(
-    trpc.social.decided.queryOptions(),
-  );
+  const { data: outgoing } = useSuspenseQuery({
+    ...trpc.social.outgoing.queryOptions(),
+    refetchInterval: running ? RUNNING_POLL_MS : IDLE_POLL_MS,
+  });
+  const { data: decided } = useSuspenseQuery({
+    ...trpc.social.decided.queryOptions(),
+    refetchInterval: running ? RUNNING_POLL_MS : IDLE_POLL_MS,
+  });
   return (
     <>
       <PageHeader
         title="Social"
-        description="Your agent finds threads where your product helps and drafts the replies. You send each one yourself."
+        description="Your agent finds threads where your product helps and drafts the replies. It posts the ones you approve, from your accounts in Rove."
       />
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">Waiting for you</h2>
@@ -46,6 +52,16 @@ export function SocialPage() {
           </ul>
         )}
       </section>
+      {outgoing.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="font-medium">Approved</h2>
+          <ul className="rounded-panel bg-surface divide-line divide-y">
+            {outgoing.map((item) => (
+              <OutgoingItem key={item.id} item={item} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">Runs</h2>
         <RunPrompt />

@@ -4,11 +4,15 @@ import { afterAll, describe, expect, it } from "vitest";
 import { socialRun } from "~/features/social/server/schema";
 import {
   addItem,
-  decideItem,
+  approveItem,
   decidedItems,
+  finishPosting,
   finishRun,
   listRuns,
   logStep,
+  reopenItem,
+  skipItem,
+  startPosting,
   startRun,
   waitingItems,
 } from "~/features/social/server/service";
@@ -61,11 +65,7 @@ describe("social runs", () => {
     const run = await startRun(db, actor);
     const added = await addItem(db, workspaceId, run.id, reply);
     if (!added) throw new Error("Not added.");
-    await decideItem(db, actor, {
-      itemId: added.id,
-      status: "skipped",
-      text: "",
-    });
+    await skipItem(db, actor, added.id);
     const again = await addItem(db, workspaceId, run.id, {
       ...reply,
       url: "https://old.reddit.com/r/hyprland/comments/abc/bar",
@@ -84,12 +84,17 @@ describe("social runs", () => {
     await expect(addItem(db, workspaceId, run.id, thread)).rejects.toThrow(
       "does not allow AI-written comments",
     );
-    expect(
-      await addItem(db, workspaceId, run.id, { ...thread, draft: "" }),
-    ).not.toBeNull();
+    const added = await addItem(db, workspaceId, run.id, {
+      ...thread,
+      draft: "",
+    });
+    if (!added) throw new Error("Not added.");
+    await expect(
+      approveItem(db, actor, { itemId: added.id, text: "Written by AI." }),
+    ).rejects.toThrow("Answer there yourself");
   });
 
-  it("keeps what the person sent, decides once, and only in the own workspace", async () => {
+  it("gives the agent only an approved text, and only once", async () => {
     const run = await startRun(db, actor);
     const added = await addItem(db, workspaceId, run.id, {
       ...reply,
@@ -97,18 +102,47 @@ describe("social runs", () => {
       network: "x",
     });
     if (!added) throw new Error("Not added.");
-    const sent = { itemId: added.id, status: "sent" as const, text: "Mine." };
+    const itemId = added.id;
+    await expect(startPosting(db, workspaceId, itemId)).rejects.toThrow();
+    const stranger = { ...actor, workspaceId: randomUUID() };
     await expect(
-      decideItem(db, { ...actor, workspaceId: randomUUID() }, sent),
-    ).rejects.toThrow("already sent or skipped");
-    await decideItem(db, actor, sent);
-    await expect(decideItem(db, actor, sent)).rejects.toThrow(
-      "already sent or skipped",
-    );
-    expect((await decidedItems(db, workspaceId))[0]).toMatchObject({
-      url: "https://x.com/someone/status/42",
-      draft: "I made one.",
-      sentText: "Mine.",
+      approveItem(db, stranger, { itemId, text: "Mine." }),
+    ).rejects.toThrow();
+    await approveItem(db, actor, { itemId, text: "Mine." });
+    const taken = await Promise.allSettled([
+      startPosting(db, workspaceId, itemId),
+      startPosting(db, workspaceId, itemId),
+    ]);
+    const given = taken.filter((row) => row.status === "fulfilled");
+    expect(given).toHaveLength(1);
+    expect(given[0]?.value.sentText).toBe("Mine.");
+    await finishPosting(db, workspaceId, itemId, {
+      url: "https://x.com/me/status/43",
     });
+    expect((await decidedItems(db, workspaceId))[0]).toMatchObject({
+      status: "sent",
+      url: "https://x.com/someone/status/42",
+      sentUrl: "https://x.com/me/status/43",
+      draft: "I made one.",
+    });
+  });
+
+  it("does not hand out a failed post again until a person approves it again", async () => {
+    const run = await startRun(db, actor);
+    const added = await addItem(db, workspaceId, run.id, {
+      ...reply,
+      url: "https://www.reddit.com/r/hyprland/comments/failed",
+    });
+    if (!added) throw new Error("Not added.");
+    const itemId = added.id;
+    await approveItem(db, actor, { itemId, text: "Mine." });
+    await startPosting(db, workspaceId, itemId);
+    await finishPosting(db, workspaceId, itemId, { error: "Not signed in." });
+    await expect(startPosting(db, workspaceId, itemId)).rejects.toThrow();
+    await reopenItem(db, actor, itemId);
+    await approveItem(db, actor, { itemId, text: "Mine again." });
+    expect((await startPosting(db, workspaceId, itemId)).sentText).toBe(
+      "Mine again.",
+    );
   });
 });

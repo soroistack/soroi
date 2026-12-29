@@ -3,12 +3,13 @@ import { formatRelative } from "~/features/clock/relative";
 import { SocialMark } from "~/features/social/components/SocialMark";
 
 export function DecidedItem({ item }: { item: SocialItemData }) {
+  const address = item.sentUrl ?? item.url;
   return (
     <li className="flex items-center gap-3 px-5 py-3 text-sm">
       <SocialMark network={item.network} />
-      {item.url ? (
+      {address ? (
         <a
-          href={item.url}
+          href={address}
           target="_blank"
           rel="noreferrer"
           className="min-w-0 flex-1 truncate font-medium hover:underline"
@@ -20,7 +21,10 @@ export function DecidedItem({ item }: { item: SocialItemData }) {
           {item.title}
         </span>
       )}
-      <span className="text-fg-subtle text-caption shrink-0">
+      <span
+        suppressHydrationWarning
+        className="text-fg-subtle text-caption shrink-0"
+      >
         {item.status === "sent" ? "Sent" : "Skipped"}
         {item.decidedAt ? ` ${formatRelative(item.decidedAt)}` : ""}
       </span>

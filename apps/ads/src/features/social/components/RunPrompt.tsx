@@ -3,7 +3,7 @@ import { Copy } from "lucide-react";
 import { toast } from "sonner";
 
 const PROMPT =
-  "Do a social run in Soroi Ads: call ads_get_social and follow its steps.";
+  "Do a social run in Soroi Ads: call ads_get_social and follow its steps. Post what I approved there through Rove, with exactly the text I approved.";
 
 export function RunPrompt() {
   return (

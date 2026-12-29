@@ -7,10 +7,10 @@ import { boostChange, listPages } from "~/features/pages/server/service";
 import {
   addItem,
   addProfile,
-  decideItem,
   finishRun,
   logStep,
   saveBrief,
+  skipItem,
   startRun,
 } from "~/features/social/server/service";
 import { db, pool } from "~/platform/db";
@@ -198,11 +198,7 @@ const skipped = await addItem(db, workspace.id, run.id, {
   draft: "Check the pressure first. Under 1.6 bar I would not drive that far.",
 });
 if (skipped) {
-  await decideItem(db, actor, {
-    itemId: skipped.id,
-    status: "skipped",
-    text: "",
-  });
+  await skipItem(db, actor, skipped.id);
 }
 await finishRun(db, workspace.id, run.id, {
   summary: "3 threads from Reddit and Hacker News. Nothing new on X.",

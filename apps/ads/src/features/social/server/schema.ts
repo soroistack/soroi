@@ -52,7 +52,7 @@ export const socialRun = adsSchema.table(
   (table) => [index().on(table.workspaceId, table.startedAt)],
 );
 
-// A thread to answer or a post to publish. A person sends it on the network, never Ads or the agent.
+// A thread to answer or a post to publish. The agent posts only text that a person approved.
 export const socialItem = adsSchema.table(
   "social_item",
   {
@@ -68,12 +68,16 @@ export const socialItem = adsSchema.table(
     title: text().notNull(),
     why: text().notNull(),
     draft: text().notNull().default(""),
-    // What the person sent. The agent compares it with the draft to learn their voice.
+    // The text the person approved or sent. The agent compares it with the draft to learn their voice.
     sentText: text(),
     status: text({ enum: ITEM_STATUSES }).notNull().default("waiting"),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     decidedBy: uuid(),
     decidedAt: timestamp({ withTimezone: true }),
+    postingAt: timestamp({ withTimezone: true }),
+    // Where the sent text is on the network.
+    sentUrl: text(),
+    error: text(),
   },
   (table) => [
     uniqueIndex().on(table.workspaceId, table.url),

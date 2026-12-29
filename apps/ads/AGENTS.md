@@ -39,8 +39,10 @@ Ads is one calm place for Google Ads and Meta: results and spend per campaign, a
 
 ## Social
 
-- The person's agent finds threads and drafts replies over MCP. A person sends each one on the network and marks it here. Ads and the agent never post, like or sign in: X, LinkedIn and Hacker News ban accounts for that.
-- Hacker News bans AI-written comments, so `addItem` refuses a draft for it.
+- The person's agent finds threads and drafts replies over MCP. It posts only a text that a person approved, unchanged, in the person's own Rove browser. No approval by rule or in bulk, no likes, follows or messages, and nothing that hides the agent from a network.
+- `start_posting` sets `posting` before the agent sends anything, and gives each item out once. An item that stays there may be on the network already, so only a person sends it again.
+- Hacker News bans AI-written comments, so `addItem` refuses a draft and `approveItem` refuses the post.
+- The app's id is `ads`, but its host is `campaigns.`: ad blockers stop everything from `ads.` hosts.
 - Ads cannot start an agent. The person, or a timer on their computer, starts the run with the prompt on the Social page.
 - A run without activity for 30 minutes shows as stopped.
 - A thread is one `url` per workspace (`thread-url.ts`), so a skipped thread never comes back.
