@@ -49,6 +49,7 @@ jobs:
           - { image: monitor, dockerfile: apps/monitor/Dockerfile, context: . }
           - { image: git, dockerfile: apps/git/suite.Dockerfile, context: . }
           - { image: site, dockerfile: apps/site/Dockerfile, context: . }
+          - { image: games, dockerfile: apps/games/Dockerfile, context: . }
           - { image: auth, dockerfile: packages/auth/Dockerfile, context: packages/auth }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
