@@ -2,12 +2,9 @@ import type { Plan } from "~/features/operations/operations";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  formatPlanCost,
-  splitForBatchApprove,
-} from "~/features/approvals/approvals";
+import { formatPlanCost } from "~/features/approvals/approvals";
 import { useTRPC } from "~/platform/trpc-client";
-import { Alert } from "~/ui/Alert";
+import { Badge } from "~/ui/Badge";
 import { Button } from "~/ui/Button";
 import { Checkbox } from "~/ui/Checkbox";
 import { cn } from "~/ui/class-names";
@@ -17,12 +14,15 @@ function message(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
 }
 
+function countDestructive(plans: Plan[]) {
+  return plans.filter((plan) => plan.destructive).length;
+}
+
 function plural(count: number, word: string) {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
-// Select all waiting plans, then approve or reject the selected ones with one confirmation. Approve
-// leaves destructive plans out: each of those is read and approved on its own page.
+// Select all waiting plans, then approve or reject the selected ones with one confirmation.
 export function ApprovalBatchBar({
   plans,
   waiting,
@@ -41,21 +41,18 @@ export function ApprovalBatchBar({
   const rejectMany = useMutation(trpc.operations.rejectMany.mutationOptions());
   // What the open dialog shows. The selection empties while the dialog closes.
   const [asked, setAsked] = useState(plans);
-  const selected = splitForBatchApprove(plans);
-  const { approvable, destructive } = splitForBatchApprove(asked);
+  const selectedDestructive = countDestructive(plans);
+  const destructive = countDestructive(asked);
   const total = {
-    monthlyCents: approvable.reduce((sum, p) => sum + p.cost.monthlyCents, 0),
-    oneOffCents: approvable.reduce(
-      (sum, p) => sum + (p.cost.oneOffCents ?? 0),
-      0,
-    ),
+    monthlyCents: asked.reduce((sum, p) => sum + p.cost.monthlyCents, 0),
+    oneOffCents: asked.reduce((sum, p) => sum + (p.cost.oneOffCents ?? 0), 0),
   };
 
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: trpc.operations.pathKey() });
 
   async function approveAndRun() {
-    await approve(approvable);
+    await approve(asked);
     onDone();
   }
 
@@ -88,10 +85,10 @@ export function ApprovalBatchBar({
             {plans.length === 0
               ? `Select all ${plural(waiting, "plan")}`
               : `${plans.length} of ${plural(waiting, "plan")} selected`}
-            {selected.destructive.length > 0 ? (
-              <span className="text-fg-muted">
+            {selectedDestructive > 0 ? (
+              <span className="text-danger">
                 {" "}
-                · destructive plans are approved one at a time
+                · {selectedDestructive} destructive
               </span>
             ) : null}
           </span>
@@ -120,23 +117,21 @@ export function ApprovalBatchBar({
           </ul>
         </ConfirmDialog>
         <ConfirmDialog
-          trigger={
-            <Button
-              variant="primary"
-              disabled={selected.approvable.length === 0}
-            >
-              Approve {selected.approvable.length}
-            </Button>
-          }
+          trigger={<Button variant="primary">Approve {plans.length}</Button>}
           onOpenChange={(open) => open && setAsked(plans)}
-          title={`Approve ${plural(approvable.length, "change")}?`}
+          title={
+            destructive > 0
+              ? `Approve ${plural(asked.length, "change")}, ${destructive} destructive?`
+              : `Approve ${plural(asked.length, "change")}?`
+          }
           description="Soroi Deploy approves all of them, then runs them one after another."
-          confirmLabel={`Approve and run ${approvable.length}`}
+          tone={destructive > 0 ? "danger" : "primary"}
+          confirmLabel={`Approve and run ${asked.length}`}
           size="lg"
           onConfirm={approveAndRun}
         >
           <ol className="flex max-h-96 flex-col gap-3 overflow-auto text-sm">
-            {approvable.map((plan) => (
+            {[...asked].reverse().map((plan) => (
               <li
                 key={plan.id}
                 className="bg-raised/50 rounded-control flex flex-col gap-1.5 p-3"
@@ -147,6 +142,11 @@ export function ApprovalBatchBar({
                     {formatPlanCost(plan.cost)}
                   </span>
                 </div>
+                {plan.destructive ? (
+                  <Badge tone="danger" className="self-start">
+                    Destructive
+                  </Badge>
+                ) : null}
                 <details className="group">
                   <summary className="text-fg-muted hover:text-fg cursor-pointer">
                     Show details
@@ -166,13 +166,6 @@ export function ApprovalBatchBar({
               {formatPlanCost(total)}
             </span>
           </p>
-          {destructive.length > 0 ? (
-            <Alert tone="info">
-              {plural(destructive.length, "destructive plan")} left out:{" "}
-              {destructive.map((plan) => plan.summary).join("; ")}. Open each
-              one to approve it on its own.
-            </Alert>
-          ) : null}
         </ConfirmDialog>
       </div>
     </div>

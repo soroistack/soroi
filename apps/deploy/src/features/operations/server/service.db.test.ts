@@ -452,7 +452,7 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
           input: { cents: 500 },
         })
       ).plan.id;
-    const [a, b, c] = [await planBuy(), await planBuy(), await planBuy()];
+    const [a, b] = [await planBuy(), await planBuy()];
     const destructive = (
       await mustPlan({
         workspace: owner.workspace,
@@ -471,17 +471,6 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
     ).plan.id;
     const statusOf = async (planId: string) => (await planRow(planId)).status;
 
-    // A destructive plan refuses the whole batch, so nothing is approved.
-    expect(
-      await decidePlans(db, {
-        decision: "approve",
-        planIds: [a, destructive],
-        workspace: owner.workspace,
-        user: owner.user,
-      }),
-    ).toMatchObject({ ok: false, reason: "destructive" });
-    expect(await statusOf(a)).toBe("pending");
-
     // A person outside the workspace gets nothing.
     expect(
       await decidePlans(db, {
@@ -495,7 +484,7 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
 
     const decided = await decidePlans(db, {
       decision: "approve",
-      planIds: [a, b, c, b, foreign],
+      planIds: [a, b, destructive, b, foreign],
       workspace: owner.workspace,
       user: owner.user,
     });
@@ -504,12 +493,12 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
       [
         [a, true],
         [b, true],
-        [c, true],
+        [destructive, true],
         [foreign, false],
       ],
     );
     expect(await statusOf(foreign)).toBe("pending");
-    for (const planId of [a, b, c]) {
+    for (const planId of [a, b, destructive]) {
       const row = await planRow(planId);
       expect(row).toMatchObject({
         status: "approved",
@@ -518,7 +507,7 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
       });
     }
     const approvals = (
-      await Promise.all([a, b, c].map((planId) => auditFor(planId)))
+      await Promise.all([a, b, destructive].map((planId) => auditFor(planId)))
     )
       .flat()
       .filter((event) => event.type === "operation.approved");
@@ -540,7 +529,6 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
       ),
     ).toMatchObject({ ok: true, plan: { status: "executed" } });
 
-    // Reject takes destructive plans too.
     const rejected = await decidePlans(db, {
       decision: "reject",
       planIds: [destructive, b],

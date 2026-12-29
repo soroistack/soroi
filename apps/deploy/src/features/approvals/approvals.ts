@@ -134,13 +134,3 @@ export function groupPendingPlans<
   }
   return [...groups.values()];
 }
-
-// What one confirmation approves: destructive plans are left out and approved one at a time.
-export function splitForBatchApprove<T extends { destructive: boolean }>(
-  plans: readonly T[],
-) {
-  return {
-    approvable: plans.filter((plan) => !plan.destructive),
-    destructive: plans.filter((plan) => plan.destructive),
-  };
-}

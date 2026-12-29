@@ -12,8 +12,9 @@ function plural(count: number, word: string) {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
-// Approves the plans, then runs them one at a time, in list order, like approving each plan
-// on its own page. Rejects when the approval fails, so the confirm dialog stays open.
+// Approves the plans, then runs them one at a time, like approving each plan on its own page.
+// The list holds the newest plan first. They run oldest first, because a delete often follows
+// the change that replaces what it deletes. Rejects when the approval fails, so the confirm dialog stays open.
 export function useBatchApprove() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -26,7 +27,7 @@ export function useBatchApprove() {
     queryClient.invalidateQueries({ queryKey: trpc.operations.pathKey() });
 
   const start = useApprovalRun(async (plans) => {
-    const planIds = plans.map((plan) => plan.id);
+    const planIds = plans.map((plan) => plan.id).reverse();
     let results;
     try {
       results = await approveMany.mutateAsync({ planIds });

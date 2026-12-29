@@ -6,7 +6,6 @@ import {
   formatPlanCost,
   groupPendingPlans,
   isAgentActor,
-  splitForBatchApprove,
   withRunningPlans,
 } from "~/features/approvals/approvals";
 
@@ -20,13 +19,8 @@ const agent: Actor = {
 const otherAgent: Actor = { ...agent, tokenId: "grant-2" };
 const person: Actor = { type: "user", userId: "u1" };
 
-function plan(
-  id: string,
-  operation: string,
-  actor: StoredActor,
-  destructive = false,
-) {
-  return { id, operation, actor, destructive };
+function plan(id: string, operation: string, actor: StoredActor) {
+  return { id, operation, actor };
 }
 
 describe("batch approvals", () => {
@@ -56,15 +50,6 @@ describe("batch approvals", () => {
     expect(
       withRunningPlans([at("3", 3), at("1", 1)], running).map((p) => p.id),
     ).toEqual(["3", "2", "1"]);
-  });
-
-  it("leaves destructive plans out of a batch approve", () => {
-    const { approvable, destructive } = splitForBatchApprove([
-      plan("1", "app.deploy", agent),
-      plan("2", "app.delete", agent, true),
-    ]);
-    expect(approvable.map((p) => p.id)).toEqual(["1"]);
-    expect(destructive.map((p) => p.id)).toEqual(["2"]);
   });
 });
 

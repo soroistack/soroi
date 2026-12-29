@@ -73,7 +73,6 @@ export type RefusalReason =
   | "expired"
   | "input_mismatch"
   | "blocked"
-  | "destructive"
   | "failed";
 
 export interface Refusal {
@@ -438,8 +437,6 @@ export type BatchOutcome =
 
 // A person approves or rejects several plans with one confirmation. Each plan goes through
 // approvePlan or rejectPlan on its own, so one stale plan does not stop the others.
-// Approve refuses the whole batch when it holds a destructive plan: those are read and
-// approved one at a time on their own page.
 export async function decidePlans(
   db: DbOrTx,
   args: {
@@ -452,24 +449,6 @@ export async function decidePlans(
   const { workspace, user } = args;
   const planIds = [...new Set(args.planIds)];
   if (!(await isMember(db, user.id, workspace.id))) return NOT_FOUND;
-  if (args.decision === "approve") {
-    const destructive = await db
-      .select({ summary: sql<string>`${OperationPlan.plan}->>'summary'` })
-      .from(OperationPlan)
-      .where(
-        and(
-          eq(OperationPlan.workspaceId, workspace.id),
-          inArray(OperationPlan.id, planIds),
-          sql`(${OperationPlan.plan}->>'destructive')::boolean`,
-        ),
-      );
-    if (destructive.length > 0) {
-      return refuse(
-        "destructive",
-        `Approve destructive plans one at a time: ${destructive.map((row) => row.summary).join("; ")}.`,
-      );
-    }
-  }
   const batch = { id: randomUUID(), size: planIds.length };
   const decide = args.decision === "approve" ? approvePlan : rejectPlan;
   const results: BatchOutcome[] = [];
