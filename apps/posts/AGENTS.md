@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Soroi Posts is lean on purpose: posts, designs and copies, picking, the canvas editor, design languages and post types, export in every size, tracked links, MCP, posting to the person's own profiles and a queue of threads to answer (both through the desktop app, decided 2026-12-29). The networks' own APIs, the Google Ads API, scheduling and traffic charts need a decision in TSC-330 first.
+Soroi Posts is lean on purpose: posts, designs and copies, picking, the canvas editor, design languages and post types, export in every size, tracked links, MCP and a queue of threads to answer through the desktop app (decided 2026-12-29). Posts for a brand's own wall do not go out from here. The networks' own APIs, the Google Ads API, scheduling and traffic charts need a decision in TSC-330 first.
 
 ## AI
 
@@ -19,15 +19,15 @@ Soroi Posts is lean on purpose: posts, designs and copies, picking, the canvas e
 
 ## Social
 
-- The work runs on the person's computer: the Posts desktop app (`soroi-desktop`, `apps/soroi-posts`) runs their Claude with their Rove browser, where they are signed in to their accounts. It calls `/api/social` (`features/social-api`) with a `po_` token from `/desktop`. Posts holds no logins and no connections to the networks.
+- The work runs on the person's computer: the Posts desktop app (`soroi-desktop`, `apps/soroi-posts`) runs their Claude with their Rove browser. It calls `/api/social` (`features/social-api`) with a `po_` token from `/desktop`. Posts holds no logins and no connections to the networks.
+- A brand (`social_brand`) has its own accounts and its own brief. `space` names its Rove window with its own logins (`rove --space=<space>`) and never changes. The desktop app never uses the person's own Rove.
+- An account's `handle` is what the desktop app compares with the account that is signed in, before it reads a network, before it fills a page in and before it clicks post. No match means it does nothing. `approveItem` freezes the handle on the item, and a network without an account takes no items.
 - A person posts, the agent only prepares. Enter in the desktop app opens the page in Rove and the agent fills it in (`approved`). A second Enter makes the app click the post button. No approval by rule or in bulk, none on the web, no likes, follows or messages, and nothing that hides the agent from a network.
 - The server never sends a prompt or a command. The desktop app holds the prompts and what its Claude may do. The Soroi MCP has no social tools, so no other agent can post.
-- An item is an answer to a thread or a post for the person's own profile (`postId` set, no run). Publish on a post makes one item per picked account, with the picture and its text.
-- The browser makes the pictures, like the export, and uploads them as PNG (`social_picture`). The picture route is a Nitro handler (`nitro.config.ts`), because the dev server answers 404 to `<img>` requests for app routes.
 - `returnItem` puts a text that could not be filled in back to `waiting`. `startPosting` sets `posting` right before the click, once per item. An item that stays there may be on the network already, so only a person sends it again.
 - Every network takes drafts, Hacker News too, although its guidelines ban generated and AI-edited text. The owner decided this on 2026-12-29.
-- "Look now" and the daily time (`social_worker`) only say that work is due. The desktop app asks for them. A run without activity for 30 minutes shows as stopped.
-- A thread is one `url` per workspace (`thread-url.ts`), so a skipped thread never comes back.
+- "Look now" and the daily time (`social_worker`) only say that work is due. The desktop app asks for them and makes one run per brand. A run without activity for 30 minutes shows as stopped.
+- A thread is one `url` per workspace (`thread-url.ts`), so a skipped thread never comes back and two brands never answer the same one.
 
 ## Structure
 

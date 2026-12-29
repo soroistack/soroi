@@ -61,15 +61,6 @@ export async function zipFiles(files: { fileName: string; blob: Blob }[]) {
   return new Blob([zipped.slice().buffer], { type: "application/zip" });
 }
 
-export function toBase64(blob: Blob) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
-}
-
 export function download(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

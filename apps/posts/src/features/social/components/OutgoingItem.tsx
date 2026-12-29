@@ -1,6 +1,5 @@
 import type { OutgoingItemData } from "~/platform/router-types";
 import { Button } from "@soroi/ui";
-import { ItemPicture } from "~/features/social/components/ItemPicture";
 import { SocialMark } from "~/features/social/components/SocialMark";
 import { useItemActions } from "~/features/social/components/use-item-actions";
 import { socialNetworkName } from "~/features/social/network";
@@ -11,7 +10,6 @@ export function OutgoingItem({ item }: { item: OutgoingItemData }) {
   const unclear = item.status === "failed" || item.stopped;
   return (
     <li className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
-      <ItemPicture pictureId={item.pictureId} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="flex items-start gap-2 font-medium">
           <SocialMark network={item.network} />
@@ -29,7 +27,7 @@ export function OutgoingItem({ item }: { item: OutgoingItemData }) {
           <p className="text-fg-subtle text-caption">
             {item.status === "posting"
               ? `Posting on ${name} now`
-              : "Goes out when you press Enter in the Posts app"}
+              : `Goes out from ${item.handle} when you press Enter in the Posts app`}
           </p>
         )}
       </div>

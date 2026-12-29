@@ -1,21 +1,22 @@
 import { z } from "zod/v4";
 import {
+  accountInput,
+  brandInput,
+  brandNameInput,
   dailyAtSchema,
   itemInput,
-  queuePostInput,
 } from "~/features/social/input";
-import { SOCIAL_NETWORKS } from "~/features/social/network";
 import {
-  addProfile,
-  briefOf,
+  addAccount,
+  addBrand,
+  brandOf,
   decidedItems,
-  itemsOfPost,
-  listProfiles,
+  listBrands,
   listRuns,
   markSent,
   outgoingItems,
-  queuePost,
-  removeProfile,
+  removeAccount,
+  removeBrand,
   reopenItem,
   saveBrief,
   saveWorker,
@@ -39,16 +40,6 @@ export const socialRouter = createTRPCRouter({
   outgoing: memberProcedure.query(({ ctx }) =>
     outgoingItems(ctx.db, ctx.workspace.id),
   ),
-
-  ofPost: memberProcedure
-    .input(z.object({ postId: z.uuid() }))
-    .query(({ ctx, input }) =>
-      itemsOfPost(ctx.db, ctx.workspace.id, input.postId),
-    ),
-
-  queuePost: memberProcedure
-    .input(queuePostInput)
-    .mutation(({ ctx, input }) => queuePost(ctx.db, ctx.actor, input)),
 
   skip: memberProcedure
     .input(itemInput)
@@ -74,32 +65,39 @@ export const socialRouter = createTRPCRouter({
     .input(z.object({ dailyAt: dailyAtSchema }))
     .mutation(({ ctx, input }) => saveWorker(ctx.db, ctx.workspace.id, input)),
 
-  profiles: memberProcedure.query(({ ctx }) =>
-    listProfiles(ctx.db, ctx.workspace.id),
+  brands: memberProcedure.query(({ ctx }) =>
+    listBrands(ctx.db, ctx.workspace.id),
   ),
 
-  addProfile: memberProcedure
-    .input(
-      z.object({
-        network: z.enum(SOCIAL_NETWORKS),
-        handle: z
-          .string()
-          .trim()
-          .transform((value) => value.replace(/^(@|u\/)/, ""))
-          .pipe(z.string().min(1, "Write the account's name.").max(80)),
-      }),
-    )
-    .mutation(({ ctx, input }) => addProfile(ctx.db, ctx.actor, input)),
-
-  removeProfile: memberProcedure
-    .input(z.object({ profileId: z.uuid() }))
-    .mutation(({ ctx, input }) =>
-      removeProfile(ctx.db, ctx.workspace.id, input.profileId),
+  brand: memberProcedure
+    .input(brandInput)
+    .query(({ ctx, input }) =>
+      brandOf(ctx.db, ctx.workspace.id, input.brandId),
     ),
 
-  brief: memberProcedure.query(({ ctx }) => briefOf(ctx.db, ctx.workspace.id)),
+  addBrand: memberProcedure
+    .input(brandNameInput)
+    .mutation(({ ctx, input }) => addBrand(ctx.db, ctx.actor, input.name)),
+
+  removeBrand: memberProcedure
+    .input(brandInput)
+    .mutation(({ ctx, input }) =>
+      removeBrand(ctx.db, ctx.workspace.id, input.brandId),
+    ),
 
   saveBrief: memberProcedure
-    .input(z.object({ text: z.string().trim().max(5_000) }))
-    .mutation(({ ctx, input }) => saveBrief(ctx.db, ctx.actor, input.text)),
+    .input(brandInput.extend({ text: z.string().trim().max(5_000) }))
+    .mutation(({ ctx, input }) =>
+      saveBrief(ctx.db, ctx.workspace.id, input.brandId, input.text),
+    ),
+
+  addAccount: memberProcedure
+    .input(accountInput)
+    .mutation(({ ctx, input }) => addAccount(ctx.db, ctx.actor, input)),
+
+  removeAccount: memberProcedure
+    .input(z.object({ accountId: z.uuid() }))
+    .mutation(({ ctx, input }) =>
+      removeAccount(ctx.db, ctx.workspace.id, input.accountId),
+    ),
 });

@@ -4,18 +4,19 @@ import { z } from "zod/v4";
 import { actorOf, json } from "~/features/social-api/server/token-actor";
 import {
   approveInput,
+  brandInput,
   dailyAtSchema,
   itemInput,
 } from "~/features/social/input";
-import { postUrl, SOCIAL_NETWORKS } from "~/features/social/network";
+import { SOCIAL_NETWORKS } from "~/features/social/network";
 import {
   addItem,
   approveItem,
-  briefOf,
   decidedItems,
   finishPosting,
   finishRun,
-  listProfiles,
+  lastLooks,
+  listBrands,
   listRuns,
   logStep,
   markSent,
@@ -29,7 +30,6 @@ import {
   waitingItems,
   workerOf,
 } from "~/features/social/server/service";
-import { ITEM_KINDS } from "~/features/social/social";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
@@ -43,27 +43,29 @@ export async function getSocial(request: Request) {
   if (computer) {
     await saveWorker(db, workspaceId, { computer, seenAt: new Date() });
   }
-  const [brief, profiles, worker, waiting, outgoing, decided, runs] =
+  const [brands, looks, worker, waiting, outgoing, decided, runs] =
     await Promise.all([
-      briefOf(db, workspaceId),
-      listProfiles(db, workspaceId),
+      listBrands(db, workspaceId),
+      lastLooks(db, workspaceId),
       workerOf(db, workspaceId),
       waitingItems(db, workspaceId),
       outgoingItems(db, workspaceId),
       decidedItems(db, workspaceId),
       listRuns(db, workspaceId),
     ]);
-  const toOpen = (item: (typeof outgoing)[number]) => ({
-    ...item,
-    open: item.url ?? postUrl(item.network, item.handle),
-  });
   return json({
     url: env.BASE_URL,
-    brief,
-    accounts: profiles.map(({ network, handle }) => ({ network, handle })),
+    brands: brands.map(({ id, name, space, brief, accounts }) => ({
+      id,
+      name,
+      space,
+      brief,
+      accounts: accounts.map(({ network, handle }) => ({ network, handle })),
+      lookedAt: looks.get(id),
+    })),
     worker,
     waiting,
-    outgoing: outgoing.map(toOpen),
+    outgoing,
     decided,
     runs: runs.slice(0, 10),
   });
@@ -112,9 +114,9 @@ const actions = new Map([
   [
     "start-run",
     action(
-      z.object({ agentName: z.string().trim().min(1).max(80) }),
-      async (actor, body) => ({
-        runId: (await startRun(db, { ...actor, ...body })).id,
+      brandInput.extend({ agentName: z.string().trim().min(1).max(80) }),
+      async (actor, { brandId, agentName }) => ({
+        runId: (await startRun(db, { ...actor, agentName }, brandId)).id,
       }),
     ),
   ],
@@ -129,9 +131,8 @@ const actions = new Map([
     "add-item",
     action(
       runInput.extend({
-        kind: z.enum(ITEM_KINDS),
         network: z.enum(SOCIAL_NETWORKS),
-        url: webUrl.optional(),
+        url: webUrl,
         title: z.string().trim().min(1).max(300),
         why: z.string().trim().min(1).max(500),
         draft: z.string().trim().max(5_000).default(""),

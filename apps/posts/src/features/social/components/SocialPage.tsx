@@ -36,13 +36,13 @@ export function SocialPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-6 sm:px-10 sm:py-10">
       <PageHeader
         title="Social"
-        description="Your posts and replies wait here. You go through them in the Posts app on your computer, and Enter sends them from your accounts in Rove."
+        description="Replies for your brands wait here. You go through them in the Posts app on your computer, and Enter sends each one from the account of its brand."
       />
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">Waiting for you</h2>
         {waiting.length === 0 ? (
           <p className="rounded-panel bg-surface text-fg-muted p-6 text-sm">
-            Nothing waits. Publish a post from its page, or look for threads to
+            Nothing waits. Add your brands in Settings, then look for threads to
             answer.
           </p>
         ) : (

@@ -1,7 +1,6 @@
 import type { RunStep } from "~/features/social/social";
 import {
   boolean,
-  customType,
   index,
   jsonb,
   text,
@@ -9,31 +8,49 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import { post, postsSchema } from "~/features/posts/server/schema";
+import { postsSchema } from "~/features/posts/server/schema";
 import { SOCIAL_NETWORKS } from "~/features/social/network";
-import { ITEM_KINDS, ITEM_STATUSES } from "~/features/social/social";
+import { ITEM_STATUSES } from "~/features/social/social";
 
-// The workspace's own accounts on the networks. Posts holds no login for them.
+// What the workspace speaks for. Each brand has its own accounts and its own window with logins in Rove.
+export const socialBrand = postsSchema.table(
+  "social_brand",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    workspaceId: uuid().notNull(),
+    name: text().notNull(),
+    // Rove keeps the brand's logins under this name, so it never changes.
+    space: text().notNull(),
+    // What the agent looks for and how it writes, in the person's words.
+    brief: text().notNull().default(""),
+    createdBy: uuid().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex().on(table.workspaceId, table.space)],
+);
+
+const brandId = () =>
+  uuid()
+    .notNull()
+    .references(() => socialBrand.id, { onDelete: "cascade" });
+
+// The account a brand uses on a network. Posts holds no login for it.
 export const socialProfile = postsSchema.table(
   "social_profile",
   {
     id: uuid().primaryKey().defaultRandom(),
     workspaceId: uuid().notNull(),
+    brandId: brandId(),
     network: text({ enum: SOCIAL_NETWORKS }).notNull(),
     handle: text().notNull(),
     createdBy: uuid().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [uniqueIndex().on(table.workspaceId, table.network, table.handle)],
+  (table) => [
+    uniqueIndex().on(table.brandId, table.network),
+    uniqueIndex().on(table.workspaceId, table.network, table.handle),
+  ],
 );
-
-// What the agent looks for and how it writes, in the person's words.
-export const socialBrief = postsSchema.table("social_brief", {
-  workspaceId: uuid().primaryKey(),
-  text: text().notNull(),
-  updatedBy: uuid().notNull(),
-  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-});
 
 // What the person's desktop app does for the workspace, and when it last asked for work.
 export const socialWorker = postsSchema.table("social_worker", {
@@ -51,6 +68,7 @@ export const socialRun = postsSchema.table(
   {
     id: uuid().primaryKey().defaultRandom(),
     workspaceId: uuid().notNull(),
+    brandId: brandId(),
     agentName: text().notNull(),
     startedBy: uuid().notNull(),
     startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -63,34 +81,21 @@ export const socialRun = postsSchema.table(
   (table) => [index().on(table.workspaceId, table.startedAt)],
 );
 
-const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
-
-// The PNG of a post, made in the browser when the person queues it. The posts of one size share it.
-export const socialPicture = postsSchema.table("social_picture", {
-  id: uuid().primaryKey().defaultRandom(),
-  workspaceId: uuid().notNull(),
-  data: bytea().notNull(),
-  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-});
-
-// A thread to answer or a post to publish. It goes out only when a person presses Enter.
+// A thread to answer. The answer goes out only when a person presses Enter.
 export const socialItem = postsSchema.table(
   "social_item",
   {
     id: uuid().primaryKey().defaultRandom(),
     workspaceId: uuid().notNull(),
-    // The run that found it. Null when a person queued a post.
-    runId: uuid().references(() => socialRun.id, { onDelete: "cascade" }),
-    postId: uuid().references(() => post.id, { onDelete: "set null" }),
-    pictureId: uuid().references(() => socialPicture.id, {
-      onDelete: "set null",
-    }),
-    // The account a post goes out from. Null uses the one that is signed in.
-    handle: text(),
-    kind: text({ enum: ITEM_KINDS }).notNull(),
+    brandId: brandId(),
+    runId: uuid()
+      .notNull()
+      .references(() => socialRun.id, { onDelete: "cascade" }),
     network: text({ enum: SOCIAL_NETWORKS }).notNull(),
-    // The thread, null for a new post.
-    url: text(),
+    // The brand's account when the person approved the text. It goes out from no other one.
+    handle: text(),
+    // The thread.
+    url: text().notNull(),
     title: text().notNull(),
     why: text().notNull(),
     draft: text().notNull().default(""),
@@ -108,6 +113,5 @@ export const socialItem = postsSchema.table(
   (table) => [
     uniqueIndex().on(table.workspaceId, table.url),
     index().on(table.workspaceId, table.status, table.createdAt),
-    index().on(table.postId),
   ],
 );

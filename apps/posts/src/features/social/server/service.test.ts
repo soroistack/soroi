@@ -1,25 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { afterAll, afterEach, describe, expect, it } from "vitest";
-import { createPost } from "~/features/posts/server/service";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { socialBrand, socialRun } from "~/features/social/server/schema";
 import {
-  socialItem,
-  socialPicture,
-  socialProfile,
-  socialRun,
-} from "~/features/social/server/schema";
-import {
+  addAccount,
+  addBrand,
   addItem,
-  addProfile,
   approveItem,
+  brandOf,
   decidedItems,
   finishPosting,
   finishRun,
-  listProfiles,
   listRuns,
   logStep,
-  pictureOf,
-  queuePost,
+  outgoingItems,
+  removeAccount,
   reopenItem,
   returnItem,
   skipItem,
@@ -28,18 +23,28 @@ import {
   waitingItems,
 } from "~/features/social/server/service";
 import { db, pool } from "~/platform/db";
-import { post } from "~/platform/schema";
 
 const workspaceId = randomUUID();
 const actor = { workspaceId, userId: randomUUID(), agentName: "Claude Code" };
 const reply = {
-  kind: "reply" as const,
   network: "reddit" as const,
   url: "https://www.reddit.com/r/hyprland/comments/abc/bar/?utm_source=share",
   title: "Which status bar?",
   why: "Asks for a bar.",
   draft: "I made one.",
 };
+
+let brandId: string;
+
+beforeAll(async () => {
+  brandId = (await addBrand(db, actor, "Skyline")).id;
+  await addAccount(db, actor, { brandId, network: "x", handle: "skyline" });
+  await addAccount(db, actor, {
+    brandId,
+    network: "reddit",
+    handle: "skyline_bar",
+  });
+});
 
 // Only one run works at a time in a workspace.
 afterEach(async () => {
@@ -50,21 +55,13 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
-  for (const table of [
-    socialItem,
-    socialPicture,
-    socialProfile,
-    socialRun,
-    post,
-  ]) {
-    await db.delete(table).where(eq(table.workspaceId, workspaceId));
-  }
+  await db.delete(socialBrand).where(eq(socialBrand.workspaceId, workspaceId));
   await pool.end();
 });
 
 describe("social runs", () => {
   it("shows the steps of a run while it works, and takes none after it ends", async () => {
-    const run = await startRun(db, actor);
+    const run = await startRun(db, actor, brandId);
     await logStep(db, workspaceId, run.id, "Searched Reddit.");
     await logStep(db, workspaceId, run.id, "Searched X.");
     const [live] = await listRuns(db, workspaceId);
@@ -73,7 +70,9 @@ describe("social runs", () => {
       "Searched Reddit.",
       "Searched X.",
     ]);
-    await expect(startRun(db, actor)).rejects.toThrow("Another run is going");
+    await expect(startRun(db, actor, brandId)).rejects.toThrow(
+      "Another run is going",
+    );
     await finishRun(db, workspaceId, run.id, { summary: "Ok.", failed: false });
     await expect(logStep(db, workspaceId, run.id, "Late.")).rejects.toThrow(
       "No such open run",
@@ -81,7 +80,7 @@ describe("social runs", () => {
   });
 
   it("shows a run that went silent as stopped", async () => {
-    const run = await startRun(db, actor);
+    const run = await startRun(db, actor, brandId);
     await db
       .update(socialRun)
       .set({ activeAt: new Date(Date.now() - 3_600_000) })
@@ -91,7 +90,7 @@ describe("social runs", () => {
   });
 
   it("adds a thread once, also under another address and after it was skipped", async () => {
-    const run = await startRun(db, actor);
+    const run = await startRun(db, actor, brandId);
     const added = await addItem(db, workspaceId, run.id, reply);
     if (!added) throw new Error("Not added.");
     await skipItem(db, actor, added.id);
@@ -104,7 +103,7 @@ describe("social runs", () => {
   });
 
   it("gives the agent only an approved text, and only once", async () => {
-    const run = await startRun(db, actor);
+    const run = await startRun(db, actor, brandId);
     const added = await addItem(db, workspaceId, run.id, {
       ...reply,
       url: "https://x.com/someone/status/42?s=20",
@@ -137,7 +136,7 @@ describe("social runs", () => {
   });
 
   it("does not hand out a failed post again until a person approves it again", async () => {
-    const run = await startRun(db, actor);
+    const run = await startRun(db, actor, brandId);
     const added = await addItem(db, workspaceId, run.id, {
       ...reply,
       url: "https://www.reddit.com/r/hyprland/comments/failed",
@@ -159,54 +158,53 @@ describe("social runs", () => {
   });
 });
 
-describe("posts on own accounts", () => {
-  it("queues one post per account with its picture, only for the own workspace", async () => {
-    await addProfile(db, actor, { network: "instagram", handle: "our.shop" });
-    await addProfile(db, actor, { network: "hackernews", handle: "ourshop" });
-    const profiles = await listProfiles(db, workspaceId);
-    const idOf = (network: string) =>
-      profiles.find((row) => row.network === network)!.id;
-    const own = await createPost(db, {
-      workspaceId,
-      userId: actor.userId,
-      title: "Winter tyres",
-      brand: "",
-      brief: "",
-      link: "",
-      languageId: null,
+describe("brands", () => {
+  it("answers only from the account of the thread's own brand", async () => {
+    const other = await addBrand(db, actor, "Kodu Küte");
+    await addAccount(db, actor, {
+      brandId: other.id,
+      network: "reddit",
+      handle: "kodukyte",
     });
-    const png = Buffer.from("89504e470d0a1a0a00", "hex").toString("base64");
-    const input = {
-      postId: own.id,
-      pictures: [png],
-      items: [{ profileId: idOf("instagram"), text: "Book now.", picture: 0 }],
-    };
-    await queuePost(db, actor, input);
-    const [item] = await waitingItems(db, workspaceId);
-    expect(item).toMatchObject({
-      kind: "post",
-      network: "instagram",
-      handle: "our.shop",
-      title: "Winter tyres",
-      draft: "Book now.",
-      runId: null,
-    });
-    const picture = await pictureOf(db, workspaceId, item!.pictureId!);
-    expect(picture?.toString("base64")).toBe(png);
-    expect(await pictureOf(db, randomUUID(), item!.pictureId!)).toBeNull();
-
-    const stranger = { workspaceId: randomUUID(), userId: randomUUID() };
-    await expect(queuePost(db, stranger, input)).rejects.toThrow(
-      "No such post.",
-    );
     await expect(
-      queuePost(db, actor, { ...input, pictures: ["aGVsbG8gd29ybGQ="] }),
-    ).rejects.toThrow("Not a PNG");
-    await expect(
-      queuePost(db, actor, {
-        ...input,
-        items: [{ profileId: idOf("hackernews"), text: "Hi", picture: 0 }],
+      addAccount(db, actor, {
+        brandId: other.id,
+        network: "x",
+        handle: "skyline",
       }),
-    ).rejects.toThrow("cannot get posts");
+    ).rejects.toThrow("another brand uses this one");
+
+    const run = await startRun(db, actor, other.id);
+    await expect(
+      addItem(db, workspaceId, run.id, { ...reply, network: "x" }),
+    ).rejects.toThrow("no account on X");
+    const added = await addItem(db, workspaceId, run.id, {
+      ...reply,
+      url: "https://www.reddit.com/r/eesti/comments/heat",
+    });
+    const itemId = added!.id;
+    const [waiting] = await waitingItems(db, workspaceId);
+    expect(waiting).toMatchObject({
+      brand: "Kodu Küte",
+      space: "kodu-kute",
+      handle: "kodukyte",
+    });
+
+    const { accounts } = await brandOf(db, workspaceId, other.id);
+    await approveItem(db, actor, { itemId, text: "Mine." });
+    const outgoing = await outgoingItems(db, workspaceId);
+    expect(outgoing.find((item) => item.id === itemId)?.handle).toBe(
+      "kodukyte",
+    );
+    await returnItem(db, workspaceId, itemId, "Not signed in.");
+    await removeAccount(db, workspaceId, accounts[0]!.id);
+    await expect(
+      approveItem(db, actor, { itemId, text: "Mine." }),
+    ).rejects.toThrow("no account on this network");
+
+    const stranger = { ...actor, workspaceId: randomUUID() };
+    await expect(startRun(db, stranger, other.id)).rejects.toThrow(
+      "No such brand",
+    );
   });
 });
