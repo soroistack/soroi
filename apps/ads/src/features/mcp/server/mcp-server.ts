@@ -8,7 +8,7 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const INSTRUCTIONS =
-  "Soroi Ads shows the workspace's Google Ads and Meta campaigns, their spend and results, and a month budget per platform. Read with get_month, list_campaigns, get_campaign and list_page_posts. Amounts are cents of the workspace currency. You cannot change a campaign yourself: propose_budget, propose_status, propose_ad and propose_boost make a proposal that a person approves or rejects in the app. Give each proposal a short reason with the numbers behind it, and give the user the Changes link.";
+  "Soroi Ads shows the workspace's Google Ads and Meta campaigns, their spend and results, and a month budget per platform. Read with get_month, list_campaigns, get_campaign and list_page_posts. Amounts are cents of the workspace currency. You cannot change a campaign yourself: propose_budget, propose_status, propose_ad and propose_boost make a proposal that a person approves or rejects in the app. Give each proposal a short reason with the numbers behind it, and give the user the Changes link. For social media (finding threads to answer and drafting posts), call get_social first and follow its steps.";
 
 function toCallToolResult(output: ToolOutput) {
   const json =

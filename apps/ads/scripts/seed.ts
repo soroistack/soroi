@@ -4,8 +4,23 @@ import { saveBudget, saveResultName } from "~/features/budget/server/service";
 import { campaignTable } from "~/features/campaigns/server/service";
 import { propose, reject } from "~/features/changes/server/service";
 import { boostChange, listPages } from "~/features/pages/server/service";
+import {
+  addItem,
+  addProfile,
+  decideItem,
+  finishRun,
+  logStep,
+  saveBrief,
+  startRun,
+} from "~/features/social/server/service";
 import { db, pool } from "~/platform/db";
-import { adAccount, change, monthBudget } from "~/platform/schema";
+import {
+  adAccount,
+  change,
+  monthBudget,
+  socialProfile,
+  socialRun,
+} from "~/platform/schema";
 
 // Demo Google and Meta accounts for the Acme workspace, with a month budget, some history and
 // three proposals from an agent. The people and the workspace come from the account seed:
@@ -131,6 +146,68 @@ await propose(
     reason: "The best liked post this month, with 132 reactions.",
   }),
 );
+
+await db.delete(socialRun).where(eq(socialRun.workspaceId, workspace.id));
+await db
+  .delete(socialProfile)
+  .where(eq(socialProfile.workspaceId, workspace.id));
+await saveBrief(
+  db,
+  actor,
+  "We change tyres at the customer's door in Tallinn and store the other set. Look for people who ask about winter tyres, storage or a slow puncture. Short, friendly answers. Say that it is our own shop.",
+);
+await addProfile(db, actor, { network: "reddit", handle: "acme_tyres" });
+await addProfile(db, actor, { network: "x", handle: "acmetyres" });
+const run = await startRun(db, agent);
+await logStep(db, workspace.id, run.id, "Read the brief and 2 accounts.");
+await logStep(
+  db,
+  workspace.id,
+  run.id,
+  "Searched Reddit for tyre storage in Tallinn. 14 threads, 2 fit.",
+);
+await logStep(
+  db,
+  workspace.id,
+  run.id,
+  "Searched Hacker News for studded tyres. 6 threads, 1 fits.",
+);
+await addItem(db, workspace.id, run.id, {
+  kind: "reply",
+  network: "reddit",
+  url: "https://www.reddit.com/r/Eesti/comments/demo1/",
+  title: "Where do you keep your summer tyres if you live in a flat?",
+  why: "Asks for storage in Tallinn, which is our second service.",
+  draft:
+    "A dry cellar works if you have one: clean them first and stack them flat. If not, most tyre shops store a set over the winter. I run one of them in Tallinn, we pick the tyres up when we change them at your door. Ask if you want to know what it costs.",
+});
+await addItem(db, workspace.id, run.id, {
+  kind: "reply",
+  network: "hackernews",
+  url: "https://news.ycombinator.com/item?id=1",
+  title: "Ask HN: Are studded tyres worth it in a city?",
+  why: "We answer this question every November.",
+  draft: "",
+});
+const skipped = await addItem(db, workspace.id, run.id, {
+  kind: "reply",
+  network: "reddit",
+  url: "https://www.reddit.com/r/Eesti/comments/demo2/",
+  title: "Slow puncture, can I drive to Tartu?",
+  why: "Someone needs a quick answer about a puncture.",
+  draft: "Check the pressure first. Under 1.6 bar I would not drive that far.",
+});
+if (skipped) {
+  await decideItem(db, actor, {
+    itemId: skipped.id,
+    status: "skipped",
+    text: "",
+  });
+}
+await finishRun(db, workspace.id, run.id, {
+  summary: "3 threads from Reddit and Hacker News. Nothing new on X.",
+  failed: false,
+});
 
 await pool.end();
 console.info(`Seeded Google and Meta demo accounts in ${WORKSPACE}.`);

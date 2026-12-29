@@ -16,6 +16,7 @@ import { Route as AppAccountsRouteImport } from './routes/_app.accounts'
 import { Route as AppCalendarRouteImport } from './routes/_app.calendar'
 import { Route as AppChangesRouteImport } from './routes/_app.changes'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
+import { Route as AppSocialRouteImport } from './routes/_app.social'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
@@ -55,6 +56,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSocialRoute = AppSocialRouteImport.update({
+  id: '/social',
+  path: '/social',
+  getParentRoute: () => AppRoute,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof AppCalendarRoute
   '/changes': typeof AppChangesRoute
   '/settings': typeof AppSettingsRoute
+  '/social': typeof AppSocialRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/calendar': typeof AppCalendarRoute
   '/changes': typeof AppChangesRoute
   '/settings': typeof AppSettingsRoute
+  '/social': typeof AppSocialRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/_app/calendar': typeof AppCalendarRoute
   '/_app/changes': typeof AppChangesRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/_app/social': typeof AppSocialRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/changes'
     | '/settings'
+    | '/social'
     | '/api/health'
     | '/auth/$'
     | '/api/trpc/$'
@@ -134,6 +144,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/changes'
     | '/settings'
+    | '/social'
     | '/api/health'
     | '/auth/$'
     | '/'
@@ -147,6 +158,7 @@ export interface FileRouteTypes {
     | '/_app/calendar'
     | '/_app/changes'
     | '/_app/settings'
+    | '/_app/social'
     | '/api/health'
     | '/auth/$'
     | '/_app/'
@@ -213,6 +225,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/social': {
+      id: '/_app/social'
+      path: '/social'
+      fullPath: '/social'
+      preLoaderRoute: typeof AppSocialRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -249,6 +268,7 @@ interface AppRouteChildren {
   AppCalendarRoute: typeof AppCalendarRoute
   AppChangesRoute: typeof AppChangesRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppSocialRoute: typeof AppSocialRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCAccountIdCampaignIdRoute: typeof AppCAccountIdCampaignIdRoute
 }
@@ -258,6 +278,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCalendarRoute: AppCalendarRoute,
   AppChangesRoute: AppChangesRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppSocialRoute: AppSocialRoute,
   AppIndexRoute: AppIndexRoute,
   AppCAccountIdCampaignIdRoute: AppCAccountIdCampaignIdRoute,
 }

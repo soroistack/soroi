@@ -1,0 +1,72 @@
+import { PageHeader } from "@soroi/ui";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { DecidedItem } from "~/features/social/components/DecidedItem";
+import { RunPrompt } from "~/features/social/components/RunPrompt";
+import { RunRow } from "~/features/social/components/RunRow";
+import { WaitingItem } from "~/features/social/components/WaitingItem";
+import { useTRPC } from "~/platform/trpc-client";
+
+const RUNNING_POLL_MS = 3_000;
+const IDLE_POLL_MS = 30_000;
+
+export function SocialPage() {
+  const trpc = useTRPC();
+  const { data: runs } = useSuspenseQuery({
+    ...trpc.social.runs.queryOptions(),
+    refetchInterval: (query) =>
+      query.state.data?.some((run) => run.state === "running")
+        ? RUNNING_POLL_MS
+        : IDLE_POLL_MS,
+  });
+  const running = runs.some((run) => run.state === "running");
+  const { data: waiting } = useSuspenseQuery({
+    ...trpc.social.waiting.queryOptions(),
+    refetchInterval: running ? RUNNING_POLL_MS : IDLE_POLL_MS,
+  });
+  const { data: decided } = useSuspenseQuery(
+    trpc.social.decided.queryOptions(),
+  );
+  return (
+    <>
+      <PageHeader
+        title="Social"
+        description="Your agent finds threads where your product helps and drafts the replies. You send each one yourself."
+      />
+      <section className="flex flex-col gap-3">
+        <h2 className="font-medium">Waiting for you</h2>
+        {waiting.length === 0 ? (
+          <p className="rounded-panel bg-surface text-fg-muted p-6 text-sm">
+            Nothing waits. New threads show here during a run.
+          </p>
+        ) : (
+          <ul className="rounded-panel bg-surface divide-line divide-y">
+            {waiting.map((item) => (
+              <WaitingItem key={item.id} item={item} />
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="flex flex-col gap-3">
+        <h2 className="font-medium">Runs</h2>
+        <RunPrompt />
+        {runs.length > 0 ? (
+          <ul className="rounded-panel bg-surface divide-line divide-y">
+            {runs.map((run) => (
+              <RunRow key={run.id} run={run} open={run.state === "running"} />
+            ))}
+          </ul>
+        ) : null}
+      </section>
+      {decided.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="font-medium">History</h2>
+          <ul className="rounded-panel bg-surface divide-line divide-y">
+            {decided.map((item) => (
+              <DecidedItem key={item.id} item={item} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </>
+  );
+}

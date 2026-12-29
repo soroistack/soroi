@@ -14,3 +14,5 @@ export type PageData = PagesData["pages"][number];
 export type PagePostData = PageData["posts"][number];
 export type ResultsData = RouterOutputs["campaigns"]["results"];
 export type CalendarData = RouterOutputs["calendar"]["month"];
+export type SocialItemData = RouterOutputs["social"]["waiting"][number];
+export type SocialRunData = RouterOutputs["social"]["runs"][number];

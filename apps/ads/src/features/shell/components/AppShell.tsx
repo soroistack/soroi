@@ -15,9 +15,14 @@ export function AppShell() {
     ...trpc.changes.waiting.queryOptions(),
     refetchInterval: WAITING_POLL_MS,
   });
+  const social = useQuery({
+    ...trpc.social.waiting.queryOptions(),
+    refetchInterval: WAITING_POLL_MS,
+  });
   const pages = [
     { to: "/", label: "Campaigns", exact: true },
     { to: "/calendar", label: "Calendar" },
+    { to: "/social", label: "Social", count: social.data?.length ?? 0 },
     { to: "/accounts", label: "Accounts" },
     { to: "/changes", label: "Changes", count: waiting.data?.length ?? 0 },
     { to: "/settings", label: "Settings" },

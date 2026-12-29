@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Ads is one calm place for Google Ads and Meta: results and spend per campaign, a month budget per platform, daily budgets, pause and resume, ads from Soroi Posts, boosts of Facebook and Instagram posts, a calendar of the month, and approvals for agent changes (KAA-85). No targeting, keywords, audiences, bidding or campaign creation without a decision in KAA-85: the platforms do those differently, and the point is to stay simple. The phone app is KAA-87.
+Ads is one calm place for Google Ads and Meta: results and spend per campaign, a month budget per platform, daily budgets, pause and resume, ads from Soroi Posts, boosts of Facebook and Instagram posts, a calendar of the month, approvals for agent changes (KAA-85), and a queue of social threads to answer. No targeting, keywords, audiences, bidding or campaign creation without a decision in KAA-85: the platforms do those differently, and the point is to stay simple. The phone app is KAA-87.
 
 ## Mock platform
 
@@ -36,6 +36,14 @@ Ads is one calm place for Google Ads and Meta: results and spend per campaign, a
 - An approval runs only when the campaign still has the value in `before`. Otherwise "30 to 25" could raise a budget that is 10 by now.
 - An adapter throws `TRPCError` with a text for people when the platform refuses a change. Any other error is logged, and people see a fixed text, because it can hold queries or tokens.
 - Every member of the workspace may change campaigns and approve. Per-role rights are an open question in KAA-85.
+
+## Social
+
+- The person's agent finds threads and drafts replies over MCP. A person sends each one on the network and marks it here. Ads and the agent never post, like or sign in: X, LinkedIn and Hacker News ban accounts for that.
+- Hacker News bans AI-written comments, so `addItem` refuses a draft for it.
+- Ads cannot start an agent. The person, or a timer on their computer, starts the run with the prompt on the Social page.
+- A run without activity for 30 minutes shows as stopped.
+- A thread is one `url` per workspace (`thread-url.ts`), so a skipped thread never comes back.
 
 ## Soroi Posts
 
