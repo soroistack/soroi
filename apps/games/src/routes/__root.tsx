@@ -34,7 +34,7 @@ export const Route = createRootRoute({
       { property: "og:title", content: "Soroi Games" },
       {
         property: "og:image",
-        content: "https://games.soroi.dev/films/kickback.jpg",
+        content: "https://games.soroi.dev/og.jpg",
       },
       { name: "twitter:card", content: "summary_large_image" },
     ],
