@@ -34,6 +34,16 @@ export const socialBrief = adsSchema.table("social_brief", {
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
+// What the person's desktop app does for the workspace, and when it last asked for work.
+export const socialWorker = adsSchema.table("social_worker", {
+  workspaceId: uuid().primaryKey(),
+  // "HH:MM" on the clock of the computer. Null looks for threads only when a person asks.
+  dailyAt: text(),
+  requestedAt: timestamp({ withTimezone: true }),
+  computer: text(),
+  seenAt: timestamp({ withTimezone: true }),
+});
+
 // One round of an agent looking for threads. The steps show what it did, also while it works.
 export const socialRun = adsSchema.table(
   "social_run",

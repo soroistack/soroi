@@ -39,11 +39,13 @@ Ads is one calm place for Google Ads and Meta: results and spend per campaign, a
 
 ## Social
 
-- The person's agent finds threads and drafts replies over MCP. It posts only a text that a person approved, unchanged, in the person's own Rove browser. No approval by rule or in bulk, no likes, follows or messages, and nothing that hides the agent from a network.
-- `start_posting` sets `posting` before the agent sends anything, and gives each item out once. An item that stays there may be on the network already, so only a person sends it again.
+- The work runs on the person's computer: the Ads desktop app (`soroi-desktop`, `apps/soroi-ads`) runs their Claude with their Rove browser. It calls `/api/social` (`features/social-api`) with an `ad_` token from `/desktop`.
+- It posts only a text that a person approved, unchanged. No approval by rule or in bulk, no likes, follows or messages, and nothing that hides the agent from a network.
+- The server never sends a prompt or a command. The desktop app holds the prompts and what its Claude may do. The Soroi MCP has no social tools, so no other agent can post.
+- `startPosting` sets `posting` before the agent sends anything, and gives each item out once. An item that stays there may be on the network already, so only a person sends it again.
 - Hacker News bans AI-written comments, so `addItem` refuses a draft and `approveItem` refuses the post.
 - The app's id is `ads`, but its host is `campaigns.`: ad blockers stop everything from `ads.` hosts.
-- Ads cannot start an agent. The person, or a timer on their computer, starts the run with the prompt on the Social page.
+- "Look now" and the daily time (`social_worker`) only say that work is due. The desktop app asks for them.
 - A run without activity for 30 minutes shows as stopped.
 - A thread is one `url` per workspace (`thread-url.ts`), so a skipped thread never comes back.
 

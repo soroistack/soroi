@@ -10,6 +10,9 @@ export const Route = createFileRoute("/_app/settings")({
       context.queryClient.ensureQueryData(
         context.trpc.social.brief.queryOptions(),
       ),
+      context.queryClient.ensureQueryData(
+        context.trpc.social.worker.queryOptions(),
+      ),
     ]),
   head: () => ({ meta: [{ title: "Settings · Soroi Ads" }] }),
   component: SettingsPage,

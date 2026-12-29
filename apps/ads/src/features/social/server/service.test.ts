@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { socialRun } from "~/features/social/server/schema";
 import {
   addItem,
@@ -29,6 +29,14 @@ const reply = {
   draft: "I made one.",
 };
 
+// Only one run works at a time in a workspace.
+afterEach(async () => {
+  await db
+    .update(socialRun)
+    .set({ finishedAt: new Date() })
+    .where(eq(socialRun.workspaceId, workspaceId));
+});
+
 afterAll(async () => {
   await db.delete(socialRun).where(eq(socialRun.workspaceId, workspaceId));
   await pool.end();
@@ -45,6 +53,7 @@ describe("social runs", () => {
       "Searched Reddit.",
       "Searched X.",
     ]);
+    await expect(startRun(db, actor)).rejects.toThrow("Another run is going");
     await finishRun(db, workspaceId, run.id, { summary: "Ok.", failed: false });
     await expect(logStep(db, workspaceId, run.id, "Late.")).rejects.toThrow(
       "No such open run",

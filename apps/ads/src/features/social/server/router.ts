@@ -1,4 +1,9 @@
 import { z } from "zod/v4";
+import {
+  approveInput,
+  dailyAtSchema,
+  itemInput,
+} from "~/features/social/input";
 import { SOCIAL_NETWORKS } from "~/features/social/network";
 import {
   addProfile,
@@ -12,8 +17,10 @@ import {
   removeProfile,
   reopenItem,
   saveBrief,
+  saveWorker,
   skipItem,
   waitingItems,
+  workerOf,
 } from "~/features/social/server/service";
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
 
@@ -33,25 +40,32 @@ export const socialRouter = createTRPCRouter({
   ),
 
   approve: memberProcedure
-    .input(
-      z.object({
-        itemId: z.uuid(),
-        text: z.string().trim().min(1, "Write the text first.").max(10_000),
-      }),
-    )
+    .input(approveInput)
     .mutation(({ ctx, input }) => approveItem(ctx.db, ctx.actor, input)),
 
   skip: memberProcedure
-    .input(z.object({ itemId: z.uuid() }))
+    .input(itemInput)
     .mutation(({ ctx, input }) => skipItem(ctx.db, ctx.actor, input.itemId)),
 
   markSent: memberProcedure
-    .input(z.object({ itemId: z.uuid() }))
+    .input(itemInput)
     .mutation(({ ctx, input }) => markSent(ctx.db, ctx.actor, input.itemId)),
 
   reopen: memberProcedure
-    .input(z.object({ itemId: z.uuid() }))
+    .input(itemInput)
     .mutation(({ ctx, input }) => reopenItem(ctx.db, ctx.actor, input.itemId)),
+
+  worker: memberProcedure.query(({ ctx }) =>
+    workerOf(ctx.db, ctx.workspace.id),
+  ),
+
+  look: memberProcedure.mutation(({ ctx }) =>
+    saveWorker(ctx.db, ctx.workspace.id, { requestedAt: new Date() }),
+  ),
+
+  saveDailyAt: memberProcedure
+    .input(z.object({ dailyAt: dailyAtSchema }))
+    .mutation(({ ctx, input }) => saveWorker(ctx.db, ctx.workspace.id, input)),
 
   profiles: memberProcedure.query(({ ctx }) =>
     listProfiles(ctx.db, ctx.workspace.id),

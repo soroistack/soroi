@@ -16,6 +16,9 @@ export const Route = createFileRoute("/_app/social")({
       context.queryClient.ensureQueryData(
         context.trpc.social.decided.queryOptions(),
       ),
+      context.queryClient.ensureQueryData(
+        context.trpc.social.worker.queryOptions(),
+      ),
     ]),
   head: () => ({ meta: [{ title: "Social · Soroi Ads" }] }),
   component: SocialPage,

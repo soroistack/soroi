@@ -2,9 +2,9 @@ import { PageHeader } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { DecidedItem } from "~/features/social/components/DecidedItem";
 import { OutgoingItem } from "~/features/social/components/OutgoingItem";
-import { RunPrompt } from "~/features/social/components/RunPrompt";
 import { RunRow } from "~/features/social/components/RunRow";
 import { WaitingItem } from "~/features/social/components/WaitingItem";
+import { WorkerRow } from "~/features/social/components/WorkerRow";
 import { useTRPC } from "~/platform/trpc-client";
 
 const RUNNING_POLL_MS = 3_000;
@@ -36,7 +36,7 @@ export function SocialPage() {
     <>
       <PageHeader
         title="Social"
-        description="Your agent finds threads where your product helps and drafts the replies. It posts the ones you approve, from your accounts in Rove."
+        description="Your agent finds threads where your product helps and drafts the replies. It posts the ones you approve here or in the Ads app on your computer, from your accounts in Rove."
       />
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">Waiting for you</h2>
@@ -64,7 +64,7 @@ export function SocialPage() {
       ) : null}
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">Runs</h2>
-        <RunPrompt />
+        <WorkerRow running={running} />
         {runs.length > 0 ? (
           <ul className="rounded-panel bg-surface divide-line divide-y">
             {runs.map((run) => (

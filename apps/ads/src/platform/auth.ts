@@ -32,6 +32,8 @@ export const auth = createAuth({
     acceptInvite: accountUrl("/invite"),
   },
   workspaces: { roles: ROLES },
+  // The desktop app posts and approves with an `ad_` API token bound to one workspace.
+  tokens: { prefix: "ad" },
   rateLimit: env.APP_ENV !== "test",
   devLogin: env.DEV_LOGIN,
 });

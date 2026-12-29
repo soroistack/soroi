@@ -22,6 +22,13 @@
       "when": 1798556317323,
       "tag": "0002_social_posting",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798557832999,
+      "tag": "0003_social_worker",
+      "breakpoints": true
     }
   ]
 }

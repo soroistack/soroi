@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppAccountsRouteImport } from './routes/_app.accounts'
@@ -19,11 +20,18 @@ import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppSocialRouteImport } from './routes/_app.social'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
+import { Route as ApiSocialIndexRouteImport } from './routes/api.social.index'
+import { Route as ApiSocialActionRouteImport } from './routes/api.social.$action'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as AppCAccountIdCampaignIdRouteImport } from './routes/_app.c.$accountId.$campaignId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesktopRoute = DesktopRouteImport.update({
+  id: '/desktop',
+  path: '/desktop',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -71,6 +79,16 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
   path: '/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSocialIndexRoute = ApiSocialIndexRouteImport.update({
+  id: '/api/social/',
+  path: '/api/social/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSocialActionRoute = ApiSocialActionRouteImport.update({
+  id: '/api/social/$action',
+  path: '/api/social/$action',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -84,6 +102,7 @@ const AppCAccountIdCampaignIdRoute = AppCAccountIdCampaignIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/accounts': typeof AppAccountsRoute
   '/calendar': typeof AppCalendarRoute
@@ -92,10 +111,13 @@ export interface FileRoutesByFullPath {
   '/social': typeof AppSocialRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/api/social/$action': typeof ApiSocialActionRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/social/': typeof ApiSocialIndexRoute
   '/c/$accountId/$campaignId': typeof AppCAccountIdCampaignIdRoute
 }
 export interface FileRoutesByTo {
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/accounts': typeof AppAccountsRoute
   '/calendar': typeof AppCalendarRoute
@@ -105,12 +127,15 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
+  '/api/social/$action': typeof ApiSocialActionRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/social': typeof ApiSocialIndexRoute
   '/c/$accountId/$campaignId': typeof AppCAccountIdCampaignIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/_app/accounts': typeof AppAccountsRoute
   '/_app/calendar': typeof AppCalendarRoute
@@ -120,13 +145,16 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
+  '/api/social/$action': typeof ApiSocialActionRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/social/': typeof ApiSocialIndexRoute
   '/_app/c/$accountId/$campaignId': typeof AppCAccountIdCampaignIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/desktop'
     | '/mcp'
     | '/accounts'
     | '/calendar'
@@ -135,10 +163,13 @@ export interface FileRouteTypes {
     | '/social'
     | '/api/health'
     | '/auth/$'
+    | '/api/social/$action'
     | '/api/trpc/$'
+    | '/api/social/'
     | '/c/$accountId/$campaignId'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/desktop'
     | '/mcp'
     | '/accounts'
     | '/calendar'
@@ -148,11 +179,14 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/'
+    | '/api/social/$action'
     | '/api/trpc/$'
+    | '/api/social'
     | '/c/$accountId/$campaignId'
   id:
     | '__root__'
     | '/_app'
+    | '/desktop'
     | '/mcp'
     | '/_app/accounts'
     | '/_app/calendar'
@@ -162,16 +196,21 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/_app/'
+    | '/api/social/$action'
     | '/api/trpc/$'
+    | '/api/social/'
     | '/_app/c/$accountId/$campaignId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  DesktopRoute: typeof DesktopRoute
   McpRoute: typeof McpRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
+  ApiSocialActionRoute: typeof ApiSocialActionRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
+  ApiSocialIndexRoute: typeof ApiSocialIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -181,6 +220,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/desktop': {
+      id: '/desktop'
+      path: '/desktop'
+      fullPath: '/desktop'
+      preLoaderRoute: typeof DesktopRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -246,6 +292,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/social/': {
+      id: '/api/social/'
+      path: '/api/social'
+      fullPath: '/api/social/'
+      preLoaderRoute: typeof ApiSocialIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/social/$action': {
+      id: '/api/social/$action'
+      path: '/api/social/$action'
+      fullPath: '/api/social/$action'
+      preLoaderRoute: typeof ApiSocialActionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -287,10 +347,13 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  DesktopRoute: DesktopRoute,
   McpRoute: McpRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
+  ApiSocialActionRoute: ApiSocialActionRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
+  ApiSocialIndexRoute: ApiSocialIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

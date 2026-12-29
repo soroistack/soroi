@@ -88,8 +88,6 @@ describe("MCP over the Soroi relay", () => {
     expect(names).toContain("list_campaigns");
     expect(names).not.toContain("propose_budget");
     expect(names).not.toContain("propose_status");
-    expect(names).toContain("get_social");
-    expect(names).not.toContain("add_social_item");
   });
 
   it("refuses calls without a relay token or with another app's token", async () => {

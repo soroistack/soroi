@@ -27,7 +27,7 @@ export function OutgoingItem({ item }: { item: OutgoingItemData }) {
           <p className="text-fg-subtle text-caption">
             {item.status === "posting"
               ? `Posting on ${name} now`
-              : "Goes out in the next run"}
+              : "Goes out when your computer is on"}
           </p>
         )}
       </div>

@@ -9,6 +9,7 @@ import {
   socialItem,
   socialProfile,
   socialRun,
+  socialWorker,
 } from "~/features/social/server/schema";
 import { threadUrl } from "~/features/social/thread-url";
 
@@ -16,6 +17,9 @@ type Actor = { workspaceId: string; userId: string };
 
 // An agent that was closed in the middle never finishes its run.
 const STOPPED_AFTER_MS = 30 * 60_000;
+
+// The desktop app asks for work every 15 seconds.
+const ONLINE_MS = 90_000;
 
 export type NewItem = {
   kind: ItemKind;
@@ -80,6 +84,31 @@ export async function saveBrief(db: DbOrTx, actor: Actor, text: string) {
       target: socialBrief.workspaceId,
       set: { text, updatedBy: actor.userId, updatedAt: new Date() },
     });
+}
+
+export async function workerOf(db: DbOrTx, workspaceId: string) {
+  const [row] = await db
+    .select()
+    .from(socialWorker)
+    .where(eq(socialWorker.workspaceId, workspaceId));
+  return {
+    dailyAt: row?.dailyAt ?? null,
+    requestedAt: row?.requestedAt ?? null,
+    computer: row?.computer ?? null,
+    seenAt: row?.seenAt ?? null,
+    online: Date.now() - (row?.seenAt?.getTime() ?? 0) < ONLINE_MS,
+  };
+}
+
+export async function saveWorker(
+  db: DbOrTx,
+  workspaceId: string,
+  set: Partial<Omit<typeof socialWorker.$inferInsert, "workspaceId">>,
+) {
+  await db
+    .insert(socialWorker)
+    .values({ workspaceId, ...set })
+    .onConflictDoUpdate({ target: socialWorker.workspaceId, set });
 }
 
 export function waitingItems(db: DbOrTx, workspaceId: string) {
@@ -284,6 +313,18 @@ export async function startRun(
   db: DbOrTx,
   actor: Actor & { agentName: string },
 ) {
+  const [last] = await db
+    .select()
+    .from(socialRun)
+    .where(eq(socialRun.workspaceId, actor.workspaceId))
+    .orderBy(desc(socialRun.startedAt))
+    .limit(1);
+  if (last && stateOf(last) === "running") {
+    throw new TRPCError({
+      code: "CONFLICT",
+      message: "Another run is going on already.",
+    });
+  }
   const [run] = await db
     .insert(socialRun)
     .values({
@@ -306,7 +347,7 @@ const openRun = (workspaceId: string, runId: string) =>
 const noOpenRun = () =>
   new TRPCError({
     code: "NOT_FOUND",
-    message: "No such open run. Call start_social_run first.",
+    message: "No such open run. It may have ended.",
   });
 
 export async function logStep(

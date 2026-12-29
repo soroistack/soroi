@@ -127,7 +127,9 @@ export function CommandPalette({ pinnedApps }: { pinnedApps: SuiteAppId[] }) {
         className="rounded-control bg-raised/60 text-fg-subtle hover:text-fg flex h-8 cursor-pointer items-center gap-2 pr-1.5 pl-2.5 text-sm transition-colors"
       >
         <Search className="size-3.5" />
-        <span className="hidden sm:inline">Find a campaign</span>
+        <span className="hidden sm:inline md:hidden xl:inline">
+          Find a campaign
+        </span>
         <Kbd>⌘K</Kbd>
       </button>
       {open ? (
