@@ -7,11 +7,7 @@ import {
   dailyAtSchema,
   itemInput,
 } from "~/features/social/input";
-import {
-  composeUrl,
-  SOCIAL_NETWORKS,
-  takesDrafts,
-} from "~/features/social/network";
+import { composeUrl, SOCIAL_NETWORKS } from "~/features/social/network";
 import {
   addItem,
   approveItem,
@@ -25,6 +21,7 @@ import {
   markSent,
   outgoingItems,
   reopenItem,
+  returnItem,
   saveWorker,
   skipItem,
   startPosting,
@@ -56,17 +53,18 @@ export async function getSocial(request: Request) {
       decidedItems(db, workspaceId),
       listRuns(db, workspaceId),
     ]);
-  const answerable = <T extends { network: (typeof SOCIAL_NETWORKS)[number] }>(
-    item: T,
-  ) => ({ ...item, answerYourself: !takesDrafts(item.network) });
+  const toOpen = (item: (typeof outgoing)[number]) => ({
+    ...item,
+    open: item.url ?? composeUrl[item.network],
+  });
   return json({
     url: env.BASE_URL,
     brief,
     accounts: profiles.map(({ network, handle }) => ({ network, handle })),
     worker,
-    waiting: waiting.map(answerable),
-    outgoing: outgoing.map(answerable),
-    decided: decided.map(answerable),
+    waiting,
+    outgoing: outgoing.map(toOpen),
+    decided,
     runs: runs.slice(0, 10),
   });
 }
@@ -155,15 +153,17 @@ const actions = new Map([
     ),
   ],
   [
+    "return",
+    action(
+      itemInput.extend({ error: z.string().trim().min(1).max(500) }),
+      (actor, body) =>
+        returnItem(db, actor.workspaceId, body.itemId, body.error),
+    ),
+  ],
+  [
     "start-posting",
     action(itemInput, async (actor, body) => {
-      const item = await startPosting(db, actor.workspaceId, body.itemId);
-      return {
-        kind: item.kind,
-        network: item.network,
-        open: item.url ?? composeUrl[item.network],
-        text: item.sentText,
-      };
+      await startPosting(db, actor.workspaceId, body.itemId);
     }),
   ],
   [

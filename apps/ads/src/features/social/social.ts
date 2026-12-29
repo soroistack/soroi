@@ -1,7 +1,7 @@
 export const ITEM_KINDS = ["reply", "post"] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
 
-// "posting" comes before the agent sends anything, so a crash never posts the same text twice.
+// "posting" comes before the app clicks send, so a crash never posts the same text twice.
 export const ITEM_STATUSES = [
   "waiting",
   "approved",

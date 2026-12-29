@@ -11,6 +11,7 @@ import {
   listRuns,
   logStep,
   reopenItem,
+  returnItem,
   skipItem,
   startPosting,
   startRun,
@@ -83,26 +84,6 @@ describe("social runs", () => {
     expect(await waitingItems(db, workspaceId)).toHaveLength(0);
   });
 
-  it("refuses a draft for Hacker News", async () => {
-    const run = await startRun(db, actor);
-    const thread = {
-      ...reply,
-      network: "hackernews" as const,
-      url: "https://news.ycombinator.com/item?id=1",
-    };
-    await expect(addItem(db, workspaceId, run.id, thread)).rejects.toThrow(
-      "does not allow AI-written comments",
-    );
-    const added = await addItem(db, workspaceId, run.id, {
-      ...thread,
-      draft: "",
-    });
-    if (!added) throw new Error("Not added.");
-    await expect(
-      approveItem(db, actor, { itemId: added.id, text: "Written by AI." }),
-    ).rejects.toThrow("Answer there yourself");
-  });
-
   it("gives the agent only an approved text, and only once", async () => {
     const run = await startRun(db, actor);
     const added = await addItem(db, workspaceId, run.id, {
@@ -144,6 +125,9 @@ describe("social runs", () => {
     });
     if (!added) throw new Error("Not added.");
     const itemId = added.id;
+    await approveItem(db, actor, { itemId, text: "Mine." });
+    await returnItem(db, workspaceId, itemId, "Not signed in.");
+    await expect(startPosting(db, workspaceId, itemId)).rejects.toThrow();
     await approveItem(db, actor, { itemId, text: "Mine." });
     await startPosting(db, workspaceId, itemId);
     await finishPosting(db, workspaceId, itemId, { error: "Not signed in." });

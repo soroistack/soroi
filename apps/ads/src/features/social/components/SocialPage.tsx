@@ -36,7 +36,7 @@ export function SocialPage() {
     <>
       <PageHeader
         title="Social"
-        description="Your agent finds threads where your product helps and drafts the replies. It posts the ones you approve here or in the Ads app on your computer, from your accounts in Rove."
+        description="Your agent finds threads where your product helps and drafts the replies. You go through them in the Ads app on your computer, and Enter posts them from your accounts in Rove."
       />
       <section className="flex flex-col gap-3">
         <h2 className="font-medium">Waiting for you</h2>

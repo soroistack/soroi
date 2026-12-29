@@ -12,14 +12,9 @@ export function useItemActions() {
       void queryClient.invalidateQueries();
     },
   };
-  const approve = useMutation(trpc.social.approve.mutationOptions(options));
   const skip = useMutation(trpc.social.skip.mutationOptions(options));
   const markSent = useMutation(trpc.social.markSent.mutationOptions(options));
   const reopen = useMutation(trpc.social.reopen.mutationOptions(options));
-  const busy =
-    approve.isPending ||
-    skip.isPending ||
-    markSent.isPending ||
-    reopen.isPending;
-  return { approve, skip, markSent, reopen, busy };
+  const busy = skip.isPending || markSent.isPending || reopen.isPending;
+  return { skip, markSent, reopen, busy };
 }

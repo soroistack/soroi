@@ -62,7 +62,7 @@ export const socialRun = adsSchema.table(
   (table) => [index().on(table.workspaceId, table.startedAt)],
 );
 
-// A thread to answer or a post to publish. The agent posts only text that a person approved.
+// A thread to answer or a post to publish. It goes out only when a person presses Enter.
 export const socialItem = adsSchema.table(
   "social_item",
   {

@@ -40,10 +40,10 @@ Ads is one calm place for Google Ads and Meta: results and spend per campaign, a
 ## Social
 
 - The work runs on the person's computer: the Ads desktop app (`soroi-desktop`, `apps/soroi-ads`) runs their Claude with their Rove browser. It calls `/api/social` (`features/social-api`) with an `ad_` token from `/desktop`.
-- It posts only a text that a person approved, unchanged. No approval by rule or in bulk, no likes, follows or messages, and nothing that hides the agent from a network.
+- A person posts, the agent only prepares. Enter in the desktop app opens the thread in Rove and the agent fills in the text (`approved`). A second Enter makes the app click send. No approval by rule or in bulk, none on the web, no likes, follows or messages, and nothing that hides the agent from a network.
 - The server never sends a prompt or a command. The desktop app holds the prompts and what its Claude may do. The Soroi MCP has no social tools, so no other agent can post.
-- `startPosting` sets `posting` before the agent sends anything, and gives each item out once. An item that stays there may be on the network already, so only a person sends it again.
-- Hacker News bans AI-written comments, so `addItem` refuses a draft and `approveItem` refuses the post.
+- `returnItem` puts a text that could not be filled in back to `waiting`. `startPosting` sets `posting` right before the click, once per item. An item that stays there may be on the network already, so only a person sends it again.
+- Every network takes drafts, Hacker News too, although its guidelines ban generated and AI-edited text. The owner decided this on 2026-12-29.
 - The app's id is `ads`, but its host is `campaigns.`: ad blockers stop everything from `ads.` hosts.
 - "Look now" and the daily time (`social_worker`) only say that work is due. The desktop app asks for them.
 - A run without activity for 30 minutes shows as stopped.

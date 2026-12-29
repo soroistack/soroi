@@ -20,14 +20,14 @@ export function OutgoingItem({ item }: { item: OutgoingItemData }) {
         </p>
         {unclear ? (
           <p className="text-danger text-sm">
-            {item.error ?? "Your agent stopped while it was posting."} Look on{" "}
+            {item.error ?? "The app stopped while it was posting."} Look on{" "}
             {name} before you try again.
           </p>
         ) : (
           <p className="text-fg-subtle text-caption">
             {item.status === "posting"
               ? `Posting on ${name} now`
-              : "Goes out when your computer is on"}
+              : "Goes out when you press Enter in the Ads app"}
           </p>
         )}
       </div>

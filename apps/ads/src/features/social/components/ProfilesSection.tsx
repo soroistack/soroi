@@ -48,8 +48,8 @@ export function ProfilesSection() {
       <div className="flex flex-col gap-1">
         <h2 className="font-medium">Social accounts</h2>
         <p className="text-fg-muted text-sm">
-          Sign in to them in Rove. Your agent posts from there what you approve.
-          X and LinkedIn can suspend accounts that a browser agent posts from.
+          Sign in to them in Rove. Your replies go out from there. X and
+          LinkedIn can suspend accounts that a browser agent posts from.
         </p>
       </div>
       {data.length > 0 ? (

@@ -15,9 +15,6 @@ export const socialNetworkName: Record<SocialNetwork, string> = {
   bluesky: "Bluesky",
 };
 
-// Hacker News bans AI-written and AI-edited comments, so its threads never carry a draft.
-export const takesDrafts = (network: SocialNetwork) => network !== "hackernews";
-
 export const composeUrl: Record<SocialNetwork, string> = {
   x: "https://x.com/compose/post",
   reddit: "https://www.reddit.com/submit",

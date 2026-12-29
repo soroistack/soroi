@@ -3,7 +3,6 @@ import type { ItemKind, ItemStatus, RunState } from "~/features/social/social";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
-import { socialNetworkName, takesDrafts } from "~/features/social/network";
 import {
   socialBrief,
   socialItem,
@@ -230,25 +229,24 @@ export async function approveItem(
   actor: Actor,
   input: { itemId: string; text: string },
 ) {
-  const [item] = await db
-    .select({ network: socialItem.network })
-    .from(socialItem)
-    .where(
-      and(
-        eq(socialItem.id, input.itemId),
-        eq(socialItem.workspaceId, actor.workspaceId),
-      ),
-    );
-  if (item && !takesDrafts(item.network)) {
-    throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: `Your agent does not post on ${socialNetworkName[item.network]}. Answer there yourself.`,
-    });
-  }
   await moveItem(db, actor.workspaceId, input.itemId, ["waiting"], {
     status: "approved",
     sentText: input.text,
+    error: null,
     ...decidedNow(actor),
+  });
+}
+
+// The app could not put the text on the page. Nothing was sent, so the person can try again.
+export async function returnItem(
+  db: DbOrTx,
+  workspaceId: string,
+  itemId: string,
+  error: string,
+) {
+  await moveItem(db, workspaceId, itemId, ["approved"], {
+    status: "waiting",
+    error,
   });
 }
 
@@ -268,7 +266,7 @@ export async function markSent(db: DbOrTx, actor: Actor, itemId: string) {
     db,
     actor.workspaceId,
     itemId,
-    ["waiting", "posting", "failed"],
+    ["waiting", "approved", "posting", "failed"],
     { status: "sent", error: null, ...decidedNow(actor) },
   );
 }
@@ -284,7 +282,8 @@ export async function reopenItem(db: DbOrTx, actor: Actor, itemId: string) {
   );
 }
 
-// Hands an approved text to the agent once.
+// The person pressed Enter on the filled-in page. The app calls this right before it clicks send, and
+// each item passes once.
 export function startPosting(db: DbOrTx, workspaceId: string, itemId: string) {
   return moveItem(db, workspaceId, itemId, ["approved"], {
     status: "posting",
@@ -378,12 +377,6 @@ export async function addItem(
     throw new TRPCError({
       code: "BAD_REQUEST",
       message: "A reply needs the url of its thread.",
-    });
-  }
-  if (item.draft && !takesDrafts(item.network)) {
-    throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: `${socialNetworkName[item.network]} does not allow AI-written comments. Add the thread without a draft.`,
     });
   }
   const [run] = await db

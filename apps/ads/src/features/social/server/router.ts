@@ -1,13 +1,8 @@
 import { z } from "zod/v4";
-import {
-  approveInput,
-  dailyAtSchema,
-  itemInput,
-} from "~/features/social/input";
+import { dailyAtSchema, itemInput } from "~/features/social/input";
 import { SOCIAL_NETWORKS } from "~/features/social/network";
 import {
   addProfile,
-  approveItem,
   briefOf,
   decidedItems,
   listProfiles,
@@ -38,10 +33,6 @@ export const socialRouter = createTRPCRouter({
   outgoing: memberProcedure.query(({ ctx }) =>
     outgoingItems(ctx.db, ctx.workspace.id),
   ),
-
-  approve: memberProcedure
-    .input(approveInput)
-    .mutation(({ ctx, input }) => approveItem(ctx.db, ctx.actor, input)),
 
   skip: memberProcedure
     .input(itemInput)
