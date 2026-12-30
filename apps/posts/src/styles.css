@@ -19,7 +19,6 @@
   --card-shadow: oklch(0.3 0.04 262 / 0.14);
   --reddit: oklch(0.6 0.2 38);
   --hackernews: oklch(0.6 0.17 48);
-  --linkedin: oklch(0.52 0.13 250);
   --bluesky: oklch(0.58 0.17 255);
   --instagram: oklch(0.62 0.17 350);
   --facebook: oklch(0.55 0.18 260);
@@ -30,7 +29,6 @@
 @theme inline {
   --color-reddit: var(--reddit);
   --color-hackernews: var(--hackernews);
-  --color-linkedin: var(--linkedin);
   --color-bluesky: var(--bluesky);
   --color-instagram: var(--instagram);
   --color-facebook: var(--facebook);

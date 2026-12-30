@@ -1,4 +1,3 @@
-// "posting" comes before the app clicks send, so a crash never posts the same text twice.
 export const ITEM_STATUSES = [
   "waiting",
   "approved",

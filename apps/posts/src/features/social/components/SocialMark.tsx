@@ -6,7 +6,6 @@ const marks: Record<SocialNetwork, { text: string; className: string }> = {
   x: { text: "X", className: "bg-fg text-canvas" },
   reddit: { text: "r/", className: "bg-reddit text-white" },
   hackernews: { text: "Y", className: "bg-hackernews text-white" },
-  linkedin: { text: "in", className: "bg-linkedin text-white" },
   bluesky: { text: "B", className: "bg-bluesky text-white" },
   instagram: { text: "ig", className: "bg-instagram text-white" },
   facebook: { text: "f", className: "bg-facebook text-white" },

@@ -4,7 +4,6 @@ import { auth } from "~/platform/auth";
 export const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
-// Only the desktop app calls this API, with a `po_` token. The web app uses tRPC.
 export async function actorOf(request: Request) {
   const scoped = auth.withRequest(request);
   const session = await scoped.session();

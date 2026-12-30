@@ -24,10 +24,8 @@ import { threadUrl } from "~/features/social/thread-url";
 
 type Actor = { workspaceId: string; userId: string };
 
-// An agent that was closed in the middle never finishes its run.
 const STOPPED_AFTER_MS = 30 * 60_000;
 
-// The desktop app asks for work every 15 seconds.
 const ONLINE_MS = 90_000;
 
 export type NewItem = {
@@ -72,7 +70,6 @@ export async function brandOf(
   return brand;
 }
 
-// A part of a folder name and of a command, so only plain letters.
 function spaceOf(name: string) {
   const plain = name
     .normalize("NFD")
@@ -184,7 +181,6 @@ export async function saveWorker(
     .onConflictDoUpdate({ target: socialWorker.workspaceId, set });
 }
 
-// Each thread with its brand and the account that answers it.
 function selectItems(db: DbOrTx) {
   return db
     .select({
@@ -229,7 +225,6 @@ export function decidedItems(db: DbOrTx, workspaceId: string) {
     .limit(50);
 }
 
-// Approved texts on their way to the network.
 export async function outgoingItems(db: DbOrTx, workspaceId: string) {
   const rows = await selectItems(db)
     .where(
@@ -282,7 +277,6 @@ export async function listRuns(db: DbOrTx, workspaceId: string) {
   }));
 }
 
-// Moves an item on, only from one of the given statuses, so two people or agents never both do it.
 async function moveItem(
   db: DbOrTx,
   workspaceId: string,
@@ -345,7 +339,6 @@ export async function approveItem(
   });
 }
 
-// The app could not put the text on the page. Nothing was sent, so the person can try again.
 export async function returnItem(
   db: DbOrTx,
   workspaceId: string,
@@ -369,7 +362,6 @@ export async function skipItem(db: DbOrTx, actor: Actor, itemId: string) {
   );
 }
 
-// The person sent it, or saw that an interrupted post did go out.
 export async function markSent(db: DbOrTx, actor: Actor, itemId: string) {
   await moveItem(
     db,
@@ -380,7 +372,6 @@ export async function markSent(db: DbOrTx, actor: Actor, itemId: string) {
   );
 }
 
-// Back to the person's list, with the text they approved.
 export async function reopenItem(db: DbOrTx, actor: Actor, itemId: string) {
   await moveItem(
     db,
@@ -391,8 +382,6 @@ export async function reopenItem(db: DbOrTx, actor: Actor, itemId: string) {
   );
 }
 
-// The person pressed Enter on the filled-in page. The app calls this right before it clicks send, and
-// each item passes once.
 export function startPosting(db: DbOrTx, workspaceId: string, itemId: string) {
   return moveItem(db, workspaceId, itemId, ["approved"], {
     status: "posting",
@@ -509,8 +498,6 @@ export async function addItem(
   return row ?? null;
 }
 
-// When each brand was looked for last. A new brand counts from the day it was added, so an old "Look now"
-// starts nothing for it.
 export async function lastLooks(db: DbOrTx, workspaceId: string) {
   const rows = await db
     .select({

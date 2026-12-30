@@ -23,8 +23,6 @@ export function DesktopConnectPage() {
     setError(null);
     const result = await connectDesktop();
     if (!result.ok) {
-      // Only Account may check a password. It sends the person back here, and the page connects
-      // again by itself, once.
       if (result.error === "reauth_required") {
         if (resumed) {
           setError(messages.en.reauth_required);
@@ -44,7 +42,6 @@ export function DesktopConnectPage() {
       return;
     }
     setStep("done");
-    // The app listens on this port of the same computer and stores the token.
     const back = new URL(`http://127.0.0.1:${port}/callback`);
     back.searchParams.set("state", state);
     back.searchParams.set("token", result.token);
@@ -60,7 +57,6 @@ export function DesktopConnectPage() {
     void run(false);
   }
 
-  // effect: sessionStorage is read once, after the person comes back from Account's /reauth.
   useEffect(() => {
     if (!broken && takeAfterReauth("connect")) void run(true);
   }, []);

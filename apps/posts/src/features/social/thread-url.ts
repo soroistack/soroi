@@ -1,4 +1,3 @@
-// One address per thread, so a shared link with tracking parts does not bring the same thread twice.
 export function threadUrl(address: string) {
   const url = new URL(address);
   url.protocol = "https:";
