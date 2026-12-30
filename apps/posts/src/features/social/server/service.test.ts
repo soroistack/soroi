@@ -46,7 +46,6 @@ beforeAll(async () => {
   });
 });
 
-// Only one run works at a time in a workspace.
 afterEach(async () => {
   await db
     .update(socialRun)

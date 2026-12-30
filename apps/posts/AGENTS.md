@@ -25,6 +25,7 @@ Soroi Posts is lean on purpose: posts, designs and copies, picking, the canvas e
 - A person posts, the agent only prepares. Enter in the desktop app opens the page in Rove and the agent fills it in (`approved`). A second Enter makes the app click the post button. No approval by rule or in bulk, none on the web, no likes, follows or messages, and nothing that hides the agent from a network.
 - The server never sends a prompt or a command. The desktop app holds the prompts and what its Claude may do. The Soroi MCP has no social tools, so no other agent can post.
 - `returnItem` puts a text that could not be filled in back to `waiting`. `startPosting` sets `posting` right before the click, once per item. An item that stays there may be on the network already, so only a person sends it again.
+- LinkedIn is left out on purpose (the owner's decision, 2026-12-31).
 - Every network takes drafts, Hacker News too, although its guidelines ban generated and AI-edited text. The owner decided this on 2026-12-29.
 - "Look now" and the daily time (`social_worker`) only say that work is due. The desktop app asks for them and makes one run per brand. A run without activity for 30 minutes shows as stopped.
 - A thread is one `url` per workspace (`thread-url.ts`), so a skipped thread never comes back and two brands never answer the same one.

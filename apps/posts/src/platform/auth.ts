@@ -32,7 +32,6 @@ export const auth = createAuth({
     acceptInvite: accountUrl("/invite"),
   },
   workspaces: { roles: ROLES },
-  // The desktop app works with a `po_` API token bound to one workspace.
   tokens: { prefix: "po" },
   rateLimit: env.APP_ENV !== "test",
   devLogin: env.DEV_LOGIN,

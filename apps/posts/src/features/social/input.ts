@@ -20,7 +20,6 @@ export const brandNameInput = z.object({
 
 export const accountInput = brandInput.extend({
   network: z.enum(SOCIAL_NETWORKS),
-  // The networks take names in any case, and the desktop app compares them with the signed-in account.
   handle: z
     .string()
     .trim()

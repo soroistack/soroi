@@ -33,8 +33,6 @@ import {
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
-// GET /api/social: everything the desktop app shows and works from. The app sends its computer's name
-// only while it is ready to work, so the web app can say whether a computer is on.
 export async function getSocial(request: Request) {
   const actor = await actorOf(request);
   if (actor instanceof Response) return actor;
@@ -185,7 +183,6 @@ const actions = new Map([
   ],
 ]);
 
-// POST /api/social/<action>: one change by the person (approve, skip, look) or by the run on their computer.
 export async function postSocial(request: Request, name: string) {
   const run = actions.get(name);
   if (!run) return json({ error: "No such action." }, 404);
