@@ -41,6 +41,7 @@ jobs:
           - { image: time, dockerfile: apps/time/Dockerfile, context: . }
           - { image: chat, dockerfile: apps/chat/Dockerfile, context: . }
           - { image: support, dockerfile: apps/support/Dockerfile, context: . }
+          - { image: mail, dockerfile: apps/mail/Dockerfile, context: . }
           - { image: send, dockerfile: apps/send/Dockerfile, context: . }
           - { image: apis, dockerfile: apps/apis/Dockerfile, context: . }
           - { image: meet, dockerfile: apps/meet/Dockerfile, context: . }

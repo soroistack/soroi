@@ -39,6 +39,7 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 | `time` (added 2026-12-04) | `apps/time/Dockerfile` | `/api/health` | `node .output/release.cjs` | time.soroi.dev | Account's, role `soroi_time` |
 | `chat` (added 2026-12-08) | `apps/chat/Dockerfile` | `/api/health` | `node .output/release.cjs` | chat.soroi.dev | Account's, role `soroi_chat`; persistent folder `/data` (files) |
 | `support` (added 2026-12-09) | `apps/support/Dockerfile` | `/api/health` | `node .output/release.cjs` | support.soroi.dev | Account's, role `soroi_support`; MX of support.soroi.dev to Resend Receiving |
+| `mail` (not made yet) | `apps/mail/Dockerfile` | `/api/health` | `node .output/release.cjs` | mail.soroi.dev | Account's, role `soroi_mail`; persistent folder `/data` (mails); public port 25/tcp; MX of in.mail.soroi.dev to mail.soroi.dev, see `apps/mail/README.md` |
 | `send` (not made yet) | `apps/send/Dockerfile` | `/api/health` | `node .output/release.cjs` | send.soroi.dev | Account's, role `soroi_send`; Amazon SES, see `apps/send/README.md` |
 | `apis` | `apps/apis/Dockerfile` | `/api/health` | `node .output/release.cjs` | apis.soroi.dev | Account's, role `soroi_apis` |
 | `pdf` (added 2026-12-10) | `apps/pdf/Dockerfile` | `/api/health` | `node .output/release.cjs` | pdf.soroi.dev | Account's, role `soroi_pdf`; persistent folder `/data` (`PDF_DIR`) or an attached bucket |
@@ -60,6 +61,7 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 
 Second wave, next to `SOROI_DOMAIN` and the shared `AUTH_SECRET`:
 
+- mail: `BASE_URL`, `POSTGRES_URL` with its role and the settings in `apps/mail/README.md`.
 - translate, design, secrets, posts, calendar, docs, sheets, photos, split, time, chat, support, send, apis: `BASE_URL`, `POSTGRES_URL` with their role. Calendar fetches public holidays from https://date.nager.at, so it needs outbound HTTPS.
 - analytics: `BASE_URL`, `IDENTITY_DATABASE_URL` with its role. Dokkr sets `DATABASE_URL`.
 - monitor: `BASE_URL`, `POSTGRES_URL` with its role. Persistent folder `/data`.
@@ -99,6 +101,7 @@ Soroi Deploy (deploy.soroi.dev) gives each app its own Docker network. Postgres 
 | `time` | `soroi_time` | `POSTGRES_URL` |
 | `chat` | `soroi_chat` | `POSTGRES_URL` |
 | `support` | `soroi_support` | `POSTGRES_URL` |
+| `mail` | `soroi_mail` | `POSTGRES_URL` |
 | `send` | `soroi_send` | `POSTGRES_URL` |
 | `apis` | `soroi_apis` | `POSTGRES_URL` |
 | `map` | `soroi_map` | `POSTGRES_URL` |

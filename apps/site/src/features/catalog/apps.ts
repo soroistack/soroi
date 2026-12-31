@@ -249,6 +249,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.76 0.11 35)",
   },
   {
+    id: "mail",
+    status: statusOf("mail"),
+    name: "Mail",
+    job: "Your Gmail, in Soroi",
+    summary:
+      "Keep your Gmail address, read and answer your mail here. Threads, labels, search and old mail from Google Takeout, encrypted at rest.",
+    logo: appLogos.mail,
+    accent: "oklch(0.74 0.12 85)",
+  },
+  {
     id: "send",
     status: statusOf("send"),
     name: "Send",

@@ -476,6 +476,26 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       alt: "The public page settings in Soroi APIs with the endpoints that go out and the ones that stay private",
     },
   },
+  mail: {
+    title: "Your Gmail, in a calmer place",
+    lead: "Keep your Gmail address. New mail comes in by forwarding, old mail from a Google Takeout file, and what you send still leaves from Gmail.",
+    description:
+      "Soroi Mail is another home for your Gmail: a list and a conversation you go through with the keyboard, labels, search and replies from the same address, encrypted at rest.",
+    mainAlt: "The Soroi Mail inbox with two addresses at the top and one line per conversation",
+    features: [
+      ["All by keyboard", "Read, sort, answer and send with keys. Archive one mail and the next one opens."],
+      ["All your addresses", "Keep several Gmail addresses side by side. A number key opens each one."],
+      ["Old mail too", "Upload the .mbox file from Google Takeout. Messages you already have are left out."],
+      ["Safe HTML", "Mails are cleaned and shown in a closed frame. Images from the web stay blocked until you ask."],
+      ["Private", "Only you see your mail. The text is encrypted at rest."],
+      ["Your agent", "Your own agent can sort, search and draft over MCP. Only you press Send."],
+    ],
+    detail: {
+      title: "The whole thread on one page",
+      text: "Messages, your answers and the attachments stay together, and a reply keeps the thread in Gmail too.",
+      alt: "A thread in Soroi Mail with an attachment and a reply",
+    },
+  },
   send: {
     title: "Send e-mail from your code",
     lead: "Receipts, password links and invites leave your app with one call, from your own domain. Use the Soroi SDK, or plain HTTP from any language.",
