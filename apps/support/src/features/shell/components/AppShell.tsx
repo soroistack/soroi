@@ -39,7 +39,7 @@ export function AppShell() {
         user={session.user}
         onSignOut={signOut}
       />
-      <main className="flex min-h-0 flex-1">
+      <main data-private className="flex min-h-0 flex-1">
         <Outlet />
       </main>
     </div>

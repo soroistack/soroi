@@ -169,8 +169,6 @@ export const serverEnvSchema = z.object({
   APP_BUCKETS_S3_SECRET_KEY: z.string().default(""),
   // Development only: one endpoint for every location, e.g. `pnpm s3:fake` on http://localhost:4020.
   APP_BUCKETS_S3_DEV_ENDPOINT: z.string().default(""),
-  // Server error reports. Used only when APP_ENV is production. Empty turns Sentry off.
-  SENTRY_DSN: z.string().default(""),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -372,10 +370,6 @@ export function productionEnvProblems(env: ServerEnv) {
     env.APP_BUCKETS_S3_ACCESS_KEY === "" ||
       env.APP_BUCKETS_S3_ACCESS_KEY !== env.OFFSITE_S3_ACCESS_KEY,
     "APP_BUCKETS_S3_ACCESS_KEY must not be the backup key: app servers receive it.",
-  );
-  need(
-    env.SENTRY_DSN === "" || isHttpsUrl(env.SENTRY_DSN),
-    "SENTRY_DSN must be an https URL or empty.",
   );
   return problems;
 }

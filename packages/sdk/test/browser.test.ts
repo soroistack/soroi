@@ -112,6 +112,13 @@ test("a token in an address never leaves the page", async () => {
   http.take();
 });
 
+test("the code of a Meet call never leaves the page", async () => {
+  soroi.errors.captureException(new Error("No answer from https://meet.soroi.dev/abc-defg-hij at /the-best-car"));
+  await soroi.errors.flush();
+  const { message } = JSON.parse(http.take()[0]?.body ?? "{}").exception;
+  assert.equal(message, "No answer from https://meet.soroi.dev/*** at /the-best-car");
+});
+
 test("bug reports go to the reports endpoint", async () => {
   http.answer(Response.json({ id: 1 }));
   assert.equal(await soroi.errors.sendReport({ message: "The button does nothing" }), true);

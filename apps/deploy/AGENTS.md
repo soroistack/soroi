@@ -348,7 +348,7 @@ src/
 - App servers and managed databases refuse to launch in production while the agent binary is not built.
 - Dev seeds (`scripts/dev/*`) call `requireDevelopment(env.APP_ENV)` before they touch the database.
 - Security headers live in `platform/security-headers.ts` (nitro `routeRules`, plus `server-plugins/security-headers.ts` for error responses). A new outside origin for scripts, frames or `fetch` goes into the CSP and its test. No CDNs: fonts are bundled.
-- Sentry reports only in production (`SENTRY_DSN`, `VITE_SENTRY_DSN`). Every event passes `scrubSentryEvent` (`platform/sentry-scrub.ts`). Never attach tRPC input or request bodies: they carry env values and passwords.
+- Errors go to Soroi Monitor and feedback to Soroi Issues, only on soroi.dev (`@soroi/suite/telemetry-client`, `telemetry-server`). An `Error` passed to `console.error` on the server is reported too (`server-plugins/errors.ts`). Every event passes `scrubReport` (`platform/report-scrub.ts`). Never attach tRPC input or request bodies: they carry env values and passwords.
 - `/api/health` returns only up/down facts (database, agent). Never versions, hosts or error text. `platform/live-health.ts` builds it for the route and the superadmin overview.
 - Background jobs report each run to `onRun`. The nitro plugin writes it to `background_job_run` (at most once a minute per job unless it failed) for the superadmin health view.
 - Deploys: GitHub Actions "Deploy" runs `ops/deploy.sh` on the server as user `dokkr` (build next to the live one, agent, migrate, swap, pm2 reload, health check). Runbook: `docs/deploy.md`. Caddy keeps no access log, because URLs carry the landing prompt and OAuth codes.

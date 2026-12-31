@@ -1,4 +1,4 @@
-// Removes secrets from a Sentry event before it leaves the process. Used by the server and the browser.
+// Removes secrets from an error report before it leaves the process. Used by the server and the browser.
 
 const FILTERED = "[Filtered]";
 
@@ -46,21 +46,6 @@ function scrubValue(value: unknown, depth: number): unknown {
   );
 }
 
-// Request bodies may hold env values, passwords or auth codes, so they are dropped, not scrubbed.
-export function scrubSentryEvent<T extends object>(event: T): T {
-  const scrubbed = scrubValue(event, 0) as T & {
-    request?: { data?: unknown; cookies?: unknown; query_string?: unknown };
-    user?: Record<string, unknown>;
-  };
-  if (scrubbed.request) {
-    delete scrubbed.request.data;
-    delete scrubbed.request.cookies;
-    if (scrubbed.request.query_string !== undefined) {
-      scrubbed.request.query_string = FILTERED;
-    }
-  }
-  if (scrubbed.user) {
-    scrubbed.user = scrubbed.user.id ? { id: scrubbed.user.id } : {};
-  }
-  return scrubbed;
+export function scrubReport<T extends object>(report: T): T {
+  return scrubValue(report, 0) as T;
 }

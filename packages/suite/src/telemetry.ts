@@ -2,7 +2,7 @@ import type { SuiteAppId } from "./apps";
 import { appUrl } from "./urls";
 
 // Soroi Analytics and Soroi Monitor for Soroi's own apps.
-export type TelemetryAppId = SuiteAppId | "site";
+export type TelemetryAppId = SuiteAppId | "site" | "games";
 
 const PRODUCTION_DOMAIN = "soroi.dev";
 
@@ -61,6 +61,15 @@ const projectKeys: Partial<Record<TelemetryAppId, string>> = {
   photos: "pk_f8b87ae8b08117ec112b69f2ee177a30",
   map: "pk_6114364ea143201d50ff4d6a2ab8b6ca",
   time: "pk_650d353610c0e45acd1c9d55b5fc3f0d",
+  chat: "pk_9aecca98e2a85eb066441ae5997505be",
+  files: "pk_f822b53bc27a9349127a59e1c0cfde23",
+  support: "pk_77ea300859149a680e1e28e6bb2d4ce4",
+  meet: "pk_9e7e615e4634ff7ec1eacadd9084cb73",
+  pdf: "pk_988f89c6288036cbe66221505c9f99db",
+  apis: "pk_1723623edbb2b54fcb378d19023f3036",
+  send: "pk_f554214e54eb32a961f9c7cf2977d577",
+  games: "pk_262d910151f6adc6c035d09f6d2f16d0",
+  deploy: "pk_1ba815e51d75f1c2efef7eca533f412c",
 };
 
 export type TelemetryConfig = {
