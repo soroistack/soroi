@@ -1,6 +1,8 @@
 import Constants from "expo-constants";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useConnect } from "~/features/account/use-connect";
+import { FeedbackForm } from "~/features/feedback/components/FeedbackForm";
 import { when } from "~/features/pages/when";
 import { disconnect, syncNow, useSyncState } from "~/features/sync/sync-state";
 import { fonts, radius, useColors } from "~/features/theme/theme";
@@ -35,7 +37,11 @@ export function SettingsScreen() {
         : "Not synced yet";
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <KeyboardAwareScrollView
+      bottomOffset={24}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.content}
+    >
       <Text style={[styles.heading, { color: colors.fg }]}>Settings</Text>
 
       <View style={[styles.card, { backgroundColor: colors.canvas }]}>
@@ -90,10 +96,15 @@ export function SettingsScreen() {
         )}
       </View>
 
+      <View style={[styles.card, { backgroundColor: colors.canvas }]}>
+        <Text style={[styles.cardTitle, { color: colors.fg }]}>Feedback</Text>
+        <FeedbackForm />
+      </View>
+
       <Text style={[styles.footer, { color: colors.fgSubtle }]}>
         Soroi Notes {Constants.expoConfig?.version ?? ""}
       </Text>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

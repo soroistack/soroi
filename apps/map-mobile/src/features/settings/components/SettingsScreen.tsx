@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FeedbackForm } from "~/features/feedback/components/FeedbackForm";
 import { updateSettings, useSettings } from "~/features/settings/settings";
 import { fonts, useColors } from "~/features/theme/theme";
 import { PressScale } from "~/features/ui/components/PressScale";
@@ -27,6 +28,8 @@ export function SettingsScreen() {
 
   return (
     <ScrollView
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
       style={{ backgroundColor: colors.canvas }}
       contentContainerStyle={[
         styles.content,
@@ -120,6 +123,11 @@ export function SettingsScreen() {
           ]}
         />
         <Text style={hint}>Restart the app after you change it.</Text>
+      </View>
+
+      <View style={[row, styles.column]}>
+        <Text style={label}>Feedback</Text>
+        <FeedbackForm />
       </View>
     </ScrollView>
   );

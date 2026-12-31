@@ -31,6 +31,11 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 - While a formula is typed, a tap puts the cell's address in and a drag from it makes a range (`pickCell` from the web). A drag that starts on the active cell grows the selection; any other drag scrolls. Two fingers zoom.
 - Next saves and goes down the column. A cell with a number, or an empty one under a number, opens with the number pad.
 
+## Reports
+
+- `@soroi/phone-report` (`packages/phone-report`) sends errors to Soroi Monitor and the feedback form in Settings to Soroi Issues, with the public key in `src/app/_layout.tsx`. It sends no errors in development. Native crashes are not covered.
+- `features/feedback/components` is the same in every phone app. Change all six together.
+
 ## Expo
 
 ### Expo has changed: do not trust your training data

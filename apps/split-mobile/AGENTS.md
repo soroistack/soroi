@@ -25,6 +25,11 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 - The phone has every feature of the web app, and the web every feature of the phone. Add a feature to both in the same change.
 - Entry saves and deletes send the revision the form opened with (`baseRevision`). A `conflict` error means someone else changed it; the next save keeps the phone's version, as on the web. A new entry is saved with an id the form made (`id`), so saving again after a lost answer changes that entry and makes no second one.
 
+## Reports
+
+- `@soroi/phone-report` (`packages/phone-report`) sends errors to Soroi Monitor and the feedback form in Settings to Soroi Issues, with the public key in `src/app/_layout.tsx`. It sends no errors in development. Native crashes are not covered.
+- `features/feedback/components` is the same in every phone app. Change all six together.
+
 ## Expo
 
 ### Expo has changed: do not trust your training data

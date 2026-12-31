@@ -23,6 +23,11 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 - Dictation exists only in the phone app, not on the web or desktop. A small on-device model (`features/dictation/cleanup`) removes filler words, restarts and spoken corrections in English and Estonian before the text goes in. It is a keep/delete tagger per word (mmBERT-small, vocabulary cut to English + Estonian, int8 ONNX, `onnxruntime-react-native`). The phone downloads it once from the `dictation-cleanup-<version>` GitHub release. When the model is missing, fails or takes over 2 seconds, the text goes in as heard. `tools/dictation-cleanup` makes the training data and the model; a new model needs a new `VERSION` and new byte sizes in `cleanup/model.ts`.
 - The editor works on its own HTML dialect (`features/doc/html.ts`). A page opens for editing only when the doc survives `docToHtml` and `htmlToDoc` unchanged. Otherwise it opens read-only, so the phone never drops formatting the web made. Keep `html.test.ts` in step with the dialect.
 
+## Reports
+
+- `@soroi/phone-report` (`packages/phone-report`) sends errors to Soroi Monitor and the feedback form in Settings to Soroi Issues, with the public key in `src/app/_layout.tsx`. It sends no errors in development. Native crashes are not covered.
+- `features/feedback/components` is the same in every phone app. Change all six together.
+
 ## Expo
 
 ### Expo has changed: do not trust your training data

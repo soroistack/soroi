@@ -27,6 +27,11 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm doctor`. All must pas
 - "Need parking" asks `/api/parking`, routes the car to the chosen lot and sends the walk to the map as a `walk` message.
 - UI labels are English like the other Soroi apps. Turn banners and the voice follow the language setting (Eesti or English).
 
+## Reports
+
+- `@soroi/phone-report` (`packages/phone-report`) sends errors to Soroi Monitor and the feedback form in Settings to Soroi Issues, with the public key in `src/app/_layout.tsx`. It sends no errors in development. Native crashes are not covered.
+- `features/feedback/components` is the same in every phone app. Change all six together.
+
 ## Expo
 
 ### Expo has changed: do not trust your training data

@@ -39,6 +39,11 @@ The same lean scope as the web app (see `apps/calendar/AGENTS.md`). The phone sh
 - Sign-out replaces the widget with the signed-out props, so it never shows the last person's events.
 - `sync.ts` loads the widget module lazily and skips it in Expo Go, where it would throw. The widget needs a development build.
 
+## Reports
+
+- `@soroi/phone-report` (`packages/phone-report`) sends errors to Soroi Monitor and the feedback form in Settings to Soroi Issues, with the public key in `src/app/_layout.tsx`. It sends no errors in development. Native crashes are not covered.
+- `features/feedback/components` is the same in every phone app. Change all six together.
+
 ## Expo
 
 ### Expo has changed: do not trust your training data
