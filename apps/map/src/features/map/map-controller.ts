@@ -12,8 +12,10 @@ import type {
 import type { MapTheme } from "~/features/map/map-style";
 import type { Bus } from "~/features/traffic/bus";
 import type { FlowSegment } from "~/features/traffic/road-event";
+import type { TransitTrip } from "~/features/transit/trip";
 import { distance } from "@soroi/map-nav";
 import { FIRST_LABEL_LAYER, FONT_MEDIUM } from "~/features/map/map-style";
+import { VEHICLES } from "~/features/transit/vehicles";
 
 // Our own layers on top of the base map: slow roads, routes, the walk from a parking lot,
 // buses, markers and the position puck. Plain functions on a MapLibre map, shared by the web page and the phone embed.
@@ -31,8 +33,6 @@ export const COLORS = {
   start: "#ffffff",
   slow: "#f0962e",
   jam: "#d6322f",
-  bus: "#1b7f55",
-  tram: "#7a4bb0",
 };
 
 const PIN_SCALE = 2;
@@ -102,7 +102,15 @@ function setData(map: MapLibreMap, id: string, data: FeatureCollection) {
 export function addOverlays(map: MapLibreMap, theme: MapTheme) {
   if (map.getSource("routes")) return;
   const halo = theme === "dark" ? "#14171d" : "#ffffff";
-  for (const id of ["flow", "routes", "walk", "buses", "markers", "puck"]) {
+  for (const id of [
+    "flow",
+    "routes",
+    "walk",
+    "trip",
+    "buses",
+    "markers",
+    "puck",
+  ]) {
     map.addSource(id, { type: "geojson", data: EMPTY });
   }
 
@@ -184,9 +192,58 @@ export function addOverlays(map: MapLibreMap, theme: MapTheme) {
     },
   });
 
+  map.addLayer({
+    id: "trip-ride-case",
+    type: "line",
+    source: "trip",
+    filter: ["==", ["get", "kind"], "ride"],
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: {
+      "line-color": halo,
+      "line-width": ["interpolate", ["linear"], ["zoom"], 8, 4.5, 16, 9],
+    },
+  });
+  map.addLayer({
+    id: "trip-ride",
+    type: "line",
+    source: "trip",
+    filter: ["==", ["get", "kind"], "ride"],
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: {
+      "line-color": ["get", "color"],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 8, 2.5, 16, 5.5],
+    },
+  });
+  map.addLayer({
+    id: "trip-walk",
+    type: "line",
+    source: "trip",
+    filter: ["==", ["get", "kind"], "walk"],
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: {
+      "line-color": COLORS.route,
+      "line-width": ["interpolate", ["linear"], ["zoom"], 12, 2, 16, 4],
+      "line-dasharray": [0.5, 2],
+    },
+  });
+  map.addLayer({
+    id: "trip-stops",
+    type: "circle",
+    source: "trip",
+    filter: ["==", ["get", "kind"], "stop"],
+    paint: {
+      "circle-radius": 4.5,
+      "circle-color": "#ffffff",
+      "circle-stroke-color": ["get", "color"],
+      "circle-stroke-width": 2.5,
+    },
+  });
+
   for (const kind of ["bus", "tram"] as const) {
     if (!map.hasImage(kind))
-      map.addImage(kind, busImage(COLORS[kind]), { pixelRatio: PIN_SCALE });
+      map.addImage(kind, busImage(VEHICLES[kind].color), {
+        pixelRatio: PIN_SCALE,
+      });
   }
   map.addLayer({
     id: "buses",
@@ -339,6 +396,32 @@ export function setWalk(map: MapLibreMap, line: LngLat[] | null) {
             },
           ]
         : [],
+    ),
+  );
+}
+
+export function setTrip(map: MapLibreMap, trip: TransitTrip | null) {
+  setData(
+    map,
+    "trip",
+    collection(
+      (trip?.legs ?? []).flatMap((leg): Feature[] => {
+        const color = leg.kind === "ride" ? VEHICLES[leg.vehicle].color : "";
+        const line: Feature = {
+          type: "Feature",
+          properties: { kind: leg.kind, color },
+          geometry: { type: "LineString", coordinates: leg.line },
+        };
+        if (leg.kind === "walk") return [line];
+        return [
+          line,
+          ...[leg.line[0]!, leg.line.at(-1)!].map((coordinates): Feature => ({
+            type: "Feature",
+            properties: { kind: "stop", color },
+            geometry: { type: "Point", coordinates },
+          })),
+        ];
+      }),
     ),
   );
 }

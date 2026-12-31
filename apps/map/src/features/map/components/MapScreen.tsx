@@ -74,13 +74,18 @@ export function MapScreen() {
     routes: directions.active ? directions.list : [],
     selected: directions.selected,
     walk: directions.active ? (directions.walk?.coordinates ?? null) : null,
+    trip: directions.active ? directions.trip : null,
     markers,
     puck: me,
     ...live,
   });
 
   // A new route list or another choice moves the map to the chosen route.
-  const routeLine = directions.route?.coordinates;
+  const { route, trip } = directions;
+  const routeLine = useMemo(
+    () => route?.coordinates ?? trip?.legs.flatMap((leg) => leg.line),
+    [route, trip],
+  );
   useEffect(() => {
     if (!map || !routeLine) return;
     const wide = window.innerWidth >= 640;

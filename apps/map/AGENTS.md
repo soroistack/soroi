@@ -56,6 +56,13 @@ KAA-51. The map is a wrapper around open OpenStreetMap services, with our own st
 - The map draws slow roads and moving buses. `/settings` has a switch for each (both on by default, kept in the browser; the phone app has the same switches in its Settings and sends a `layers` message). Buses glide to each new position over 10 s. Trams are drawn, but give no speeds: they run on their own tracks. Both layers cover Tallinn only. Routes always see traffic through `traffic-model.ts`: closures, jams, slow roads and speed limits become a cost factor per road direction, in proportion to how much of the road they cover. Do not use the Tark Tee Waze layer: it is Waze data with Waze terms.
 - More sources and other countries: `docs/traffic-sources.md`.
 
+## Public transport
+
+- `features/transit` plans trips by bus, tram, train and ferry from the Estonian timetable (GTFS, `MAP_TIMETABLE_URL`). `timetable-store.ts` reads it into memory once a day, after the first map view; nothing goes to disk. No outside planner: Transitous forbids commercial use and the old peatus.ee API is empty.
+- `timetable.ts` keeps the trips of the next 14 days, grouped by the stops they serve. `service-day.ts` lays out one date with the evening before and the morning after, so night buses work. `raptor.ts` searches it round by round (one ride per round, at most 5), from the latest departure to the earliest, which leaves only trips worth taking.
+- Walks to stops are estimates during the search. `plan-transit.ts` then plans the real walks on our road graph and drops trips that miss a ride.
+- Trips follow the timetable, not the live bus positions. Web only for now: the phone app and MCP have no transit mode.
+
 ## Landing page
 
 - `/` is the map for everyone and shared links depend on it. The landing page is `/about`.
