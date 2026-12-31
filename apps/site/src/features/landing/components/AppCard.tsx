@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { SuiteApp } from "~/features/catalog/apps";
-import { appUrl, desktopApps } from "@soroi/suite";
+import { appUrl, desktopApps, desktopSystems } from "@soroi/suite";
 import clsx from "clsx";
 import { ArrowRight } from "lucide-react";
 import { SOROI_DOMAIN } from "~/features/brand/brand";
@@ -64,7 +64,7 @@ export function AppCard({
           href={appUrl(app.id, SOROI_DOMAIN, "/?about=1#download")}
           className="text-fg-muted hover:text-fg relative mt-auto flex items-center gap-1.5 self-start text-sm"
         >
-          Also on Linux and macOS
+          Also on {desktopSystems(app.id)}
           <ArrowRight className="size-4" />
         </a>
       )}

@@ -6,6 +6,7 @@ import docs from "./desktop-shots/docs.webp?url";
 import notes from "./desktop-shots/notes.webp?url";
 import pdf from "./desktop-shots/pdf.webp?url";
 import photos from "./desktop-shots/photos.webp?url";
+import posts from "./desktop-shots/posts.webp?url";
 import secrets from "./desktop-shots/secrets.webp?url";
 import sheets from "./desktop-shots/sheets.webp?url";
 import time from "./desktop-shots/time.webp?url";
@@ -21,5 +22,6 @@ export const desktopShots: Partial<Record<LandingAppId, DesktopShot>> = {
   time: { src: time, alt: "Time on the desktop: a running timer and today's entries", width: 1600, height: 1000 },
   photos: { src: photos, alt: "Photos on the desktop: a backup of two folders", width: 1600, height: 1000 },
   chat: { src: chat, alt: "Chat on the desktop: a channel next to the list of channels and direct messages", width: 1600, height: 1058 },
+  posts: { src: posts, alt: "Posts on the desktop: two questions, each with a drafted answer from one brand", width: 1600, height: 1000 },
   calendar: { src: dayglass, alt: "Dayglass on the desktop: a month and the events of the picked day", width: 1600, height: 1058 },
 };

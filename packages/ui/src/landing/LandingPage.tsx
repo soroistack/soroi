@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { LandingAppId } from "./landing-content";
 import type { LandingShots } from "./landing-shot";
-import { desktopApps } from "@soroi/suite";
+import { desktopApps, desktopSystems } from "@soroi/suite";
 
 import { buttonVariants } from "../buttons/button-variants";
 import { landingContent } from "./landing-content";
@@ -51,7 +51,7 @@ export function LandingPage({
               )}
               {extraAction}
             </div>
-            {desktopApps[app] && <p className="text-fg-muted text-sm">In the browser, on Linux and on macOS</p>}
+            {desktopApps[app] && <p className="text-fg-muted text-sm">In the browser and on {desktopSystems(app)}</p>}
           </div>
           <LandingImage shot={shots.main} alt={content.mainAlt} eager />
         </section>

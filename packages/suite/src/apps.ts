@@ -72,7 +72,20 @@ export const desktopApps: Partial<Record<SuiteAppId, string>> = {
   time: "soroi-time",
   secrets: "soroi-secrets",
   chat: "soroi-chat",
+  posts: "soroi-posts",
 };
+
+const archOnlyApps: ReadonlySet<string> = new Set(["soroi-posts"]);
+
+export function isArchOnly(desktopPackage: string) {
+  return archOnlyApps.has(desktopPackage);
+}
+
+export function desktopSystems(app: SuiteAppId) {
+  const desktopPackage = desktopApps[app];
+  if (!desktopPackage) return null;
+  return isArchOnly(desktopPackage) ? "Arch Linux" : "Linux and macOS";
+}
 
 export function desktopId(desktopPackage: string) {
   return desktopPackage.replace(/^soroi-/, "");

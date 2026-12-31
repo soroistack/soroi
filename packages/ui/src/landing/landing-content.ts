@@ -331,6 +331,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "The picked design and copy in 10 sizes, as PNG files or one zip, with a tracked link for each channel.",
       alt: "The sizes and export page in Soroi Posts",
     },
+    desktop:
+      "A small window for replies. Your own Claude Code finds threads where your brand can help and drafts an answer. You read it, press Enter to see it on the page in Rove, and Enter again to post it.",
   },
   monitor: {
     title: "What broke, where, and when",

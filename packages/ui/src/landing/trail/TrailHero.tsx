@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useContext, useRef } from "react";
-import { desktopApps } from "@soroi/suite";
+import { desktopApps, desktopSystems } from "@soroi/suite";
 
 import { LandingAppContext } from "../landing-app-context";
 import { TrailThreads } from "./TrailThreads";
@@ -47,7 +47,7 @@ export function TrailHero({
               </a>
             )}
           </div>
-          {app && desktopApps[app] && <p className="text-fg-muted text-sm">In the browser, on Linux and on macOS</p>}
+          {app && desktopApps[app] && <p className="text-fg-muted text-sm">In the browser and on {desktopSystems(app)}</p>}
         </div>
       </div>
       {children}
