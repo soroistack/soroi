@@ -36,6 +36,7 @@ export function MeetingDialog({
           (meeting.endsAt.getTime() - meeting.startsAt.getTime()) / 60_000,
         )
       : 30;
+  const [newId] = useState(() => crypto.randomUUID());
   const [title, setTitle] = useState(meeting?.title ?? "");
   const [planned, setPlanned] = useState(
     meeting ? meeting.startsAt !== null : true,
@@ -69,7 +70,7 @@ export function MeetingDialog({
     }
     const values = { title: title.trim(), startsAt, endsAt };
     if (meeting) update.mutate({ id: meeting.id, ...values });
-    else create.mutate(values);
+    else create.mutate({ id: newId, ...values });
   }
 
   return (
