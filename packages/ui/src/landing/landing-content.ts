@@ -60,7 +60,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
   },
   split: {
     title: "Someone pays, all end up even",
-    lead: "Add the bill and say who shares it. Split knows who owes whom, and finds the fewest payments back.",
+    lead: "Put in every bill and who shares it. Split adds them all up and finds the fewest payments back.",
     description:
       "Soroi Split keeps shared expenses for trips, flats and teams: split equally or by amounts, percentages or shares, and settle up with the fewest payments.",
     mainAlt: "A trip group in Soroi Split with expenses and balances",

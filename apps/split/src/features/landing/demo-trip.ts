@@ -89,12 +89,15 @@ export const groceries = expense(
   "2026-12-11",
 );
 
-const already = [
-  ferry,
-  groceries,
-  sauna,
-  expense("coffee", "Lighthouse coffee", 1240, "toomas", "2026-12-12"),
-].flatMap((entry) => entry.shares);
+const earlier = [
+  { name: "ferry", entry: ferry },
+  { name: "groceries", entry: groceries },
+  { name: "sauna", entry: sauna },
+  {
+    name: "coffee",
+    entry: expense("coffee", "Lighthouse coffee", 1240, "toomas", "2026-12-12"),
+  },
+].map(({ name, entry }) => ({ name, shares: entry.shares }));
 
 export const dinner = expense(
   "dinner",
@@ -116,14 +119,46 @@ export const trip: GroupData = {
   spent: 0,
 };
 
-// The balances of the trip with one more bill and the payments made since, and the plan that is left.
+export interface TripPerson {
+  personId: string;
+  net: number;
+  paidFor: { name: string; amount: number }[];
+  share: number;
+}
+
 export function tripAfter(bill: Share[], payments: Transfer[]) {
   const paid = payments.flatMap(({ from, to, amount }) => [
     { personId: from, paid: amount, owed: 0 },
     { personId: to, paid: 0, owed: amount },
   ]);
-  const balances = balancesOf(everyone, [...already, ...bill, ...paid]);
-  return { balances, plan: settlePlan(balances) };
+  const bills =
+    bill.length > 0
+      ? [...earlier, { name: "this bill", shares: bill }]
+      : earlier;
+  const shares = bills.flatMap((item) => item.shares);
+  const balances = balancesOf(everyone, [...shares, ...paid]);
+  const sum = (rows: Share[], side: "paid" | "owed", id?: string) =>
+    rows.reduce(
+      (total, row) => total + (!id || row.personId === id ? row[side] : 0),
+      0,
+    );
+  const rows = balances.map(({ personId, net }): TripPerson => ({
+    personId,
+    net,
+    paidFor: bills
+      .map(({ name, shares }) => ({
+        name,
+        amount: sum(shares, "paid", personId),
+      }))
+      .filter(({ amount }) => amount > 0),
+    share: sum(shares, "owed", personId),
+  }));
+  return {
+    rows,
+    plan: settlePlan(balances),
+    count: bills.length,
+    spent: sum(shares, "paid"),
+  };
 }
 
 export const dinnerPayment = tripAfter(dinner.shares, []).plan[0]!;

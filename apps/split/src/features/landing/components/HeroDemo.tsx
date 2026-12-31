@@ -13,6 +13,7 @@ import {
   tripAfter,
 } from "~/features/landing/demo-trip";
 import { heroFrames } from "~/features/landing/hero-script";
+import { formatMoney } from "~/features/money/amount";
 import { checkPayers } from "~/features/money/split";
 
 const LAST = heroFrames.length - 1;
@@ -27,7 +28,6 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
   });
   const form = useExpenseForm(trip, dinner);
   const { scene } = heroFrames[film.index]!;
-  // After the film the bill belongs to the visitor.
   const live = film.index === LAST;
 
   const adds =
@@ -46,7 +46,6 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
         ]
       : [];
 
-  // Payments settle one version of the bill. A changed bill has open payments again.
   const version = JSON.stringify([form.payers, [...form.owedOf]]);
   const [dinnerVersion] = useState(version);
   const [settled, setSettled] = useState<{ version: string; made: Transfer[] }>(
@@ -54,7 +53,7 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
   );
   const recorded = settled.version === version ? settled.made : [];
   const made = live ? recorded : scene.paid ? [dinnerPayment] : [];
-  const { balances, plan } = tripAfter(bill, made);
+  const { rows, plan, count, spent } = tripAfter(bill, made);
 
   const shown = live
     ? form
@@ -84,7 +83,7 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
           Someone <TrailWord>pays,</TrailWord> all end up even
         </>
       }
-      lead="Add the bill and say who shares it. Split knows who owes whom, and finds the fewest payments back."
+      lead="Put in every bill and who shares it. Split adds them all up and finds the fewest payments back."
       signInHref={signInHref}
       shown={["hub"]}
     >
@@ -101,13 +100,17 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
               {trip.name}
             </p>
             <p className="text-fg-muted">
-              Ferry, groceries, sauna and coffee are already in
+              {bill.length > 0
+                ? "4 earlier bills and this one"
+                : "4 bills are already in"}
+              , {formatMoney(spent, "EUR")}
             </p>
           </div>
-          <HeroPeople balances={balances} plan={plan} made={made} />
+          <HeroPeople rows={rows} plan={plan} made={made} />
           <HeroPlan
             plan={plan}
             made={made}
+            count={count}
             pressed={scene.pressed}
             onRecord={(move) => {
               if (live) setSettled({ version, made: [...made, move] });

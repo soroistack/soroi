@@ -1,6 +1,5 @@
 import type { Transfer } from "~/features/money/settle";
 
-// The rows of the people are 56 high with a gap of 12, so the arcs need no measuring.
 const ROW = 68;
 const middle = (index: number) => 28 + index * ROW;
 
@@ -9,7 +8,6 @@ function arc(from: number, to: number) {
   return `M0 ${middle(from)}C${reach} ${middle(from)} ${reach} ${middle(to)} 0 ${middle(to)}`;
 }
 
-// The money between people: a dashed arc is still owed, a full one is paid. The dot is on the receiver.
 export function MoneyArcs({
   order,
   plan,

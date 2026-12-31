@@ -7,8 +7,6 @@ export interface BillThread {
   end: [number, number];
 }
 
-// The way from each share on the bill (the rows in data-shares) to the person who gets it
-// (data-person). Side by side it is a curve, one above the other it is a branch from the bill.
 export function useBillThreads(stage: RefObject<HTMLElement | null>) {
   const [threads, setThreads] = useState<BillThread[]>([]);
 

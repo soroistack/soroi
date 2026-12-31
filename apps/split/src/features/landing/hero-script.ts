@@ -4,9 +4,7 @@ import { amountText } from "~/features/money/amount";
 export interface HeroScene {
   title: string;
   amount: string;
-  // The bill has its shares, and a thread runs from each one to its person.
   split: boolean;
-  // The shares count in the balances.
   counted: boolean;
   pressed: boolean;
   paid: boolean;
@@ -27,7 +25,7 @@ function buildFrames() {
     frames.push({ ms, scene });
   }
 
-  show({}, 1300);
+  show({}, 1900);
   for (let end = 1; end <= dinner.title.length; end++)
     show({ title: dinner.title.slice(0, end) }, end % 5 === 0 ? 62 : 34);
   show({}, 250);
@@ -36,7 +34,7 @@ function buildFrames() {
     show({ amount: amount.slice(0, end) }, 95);
   show({}, 350);
   show({ split: true }, 1350);
-  show({ counted: true }, 2100);
+  show({ counted: true }, 2800);
   show({ pressed: true }, 260);
   show({ pressed: false, paid: true }, 0);
   return frames;

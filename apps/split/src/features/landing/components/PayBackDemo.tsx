@@ -10,7 +10,6 @@ import { epcPayload, paymentReference } from "~/features/payments/pay-details";
 const { amount } = dinnerPayment;
 const reference = paymentReference(trip.name);
 
-// The IBAN has no valid check digits, so a banking app refuses this code and nobody pays by mistake.
 const code = epcPayload({
   name: "Liis Tamm",
   iban: "EE000000000000000000",

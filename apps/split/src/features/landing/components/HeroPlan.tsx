@@ -9,11 +9,13 @@ const line = "flex h-10 items-center gap-1.5";
 export function HeroPlan({
   plan,
   made,
+  count,
   pressed,
   onRecord,
 }: {
   plan: Transfer[];
   made: Transfer[];
+  count: number;
   pressed: boolean;
   onRecord: (move: Transfer) => void;
 }) {
@@ -53,11 +55,11 @@ export function HeroPlan({
       {plan.length === 0 ? (
         <p className={line}>
           <PartyPopper className="text-accent size-4" />
-          Everyone is even.
+          Everyone is even on all {count} bills.
         </p>
       ) : (
         <p className="text-fg-subtle text-caption pt-1">
-          The fewest payments that make everyone even.
+          The fewest payments that settle all {count} bills.
         </p>
       )}
     </div>
