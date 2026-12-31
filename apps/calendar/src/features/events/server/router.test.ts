@@ -38,7 +38,6 @@ afterAll(async () => {
   await pool.end();
 });
 
-// The web app and the phone app both save through this API.
 describe("saving a new event", () => {
   const since = new Date("2026-12-01T00:00:00Z");
   const fieldsFor = (calendarId: string) => ({
@@ -70,7 +69,6 @@ describe("saving a new event", () => {
     ]);
     expect(again).toEqual({ id: fields.id });
 
-    // Someone who only sees the calendar cannot change its event through the id.
     await setShare(db, owner, home.id, friend.userId, "view");
     session.user.id = friend.userId;
     const own = await createCalendar(db, friend, {

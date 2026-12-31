@@ -68,7 +68,6 @@ export const eventsRouter = createTRPCRouter({
     .query(({ ctx, input }) => listEvents(ctx.db, ctx.actor, input.since)),
 
   create: personProcedure
-    // Older phone and desktop builds send no id.
     .input(fields.extend({ id: z.uuid().optional() }))
     .mutation(({ ctx, input }) => createEvent(ctx.db, ctx.actor, input)),
 

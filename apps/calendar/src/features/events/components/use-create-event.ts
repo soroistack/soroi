@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useTRPC } from "~/platform/trpc-client";
 
-// A new event keeps one id while its dialog is open, so saving again after a lost answer makes no second one.
 export function useCreateEvent(options: {
   onSuccess: () => void;
   onError: (error: { message: string }) => void;

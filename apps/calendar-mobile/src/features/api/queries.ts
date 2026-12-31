@@ -90,7 +90,6 @@ function useWrite<Input, Output = unknown>(path: string) {
   });
 }
 
-/** A new event keeps one id while its form is open, so saving again after a lost answer makes no second one. */
 export function useCreateEvent() {
   const [id] = useState(() => randomUUID());
   const create = useWrite<EventFields & { id: string }>("events.create");

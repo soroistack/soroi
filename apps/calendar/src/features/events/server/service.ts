@@ -170,10 +170,6 @@ export async function getEvent(db: DbOrTx, actor: Actor, eventId: string) {
   return (await findEvent(db, actor, eventId)).found;
 }
 
-/**
- * id is one the app made for the new event. The same id again changes that event, so a save sent
- * again after a lost answer makes no second one.
- */
 export async function createEvent(
   db: DbOrTx,
   actor: Actor,
