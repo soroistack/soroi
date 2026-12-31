@@ -170,15 +170,6 @@ services:
     volumes:
       - pdf:/data
 
-  slides:
-    <<: *app
-    image: ghcr.io/soroistack/slides:${SOROI_VERSION:-main}
-    profiles: [slides]
-    environment:
-      <<: *env
-      BASE_URL: https://slides.${SOROI_DOMAIN}
-      POSTGRES_URL: postgres://soroi_slides:${SOROI_DB_PASSWORD}@postgres:5432/soroi
-
   sheets:
     <<: *app
     image: ghcr.io/soroistack/sheets:${SOROI_VERSION:-main}
@@ -278,6 +269,31 @@ services:
       INBOUND_EMAIL_DOMAIN: support.${SOROI_DOMAIN}
       RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
 
+  send:
+    <<: *app
+    image: ghcr.io/soroistack/send:${SOROI_VERSION:-main}
+    profiles: [send]
+    environment:
+      <<: *env
+      BASE_URL: https://send.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_send:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      SEND_WORKSPACES: ${SEND_WORKSPACES:-}
+      SES_REGION: ${SES_REGION:-eu-central-1}
+      SES_ACCESS_KEY_ID: ${SES_ACCESS_KEY_ID:-}
+      SES_SECRET_ACCESS_KEY: ${SES_SECRET_ACCESS_KEY:-}
+      SES_CONFIGURATION_SET: ${SES_CONFIGURATION_SET:-}
+      SES_SNS_TOPIC_ARN: ${SES_SNS_TOPIC_ARN:-}
+      SES_MAX_PER_SECOND: ${SES_MAX_PER_SECOND:-10}
+
+  apis:
+    <<: *app
+    image: ghcr.io/soroistack/apis:${SOROI_VERSION:-main}
+    profiles: [apis]
+    environment:
+      <<: *env
+      BASE_URL: https://apis.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_apis:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
   # Analytics keeps the visits in its own database and reads only who is signed in from Account's.
   analytics:
     <<: *app
@@ -290,17 +306,17 @@ services:
       DATABASE_URL: postgres://soroi_analytics:${SOROI_DB_PASSWORD}@postgres:5432/analytics
       IDENTITY_DATABASE_URL: postgres://soroi_analytics:${SOROI_DB_PASSWORD}@postgres:5432/soroi
 
-  # Errors keeps its issues in SQLite and migrates when it starts.
-  errors:
+  # Monitor keeps its issues in SQLite and migrates when it starts.
+  monitor:
     <<: *app
-    image: ghcr.io/soroistack/errors:${SOROI_VERSION:-main}
-    profiles: [errors]
+    image: ghcr.io/soroistack/monitor:${SOROI_VERSION:-main}
+    profiles: [monitor]
     environment:
       <<: *env
-      BASE_URL: https://errors.${SOROI_DOMAIN}
-      POSTGRES_URL: postgres://soroi_errors:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      BASE_URL: https://monitor.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_monitor:${SOROI_DB_PASSWORD}@postgres:5432/soroi
     volumes:
-      - errors:/data
+      - monitor:/data
 
 volumes:
   postgres:
@@ -309,4 +325,4 @@ volumes:
   files:
   pdf:
   chat:
-  errors:
+  monitor:

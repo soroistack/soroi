@@ -1,0 +1,29 @@
+@import "tailwindcss";
+@import "@soroi/ui/theme.css";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* The Soroi theme comes from @soroi/ui. APIs adds a golden accent. */
+:root {
+  --accent: oklch(0.5 0.1 92);
+  --accent-ink: oklch(0.99 0.02 95);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: oklch(0.86 0.13 96);
+    --accent-ink: oklch(0.22 0.05 92);
+  }
+}
+
+/* Native option lists take the page colours, so text never sits on a background of the same colour. */
+select option,
+select optgroup {
+  background-color: var(--surface);
+  color: var(--fg);
+}
+
+:root:has([data-reference]) {
+  --grid-line: transparent;
+}

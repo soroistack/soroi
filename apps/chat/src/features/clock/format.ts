@@ -32,6 +32,18 @@ export function dayLabel(date: Date, timeZone: string, now = new Date()) {
   }).format(date);
 }
 
+/** "14:05" today, "Yesterday", else "7 Dec". For lists. */
+export function listStamp(date: Date, timeZone: string, now = new Date()) {
+  const day = dayLabel(date, timeZone, now);
+  if (day === "Today") return timeLabel(date, timeZone);
+  if (day === "Yesterday") return day;
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    day: "numeric",
+    month: "short",
+  }).format(date);
+}
+
 /** "14:05" today, "Yesterday 14:05", else "7 Dec 14:05". */
 export function shortStamp(date: Date, timeZone: string, now = new Date()) {
   const day = dayLabel(date, timeZone, now);

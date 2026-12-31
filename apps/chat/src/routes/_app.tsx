@@ -3,7 +3,7 @@ import { Landing } from "~/features/landing/components/Landing";
 import { demoSession } from "~/features/landing/demo-messages";
 import { getSession } from "~/features/session/functions";
 import { AppShell } from "~/features/shell/components/AppShell";
-import { accountLoginUrl, accountUrl } from "~/platform/account-links";
+import { accountLoginUrl } from "~/platform/account-links";
 
 // Signed-out visitors go to the Soroi Account login, except at "/": there they see the landing page,
 // whose demos run the app's own parts with a demo session.
@@ -14,7 +14,11 @@ export const Route = createFileRoute("/_app")({
     if (!session && location.pathname === "/")
       return { session: demoSession, landing: true };
     if (!session) throw redirect({ href: accountLoginUrl(location.href) });
-    if (!session.workspace) throw redirect({ href: accountUrl("/welcome") });
+    if (
+      !session.workspace ||
+      (location.pathname === "/" && session.lastSpace === "personal")
+    )
+      throw redirect({ to: "/personal" });
     return { session, landing: false };
   },
   loader: async ({ context }) => {
@@ -31,6 +35,12 @@ export const Route = createFileRoute("/_app")({
       ),
       context.queryClient.ensureQueryData(
         context.trpc.emojis.list.queryOptions(),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.calls.open.queryOptions(),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.personal.waiting.queryOptions(),
       ),
     ]);
   },

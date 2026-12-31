@@ -18,7 +18,7 @@ const READ_AUTH = [
 // Tenants keep their migration journals in the shared "drizzle" schema, one table each.
 const TENANT = ["grant usage, create on schema drizzle to {role}"];
 
-// Calendar, Docs, PDF, Secrets, Sheets, Split and Time make API tokens for their desktop and phone apps and read them on each call.
+// APIs, Calendar, Chat, Docs, PDF, Secrets, Sheets, Split and Time make API tokens for their desktop and phone apps and read them on each call.
 // Each app's token prefix keeps its tokens out of the other apps.
 const API_TOKENS = [
   "grant select, insert, delete on auth.api_tokens to {role}",
@@ -26,7 +26,7 @@ const API_TOKENS = [
   "grant select, insert, update, delete on auth.rate_limits to {role}",
 ];
 
-// Errors, Analytics and Issues check Soroi project keys from the SDK. They see the secret key's hash only.
+// Monitor, Analytics and Issues check Soroi project keys from the SDK. They see the secret key's hash only.
 // The update reads last_used_at in its WHERE, so select needs that column too.
 const PROJECT_KEYS = [
   "grant usage on schema keys to {role}",
@@ -41,7 +41,7 @@ const MANAGE_PROJECT_KEYS = [
   "grant update (revoked_at, last_used_at) on keys.project_keys to {role}",
 ];
 
-// Notes and Split keep invites by e-mail, and match them with every confirmed e-mail of the person.
+// Chat, Notes and Split keep invites by e-mail, and match them with every confirmed e-mail of the person.
 const EXTRA_EMAILS = ["grant select on auth.user_emails to {role}"];
 
 const EXTRA: Partial<Record<string, string[]>> = {
@@ -50,14 +50,16 @@ const EXTRA: Partial<Record<string, string[]>> = {
     ...API_TOKENS,
     "grant references (id) on auth.workspaces to {role}",
   ],
+  apis: API_TOKENS,
   calendar: API_TOKENS,
+  chat: [...API_TOKENS, ...EXTRA_EMAILS],
   docs: API_TOKENS,
   pdf: API_TOKENS,
   sheets: API_TOKENS,
   notes: EXTRA_EMAILS,
   split: [...API_TOKENS, ...EXTRA_EMAILS],
   time: API_TOKENS,
-  errors: PROJECT_KEYS,
+  monitor: PROJECT_KEYS,
   analytics: PROJECT_KEYS,
   issues: PROJECT_KEYS,
   deploy: MANAGE_PROJECT_KEYS,

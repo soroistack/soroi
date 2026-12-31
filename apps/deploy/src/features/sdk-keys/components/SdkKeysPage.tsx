@@ -41,7 +41,7 @@ export function SdkKeysPage() {
             <h2 className="text-fg text-base font-medium">New key</h2>
             <p className="text-fg-muted text-sm">
               One key per project, e.g. one website. Errors and Analytics make
-              the project&apos;s own Errors project and site on first use.
+              the project&apos;s own Monitor project and site on first use.
             </p>
           </div>
           <NewSdkKeyForm />

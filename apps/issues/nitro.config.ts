@@ -15,5 +15,10 @@ export default defineConfig({
       method: "GET",
       handler: "./src/features/files/server/file-route.ts",
     },
+    {
+      route: "/files/:id/:name",
+      method: "GET",
+      handler: "./src/features/files/server/file-route.ts",
+    },
   ],
 });
