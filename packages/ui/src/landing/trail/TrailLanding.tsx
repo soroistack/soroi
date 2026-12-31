@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import type { LandingAppId } from "../landing-content";
-import { desktopApps, desktopAppUrl, siteUrl, soroiLogo, STATUS_URL, suiteApp } from "@soroi/suite";
+import { desktopApps, siteUrl, soroiLogo, STATUS_URL, suiteApp } from "@soroi/suite";
+
+import { LandingAppContext } from "../landing-app-context";
+import { LandingDownload } from "../LandingDownload";
 
 const nav = "text-fg-muted hover:text-fg flex min-h-11 items-center transition-colors duration-150";
 
@@ -19,7 +22,7 @@ export function TrailLanding({
   signInLabel?: string;
   children: ReactNode;
 }) {
-  const desktop = desktopApps.has(app);
+  const desktop = app in desktopApps;
   return (
     <div className="trail mx-auto max-w-screen-2xl overflow-x-clip">
       <header className="flex h-16 items-center gap-6 px-4 font-medium sm:px-8">
@@ -31,23 +34,30 @@ export function TrailLanding({
           Changes
         </a>
         {desktop && (
-          <a href={desktopAppUrl(app)} className={`${nav} max-sm:hidden`}>
-            Desktop app
+          <a href="#download" className={`${nav} max-sm:hidden`}>
+            Download
           </a>
         )}
         <a href={signInHref} className={nav}>
           {signInLabel}
         </a>
       </header>
-      <main>{children}</main>
+      <main>
+        <LandingAppContext value={app}>{children}</LandingAppContext>
+        {desktop && (
+          <div className="px-4 pt-28 sm:px-8 sm:pt-44">
+            <LandingDownload app={app} signInHref={signInHref} />
+          </div>
+        )}
+      </main>
       <footer className="mt-24 flex flex-wrap items-center gap-x-8 px-4 pb-8 text-sm font-medium sm:px-8">
         <span className="text-fg-muted mr-auto py-3">One login and the same people in every Soroi app</span>
         <a href={siteUrl(domain)} className={nav}>
           All apps
         </a>
         {desktop && (
-          <a href={desktopAppUrl(app)} className={nav}>
-            Desktop app
+          <a href="#download" className={nav}>
+            Download
           </a>
         )}
         <a href={STATUS_URL} className={nav}>

@@ -57,6 +57,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "The map shows photos where they were taken. Move it, and the photos next to it follow.",
       alt: "The map view of Soroi Photos",
     },
+    desktop:
+      "It backs up the photo folders on your computer to your library, RAW and video included. It runs in the tray, sends each file once and never deletes anything.",
   },
   split: {
     title: "Someone pays, all end up even",
@@ -161,6 +163,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "The month view shows every active calendar at once, so a busy week stands out before you open it.",
       alt: "The month view of Soroi Calendar",
     },
+    desktop:
+      "On the desktop it is called Dayglass: a month and the day's events, one click away in your menu bar or waybar. It works with no account. Connect it to Soroi to see and add events in the same calendars.",
   },
   sheets: {
     title: "Watch the total keep up",
@@ -427,6 +431,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       text: "Channels with new messages stand out in the list, and a line marks where you stopped reading.",
       alt: "The channel list of Soroi Chat with unread channels and a mention",
     },
+    desktop:
+      "The same channels and direct messages in a window of their own, with a notification for every mention and direct message.",
   },
   support: {
     title: "They left, your answer follows",
