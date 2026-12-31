@@ -1,3 +1,4 @@
+import type { Bus } from "~/features/traffic/bus";
 import type { FlowSegment, RoadEvent } from "~/features/traffic/road-event";
 import type { FlowStore } from "~/features/traffic/server/flow";
 import type { TrackFix } from "~/features/traffic/server/matching";
@@ -27,6 +28,7 @@ type Live = {
   events: Record<EventFeed, RoadEvent[]>;
   status: Record<EventFeed | "buses", string | null>;
   flowCache: { at: number; segments: FlowSegment[] };
+  buses: { at: number; list: Bus[] };
   queue: Window[];
   matching: number;
   started: boolean;
@@ -40,6 +42,7 @@ const live: Live = (holder.soroiMapTraffic ??= {
   events: { restrictions: [], cameras: [], works: [] },
   status: { restrictions: null, cameras: null, works: null, buses: null },
   flowCache: { at: 0, segments: [] },
+  buses: { at: 0, list: [] },
   queue: [],
   matching: 0,
   started: false,
@@ -91,6 +94,11 @@ export function flowSegments(now = Date.now()): FlowSegment[] {
   return live.flowCache.segments;
 }
 
+export function currentBuses(now = Date.now()): Bus[] {
+  startTrafficFeeds();
+  return now - live.buses.at > 60_000 ? [] : live.buses.list;
+}
+
 export function feedStatus() {
   return { ...live.status, queue: live.queue.length };
 }
@@ -107,8 +115,12 @@ async function refresh(name: EventFeed, load: () => Promise<RoadEvent[]>) {
 async function pollBuses() {
   try {
     const now = Date.now();
-    for (const bus of await fetchBuses())
-      addTrackFix(bus.vehicle, { position: bus.position, time: now }, BUS);
+    const buses = await fetchBuses();
+    live.buses = { at: now, list: buses };
+    for (const bus of buses) {
+      if (bus.kind === "tram") continue;
+      addTrackFix(bus.id, { position: bus.position, time: now }, BUS);
+    }
     forgetTracksBefore(now - 5 * 60_000);
     live.status.buses = new Date(now).toISOString();
   } catch (error) {

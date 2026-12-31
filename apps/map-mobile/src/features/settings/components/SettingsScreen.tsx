@@ -49,6 +49,37 @@ export function SettingsScreen() {
 
       <View style={row}>
         <View style={styles.texts}>
+          <Text style={label}>Traffic</Text>
+          <Text style={hint}>
+            Slow roads in orange, jams in red. Tallinn only, measured from
+            moving buses.
+          </Text>
+        </View>
+        <Switch
+          value={settings.layers.traffic}
+          onValueChange={(traffic) =>
+            updateSettings({ layers: { ...settings.layers, traffic } })
+          }
+        />
+      </View>
+
+      <View style={row}>
+        <View style={styles.texts}>
+          <Text style={label}>Buses and trams</Text>
+          <Text style={hint}>
+            Where each one is now, with its line number. Tallinn only.
+          </Text>
+        </View>
+        <Switch
+          value={settings.layers.buses}
+          onValueChange={(buses) =>
+            updateSettings({ layers: { ...settings.layers, buses } })
+          }
+        />
+      </View>
+
+      <View style={row}>
+        <View style={styles.texts}>
           <Text style={label}>Voice guidance</Text>
           <Text style={hint}>Speaks the next turn while you drive.</Text>
         </View>

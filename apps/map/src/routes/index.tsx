@@ -23,6 +23,7 @@ export const Route = createFileRoute("/")({
   }),
   // A shared link opens with its place or routes already in the page.
   loader: async ({ context, deps }) => {
+    if (!import.meta.env.SSR) return;
     const { queryClient } = context;
     if (deps.place && !deps.dir)
       await queryClient.ensureQueryData(placeQuery(deps.place));
