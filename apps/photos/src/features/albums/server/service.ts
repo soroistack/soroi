@@ -196,16 +196,21 @@ export async function createAlbum(
   actor: Actor,
   title: string,
   mediaIds: string[] = [],
+  id?: string,
 ) {
   const [row] = await db
     .insert(album)
     .values({
+      id,
       ownerId: actor.userId,
       title: title.trim() || "Untitled album",
     })
+    .onConflictDoNothing({ target: album.id })
     .returning({ id: album.id });
-  const added = await insertItems(db, actor, row!.id, mediaIds);
-  return { id: row!.id, added };
+  if (!row) await updateAlbum(db, actor, id!, { title });
+  const albumId = row?.id ?? id!;
+  const added = await insertItems(db, actor, albumId, mediaIds);
+  return { id: albumId, added };
 }
 
 export async function addToAlbum(

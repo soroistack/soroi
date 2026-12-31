@@ -606,10 +606,13 @@ describe("groups", () => {
     ).rejects.toThrow("only people you have a chat with");
     expect((await personalChats(db, mari.me)).directs).toHaveLength(1);
 
-    const { id } = await createGroup(db, mari.me, {
+    const input = {
+      id: randomUUID(),
       name: "Trip",
       userIds: [liis.me.userId],
-    });
+    };
+    const { id } = await createGroup(db, mari.me, input);
+    expect(await createGroup(db, mari.me, input)).toEqual({ id, invited: [] });
     await say(mari, id, "Tallinn first");
     await expect(getChannel(db, liis.me, id)).rejects.toThrow(
       "No such channel",

@@ -293,6 +293,18 @@ describe("albums", () => {
     await expect(getDetail(db, jaan, own)).rejects.toThrow("No such photo");
   });
 
+  it("keeps one album when a save is sent again", async () => {
+    const id = randomUUID();
+    const own = added(await upload(mari, await picture("#15f")));
+    await createAlbum(db, mari, "Trip to Muhu", [own], id);
+    await createAlbum(db, mari, "Trip to Saaremaa", [own], id);
+    const mine = (await listAlbums(db, mari)).own;
+    expect(mine.filter((album) => album.title.startsWith("Trip to"))).toEqual([
+      expect.objectContaining({ id, title: "Trip to Saaremaa", count: 1 }),
+    ]);
+    await expect(createAlbum(db, jaan, "Mine", [], id)).rejects.toThrow();
+  });
+
   it("opens a public link without a session until the owner turns it off", async () => {
     const own = added(await upload(mari, await picture("#5af")));
     const other = added(await upload(mari, await picture("#fa5")));

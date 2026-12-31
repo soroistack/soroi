@@ -22,6 +22,7 @@ export function NewPostPage() {
   const { data: languages } = useSuspenseQuery(
     trpc.languages.list.queryOptions(),
   );
+  const [id] = useState(() => crypto.randomUUID());
   const [fields, setFields] = useState(EMPTY);
   const [languageId, setLanguageId] = useState<string | null>(
     languages[0]?.id ?? null,
@@ -46,7 +47,7 @@ export function NewPostPage() {
       return;
     }
     setError(null);
-    create.mutate(parsed.data);
+    create.mutate({ id, ...parsed.data });
   }
 
   const set = (key: keyof typeof EMPTY) => (value: string) =>
