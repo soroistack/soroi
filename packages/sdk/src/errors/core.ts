@@ -1,5 +1,6 @@
 import type { Frame } from "./stack.js";
 import { parseStack } from "./stack.js";
+import { cleanAddresses } from "../shared.js";
 
 export type Level = "fatal" | "error" | "warning" | "info";
 
@@ -86,12 +87,12 @@ export type Platform = {
   install: () => void;
 };
 
-const SDK = { name: "soroi.js", version: "0.1.0" };
-const DEFAULT_URL = "https://errors.soroi.dev";
+const SDK = { name: "soroi.js", version: "0.2.0" };
+const DEFAULT_URL = "https://monitor.soroi.dev";
 const MAX_EVENTS_PER_MINUTE = 30;
 // Headers that can hold secrets never leave the app.
 const SECRET_HEADERS =
-  /^(authorization|cookie|set-cookie|x-api-key|x-hibi-key|x-soroi-key|proxy-authorization)$/i;
+  /^(authorization|cookie|set-cookie|x-api-key|x-hibi-key|x-monitor-key|x-soroi-key|proxy-authorization)$/i;
 
 // The key goes in the URL for DSN keys and public keys, so browsers send no CORS preflight.
 // A secret key goes in a header, so it stays out of URL logs.
@@ -247,6 +248,7 @@ export function addBreadcrumb(crumb: Breadcrumb) {
   if (!state) return;
   state.breadcrumbs.push({
     ...crumb,
+    message: cleanAddresses(crumb.message),
     timestamp: crumb.timestamp ?? new Date().toISOString(),
   });
   if (state.breadcrumbs.length > 50) state.breadcrumbs.shift();
@@ -311,12 +313,19 @@ function rateLimited(current: State) {
   return current.sentThisMinute > MAX_EVENTS_PER_MINUTE;
 }
 
+// The fields of an event that can hold an address. The source lines around an error stay as they are.
+const ADDRESS_FIELDS = new Set(["url", "referer", "message", "file"]);
+
 async function send(current: State, event: SoroiEvent) {
   const final = current.options.beforeSend
     ? current.options.beforeSend(event)
     : event;
   if (!final) return;
-  const body = JSON.stringify(final);
+  const body = JSON.stringify(final, (key, value: unknown) =>
+    ADDRESS_FIELDS.has(key) && typeof value === "string"
+      ? cleanAddresses(value)
+      : value,
+  );
   try {
     const response = await post(
       current.endpoint,
@@ -429,7 +438,7 @@ export function lastEventId() {
 }
 
 // Sends a bug report that a person wrote. It works even when automatic reports are off.
-// Resolves true when Soroi Errors stored it. It never throws.
+// Resolves true when Soroi Monitor stored it. It never throws.
 export async function sendReport(report: Report): Promise<boolean> {
   const target = reportTarget;
   const message = report.message?.trim();

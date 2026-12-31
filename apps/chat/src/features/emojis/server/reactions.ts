@@ -16,6 +16,7 @@ import { emojiExists } from "~/features/emojis/server/service";
 import { publish } from "~/features/live/server/live-bus";
 import { message } from "~/features/messages/server/schema";
 import { findMessage } from "~/features/messages/server/service";
+import { refuseBlocked } from "~/features/personal/server/blocks";
 
 /**
  * Adds or takes back the person's reaction. Reading the channel is enough; reacting does not join it.
@@ -36,6 +37,7 @@ export async function setReaction(
   if (row.deletedAt)
     throw new TRPCError({ code: "NOT_FOUND", message: "No such message." });
   const { channel: room } = await readableChannel(db, actor, row.channelId);
+  await refuseBlocked(db, actor, room);
   if (room.archivedAt)
     throw new TRPCError({
       code: "BAD_REQUEST",

@@ -9,7 +9,7 @@ export const DESKTOP_URL = "https://desktop.soroi.dev";
 // Soroi's own public status page in Soroi Monitor.
 export const STATUS_URL = "https://status.soroi.dev/soroi";
 
-/** The page with the details and settings of a desktop package. */
+/** The page of an app's desktop version on the Soroi Desktop site. */
 export function desktopPackageUrl(desktopPackage: string): string {
   return `${DESKTOP_URL}/${desktopId(desktopPackage)}`;
 }
@@ -35,7 +35,7 @@ export function siteUrl(domain: string, path = "/"): string {
 export function suiteOrigins(domain: string): string[] {
   return [
     new URL(siteUrl(domain)).origin,
-    ...(["account", "git", "deploy", "errors", "analytics", "translate", "secrets", "design", "notes", "issues", "posts", "calendar", "docs", "files", "pdf", "slides", "sheets", "photos", "split", "map", "time", "chat", "support", "meet"] as const).map(
+    ...(["account", "git", "deploy", "monitor", "analytics", "translate", "secrets", "design", "notes", "issues", "posts", "calendar", "docs", "files", "pdf", "sheets", "photos", "split", "map", "time", "chat", "support", "send", "apis", "meet"] as const).map(
       (id) => new URL(appUrl(id, domain)).origin,
     ),
   ];

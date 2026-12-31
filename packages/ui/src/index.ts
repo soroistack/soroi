@@ -1,4 +1,6 @@
 export { cn } from "./class-names";
+export { AttachDialog } from "./attach/AttachDialog";
+export { copyFromFiles } from "./attach/attach-requests";
 export type { ButtonProps } from "./buttons/Button";
 export { Button } from "./buttons/Button";
 export type { ButtonVariantProps } from "./buttons/button-variants";
@@ -9,6 +11,7 @@ export { memberSwatch, memberTint } from "./display/member-tint";
 export { Kbd } from "./display/Kbd";
 export { Toaster } from "./feedback/Toaster";
 export { inputClasses } from "./forms/input-classes";
+export { noAutofill } from "./forms/no-autofill";
 export { TextField } from "./forms/TextField";
 export { landingHead } from "./landing/landing-head";
 export type { LandingShot, LandingShots } from "./landing/landing-shot";

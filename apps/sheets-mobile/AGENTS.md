@@ -23,7 +23,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 - The formula engine, cell formats, geometry and formula picking are copies of the web app's files. `features/shared.test.ts` fails when they drift. Change both together; `formulas/cases.json` is also the contract with the desktop engine.
 - Values are never stored. The grid computes them with `features/formulas` and draws only the rows and columns in view (`features/grid/viewport.ts`).
 - The server is `EXPO_PUBLIC_SHEETS_URL`, else `https://sheets.soroi.dev`.
-- Sign-in uses PKCE: the app opens `/mobile` in the system browser, the person picks a workspace, the app gets a one-time code back on `soroisheets://connect` (Expo Go: `exp://…/--/connect`) and swaps it with the verifier at `POST /api/mobile/token`. The token (`ss_…`, scope `sheets`, the desktop app's kind) is bound to that workspace, lives only in SecureStore and never goes in a URL. A 401 or 403 signs the phone out, deletes its copy and the welcome screen says the access ended.
+- Sign-in uses PKCE: the app opens `/mobile` in the system browser, the person picks a workspace, the app gets a one-time code back on `soroisheets://connect` (Expo Go, only with a local server: `exp://…/--/connect`) and swaps it with the verifier at `POST /api/mobile/token`. The token (`ss_…`, scope `sheets`, the desktop app's kind) is bound to that workspace, lives only in SecureStore and never goes in a URL. A 401 or 403 signs the phone out, deletes its copy and the welcome screen says the access ended.
 
 ## Editing
 

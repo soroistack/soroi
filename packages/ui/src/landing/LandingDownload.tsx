@@ -6,7 +6,6 @@ import { installCommands } from "./install-commands";
 import { InstallCommand } from "./InstallCommand";
 import { landingContent } from "./landing-content";
 
-// Every version of the app in one place. An app that is only on the web has no such section.
 export function LandingDownload({ app, signInHref }: { app: LandingAppId; signInHref: string }) {
   const desktopPackage = desktopApps[app];
   if (!desktopPackage) return null;

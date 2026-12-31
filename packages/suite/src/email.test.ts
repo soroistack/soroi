@@ -26,7 +26,7 @@ test("text from people cannot add HTML or a line of its own", () => {
     app: "Soroi",
     subject: evil,
     mark: evil,
-    body: [evil, { text: evil }, { quote: evil }, { facts: [[evil, evil]] }, { button: evil, url }, { link: evil, url }],
+    body: [evil, { text: evil }, { quote: evil }, { facts: [[evil, evil]] }, { list: [{ label: evil, url, note: evil }] }, { button: evil, url }, { link: evil, url }],
   });
   assert.doesNotMatch(html, /<img/);
   assert.doesNotMatch(subject, /\n/);

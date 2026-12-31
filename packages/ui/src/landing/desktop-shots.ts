@@ -1,5 +1,6 @@
 import type { LandingAppId } from "./landing-content";
 
+import chat from "./desktop-shots/chat.webp?url";
 import dayglass from "./desktop-shots/dayglass.webp?url";
 import docs from "./desktop-shots/docs.webp?url";
 import notes from "./desktop-shots/notes.webp?url";
@@ -19,5 +20,6 @@ export const desktopShots: Partial<Record<LandingAppId, DesktopShot>> = {
   secrets: { src: secrets, alt: "Secrets on the desktop: a login with its one-time code", width: 1600, height: 1024 },
   time: { src: time, alt: "Time on the desktop: a running timer and today's entries", width: 1600, height: 1000 },
   photos: { src: photos, alt: "Photos on the desktop: a backup of two folders", width: 1600, height: 1000 },
+  chat: { src: chat, alt: "Chat on the desktop: a channel next to the list of channels and direct messages", width: 1600, height: 1058 },
   calendar: { src: dayglass, alt: "Dayglass on the desktop: a month and the events of the picked day", width: 1600, height: 1058 },
 };

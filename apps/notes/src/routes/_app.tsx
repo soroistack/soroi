@@ -6,7 +6,6 @@ import { AppShell } from "~/features/shell/components/AppShell";
 import { accountLoginUrl, accountUrl } from "~/platform/account-links";
 
 // Signed-out visitors go to the Soroi Account login, except at "/": there they see the landing page.
-// "/?about=1" shows it to everyone, so links to the downloads also work when signed in.
 // The shell and the pages under it render only with a session. A person with no workspace
 // gets in only when a page is shared with them.
 export const Route = createFileRoute("/_app")({

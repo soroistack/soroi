@@ -24,5 +24,6 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 - Admin status alone never gives a vault key. Admins manage access to vaults they cannot open, so team vault names stay plain.
 - `project_access` rows are never deleted. A revoke sets `revokedAt`. The rotation list depends on this history.
 - `activity` is append-only and has no foreign keys to projects, items or users.
+- Error reports hold the text of clicked buttons and links. Put `data-private` on anything clickable that shows item data, such as a name.
 - User ids have no foreign key to `auth.users`, so the access history outlives a deleted account.
 - A change to a sealed format needs a new version prefix and test vectors in `packages/secrets-crypto`. The desktop app (Rust) and the phone app read the same formats.

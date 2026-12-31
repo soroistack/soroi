@@ -2,7 +2,7 @@ export type SuiteAppId =
   | "account"
   | "git"
   | "deploy"
-  | "errors"
+  | "monitor"
   | "analytics"
   | "translate"
   | "secrets"
@@ -14,7 +14,6 @@ export type SuiteAppId =
   | "docs"
   | "files"
   | "pdf"
-  | "slides"
   | "sheets"
   | "photos"
   | "split"
@@ -22,6 +21,8 @@ export type SuiteAppId =
   | "time"
   | "chat"
   | "support"
+  | "send"
+  | "apis"
   | "meet";
 
 export type SuiteApp = {
@@ -44,7 +45,7 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
   "translate",
   "secrets",
   "analytics",
-  "errors",
+  "monitor",
   "design",
   "git",
   "posts",
@@ -56,11 +57,11 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
   "map",
   "time",
   "chat",
-  "slides",
+  "support",
   "meet",
+  "apis",
 ]);
 
-// The web apps with a desktop version, and its package name in the soroi-desktop repo.
 export const desktopApps: Partial<Record<SuiteAppId, string>> = {
   notes: "soroi-notes",
   calendar: "dayglass",
@@ -70,9 +71,9 @@ export const desktopApps: Partial<Record<SuiteAppId, string>> = {
   photos: "soroi-photos",
   time: "soroi-time",
   secrets: "soroi-secrets",
+  chat: "soroi-chat",
 };
 
-/** The id of a desktop package on desktop.soroi.dev, in install.sh and in the AUR. */
 export function desktopId(desktopPackage: string) {
   return desktopPackage.replace(/^soroi-/, "");
 }
@@ -80,7 +81,7 @@ export function desktopId(desktopPackage: string) {
 export const suiteApps: SuiteApp[] = [
   { id: "git", name: "Git", job: "Repositories and merge requests", subdomain: "git", devPort: 3005, accountDatabase: "reader" },
   { id: "deploy", name: "Deploy", job: "Servers and deploys", subdomain: "deploy", devPort: 3010, accountDatabase: "reader" },
-  { id: "errors", name: "Monitor", job: "Errors, uptime and status pages", subdomain: "errors", devPort: 3060, accountDatabase: "tenant" },
+  { id: "monitor", name: "Monitor", job: "Errors, uptime and status pages", subdomain: "monitor", devPort: 3060, accountDatabase: "tenant" },
   { id: "analytics", name: "Analytics", job: "Website traffic", subdomain: "analytics", devPort: 3014, accountDatabase: "reader" },
   { id: "translate", name: "Translate", job: "App texts in every language", subdomain: "translate", devPort: 3055, accountDatabase: "tenant" },
   { id: "secrets", name: "Secrets", job: "Team secrets", subdomain: "secrets", devPort: 3086, accountDatabase: "tenant" },
@@ -92,7 +93,6 @@ export const suiteApps: SuiteApp[] = [
   { id: "docs", name: "Docs", job: "Documents on real pages", subdomain: "docs", devPort: 3145, accountDatabase: "tenant" },
   { id: "files", name: "Files", job: "Files and folders you share", subdomain: "files", devPort: 3225, accountDatabase: "tenant" },
   { id: "pdf", name: "PDF", job: "Read, mark up and fill in PDFs", subdomain: "pdf", devPort: 3245, accountDatabase: "tenant" },
-  { id: "slides", name: "Slides", job: "Slide decks", subdomain: "slides", devPort: 3185, accountDatabase: "tenant" },
   { id: "sheets", name: "Sheets", job: "Spreadsheets", subdomain: "sheets", devPort: 3150, accountDatabase: "tenant" },
   { id: "photos", name: "Photos", job: "Photos and videos", subdomain: "photos", devPort: 3140, accountDatabase: "tenant" },
   { id: "split", name: "Split", job: "Shared expenses", subdomain: "split", devPort: 3160, accountDatabase: "tenant" },
@@ -100,6 +100,8 @@ export const suiteApps: SuiteApp[] = [
   { id: "time", name: "Time", job: "Time tracking", subdomain: "time", devPort: 3165, accountDatabase: "tenant" },
   { id: "chat", name: "Chat", job: "Team chat", subdomain: "chat", devPort: 3205, accountDatabase: "tenant" },
   { id: "support", name: "Support", job: "Customer questions", subdomain: "support", devPort: 3220, accountDatabase: "tenant" },
+  { id: "send", name: "Send", job: "E-mail from your apps", subdomain: "send", devPort: 3255, accountDatabase: "tenant" },
+  { id: "apis", name: "APIs", job: "API docs for your team and the public", subdomain: "apis", devPort: 3265, accountDatabase: "tenant" },
   { id: "meet", name: "Meet", job: "Video meetings", subdomain: "meet", devPort: 3235, accountDatabase: "tenant" },
   { id: "account", name: "Account", job: "Profile, workspaces and sessions", subdomain: "account", devPort: 3075 },
 ];

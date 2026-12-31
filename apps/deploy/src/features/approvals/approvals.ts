@@ -1,7 +1,9 @@
-import type { StoredActor } from "~/features/operations/operations";
+import type { Plan, StoredActor } from "~/features/operations/operations";
 
 // How often the approvals list and the nav count check for new plans.
 export const PENDING_REFETCH_MS = 15_000;
+
+export const HISTORY_PAGE_SIZE = 20;
 
 const euros = new Intl.NumberFormat("en-IE", {
   style: "currency",
@@ -69,6 +71,23 @@ export function formatUtc(date: Date) {
   return `${utc.format(date)} UTC`;
 }
 
+// What became of a plan's approval, e.g. "Approved" and "by Kaarel, 24 Dec 2026, 18:02 UTC".
+export function describeReview(
+  plan: Pick<Plan, "review"> & { reviewerName: string | null },
+) {
+  const { review, reviewerName } = plan;
+  if (!review) {
+    return { label: "Expired", detail: "nobody answered in time" };
+  }
+  const by = review.userId
+    ? `by ${reviewerName ?? "a former member"}`
+    : "automatically";
+  return {
+    label: review.approved ? "Approved" : "Rejected",
+    detail: `${by}, ${formatUtc(review.at)}`,
+  };
+}
+
 // "12:04" for minutes and seconds left. Zero when the time passed.
 export function formatCountdown(msLeft: number) {
   const seconds = Math.max(0, Math.floor(msLeft / 1000));
@@ -89,6 +108,18 @@ export function actorKey(actor: StoredActor) {
   }
 }
 
+// The waiting list, newest first, with the plans that this tab approved and still runs. Without
+// them a refresh in the middle of a run takes away the row and its open dialog.
+export function withRunningPlans<T extends { id: string; createdAt: Date }>(
+  pending: readonly T[],
+  running: readonly T[],
+) {
+  const waiting = new Set(pending.map((plan) => plan.id));
+  return [...pending, ...running.filter((plan) => !waiting.has(plan.id))].sort(
+    (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+  );
+}
+
 // Pending plans of the same operation from the same actor, e.g. an agent's 11 "Run images from
 // CI" plans. Groups keep the list's order: a group sits where its newest plan is.
 export function groupPendingPlans<
@@ -102,14 +133,4 @@ export function groupPendingPlans<
     else groups.set(key, { key, plans: [plan] });
   }
   return [...groups.values()];
-}
-
-// What one confirmation approves: destructive plans are left out and approved one at a time.
-export function splitForBatchApprove<T extends { destructive: boolean }>(
-  plans: readonly T[],
-) {
-  return {
-    approvable: plans.filter((plan) => !plan.destructive),
-    destructive: plans.filter((plan) => plan.destructive),
-  };
 }
