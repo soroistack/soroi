@@ -17,7 +17,7 @@ export function ExpenseDialog({
   onClose: () => void;
 }) {
   const form = useExpenseForm(group, entry);
-  const { save, baseRevision } = useSaveEntry(group.id, entry, onClose);
+  const { save, baseRevision, newId } = useSaveEntry(group.id, entry, onClose);
   const remove = useDeleteEntry(group.id, onClose);
 
   return (
@@ -29,6 +29,7 @@ export function ExpenseDialog({
           if (form.problem || !form.total) return;
           save.mutate({
             groupId: group.id,
+            id: newId,
             entryId: entry?.id,
             baseRevision,
             kind: "expense",
