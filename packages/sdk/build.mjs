@@ -34,7 +34,7 @@ await build({
   },
 });
 
-// The script-tag build that Soroi Errors serves as /hibi.js. It is not in the npm package.
+// The script-tag build that Soroi Monitor serves as /monitor.js. It is not in the npm package.
 await build({
   bundle: true,
   format: "iife",
@@ -42,6 +42,6 @@ await build({
   minify: true,
   platform: "browser",
   entryPoints: ["src/errors/script.ts"],
-  outfile: "script/hibi.js",
+  outfile: "script/monitor.js",
   logLevel: "warning",
 });

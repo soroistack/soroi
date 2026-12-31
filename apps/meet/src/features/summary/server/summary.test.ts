@@ -108,7 +108,7 @@ async function ask(meeting: Meeting, name: string, user: User | null = null) {
   const room = rooms.get(meeting.id) ?? new Set();
   rooms.set(meeting.id, room);
   return {
-    ticket: joined.ticket,
+    ticket: joined.ticket ?? "",
     connect: () => room.add(joined.identity),
     leave: () => room.delete(joined.identity),
   };

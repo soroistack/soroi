@@ -4,6 +4,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
+import { FeedbackExample } from "~/features/feedback/components/FeedbackExample";
 import { SettingsSection } from "~/features/workspaces/components/SettingsSection";
 import { useTRPC } from "~/platform/trpc-client";
 import { FormError } from "~/ui/FormError";
@@ -30,8 +31,7 @@ export function FeedbackSettings({ teams }: { teams: Team[] }) {
     >
       {projects.length === 0 ? (
         <p className="text-fg-muted text-sm">
-          No projects yet. A project is an SDK key with Errors or Issues, made
-          in Soroi Deploy.
+          No projects yet. A project is an SDK key with Errors or Issues.
         </p>
       ) : (
         <ul className={`${panel} py-1`}>
@@ -68,6 +68,7 @@ export function FeedbackSettings({ teams }: { teams: Team[] }) {
         </ul>
       )}
       <FormError message={setTeam.error?.message ?? ""} />
+      <FeedbackExample />
     </SettingsSection>
   );
 }

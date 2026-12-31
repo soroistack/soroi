@@ -47,7 +47,9 @@ export function ApprovalDetail({ planId }: { planId: string }) {
         actions={<ApprovalActions plan={plan} />}
       />
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <PlanStatusBadge status={plan.status} />
+        {plan.status === "pending" || plan.review?.approved ? (
+          <PlanStatusBadge status={plan.status} />
+        ) : null}
         <PlanActorBadge actor={plan.actor} agentNames={agentNames} />
         {plan.destructive ? <Badge tone="danger">Destructive</Badge> : null}
         {plan.paid ? <Badge tone="flare">Paid</Badge> : null}

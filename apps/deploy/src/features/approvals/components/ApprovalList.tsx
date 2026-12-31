@@ -7,9 +7,12 @@ import {
   describePlanActor,
   groupPendingPlans,
   PENDING_REFETCH_MS,
+  withRunningPlans,
 } from "~/features/approvals/approvals";
 import { ApprovalBatchBar } from "~/features/approvals/components/ApprovalBatchBar";
+import { ApprovalHistory } from "~/features/approvals/components/ApprovalHistory";
 import { ApprovalRow } from "~/features/approvals/components/ApprovalRow";
+import { useRunningPlans } from "~/features/approvals/components/use-approval-run";
 import { useBatchApprove } from "~/features/approvals/components/use-batch-approve";
 import { useTRPC } from "~/platform/trpc-client";
 import { Checkbox } from "~/ui/Checkbox";
@@ -20,7 +23,7 @@ import { PageHeader } from "~/ui/PageHeader";
 
 export function ApprovalList() {
   const trpc = useTRPC();
-  const { data: plans } = useSuspenseQuery(
+  const { data: pending } = useSuspenseQuery(
     trpc.operations.listPending.queryOptions(undefined, {
       refetchInterval: PENDING_REFETCH_MS,
     }),
@@ -28,6 +31,7 @@ export function ApprovalList() {
   const { data: agentNames } = useSuspenseQuery(
     trpc.mcp.agentNames.queryOptions(),
   );
+  const plans = withRunningPlans(pending, useRunningPlans());
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   // Plans that left the list (approved elsewhere, expired) drop out of the selection.
   const selected = plans.filter((plan) => checked.has(plan.id));
@@ -35,7 +39,10 @@ export function ApprovalList() {
   const approve = useBatchApprove();
   useResumeAfterReauth<{ planIds: string[] }>(
     trpc.operations.approveMany.mutationKey(),
-    (input) => void approve(input.planIds).catch(() => undefined),
+    (input) =>
+      void approve(
+        plans.filter((plan) => input.planIds.includes(plan.id)),
+      ).catch(() => undefined),
   );
 
   function toggle(ids: string[], on: boolean) {
@@ -68,9 +75,16 @@ export function ApprovalList() {
           />
         ) : (
           <>
-            {selected.length > 0 ? (
+            {plans.length > 1 || selected.length > 0 ? (
               <ApprovalBatchBar
                 plans={selected}
+                waiting={plans.length}
+                onSelectAll={(on) =>
+                  toggle(
+                    plans.map((plan) => plan.id),
+                    on,
+                  )
+                }
                 approve={approve}
                 onDone={() => setChecked(new Set())}
               />
@@ -83,7 +97,7 @@ export function ApprovalList() {
                   return (
                     <motion.li
                       key={group.key}
-                      layout
+                      layout="position"
                       variants={listItem}
                       initial="hidden"
                       animate="visible"
@@ -132,6 +146,7 @@ export function ApprovalList() {
           </>
         )}
       </GlassPanel>
+      <ApprovalHistory />
     </div>
   );
 }

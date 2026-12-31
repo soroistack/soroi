@@ -7,6 +7,7 @@ import { ChevronRight } from "lucide-react";
 import { Backlinks } from "~/features/pages/components/Backlinks";
 import { DeletePageButton } from "~/features/pages/components/DeletePageButton";
 import { FormatBar } from "~/features/pages/components/FormatBar";
+import { FromFilesButton } from "~/features/pages/components/FromFilesButton";
 import { ImageButton } from "~/features/pages/components/ImageButton";
 import { PageBody } from "~/features/pages/components/PageBody";
 import { PlanButton } from "~/features/pages/components/PlanButton";
@@ -73,6 +74,7 @@ export function PageScreen({ data }: { data: PageData }) {
             />
           )}
           <ImageButton editor={editor} pageId={page.id} />
+          {guest ? null : <FromFilesButton editor={editor} pageId={page.id} />}
           <ShareButton
             pageId={page.id}
             shareId={page.shareId}

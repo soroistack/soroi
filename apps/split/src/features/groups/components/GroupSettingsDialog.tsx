@@ -173,7 +173,7 @@ export function GroupSettingsDialog({
         <GroupMethodField groupId={group.id} />
       ) : null}
 
-      <div className="border-line flex items-center justify-between gap-4 border-t pt-4">
+      <div className="border-line flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-4">
         <ConfirmButton
           variant="ghost"
           confirmLabel="Delete group and all expenses"
@@ -183,7 +183,7 @@ export function GroupSettingsDialog({
           <Trash2 />
           Delete group
         </ConfirmButton>
-        <Button variant="primary" onClick={onClose}>
+        <Button variant="primary" className="ml-auto" onClick={onClose}>
           Done
         </Button>
       </div>

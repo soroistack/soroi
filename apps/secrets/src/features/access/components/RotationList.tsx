@@ -98,6 +98,7 @@ export function RotationList({
                   )}
                   <div className="flex min-w-3/4 flex-1 flex-col sm:min-w-0">
                     <Link
+                      data-private
                       to="/p/$projectId"
                       params={{ projectId: item.projectId }}
                       hash={`item-${item.itemId}`}

@@ -26,6 +26,7 @@ import {
   executePlan,
   getPlan,
   listPendingPlans,
+  listReviewedPlans,
   planOperation,
   rejectPlan,
   runOperation,
@@ -339,6 +340,72 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
     expect(executions.get(planned.plan.id)).toBe(1);
   });
 
+  it("lists decided plans and expired agent plans as history", async () => {
+    const { workspace, actor, user: member } = await createMember();
+    const stranger = await createMember();
+    const agent: Actor = {
+      type: "mcp",
+      userId: member.id,
+      tokenId: randomUUID(),
+      scope: "write",
+      spendCapCents: 0,
+    };
+    const planDelete = async (by: Actor, server: string) =>
+      (
+        await mustPlan({
+          workspace,
+          actor: by,
+          operation: "test.delete",
+          input: { server },
+        })
+      ).plan.id;
+    const approved = await planDelete(agent, "approved");
+    await approvePlan(db, { planId: approved, workspace, user: member });
+    const rejected = await planDelete(agent, "rejected");
+    await rejectPlan(db, { planId: rejected, workspace, user: member });
+    const unanswered = await planDelete(agent, "unanswered");
+    const closedDialog = await planDelete(actor, "closed dialog");
+    for (const planId of [unanswered, closedDialog]) {
+      await db
+        .update(OperationPlan)
+        .set({ expiresAt: new Date(Date.now() - 1000) })
+        .where(eq(OperationPlan.id, planId));
+    }
+    await planDelete(agent, "still waiting");
+    await runOperation(
+      db,
+      {
+        workspace,
+        actor,
+        operation: "test.rename_workspace",
+        input: { name: "Automatic" },
+      },
+      deps,
+    );
+
+    const first = await listReviewedPlans(db, workspace.id, { limit: 2 });
+    expect(first.items).toMatchObject([
+      { id: unanswered, status: "expired", review: null, reviewerName: null },
+      {
+        id: rejected,
+        review: { approved: false, userId: member.id },
+        reviewerName: "Test",
+      },
+    ]);
+    const second = await listReviewedPlans(db, workspace.id, {
+      limit: 2,
+      cursor: first.nextCursor,
+    });
+    expect(second).toMatchObject({
+      items: [{ id: approved, review: { approved: true, userId: member.id } }],
+      nextCursor: null,
+    });
+    const foreign = await listReviewedPlans(db, stranger.workspace.id, {
+      limit: 20,
+    });
+    expect(foreign.items).toEqual([]);
+  });
+
   it("rejects a pending plan", async () => {
     const { workspace, actor, user: member } = await createMember();
     const planned = await mustPlan({
@@ -385,7 +452,7 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
           input: { cents: 500 },
         })
       ).plan.id;
-    const [a, b, c] = [await planBuy(), await planBuy(), await planBuy()];
+    const [a, b] = [await planBuy(), await planBuy()];
     const destructive = (
       await mustPlan({
         workspace: owner.workspace,
@@ -404,17 +471,6 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
     ).plan.id;
     const statusOf = async (planId: string) => (await planRow(planId)).status;
 
-    // A destructive plan refuses the whole batch, so nothing is approved.
-    expect(
-      await decidePlans(db, {
-        decision: "approve",
-        planIds: [a, destructive],
-        workspace: owner.workspace,
-        user: owner.user,
-      }),
-    ).toMatchObject({ ok: false, reason: "destructive" });
-    expect(await statusOf(a)).toBe("pending");
-
     // A person outside the workspace gets nothing.
     expect(
       await decidePlans(db, {
@@ -428,7 +484,7 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
 
     const decided = await decidePlans(db, {
       decision: "approve",
-      planIds: [a, b, c, b, foreign],
+      planIds: [a, b, destructive, b, foreign],
       workspace: owner.workspace,
       user: owner.user,
     });
@@ -437,12 +493,12 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
       [
         [a, true],
         [b, true],
-        [c, true],
+        [destructive, true],
         [foreign, false],
       ],
     );
     expect(await statusOf(foreign)).toBe("pending");
-    for (const planId of [a, b, c]) {
+    for (const planId of [a, b, destructive]) {
       const row = await planRow(planId);
       expect(row).toMatchObject({
         status: "approved",
@@ -451,7 +507,7 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
       });
     }
     const approvals = (
-      await Promise.all([a, b, c].map((planId) => auditFor(planId)))
+      await Promise.all([a, b, destructive].map((planId) => auditFor(planId)))
     )
       .flat()
       .filter((event) => event.type === "operation.approved");
@@ -473,7 +529,6 @@ describe.skipIf(!databaseUrl)("operations engine (database)", () => {
       ),
     ).toMatchObject({ ok: true, plan: { status: "executed" } });
 
-    // Reject takes destructive plans too.
     const rejected = await decidePlans(db, {
       decision: "reject",
       planIds: [destructive, b],

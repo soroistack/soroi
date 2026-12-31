@@ -1,10 +1,5 @@
 import { apps } from "~/features/catalog/apps";
 
-// Planned apps have no logo or accent yet. These keep them apart from the built apps' hues.
-const plannedAccents: Record<string, string> = {
-  mail: "oklch(0.74 0.15 128)",
-};
-
 export function flowApp(id: string) {
   const app = apps.find((entry) => entry.id === id);
   if (!app) throw new Error(`No app ${id}`);
@@ -14,7 +9,7 @@ export function flowApp(id: string) {
   }
   return {
     shortName,
-    accent: plannedAccents[id] ?? "var(--fg-subtle)",
+    accent: "var(--fg-subtle)",
     logo: undefined,
     Icon: app.icon,
   };
