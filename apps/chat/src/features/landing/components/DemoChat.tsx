@@ -1,20 +1,19 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { InWorkspace } from "~/features/landing/components/InWorkspace";
 import { demoBackend } from "~/features/landing/demo-backend";
-import { ReceiveContext } from "~/features/landing/receive-context";
-import { TRPCProvider } from "~/platform/trpc-client";
+import { DemoContext } from "~/features/landing/demo-context";
+import { cafe, family } from "~/features/landing/demo-messages";
 
-// Gives the app's own components a workspace that lives in this browser tab.
+// Gives the page two workspaces that live in this browser tab. The café is the open one.
 export function DemoChat({ children }: { children: ReactNode }) {
-  const [{ queryClient, trpcClient, receive }] = useState(demoBackend);
+  const [backends] = useState(() => ({
+    cafe: demoBackend(cafe),
+    family: demoBackend(family),
+  }));
   return (
-    <QueryClientProvider client={queryClient}>
-      <TRPCProvider queryClient={queryClient} trpcClient={trpcClient}>
-        <ReceiveContext.Provider value={receive}>
-          {children}
-        </ReceiveContext.Provider>
-      </TRPCProvider>
-    </QueryClientProvider>
+    <DemoContext.Provider value={backends}>
+      <InWorkspace backend={backends.cafe}>{children}</InWorkspace>
+    </DemoContext.Provider>
   );
 }

@@ -1,14 +1,30 @@
 import { useRef, useState } from "react";
-import { TrailHero, TrailReplay, TrailWord, useFrames } from "@soroi/ui";
-import { Hash } from "lucide-react";
+import {
+  Avatar,
+  TrailHero,
+  TrailReplay,
+  TrailWord,
+  useFrames,
+} from "@soroi/ui";
+import { ArrowRight, Hash } from "lucide-react";
 import { ComposerFace } from "~/features/landing/components/ComposerFace";
 import { ComposerTools } from "~/features/landing/components/ComposerTools";
+import { HeroBar } from "~/features/landing/components/HeroBar";
 import { HeroLine } from "~/features/landing/components/HeroLine";
-import { HeroMention } from "~/features/landing/components/HeroMention";
-import { RasmusCard } from "~/features/landing/components/RasmusCard";
+import { HeroList } from "~/features/landing/components/HeroList";
+import { InWorkspace } from "~/features/landing/components/InWorkspace";
+import { useDemo } from "~/features/landing/demo-context";
 import {
-  demoMessages,
+  aino,
+  cafe,
+  cafeMessages,
+  family,
+  heroHomeMessages,
+  jaan,
   KITCHEN,
+  LIIS_ANSWERS,
+  mari,
+  oskar,
   QUESTION,
   rasmus,
   REPLIES,
@@ -20,8 +36,10 @@ import { MessageItem } from "~/features/messages/components/MessageItem";
 const count = (n: number) => `${n} ${n === 1 ? "reply" : "replies"}`;
 
 export function HeroDemo({ signInHref }: { signInHref: string }) {
+  const demo = useDemo();
   const stage = useRef<HTMLDivElement>(null);
-  const [messages] = useState(() => demoMessages());
+  const [work] = useState(cafeMessages);
+  const [home] = useState(heroHomeMessages);
   const film = useFrames({
     frames: heroFrames,
     still: heroFrames.length - 1,
@@ -29,12 +47,8 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
     stage,
   });
   const { scene } = heroFrames[film.index]!;
-  const channel = messages.filter(
-    (m) => m.channelId === KITCHEN && !m.parentId,
-  );
-  const before = channel.filter((m) => m.seq < 103);
-  const after = channel.find((m) => m.seq > 103)!;
-  const { root, replies } = threadOf(messages, QUESTION);
+  const before = work.filter((m) => m.channelId === KITCHEN && m.seq < 103);
+  const { root } = threadOf(work, QUESTION);
   const [eyes, tick] = root.reactions;
   const question = {
     ...root,
@@ -45,110 +59,162 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
         : []),
     ],
   };
-  const threaded = scene.replies > 0;
-  const named = scene.replies > 2;
+  const [skates, saturday, soup, answer] = home;
   return (
     <TrailHero
       title={
         <>
-          Take it to the <TrailWord>thread</TrailWord>
+          One chat for work and <TrailWord>home</TrailWord>
         </>
       }
-      lead="Team chat for your workspace. A question and all its answers take up one message in the channel."
+      lead="Channels and threads with your team, private messages with your family. Each has its own workspace, and you have one login."
       signInHref={signInHref}
-      shown={[
-        ...(threaded ? ["hub", "thread"] : []),
-        ...(named ? [rasmus.userId] : []),
-      ]}
+      shown={scene.home ? ["hub", "home"] : []}
     >
       <div
         ref={stage}
         role="img"
-        aria-label="Liis asks in the channel #kitchen if a kringel for 40 can be ready on Saturday. The answers come in a thread, Rasmus is mentioned there and offers to drive, and the question gets three ticks. The channel shows one message with 5 replies."
+        aria-label="Liis asks in the café channel #kitchen if a kringel for 40 can be ready on Saturday, and gets 5 replies and three ticks. Then the top line says that there is 1 unread chat in Tamm family. It opens: her son Oskar asks when she is home, and Liis answers."
       >
         <div inert className="chat-desk">
-          <div className="chat-hub rounded-panel bg-surface shadow-menu flex flex-col">
-            <p className="flex h-14 items-center gap-2 px-4">
-              <Hash className="text-fg-subtle size-5 shrink-0" />
-              <span className="font-display text-base font-medium tracking-tight">
-                kitchen
-              </span>
-            </p>
-            <div className="flex flex-1 flex-col pb-4">
-              {before.map((message) => (
-                <MessageItem
-                  key={message.id}
-                  message={message}
-                  compact={false}
-                />
-              ))}
-              <HeroLine shown={scene.asked}>
-                <div
-                  data-quiet={!scene.seen || undefined}
-                  className="chat-question"
-                >
-                  <MessageItem message={question} compact={false} inThread />
-                </div>
-              </HeroLine>
-              <HeroLine shown={threaded}>
-                <p data-link="thread" className="chat-replies text-sm">
-                  <span className="trail-link">
-                    <span className="grid *:col-start-1 *:row-start-1">
-                      <span className="invisible">{count(REPLIES)}</span>
-                      <span>{count(Math.max(scene.replies, 1))}</span>
-                    </span>
+          <div className="chat-hub rounded-panel bg-surface shadow-menu overflow-hidden">
+            <HeroBar workspace={cafe.name}>
+              <div
+                data-link="home"
+                data-shown={scene.news || undefined}
+                className="chat-news text-fg-muted flex h-8 items-center gap-1.5"
+              >
+                <span className="truncate">
+                  1 unread<span className="max-sm:hidden"> chat</span> in{" "}
+                  <span className="text-fg font-medium">{family.name}</span>
+                </span>
+                <ArrowRight className="size-3.5 shrink-0" />
+              </div>
+            </HeroBar>
+            <div className="chat-hero-body">
+              <HeroList
+                channels={[
+                  { name: "general" },
+                  { name: "kitchen", open: true },
+                  { name: "orders", unread: true },
+                  { name: "shifts" },
+                ]}
+                directs={[
+                  { name: mari.name, person: mari },
+                  { name: rasmus.name, person: rasmus },
+                ]}
+              />
+              <div className="flex min-w-0 flex-col">
+                <p className="flex h-14 items-center gap-2 px-4">
+                  <Hash className="text-fg-subtle size-5 shrink-0" />
+                  <span className="font-display text-base font-medium tracking-tight">
+                    kitchen
                   </span>
                 </p>
-              </HeroLine>
-              <HeroLine shown={scene.movedOn}>
-                <MessageItem message={after} compact={false} />
-              </HeroLine>
-            </div>
-            <div className="px-4 pb-4">
-              <ComposerFace
-                placeholder="Message #kitchen"
-                text={QUESTION_TEXT.slice(0, scene.typed)}
-                longest={QUESTION_TEXT}
-                tools={<ComposerTools />}
-              />
+                <div className="flex flex-1 flex-col pb-4">
+                  {before.map((message) => (
+                    <MessageItem
+                      key={message.id}
+                      message={message}
+                      compact={false}
+                    />
+                  ))}
+                  <HeroLine shown={scene.asked}>
+                    <div
+                      data-quiet={!scene.seen || undefined}
+                      className="chat-question"
+                    >
+                      <MessageItem
+                        message={question}
+                        compact={false}
+                        inThread
+                      />
+                    </div>
+                  </HeroLine>
+                  <HeroLine shown={scene.replies > 0}>
+                    <p className="chat-replies text-caption text-accent font-semibold tabular-nums">
+                      {count(Math.min(Math.max(scene.replies, 1), REPLIES))}
+                    </p>
+                  </HeroLine>
+                </div>
+                <div className="px-4 pb-4">
+                  <ComposerFace
+                    placeholder="Message #kitchen"
+                    text={QUESTION_TEXT.slice(0, scene.typed)}
+                    longest={QUESTION_TEXT}
+                    tools={<ComposerTools />}
+                  />
+                </div>
+              </div>
             </div>
           </div>
           <div data-sheet="hub" className="chat-side">
             <div
-              data-sheet="thread"
-              data-out={threaded || undefined}
+              data-sheet="home"
+              data-out={scene.home || undefined}
               className="trail-sheet"
             >
-              <div className="rounded-panel bg-surface shadow-menu flex flex-col pb-5">
-                <p className="font-display flex h-14 items-center px-4 text-base font-medium tracking-tight">
-                  Thread
-                </p>
-                <MessageItem message={question} compact={false} inThread />
-                <p className="text-fg-subtle text-2xs px-4 pt-2">
-                  {count(Math.max(scene.replies, 1))}
-                </p>
-                {replies.map((reply, i) => (
-                  <HeroLine key={reply.id} shown={i < scene.replies}>
-                    {i === 2 ? (
-                      <HeroMention message={reply} />
-                    ) : (
-                      <MessageItem message={reply} compact={false} inThread />
-                    )}
-                  </HeroLine>
-                ))}
-              </div>
+              <InWorkspace backend={demo.family}>
+                <div className="rounded-panel bg-surface shadow-menu overflow-hidden">
+                  <HeroBar workspace={family.name} />
+                  <div className="chat-hero-body">
+                    <HeroList
+                      channels={[{ name: "general" }, { name: "summer-house" }]}
+                      directs={[
+                        { name: oskar.name, person: oskar, open: true },
+                        { name: jaan.name, person: jaan },
+                        { name: aino.name, person: aino },
+                      ]}
+                    />
+                    <div className="flex min-w-0 flex-col">
+                      <p className="flex h-14 items-center gap-2 px-4">
+                        <Avatar
+                          name={oskar.name}
+                          email={oskar.email}
+                          color={oskar.color}
+                        />
+                        <span className="font-display text-base font-medium tracking-tight">
+                          {oskar.name}
+                        </span>
+                      </p>
+                      <div className="flex flex-1 flex-col pb-4">
+                        {[skates, saturday, soup].map((message) => (
+                          <MessageItem
+                            key={message.id}
+                            message={message}
+                            compact={false}
+                          />
+                        ))}
+                        <HeroLine shown={scene.sent}>
+                          <div
+                            data-quiet={!scene.loved || undefined}
+                            className="chat-question"
+                          >
+                            <MessageItem message={answer} compact={false} />
+                          </div>
+                        </HeroLine>
+                      </div>
+                      <div className="px-4 pb-4">
+                        <ComposerFace
+                          placeholder={`Message ${oskar.name}`}
+                          text={LIIS_ANSWERS.slice(0, scene.answered)}
+                          longest={LIIS_ANSWERS}
+                          tools={
+                            <span className="flex min-w-0 items-center overflow-hidden">
+                              <ComposerTools />
+                            </span>
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </InWorkspace>
             </div>
-          </div>
-          <div
-            data-sheet={rasmus.userId}
-            data-out={named || undefined}
-            className="trail-sheet chat-rasmus"
-          >
-            <RasmusCard mention={replies[2]!} written={scene.answered} />
           </div>
         </div>
       </div>
-      <TrailReplay film={film} again="Ask it again" />
+      <TrailReplay film={film} again="Play it again" />
     </TrailHero>
   );
 }

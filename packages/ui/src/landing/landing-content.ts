@@ -429,10 +429,10 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   chat: {
-    title: "Take it to the thread",
-    lead: "Team chat for your workspace. A question and all its answers take up one message in the channel.",
+    title: "One chat for work and home",
+    lead: "Channels and threads with your team, private messages with your family. Each has its own workspace, and you have one login.",
     description:
-      "Soroi Chat is team chat for your Soroi workspace: channels, direct messages, threads, mentions and files, live in the browser.",
+      "Soroi Chat is one chat for your team and your family: channels, threads, direct messages, photos and files, with a workspace for each and one login.",
     mainAlt: "A channel in Soroi Chat with messages, a thread and the list of channels",
     features: [
       ["Channels", "One channel per topic. Anyone in the workspace can find and join it."],

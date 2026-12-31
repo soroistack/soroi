@@ -50,10 +50,34 @@
     height: 39rem;
   }
 
-  .chat-unread {
+  .chat-workspaces,
+  .chat-direct {
     display: flex;
     flex-direction: column;
-    height: 38rem;
+    height: 40rem;
+  }
+
+  .chat-pane {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .chat-hero-list {
+    display: none;
+  }
+
+  .chat-news {
+    transition: opacity 200ms ease-out;
+  }
+
+  .chat-news:not([data-shown]) {
+    opacity: 0;
+  }
+
+  .chat-shot-home {
+    display: none;
   }
 
   .chat-orders {
@@ -79,10 +103,24 @@
       left: 3rem;
     }
 
-    .chat-unread {
+    .chat-workspaces,
+    .chat-direct {
+      height: 34rem;
+    }
+
+    .chat-pane {
       display: grid;
       grid-template-columns: 11rem minmax(0, 1fr);
-      height: 32rem;
+    }
+
+    .chat-shots {
+      display: grid;
+      grid-template-columns: 1920fr 616fr;
+      gap: 1.5rem;
+    }
+
+    .chat-shot-home {
+      display: block;
     }
   }
 
@@ -95,33 +133,31 @@
     }
 
     .chat-hub {
-      grid-row: 1 / 3;
+      grid-row: 1;
     }
 
     .chat-desk .chat-side > .trail-sheet {
       width: 100%;
     }
-
-    .chat-rasmus {
-      grid-column: 2;
-    }
   }
 
   @media (width >= 80rem) {
     .chat-desk {
-      grid-template-columns: 25fr 22fr 15fr;
+      grid-template-columns: 7fr 5fr;
       column-gap: 4rem;
     }
 
-    .chat-hub,
-    .chat-rasmus {
-      grid-row: 1;
+    .chat-hero-body {
+      display: grid;
+      grid-template-columns: 11rem minmax(0, 1fr);
     }
 
-    .chat-desk .chat-rasmus {
-      grid-column: 3;
-      width: 100%;
-      margin-top: 15rem;
+    .chat-hero-list {
+      display: flex;
+    }
+
+    .chat-side {
+      margin-top: 3rem;
     }
   }
 }

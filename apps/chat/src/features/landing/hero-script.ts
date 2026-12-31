@@ -1,7 +1,6 @@
-import { REPLIES } from "~/features/landing/demo-messages";
+import { LIIS_ANSWERS, REPLIES } from "~/features/landing/demo-messages";
 
 export const QUESTION_TEXT = "Can we bake a kringel for 40 by Saturday at 10?";
-export const ANSWER_TEXT = "Yes, I have the van from 8.";
 
 export type HeroScene = {
   // How much of the question stands in the text field of the channel.
@@ -10,12 +9,15 @@ export type HeroScene = {
   // Somebody has seen the question.
   seen: boolean;
   replies: number;
-  // The channel goes on with something else.
-  movedOn: boolean;
-  // How much of the answer Rasmus has written.
-  answered: number;
   // How many people have ticked the question.
   ticks: number;
+  // The other workspace has something new, and its chat opens.
+  news: boolean;
+  home: boolean;
+  // How much of the answer stands in the text field at home.
+  answered: number;
+  sent: boolean;
+  loved: boolean;
 };
 
 function buildFrames() {
@@ -24,9 +26,12 @@ function buildFrames() {
     asked: false,
     seen: false,
     replies: 0,
-    movedOn: false,
-    answered: 0,
     ticks: 0,
+    news: false,
+    home: false,
+    answered: 0,
+    sent: false,
+    loved: false,
   };
   const frames: { ms: number; scene: HeroScene }[] = [];
   function show(change: Partial<HeroScene>, ms: number) {
@@ -34,23 +39,22 @@ function buildFrames() {
     frames.push({ ms, scene });
   }
 
-  show({}, 700);
-  for (let typed = 1; typed <= QUESTION_TEXT.length; typed++)
-    show({ typed }, typed % 5 === 0 ? 58 : 30);
+  show({}, 400);
+  for (let typed = 2; typed <= QUESTION_TEXT.length; typed += 3)
+    show({ typed }, 64);
+  show({ typed: QUESTION_TEXT.length }, 250);
+  show({ typed: 0, asked: true }, 500);
+  show({ seen: true }, 450);
+  for (let replies = 1; replies <= REPLIES; replies++) show({ replies }, 240);
+  for (let ticks = 1; ticks <= 3; ticks++) show({ ticks }, 200);
   show({}, 350);
-  show({ typed: 0, asked: true }, 800);
-  show({ seen: true }, 900);
-  show({ replies: 1 }, 1700);
-  show({ replies: 2 }, 900);
-  show({ movedOn: true }, 1000);
-  show({ replies: 3 }, 1700);
-  for (let answered = 1; answered <= ANSWER_TEXT.length; answered++)
-    show({ answered }, answered % 5 === 0 ? 62 : 34);
-  show({}, 350);
-  show({ answered: 0, replies: 4 }, 1300);
-  show({ replies: REPLIES }, 900);
-  for (let ticks = 1; ticks <= 3; ticks++) show({ ticks }, 380);
-  show({}, 0);
+  show({ news: true }, 900);
+  show({ home: true }, 2000);
+  for (let answered = 2; answered <= LIIS_ANSWERS.length; answered += 2)
+    show({ answered }, 70);
+  show({}, 300);
+  show({ answered: 0, sent: true }, 1000);
+  show({ loved: true }, 0);
   return frames;
 }
 
