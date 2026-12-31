@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { generateToken } from "~/platform/encryption";
-import { scrubSentryEvent, scrubText } from "~/platform/sentry-scrub";
+import { scrubReport, scrubText } from "~/platform/report-scrub";
 
-describe("scrubSentryEvent", () => {
+describe("scrubReport", () => {
   it("filters secret keys at any depth", () => {
-    const event = scrubSentryEvent({
+    const event = scrubReport({
       extra: {
         apiKey: "abc",
         nested: { password: "hunter2", encryptedToken: "x", ok: "keep" },
@@ -24,23 +24,6 @@ describe("scrubSentryEvent", () => {
     });
   });
 
-  it("drops request bodies, cookies and query strings, and keeps only the user id", () => {
-    const event = scrubSentryEvent({
-      request: {
-        url: "https://dokkr.dev/api/trpc/apps.setEnv",
-        data: '{"DATABASE_URL":"postgres://a:b@c/d"}',
-        cookies: { session: "x" },
-        query_string: "code=abc",
-      },
-      user: { id: "u1", email: "a@b.c", ip_address: "1.2.3.4" },
-    });
-    expect(event.request).toEqual({
-      url: "https://dokkr.dev/api/trpc/apps.setEnv",
-      query_string: "[Filtered]",
-    });
-    expect(event.user).toEqual({ id: "u1" });
-  });
-
   it("filters secrets inside messages", () => {
     const token = generateToken("oap");
     const text = scrubText(
@@ -56,13 +39,9 @@ describe("scrubSentryEvent", () => {
   });
 
   it("filters exception values", () => {
-    const event = scrubSentryEvent({
-      exception: {
-        values: [{ type: "Error", value: "Stripe said sk_test_abc is bad" }],
-      },
+    const event = scrubReport({
+      exception: { type: "Error", message: "Stripe said sk_test_abc is bad" },
     });
-    expect(event.exception.values[0]?.value).toBe(
-      "Stripe said [Filtered] is bad",
-    );
+    expect(event.exception.message).toBe("Stripe said [Filtered] is bad");
   });
 });

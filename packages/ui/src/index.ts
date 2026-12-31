@@ -41,6 +41,7 @@ export { AppsMenu } from "./shell/AppsMenu";
 export { NavLink } from "./shell/NavLink";
 export { NavTab } from "./shell/NavTab";
 export { onOpenSuiteSwitcher, openSuiteSwitcher } from "./shell/open-switcher";
+export { ReportBugDialog } from "./shell/ReportBugDialog";
 export { SuiteButton } from "./shell/SuiteButton";
 export { SuiteSwitcher } from "./shell/SuiteSwitcher";
 export { useAppList } from "./shell/use-app-list";

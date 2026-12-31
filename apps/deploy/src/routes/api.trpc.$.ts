@@ -1,3 +1,4 @@
+import { reportServerError } from "@soroi/suite/telemetry-server";
 import { createFileRoute } from "@tanstack/react-router";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { env } from "~/platform/env";
@@ -26,6 +27,7 @@ const handler = (req: Request) =>
       }),
     onError({ error, path }) {
       if (error.code === "INTERNAL_SERVER_ERROR") {
+        reportServerError(error.cause ?? error, req, { trpc: path ?? "" });
         console.error(`tRPC error on '${path}'`, error);
       }
     },

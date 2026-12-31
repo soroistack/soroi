@@ -6,7 +6,10 @@ export default defineConfig({
   scanDirs: ["."],
   // Copies pdf.js as packages instead of bundling it. Bundling it costs 500 MB more build memory.
   traceDeps: ["unpdf", "pdfjs-dist*"],
-  plugins: ["./server-plugins/security-headers.ts"],
+  plugins: [
+    "./server-plugins/security-headers.ts",
+    "./server-plugins/errors.ts",
+  ],
   routeRules: {
     "/**": { headers: SECURITY_HEADERS },
   },
