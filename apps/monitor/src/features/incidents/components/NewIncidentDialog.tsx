@@ -43,6 +43,7 @@ export function NewIncidentDialog({
   const zone = useZone();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const [id] = useState(() => crypto.randomUUID());
   const [title, setTitle] = useState("");
   const [impact, setImpact] = useState<IncidentImpact>("degraded");
   const [status, setStatus] = useState<IncidentStatus>("investigating");
@@ -78,6 +79,7 @@ export function NewIncidentDialog({
     event.preventDefault();
     if (kind === "incident") {
       create.mutate({
+        id,
         kind,
         title,
         impact,
@@ -91,6 +93,7 @@ export function NewIncidentDialog({
     const end = fromLocalInput(endsAt, zone);
     if (!start || !end) return setProblem("Pick a start and an end.");
     create.mutate({
+      id,
       kind,
       title,
       body,
