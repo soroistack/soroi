@@ -145,12 +145,15 @@ export function tripAfter(bill: Share[], payments: Transfer[]) {
   const rows = balances.map(({ personId, net }): TripPerson => ({
     personId,
     net,
-    paidFor: bills
-      .map(({ name, shares }) => ({
+    paidFor: [
+      ...bills.map(({ name, shares }) => ({
         name,
         amount: sum(shares, "paid", personId),
-      }))
-      .filter(({ amount }) => amount > 0),
+      })),
+      ...payments
+        .filter(({ from }) => from === personId)
+        .map(({ to, amount }) => ({ name: nameOf(to), amount })),
+    ].filter(({ amount }) => amount > 0),
     share: sum(shares, "owed", personId),
   }));
   return {

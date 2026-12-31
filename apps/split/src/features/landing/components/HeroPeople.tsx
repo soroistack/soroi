@@ -1,5 +1,6 @@
 import type { TripPerson } from "~/features/landing/demo-trip";
 import type { Transfer } from "~/features/money/settle";
+import { Fragment } from "react";
 import { Avatar } from "@soroi/ui";
 import { NetLabel } from "~/features/balances/components/NetLabel";
 import { MoneyArcs } from "~/features/landing/components/MoneyArcs";
@@ -18,7 +19,7 @@ export function HeroPeople({
   const widest = Math.max(1, ...rows.map((row) => Math.abs(row.net)));
   return (
     <div className="split-rows relative">
-      <ul className="flex flex-col gap-2.5">
+      <ul className="@container flex flex-col gap-2.5">
         {rows.map((row) => (
           <li
             key={row.personId}
@@ -39,16 +40,20 @@ export function HeroPeople({
                 />
               </div>
               <div className="text-fg-muted text-caption flex justify-between gap-3 whitespace-nowrap tabular-nums">
-                <span>
+                <span className="truncate">
                   {row.paidFor.length > 0 ? "Paid " : "Paid nothing yet"}
-                  {row.paidFor
-                    .map(
-                      ({ name, amount }) =>
-                        `${name} ${formatMoney(amount, "EUR")}`,
-                    )
-                    .join(", ")}
+                  {row.paidFor.map(({ name, amount }, i) => (
+                    <Fragment key={name}>
+                      {i > 0 && ", "}
+                      {name}
+                      <span className="hidden @sm:inline">
+                        {" "}
+                        {formatMoney(amount, "EUR")}
+                      </span>
+                    </Fragment>
+                  ))}
                 </span>
-                <span className="hidden sm:inline">
+                <span className="hidden shrink-0 @sm:inline">
                   share {formatMoney(row.share, "EUR")}
                 </span>
               </div>

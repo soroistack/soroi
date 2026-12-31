@@ -1,7 +1,9 @@
 import type { Transfer } from "~/features/money/settle";
 
-const ROW = 68;
-const middle = (index: number) => 28 + index * ROW;
+const ROW_HEIGHT = 64;
+const ROW_GAP = 10;
+const ROW = ROW_HEIGHT + ROW_GAP;
+const middle = (index: number) => ROW_HEIGHT / 2 + index * ROW;
 
 function arc(from: number, to: number) {
   const reach = 14 + Math.abs(from - to) * 38;
@@ -17,7 +19,7 @@ export function MoneyArcs({
   plan: Transfer[];
   made: Transfer[];
 }) {
-  const height = order.length * ROW - 12;
+  const height = order.length * ROW - ROW_GAP;
   const arcs = [
     ...made.map((move) => ({ ...move, paid: true })),
     ...plan.map((move) => ({ ...move, paid: false })),
