@@ -365,17 +365,19 @@ export async function createEntry(
         endedAt: input.endedAt,
         updatedBy: actor.userId,
       })
+      .onConflictDoNothing({ target: entry.id })
       .returning();
+    if (!row) return null;
     await recordChange(tx, actor, {
-      entryId: row!.id,
+      entryId: row.id,
       ownerId: userId,
       kind: "created",
       before: null,
-      after: snapshotOf(row!),
+      after: snapshotOf(row),
     });
-    return row!.id;
+    return row.id;
   });
-  return getEntry(db, actor, id);
+  return getEntry(db, actor, id ?? input.id!);
 }
 
 export async function updateEntry(
