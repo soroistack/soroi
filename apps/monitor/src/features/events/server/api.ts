@@ -1,15 +1,9 @@
 import { checkProjectKey, keyFromRequest } from "@soroi/suite/project-keys";
 import { eq } from "drizzle-orm";
 import { z } from "zod/v4";
-import {
-  eventSchema,
-  reportSchema,
-  toNormalizedEvent,
-  toNormalizedReport,
-} from "~/features/events/protocol";
+import { eventSchema, toNormalizedEvent } from "~/features/events/protocol";
 import { ingestEvent } from "~/features/events/server/ingest";
 import { createProject } from "~/features/projects/server/create-project";
-import { saveReport } from "~/features/reports/server/reports";
 import { db } from "~/platform/db";
 import { pool } from "~/platform/postgres";
 import { project } from "~/platform/schema";
@@ -148,29 +142,10 @@ async function storeEvent(request: Request, authorized: Authorized) {
   return json({ id: normalized.eventId, issueId, outcome });
 }
 
-async function storeReport(request: Request, authorized: Authorized) {
-  const body = await readBody(request, authorized, reportSchema);
-  if ("response" in body) return body.response;
-  const id = saveReport(
-    db,
-    body.projectId,
-    toNormalizedReport(body.data, new Date()),
-  );
-  return json({ id });
-}
-
 export function handleEvent(request: Request, projectId: string) {
   return storeEvent(request, authorizeDsn(request, projectId));
 }
 
-export function handleReport(request: Request, projectId: string) {
-  return storeReport(request, authorizeDsn(request, projectId));
-}
-
 export async function handleSdkEvent(request: Request) {
   return storeEvent(request, await authorizeKey(request));
-}
-
-export async function handleSdkReport(request: Request) {
-  return storeReport(request, await authorizeKey(request));
 }

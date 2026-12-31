@@ -1,4 +1,4 @@
-//! Sends an error, a bug report or a panic to a project.
+//! Sends an error or a panic to a project.
 //! SOROI_MONITOR_DSN=https://<key>@<host>/<project> cargo run --example demo -- panic
 //! A panic is sent on the next run, e.g. `cargo run --example demo -- flush`.
 
@@ -21,16 +21,6 @@ fn main() {
             if let Err(error) = read_settings("/nonexistent/settings.toml") {
                 println!("sent {:?}", soroi_monitor::capture_error(&error));
             }
-        }
-        "report" => {
-            let sent = soroi_monitor::send_report(soroi_monitor::Report {
-                message: "The demo did something odd.".into(),
-                email: Some("demo@example.com".into()),
-            });
-            println!(
-                "report: {sent:?}, last event {:?}",
-                soroi_monitor::last_event_id()
-            );
         }
         "panic" => {
             soroi_monitor::add_breadcrumb("ui", "clicked Save");

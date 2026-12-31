@@ -65,14 +65,6 @@ export function ProjectLayout() {
               Issues
               <Count value={open} alert={project.counts.regressed > 0} />
             </Link>
-            <Link
-              to="/p/$project/reports"
-              params={params}
-              className={tabClasses}
-            >
-              Reports
-              <Count value={project.reportCount} />
-            </Link>
             <Link to="/p/$project/setup" params={params} className={tabClasses}>
               Setup
             </Link>

@@ -12,7 +12,6 @@
 //!
 //! A panic is written to `<state_dir>/reports/` and sent on the next start.
 //! Errors and messages are sent at once on a background thread.
-//! Bug reports (`send_report`) are sent at once and work even when reports are off.
 
 use std::collections::VecDeque;
 use std::hash::{BuildHasher, Hasher};
@@ -35,7 +34,6 @@ use transport::Sent;
 
 const SDK_NAME: &str = "soroi-monitor";
 const MAX_EVENTS_PER_MINUTE: u64 = 30;
-const MAX_REPORTS_PER_MINUTE: u64 = 5;
 const MAX_BREADCRUMBS: usize = 50;
 
 /// Settings for [`init`].
@@ -69,44 +67,6 @@ impl Level {
         }
     }
 }
-
-/// A bug report that a person wrote in the app.
-#[derive(Clone, Debug, Default)]
-pub struct Report {
-    pub message: String,
-    /// Where to reply. Leave it `None` when the person did not give one.
-    pub email: Option<String>,
-}
-
-#[derive(Debug)]
-pub enum ReportError {
-    /// `init` did not run or got a broken DSN.
-    NotInitialized,
-    /// The message is empty.
-    Empty,
-    /// More than 5 reports in a minute.
-    RateLimited,
-    /// Soroi Monitor answered with this HTTP status.
-    Rejected(u16),
-    /// No answer: offline, DNS or a timeout.
-    Network(String),
-}
-
-impl std::fmt::Display for ReportError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            ReportError::NotInitialized => write!(f, "Soroi Monitor is not set up"),
-            ReportError::Empty => write!(f, "the report is empty"),
-            ReportError::RateLimited => write!(f, "too many reports, try again in a minute"),
-            ReportError::Rejected(status) => {
-                write!(f, "the server refused the report (HTTP {status})")
-            }
-            ReportError::Network(error) => write!(f, "could not reach the server: {error}"),
-        }
-    }
-}
-
-impl std::error::Error for ReportError {}
 
 struct Client {
     dsn: dsn::Dsn,
@@ -149,7 +109,6 @@ static ENABLED: AtomicBool = AtomicBool::new(true);
 static BREADCRUMBS: Mutex<VecDeque<Breadcrumb>> = Mutex::new(VecDeque::new());
 static LAST_EVENT_ID: Mutex<Option<String>> = Mutex::new(None);
 static EVENTS: RateLimit = RateLimit::new();
-static REPORTS: RateLimit = RateLimit::new();
 static HOOK: Once = Once::new();
 
 fn debug(message: impl FnOnce() -> String) {
@@ -210,7 +169,7 @@ pub fn init(options: Options) -> bool {
         environment: options.environment.filter(|e| !e.is_empty()),
         state_dir: options.state_dir,
     });
-    // A crash in the last run is the most likely cause of a bug report right after the start.
+    // A crash in the last run is the most likely cause of feedback right after the start.
     if let Some(id) = queue::files(&client.state_dir)
         .last()
         .and_then(|f| queue::event_id(f))
@@ -241,7 +200,7 @@ pub fn init(options: Options) -> bool {
 }
 
 /// The app's "Send crash reports" setting. Off: nothing automatic is queued or sent,
-/// and panics that wait from earlier runs are deleted. Bug reports still work.
+/// and panics that wait from earlier runs are deleted.
 /// Call it before `init` when the setting is off, so the queue is not sent first.
 pub fn set_enabled(enabled: bool) {
     ENABLED.store(enabled, Ordering::SeqCst);
@@ -256,7 +215,7 @@ pub fn is_enabled() -> bool {
     ENABLED.load(Ordering::SeqCst)
 }
 
-/// Adds a step to "What happened before" on the next event or bug report. The last 50 are kept.
+/// Adds a step to "What happened before" on the next event. The last 50 are kept.
 pub fn add_breadcrumb(category: impl Into<String>, message: impl Into<String>) {
     let crumb = Breadcrumb {
         timestamp: now_ms(),
@@ -499,35 +458,6 @@ pub fn capture_message(message: &str, level: Level) -> Option<String> {
 /// The id of the last error or panic event, also from the last run when it crashed.
 pub fn last_event_id() -> Option<String> {
     LAST_EVENT_ID.lock().ok().and_then(|last| last.clone())
-}
-
-/// Sends a bug report that a person wrote. It blocks for up to 8 seconds, so call it
-/// off the UI thread. It works even when automatic reports are off.
-pub fn send_report(report: Report) -> Result<(), ReportError> {
-    let client = client().ok_or(ReportError::NotInitialized)?;
-    let message = report.message.trim();
-    if message.is_empty() {
-        return Err(ReportError::Empty);
-    }
-    if !REPORTS.allow(MAX_REPORTS_PER_MINUTE) {
-        return Err(ReportError::RateLimited);
-    }
-    let body = json!({
-        "message": message,
-        "email": report.email.as_deref().map(str::trim).filter(|e| !e.is_empty()),
-        "release": client.release,
-        "environment": client.environment,
-        "platform": "rust",
-        "sdk": { "name": SDK_NAME, "version": env!("CARGO_PKG_VERSION") },
-        "tags": tags_json(&[]),
-        "breadcrumbs": breadcrumbs_json(),
-        "lastEventId": last_event_id(),
-    });
-    match transport::post(&client.dsn.reports_url, &client.dsn.key, &body.to_string()) {
-        Sent::Done(status) if (200..300).contains(&status) => Ok(()),
-        Sent::Done(status) => Err(ReportError::Rejected(status)),
-        Sent::Retry(error) => Err(ReportError::Network(error)),
-    }
 }
 
 #[cfg(test)]

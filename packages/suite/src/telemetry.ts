@@ -141,7 +141,6 @@ export function telemetryScripts(app: TelemetryAppId, domain: string) {
 export type FeedbackKind = "bug" | "idea";
 export type Feedback = { kind: FeedbackKind; message: string; email?: string };
 
-type MonitorGlobal = { sendReport?: (report: { message: string; email?: string }) => Promise<boolean> };
 type FeedbackSender = (feedback: Feedback) => Promise<boolean>;
 
 const FEEDBACK_SENDER = Symbol.for("soroi.feedbackSender");
@@ -152,44 +151,12 @@ export function registerFeedbackSender(sender: FeedbackSender) {
 }
 
 // Sends the "Send feedback" form to Soroi Issues. Returns false when it fails.
-// Apps with only a DSN have no key for Issues, so their bug reports still go to Soroi Monitor.
-export async function sendFeedback(
-  app: TelemetryAppId,
-  domain: string,
-  feedback: Feedback,
-): Promise<boolean> {
-  const registered = (globalThis as { [FEEDBACK_SENDER]?: FeedbackSender })[FEEDBACK_SENDER];
-  if (registered) return registered(feedback);
-  const report = { message: feedback.message, email: feedback.email };
-  // The script-tag SDK adds breadcrumbs and the last error event, so the report links to it.
-  const monitor = (globalThis as { SoroiMonitor?: MonitorGlobal }).SoroiMonitor;
-  if (monitor?.sendReport) return monitor.sendReport(report);
-  // Without the script (blocked or not loaded yet), post the report alone.
-  const dsn = telemetryConfig(app, domain)?.errorsDsn;
-  const match = dsn ? /^(https?):\/\/([^@/]+)@([^/]+)\/([\w-]+)\/?$/.exec(dsn) : null;
-  if (!match) return false;
-  const [, scheme, key, host, project] = match;
-  try {
-    const response = await fetch(`${scheme}://${host}/api/${project}/reports?key=${key}`, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({
-        message: report.message,
-        email: report.email || undefined,
-        environment: telemetryConfig(app, domain)?.environment,
-        platform: "javascript",
-        tags: { app, url: location.pathname },
-      }),
-    });
-    return response.ok;
-  } catch {
-    return false;
-  }
+export async function sendFeedback(feedback: Feedback): Promise<boolean> {
+  const sender = (globalThis as { [FEEDBACK_SENDER]?: FeedbackSender })[FEEDBACK_SENDER];
+  return sender ? sender(feedback) : false;
 }
 
-// What people can send from the app's menu. Ideas need a project key: only Soroi Issues takes them.
+// What people can send from the app's menu. It needs a project key: Soroi Issues takes no DSN.
 export function feedbackKinds(app: TelemetryAppId, domain: string): FeedbackKind[] {
-  const config = telemetryConfig(app, domain);
-  if (config?.publicKey) return ["bug", "idea"];
-  return config?.errorsDsn ? ["bug"] : [];
+  return telemetryConfig(app, domain)?.publicKey ? ["bug", "idea"] : [];
 }
