@@ -48,7 +48,7 @@ export function WorkbookList() {
         file.name,
         new Uint8Array(await file.arrayBuffer()),
       );
-      create.mutate(book);
+      create.mutate({ id: crypto.randomUUID(), ...book });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     }
@@ -81,7 +81,7 @@ export function WorkbookList() {
             </Button>
             <Button
               variant="primary"
-              onClick={() => create.mutate({})}
+              onClick={() => create.mutate({ id: crypto.randomUUID() })}
               loading={create.isPending}
             >
               <Plus />

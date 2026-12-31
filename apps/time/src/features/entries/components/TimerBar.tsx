@@ -111,7 +111,7 @@ export function TimerBar({
               placeholder="What are you working on?"
               aria-label="Description"
               maxLength={500}
-              className={cn(inputClasses, "h-11 flex-1 text-base")}
+              className={cn(inputClasses, "h-11 text-base sm:flex-1")}
             />
             <ProjectSelect
               value={projectId}

@@ -18,12 +18,17 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 
 - Online only. The server owns every group, entry and balance. The phone keeps nothing but the account in SecureStore. React Query caches answers in memory, polls the open group every 10 seconds and refetches when the app comes back to the front.
 - The server is `EXPO_PUBLIC_SPLIT_URL`, else `https://split.soroi.dev`.
-- Sign-in uses PKCE: the app opens `/mobile` in the system browser, gets a one-time code back on `soroisplit://connect` (Expo Go: `exp://…/--/connect`), and swaps it with the verifier at `POST /api/connect/token`. The token (`sp_…`) is bound to one workspace, lives only in SecureStore and never goes in a URL. A 401 signs the phone out and the welcome screen says the access ended.
+- Sign-in uses PKCE: the app opens `/mobile` in the system browser, gets a one-time code back on `soroisplit://connect` (Expo Go, only with a local server: `exp://…/--/connect`), and swaps it with the verifier at `POST /api/connect/token`. The token (`sp_…`) is bound to one workspace, lives only in SecureStore and never goes in a URL. A 401 signs the phone out and the welcome screen says the access ended.
 - `features/api/types.ts` copies the router outputs of `apps/split`. Change it when the server output changes.
 - `features/money/*`, `features/payments/pay-details.ts`, `features/payments/qr.ts`, `features/entries/days.ts`, `features/entries/entries-csv.ts` and `features/expense/use-expense-form.ts` are copies of the web files. `shared.test.ts` fails when they drift. Change both together.
 - Amounts are integers in the currency's minor unit, as on the server.
 - The phone has every feature of the web app, and the web every feature of the phone. Add a feature to both in the same change.
-- Entry saves and deletes send the revision the form opened with (`baseRevision`). A `conflict` error means someone else changed it; the next save keeps the phone's version, as on the web.
+- Entry saves and deletes send the revision the form opened with (`baseRevision`). A `conflict` error means someone else changed it; the next save keeps the phone's version, as on the web. A new entry is saved with an id the form made (`id`), so saving again after a lost answer changes that entry and makes no second one.
+
+## Reports
+
+- `@soroi/phone-report` (`packages/phone-report`) sends errors to Soroi Monitor and the feedback form in Settings to Soroi Issues, with the public key in `src/app/_layout.tsx`. It sends no errors in development. Native crashes are not covered.
+- `features/feedback/components` is the same in every phone app. Change all six together.
 
 ## Expo
 

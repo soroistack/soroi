@@ -19,7 +19,6 @@ export interface ImportedCode {
   urls?: string[];
 }
 
-/** Google Authenticator splits a long export into several QR codes. This is one of them. */
 export interface ExportPart {
   id: number;
   index: number;
@@ -32,7 +31,6 @@ export interface ImportResult {
   part?: ExportPart;
 }
 
-/** How many QR codes of the scanned exports were read, or null when none is missing. */
 export function missingParts(parts: ExportPart[]) {
   const exports = new Map(parts.map((part) => [part.id, part.size]));
   const read = new Set(parts.map((part) => `${part.id}:${part.index}`)).size;
@@ -449,8 +447,7 @@ async function readZipEntry(zip: Uint8Array, wanted: string) {
   throw new Error(`The archive has no ${wanted}.`);
 }
 
-// The error of JSON.parse quotes the file, which holds keys and passwords. This one does not.
-function parseJson(text: string) {
+function parseJsonWithoutQuotingIt(text: string) {
   try {
     return JSON.parse(text) as Record<string, unknown>;
   } catch {
@@ -489,13 +486,13 @@ export async function importCodes(
     text = input;
   } else if (input.name.toLowerCase().endsWith(".1pux")) {
     text = fromUtf8(await readZipEntry(input.bytes, "export.data"));
-    return from1Password(parseJson(text) as OnePasswordExport);
+    return from1Password(parseJsonWithoutQuotingIt(text) as OnePasswordExport);
   } else {
     text = fromUtf8(input.bytes);
   }
   const trimmed = text.trim();
   if (trimmed.startsWith("{")) {
-    const json = parseJson(trimmed);
+    const json = parseJsonWithoutQuotingIt(trimmed);
     if ("db" in json) return fromAegis(json as unknown as AegisFile, password);
     if ("items" in json) return fromBitwarden(json);
     if ("accounts" in json) return from1Password(json as OnePasswordExport);

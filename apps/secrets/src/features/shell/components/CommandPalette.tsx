@@ -147,7 +147,10 @@ export function CommandPalette({ pinnedApps }: { pinnedApps: SuiteAppId[] }) {
             aria-label="Search items"
             className="border-line-strong focus-visible:border-accent/70 h-11 w-full rounded-none border-0 border-b bg-transparent px-1 text-base outline-none"
           />
-          <ul className="-mx-2 flex max-h-96 flex-col overflow-y-auto">
+          <ul
+            data-private
+            className="-mx-2 flex max-h-96 flex-col overflow-y-auto"
+          >
             {search.locked ? (
               <li className="text-fg-subtle px-3 py-2 text-sm">
                 Unlock Secrets to search your items.

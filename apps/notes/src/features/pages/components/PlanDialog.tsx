@@ -52,7 +52,7 @@ export function PlanDialog({
           save();
         }}
       >
-        <div className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5">
+        <div className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1.5 sm:gap-x-3">
           <span className="text-sm font-medium">Starts</span>
           <span className="text-fg-subtle text-sm">Time</span>
           <input
@@ -60,14 +60,14 @@ export function PlanDialog({
             value={date}
             onChange={(event) => setDate(event.target.value)}
             aria-label="Start date"
-            className={cn(inputClasses, "h-10")}
+            className={cn(inputClasses, "h-10 max-sm:px-1.5")}
           />
           <input
             type="time"
             value={time}
             onChange={(event) => setTime(event.target.value)}
             aria-label="Start time"
-            className={cn(inputClasses, "h-10 w-32")}
+            className={cn(inputClasses, "h-10 w-32 max-sm:w-28 max-sm:px-1.5")}
           />
           <span className="mt-2 text-sm font-medium">Ends</span>
           <span className="text-fg-subtle mt-2 text-sm">Time</span>
@@ -77,7 +77,7 @@ export function PlanDialog({
             min={date}
             onChange={(event) => setEndDate(event.target.value)}
             aria-label="End date"
-            className={cn(inputClasses, "h-10")}
+            className={cn(inputClasses, "h-10 max-sm:px-1.5")}
           />
           <input
             type="time"
@@ -88,7 +88,7 @@ export function PlanDialog({
               if (!endDate) setEndDate(date);
             }}
             aria-label="End time"
-            className={cn(inputClasses, "h-10 w-32")}
+            className={cn(inputClasses, "h-10 w-32 max-sm:w-28 max-sm:px-1.5")}
           />
         </div>
         <p className="text-fg-subtle text-caption">

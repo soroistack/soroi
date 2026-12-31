@@ -10,14 +10,20 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppNewRouteImport } from './routes/_app.new'
+import { Route as AppSettingsRouteImport } from './routes/_app.settings'
+import { Route as AppSocialRouteImport } from './routes/_app.social'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
+import { Route as AppBrandsBrandIdRouteImport } from './routes/_app.brands.$brandId'
 import { Route as AppLanguagesIndexRouteImport } from './routes/_app.languages.index'
 import { Route as AppLanguagesLanguageIdRouteImport } from './routes/_app.languages.$languageId'
 import { Route as AppPPostIdRouteImport } from './routes/_app.p.$postId'
+import { Route as ApiSocialIndexRouteImport } from './routes/api.social.index'
+import { Route as ApiSocialActionRouteImport } from './routes/api.social.$action'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as AppPPostIdIndexRouteImport } from './routes/_app.p.$postId.index'
 import { Route as AppPPostIdExportRouteImport } from './routes/_app.p.$postId.export'
@@ -25,6 +31,11 @@ import { Route as AppPPostIdDDesignIdRouteImport } from './routes/_app.p.$postId
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesktopRoute = DesktopRouteImport.update({
+  id: '/desktop',
+  path: '/desktop',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -42,6 +53,16 @@ const AppNewRoute = AppNewRouteImport.update({
   path: '/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSocialRoute = AppSocialRouteImport.update({
+  id: '/social',
+  path: '/social',
+  getParentRoute: () => AppRoute,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -51,6 +72,11 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
   id: '/auth/$',
   path: '/auth/$',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppBrandsBrandIdRoute = AppBrandsBrandIdRouteImport.update({
+  id: '/brands/$brandId',
+  path: '/brands/$brandId',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppLanguagesIndexRoute = AppLanguagesIndexRouteImport.update({
   id: '/languages/',
@@ -66,6 +92,16 @@ const AppPPostIdRoute = AppPPostIdRouteImport.update({
   id: '/p/$postId',
   path: '/p/$postId',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiSocialIndexRoute = ApiSocialIndexRouteImport.update({
+  id: '/api/social/',
+  path: '/api/social/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSocialActionRoute = ApiSocialActionRouteImport.update({
+  id: '/api/social/$action',
+  path: '/api/social/$action',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
@@ -90,27 +126,39 @@ const AppPPostIdDDesignIdRoute = AppPPostIdDDesignIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/new': typeof AppNewRoute
+  '/settings': typeof AppSettingsRoute
+  '/social': typeof AppSocialRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/brands/$brandId': typeof AppBrandsBrandIdRoute
   '/languages/$languageId': typeof AppLanguagesLanguageIdRoute
   '/p/$postId': typeof AppPPostIdRouteWithChildren
+  '/api/social/$action': typeof ApiSocialActionRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/languages/': typeof AppLanguagesIndexRoute
+  '/api/social/': typeof ApiSocialIndexRoute
   '/p/$postId/export': typeof AppPPostIdExportRoute
   '/p/$postId/': typeof AppPPostIdIndexRoute
   '/p/$postId/d/$designId': typeof AppPPostIdDDesignIdRoute
 }
 export interface FileRoutesByTo {
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/new': typeof AppNewRoute
+  '/settings': typeof AppSettingsRoute
+  '/social': typeof AppSocialRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
+  '/brands/$brandId': typeof AppBrandsBrandIdRoute
   '/languages/$languageId': typeof AppLanguagesLanguageIdRoute
+  '/api/social/$action': typeof ApiSocialActionRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/languages': typeof AppLanguagesIndexRoute
+  '/api/social': typeof ApiSocialIndexRoute
   '/p/$postId/export': typeof AppPPostIdExportRoute
   '/p/$postId': typeof AppPPostIdIndexRoute
   '/p/$postId/d/$designId': typeof AppPPostIdDDesignIdRoute
@@ -118,15 +166,21 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/_app/new': typeof AppNewRoute
+  '/_app/settings': typeof AppSettingsRoute
+  '/_app/social': typeof AppSocialRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/brands/$brandId': typeof AppBrandsBrandIdRoute
   '/_app/languages/$languageId': typeof AppLanguagesLanguageIdRoute
   '/_app/p/$postId': typeof AppPPostIdRouteWithChildren
+  '/api/social/$action': typeof ApiSocialActionRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/languages/': typeof AppLanguagesIndexRoute
+  '/api/social/': typeof ApiSocialIndexRoute
   '/_app/p/$postId/export': typeof AppPPostIdExportRoute
   '/_app/p/$postId/': typeof AppPPostIdIndexRoute
   '/_app/p/$postId/d/$designId': typeof AppPPostIdDDesignIdRoute
@@ -135,42 +189,60 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/desktop'
     | '/mcp'
     | '/new'
+    | '/settings'
+    | '/social'
     | '/api/health'
     | '/auth/$'
+    | '/brands/$brandId'
     | '/languages/$languageId'
     | '/p/$postId'
+    | '/api/social/$action'
     | '/api/trpc/$'
     | '/languages/'
+    | '/api/social/'
     | '/p/$postId/export'
     | '/p/$postId/'
     | '/p/$postId/d/$designId'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/desktop'
     | '/mcp'
     | '/new'
+    | '/settings'
+    | '/social'
     | '/api/health'
     | '/auth/$'
     | '/'
+    | '/brands/$brandId'
     | '/languages/$languageId'
+    | '/api/social/$action'
     | '/api/trpc/$'
     | '/languages'
+    | '/api/social'
     | '/p/$postId/export'
     | '/p/$postId'
     | '/p/$postId/d/$designId'
   id:
     | '__root__'
     | '/_app'
+    | '/desktop'
     | '/mcp'
     | '/_app/new'
+    | '/_app/settings'
+    | '/_app/social'
     | '/api/health'
     | '/auth/$'
     | '/_app/'
+    | '/_app/brands/$brandId'
     | '/_app/languages/$languageId'
     | '/_app/p/$postId'
+    | '/api/social/$action'
     | '/api/trpc/$'
     | '/_app/languages/'
+    | '/api/social/'
     | '/_app/p/$postId/export'
     | '/_app/p/$postId/'
     | '/_app/p/$postId/d/$designId'
@@ -178,10 +250,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  DesktopRoute: typeof DesktopRoute
   McpRoute: typeof McpRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
+  ApiSocialActionRoute: typeof ApiSocialActionRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
+  ApiSocialIndexRoute: typeof ApiSocialIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -191,6 +266,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/desktop': {
+      id: '/desktop'
+      path: '/desktop'
+      fullPath: '/desktop'
+      preLoaderRoute: typeof DesktopRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -214,6 +296,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/social': {
+      id: '/_app/social'
+      path: '/social'
+      fullPath: '/social'
+      preLoaderRoute: typeof AppSocialRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -227,6 +323,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth/$'
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/brands/$brandId': {
+      id: '/_app/brands/$brandId'
+      path: '/brands/$brandId'
+      fullPath: '/brands/$brandId'
+      preLoaderRoute: typeof AppBrandsBrandIdRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/languages/': {
       id: '/_app/languages/'
@@ -248,6 +351,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/p/$postId'
       preLoaderRoute: typeof AppPPostIdRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/social/': {
+      id: '/api/social/'
+      path: '/api/social'
+      fullPath: '/api/social/'
+      preLoaderRoute: typeof ApiSocialIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/social/$action': {
+      id: '/api/social/$action'
+      path: '/api/social/$action'
+      fullPath: '/api/social/$action'
+      preLoaderRoute: typeof ApiSocialActionRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/trpc/$': {
       id: '/api/trpc/$'
@@ -298,7 +415,10 @@ const AppPPostIdRouteWithChildren = AppPPostIdRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppNewRoute: typeof AppNewRoute
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppSocialRoute: typeof AppSocialRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppBrandsBrandIdRoute: typeof AppBrandsBrandIdRoute
   AppLanguagesLanguageIdRoute: typeof AppLanguagesLanguageIdRoute
   AppPPostIdRoute: typeof AppPPostIdRouteWithChildren
   AppLanguagesIndexRoute: typeof AppLanguagesIndexRoute
@@ -306,7 +426,10 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppNewRoute: AppNewRoute,
+  AppSettingsRoute: AppSettingsRoute,
+  AppSocialRoute: AppSocialRoute,
   AppIndexRoute: AppIndexRoute,
+  AppBrandsBrandIdRoute: AppBrandsBrandIdRoute,
   AppLanguagesLanguageIdRoute: AppLanguagesLanguageIdRoute,
   AppPPostIdRoute: AppPPostIdRouteWithChildren,
   AppLanguagesIndexRoute: AppLanguagesIndexRoute,
@@ -316,10 +439,13 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  DesktopRoute: DesktopRoute,
   McpRoute: McpRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
+  ApiSocialActionRoute: ApiSocialActionRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
+  ApiSocialIndexRoute: ApiSocialIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

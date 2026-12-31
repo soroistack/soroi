@@ -120,7 +120,6 @@ describe("parseServerEnv in production", () => {
       { BACKUP_S3_ENDPOINT_TEMPLATE: "http://minio:9000" },
       /BACKUP_S3_ENDPOINT_TEMPLATE/,
     ],
-    [{ SENTRY_DSN: "not a url" }, /SENTRY_DSN/],
   ])("refuses %o", (overrides, message) => {
     expect(problemsOf(overrides)).toMatch(message);
   });
@@ -158,7 +157,6 @@ describe("parseServerEnv in production", () => {
         BACKUP_S3_ACCESS_KEY: "a",
         BACKUP_S3_SECRET_KEY: "b",
         BACKUP_S3_BUCKETS: '{"fsn1":"dokkr-backups-fsn1"}',
-        SENTRY_DSN: "https://k@o1.ingest.de.sentry.io/1",
       }),
     ).toBe("");
   });

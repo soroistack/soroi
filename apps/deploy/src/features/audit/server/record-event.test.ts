@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { alertEmail, NO_CONTEXT } from "~/features/audit/server/alert-email";
 import {
   isSecretKey,
   redactSecrets,
 } from "~/features/audit/server/record-event";
-import {
-  alertEmail,
-  alertTitle,
-} from "~/features/audit/server/security-alerts";
+import { alertTitle } from "~/features/audit/server/security-alerts";
 
 describe("isSecretKey", () => {
   it.each([
@@ -125,35 +123,85 @@ describe("security alerts", () => {
     ).toBe("SSH login with a new key");
   });
 
-  it("names the event, subject, workspace, actor and where it came from", () => {
-    expect(
-      alertEmail(
-        {
-          actorType: "system",
-          type: "server.ssh_login",
-          subjectType: "server",
-          subjectLabel: "apps-fsn-1",
-          workspaceId: "w1",
-          details: { user: "root", from: "203.0.113.7", nested: { a: 1 } },
-        },
-        "SSH login",
-        "Kaarel",
-        new Date("2026-12-21T10:05:30Z"),
-      ),
-    ).toEqual({
-      subject: "SSH login: apps-fsn-1",
-      mark: "apps-fsn-1",
-      body: [
-        {
-          facts: [
-            ["Workspace", "Kaarel"],
-            ["By", "system"],
-            ["User", "root"],
-            ["From", "203.0.113.7"],
-            ["Time", "2026-12-21 10:05 UTC"],
-          ],
-        },
+  const at = new Date("2026-12-28T10:36:01Z");
+  const base = "https://deploy.example";
+  const shop = {
+    id: "a1",
+    name: "shop",
+    slug: "shop",
+    domains: [
+      { domain: "shop.ee", status: "error", statusMessage: "No answer." },
+    ],
+  };
+  const blog = {
+    id: "a2",
+    name: "blog",
+    slug: "blog",
+    domains: [{ domain: "blog.ee", status: "active", statusMessage: null }],
+  };
+  const silent = (details: Record<string, string>) => ({
+    actorType: "system" as const,
+    type: "agent.disconnected" as const,
+    subjectType: "server" as const,
+    subjectId: "s1",
+    subjectLabel: "apps-fsn-1",
+    details: { lastHeartbeatAt: "2026-12-28T10:24:01Z", ...details },
+  });
+
+  it("says since when a server is silent and links it and its apps", () => {
+    const { body } = alertEmail(
+      silent({}),
+      "Server went silent",
+      { ...NO_CONTEXT, apps: [shop, blog] },
+      at,
+      base,
+    );
+    expect(body[0]).toContain("12 min ago");
+    expect(body).toContain("1 of the 2 sites on it do not answer.");
+    expect(body).toContainEqual({
+      list: [
+        { label: "shop", url: `${base}/apps/a1`, note: "shop.ee. No answer." },
+        { label: "blog", url: `${base}/apps/a2`, note: "blog.ee" },
       ],
     });
+    expect(body).toContainEqual({
+      button: "Open the server",
+      url: `${base}/servers/s1`,
+    });
+  });
+
+  it("does not blame the server when Soroi Deploy itself was down", () => {
+    const text = JSON.stringify(
+      alertEmail(
+        silent({ deployStartedAt: "2026-12-28T10:35:50Z" }),
+        "Server went silent",
+        { ...NO_CONTEXT, apps: [shop] },
+        at,
+        base,
+      ).body,
+    );
+    expect(text).toContain("probably Soroi Deploy was down");
+    expect(text).not.toContain("do not answer");
+    expect(text).not.toContain("No answer.");
+  });
+
+  it("names the person and what the change did, never a user id", () => {
+    const text = JSON.stringify(
+      alertEmail(
+        executed("user", "app.connect_ci"),
+        "Deploy token created",
+        {
+          ...NO_CONTEXT,
+          personName: "Kaarel",
+          effects: ["Make a new deploy token"],
+        },
+        at,
+        base,
+      ).body,
+    );
+    expect(text).toContain('["By","Kaarel"]');
+    expect(text).toContain("Make a new deploy token");
+    expect(text).toContain(`${base}/approvals/p1`);
+    expect(text).not.toContain("u1");
   });
 });

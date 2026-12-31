@@ -1,0 +1,202 @@
+import type { Actor } from "~/features/social-api/server/token-actor";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod/v4";
+import { actorOf, json } from "~/features/social-api/server/token-actor";
+import {
+  approveInput,
+  brandInput,
+  dailyAtSchema,
+  itemInput,
+} from "~/features/social/input";
+import { SOCIAL_NETWORKS } from "~/features/social/network";
+import {
+  addItem,
+  approveItem,
+  decidedItems,
+  finishPosting,
+  finishRun,
+  lastLooks,
+  listBrands,
+  listRuns,
+  logStep,
+  markSent,
+  outgoingItems,
+  reopenItem,
+  returnItem,
+  saveWorker,
+  skipItem,
+  startPosting,
+  startRun,
+  waitingItems,
+  workerOf,
+} from "~/features/social/server/service";
+import { db } from "~/platform/db";
+import { env } from "~/platform/env";
+
+export async function getSocial(request: Request) {
+  const actor = await actorOf(request);
+  if (actor instanceof Response) return actor;
+  const { workspaceId } = actor;
+  const computer = request.headers.get("x-computer")?.slice(0, 80);
+  if (computer) {
+    await saveWorker(db, workspaceId, { computer, seenAt: new Date() });
+  }
+  const [brands, looks, worker, waiting, outgoing, decided, runs] =
+    await Promise.all([
+      listBrands(db, workspaceId),
+      lastLooks(db, workspaceId),
+      workerOf(db, workspaceId),
+      waitingItems(db, workspaceId),
+      outgoingItems(db, workspaceId),
+      decidedItems(db, workspaceId),
+      listRuns(db, workspaceId),
+    ]);
+  return json({
+    url: env.BASE_URL,
+    brands: brands.map(({ id, name, space, brief, accounts }) => ({
+      id,
+      name,
+      space,
+      brief,
+      accounts: accounts.map(({ network, handle }) => ({ network, handle })),
+      lookedAt: looks.get(id),
+    })),
+    worker,
+    waiting,
+    outgoing,
+    decided,
+    runs: runs.slice(0, 10),
+  });
+}
+
+const webUrl = z.url({ protocol: /^https?$/ }).max(2_000);
+const runInput = z.object({ runId: z.uuid() });
+
+function action<T>(
+  input: z.ZodType<T>,
+  run: (actor: Actor, input: T) => Promise<unknown>,
+) {
+  return async (actor: Actor, body: unknown) =>
+    (await run(actor, input.parse(body))) ?? {};
+}
+
+const actions = new Map([
+  [
+    "approve",
+    action(approveInput, (actor, body) => approveItem(db, actor, body)),
+  ],
+  [
+    "skip",
+    action(itemInput, (actor, body) => skipItem(db, actor, body.itemId)),
+  ],
+  [
+    "mark-sent",
+    action(itemInput, (actor, body) => markSent(db, actor, body.itemId)),
+  ],
+  [
+    "reopen",
+    action(itemInput, (actor, body) => reopenItem(db, actor, body.itemId)),
+  ],
+  [
+    "look",
+    action(z.object({}), (actor) =>
+      saveWorker(db, actor.workspaceId, { requestedAt: new Date() }),
+    ),
+  ],
+  [
+    "daily",
+    action(z.object({ dailyAt: dailyAtSchema }), (actor, body) =>
+      saveWorker(db, actor.workspaceId, body),
+    ),
+  ],
+  [
+    "start-run",
+    action(
+      brandInput.extend({ agentName: z.string().trim().min(1).max(80) }),
+      async (actor, { brandId, agentName }) => ({
+        runId: (await startRun(db, { ...actor, agentName }, brandId)).id,
+      }),
+    ),
+  ],
+  [
+    "step",
+    action(
+      runInput.extend({ text: z.string().trim().min(1).max(300) }),
+      (actor, body) => logStep(db, actor.workspaceId, body.runId, body.text),
+    ),
+  ],
+  [
+    "add-item",
+    action(
+      runInput.extend({
+        network: z.enum(SOCIAL_NETWORKS),
+        url: webUrl,
+        title: z.string().trim().min(1).max(300),
+        why: z.string().trim().min(1).max(500),
+        draft: z.string().trim().max(5_000).default(""),
+      }),
+      async (actor, { runId, ...item }) => ({
+        added: (await addItem(db, actor.workspaceId, runId, item)) !== null,
+      }),
+    ),
+  ],
+  [
+    "finish-run",
+    action(
+      runInput.extend({
+        summary: z.string().trim().min(1).max(500),
+        failed: z.boolean(),
+      }),
+      (actor, { runId, ...body }) =>
+        finishRun(db, actor.workspaceId, runId, body),
+    ),
+  ],
+  [
+    "return",
+    action(
+      itemInput.extend({ error: z.string().trim().min(1).max(500) }),
+      (actor, body) =>
+        returnItem(db, actor.workspaceId, body.itemId, body.error),
+    ),
+  ],
+  [
+    "start-posting",
+    action(itemInput, async (actor, body) => {
+      await startPosting(db, actor.workspaceId, body.itemId);
+    }),
+  ],
+  [
+    "finish-posting",
+    action(
+      itemInput.extend({
+        url: webUrl.optional(),
+        error: z.string().trim().min(1).max(500).optional(),
+      }),
+      (actor, body) =>
+        finishPosting(
+          db,
+          actor.workspaceId,
+          body.itemId,
+          body.error ? { error: body.error } : { url: body.url ?? null },
+        ),
+    ),
+  ],
+]);
+
+export async function postSocial(request: Request, name: string) {
+  const run = actions.get(name);
+  if (!run) return json({ error: "No such action." }, 404);
+  const actor = await actorOf(request);
+  if (actor instanceof Response) return actor;
+  try {
+    return json(await run(actor, await request.json().catch(() => ({}))));
+  } catch (error) {
+    if (error instanceof TRPCError && error.code !== "INTERNAL_SERVER_ERROR") {
+      return json({ error: error.message }, 400);
+    }
+    if (error instanceof z.ZodError) {
+      return json({ error: error.issues[0]?.message ?? "Not allowed." }, 400);
+    }
+    throw error;
+  }
+}

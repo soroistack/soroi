@@ -139,7 +139,7 @@ export function CommandPalette() {
         params: { documentId: row.id },
       });
     } else if (row.kind === "create") {
-      create.mutate({ title: row.title });
+      create.mutate({ id: crypto.randomUUID(), title: row.title });
     } else {
       window.location.assign(row.href);
     }

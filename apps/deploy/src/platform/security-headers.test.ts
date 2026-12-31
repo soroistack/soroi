@@ -35,7 +35,7 @@ describe("security headers", () => {
     expect(SECURITY_HEADERS["x-frame-options"]).toBe("DENY");
   });
 
-  it("allows Stripe.js, its frames and Sentry, and nothing else from outside", () => {
+  it("allows Stripe.js, its frames and the report apps, and nothing else from outside", () => {
     expect(directive("script-src")).toContain("https://js.stripe.com");
     expect(directive("frame-src")).toEqual(
       expect.arrayContaining([
@@ -47,7 +47,9 @@ describe("security headers", () => {
       expect.arrayContaining([
         "'self'",
         "https://api.stripe.com",
-        "https://*.ingest.de.sentry.io",
+        "https://monitor.soroi.dev",
+        "https://issues.soroi.dev",
+        "https://analytics.soroi.dev",
       ]),
     );
     expect(directive("default-src")).toEqual(["'self'"]);

@@ -92,6 +92,7 @@ export type ActivityPage = {
 export type EntryInput = {
   groupId: string;
   entryId?: string;
+  id?: string;
   /** The revision the form opened with. Without it the last save wins. */
   baseRevision?: number;
   kind: "expense" | "payment";

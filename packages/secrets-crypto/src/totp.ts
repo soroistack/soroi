@@ -91,7 +91,6 @@ export function parseOtp(value: string): OtpParams | null {
     } else if (key === "issuer" && raw) {
       params.issuer = raw.trim();
     } else if (key === "algorithm") {
-      // Some apps write "SHA-256" or "HmacSHA256". An unknown name fails: SHA1 would show wrong codes.
       const name = raw.toUpperCase().replace(/^HMAC|-/g, "") || "SHA1";
       if (name !== "SHA1" && name !== "SHA256" && name !== "SHA512") return null;
       params.algorithm = name;

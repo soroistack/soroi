@@ -31,6 +31,9 @@ export const serverEnvSchema = z.object({
   MAP_USER_AGENT: z.string().default("SoroiMap/1.0 (+https://map.soroi.dev)"),
   // The road graph file inside MAP_DATA_DIR, built by `pnpm data:routing`.
   MAP_GRAPH: z.string().default("estonia.graph"),
+  MAP_TIMETABLE_URL: z
+    .url()
+    .default("https://eu-gtfs.remix.com/estonia_unified_gtfs.zip"),
   // Polls open traffic feeds. Off in tests.
   TRAFFIC_FEEDS: z.enum(["on", "off"]).default("on"),
 });

@@ -2,7 +2,7 @@ import jsQR from "jsqr";
 
 const MAX_SIDE = 4096;
 
-/** Reads the first QR code in an image file or a pasted screenshot. Null when there is none. */
+/** Reads the first QR code in an image file or a pasted screenshot. */
 export async function decodeQrImage(image: Blob) {
   const bitmap = await createImageBitmap(image).catch(() => null);
   if (!bitmap) return null;

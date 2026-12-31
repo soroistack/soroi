@@ -542,6 +542,8 @@ describe.skipIf(!databaseUrl)("locked copies of app folders (database)", () => {
       )
       .returning({ details: AuditEvent.details });
     expect(events).toHaveLength(1);
-    expect(events[0]?.details?.copies).toContain("folder of errors");
+    expect(events[0]?.details?.copies).toContain(
+      "folder of errors: The server did not answer. Is it running?",
+    );
   });
 });

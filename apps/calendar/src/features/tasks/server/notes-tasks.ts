@@ -243,6 +243,13 @@ export async function setNotesPlan(
   }
 }
 
+async function taskMadeEarlier(db: DbOrTx, actor: Actor, id: string) {
+  const result = await db.execute<{ id: string }>(sql`
+    select id from notes.page
+    where id = ${id} and workspace_id in ${memberOf(actor.userId)}`);
+  return result.rows[0];
+}
+
 /**
  * Makes an open task in Soroi Notes: an empty page with a due date, in one workspace of the person.
  * Notes' release grants the insert on these columns only.
@@ -251,6 +258,7 @@ export async function createNotesTask(
   db: DbOrTx,
   actor: Actor,
   input: {
+    id?: string;
     workspaceId: string;
     title: string;
     when: Omit<NotesWhen, "remind">;
@@ -260,12 +268,15 @@ export async function createNotesTask(
   const plan = tidyPlan({ when: { ...input.when, remind: null }, done: false });
   try {
     const result = await db.execute<{ id: string }>(sql`
-      insert into notes.page (workspace_id, title, doc, plan, created_by, updated_by)
-      select ${input.workspaceId}, ${input.title}, ${JSON.stringify(docOfText(input.text ?? ""))}::jsonb,
+      insert into notes.page (${input.id ? sql`id, ` : sql``}workspace_id, title, doc, plan, created_by, updated_by)
+      select ${input.id ? sql`${input.id}::uuid, ` : sql``}${input.workspaceId}, ${input.title}, ${JSON.stringify(docOfText(input.text ?? ""))}::jsonb,
         ${JSON.stringify(plan)}::jsonb, ${actor.userId}, ${actor.userId}
       where ${input.workspaceId}::uuid in ${memberOf(actor.userId)}
+      on conflict (id) do nothing
       returning id`);
-    const created = result.rows[0];
+    const created =
+      result.rows[0] ??
+      (input.id ? await taskMadeEarlier(db, actor, input.id) : undefined);
     if (!created) {
       throw new TRPCError({
         code: "NOT_FOUND",

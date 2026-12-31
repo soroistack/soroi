@@ -7,10 +7,8 @@ import type { ItemData, ItemField } from "./vault";
 export const otpField = (data: ItemData) =>
   data.fields.find((field) => field.type === "totp");
 
-/** The same for two links with one key, even when the names differ. */
 export const otpKey = (otp: string) => parseOtp(otp)?.secret.join(",") ?? otp;
 
-/** The login item that already holds this code. */
 export function itemWithCode<T extends { data: ItemData }>(
   code: ImportedCode,
   items: T[],
@@ -35,8 +33,7 @@ function hosts(urls: string[]) {
 
 /**
  * The login item a code most likely belongs to: the issuer names the item or its site,
- * and the account matches the username when both are set. Never an item with a code: a wrong
- * match would replace a code the person still needs.
+ * and the account matches the username when both are set. Never an item with a code.
  */
 export function matchItem(
   code: ImportedCode,

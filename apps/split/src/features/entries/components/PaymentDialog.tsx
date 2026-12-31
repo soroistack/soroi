@@ -51,7 +51,7 @@ export function PaymentDialog({
   const total = parseAmount(amount, cur);
   const nameOf = (id: string) => people.find((item) => item.id === id)?.name;
 
-  const { save, baseRevision } = useSaveEntry(group.id, entry, () => {
+  const { save, baseRevision, newId } = useSaveEntry(group.id, entry, () => {
     onClose();
     if (!entry) toast.success("Payment recorded.");
   });
@@ -104,6 +104,7 @@ export function PaymentDialog({
           if (problem || !total) return;
           save.mutate({
             groupId: group.id,
+            id: newId,
             entryId: entry?.id,
             baseRevision,
             kind: "payment",

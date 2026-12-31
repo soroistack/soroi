@@ -70,6 +70,7 @@ export const documentsRouter = createTRPCRouter({
   create: memberProcedure
     .input(
       z.object({
+        id: z.uuid().optional(),
         title: z.string().trim().max(200).default(""),
         body: bodySchema.optional(),
         pageSize: pageSize.optional(),

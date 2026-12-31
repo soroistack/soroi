@@ -72,8 +72,7 @@ export function ImportCodes({
     [items],
   );
 
-  // Adds codes the list does not have yet. Each item gets at most one code by default, and a
-  // code the vault already holds is not imported again.
+  // Adds codes the list does not have yet. Each item gets at most one code by default.
   // Functional updates: several QR images arrive one after another from the same render.
   function add(found: ImportResult) {
     setSkipped((count) => count + found.skipped);

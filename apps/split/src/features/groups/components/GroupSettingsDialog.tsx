@@ -7,6 +7,7 @@ import {
   inputClasses,
   Modal,
   TextField,
+  useRetryId,
 } from "@soroi/ui";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -34,6 +35,7 @@ export function GroupSettingsDialog({
   );
   const [name, setName] = useState(group.name);
   const [currency, setCurrency] = useState(group.currency);
+  const retry = useRetryId();
   const [newName, setNewName] = useState("");
   const taken = new Set(
     group.people.flatMap((item) => (item.userId ? [item.userId] : [])),
@@ -52,6 +54,7 @@ export function GroupSettingsDialog({
     trpc.groups.addPerson.mutationOptions({
       onSuccess: async () => {
         setNewName("");
+        retry.saved();
         await refresh();
       },
       onError: (error) => toast.error(error.message),
@@ -82,7 +85,12 @@ export function GroupSettingsDialog({
     const value = newName.trim();
     if (!value) return;
     if (value.includes("@")) invite.mutate({ groupId: group.id, email: value });
-    else add.mutate({ groupId: group.id, name: value });
+    else
+      add.mutate({
+        id: retry.idFor(value),
+        groupId: group.id,
+        name: value,
+      });
   }
 
   return (
@@ -173,7 +181,7 @@ export function GroupSettingsDialog({
         <GroupMethodField groupId={group.id} />
       ) : null}
 
-      <div className="border-line flex items-center justify-between gap-4 border-t pt-4">
+      <div className="border-line flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-4">
         <ConfirmButton
           variant="ghost"
           confirmLabel="Delete group and all expenses"
@@ -183,7 +191,7 @@ export function GroupSettingsDialog({
           <Trash2 />
           Delete group
         </ConfirmButton>
-        <Button variant="primary" onClick={onClose}>
+        <Button variant="primary" className="ml-auto" onClick={onClose}>
           Done
         </Button>
       </div>

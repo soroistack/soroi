@@ -188,7 +188,6 @@ The setup script writes it from `.env.example` with `APP_ENV`, `VITE_APP_ENV`, `
 | `GITHUB_APP_*`, `GITHUB_WEBHOOK_SECRET`                                     | section 7.2                                                                                                                  |
 | `GITLAB_*`                                                                  | section 7.3                                                                                                                  |
 | `PORKBUN_*`, `INWX_*`, domain prices                                        | sections 7.4 and 7.5                                                                                                         |
-| `SENTRY_DSN`, `VITE_SENTRY_DSN`                                             | section 7.7 (same DSN in both)                                                                                               |
 
 Node reads this file itself (`node --env-file=.env`, see `ops/pm2.config.cjs`). Put values with spaces, `#` or
 newlines in double quotes.
@@ -204,7 +203,7 @@ Production refuses to start when (full list in `src/platform/env-schema.ts`, tes
 not https; `AUTH_SECRET` is shorter than 32; an encryption key is not 32 base64 bytes or a version repeats;
 `OPERATOR_EMAILS` is empty; `IDENTITY_DATABASE_URL` is empty or `SOROI_DOMAIN` is a localhost domain; Stripe keys are missing or not live, or the webhook secret is missing; `RESEND_API_KEY` is
 missing; Porkbun sandbox keys, a Porkbun key without its webhook secret, INWX OT&E; half-set pairs (GitLab,
-S3 keys, GitHub App without key/slug/webhook secret or without user authorization); an http S3 endpoint; a bad Sentry DSN;
+S3 keys, GitHub App without key/slug/webhook secret or without user authorization); an http S3 endpoint;
 and `NODE_ENV=production` without `APP_ENV`. Separately, the fake registrars, the test card and the fake charge gateway
 exist only when `APP_ENV=development`, app servers and managed databases refuse to launch without a built agent, and
 the dev seeds refuse unless `APP_ENV=development`.
@@ -300,12 +299,10 @@ TXT on the `send` subdomain). Add `_dmarc.soroi.dev TXT "v=DMARC1; p=quarantine;
 Wait for "Verified". API key with "Sending access" for this domain only → `RESEND_API_KEY`.
 `EMAIL_FROM=Soroi Deploy <no-reply@soroi.dev>`.
 
-### 7.7 Sentry
+### 7.7 Error reports
 
-One project, platform JavaScript (React), name `dokkr`, data region EU. Copy the DSN to `SENTRY_DSN` and
-`VITE_SENTRY_DSN`. Only production reports. Events are scrubbed before they leave (`src/platform/sentry-scrub.ts`:
-tokens, passwords, cookies, request bodies, query strings). In the project settings also turn on "Data Scrubber" and
-"Prevent storing of IP addresses". Add an uptime monitor for `https://dokkr.kaarel.dev/api/health` (every minute, alert
+Nothing to set up. On soroi.dev the app reports to Soroi Monitor and sends feedback to Soroi Issues with the public key in
+`packages/suite/src/telemetry.ts`. Add an uptime monitor for `https://dokkr.kaarel.dev/api/health` (every minute, alert
 after 2 failures).
 
 ### 7.8 Google OAuth client (sign-in and the superadmin panel)
@@ -346,22 +343,21 @@ https://dokkr.kaarel.dev/admin/sign-in (no other page links to it).
 
 ## 9. Smoke tests (after the first deploy and after big changes)
 
-| Check                                                                                      | Expected                                                                                                                                                  |
-| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `curl -sS https://dokkr.kaarel.dev/api/health`                                             | `{"status":"ok","database":"ok","agent":"ok"}`, HTTP 200                                                                                                  |
-| `curl -sSI https://dokkr.kaarel.dev/`                                                      | 200; headers `content-security-policy`, `strict-transport-security`, `x-frame-options: DENY`, `referrer-policy`, `permissions-policy`; no `server` header |
-| `curl -sSI http://dokkr.kaarel.dev/`                                                       | 308 to https                                                                                                                                              |
-| `curl -sS -X POST https://dokkr.kaarel.dev/mcp`                                            | 401, JSON-RPC error that points to `account.soroi.dev/mcp`                                                                                                |
-| `curl -sSI https://dokkr.kaarel.dev/api/agent/binary`                                      | 200, `x-dokkr-agent-sha256` header                                                                                                                        |
-| Sign up with a new email                                                                   | the verification email arrives from `dokkr@kaarel.dev`; the session cookie is `__Secure-better-auth.session_token`, Secure, HttpOnly                      |
-| `/admin/sign-in` → Continue with Google as `kaareloun@gmail.com`                           | `/admin` opens without a dev-bypass banner. Add the `dokkr-backups` and `dokkr-workspaces-1` tokens (1.2) and the backup box (1.5)                        |
-| Sign in with a password (any account, the owner's too), then open `/admin`                 | 404 "Lost in space"                                                                                                                                       |
-| Billing → add a card (live)                                                                | Stripe Elements loads (no CSP errors in the browser console), 3-D Secure works                                                                            |
-| Launch the smallest server, then delete it                                                 | plan → approve → running; the audit log shows both                                                                                                        |
-| Create an app server and connect GitHub                                                    | install flow returns to Soroi Deploy; a push deploys; the commit gets a status                                                                            |
-| Stripe Dashboard → Webhooks → endpoint                                                     | recent deliveries return 200                                                                                                                              |
-| `sudo -u postgres pgbackrest --stanza=dokkr info` (as root)                                | one full backup, WAL archive current                                                                                                                      |
-| Browser console on any page: `setTimeout(() => { throw new Error("dokkr sentry check") })` | the event appears in Sentry within a minute                                                                                                               |
+| Check                                                                      | Expected                                                                                                                                                  |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `curl -sS https://dokkr.kaarel.dev/api/health`                             | `{"status":"ok","database":"ok","agent":"ok"}`, HTTP 200                                                                                                  |
+| `curl -sSI https://dokkr.kaarel.dev/`                                      | 200; headers `content-security-policy`, `strict-transport-security`, `x-frame-options: DENY`, `referrer-policy`, `permissions-policy`; no `server` header |
+| `curl -sSI http://dokkr.kaarel.dev/`                                       | 308 to https                                                                                                                                              |
+| `curl -sS -X POST https://dokkr.kaarel.dev/mcp`                            | 401, JSON-RPC error that points to `account.soroi.dev/mcp`                                                                                                |
+| `curl -sSI https://dokkr.kaarel.dev/api/agent/binary`                      | 200, `x-dokkr-agent-sha256` header                                                                                                                        |
+| Sign up with a new email                                                   | the verification email arrives from `dokkr@kaarel.dev`; the session cookie is `__Secure-better-auth.session_token`, Secure, HttpOnly                      |
+| `/admin/sign-in` → Continue with Google as `kaareloun@gmail.com`           | `/admin` opens without a dev-bypass banner. Add the `dokkr-backups` and `dokkr-workspaces-1` tokens (1.2) and the backup box (1.5)                        |
+| Sign in with a password (any account, the owner's too), then open `/admin` | 404 "Lost in space"                                                                                                                                       |
+| Billing → add a card (live)                                                | Stripe Elements loads (no CSP errors in the browser console), 3-D Secure works                                                                            |
+| Launch the smallest server, then delete it                                 | plan → approve → running; the audit log shows both                                                                                                        |
+| Create an app server and connect GitHub                                    | install flow returns to Soroi Deploy; a push deploys; the commit gets a status                                                                            |
+| Stripe Dashboard → Webhooks → endpoint                                     | recent deliveries return 200                                                                                                                              |
+| `sudo -u postgres pgbackrest --stanza=dokkr info` (as root)                | one full backup, WAL archive current                                                                                                                      |
 
 ## 10. Rollback
 

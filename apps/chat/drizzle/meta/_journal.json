@@ -22,6 +22,27 @@
       "when": 1796808178733,
       "tag": "0002_emojis",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798153692448,
+      "tag": "0003_personal_chats",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798418948242,
+      "tag": "0004_bridges",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798419254980,
+      "tag": "0005_calls",
+      "breakpoints": true
     }
   ]
 }

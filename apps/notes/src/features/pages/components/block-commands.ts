@@ -6,6 +6,7 @@ import {
   Heading2,
   Heading3,
   List,
+  ListChecks,
   ListOrdered,
   Minus,
   Pilcrow,
@@ -61,6 +62,15 @@ export const BLOCK_COMMANDS: BlockCommand[] = [
     words: "ordered ol",
     isActive: (editor) => editor.isActive("orderedList"),
     apply: (chain) => chain.toggleOrderedList(),
+  },
+  {
+    id: "taskList",
+    label: "Checklist",
+    icon: ListChecks,
+    keys: ["Mod", "Shift", "9"],
+    words: "todo task checkbox",
+    isActive: (editor) => editor.isActive("taskList"),
+    apply: (chain) => chain.toggleTaskList(),
   },
   {
     id: "blockquote",

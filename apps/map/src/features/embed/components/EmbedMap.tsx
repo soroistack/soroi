@@ -1,4 +1,10 @@
-import type { EmbedMarker, LngLat, NavRoute, ToEmbed } from "@soroi/map-nav";
+import type {
+  EmbedMarker,
+  LngLat,
+  MapLayers,
+  NavRoute,
+  ToEmbed,
+} from "@soroi/map-nav";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapTheme } from "~/features/map/map-style";
 import { useEffect, useRef, useState } from "react";
@@ -6,6 +12,7 @@ import { postToApp } from "~/features/embed/post-to-app";
 import { MapCanvas } from "~/features/map/components/MapCanvas";
 import { fitLine } from "~/features/map/map-controller";
 import { useColorScheme } from "~/features/map/use-color-scheme";
+import { useLiveLayers } from "~/features/map/use-live-layers";
 import { useMapOverlays } from "~/features/map/use-map-overlays";
 
 // The map without any controls, for the phone app's WebView. The app sends commands with
@@ -21,6 +28,11 @@ export function EmbedMap({ theme: forced }: { theme?: MapTheme }) {
   const [markers, setMarkers] = useState<EmbedMarker[]>([]);
   const [puck, setPuck] = useState<LngLat | null>(null);
   const [walk, setWalk] = useState<LngLat[] | null>(null);
+  const [layers, setLayers] = useState<MapLayers>({
+    traffic: true,
+    buses: true,
+  });
+  const live = useLiveLayers(layers);
   const mapRef = useRef(map);
   mapRef.current = map;
 
@@ -30,6 +42,7 @@ export function EmbedMap({ theme: forced }: { theme?: MapTheme }) {
     walk,
     markers,
     puck,
+    ...live,
   });
 
   useEffect(() => {
@@ -51,6 +64,9 @@ export function EmbedMap({ theme: forced }: { theme?: MapTheme }) {
           break;
         case "walk":
           setWalk(message.line);
+          break;
+        case "layers":
+          setLayers(message.layers);
           break;
         case "fit":
           if (current)

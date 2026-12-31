@@ -45,7 +45,6 @@ test("RFC 6238 appendix B vectors", () => {
 test("other periods, digits and algorithm names", () => {
   const at = (query: string, time: number) =>
     otpCodeAt(parseOtp(`otpauth://totp/x?secret=${SHA1_KEY}&${query}`)!, time);
-  // Step 1 of the RFC table covers seconds 30-59. With other periods it covers other seconds.
   assert.equal(at("digits=8&period=60", 60), "94287082");
   assert.equal(at("digits=8&period=60", 119), "94287082");
   assert.equal(at("digits=8&period=15", 29), "94287082");

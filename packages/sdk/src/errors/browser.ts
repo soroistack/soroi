@@ -4,7 +4,6 @@ import { addBreadcrumb, captureException, setupClient } from "./core.js";
 import { browserTags } from "./browser-tags.js";
 import { errorsProduct } from "./product.js";
 import { contextFromLines } from "./stack.js";
-import { pageUrl } from "../shared.js";
 
 export {
   addBreadcrumb,
@@ -15,7 +14,6 @@ export {
   flush,
   isEnabled,
   lastEventId,
-  sendReport,
   setTag,
   setUser,
   wrapHandler,
@@ -26,7 +24,6 @@ export type {
   HibiEvent,
   Level,
   Options,
-  Report,
   SoroiEvent,
   Target,
   User,
@@ -85,6 +82,8 @@ function install() {
   document.addEventListener(
     "click",
     (event) => {
+      // An app marks what must stay on the page, like the names of encrypted items.
+      if (event.target instanceof Element && event.target.closest("[data-private]")) return;
       const label = describeTarget(event.target);
       if (label) addBreadcrumb({ category: "click", message: label });
     },
@@ -99,7 +98,7 @@ function install() {
     addBreadcrumb({ category: "navigation", message: location.pathname }),
   );
   const originalFetch = window.fetch.bind(window);
-  window.fetch = async (input, init) => {
+  const loggedFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url =
       typeof input === "string"
         ? input
@@ -130,6 +129,8 @@ function install() {
       throw error;
     }
   };
+  // Keeps what a runtime or another script put on fetch, such as Bun's preconnect.
+  window.fetch = Object.assign(loggedFetch, window.fetch);
   const originalError = console.error.bind(console);
   console.error = (...args: unknown[]) => {
     addBreadcrumb({
@@ -156,7 +157,7 @@ const platform: Platform = {
     hasWindow
       ? {
           method: "GET",
-          url: pageUrl(),
+          url: location.href,
           headers: { "user-agent": navigator.userAgent },
         }
       : undefined,

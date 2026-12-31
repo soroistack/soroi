@@ -170,10 +170,15 @@ describe("chat widget", () => {
 
   it("e-mails the answer to a visitor who left an address", async () => {
     await widget("contact", visitor, { email: "Kati@Example.com" });
-    const sent = await replyToConversation(db, jaan, {
+    const reply = {
+      id: randomUUID(),
       number: 1,
       body: "Open the order and press Change address.",
-    });
+    };
+    const sent = await replyToConversation(db, jaan, reply);
+    const again = await replyToConversation(db, jaan, reply);
+    expect(again.message.id).toBe(sent.message.id);
+    expect(testOutbox).toHaveLength(1);
     expect(sent.emailed).toBe(true);
     expect(sent.conversation.waiting).toBe(false);
     expect(sent.conversation.assigneeId).toBe(jaan.userId);

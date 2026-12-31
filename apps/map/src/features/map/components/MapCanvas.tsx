@@ -49,6 +49,7 @@ export function MapCanvas({
         interactive,
         attributionControl: { compact: true },
         dragRotate: true,
+        fadeDuration: 0,
       });
       mapRef.current = map;
       if (interactive) {

@@ -88,6 +88,7 @@ export const titleSchema = z
 export const descriptionSchema = z.string().max(50_000);
 
 export const createIssueInput = z.object({
+  id: z.uuid().optional(),
   teamId: z.uuid(),
   title: titleSchema,
   description: descriptionSchema.default(""),
@@ -115,6 +116,7 @@ export const moveIssueInput = z.object({
 });
 
 export const commentInput = z.object({
+  id: z.uuid().optional(),
   issueId: z.uuid(),
   body: z.string().trim().min(1, "Write something first").max(20_000),
 });

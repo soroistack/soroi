@@ -30,9 +30,25 @@ export function appUrl(app: string, domain: string) {
   return `https://${app}.${domain}`;
 }
 
-// The page address without the #fragment. A fragment can hold a key that the server must never see.
-export function pageUrl() {
-  return location.origin + location.pathname + location.search;
+// Takes what can be a secret out of every address in the text: the query (a reset token), the #fragment (a share key),
+// the id of a share link or webhook, and the code of a Soroi Meet call. The utm_ tags stay, because Analytics counts them.
+export function cleanAddresses(text: string) {
+  return text.replace(
+    /((?:https?:\/\/|\/)[^\s"<>?#]*)(\?[^\s"<>#]*)?(#[^\s"<>]*)?/g,
+    (_, path: string, query = "") => {
+      const tags = query.slice(1).split("&").filter((tag: string) => tag.startsWith("utm_"));
+      const shared = path.replace(/\/(s|v|hooks)\/[\w-]{20,}/g, "/$1/***");
+      const address = isOnMeet(path)
+        ? shared.replace(/\/[a-z]{3}-[a-z]{4}-[a-z]{3}(?![\w-])/g, "/***")
+        : shared;
+      return tags.length > 0 ? `${address}?${tags.join("&")}` : address;
+    },
+  );
+}
+
+function isOnMeet(address: string) {
+  const host = /^https?:\/\/([^/]+)/.exec(address)?.[1] ?? globalThis.location?.hostname;
+  return host?.startsWith("meet.") ?? false;
 }
 
 export function setupProducts(
@@ -99,11 +115,11 @@ export async function callApi<Result>(
     );
   }
   const data = (await response.json().catch(() => null)) as
-    | (Result & { error?: string })
+    | (Result & { error?: string; message?: string })
     | null;
   if (!response.ok || !data) {
     throw new SoroiError(
-      data?.error ?? `${new URL(url).host} answered ${response.status}.`,
+      data?.error ?? data?.message ?? `${new URL(url).host} answered ${response.status}.`,
       response.status,
     );
   }

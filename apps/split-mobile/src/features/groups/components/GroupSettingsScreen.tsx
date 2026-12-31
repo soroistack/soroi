@@ -12,6 +12,7 @@ import {
   useMembers,
   useUpdateGroup,
 } from "~/features/api/queries";
+import { useRetryId } from "~/features/api/use-retry-id";
 import { entriesCsv } from "~/features/entries/entries-csv";
 import { TextHeaderButton } from "~/features/expense/components/TextHeaderButton";
 import { PersonSettingsRow } from "~/features/groups/components/PersonSettingsRow";
@@ -42,6 +43,7 @@ export function GroupSettingsScreen() {
   const invite = useInvitePerson();
   const remove = useDeleteGroup();
   const [name, setName] = useState<string | null>(null);
+  const retry = useRetryId();
   const [someone, setSomeone] = useState("");
 
   if (!group.data)
@@ -67,8 +69,19 @@ export function GroupSettingsScreen() {
   function addSomeone() {
     const value = someone.trim();
     if (!value) return;
-    const done = { onSuccess: () => setSomeone(""), onError };
-    if (!value.includes("@")) return add.mutate({ groupId, name: value }, done);
+    if (!value.includes("@")) {
+      add.mutate(
+        { id: retry.idFor(value), groupId, name: value },
+        {
+          onSuccess: () => {
+            retry.saved();
+            setSomeone("");
+          },
+          onError,
+        },
+      );
+      return;
+    }
     invite.mutate(
       { groupId, email: value },
       {

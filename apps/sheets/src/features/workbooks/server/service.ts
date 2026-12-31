@@ -212,18 +212,28 @@ function uniqueName(wanted: string, taken: string[]) {
 export async function createWorkbook(
   db: DbOrTx,
   actor: Actor,
-  input: { title?: string; tabs?: { name: string; cells: CellInput[] }[] },
+  input: {
+    id?: string;
+    title?: string;
+    tabs?: { name: string; cells: CellInput[] }[];
+  },
 ) {
   return db.transaction(async (tx) => {
     const [created] = await tx
       .insert(workbook)
       .values({
+        id: input.id,
         workspaceId: actor.workspaceId,
         title: input.title?.trim() || DEFAULT_TITLE,
         createdBy: actor.userId,
         updatedBy: actor.userId,
       })
+      .onConflictDoNothing({ target: workbook.id })
       .returning({ id: workbook.id });
+    if (!created) {
+      const { id } = await requireWorkbook(tx, actor, input.id!);
+      return { id };
+    }
     const tabs = input.tabs?.length
       ? input.tabs
       : [{ name: "Sheet1", cells: [] }];
@@ -236,11 +246,11 @@ export async function createWorkbook(
       names.push(name);
       const [made] = await tx
         .insert(tab)
-        .values({ workbookId: created!.id, name, position })
+        .values({ workbookId: created.id, name, position })
         .returning({ id: tab.id });
       await writeCells(tx, actor, made!.id, item.cells);
     }
-    return { id: created!.id };
+    return { id: created.id };
   });
 }
 

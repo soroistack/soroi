@@ -17,7 +17,6 @@ export {
   flush,
   isEnabled,
   lastEventId,
-  sendReport,
   setTag,
   setUser,
   wrapHandler,
@@ -28,7 +27,6 @@ export type {
   HibiEvent,
   Level,
   Options,
-  Report,
   SoroiEvent,
   Target,
   User,
@@ -77,7 +75,7 @@ async function addSourceContext(frames: Frame[]) {
 }
 
 // Node keeps running after an uncaught error only when some listener says so.
-// When Soroi Errors is the only listener, it sends the error and then exits like Node would.
+// When Soroi Monitor is the only listener, it sends the error and then exits like Node would.
 async function exitAfterSend(error: unknown) {
   captureException(error, { level: "fatal" });
   await flush(2000);
