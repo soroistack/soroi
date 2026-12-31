@@ -4,6 +4,7 @@ import { ArrowUpDown, X } from "lucide-react";
 import { ModeTabs } from "~/features/map/components/ModeTabs";
 import { ParkingPicker } from "~/features/map/components/ParkingPicker";
 import { RouteOption } from "~/features/map/components/RouteOption";
+import { RouteSkeleton } from "~/features/map/components/RouteSkeleton";
 import { RouteSteps } from "~/features/map/components/RouteSteps";
 import { StopField } from "~/features/map/components/StopField";
 import { TripTime } from "~/features/map/components/TripTime";
@@ -113,7 +114,7 @@ export function DirectionsPanel({
             Pick a start and a destination.
           </p>
         ) : routes.isPending ? (
-          <p className="text-fg-muted text-sm">Finding routes…</p>
+          <RouteSkeleton />
         ) : routes.data?.error || !route ? (
           <p className="text-danger text-sm">
             {routes.data?.error ?? "No route between these places."}

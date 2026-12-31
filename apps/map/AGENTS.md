@@ -53,7 +53,7 @@ KAA-51. The map is a wrapper around open OpenStreetMap services, with our own st
 - Road events come from Tark Tee ArcGIS layers: restrictions, Tallinn street works and speed cameras.
 - Flow comes from probes: Tallinn bus GPS (`gps.txt`, every 10 s) and the phone app's opt-in "Share my speed". A 60 s window of one vehicle is map-matched on our graph (`matching.ts`: each fix to its nearest car road, joined by the fastest path). Its speed is compared with the free-flow time on the matched road. Buses stop at stops, so their ratio is divided by 0.75.
 - A road piece (about 40 m, one direction) is slow or jammed only when two vehicles saw it in the last 15 minutes. One slow bus is not traffic.
-- The map does not draw traffic (the owner's choice). Routes see it through `traffic-model.ts`: closures, jams, slow roads and speed limits become a cost factor per road direction, in proportion to how much of the road they cover. Do not use the Tark Tee Waze layer: it is Waze data with Waze terms.
+- The map draws slow roads and moving buses. `/settings` has a switch for each (both on by default, kept in the browser; the phone app has the same switches in its Settings and sends a `layers` message). Buses glide to each new position over 10 s. Trams are drawn, but give no speeds: they run on their own tracks. Both layers cover Tallinn only. Routes always see traffic through `traffic-model.ts`: closures, jams, slow roads and speed limits become a cost factor per road direction, in proportion to how much of the road they cover. Do not use the Tark Tee Waze layer: it is Waze data with Waze terms.
 - More sources and other countries: `docs/traffic-sources.md`.
 
 ## Landing page
