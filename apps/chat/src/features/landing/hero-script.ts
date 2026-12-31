@@ -3,18 +3,13 @@ import { LIIS_ANSWERS, REPLIES } from "~/features/landing/demo-messages";
 export const QUESTION_TEXT = "Can we bake a kringel for 40 by Saturday at 10?";
 
 export type HeroScene = {
-  // How much of the question stands in the text field of the channel.
   typed: number;
   asked: boolean;
-  // Somebody has seen the question.
   seen: boolean;
   replies: number;
-  // How many people have ticked the question.
   ticks: number;
-  // The other workspace has something new, and its chat opens.
   news: boolean;
   home: boolean;
-  // How much of the answer stands in the text field at home.
   answered: number;
   sent: boolean;
   loved: boolean;

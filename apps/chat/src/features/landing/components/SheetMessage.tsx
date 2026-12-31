@@ -7,8 +7,6 @@ import { useReaction } from "~/features/emojis/components/use-reaction";
 import { SECTIONS } from "~/features/landing/demo-messages";
 import { useTRPC } from "~/platform/trpc-client";
 
-// The avatar and the reactions of a MessageSheet. The sections are replies in one thread, so
-// a visitor can react to each of them.
 export function SheetMessage({
   id,
   avatar,

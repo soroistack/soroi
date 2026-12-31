@@ -14,7 +14,6 @@ const person = (n: number, name: string, color: MemberColorId): Member => ({
   color,
 });
 
-export const you = person(1, "You", "indigo");
 export const liis = person(2, "Liis Tamm", "amber");
 export const jaan = person(3, "Jaan Tamm", "green");
 export const mari = person(4, "Mari Tamm", "orange");
@@ -22,65 +21,147 @@ export const rasmus = person(5, "Rasmus Kask", "sky");
 export const karin = person(6, "Karin Ots", "pink");
 export const oskar = person(7, "Oskar Tamm", "teal");
 export const aino = person(8, "Aino Tamm", "violet");
+export const piret = person(9, "Piret Lepik", "lime");
+
+export const teamMembers = [jaan, karin, liis, mari, rasmus];
+export const personalMembers = [aino, jaan, liis, mari, oskar, piret];
 
 export const KITCHEN = uuid(11);
 export const GENERAL = uuid(12);
 export const ORDERS = uuid(13);
 export const MARI_DIRECT = uuid(14);
 const PAGE = uuid(15);
+export const FAMILY = uuid(21);
+export const OSKAR_CHAT = uuid(22);
+export const AINO_CHAT = uuid(23);
+export const PIRET_CHAT = uuid(24);
 
-export const HOME = uuid(21);
-export const SUMMER_HOUSE = uuid(22);
-export const OSKAR_DIRECT = uuid(23);
-export const AINO_DIRECT = uuid(24);
-export const OWN_NOTES = uuid(25);
-
-export type DemoWorkspace = {
+export type DemoChat = {
   id: string;
-  name: string;
-  members: Member[];
-  channels: { id: string; name: string; topic: string }[];
-  directs: { id: string; person: Member }[];
-  // The chat that is open first.
-  start: string;
-  // Where the demo person stopped reading.
+  kind: "channel" | "direct" | "group";
+  name: string | null;
+  topic: string;
+  people: Member[];
   readUpTo: number;
-  // Who reacts to what a visitor writes in a chat.
-  readers: Record<string, { person: Member; emoji: string }>;
-  threads: string[];
-  messages: () => MessageView[];
+  answers: { person: Member; emoji: string };
 };
 
-// The demos show UTC, so the server and every visitor print the same hours.
+export const teamChats: DemoChat[] = [
+  {
+    id: GENERAL,
+    kind: "channel",
+    name: "general",
+    topic: "Everyone who works here.",
+    people: [],
+    readUpTo: 109,
+    answers: { person: jaan, emoji: "👍" },
+  },
+  {
+    id: KITCHEN,
+    kind: "channel",
+    name: "kitchen",
+    topic: "What we bake, and when.",
+    people: [],
+    readUpTo: 109,
+    answers: { person: jaan, emoji: "👍" },
+  },
+  {
+    id: ORDERS,
+    kind: "channel",
+    name: "orders",
+    topic: "Straight from the web shop.",
+    people: [],
+    readUpTo: 109,
+    answers: { person: karin, emoji: "👍" },
+  },
+  {
+    id: MARI_DIRECT,
+    kind: "direct",
+    name: null,
+    topic: "",
+    people: [mari],
+    readUpTo: 109,
+    answers: { person: mari, emoji: "👍" },
+  },
+];
+
+export const personalChats: DemoChat[] = [
+  {
+    id: OSKAR_CHAT,
+    kind: "direct",
+    name: null,
+    topic: "",
+    people: [oskar],
+    readUpTo: 302,
+    answers: { person: oskar, emoji: "❤️" },
+  },
+  {
+    id: AINO_CHAT,
+    kind: "direct",
+    name: null,
+    topic: "",
+    people: [aino],
+    readUpTo: 321,
+    answers: { person: aino, emoji: "❤️" },
+  },
+  {
+    id: FAMILY,
+    kind: "group",
+    name: "Tamm family",
+    topic: "",
+    people: [aino, jaan, mari, oskar],
+    readUpTo: 339,
+    answers: { person: aino, emoji: "🧇" },
+  },
+  {
+    id: PIRET_CHAT,
+    kind: "direct",
+    name: null,
+    topic: "",
+    people: [piret],
+    readUpTo: 349,
+    answers: { person: piret, emoji: "🎶" },
+  },
+];
+
+export const CAFE = {
+  id: uuid(31),
+  name: "Tamme kohvik",
+  createdAt: new Date("2026-03-02T08:00:00Z"),
+};
+const cafeRole = { ...CAFE, role: "owner" as const };
+
 export const demoSession: SessionData = {
   user: {
-    id: you.userId,
-    email: you.email,
-    name: you.name,
-    color: you.color ?? "indigo",
+    id: liis.userId,
+    email: liis.email,
+    name: liis.name,
+    color: "amber",
     pinnedApps: [],
   },
-  workspace: null,
-  role: "member",
+  workspace: CAFE,
+  role: "owner",
   isAdmin: false,
   timeZone: "UTC",
-  workspaces: [],
+  lastSpace: "workspace",
+  workspaces: [cafeRole],
 };
 
 export const WEB_SHOP = "Web shop";
 export const QUESTION = uuid(103);
 export const SECTIONS = uuid(200);
 export const sectionId = {
-  workspaces: uuid(202),
-  replies: uuid(201),
+  sides: uuid(201),
+  replies: uuid(202),
   tools: uuid(203),
-  changes: uuid(204),
-  direct: uuid(205),
+  family: uuid(204),
+  changes: uuid(205),
 };
 export const REPLIES = 5;
+export const LIIS_ANSWERS = "At seven, with buns!";
 
 type Extra = Partial<
-  Pick<MessageView, "parentId" | "reactions" | "replyCount" | "botName">
+  Pick<MessageView, "parentId" | "reactions" | "botName" | "replyTo">
 >;
 
 export function newMessage(
@@ -110,12 +191,13 @@ export function newMessage(
     botIconUrl: null,
     reactions: [],
     attachments: [],
+    call: null,
+    replyTo: null,
     ...extra,
   };
 }
 
-// It is always today in the demos, so the server builds the messages for every visit.
-function at(time: string) {
+function todayAt(time: string) {
   const now = new Date();
   const [hours, minutes] = time.split(":").map(Number);
   return new Date(
@@ -142,22 +224,22 @@ function say(
     n,
     channelId,
     author.userId,
-    at(time),
+    todayAt(time),
     body,
     extra,
   );
 }
 
-export function cafeMessages() {
+export function teamMessages() {
   const reply = (n: number, author: Member, time: string, body: string) =>
     say(n, KITCHEN, author, time, body, { parentId: QUESTION });
   const order = (n: number, time: string, body: string) =>
     say(n, ORDERS, { userId: uuid(16) }, time, body, { botName: WEB_SHOP });
 
   return [
+    order(97, "08:15", "Order 1046: 2 rye loaves. Pick up tomorrow at 9:00"),
     say(98, GENERAL, karin, "08:02", "Morning! The heating man comes at 11."),
     say(99, GENERAL, liis, "08:05", "Let him in by the back door, please."),
-    order(97, "08:15", "Order 1046: 2 rye loaves. Pick up tomorrow at 9:00"),
     say(100, ORDERS, karin, "08:20", "All of yesterday is packed."),
     say(
       101,
@@ -183,10 +265,7 @@ export function cafeMessages() {
       {
         reactions: [
           { emoji: "👀", userIds: [jaan.userId] },
-          {
-            emoji: "✅",
-            userIds: [mari.userId, jaan.userId, rasmus.userId],
-          },
+          { emoji: "✅", userIds: [mari.userId, jaan.userId, rasmus.userId] },
         ],
       },
     ),
@@ -206,7 +285,7 @@ export function cafeMessages() {
     say(
       112,
       GENERAL,
-      liis,
+      mari,
       "11:24",
       "Borscht for us at noon, it is on the stove.",
     ),
@@ -217,138 +296,97 @@ export function cafeMessages() {
       "11:31",
       "Could you take my Sunday shift? My godson has his birthday.",
     ),
+    say(199, PAGE, liis, "12:00", ""),
+    say(200, PAGE, liis, "12:00", ""),
     ...Object.values(sectionId).map((id, i) =>
-      newMessage(id, 200 + i, PAGE, liis.userId, at("12:00"), "", {
+      newMessage(id, 201 + i, PAGE, liis.userId, todayAt("12:00"), "", {
         parentId: SECTIONS,
       }),
     ),
-    newMessage(SECTIONS, 199, PAGE, liis.userId, at("12:00"), ""),
   ];
 }
 
-function familyMessages() {
-  return [
-    say(301, OWN_NOTES, you, "07:50", "Skates for Oskar: size 41."),
-    say(302, OWN_NOTES, you, "12:15", "Jaan wants the green thermos."),
-    say(303, SUMMER_HOUSE, jaan, "08:20", "I paid the electricity, 43.18 €."),
-    say(
-      304,
-      SUMMER_HOUSE,
-      liis,
-      "08:31",
-      "Thank you! The stove man comes on Friday.",
-    ),
-    say(305, OSKAR_DIRECT, oskar, "15:40", "Did you take my charger again?"),
-    say(
-      306,
-      OSKAR_DIRECT,
-      you,
-      "15:42",
-      "It is behind the sofa, where you left it.",
-    ),
-    say(307, OSKAR_DIRECT, oskar, "15:44", "Found it. And one sock.", {
-      reactions: [{ emoji: "😂", userIds: [you.userId] }],
-    }),
-    say(308, HOME, liis, "16:05", "Who is home for dinner?"),
-    say(309, HOME, oskar, "16:06", "Me. I am always home for dinner."),
-    say(310, HOME, jaan, "16:20", "At seven. I will take the bread."),
-    say(
-      311,
-      HOME,
-      aino,
-      "16:32",
-      "I found the old waffle iron in the cellar!",
-      {
-        reactions: [
-          { emoji: "🧇", userIds: [oskar.userId, jaan.userId, mari.userId] },
-        ],
-      },
-    ),
-    say(
-      312,
-      AINO_DIRECT,
-      aino,
-      "16:40",
-      "Could you bring me two eggs? Then I make waffles.",
-    ),
-  ];
-}
-
-export const cafe: DemoWorkspace = {
-  id: uuid(31),
-  name: "Tamme kohvik",
-  members: [jaan, karin, liis, mari, rasmus, you],
-  channels: [
-    { id: GENERAL, name: "general", topic: "Everyone who works here." },
-    { id: KITCHEN, name: "kitchen", topic: "What we bake, and when." },
-    { id: ORDERS, name: "orders", topic: "Straight from the web shop." },
-  ],
-  directs: [{ id: MARI_DIRECT, person: mari }],
-  start: KITCHEN,
-  readUpTo: 109,
-  readers: {
-    [GENERAL]: { person: jaan, emoji: "👍" },
-    [KITCHEN]: { person: jaan, emoji: "👍" },
-    [ORDERS]: { person: karin, emoji: "👍" },
-    [MARI_DIRECT]: { person: mari, emoji: "👍" },
-  },
-  threads: [QUESTION, SECTIONS],
-  messages: cafeMessages,
-};
-
-export const family: DemoWorkspace = {
-  id: uuid(32),
-  name: "Tamm family",
-  members: [aino, jaan, liis, mari, oskar, you],
-  channels: [
-    { id: HOME, name: "general", topic: "All of us." },
-    { id: SUMMER_HOUSE, name: "summer-house", topic: "The place in Taebla." },
-  ],
-  directs: [
-    { id: OSKAR_DIRECT, person: oskar },
-    { id: AINO_DIRECT, person: aino },
-    { id: OWN_NOTES, person: you },
-  ],
-  start: OSKAR_DIRECT,
-  readUpTo: 309,
-  readers: {
-    [HOME]: { person: aino, emoji: "❤️" },
-    [SUMMER_HOUSE]: { person: jaan, emoji: "👍" },
-    [OSKAR_DIRECT]: { person: oskar, emoji: "😂" },
-    [AINO_DIRECT]: { person: aino, emoji: "❤️" },
-  },
-  threads: [],
-  messages: familyMessages,
-};
-
-export const OSKAR_ASKS = "When are you home? I ate all the soup.";
-export const LIIS_ANSWERS = "At seven! I bring cinnamon buns from work.";
-
-// The end of the hero: the same Liis, in the chat of her family.
-export function heroHomeMessages() {
+function oskarMessages(from: number) {
   return [
     say(
-      321,
-      OSKAR_DIRECT,
+      from,
+      OSKAR_CHAT,
       oskar,
       "15:44",
       "I found my skates. They are too small.",
     ),
     say(
-      322,
-      OSKAR_DIRECT,
+      from + 1,
+      OSKAR_CHAT,
       liis,
       "15:58",
       "Then we look for new ones on Saturday.",
     ),
-    say(323, OSKAR_DIRECT, oskar, "17:41", OSKAR_ASKS),
-    say(324, OSKAR_DIRECT, liis, "17:43", LIIS_ANSWERS, {
-      reactions: [{ emoji: "❤️", userIds: [oskar.userId] }],
-    }),
-  ] as const;
+    say(
+      from + 2,
+      OSKAR_CHAT,
+      oskar,
+      "17:41",
+      "When are you home? I ate all the soup.",
+    ),
+  ];
 }
 
-/** The thread of a message, with the counts the channel shows. */
+export function personalMessages() {
+  const waffles = say(
+    334,
+    FAMILY,
+    aino,
+    "16:32",
+    "I found the old waffle iron in the cellar!",
+    {
+      reactions: [{ emoji: "🧇", userIds: [oskar.userId, jaan.userId] }],
+    },
+  );
+  return [
+    ...oskarMessages(301),
+    say(320, AINO_CHAT, liis, "12:10", "Did the doctor call you back?"),
+    say(
+      321,
+      AINO_CHAT,
+      aino,
+      "16:40",
+      "Yes, all is well. Could you bring me two eggs?",
+    ),
+    say(331, FAMILY, liis, "16:05", "Who is home for dinner?"),
+    say(332, FAMILY, oskar, "16:06", "Me. I am always home for dinner."),
+    say(333, FAMILY, jaan, "16:20", "At seven. I will take the bread."),
+    waffles,
+    say(335, FAMILY, mari, "16:34", "Does it still work?", {
+      replyTo: {
+        id: waffles.id,
+        authorId: waffles.authorId,
+        body: waffles.body,
+        fileName: null,
+        deleted: false,
+      },
+    }),
+    say(336, FAMILY, aino, "16:35", "It makes smoke and waffles."),
+    say(
+      341,
+      PIRET_CHAT,
+      piret,
+      "09:30",
+      "Choir is at six tomorrow, not seven.",
+    ),
+    say(342, PIRET_CHAT, liis, "09:41", "Good that you told me!"),
+  ];
+}
+
+export function heroPersonalMessages() {
+  return [
+    ...oskarMessages(401),
+    say(404, OSKAR_CHAT, liis, "17:43", LIIS_ANSWERS, {
+      reactions: [{ emoji: "❤️", userIds: [oskar.userId] }],
+    }),
+  ];
+}
+
 export function threadOf(messages: MessageView[], rootId: string) {
   const replies = messages.filter((m) => m.parentId === rootId && !m.deleted);
   const last = replies.at(-1);
@@ -358,7 +396,7 @@ export function threadOf(messages: MessageView[], rootId: string) {
       ...root,
       replyCount: replies.length,
       lastReplySeq:
-        replies.filter((m) => m.authorId !== you.userId).at(-1)?.seq ?? null,
+        replies.filter((m) => m.authorId !== liis.userId).at(-1)?.seq ?? null,
       lastReplyAt: last?.createdAt ?? null,
     },
     replies,

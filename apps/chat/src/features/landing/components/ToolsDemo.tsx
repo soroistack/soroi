@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { use, useState } from "react";
 import { Button } from "@soroi/ui";
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { Hash } from "lucide-react";
-import { useDemo } from "~/features/landing/demo-context";
 import { ORDERS, WEB_SHOP } from "~/features/landing/demo-messages";
+import { ReceiveContext } from "~/features/landing/receive-context";
 import { MessageList } from "~/features/messages/components/MessageList";
 import { messagesQuery } from "~/features/messages/messages-query";
 import { readSlackPayload } from "~/features/webhooks/slack-payload";
@@ -22,10 +22,9 @@ function parse(text: string): unknown {
   }
 }
 
-// An incoming webhook of #orders. The payload is read by the same code as on the server.
 export function ToolsDemo() {
   const trpc = useTRPC();
-  const { receive } = useDemo().cafe;
+  const receive = use(ReceiveContext);
   const { data } = useSuspenseInfiniteQuery(messagesQuery(trpc, ORDERS));
   const [text, setText] = useState(FIRST);
   const [answer, setAnswer] = useState("");

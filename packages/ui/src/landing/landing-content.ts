@@ -410,9 +410,9 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
   },
   chat: {
     title: "One chat for work and home",
-    lead: "Channels and threads with your team, private messages with your family. Each has its own workspace, and you have one login.",
+    lead: "Channels and threads for your team. Private chats for family and friends. One app, one login.",
     description:
-      "Soroi Chat is one chat for your team and your family: channels, threads, direct messages, photos and files, with a workspace for each and one login.",
+      "Soroi Chat is one chat for work and home: channels and threads for your team, private chats and groups for your family and friends, with one login.",
     mainAlt: "A channel in Soroi Chat with messages, a thread and the list of channels",
     features: [
       ["Channels", "One channel per topic. Anyone in the workspace can find and join it."],

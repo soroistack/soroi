@@ -2,7 +2,6 @@ import type { MouseEvent } from "react";
 import { useState } from "react";
 import { ChannelPage } from "~/features/channels/components/ChannelPage";
 
-// The app's own channel page. Its links would leave the landing page, so a thread opens in place.
 export function DemoChannel({ channelId }: { channelId: string }) {
   const [thread, setThread] = useState<string | null>(null);
 

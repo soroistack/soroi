@@ -5,8 +5,7 @@ import { getSession } from "~/features/session/functions";
 import { AppShell } from "~/features/shell/components/AppShell";
 import { accountLoginUrl } from "~/platform/account-links";
 
-// Signed-out visitors go to the Soroi Account login, except at "/": there they see the landing page,
-// whose demos run the app's own parts with a demo session.
+// Signed-out visitors go to the Soroi Account login, except at "/": there they see the landing page.
 // The shell and the pages under it render only with a session.
 export const Route = createFileRoute("/_app")({
   beforeLoad: async ({ location }) => {

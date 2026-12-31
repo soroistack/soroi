@@ -7,22 +7,17 @@ import {
   TrailSections,
 } from "@soroi/ui";
 import { DemoChat } from "~/features/landing/components/DemoChat";
-import { DirectDemo } from "~/features/landing/components/DirectDemo";
+import { FamilyDemo } from "~/features/landing/components/FamilyDemo";
 import { HeroDemo } from "~/features/landing/components/HeroDemo";
 import { MessageSheet } from "~/features/landing/components/MessageSheet";
 import { PersonAvatar } from "~/features/landing/components/PersonAvatar";
 import { SheetMessage } from "~/features/landing/components/SheetMessage";
 import { ShotPair } from "~/features/landing/components/ShotPair";
+import { SidesDemo } from "~/features/landing/components/SidesDemo";
 import { StartSheet } from "~/features/landing/components/StartSheet";
 import { ThreadDemo } from "~/features/landing/components/ThreadDemo";
 import { ToolsDemo } from "~/features/landing/components/ToolsDemo";
-import { WorkspacesDemo } from "~/features/landing/components/WorkspacesDemo";
-import {
-  karin,
-  liis,
-  oskar,
-  sectionId,
-} from "~/features/landing/demo-messages";
+import { aino, karin, liis, sectionId } from "~/features/landing/demo-messages";
 import { accountLoginUrl } from "~/platform/account-links";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
@@ -37,34 +32,34 @@ export function Landing() {
             id="statement"
             className="trail-statement font-display font-medium"
           >
-            The café talks about flour, the family about soup. Same app, same
-            login, <TrailLink to="workspaces">two workspaces</TrailLink>
+            The café talks about flour, the family about soup. One app, one
+            login, <TrailLink to="sides">two sides</TrailLink>
           </p>
           <TrailPage
-            id="workspaces"
-            title="Two workspaces"
+            id="sides"
+            title="Two sides"
             sheet={MessageSheet}
             back={{ id: "statement", label: "In reply to Liis" }}
             side="right"
-            text="Each has its own people and its own channels. The café does not see the family, and the family does not see the café. A mark at the top says when the other one has something new. Switch, and write in both."
+            text="Tamme kohvik is a workspace: channels, threads and everyone on the team. Personal is for the people you know, and the café never sees it. A mark at the top says when the other side has something new. Switch, and write in both."
             next={
               <>
-                Work talk has a topic. One question gets{" "}
+                First the work side. One question gets{" "}
                 <TrailLink to="replies">5 replies</TrailLink>
               </>
             }
           >
             <SheetMessage
-              id={sectionId.workspaces}
+              id={sectionId.sides}
               avatar={<PersonAvatar person={liis} />}
             />
-            <WorkspacesDemo />
+            <SidesDemo />
           </TrailPage>
           <TrailPage
             id="replies"
             title="5 replies"
             sheet={MessageSheet}
-            back={{ id: "workspaces", label: "In reply to Two workspaces" }}
+            back={{ id: "sides", label: "In reply to Two sides" }}
             side="left"
             text="A thread keeps the whole talk under the question and out of the channel. Write one more. Name Jaan with an @, and he gets a notice. The others only see a bold channel."
             next={
@@ -89,8 +84,8 @@ export function Landing() {
             text="A channel can have a secret address. Your web shop, a server or a script posts to it, in the same format as for Slack. Change the text and post it."
             next={
               <>
-                That was work. At home it is often{" "}
-                <TrailLink to="direct">just you two</TrailLink>
+                That was work. On the other side is the{" "}
+                <TrailLink to="family">Tamm family</TrailLink>
               </>
             }
           >
@@ -105,12 +100,12 @@ export function Landing() {
             <ToolsDemo />
           </TrailPage>
           <TrailPage
-            id="direct"
-            title="Just you two"
+            id="family"
+            title="Tamm family"
             sheet={MessageSheet}
             back={{ id: "tools", label: "In reply to Other tools" }}
             side="left"
-            text="A direct message is for one person, and the others in the workspace cannot open it. Send Oskar an emoji. Or write to yourself, and it is a note."
+            text="A personal chat is with one person, or with a group of up to 20. Ask people by e-mail, or send them an invite link. They need a Soroi login, but no workspace. Pick a message, press Reply, and your answer quotes it."
             next={
               <>
                 Work and home, both in <TrailLink to="app">your chat</TrailLink>
@@ -118,10 +113,10 @@ export function Landing() {
             }
           >
             <SheetMessage
-              id={sectionId.direct}
-              avatar={<PersonAvatar person={oskar} />}
+              id={sectionId.family}
+              avatar={<PersonAvatar person={aino} />}
             />
-            <DirectDemo />
+            <FamilyDemo />
           </TrailPage>
           <section
             id="app"
@@ -136,9 +131,10 @@ export function Landing() {
               <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
                 The café on the computer, the family on the phone, both in the
                 browser. Press ⌘K to jump to a channel or a person, drop photos
-                and files into a message, and add emojis of your own. Your own
-                AI agent can read and post over MCP, and its messages say so.
-                What is new is under <TrailLink to="changes">Changes</TrailLink>
+                and files into a message, and start a call from any chat. In the
+                workspace your own AI agent can read and post over MCP, and its
+                messages say so. What is new is under{" "}
+                <TrailLink to="changes">Changes</TrailLink>
               </p>
             </div>
           </section>
@@ -151,8 +147,8 @@ export function Landing() {
             text="What is new in Chat, latest first."
             next={
               <>
-                The next message is yours, in{" "}
-                <TrailLink to="general">#general</TrailLink>
+                The next message is yours. Say{" "}
+                <TrailLink to="hello">hello</TrailLink>
               </>
             }
           >

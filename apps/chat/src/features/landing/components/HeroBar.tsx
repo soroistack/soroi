@@ -3,18 +3,17 @@ import { Avatar } from "@soroi/ui";
 import { ChevronsUpDown } from "lucide-react";
 import { liis } from "~/features/landing/demo-messages";
 
-// The top line of the app: the open workspace on the left, Liis on the right.
 export function HeroBar({
-  workspace,
+  space,
   children,
 }: {
-  workspace: string;
+  space: string;
   children?: ReactNode;
 }) {
   return (
-    <div className="chat-hero-bar flex h-12 items-center gap-2 pr-3 pl-4 text-sm">
+    <div className="bg-surface flex h-12 items-center gap-2 pr-3 pl-4 text-sm">
       <p className="flex shrink-0 items-center gap-1.5 font-medium">
-        {workspace}
+        {space}
         <ChevronsUpDown className="text-fg-subtle size-3.5" />
       </p>
       <div className="min-w-0 flex-1">{children}</div>

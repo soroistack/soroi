@@ -16,7 +16,13 @@ import { BubbleList } from "~/features/personal/components/BubbleList";
 import { ChatHeader } from "~/features/personal/components/ChatHeader";
 import { useTRPC } from "~/platform/trpc-client";
 
-export function PersonalChat({ channelId }: { channelId: string }) {
+export function PersonalChat({
+  channelId,
+  autoFocus = true,
+}: {
+  channelId: string;
+  autoFocus?: boolean;
+}) {
   const trpc = useTRPC();
   const chat = useChannel(channelId);
   const { nameOf } = useMembers();
@@ -103,6 +109,7 @@ export function PersonalChat({ channelId }: { channelId: string }) {
             ref={composer}
             channelId={channelId}
             placeholder={`Message ${title}`}
+            autoFocus={autoFocus}
             replyTo={replyTo}
             onReplyChange={setReplyTo}
           />

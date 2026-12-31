@@ -50,8 +50,8 @@
     height: 39rem;
   }
 
-  .chat-workspaces,
-  .chat-direct {
+  .chat-sides,
+  .chat-family {
     display: flex;
     flex-direction: column;
     height: 40rem;
@@ -103,14 +103,18 @@
       left: 3rem;
     }
 
-    .chat-workspaces,
-    .chat-direct {
-      height: 34rem;
+    .chat-sides,
+    .chat-family {
+      height: 36rem;
     }
 
     .chat-pane {
       display: grid;
       grid-template-columns: 11rem minmax(0, 1fr);
+    }
+
+    .chat-personal {
+      grid-template-columns: 16rem minmax(0, 1fr);
     }
 
     .chat-shots {
@@ -143,13 +147,16 @@
 
   @media (width >= 80rem) {
     .chat-desk {
-      grid-template-columns: 7fr 5fr;
       column-gap: 4rem;
     }
 
     .chat-hero-body {
       display: grid;
       grid-template-columns: 11rem minmax(0, 1fr);
+    }
+
+    .chat-hero-personal {
+      grid-template-columns: 15rem minmax(0, 1fr);
     }
 
     .chat-hero-list {
@@ -181,10 +188,44 @@
   background: var(--canvas);
 }
 
-.chat-demo :is([aria-label="Add files"], [aria-label="Channel settings"]),
+.chat-demo
+  :is(
+    [aria-label="Add files"],
+    [aria-label="Attach from Files"],
+    [aria-label="Channel settings"],
+    [aria-label="Start a call"],
+    [aria-label^="About "]
+  ),
 .chat-demo a[href="/channels"],
+.chat-family a[href="/personal"],
 .chat-thread [aria-label="Close thread"] {
   display: none;
+}
+
+.chat-personal-chat > section > :first-child {
+  background: color-mix(in oklab, var(--raised) 40%, var(--canvas));
+}
+
+.chat-demo button:has(h1) {
+  cursor: default;
+  background: none;
+}
+
+@media (width < 40rem) {
+  .chat-personal:not([data-on-list]) > ul,
+  .chat-personal[data-on-list] > .chat-personal-chat {
+    display: none;
+  }
+
+  .chat-personal > ul {
+    flex: 1;
+  }
+}
+
+@media (width >= 40rem) {
+  .chat-demo a[href="/personal"] {
+    display: none;
+  }
 }
 
 @media (width >= 64rem) {
