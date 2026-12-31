@@ -8,6 +8,7 @@ import {
   editableHtml,
   htmlToDoc,
   imageText,
+  visibleText,
 } from "~/features/doc/html";
 
 const A = "11111111-1111-4111-8111-111111111111";
@@ -63,6 +64,17 @@ const rich = doc(
     content: [
       { type: "listItem", content: [p(text("one"))] },
       { type: "listItem", content: [p(text("two", "strike"))] },
+    ],
+  },
+  {
+    type: "taskList",
+    content: [
+      {
+        type: "taskItem",
+        attrs: { checked: true },
+        content: [p(text("done", "bold"))],
+      },
+      { type: "taskItem", attrs: { checked: false }, content: [p()] },
     ],
   },
   {
@@ -123,8 +135,14 @@ describe("editor html", () => {
           }),
           p(),
           {
-            type: "bulletList",
-            content: [{ type: "listItem", content: [p(text("done"))] }],
+            type: "taskList",
+            content: [
+              {
+                type: "taskItem",
+                attrs: { checked: true },
+                content: [p(text("done"))],
+              },
+            ],
           },
           p(text("a")),
           { type: "image", attrs: { src: "/files/y" } },
@@ -192,6 +210,28 @@ describe("editor html", () => {
         refs,
       ),
     ).toBeNull();
+  });
+
+  it("counts the characters the editor shows, for the cursor", () => {
+    const html = docToHtml(
+      doc(
+        p(text("a & b")),
+        p(),
+        {
+          type: "taskList",
+          content: [
+            {
+              type: "taskItem",
+              attrs: { checked: false },
+              content: [p(text("milk", "bold"))],
+            },
+          ],
+        },
+        { type: "image", attrs: { src: "/files/x" } },
+      ),
+      refs,
+    );
+    expect(visibleText(html)).toBe("a & b\n\nmilk\n#");
   });
 
   it("decodes entities", () => {

@@ -8,17 +8,25 @@ type Props = {
   icon: IconName;
   label: string;
   active?: boolean;
+  disabled?: boolean;
   onPress: () => void;
 };
 
 // Format buttons are pressed many times a minute, so they change state without animation.
-export function FormatButton({ icon, label, active = false, onPress }: Props) {
+export function FormatButton({
+  icon,
+  label,
+  active = false,
+  disabled = false,
+  onPress,
+}: Props) {
   const colors = useColors();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ selected: active }}
+      accessibilityState={{ selected: active, disabled }}
+      disabled={disabled}
       hitSlop={4}
       onPress={() => {
         void selectionAsync();
@@ -26,6 +34,7 @@ export function FormatButton({ icon, label, active = false, onPress }: Props) {
       }}
       style={({ pressed }) => [
         styles.button,
+        disabled && styles.disabled,
         {
           backgroundColor: active
             ? colors.accentSoft
@@ -45,6 +54,7 @@ export function FormatButton({ icon, label, active = false, onPress }: Props) {
 }
 
 const styles = StyleSheet.create({
+  disabled: { opacity: 0.35 },
   button: {
     width: 40,
     height: 40,
