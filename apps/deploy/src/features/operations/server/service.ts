@@ -5,6 +5,7 @@ import type {
   Actor,
   ApprovalDecision,
   Plan,
+  PlanReview,
 } from "~/features/operations/operations";
 import type {
   OperationContext,
@@ -14,14 +15,26 @@ import type {
 import type { Guards } from "~/features/operations/server/guards";
 import type { OperationRegistry } from "~/features/operations/server/registry";
 import type { DbOrTx } from "~/platform/db";
-import { and, desc, eq, gt, gte, inArray, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  lte,
+  or,
+  sql,
+} from "drizzle-orm";
 import { z } from "zod/v4";
+import { getUsers } from "~/features/accounts/server/service";
 import {
   recordEvent,
   recordEvents,
   redactSecrets,
 } from "~/features/audit/server/service";
-import { PLAN_TTL_MS } from "~/features/operations/operations";
+import { MAX_BATCH_PLANS, PLAN_TTL_MS } from "~/features/operations/operations";
 import { recordActions } from "~/features/operations/server/action-tracker";
 import { decideApproval } from "~/features/operations/server/approval-policy";
 import {
@@ -60,7 +73,6 @@ export type RefusalReason =
   | "expired"
   | "input_mismatch"
   | "blocked"
-  | "destructive"
   | "failed";
 
 export interface Refusal {
@@ -100,6 +112,16 @@ function planStepOf(step: StoredBundleStep): PlanStep {
   };
 }
 
+function reviewOf(row: PlanRow): PlanReview | null {
+  if (row.rejectedAt) {
+    return { approved: false, at: row.rejectedAt, userId: row.rejectedBy };
+  }
+  if (row.approvedAt) {
+    return { approved: true, at: row.approvedAt, userId: row.approvedBy };
+  }
+  return null;
+}
+
 function toPlan(row: PlanRow, now = new Date()): Plan {
   return {
     id: row.id,
@@ -118,6 +140,7 @@ function toPlan(row: PlanRow, now = new Date()): Plan {
     createdAt: row.createdAt,
     executedAt: row.executedAt,
     error: row.error,
+    review: reviewOf(row),
     steps: row.plan.bundle?.steps.map(planStepOf) ?? null,
   };
 }
@@ -414,8 +437,6 @@ export type BatchOutcome =
 
 // A person approves or rejects several plans with one confirmation. Each plan goes through
 // approvePlan or rejectPlan on its own, so one stale plan does not stop the others.
-// Approve refuses the whole batch when it holds a destructive plan: those are read and
-// approved one at a time on their own page.
 export async function decidePlans(
   db: DbOrTx,
   args: {
@@ -428,24 +449,6 @@ export async function decidePlans(
   const { workspace, user } = args;
   const planIds = [...new Set(args.planIds)];
   if (!(await isMember(db, user.id, workspace.id))) return NOT_FOUND;
-  if (args.decision === "approve") {
-    const destructive = await db
-      .select({ summary: sql<string>`${OperationPlan.plan}->>'summary'` })
-      .from(OperationPlan)
-      .where(
-        and(
-          eq(OperationPlan.workspaceId, workspace.id),
-          inArray(OperationPlan.id, planIds),
-          sql`(${OperationPlan.plan}->>'destructive')::boolean`,
-        ),
-      );
-    if (destructive.length > 0) {
-      return refuse(
-        "destructive",
-        `Approve destructive plans one at a time: ${destructive.map((row) => row.summary).join("; ")}.`,
-      );
-    }
-  }
   const batch = { id: randomUUID(), size: planIds.length };
   const decide = args.decision === "approve" ? approvePlan : rejectPlan;
   const results: BatchOutcome[] = [];
@@ -613,6 +616,59 @@ export async function listPendingPlans(db: DbOrTx, workspaceId: string) {
       ),
     )
     .orderBy(desc(OperationPlan.createdAt))
-    .limit(100);
+    .limit(MAX_BATCH_PLANS);
   return rows.map((row) => toPlan(row, now));
+}
+
+// Names come from Soroi Account, so a renamed person shows their current name.
+export async function withReviewerNames<T extends Plan>(plans: T[]) {
+  const people = await getUsers(
+    plans.flatMap((plan) => (plan.review?.userId ? [plan.review.userId] : [])),
+  );
+  return plans.map((plan) => ({
+    ...plan,
+    reviewerName: plan.review?.userId
+      ? (people.get(plan.review.userId)?.name ?? null)
+      : null,
+  }));
+}
+
+// Plans a person approved or rejected, and agent plans that expired without an answer. Newest
+// first. The cursor is the ID of the last plan on the previous page.
+export async function listReviewedPlans(
+  db: DbOrTx,
+  workspaceId: string,
+  page: { cursor?: string | null; limit: number },
+) {
+  const { cursor, limit } = page;
+  const now = new Date();
+  const rows = await db
+    .select()
+    .from(OperationPlan)
+    .where(
+      and(
+        eq(OperationPlan.workspaceId, workspaceId),
+        or(
+          isNotNull(OperationPlan.approvedBy),
+          isNotNull(OperationPlan.rejectedBy),
+          and(
+            inArray(OperationPlan.status, ["pending", "expired"]),
+            lte(OperationPlan.expiresAt, now),
+            sql`${OperationPlan.actor}->>'type' in ('mcp', 'assistant')`,
+          ),
+        ),
+        cursor
+          ? sql`(${OperationPlan.createdAt}, ${OperationPlan.id}) < (select c.created_at, c.id from ${OperationPlan} c where c.id = ${cursor} and c.workspace_id = ${workspaceId})`
+          : undefined,
+      ),
+    )
+    .orderBy(desc(OperationPlan.createdAt), desc(OperationPlan.id))
+    .limit(limit + 1);
+  const items = await withReviewerNames(
+    rows.slice(0, limit).map((row) => toPlan(row, now)),
+  );
+  return {
+    items,
+    nextCursor: rows.length > limit ? (items.at(-1)?.id ?? null) : null,
+  };
 }

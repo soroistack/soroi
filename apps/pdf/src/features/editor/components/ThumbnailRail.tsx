@@ -1,21 +1,7 @@
-import type { EditPlan } from "~/features/editing/edit-plan";
 import { useState } from "react";
+import { movePages } from "~/features/editing/edit-plan";
 import { Thumbnail } from "~/features/editor/components/Thumbnail";
 import { useEditor } from "~/features/editor/editor-context";
-
-/** Moves the pages at `moved` (positions) to just before position `before`. */
-function movePages(plan: EditPlan, moved: number[], before: number): EditPlan {
-  const set = new Set(moved);
-  const kept = plan.pages.filter((_, at) => !set.has(at));
-  const taken = plan.pages.filter((_, at) => set.has(at));
-  const insertAt = plan.pages
-    .slice(0, before)
-    .filter((_, at) => !set.has(at)).length;
-  return {
-    ...plan,
-    pages: [...kept.slice(0, insertAt), ...taken, ...kept.slice(insertAt)],
-  };
-}
 
 // The page thumbnails. Drag them to reorder; select them for the page actions in the toolbar.
 export function ThumbnailRail({

@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import type { CameraSettings } from "~/features/media/server/schema";
 import exifr from "exifr";
-import { wallClockIn } from "~/features/media/dates";
+import { wallClockIn, wallClockOf } from "~/features/media/dates";
 import { env } from "~/platform/env";
 
 const run = promisify(execFile);
@@ -25,19 +25,6 @@ const EMPTY: FileMeta = {
   camera: null,
   settings: {},
 };
-
-// "2024:07:15 14:03:22" from EXIF, "2024-07-15T14:03:22+0300" from QuickTime: both give the wall clock.
-export function wallClockOf(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const match =
-    /^(\d{4})[:-](\d{2})[:-](\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(
-      value.trim(),
-    );
-  if (!match) return null;
-  const [, y, mo, d, h, mi, s] = match;
-  if (y === "0000" || Number(mo) < 1 || Number(mo) > 12) return null;
-  return `${y}-${mo}-${d} ${h}:${mi}:${s}`;
-}
 
 function validCoordinates(latitude: unknown, longitude: unknown) {
   if (typeof latitude !== "number" || typeof longitude !== "number")

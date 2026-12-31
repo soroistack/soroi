@@ -15,7 +15,7 @@ export type ClientOptions<
 > = {
   // The public key (pk_...) from Soroi Account. It is safe in a bundle.
   publicKey: (Key & PublicKey<Key>) | undefined;
-  // Where the Soroi apps run: errors.<domain>, analytics.<domain>. Change it for a self-hosted Soroi.
+  // Where the Soroi apps run: monitor.<domain>, analytics.<domain>. Change it for a self-hosted Soroi.
   domain?: string;
   environment?: string;
   release?: string;

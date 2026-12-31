@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { useMembers } from "~/features/members/components/use-members";
 import { MessageField } from "~/features/messages/components/MessageField";
 import { decodeMentions, mentionLabel } from "~/features/messages/mentions";
-import { useTRPC } from "~/platform/trpc-client";
+import { useSpaceApi } from "~/features/personal/components/use-space-api";
 
 export function MessageEditor({
   message,
@@ -15,7 +15,7 @@ export function MessageEditor({
   message: MessageView;
   onDone: () => void;
 }) {
-  const trpc = useTRPC();
+  const trpc = useSpaceApi();
   const queryClient = useQueryClient();
   const { memberOf } = useMembers();
   // A mention of someone who left the workspace stays a token, so saving keeps it.

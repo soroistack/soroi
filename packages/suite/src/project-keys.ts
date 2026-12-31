@@ -1,5 +1,5 @@
 // Soroi project keys: one public key (pk_) and one secret key (sk_) per project, made on the SDK keys page of
-// Soroi Deploy. Account owns the "keys" schema and its migrations. Errors, Analytics and Issues read it to check the keys they get.
+// Soroi Deploy. Account owns the "keys" schema and its migrations. Monitor, Analytics and Issues read it to check the keys they get.
 // Import it only in server code.
 import { createHash, randomBytes } from "node:crypto";
 
@@ -46,7 +46,7 @@ type Query = (sql: string, params: unknown[]) => Promise<{ rows: Record<string, 
 
 type Row = { id: string; workspace_id: string; name: string; products: string[]; created_by: string | null };
 
-// Revoking a key takes up to a minute to reach the apps. Errors and Analytics check a key on every event.
+// Revoking a key takes up to a minute to reach the apps. Monitor and Analytics check a key on every event.
 const CACHE_MS = 60_000;
 const cache = new Map<string, { row: Row | null; at: number }>();
 
@@ -120,7 +120,7 @@ export async function checkFeedbackKey(query: Query, key: string | null): Promis
   return check;
 }
 
-// Server SDK calls send "Authorization: Bearer sk_...". Errors also takes X-Soroi-Key and ?key=.
+// Server SDK calls send "Authorization: Bearer sk_...". Monitor also takes X-Soroi-Key and ?key=.
 export function keyFromRequest(request: Request) {
   const bearer = request.headers.get("authorization")?.match(/^Bearer\s+(\S+)$/i)?.[1];
   return bearer ?? request.headers.get("x-soroi-key") ?? new URL(request.url).searchParams.get("key");

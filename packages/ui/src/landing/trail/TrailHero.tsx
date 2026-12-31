@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
-import { useRef } from "react";
+import { useContext, useRef } from "react";
+import { desktopApps } from "@soroi/suite";
 
+import { LandingAppContext } from "../landing-app-context";
 import { TrailThreads } from "./TrailThreads";
 
 // The top of a Trail landing page: the title with a TrailWord, one line of text and the demo.
@@ -22,17 +24,31 @@ export function TrailHero({
   children: ReactNode;
 }) {
   const root = useRef<HTMLElement>(null);
+  const app = useContext(LandingAppContext);
   return (
     <section ref={root} className="relative px-4 sm:px-8">
       <h1 className="trail-title font-display pt-8 font-semibold sm:pt-12">{title}</h1>
       <div className="flex flex-col gap-6 pt-6 pb-10 sm:flex-row sm:items-center sm:justify-between lg:pb-14">
         <p className="text-fg-muted max-w-md text-lg leading-7">{lead}</p>
-        <a
-          href={signInHref}
-          className="rounded-control bg-accent text-accent-ink inline-flex h-12 items-center self-start px-7 text-base font-semibold transition-opacity duration-150 hover:opacity-85 sm:self-auto"
-        >
-          {signInLabel}
-        </a>
+        <div className="flex flex-col gap-3 self-start sm:self-auto">
+          <div className="flex gap-3">
+            <a
+              href={signInHref}
+              className="rounded-control bg-accent text-accent-ink inline-flex h-12 items-center px-7 text-base font-semibold transition-opacity duration-150 hover:opacity-85"
+            >
+              {signInLabel}
+            </a>
+            {app && desktopApps[app] && (
+              <a
+                href="#download"
+                className="rounded-control bg-accent/12 text-accent hover:bg-accent/20 inline-flex h-12 items-center px-7 text-base font-semibold transition-colors duration-150"
+              >
+                Download
+              </a>
+            )}
+          </div>
+          {app && desktopApps[app] && <p className="text-fg-muted text-sm">In the browser, on Linux and on macOS</p>}
+        </div>
       </div>
       {children}
       <TrailThreads root={root} shown={shown} />
