@@ -47,7 +47,7 @@ export const Route = createFileRoute("/")({
           ? [parsePointRef(refs[i]!)!]
           : [],
     );
-    if (points.length === refs.length && deps.plain)
+    if (points.length === refs.length && deps.plain && deps.mode !== "transit")
       await queryClient.ensureQueryData(routeQuery(points, deps.mode ?? "car"));
   },
   head: () => ({ meta: [{ title: "Soroi Map" }] }),

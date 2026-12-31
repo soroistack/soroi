@@ -16,6 +16,7 @@ import {
   forgetTracksBefore,
   recordWindow,
 } from "~/features/traffic/server/tracks";
+import { currentTimetable } from "~/features/transit/server/timetable-store";
 import { env } from "~/platform/env";
 
 // The live traffic picture of this server process. It is rebuilt from the feeds within about
@@ -128,6 +129,14 @@ async function pollBuses() {
   }
 }
 
+async function refreshTimetable() {
+  try {
+    await currentTimetable();
+  } catch (error) {
+    console.warn("Timetable failed", error);
+  }
+}
+
 /** Starts polling the open feeds. The first traffic request calls it; later calls do nothing. */
 export function startTrafficFeeds() {
   if (live.started || env.TRAFFIC_FEEDS === "off") return;
@@ -140,4 +149,5 @@ export function startTrafficFeeds() {
   every(10 * 60_000, () => refresh("works", loadTallinnWorks));
   every(12 * 60 * 60_000, () => refresh("cameras", loadCameras));
   every(10_000, pollBuses);
+  every(60 * 60_000, refreshTimetable);
 }

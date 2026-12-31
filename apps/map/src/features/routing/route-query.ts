@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
 
-const lngLat = z.tuple([
+export const lngLat = z.tuple([
   z.number().min(-180).max(180),
   z.number().min(-90).max(90),
 ]);
