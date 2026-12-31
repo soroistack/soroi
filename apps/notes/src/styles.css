@@ -132,6 +132,39 @@
     font-size: 0.85em;
   }
 
+  .doc ul[data-type="taskList"] {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .doc ul[data-type="taskList"] > li {
+    display: flex;
+    gap: 0.6em;
+  }
+
+  .doc ul[data-type="taskList"] > li > label {
+    display: flex;
+    height: 1.75em;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  .doc ul[data-type="taskList"] > li > div {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .doc ul[data-type="taskList"] input {
+    width: 1em;
+    height: 1em;
+    accent-color: var(--accent);
+  }
+
+  .doc ul[data-type="taskList"] > li[data-checked="true"] > div > p {
+    color: var(--fg-subtle);
+    text-decoration: line-through;
+  }
+
   .doc blockquote {
     border-left: 3px solid color-mix(in oklch, var(--accent) 55%, transparent);
     border-radius: 0 var(--radius-control) var(--radius-control) 0;

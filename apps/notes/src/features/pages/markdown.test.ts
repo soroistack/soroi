@@ -59,6 +59,34 @@ describe("markdownToDoc", () => {
     expect(doc.content?.[3]?.attrs).toEqual({ level: 3 });
   });
 
+  it("makes checklists, apart from the plain items next to them", () => {
+    const { doc } = markdownToDoc("- [ ] Milk\n- [x] Bread\n- Plain", resolve);
+    const item = (text: string) => [
+      { type: "paragraph", content: [{ type: "text", text }] },
+    ];
+    expect(doc.content).toEqual([
+      {
+        type: "taskList",
+        content: [
+          {
+            type: "taskItem",
+            attrs: { checked: false },
+            content: item("Milk"),
+          },
+          {
+            type: "taskItem",
+            attrs: { checked: true },
+            content: item("Bread"),
+          },
+        ],
+      },
+      {
+        type: "bulletList",
+        content: [{ type: "listItem", content: item("Plain") }],
+      },
+    ]);
+  });
+
   it("keeps tables readable as a code block", () => {
     const { doc } = markdownToDoc("| a | b |\n| - | - |\n| 1 | 2 |", resolve);
     expect(doc.content?.[0]?.type).toBe("codeBlock");
@@ -71,6 +99,7 @@ describe("docToMarkdown", () => {
       "## Week",
       "Some **bold _both_** text, ~~gone~~ and [a **link**](https://a.ee).",
       "- one\n- two\n  - nested",
+      "- [ ] open\n  - nested\n- [x] done **bold**",
       "3. three\n4. four",
       "> quoted",
       "```ts\nconst a = 1;\n```",
