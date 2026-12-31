@@ -168,6 +168,7 @@ export const registryHostSchema = z
 
 // The shared Postgres listens on 15432 (loopback only). Below 1024 are SSH, HTTP and HTTPS.
 const SERVER_PORTS = [15432];
+const MAIL_PORT = 25;
 
 const runtimeFields = {
   port: z
@@ -229,7 +230,9 @@ const runtimeFields = {
       z.object({
         port: z
           .int()
-          .min(1024)
+          .refine((port) => port >= 1024 || port === MAIL_PORT, {
+            message: `Use a port from 1024, or ${MAIL_PORT} for incoming mail.`,
+          })
           .max(65_535)
           .refine((port) => !SERVER_PORTS.includes(port), {
             message: `Ports ${SERVER_PORTS.join(", ")} are taken by the server.`,
@@ -245,7 +248,7 @@ const runtimeFields = {
       { message: "Each port and protocol only once." },
     )
     .describe(
-      'Raw TCP or UDP ports the server publishes past the web proxy, for media or game servers, e.g. LiveKit\'s [{port: 7881, protocol: "tcp"}, {port: 7882, protocol: "udp"}]. The container listens on the same port. Each port works for one app per server, and the server\'s firewall must allow it. An app with public ports stops its old version before the new one starts, so its deploys have a few seconds of downtime.',
+      'Raw TCP or UDP ports the server publishes past the web proxy, for media or game servers, e.g. LiveKit\'s [{port: 7881, protocol: "tcp"}, {port: 7882, protocol: "udp"}]. From 1024, or 25 for an app that receives mail. The container listens on the same port. Each port works for one app per server, and the server\'s firewall must allow it. An app with public ports stops its old version before the new one starts, so its deploys have a few seconds of downtime.',
     ),
   // No defaults: a patch that names one field must not reset the others.
   build: z
