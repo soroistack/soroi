@@ -1,9 +1,10 @@
 import type { AuditEventType } from "~/features/audit/audit";
-import type { AuditEvent } from "~/features/audit/server/schema";
-import { eq } from "drizzle-orm";
-import { Workspace } from "~/features/workspaces/server/schema";
-
-type AuditRow = typeof AuditEvent.$inferInsert;
+import type { AuditRow } from "~/features/audit/server/alert-email";
+import {
+  alertEmail,
+  loadAlertContext,
+  NO_CONTEXT,
+} from "~/features/audit/server/alert-email";
 
 // Events that email the owner at once: someone got into a server or into Soroi Deploy,
 // changed who can get in, or a safety net broke.
@@ -42,48 +43,6 @@ export function alertTitle(row: AuditRow) {
     : null;
 }
 
-const MAX_DETAIL_LINES = 10;
-
-// Rows come from recordEvents, so secret keys are gone from the details already.
-export function alertEmail(
-  row: AuditRow,
-  title: string,
-  workspaceName: string | null,
-  at: Date,
-) {
-  const actor = row.actorLabel ?? row.actorId;
-  const details = Object.entries(row.details ?? {})
-    .filter(([key]) => key !== "planId")
-    .flatMap(([key, value]): [string, string][] => {
-      const text = Array.isArray(value)
-        ? value.filter((item) => typeof item !== "object").join(", ")
-        : value !== null && typeof value === "object"
-          ? ""
-          : String(value);
-      const label = key.charAt(0).toUpperCase() + key.slice(1);
-      return text === "" ? [] : [[label, text.slice(0, 200)]];
-    })
-    .slice(0, MAX_DETAIL_LINES);
-  const facts: [string, string][] = [
-    ...(workspaceName
-      ? [["Workspace", workspaceName] as [string, string]]
-      : []),
-    ["By", `${row.actorType}${actor ? ` ${actor}` : ""}`],
-    ...details,
-  ];
-  if (row.ip) facts.push(["IP", row.ip]);
-  if (row.userAgent) facts.push(["Device", row.userAgent]);
-  facts.push([
-    "Time",
-    `${at.toISOString().slice(0, 16).replace("T", " ")} UTC`,
-  ]);
-  return {
-    subject: `${title}: ${row.subjectLabel}`,
-    mark: row.subjectLabel,
-    body: [{ facts }],
-  };
-}
-
 async function deliver(due: { row: AuditRow; title: string }[], at: Date) {
   const { env } = await import("~/platform/env");
   if (env.OPERATOR_EMAILS.length === 0) {
@@ -93,13 +52,12 @@ async function deliver(due: { row: AuditRow; title: string }[], at: Date) {
   const { db } = await import("~/platform/db");
   const { sendEmail } = await import("~/features/email/server/send-email");
   for (const { row, title } of due) {
-    const [workspace] = row.workspaceId
-      ? await db
-          .select({ name: Workspace.name })
-          .from(Workspace)
-          .where(eq(Workspace.id, row.workspaceId))
-      : [];
-    const email = alertEmail(row, title, workspace?.name ?? null, at);
+    // The alert goes out without the extra facts when they fail to load.
+    const context = await loadAlertContext(db, row).catch((error: unknown) => {
+      console.error("Loading the facts of a security alert failed", error);
+      return NO_CONTEXT;
+    });
+    const email = alertEmail(row, title, context, at, env.BASE_URL);
     for (const to of env.OPERATOR_EMAILS) {
       try {
         await sendEmail({ to, ...email });

@@ -21,6 +21,8 @@ export function mediaUrl(
   variant: MediaVariant,
   shareToken?: string,
 ) {
+  // The demo photos of the landing page have the path of their file as id.
+  if (id.startsWith("/")) return id;
   const query = shareToken ? `?s=${encodeURIComponent(shareToken)}` : "";
   return `/media/${id}/${variant}${query}`;
 }

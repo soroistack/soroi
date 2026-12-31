@@ -2360,7 +2360,8 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
 
   it("records new SSH logins, changed security files and a silent agent", async () => {
     const { db, drizzle } = t.get();
-    const { member, server, profile, agentToken } = await appServerMember();
+    const { member, server, profile, agentToken, connection } =
+      await appServerMember();
     const { AuditEvent } = await import("~/features/audit/server/schema");
     const { alertSilentAgents } =
       await import("~/features/apps/server/host-security");
@@ -2410,9 +2411,10 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       },
     ]);
 
+    const lastHeartbeatAt = new Date(Date.now() - 11 * 60_000);
     await db
       .update(AppServer)
-      .set({ lastHeartbeatAt: new Date(Date.now() - 11 * 60_000) })
+      .set({ lastHeartbeatAt })
       .where(drizzle.eq(AppServer.id, profile.id));
     await alertSilentAgents(db, new Date());
     await alertSilentAgents(db, new Date());
@@ -2421,6 +2423,27 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       "agent.disconnected",
       "agent.reconnected",
     ]);
+    expect((await events()).at(-1)?.details).toEqual({
+      silentSince: lastHeartbeatAt.toISOString(),
+    });
+
+    await createWebApp(member, server.id, connection.id);
+    const { loadAlertContext } =
+      await import("~/features/audit/server/alert-email");
+    const context = await loadAlertContext(db, {
+      workspaceId: member.workspace.id,
+      actorType: "user",
+      actorId: member.user.id,
+      type: "agent.disconnected",
+      subjectType: "server",
+      subjectId: server.id,
+      subjectLabel: server.name,
+    });
+    expect(context.apps.map((app) => app.name)).toEqual(["web"]);
+    expect(context).toMatchObject({
+      workspaceName: member.workspace.name,
+      serverIp: server.data.ipv4,
+    });
   });
 
   it("summarises a server's apps with live usage", async () => {

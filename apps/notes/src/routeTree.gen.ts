@@ -17,6 +17,7 @@ import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppBacklogRouteImport } from './routes/_app.backlog'
 import { Route as AppTasksRouteImport } from './routes/_app.tasks'
 import { Route as ApiFilesRouteImport } from './routes/api.files'
+import { Route as ApiFromFilesRouteImport } from './routes/api.from-files'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as SShareIdRouteImport } from './routes/s.$shareId'
@@ -63,6 +64,11 @@ const ApiFilesRoute = ApiFilesRouteImport.update({
   path: '/api/files',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFromFilesRoute = ApiFromFilesRouteImport.update({
+  id: '/api/from-files',
+  path: '/api/from-files',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/backlog': typeof AppBacklogRoute
   '/tasks': typeof AppTasksRoute
   '/api/files': typeof ApiFilesRoute
+  '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/s/$shareId': typeof SShareIdRoute
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/backlog': typeof AppBacklogRoute
   '/tasks': typeof AppTasksRoute
   '/api/files': typeof ApiFilesRoute
+  '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/s/$shareId': typeof SShareIdRoute
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/_app/backlog': typeof AppBacklogRoute
   '/_app/tasks': typeof AppTasksRoute
   '/api/files': typeof ApiFilesRoute
+  '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/s/$shareId': typeof SShareIdRoute
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/backlog'
     | '/tasks'
     | '/api/files'
+    | '/api/from-files'
     | '/api/health'
     | '/auth/$'
     | '/s/$shareId'
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/backlog'
     | '/tasks'
     | '/api/files'
+    | '/api/from-files'
     | '/api/health'
     | '/auth/$'
     | '/s/$shareId'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/_app/backlog'
     | '/_app/tasks'
     | '/api/files'
+    | '/api/from-files'
     | '/api/health'
     | '/auth/$'
     | '/s/$shareId'
@@ -196,6 +208,7 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   MobileRoute: typeof MobileRoute
   ApiFilesRoute: typeof ApiFilesRoute
+  ApiFromFilesRoute: typeof ApiFromFilesRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
   SShareIdRoute: typeof SShareIdRoute
@@ -259,6 +272,13 @@ declare module '@tanstack/react-router' {
       path: '/api/files'
       fullPath: '/api/files'
       preLoaderRoute: typeof ApiFilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/from-files': {
+      id: '/api/from-files'
+      path: '/api/from-files'
+      fullPath: '/api/from-files'
+      preLoaderRoute: typeof ApiFromFilesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/health': {
@@ -328,6 +348,7 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   MobileRoute: MobileRoute,
   ApiFilesRoute: ApiFilesRoute,
+  ApiFromFilesRoute: ApiFromFilesRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
   SShareIdRoute: SShareIdRoute,

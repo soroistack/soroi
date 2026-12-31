@@ -31,6 +31,9 @@ function event(id: string, title: string, start: string, end: string) {
     allDay: false,
     repeat: "none",
     repeatUntil: null,
+    repeatEvery: 1,
+    repeatWeekdays: [],
+    repeatCount: null,
     location: "",
     notes: "",
     start: s,
@@ -61,6 +64,7 @@ const agenda: Agenda = {
     },
   ],
   overdue: [],
+  undated: [],
   today: "2026-12-07",
   holidays: [],
 };

@@ -1,4 +1,3 @@
-import type { JoinedCall } from "~/features/room/components/Lobby";
 import { CallStage } from "~/features/room/components/CallStage";
 import { CallTopBar } from "~/features/room/components/CallTopBar";
 import { ControlBar } from "~/features/room/components/ControlBar";
@@ -10,17 +9,17 @@ import { useAiSummary } from "~/features/summary/components/use-ai-summary";
 
 // A call: the top bar, the people with the AI among them, and the controls.
 export function CallBody({
-  call,
+  ticket,
   title,
   code,
   member,
 }: {
-  call: JoinedCall;
+  ticket: string;
   title: string;
   code: string;
   member: boolean;
 }) {
-  const ai = useAiSummary(call.ticket, member);
+  const ai = useAiSummary(ticket, member);
   return (
     <>
       <CallTopBar title={title} code={code} note={<AiSummaryNote ai={ai} />} />

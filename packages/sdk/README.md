@@ -50,7 +50,7 @@ secret key literal. Bundlers that build for the browser get a file that throws f
 | `@soroi/sdk/errors`    | anywhere | public, secret | Uncaught errors and `captureException`                                |
 | `@soroi/sdk/analytics` | browser  | public         | Page views, single-page navigation included. Does nothing on a server |
 | `@soroi/sdk/feedback`  | anywhere | public, secret | `send({ kind: "bug" \| "idea", message, email })` makes an issue in Triage |
-| `@soroi/sdk/email`     | server   | secret         | `send({ to, subject, text, html })`. 100 recipients a day per key      |
+| `@soroi/sdk/email`     | server   | secret, Send   | `send({ to, subject, text, html })`. See E-mail below                 |
 | `@soroi/sdk/issues`    | server   | secret         | `create({ team, title, description, priority, labels })`              |
 
 `@soroi/sdk/errors` picks its Node or browser build by itself (export conditions).
@@ -63,11 +63,30 @@ Without a `project` (Errors) or `site` (Analytics), the first event makes the ke
 named like the key. Analytics links an existing site of the workspace with the same domain. Name one to keep
 reporting to it: `errors({ project: "shop" })`, `analytics({ site: "<site id>" })`.
 
+## E-mail
+
+A key from Soroi Send (send.soroi.dev, API keys) sends from your own domain:
+
+```ts
+import { createEmail } from "@soroi/sdk/email"
+
+const email = createEmail({
+  key: process.env.SOROI_SEND_KEY, // snd_...
+  from: "Acme <orders@acme.com>",
+})
+await email.send({ to: "ann@example.com", subject: "Your order", html })
+```
+
+It also takes `cc`, `bcc`, `replyTo`, `headers` and `attachments: [{ filename, content }]`, with the bytes of the file
+as `content`. In `createSoroi`, give the key to the product: `email({ key: process.env.SOROI_SEND_KEY, from })`.
+
+Without a Send key, the project's secret key sends from Soroi's own address, to 100 recipients a day.
+
 ## Each product alone
 
 ```ts
 import * as Errors from "@soroi/sdk/errors"
-Errors.init({ key: "pk_..." }) // or { dsn: "https://<key>@errors.soroi.dev/<project>" }
+Errors.init({ key: "pk_..." }) // or { dsn: "https://<key>@monitor.soroi.dev/<project>" }
 
 import { createEmail } from "@soroi/sdk/email"
 const mail = createEmail({ key: process.env.SOROI_SECRET_KEY })
@@ -79,7 +98,7 @@ await Feedback.send({ kind: "idea", message: "Sort orders by date", email: "ann@
 
 ## Self-hosted Soroi
 
-`createSoroi({ domain: "soroi.example.com", ... })` sends to `errors.soroi.example.com` and so on. A
+`createSoroi({ domain: "soroi.example.com", ... })` sends to `monitor.soroi.example.com` and so on. A
 product's `url` option overrides one app.
 
 Failed calls of `email` and `issues` throw `SoroiError` (from `@soroi/sdk/server`) with `status` and the app's
