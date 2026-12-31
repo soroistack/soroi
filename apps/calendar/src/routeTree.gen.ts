@@ -17,6 +17,7 @@ import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppRepeatingRouteImport } from './routes/_app.repeating'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
+import { Route as ApiConnectSignOutRouteImport } from './routes/api.connect.sign-out'
 import { Route as ApiConnectTokenRouteImport } from './routes/api.connect.token'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
@@ -59,6 +60,11 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
   path: '/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiConnectSignOutRoute = ApiConnectSignOutRouteImport.update({
+  id: '/api/connect/sign-out',
+  path: '/api/connect/sign-out',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiConnectTokenRoute = ApiConnectTokenRouteImport.update({
   id: '/api/connect/token',
   path: '/api/connect/token',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/repeating': typeof AppRepeatingRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/api/connect/sign-out': typeof ApiConnectSignOutRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
+  '/api/connect/sign-out': typeof ApiConnectSignOutRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
+  '/api/connect/sign-out': typeof ApiConnectSignOutRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/repeating'
     | '/api/health'
     | '/auth/$'
+    | '/api/connect/sign-out'
     | '/api/connect/token'
     | '/api/trpc/$'
   fileRoutesByTo: FileRoutesByTo
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/'
+    | '/api/connect/sign-out'
     | '/api/connect/token'
     | '/api/trpc/$'
   id:
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/_app/'
+    | '/api/connect/sign-out'
     | '/api/connect/token'
     | '/api/trpc/$'
   fileRoutesById: FileRoutesById
@@ -149,6 +161,7 @@ export interface RootRouteChildren {
   MobileRoute: typeof MobileRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
+  ApiConnectSignOutRoute: typeof ApiConnectSignOutRoute
   ApiConnectTokenRoute: typeof ApiConnectTokenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
@@ -211,6 +224,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/connect/sign-out': {
+      id: '/api/connect/sign-out'
+      path: '/api/connect/sign-out'
+      fullPath: '/api/connect/sign-out'
+      preLoaderRoute: typeof ApiConnectSignOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/connect/token': {
       id: '/api/connect/token'
       path: '/api/connect/token'
@@ -247,6 +267,7 @@ const rootRouteChildren: RootRouteChildren = {
   MobileRoute: MobileRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
+  ApiConnectSignOutRoute: ApiConnectSignOutRoute,
   ApiConnectTokenRoute: ApiConnectTokenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }

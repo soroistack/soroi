@@ -11,7 +11,7 @@ const route = getRouteApi("/desktop");
 type Step = "ask" | "password" | "busy" | "done";
 
 export function DesktopConnectPage() {
-  const { port, state } = route.useSearch();
+  const { port, state, challenge } = route.useSearch();
   const { session } = route.useRouteContext();
   const [step, setStep] = useState<Step>("ask");
   const [password, setPassword] = useState("");
@@ -23,7 +23,7 @@ export function DesktopConnectPage() {
     setStep("busy");
     setError(null);
     const result = await connectDesktop({
-      data: { password: asked ? password : undefined },
+      data: { challenge, password: asked ? password : undefined },
     });
     if (!result.ok) {
       if (result.error === "reauth_required") {
@@ -40,16 +40,16 @@ export function DesktopConnectPage() {
       return;
     }
     setStep("done");
-    // The app listens on this port of the same computer and stores the token.
+    // The app listens on this port of the same computer. The address stays in the browser history,
+    // so it gets a one-time code, not the token.
     const back = new URL(`http://127.0.0.1:${port}/callback`);
     back.searchParams.set("state", state);
-    back.searchParams.set("token", result.token);
-    back.searchParams.set("workspace", result.workspace);
-    back.searchParams.set("email", session.user.email);
+    for (const [key, value] of Object.entries(result.answer))
+      back.searchParams.set(key, value);
     window.location.replace(back.toString());
   }
 
-  const broken = !port || !state;
+  const broken = !port || !state || challenge === "";
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-16">
