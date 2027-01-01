@@ -147,13 +147,13 @@ export const followProcess: FollowProcess = (command, args, handlers) => {
 export interface PipeStep {
   command: string;
   args: string[];
+  secretFd3?: string;
 }
 
 // Runs `producer | consumer` without a shell, so the data streams and never sits in memory.
-// `secretFd3` reaches the consumer on file descriptor 3, e.g. a passphrase for gpg --passphrase-fd 3.
 export type RunPipe = (
   producer: PipeStep,
-  consumer: PipeStep & { secretFd3?: string },
+  consumer: PipeStep,
   options?: { timeoutMs?: number },
 ) => Promise<{ producer: ProcessResult; consumer: ProcessResult }>;
 
@@ -178,7 +178,7 @@ function collect(child: ReturnType<typeof spawn>, readStdout: boolean) {
 export const runPipe: RunPipe = async (producer, consumer, options = {}) => {
   const env = { ...process.env, LC_ALL: "C" };
   const first = spawn(producer.command, producer.args, {
-    stdio: ["ignore", "pipe", "pipe"],
+    stdio: ["ignore", "pipe", "pipe", "pipe"],
     env,
     shell: false,
   });
@@ -192,10 +192,15 @@ export const runPipe: RunPipe = async (producer, consumer, options = {}) => {
   const secondDone = collect(second, true);
   // The consumer may exit early. The producer then gets EPIPE and fails on its own.
   second.stdin.on("error", () => undefined);
-  first.stdout.pipe(second.stdin);
-  const fd3 = second.stdio[3] as NodeJS.WritableStream | null;
-  fd3?.on("error", () => undefined);
-  fd3?.end(consumer.secretFd3 ?? "");
+  first.stdout?.pipe(second.stdin);
+  for (const [child, step] of [
+    [first, producer],
+    [second, consumer],
+  ] as const) {
+    const fd3 = child.stdio[3] as NodeJS.WritableStream | null;
+    fd3?.on("error", () => undefined);
+    fd3?.end(step.secretFd3 ?? "");
+  }
   const timer = options.timeoutMs
     ? setTimeout(() => {
         first.kill("SIGKILL");

@@ -74,31 +74,6 @@ export const serverEnvSchema = z.object({
   DEFAULT_SPEND_CAP_CENTS: optionalNumber.pipe(
     z.number().int().min(0).default(5000),
   ),
-  // Managed database backups. Object Storage buckets and keys are made in the Hetzner Console only.
-  // The keys cover the whole backups project. Each database also gets its own repository cipher pass.
-  BACKUP_S3_ACCESS_KEY: z.string().default(""),
-  BACKUP_S3_SECRET_KEY: z.string().default(""),
-  // JSON map of location to bucket, e.g. {"fsn1":"dokkr-backups-fsn1"}. Databases are offered only there.
-  BACKUP_S3_BUCKETS: z
-    .string()
-    .default("{}")
-    .transform((value, ctx) => {
-      try {
-        return JSON.parse(value || "{}") as unknown;
-      } catch {
-        ctx.addIssue({
-          code: "custom",
-          message: "BACKUP_S3_BUCKETS is not JSON.",
-        });
-        return z.NEVER;
-      }
-    })
-    .pipe(z.record(z.string(), z.string().min(3))),
-  BACKUP_S3_ENDPOINT_TEMPLATE: z
-    .string()
-    .default("https://{location}.your-objectstorage.com"),
-  // "path" for MinIO in development. Hetzner Object Storage uses "host".
-  BACKUP_S3_URI_STYLE: z.enum(["host", "path"]).default("host"),
   // Path of the compiled database agent that /api/agent/binary serves.
   AGENT_BINARY_PATH: z.string().default("agent/dist/dokkr-agent"),
   // The Dokkr GitHub App for app deploys. Empty disables GitHub: the UI shows "GitHub not configured".
@@ -314,11 +289,6 @@ export function productionEnvProblems(env: ServerEnv) {
       env.GITLAB_CLIENT_ID,
       env.GITLAB_CLIENT_SECRET,
     ),
-    ...pairProblem(
-      "BACKUP_S3_ACCESS_KEY/BACKUP_S3_SECRET_KEY",
-      env.BACKUP_S3_ACCESS_KEY,
-      env.BACKUP_S3_SECRET_KEY,
-    ),
   );
   need(
     !env.GITHUB_APP_ID ||
@@ -337,15 +307,6 @@ export function productionEnvProblems(env: ServerEnv) {
   need(
     isHttpsUrl(env.GITLAB_BASE_URL),
     "GITLAB_BASE_URL must start with https://.",
-  );
-  need(
-    Object.keys(env.BACKUP_S3_BUCKETS).length === 0 ||
-      env.BACKUP_S3_ACCESS_KEY !== "",
-    "BACKUP_S3_ACCESS_KEY must be set when BACKUP_S3_BUCKETS lists buckets.",
-  );
-  need(
-    env.BACKUP_S3_ENDPOINT_TEMPLATE.startsWith("https://"),
-    "BACKUP_S3_ENDPOINT_TEMPLATE must start with https://.",
   );
   const offsite = [
     env.OFFSITE_S3_ENDPOINT,

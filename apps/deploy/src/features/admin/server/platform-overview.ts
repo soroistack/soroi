@@ -20,7 +20,6 @@ import {
 import { listRegistrarBalances } from "~/features/domains/server/service";
 import { listProjects } from "~/features/project-pool/server/service";
 import { countWorkspaces } from "~/features/workspaces/server/service";
-import { env } from "~/platform/env";
 import { backgroundJobs } from "~/platform/jobs";
 import { liveHealth } from "~/platform/live-health";
 import { cloudRateLimitOf } from "~/providers/hetzner/project-clients";
@@ -77,10 +76,6 @@ async function infrastructure(db: DbOrTx, now: Date) {
       acceptsAccounts: box.acceptsAccounts,
       statsSyncedAt: box.statsSyncedAt,
     })),
-    objectStorage: {
-      configured: Boolean(env.BACKUP_S3_ACCESS_KEY && env.BACKUP_S3_SECRET_KEY),
-      locations: Object.keys(env.BACKUP_S3_BUCKETS).sort(),
-    },
   };
 }
 

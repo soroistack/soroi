@@ -4,8 +4,6 @@ import type {
 } from "~/features/databases/agent-protocol";
 import { COMMANDS_BY_MODE } from "~/features/databases/agent-protocol";
 import { POSTGRES_PORT } from "~/features/databases/databases";
-import { pgDataPath } from "~/features/databases/engines/postgres/cloud-init";
-import { parsePgbackrestInfo } from "~/features/databases/engines/postgres/pgbackrest";
 import {
   listenAddresses,
   renderListenConf,
@@ -27,8 +25,8 @@ import {
 
 import type { AgentContext } from "./agent-context";
 import { clusterUnit, confDir } from "./cluster";
+import { restoreCopy, uploadCopy } from "./database-copy";
 import { psql, psqlValue } from "./psql";
-import { restoreFromSource } from "./restore";
 import { runChecked } from "./run-process";
 import { runTestRestore } from "./test-restore";
 
@@ -94,38 +92,6 @@ async function createUser(
     });
   }
   return NONE;
-}
-
-async function backupNow(
-  ctx: AgentContext,
-  backupType: "full" | "diff" | "incr",
-): Promise<CommandOutput> {
-  const stanza = ctx.config.stanza;
-  await runChecked(
-    ctx.run,
-    "runuser",
-    [
-      "-u",
-      "postgres",
-      "--",
-      "pgbackrest",
-      `--stanza=${stanza}`,
-      `--type=${backupType}`,
-      "backup",
-    ],
-    { timeoutMs: 24 * 60 * 60 * 1000 },
-  );
-  const info = await runChecked(ctx.run, "runuser", [
-    "-u",
-    "postgres",
-    "--",
-    "pgbackrest",
-    `--stanza=${stanza}`,
-    "--output=json",
-    "info",
-  ]);
-  const timeline = parsePgbackrestInfo(JSON.parse(info.stdout), stanza);
-  return { kind: "backup", label: timeline?.backups.at(-1)?.label ?? null };
 }
 
 export async function applyAccessConfig(
@@ -207,7 +173,7 @@ export async function runCommand(
       await runChecked(ctx.run, "systemctl", ["restart", clusterUnit(ctx)]);
       return NONE;
     case "backupNow":
-      return backupNow(ctx, command.backupType);
+      return uploadCopy(ctx, command);
     case "minorUpgrade":
       for (const [program, ...args] of minorUpgradeSteps(
         ctx.config.pgVersion,
@@ -228,7 +194,8 @@ export async function runCommand(
       return NONE;
     }
     case "restore":
-      return restoreFromSource(ctx, command, pgDataPath(ctx.config.pgVersion));
+      await restoreCopy(ctx, command);
+      return NONE;
     case "testRestore":
       return runTestRestore(ctx, command);
   }

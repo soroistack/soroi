@@ -2,6 +2,7 @@
 // Every file goes in base64, so no value can break the YAML.
 import type { AgentConfigFile } from "~/features/databases/agent-protocol";
 import { POSTGRES_PORT } from "~/features/databases/databases";
+import { DEFAULT_STANZA } from "~/features/databases/engines/postgres/pgbackrest";
 import {
   renderPgHba,
   renderPostgresConf,
@@ -22,25 +23,17 @@ export function volumeDevice(volumeId: number) {
   return `/dev/disk/by-id/scsi-0HC_Volume_${volumeId}`;
 }
 
-export function pgDataPath(version: string) {
-  return `${PGDATA_ROOT}/${version}/main`;
-}
-
 export interface CloudInitInput {
-  // "restore" servers start empty and wait for the agent's restore command.
-  role: "database" | "restore" | "test-restore";
+  role: "database" | "test-restore";
   baseUrl: string;
   bootstrapToken: string;
   agentSha256: string;
   pgVersion: string;
-  stanza: string;
   server: { memoryGb: number; cores: number };
   volumeId: number | null;
   privateNetworkCidr: string | null;
   publicAccess: boolean;
   allowedCidrs: string[];
-  // Rendered pgbackrest.conf with S3 keys and cipher pass. Null on test-restore workers: their config comes with the command.
-  pgbackrestConfig: string | null;
 }
 
 function shellQuote(value: string) {
@@ -67,40 +60,7 @@ NoNewPrivileges=false
 [Install]
 WantedBy=multi-user.target
 `,
-  backup: `[Unit]
-Description=pgBackRest %i backup
-After=postgresql.service
-
-[Service]
-Type=oneshot
-User=postgres
-ExecStart=/usr/bin/pgbackrest --stanza=STANZA --type=%i backup
-`,
-  fullTimer: `[Unit]
-Description=Weekly full pgBackRest backup
-
-[Timer]
-OnCalendar=Sun *-*-* 01:00:00
-RandomizedDelaySec=2h
-Persistent=true
-Unit=dokkr-backup@full.service
-
-[Install]
-WantedBy=timers.target
-`,
-  diffTimer: `[Unit]
-Description=Daily differential pgBackRest backup
-
-[Timer]
-OnCalendar=Mon..Sat *-*-* 01:00:00
-RandomizedDelaySec=2h
-Persistent=true
-Unit=dokkr-backup@diff.service
-
-[Install]
-WantedBy=timers.target
-`,
-  // Only root may reach the metadata service. It serves the user data, which holds the backup keys.
+  // Only root may reach the metadata service. It serves the user data, which holds the bootstrap token.
   metadataGuard: `[Unit]
 Description=Block the cloud metadata service for non-root users
 After=network-online.target ufw.service
@@ -158,23 +118,8 @@ if [ ! -f ${TLS_KEY_FILE} ]; then
 fi
 chown -R postgres:postgres /etc/postgresql-tls
 chmod 0600 ${TLS_KEY_FILE}
-
-step pgbackrest
-rm -f /etc/pgbackrest.conf
-mkdir -p /etc/pgbackrest /var/spool/pgbackrest /var/log/pgbackrest
-install -o postgres -g postgres -m 0640 /etc/dokkr/pgbackrest.conf /etc/pgbackrest/pgbackrest.conf
-rm -f /etc/dokkr/pgbackrest.conf
-chown postgres:postgres /var/spool/pgbackrest /var/log/pgbackrest
-sed -i "s/STANZA/${input.stanza}/" /etc/systemd/system/dokkr-backup@.service
-systemctl daemon-reload
 systemctl enable postgresql@${version}-main
 systemctl restart postgresql@${version}-main
-${
-  input.role === "database"
-    ? `runuser -u postgres -- pgbackrest --stanza=${input.stanza} stanza-create`
-    : "# A restore server creates its stanza after the restore."
-}
-systemctl enable --now dokkr-backup-full.timer dokkr-backup-diff.timer
 
 step firewall
 ufw --force reset
@@ -209,11 +154,11 @@ systemctl enable --now dokkr-agent.service
 ${volumeSteps}
 step packages
 apt-get update -q
-apt-get install -y -q postgresql-common ca-certificates curl ufw unattended-upgrades
+apt-get install -y -q postgresql-common ca-certificates curl gnupg ufw unattended-upgrades
 /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
 mkdir -p /etc/postgresql-common/createcluster.d
 echo "create_main_cluster = false" > /etc/postgresql-common/createcluster.d/dokkr.conf
-apt-get install -y -q postgresql-${version} pgbackrest
+apt-get install -y -q postgresql-${version}
 printf 'APT::Periodic::Update-Package-Lists "1";\\nAPT::Periodic::Unattended-Upgrade "1";\\n' > /etc/apt/apt.conf.d/20auto-upgrades
 ${serverSteps}
 echo "done setup $(date -u +%FT%TZ)" > ${SETUP_STATE_PATH}
@@ -231,20 +176,14 @@ export function renderCloudInit(input: CloudInitInput) {
     throw new Error("The agent sha256 must be 64 hex characters.");
   }
   const isServer = input.role !== "test-restore";
-  if (
-    isServer &&
-    (input.pgbackrestConfig === null || input.volumeId === null)
-  ) {
-    throw new Error(
-      "A database server needs a volume and a pgBackRest config.",
-    );
+  if (isServer && input.volumeId === null) {
+    throw new Error("A database server needs a volume.");
   }
   const agentConfig: AgentConfigFile = {
     baseUrl: input.baseUrl,
     bootstrapToken: input.bootstrapToken,
     mode: isServer ? "database" : "test-restore",
     pgVersion: input.pgVersion,
-    stanza: input.stanza,
     privateNetworkCidr: input.privateNetworkCidr,
     volumeDevice: input.volumeId === null ? null : volumeDevice(input.volumeId),
   };
@@ -270,7 +209,7 @@ export function renderCloudInit(input: CloudInitInput) {
       content: setupScript(input),
     },
   ];
-  if (isServer && input.pgbackrestConfig !== null) {
+  if (isServer) {
     files.push(
       {
         path: "/etc/dokkr/postgresql.conf",
@@ -278,8 +217,8 @@ export function renderCloudInit(input: CloudInitInput) {
         content: renderPostgresConf({
           memoryGb: input.server.memoryGb,
           cores: input.server.cores,
-          stanza: input.stanza,
-          archive: true,
+          stanza: DEFAULT_STANZA,
+          archive: false,
         }),
       },
       {
@@ -290,26 +229,6 @@ export function renderCloudInit(input: CloudInitInput) {
           publicAccess: input.publicAccess,
           allowedCidrs: input.allowedCidrs,
         }),
-      },
-      {
-        path: "/etc/dokkr/pgbackrest.conf",
-        permissions: "0600",
-        content: input.pgbackrestConfig,
-      },
-      {
-        path: "/etc/systemd/system/dokkr-backup@.service",
-        permissions: "0644",
-        content: UNITS.backup,
-      },
-      {
-        path: "/etc/systemd/system/dokkr-backup-full.timer",
-        permissions: "0644",
-        content: UNITS.fullTimer,
-      },
-      {
-        path: "/etc/systemd/system/dokkr-backup-diff.timer",
-        permissions: "0644",
-        content: UNITS.diffTimer,
       },
     );
   }

@@ -143,6 +143,8 @@ async function main() {
       }
       return runCommand(ctx, agentCommand);
     },
+    laneOf: (agentCommand) =>
+      agentCommand.type === "backupNow" ? "backup" : "main",
     selfUpdate: (update) => selfUpdate(client, update),
     exit: () => process.exit(0),
   });

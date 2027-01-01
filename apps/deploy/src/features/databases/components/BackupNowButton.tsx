@@ -1,4 +1,5 @@
 import type { DatabaseDetailData } from "~/features/databases/database-types";
+import { useQueryClient } from "@tanstack/react-query";
 import { HardDriveDownload } from "lucide-react";
 import { toast } from "sonner";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
@@ -13,10 +14,14 @@ export function BackupNowButton({
   database: DatabaseDetailData;
 }) {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const canManage = useCanManage();
   const flow = usePlannedChange(trpc.databases, {
-    onExecuted: () => {
-      toast.success("Backup started. It shows on the timeline when it ends.");
+    onExecuted: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: trpc.databases.backups.queryKey(),
+      });
+      toast.success("Backup started. It is in the list, ready when it ends.");
     },
   });
   const reachable = ["available", "degraded"].includes(database.status);
@@ -32,7 +37,7 @@ export function BackupNowButton({
         onClick={() =>
           void flow.start({
             operation: "database.backup_now",
-            input: { id: database.id, type: "full" },
+            input: { id: database.id },
           })
         }
       >

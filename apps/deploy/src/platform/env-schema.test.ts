@@ -115,11 +115,6 @@ describe("parseServerEnv in production", () => {
       /user authorization/,
     ],
     [{ GITLAB_CLIENT_ID: "id" }, /GITLAB_CLIENT_ID/],
-    [{ BACKUP_S3_BUCKETS: '{"fsn1":"dokkr-backups"}' }, /BACKUP_S3_ACCESS_KEY/],
-    [
-      { BACKUP_S3_ENDPOINT_TEMPLATE: "http://minio:9000" },
-      /BACKUP_S3_ENDPOINT_TEMPLATE/,
-    ],
   ])("refuses %o", (overrides, message) => {
     expect(problemsOf(overrides)).toMatch(message);
   });
@@ -154,9 +149,6 @@ describe("parseServerEnv in production", () => {
         GITHUB_WEBHOOK_SECRET: "s",
         GITHUB_APP_CLIENT_ID: "Iv1.abc",
         GITHUB_APP_CLIENT_SECRET: "cs",
-        BACKUP_S3_ACCESS_KEY: "a",
-        BACKUP_S3_SECRET_KEY: "b",
-        BACKUP_S3_BUCKETS: '{"fsn1":"dokkr-backups-fsn1"}',
       }),
     ).toBe("");
   });

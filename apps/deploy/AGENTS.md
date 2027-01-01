@@ -220,7 +220,9 @@ src/
 
 - Resources that make up a managed database (server, firewall, volume, primary IPs) carry `cloud_resource.managed_by = "database:<id>"`. Tenant lists hide them (`withoutManaged`), and `getResource` refuses them unless the caller passes `includeManaged: true`. Only `features/databases` passes it.
 - The on-server agent dials out to Dokkr only. It runs an allowlist of typed commands from `features/databases/agent-protocol.ts` with argument arrays, never a shell string. Keep the protocol file free of server-only imports: the agent imports it.
-- Restores always create a new database server. Never restore in place.
+- Backups are nightly, not continuous: there is no WAL archive, no point in time and no pgBackRest. One backup is a `pg_dumpall` of the whole cluster, gpg-encrypted on the server with `OFFSITE_BACKUP_PASSPHRASE`, cut into parts of `BACKUP_PART_BYTES` (at most `MAX_BACKUP_PARTS`) and uploaded through presigned URLs into the Object Lock bucket as `databases/<databaseId>/<stamp>.sql.gpg.partNN`. It is kept 30 days, also after the database is deleted. `database_backup` lists them (`server/database-backups.ts`).
+- The passphrase and URLs of a backup or restore go only into the sealed agent command. `database.create` refuses while `OFFSITE_*` is not set.
+- Restores always create a new database server from one chosen backup. Never restore in place. The weekly test restore loads the newest backup on a scratch server and counts tables and rows.
 - Integration tests (`pnpm test:integration`) need Docker. They use Dokkr's own config renderers, never hand-written config.
 
 ## Apps & deploys
@@ -273,7 +275,7 @@ src/
 - Database passwords, the backup sub-account password and the cipher pass go only into the sealed host-command paths (`password`, `backup`), the app's encrypted env and the one-time reveal (`app_database_reveal`). Never into an operation input or result.
 - The agent runs setup and role commands in its build lane, so they finish before a deploy queued after them. Backups and restores have their own lane. A new app with a shared database gets its env before its first deploy is queued (`app.create` with `database: "shared"`, or the bundle steps app → `app.add_database` → `app.deploy`).
 - The image `dokkr/postgres:<version>` is the official image plus pgBackRest from the PGDG apt repository, built once on the server. One cipher pass per server. The `shared-postgres-backups` job queues a weekly full and a daily diff. Postgres archives WAL continuously.
-- **Backups go to the server's own Storage Box sub-account, never to Object Storage.** Threat model: tenants have root on app servers, so anything delivered there is theirs to read. Object Storage keys are project-wide and cannot be scoped, so one leaked key would open every tenant's backups. Managed database servers have no tenant shell and stay on Object Storage. Never send `BACKUP_S3_*` or any project-wide credential to an app server; `postgresBackupRepoSchema` is strict and a test checks that no host command has a field for it.
+- **Backups go to the server's own Storage Box sub-account, never to Object Storage.** Threat model: tenants have root on app servers, so anything delivered there is theirs to read. Object Storage keys are project-wide and cannot be scoped, so one leaked key would open every tenant's backups. Managed database servers get only presigned URLs for their nightly copy. Never send `OFFSITE_*` or any project-wide credential to an app server; `postgresBackupRepoSchema` is strict and a test checks that no host command has a field for it.
 - Each app server gets one sub-account (`backup_account`, feature `backup-boxes`) in a Dokkr-owned backup box: home folder `dokkr-pg/<appServerId>`, SSH only, not reachable from outside Hetzner, its own generated password stored encrypted. pgBackRest writes over SFTP (port 23) to `/postgres` in that folder. So root on one server reaches only that server's backups.
 - pgBackRest logs in with a key only, and the Storage Box API cannot install keys on sub-accounts. So the agent makes an RSA key pair on the server and uploads the public key once with the sub-account password (ssh runs the agent binary as `SSH_ASKPASS`; the password sits in a root-only file only during the upload). Host keys are pinned: the agent writes `known_hosts` from the box's `hostKeys` and pgBackRest runs with `repo1-sftp-host-key-check-type=strict`.
 - `postgres.reset_backup_access` resets the sub-account password and bumps `credentialVersion`, so the agent makes a new key and replaces `authorized_keys`. On an instance without a sub-account (no backups, or the old Object Storage repository) it creates one: the agent runs `stanza-create` on the new repository and takes a fresh full backup. Old Object Storage backups are not reachable after the move.
@@ -286,7 +288,7 @@ src/
 ## App buckets
 
 - `features/buckets`: Object Storage buckets (`bucket.create`, `bucket.delete`) and one bucket per app (`app.bucket_attach`, `app.bucket_detach`). Hetzner has no Cloud API for buckets; Dokkr calls S3 itself (`providers/object-storage/app-storage.ts`), one endpoint per location (fsn1, nbg1, hel1).
-- The keys are the global `APP_BUCKETS_S3_*` setting, from a separate Hetzner project that holds only app buckets. Never the `OFFSITE_*` or `BACKUP_S3_*` keys. Read them only through `appBucketCredentials()`, so a per-server source can replace it.
+- The keys are the global `APP_BUCKETS_S3_*` setting, from a separate Hetzner project that holds only app buckets. Never the `OFFSITE_*` keys. Read them only through `appBucketCredentials()`, so a per-server source can replace it.
 - These keys open every bucket in their project and app servers receive them. This is the one project-wide credential that may reach an app server, so every bucket procedure, operation and the deploy env serve only workspaces with the platform owner (`bucketsAllowedForUser`, `bucketsAllowedForWorkspace`). Everyone else gets NOT_FOUND and no keys.
 - The `bucket` table decides which workspace owns a bucket, never the S3 listing.
 - The deploy builds the S3 env from the attachment at dispatch (`appBucketEnv` in `buildCommand`), so new keys apply on the next deploy. The app's own env vars with the same names win.
@@ -354,7 +356,7 @@ src/
 - `/api/health` returns only up/down facts (database, agent). Never versions, hosts or error text. `platform/live-health.ts` builds it for the route and the superadmin overview.
 - Background jobs report each run to `onRun`. The nitro plugin writes it to `background_job_run` (at most once a minute per job unless it failed) for the superadmin health view.
 - Deploys: GitHub Actions "Deploy" runs `ops/deploy.sh` on the server as user `dokkr` (build next to the live one, agent, migrate, swap, pm2 reload, health check). Runbook: `docs/deploy.md`. Caddy keeps no access log, because URLs carry the landing prompt and OAuth codes.
-- Dokkr's own database is backed up with the same renderers as managed databases (`scripts/ops/own-postgres-config.ts`). Monthly restore check: `ops/backup-check.md`.
+- Dokkr's own database is backed up with pgBackRest (`scripts/ops/own-postgres-config.ts`). Monthly restore check: `ops/backup-check.md`.
 
 ## Tests
 

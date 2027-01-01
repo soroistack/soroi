@@ -7,7 +7,7 @@ import {
   revealCredentialsInput,
 } from "~/features/databases/databases";
 import {
-  getBackupTimeline,
+  getBackups,
   getConnectionInfo,
   getCreateDatabaseOptions,
   getDatabaseDetail,
@@ -51,7 +51,6 @@ export const databasesRouter = createTRPCRouter({
       getDatabaseMetrics(ctx.db, ctx.workspace.id, input.id),
     ),
 
-  // Backups plus the recoverable window, for the point-in-time slider.
   // The latest heartbeat and server CPU, again every 10 seconds.
   liveMetrics: workspaceProcedure.input(byId).subscription(async function* ({
     ctx,
@@ -75,9 +74,7 @@ export const databasesRouter = createTRPCRouter({
 
   backups: workspaceProcedure
     .input(byId)
-    .query(({ ctx, input }) =>
-      getBackupTimeline(ctx.db, ctx.workspace.id, input.id),
-    ),
+    .query(({ ctx, input }) => getBackups(ctx.db, ctx.workspace.id, input.id)),
 
   testRestores: workspaceProcedure
     .input(byId)

@@ -18,7 +18,6 @@ export const agentConfigSchema = z.object({
   bootstrapToken: z.string().nullable(),
   mode: z.enum(["database", "test-restore"]),
   pgVersion: z.string().regex(/^\d{2}$/),
-  stanza: z.string().regex(/^[a-z][a-z0-9_-]{0,62}$/),
   privateNetworkCidr: z.string().nullable(),
   volumeDevice: z.string().nullable(),
 });
@@ -43,13 +42,13 @@ const pgName = z
 
 const isoTime = z.iso.datetime({ offset: true });
 
-export const restoreTargetSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("latest") }),
-  z.object({ type: z.literal("time"), time: isoTime }),
-  z.object({ type: z.literal("backup"), label: z.string().min(1).max(64) }),
-]);
+export const BACKUP_PART_BYTES = 4 * 1024 ** 3;
+export const MAX_BACKUP_PARTS = 32;
 
-export type RestoreTarget = z.infer<typeof restoreTargetSchema>;
+const encryptedCopy = {
+  urls: z.string().min(1),
+  passphrase: z.string().min(1),
+};
 
 // Every command the agent runs. The agent refuses anything else.
 // Fields named in COMMAND_SECRET_FIELDS are secrets: Dokkr stores them encrypted and never logs them.
@@ -73,10 +72,7 @@ export const agentCommandSchema = z.discriminatedUnion("type", [
     password: z.string().min(16).max(256),
   }),
   z.object({ type: z.literal("restart") }),
-  z.object({
-    type: z.literal("backupNow"),
-    backupType: z.enum(["full", "diff", "incr"]),
-  }),
+  z.object({ type: z.literal("backupNow"), ...encryptedCopy }),
   z.object({ type: z.literal("minorUpgrade") }),
   z.object({
     type: z.literal("applyAccessConfig"),
@@ -87,27 +83,8 @@ export const agentCommandSchema = z.discriminatedUnion("type", [
     restart: z.boolean(),
   }),
   z.object({ type: z.literal("resizeFilesystem") }),
-  z.object({
-    type: z.literal("restore"),
-    // pgbackrest.conf of the source repository, with its S3 keys and cipher pass.
-    sourceRepoConfig: z.string().min(1),
-    sourceStanza: pgName,
-    target: restoreTargetSchema,
-  }),
-  z.object({
-    type: z.literal("testRestore"),
-    sourceRepoConfig: z.string().min(1),
-    sourceStanza: pgName,
-    targets: z
-      .array(
-        z.object({
-          name: z.string().min(1).max(40),
-          target: restoreTargetSchema,
-        }),
-      )
-      .min(1)
-      .max(4),
-  }),
+  z.object({ type: z.literal("restore"), ...encryptedCopy }),
+  z.object({ type: z.literal("testRestore"), ...encryptedCopy }),
 ]);
 
 export type AgentCommand = z.infer<typeof agentCommandSchema>;
@@ -131,12 +108,12 @@ export const COMMAND_SECRET_FIELDS = {
   createUser: ["password"],
   rotatePassword: ["password"],
   restart: [],
-  backupNow: [],
+  backupNow: ["urls", "passphrase"],
   minorUpgrade: [],
   applyAccessConfig: [],
   resizeFilesystem: [],
-  restore: ["sourceRepoConfig"],
-  testRestore: ["sourceRepoConfig"],
+  restore: ["urls", "passphrase"],
+  testRestore: ["urls", "passphrase"],
 } as const satisfies Record<AgentCommandType, readonly string[]>;
 
 // Only these commands may run on a test-restore worker. Database servers refuse testRestore.
@@ -170,11 +147,6 @@ export const hostCommandEnvelopeSchema = z.object({
 
 export type HostCommandEnvelope = z.infer<typeof hostCommandEnvelopeSchema>;
 
-export const sentinelSchema = z.object({
-  seq: z.number().int().min(0),
-  writtenAt: isoTime,
-});
-
 export const agentMetricsSchema = z.object({
   collectedAt: isoTime,
   postgres: z.object({
@@ -196,14 +168,6 @@ export const agentMetricsSchema = z.object({
       usedBytes: z.number().min(0),
     })
     .nullable(),
-  backup: z.object({
-    // Raw `pgbackrest info --output=json`. Dokkr parses it with parsePgbackrestInfo.
-    info: z.unknown().nullable(),
-    lastArchivedAt: isoTime.nullable(),
-    lastFailedArchiveAt: isoTime.nullable(),
-    failedArchiveCount: z.number().int().min(0),
-  }),
-  sentinel: sentinelSchema.nullable(),
 });
 
 export type AgentMetrics = z.infer<typeof agentMetricsSchema>;
@@ -253,50 +217,17 @@ export const pollResponseSchema = z.object({
 
 export type PollResponse = z.infer<typeof pollResponseSchema>;
 
-export const testRestoreCheckSchema = z.object({
-  name: z.string(),
-  target: restoreTargetSchema,
-  ok: z.boolean(),
-  error: z.string().max(4000).nullable(),
-  restoredBackup: z.string().nullable(),
-  amcheckOk: z.boolean(),
-  amcheckOutput: z.string().max(4000),
-  sentinel: z
-    .object({
-      rows: z.number().int().min(0),
-      maxSeq: z.number().int().min(0).nullable(),
-      maxWrittenAt: isoTime.nullable(),
-      gapless: z.boolean(),
-      checksumsOk: z.boolean(),
-    })
-    .nullable(),
-  tableCounts: z
-    .array(
-      z.object({
-        database: z.string(),
-        table: z.string(),
-        rows: z.number().int().min(0),
-      }),
-    )
-    .max(2000),
-  durationMs: z.number().int().min(0),
-});
-
-export type TestRestoreCheck = z.infer<typeof testRestoreCheckSchema>;
-
 export const commandOutputSchema = z.union([
   z.object({ kind: z.literal("none") }),
   z.object({
     kind: z.literal("backup"),
-    label: z.string().nullable(),
-  }),
-  z.object({
-    kind: z.literal("restore"),
-    restoredBackup: z.string().nullable(),
+    sizeBytes: z.number().int().min(1),
+    parts: z.number().int().min(1).max(MAX_BACKUP_PARTS),
   }),
   z.object({
     kind: z.literal("testRestore"),
-    checks: z.array(testRestoreCheckSchema),
+    tables: z.number().int().min(0),
+    rows: z.number().int().min(0),
   }),
   z.object({
     kind: z.literal("access"),
@@ -315,10 +246,3 @@ export const resultRequestSchema = z.object({
 });
 
 export type ResultRequest = z.infer<typeof resultRequestSchema>;
-
-// The sentinel table the agent writes in the "postgres" database. Test restores check it.
-export const SENTINEL_SCHEMA = "dokkr";
-export const SENTINEL_TABLE = "restore_sentinel";
-// Postgres archives a WAL segment at least this often, so point-in-time restores stay current.
-export const ARCHIVE_TIMEOUT_SECONDS = 300;
-export const SENTINEL_INTERVAL_MS = ARCHIVE_TIMEOUT_SECONDS * 1000;

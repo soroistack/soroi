@@ -104,7 +104,6 @@ export function CreateDatabaseForm() {
         location: chosenLocation as LocationCode,
         publicAccess,
         allowedCidrs: publicAccess ? allowedCidrs : [],
-        backupRetentionDays: 14,
       },
     });
   }
@@ -113,7 +112,7 @@ export function CreateDatabaseForm() {
     <div className="flex max-w-2xl flex-col gap-6">
       <PageHeader
         title="Create database"
-        description="A managed Postgres database, with backups and restore to any minute. Soroi Deploy shows the password once."
+        description="A managed Postgres database, with a locked backup every night. Soroi Deploy shows the password once."
       />
       <GlassPanel className="p-5 sm:p-6">
         {options.isError ? (
