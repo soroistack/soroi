@@ -1,5 +1,10 @@
 // Server functions. Pages import them. In the browser, the TanStack Start compiler turns each body into an RPC call.
-import { readPinnedApps, viewerColor } from "@soroi/suite";
+import {
+  markAppOpened,
+  readFirstOpen,
+  readPinnedApps,
+  viewerColor,
+} from "@soroi/suite";
 import { createServerFn } from "@tanstack/react-start";
 import { projectCounts } from "~/features/projects/server/workspace-counts";
 import { visibleRotation } from "~/features/rotation/server/visible-rotation";
@@ -14,7 +19,7 @@ export const getSession = createServerFn().handler(async () => {
     auth.workspaces.current(),
     auth.workspaces.list(),
   ]);
-  const [rotation, color, pinnedApps, counts] = await Promise.all([
+  const [rotation, color, pinnedApps, firstOpen, counts] = await Promise.all([
     current
       ? visibleRotation(db, {
           userId: user.id,
@@ -24,6 +29,7 @@ export const getSession = createServerFn().handler(async () => {
       : [],
     viewerColor(auth.workspaces, current?.workspace.id, user.id),
     readPinnedApps(pool, user.id),
+    readFirstOpen(pool, user.id, "secrets"),
     projectCounts(
       user.id,
       workspaces.map((row) => row.workspace.id),
@@ -36,6 +42,7 @@ export const getSession = createServerFn().handler(async () => {
       name: user.name,
       color,
       pinnedApps,
+      firstOpen,
     },
     workspace: current?.workspace ?? null,
     role: current?.role ?? null,
@@ -61,6 +68,13 @@ export const sessionQuery = {
 
 export const signOut = createServerFn({ method: "POST" }).handler(() =>
   auth.signOut(),
+);
+
+export const finishIntro = createServerFn({ method: "POST" }).handler(
+  async () => {
+    const user = await auth.user();
+    if (user) await markAppOpened(pool, user.id, "secrets");
+  },
 );
 
 export const switchWorkspace = createServerFn({ method: "POST" })

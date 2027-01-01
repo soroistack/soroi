@@ -1,8 +1,7 @@
 import type { DraftView } from "~/features/compose/server/service";
 import { useEffect, useRef, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useBox } from "~/features/mailbox/components/use-box";
 import { useTRPC } from "~/platform/trpc-client";
 
 const PAUSE = 800;
@@ -12,10 +11,12 @@ export function useDraftContent(
   onChange?: (content: DraftView["content"]) => void,
 ) {
   const trpc = useTRPC();
-  const box = useBox();
+  const queryClient = useQueryClient();
   const [content, setContent] = useState(draft.content);
+  const [from, setFrom] = useState(draft.from);
   const save = useMutation(
     trpc.drafts.save.mutationOptions({
+      onSuccess: () => queryClient.invalidateQueries(trpc.drafts.pathFilter()),
       onError: (error) => toast.error(`Not saved. ${error.message}`),
     }),
   );
@@ -30,12 +31,15 @@ export function useDraftContent(
   };
   useEffect(() => () => settle(true), []);
 
-  const change = (part: Partial<typeof content>) => {
-    const next = { ...content, ...part };
-    setContent(next);
-    onChange?.(next);
+  const keep = (next: typeof content, sender: number) => {
     settle(false);
-    const saveNext = () => save.mutate({ box, id: draft.id, content: next });
+    const saveNext = () =>
+      save.mutate({
+        box: draft.box,
+        id: draft.id,
+        content: next,
+        from: sender,
+      });
     waiting.current = {
       save: saveNext,
       timer: window.setTimeout(() => {
@@ -46,7 +50,17 @@ export function useDraftContent(
   };
   return {
     content,
-    change,
+    from,
+    change: (part: Partial<typeof content>) => {
+      const next = { ...content, ...part };
+      setContent(next);
+      onChange?.(next);
+      keep(next, from);
+    },
+    changeFrom: (sender: number) => {
+      setFrom(sender);
+      keep(content, sender);
+    },
     dropSave: () => settle(false),
     saving: save.isPending,
   };

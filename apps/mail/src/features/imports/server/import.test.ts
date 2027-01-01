@@ -89,23 +89,23 @@ describe("mbox import", () => {
       duplicates: 1,
       skipped: 1,
     });
-    const inbox = await listThreads(db, await box(), { folder: "inbox" });
+    const inbox = await listThreads(db, [await box()], { folder: "inbox" });
     const school = inbox.threads.find((item) => item.subject === "Lasteaed")!;
     expect(school).toMatchObject({
       messages: 2,
       unread: 1,
       labels: [{ name: "Kool, lasteaed" }],
     });
-    const { messages } = await getThread(db, await box(), school.id);
+    const { messages } = await getThread(db, [await box()], school.id);
     expect(messages.map((item) => item.outgoing)).toEqual([false, true]);
     expect(messages[0]!.at.toISOString()).toBe("2026-03-02T10:08:00.000Z");
     expect(messages[0]!.text).toContain("\nFrom kell 18 saalis.");
     expect(messages[0]!.text).toContain("From here it is not a new mail.");
     expect(
-      (await listThreads(db, await box(), { folder: "spam" })).threads,
+      (await listThreads(db, [await box()], { folder: "spam" })).threads,
     ).toHaveLength(1);
     expect(
-      (await listLabels(db, await box())).map((item) => item.name),
+      (await listLabels(db, [await box()])).map((item) => item.name),
     ).toEqual(["Kool, lasteaed"]);
   });
 

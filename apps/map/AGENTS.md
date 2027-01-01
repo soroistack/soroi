@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-KAA-51. The map is a wrapper around open OpenStreetMap services, with our own style and navigation: tiles from OpenFreeMap, search from Photon, routes outside Estonia from FOSSGIS OSRM. In Estonia our own router plans with live traffic, and parking comes from our own import. All three services are free and keyless: keep calls few, send `MAP_USER_AGENT`, and never send user data. Accounts are optional; nothing on the map needs a login.
+KAA-51. The map is a wrapper around open OpenStreetMap services, with our own style and navigation: tiles from OpenFreeMap, search from Photon, routes outside Estonia from FOSSGIS OSRM. In Estonia our own router plans with live traffic, and parking comes from our own import. Full Estonian addresses with postcodes come from the state address register (In-ADS). All of these services are free and keyless: keep calls few, send `MAP_USER_AGENT`, and never send user data. Accounts are optional; nothing on the map needs a login.
 
 ## Structure
 
@@ -42,7 +42,9 @@ KAA-51. The map is a wrapper around open OpenStreetMap services, with our own st
 
 ## Search
 
-- `places/server/search.ts` asks Photon first (`lang=en`, biased to `near`, then re-ranked by distance) and keeps results in memory, 10 minutes per query. When Photon fails or finds nothing, the local import answers. Ids are the OSM type letter and id (`n123`, `w456`, `r789`), the same as the local ones. `placeById` tries the local import, then the memory, then Nominatim lookup (at most one call per second). Reverse uses the local import, then Photon.
+- `places/server/search.ts` asks Photon first (`lang=en`, biased to `near`, then re-ranked by distance) and keeps results in memory, 10 minutes per query. When Photon fails or finds nothing, the local import answers. Ids are the OSM type letter and id (`n123`, `w456`, `r789`), the same as the local ones. `placeById` tries the local import, then the memory, then Nominatim lookup (at most one call per second). Reverse uses the address register in Estonia, then the local import, then Photon.
+- `places/server/address-register.ts` asks In-ADS which building or plot is at a point (L-EST97 grid, `estonian-grid.ts`) and writes `postal`, the full address to copy: "Telliskivi tn 60a/1, 10412 Tallinn" in towns, with village, parish and county elsewhere. In-ADS allows 3000 requests per 10 minutes, so only an opened place or a picked point asks it, never the search list. Abroad `postal` comes from Photon or Nominatim.
+- A click on the map picks a point from zoom 14, where houses show.
 - The local import, `map.place`, uses `pg_trgm` (`word_similarity`). `normalize.ts` drops diacritics and shortens street words (maantee → mnt). Use it for both stored and searched text.
 - `rank` decides ties: cities over villages, real places over stops and benches. Change ranks in `scripts/data/places.ts` and import again.
 - Only nodes and ways are imported. Places that exist only as relations (some parks, lakes) are missing.

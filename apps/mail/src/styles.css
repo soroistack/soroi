@@ -4,6 +4,17 @@
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/jetbrains-mono";
 
+@theme {
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1rem;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-mail: 1.0625rem;
+  --text-mail--line-height: 1.75rem;
+}
+
 :root {
   --line: transparent;
   --line-strong: transparent;

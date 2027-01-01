@@ -8,7 +8,12 @@ import {
   saveDraft,
   sendDraft,
 } from "~/features/compose/server/service";
-import { createTRPCRouter, mailboxProcedure } from "~/platform/trpc";
+import { ownMailbox } from "~/features/mailbox/server/service";
+import {
+  createTRPCRouter,
+  mailboxesProcedure,
+  mailboxProcedure,
+} from "~/platform/trpc";
 
 const id = z.object({ id: z.uuid() });
 const line = z.string().max(20_000);
@@ -21,11 +26,15 @@ export const draftContent = z.object({
   text: z.string().max(500_000),
 });
 
+const saved = id.extend({ content: draftContent, from: z.number().int() });
+
 export const draftsRouter = createTRPCRouter({
-  list: mailboxProcedure.query(({ ctx }) => listDrafts(ctx.db, ctx.mailbox)),
-  get: mailboxProcedure
+  list: mailboxesProcedure.query(({ ctx }) =>
+    listDrafts(ctx.db, ctx.mailboxes),
+  ),
+  get: mailboxesProcedure
     .input(id)
-    .query(({ ctx, input }) => getDraft(ctx.db, ctx.mailbox, input.id)),
+    .query(({ ctx, input }) => getDraft(ctx.db, ctx.mailboxes, input.id)),
   create: mailboxProcedure
     .input(
       z.object({
@@ -38,9 +47,15 @@ export const draftsRouter = createTRPCRouter({
       id: await createDraft(ctx.db, ctx.mailbox, input),
     })),
   save: mailboxProcedure
-    .input(id.extend({ content: draftContent }))
-    .mutation(({ ctx, input }) =>
-      saveDraft(ctx.db, ctx.mailbox, input.id, input.content),
+    .input(saved)
+    .mutation(async ({ ctx, input }) =>
+      saveDraft(
+        ctx.db,
+        ctx.mailbox,
+        input.id,
+        input.content,
+        await ownMailbox(ctx.db, ctx.user, input.from),
+      ),
     ),
   delete: mailboxProcedure
     .input(id)
@@ -50,10 +65,9 @@ export const draftsRouter = createTRPCRouter({
     .mutation(({ ctx, input }) =>
       removeDraftFile(ctx.db, ctx.mailbox, input.id, input.fileId),
     ),
-  send: mailboxProcedure
-    .input(id.extend({ content: draftContent }))
-    .mutation(async ({ ctx, input }) => {
-      await saveDraft(ctx.db, ctx.mailbox, input.id, input.content);
-      return sendDraft(ctx.db, ctx.mailbox, input.id);
-    }),
+  send: mailboxProcedure.input(saved).mutation(async ({ ctx, input }) => {
+    const sender = await ownMailbox(ctx.db, ctx.user, input.from);
+    await saveDraft(ctx.db, ctx.mailbox, input.id, input.content, sender);
+    return sendDraft(ctx.db, ctx.mailbox, input.id);
+  }),
 });

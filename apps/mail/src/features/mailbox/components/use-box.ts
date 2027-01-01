@@ -1,5 +1,6 @@
 import { useParams } from "@tanstack/react-router";
+import { boxNumber } from "~/features/mailbox/box-name";
 
 export function useBox() {
-  return Number(useParams({ strict: false }).box ?? 1);
+  return boxNumber(useParams({ strict: false }).box);
 }

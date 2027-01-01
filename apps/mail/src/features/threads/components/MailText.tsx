@@ -2,7 +2,7 @@ const LINK = /(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]'])/g;
 
 export function MailText({ text }: { text: string }) {
   return (
-    <div className="text-sm leading-6 wrap-anywhere whitespace-pre-wrap">
+    <div className="text-mail wrap-anywhere whitespace-pre-wrap">
       {text.split(LINK).map((part, index) =>
         index % 2 === 1 ? (
           <a

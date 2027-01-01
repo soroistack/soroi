@@ -38,7 +38,7 @@ export function ComposePage() {
       draft.files.length === 0 &&
       Object.values(content.current).every((value) => value === "")
     )
-      drop.mutate({ box, id: draftId });
+      drop.mutate({ box: draft.box, id: draftId });
     goBack();
   };
   useKeys({ back: leave });

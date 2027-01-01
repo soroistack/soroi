@@ -1,19 +1,23 @@
 import { cn } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link, useLocation, useSearch } from "@tanstack/react-router";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearch,
+} from "@tanstack/react-router";
 import { Tag } from "lucide-react";
+import { boxName } from "~/features/mailbox/box-name";
 import { useBox } from "~/features/mailbox/components/use-box";
 import { showTab } from "~/features/shell/look";
-import { handlerOf } from "~/features/shortcuts/bindings";
-import { KeyHint } from "~/features/shortcuts/components/KeyHint";
+import { focusPage, handlerOf } from "~/features/shortcuts/bindings";
+import { useKeys } from "~/features/shortcuts/use-keys";
 import { FOLDERS, folderSearch } from "~/features/threads/mail-search";
 import { useTRPC } from "~/platform/trpc-client";
 
-const MAX_LABELS = 5;
-
 const look = (active: boolean) =>
   cn(
-    "rounded-control flex h-8 shrink-0 items-center gap-2 px-3 text-sm transition-colors",
+    "rounded-control flex h-9 shrink-0 items-center gap-2 px-3 text-sm transition-colors",
     active
       ? "bg-raised text-fg font-medium"
       : "text-fg-muted hover:bg-raised/60 hover:text-fg",
@@ -21,8 +25,9 @@ const look = (active: boolean) =>
 
 export function FolderTabs() {
   const trpc = useTRPC();
+  const navigate = useNavigate();
   const box = useBox();
-  const params = { box: String(box) };
+  const params = { box: boxName(box) };
   const { data: counts } = useSuspenseQuery(
     trpc.threads.counts.queryOptions({ box }),
   );
@@ -31,61 +36,62 @@ export function FolderTabs() {
   );
   const { folder = "inbox", label, q } = useSearch({ from: "/_app/mail/$box" });
   const inDrafts = useLocation().pathname.endsWith("/drafts");
-  const inFolder = !inDrafts && !label && !q;
-  const shown = labels.filter(
-    (item, index) => index < MAX_LABELS || item.id === label,
-  );
+  const tabs = [
+    ...FOLDERS.map(({ id, name }) => ({
+      id,
+      name,
+      count: id === "inbox" ? counts.unread : 0,
+      link: { to: "/mail/$box", params, search: folderSearch(id) } as const,
+    })),
+    {
+      id: "drafts",
+      name: "Drafts",
+      count: counts.drafts,
+      link: { to: "/mail/$box/drafts", params } as const,
+    },
+  ];
+  const open = inDrafts ? "drafts" : label || q ? null : folder;
+  const go = (step: 1 | -1) => {
+    const at = tabs.findIndex((tab) => tab.id === open);
+    const next = tabs[at < 0 ? 0 : at + step];
+    if (next) void navigate(next.link);
+  };
+  useKeys({ nextTab: () => go(1), previousTab: () => go(-1) });
   return (
     <nav
       aria-label="Folders"
       className="relative flex min-w-0 flex-1 [scrollbar-width:none] gap-1 overflow-x-auto"
     >
-      {FOLDERS.map((item) => (
+      {tabs.map((tab) => (
         <Link
-          key={item.id}
-          to="/mail/$box"
-          params={params}
-          search={folderSearch(item.id)}
-          ref={inFolder && folder === item.id ? showTab : undefined}
-          className={look(inFolder && folder === item.id)}
+          key={tab.id}
+          {...tab.link}
+          onClick={focusPage}
+          ref={tab.id === open ? showTab : undefined}
+          className={look(tab.id === open)}
         >
-          {item.name}
-          {item.id === "inbox" && counts.unread > 0 ? (
-            <span className="text-accent text-2xs font-mono">
-              {counts.unread}
+          {tab.name}
+          {tab.count > 0 ? (
+            <span
+              className={cn(
+                "text-2xs font-mono",
+                tab.id === "inbox" ? "text-accent" : "text-fg-subtle",
+              )}
+            >
+              {tab.count}
             </span>
           ) : null}
         </Link>
       ))}
-      <Link to="/mail/$box/drafts" params={params} className={look(inDrafts)}>
-        Drafts
-        {counts.drafts > 0 ? (
-          <span className="text-fg-subtle text-2xs font-mono">
-            {counts.drafts}
-          </span>
-        ) : null}
-      </Link>
-      {shown.map((item) => (
-        <Link
-          key={item.id}
-          to="/mail/$box"
-          params={params}
-          search={{ label: item.id }}
-          ref={item.id === label ? showTab : undefined}
-          className={look(item.id === label)}
-        >
-          <Tag className="size-3.5" />
-          <span className="max-w-40 truncate">{item.name}</span>
-        </Link>
-      ))}
-      {labels.length > MAX_LABELS ? (
+      {labels.length > 0 ? (
         <button
           type="button"
+          ref={label ? showTab : undefined}
           onClick={() => handlerOf("labels")?.()}
-          className={cn(look(false), "cursor-pointer")}
+          className={cn(look(Boolean(label)), "cursor-pointer lg:hidden")}
         >
-          All labels
-          <KeyHint id="labels" />
+          <Tag className="size-3.5" />
+          <span className="max-w-40 truncate">{label ?? "Labels"}</span>
         </button>
       ) : null}
       {q ? <span className={look(true)}>Found for "{q}"</span> : null}

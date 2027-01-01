@@ -15,7 +15,7 @@ export const mailSearchSchema = z.object({
     .enum(["sent", "archive", "spam", "trash"])
     .optional()
     .catch(undefined),
-  label: z.uuid().optional().catch(undefined),
+  label: z.string().trim().min(1).max(100).optional().catch(undefined),
   q: z.string().trim().min(1).max(300).optional().catch(undefined),
 });
 

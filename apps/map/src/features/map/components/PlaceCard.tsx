@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Navigation, X } from "lucide-react";
+import { CopyAddress } from "~/features/map/components/CopyAddress";
 import { joinStops } from "~/features/map/map-url";
 import { placeQuery } from "~/features/map/queries";
 import { useMapSearch } from "~/features/map/use-map-search";
@@ -29,6 +30,9 @@ export function PlaceCard({ placeRef }: { placeRef: string }) {
   ]
     .filter(Boolean)
     .join(", ");
+  const postal =
+    place.postal ??
+    (place.address && [place.address, place.area].filter(Boolean).join(", "));
   return (
     <div className="flex flex-col gap-4 p-4">
       <div className="flex items-start gap-3">
@@ -49,6 +53,7 @@ export function PlaceCard({ placeRef }: { placeRef: string }) {
           <X className="size-4" />
         </button>
       </div>
+      {postal ? <CopyAddress key={postal} address={postal} /> : null}
       <button
         type="button"
         onClick={() =>

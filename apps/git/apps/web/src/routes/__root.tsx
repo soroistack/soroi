@@ -9,6 +9,7 @@ import type { Workspace } from "~/features/workspaces/workspaces";
 import type { AppRouter } from "~/platform/root-router";
 import { suiteRuntimeScript } from "@soroi/suite/runtime";
 import { telemetryScripts } from "@soroi/suite/telemetry";
+import { AppIntro } from "@soroi/ui";
 import {
   createRootRouteWithContext,
   HeadContent,
@@ -16,7 +17,8 @@ import {
   Scripts,
   useLocation,
 } from "@tanstack/react-router";
-import { getShell } from "~/features/accounts/session";
+import { finishIntro, getShell } from "~/features/accounts/session";
+import { gitFeatures } from "~/features/landing/git-features";
 import { CommandPalette } from "~/features/palette/components/CommandPalette";
 import { ErrorPage } from "~/features/shell/components/ErrorPage";
 import { TopBar } from "~/features/shell/components/TopBar";
@@ -41,6 +43,7 @@ export const Route = createRootRouteWithContext<{
   workspaces: Workspace[];
   activeWorkspace: string | null;
   pinnedApps: SuiteAppId[];
+  firstOpen: boolean;
   instanceName: string;
   baseUrl: string;
   suite: SuiteLinks | null;
@@ -109,7 +112,8 @@ export const Route = createRootRouteWithContext<{
 });
 
 function RootComponent() {
-  const { viewer, instanceName, pinnedApps } = Route.useRouteContext();
+  const { viewer, instanceName, pinnedApps, firstOpen } =
+    Route.useRouteContext();
   const { renderedAt } = Route.useLoaderData();
   const pathname = useLocation({ select: (l) => l.pathname });
   const theme = viewer && viewer.theme !== "system" ? viewer.theme : undefined;
@@ -128,6 +132,13 @@ function RootComponent() {
             instanceName={instanceName}
             pinnedApps={pinnedApps}
             onLoginPage={pathname === "/login"}
+          />
+          <AppIntro
+            app="git"
+            firstOpen={firstOpen}
+            description="Soroi Git hosts your repositories. Push over SSH or HTTPS, review merge requests line by line, and connect the CI you already run."
+            features={gitFeatures.slice(0, 4)}
+            onDone={finishIntro}
           />
           <main id="main" className="w-full flex-1 px-4 py-6 sm:px-8 sm:py-8">
             <Outlet />

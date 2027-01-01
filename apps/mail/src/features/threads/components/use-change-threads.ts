@@ -1,11 +1,21 @@
-import type { Folder, ThreadView } from "~/features/threads/server/service";
+import type {
+  Folder,
+  LabelView,
+  ThreadView,
+} from "~/features/threads/server/service";
 import type {
   ThreadChange,
   ThreadPages,
 } from "~/features/threads/thread-change";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { changed, undoOf, withThreads } from "~/features/threads/thread-change";
+import { ALL_BOXES } from "~/features/mailbox/box-name";
+import {
+  byBox,
+  changed,
+  undoOf,
+  withThreads,
+} from "~/features/threads/thread-change";
 import { rememberUndo, takeUndo } from "~/features/threads/undo-stack";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -36,7 +46,9 @@ export function useChangeThreads() {
     }),
   );
 
-  const show = (box: number, before: ThreadView[], after: ThreadView[]) => {
+  const show = (before: ThreadView[], after: ThreadView[]) => {
+    const inView = (box: number, threads: ThreadView[]) =>
+      box === ALL_BOXES ? threads : threads.filter((item) => item.box === box);
     const lists = [
       ...queryClient.getQueryCache().findAll(trpc.threads.list.pathFilter()),
       ...queryClient.getQueryCache().findAll(trpc.threads.search.pathFilter()),
@@ -46,51 +58,58 @@ export function useChangeThreads() {
         input: {
           box: number;
           folder?: Folder;
-          labelId?: string;
+          label?: string;
           query?: string;
         };
       };
-      if (input.box !== box || !query.state.data) continue;
+      const own = inView(input.box, after);
+      if (own.length === 0 || !query.state.data) continue;
       void queryClient.cancelQueries({ queryKey: query.queryKey });
       queryClient.setQueryData<ThreadPages>(
         query.queryKey,
-        (data) => data && withThreads(data, input, after),
+        (data) => data && withThreads(data, input, own),
       );
     }
     for (const thread of after)
+      for (const box of [ALL_BOXES, thread.box])
+        queryClient.setQueryData(
+          trpc.threads.get.queryKey({ box, id: thread.id }),
+          (data) => data && { ...data, thread },
+        );
+    const waiting = (box: number, threads: ThreadView[]) =>
+      inView(box, threads).filter(
+        (item) => item.place === "inbox" && item.unread > 0,
+      ).length;
+    const more = (box: number) => waiting(box, after) - waiting(box, before);
+    for (const box of [ALL_BOXES, ...byBox(after).map((part) => part.box)])
       queryClient.setQueryData(
-        trpc.threads.get.queryKey({ box, id: thread.id }),
-        (data) => data && { ...data, thread },
+        trpc.threads.counts.queryKey({ box }),
+        (counts) => counts && { ...counts, unread: counts.unread + more(box) },
       );
-    const waiting = (threads: ThreadView[]) =>
-      threads.filter((item) => item.place === "inbox" && item.unread > 0)
-        .length;
-    const more = waiting(after) - waiting(before);
-    queryClient.setQueryData(
-      trpc.threads.counts.queryKey({ box }),
-      (counts) => counts && { ...counts, unread: counts.unread + more },
-    );
     queryClient.setQueryData(trpc.mailbox.list.queryKey(), (boxes) =>
-      boxes?.map((item) =>
-        item.box === box ? { ...item, unread: item.unread + more } : item,
-      ),
+      boxes?.map((item) => ({ ...item, unread: item.unread + more(item.box) })),
     );
   };
 
-  const run = (box: number, threads: ThreadView[], change: ThreadChange) => {
+  const run = (threads: ThreadView[], change: ThreadChange) => {
     show(
-      box,
       threads,
       threads.map((item) => changed(item, change)),
     );
-    update.mutate({
-      box,
-      ids: threads.map((item) => item.id),
-      place: change.place,
-      unread: change.unread,
-      addLabels: change.addLabels?.map((label) => label.id),
-      removeLabels: change.removeLabels?.map((label) => label.id),
-    });
+    for (const part of byBox(threads)) {
+      const idsOf = (labels?: LabelView[]) =>
+        labels
+          ?.filter((label) => label.box === part.box)
+          .map((label) => label.id);
+      update.mutate({
+        box: part.box,
+        ids: part.threads.map((item) => item.id),
+        place: change.place,
+        unread: change.unread,
+        addLabels: idsOf(change.addLabels),
+        removeLabels: idsOf(change.removeLabels),
+      });
+    }
   };
 
   const undo = () => {
@@ -99,15 +118,15 @@ export function useChangeThreads() {
       toast("Nothing to undo.", { id: TOAST });
       return;
     }
-    for (const step of last.steps) run(last.box, step.threads, step.change);
+    for (const step of last.steps) run(step.threads, step.change);
     toast("Undone.", { id: TOAST, action: undefined });
   };
 
-  const change = (box: number, threads: ThreadView[], next: ThreadChange) => {
+  const change = (threads: ThreadView[], next: ThreadChange) => {
     const steps = undoOf(threads, next);
     if (steps.length === 0) return;
-    rememberUndo({ box, steps });
-    run(box, threads, next);
+    rememberUndo({ steps });
+    run(threads, next);
     if (next.place)
       toast(
         threads.length > 1
@@ -117,8 +136,7 @@ export function useChangeThreads() {
       );
   };
 
-  const markRead = (box: number, thread: ThreadView) =>
-    run(box, [thread], { unread: false });
+  const markRead = (thread: ThreadView) => run([thread], { unread: false });
 
   return { change, markRead, undo };
 }

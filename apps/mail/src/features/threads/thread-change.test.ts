@@ -3,11 +3,12 @@ import type { ThreadPages } from "~/features/threads/thread-change";
 import { expect, it } from "vitest";
 import { changed, undoOf, withThreads } from "~/features/threads/thread-change";
 
-const maja = { id: "maja", name: "Maja" };
+const maja = { id: "maja", box: 1, name: "Maja" };
 
 const thread = (id: string, day: number, more: Partial<ThreadView> = {}) =>
   ({
     id,
+    box: 1,
     at: new Date(`2026-12-${day}T10:00:00Z`),
     place: "inbox",
     unread: 0,
@@ -61,4 +62,25 @@ it("undoes only what the change did", () => {
     { threads: [{ id: "b" }], change: { unread: true } },
   ]);
   expect(undoOf(threads, { place: "inbox" })).toEqual([]);
+});
+
+it("keeps mail of two addresses under a label with the same name", () => {
+  const work = { id: "maja-2", box: 2, name: "maja" };
+  const mixed = [
+    thread("a", 24, { labels: [maja] }),
+    thread("b", 23, { box: 2, labels: [work], unread: 1 }),
+  ];
+  const read = mixed.map((item) => changed(item, { unread: false }));
+  const data = { ...inbox, pages: [{ threads: mixed, next: null }] };
+  expect(ids(withThreads(data, { label: "Maja" }, read))).toEqual(["a", "b"]);
+  const bare = mixed.map((item) => ({ ...item, labels: [] }));
+  const both = { addLabels: [maja, work] };
+  expect(bare.map((item) => changed(item, both).labels)).toEqual([
+    [maja],
+    [work],
+  ]);
+  expect(undoOf(bare, both)).toMatchObject([
+    { threads: [{ id: "a" }], change: { removeLabels: [maja] } },
+    { threads: [{ id: "b" }], change: { removeLabels: [work] } },
+  ]);
 });

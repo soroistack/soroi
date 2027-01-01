@@ -1,16 +1,16 @@
 import type { FileView } from "~/features/threads/server/service";
 import { Paperclip } from "lucide-react";
 import { fileSize } from "~/features/attachments/file-size";
-import { useBox } from "~/features/mailbox/components/use-box";
 
 export function FileList({
+  box,
   messageId,
   files,
 }: {
+  box: number;
   messageId: string;
   files: FileView[];
 }) {
-  const box = useBox();
   if (files.length === 0) return null;
   return (
     <ul className="flex flex-wrap gap-2">

@@ -19,7 +19,7 @@ Soroi Posts is lean on purpose: posts, designs and copies, picking, the canvas e
 
 ## Social
 
-- The work runs on the person's computer: the Posts desktop app (`soroi-desktop`, `apps/soroi-posts`) runs their Claude with their Rove browser. It calls `/api/social` (`features/social-api`) with a `po_` token from `/desktop`. Posts holds no logins and no connections to the networks.
+- The work runs on the person's computer: the Posts desktop app (`soroi-desktop`, `apps/soroi-posts`) runs their Claude with their Rove browser. It calls `/api/social` (`features/social-api`) with a `po_` token from `/desktop`. The address gets only a one-time code, and the app swaps it with its PKCE verifier at `/api/desktop/token`. Only soroi-posts before 0.2.0 sends no `challenge` and still gets the token itself. `/api/desktop/sign-out` deletes the token. Posts holds no logins and no connections to the networks.
 - A brand (`social_brand`) has its own accounts and its own brief. `space` names its Rove window with its own logins (`rove --space=<space>`) and never changes. The desktop app never uses the person's own Rove.
 - An account's `handle` is what the desktop app compares with the account that is signed in, before it reads a network, before it fills a page in and before it clicks post. No match means it does nothing. `approveItem` freezes the handle on the item, and a network without an account takes no items.
 - A person posts, the agent only prepares. Enter in the desktop app opens the page in Rove and the agent fills it in (`approved`). A second Enter makes the app click the post button. No approval by rule or in bulk, none on the web, no likes, follows or messages, and nothing that hides the agent from a network.

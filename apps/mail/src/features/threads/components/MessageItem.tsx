@@ -10,6 +10,7 @@ import { MessagePeople } from "~/features/threads/components/MessagePeople";
 
 export function MessageItem({
   item,
+  box,
   open,
   current,
   images,
@@ -17,6 +18,7 @@ export function MessageItem({
   onToggle,
 }: {
   item: MessageView;
+  box: number;
   open: boolean;
   current: boolean;
   images: boolean;
@@ -77,6 +79,7 @@ export function MessageItem({
           ) : null}
           {item.hasHtml ? (
             <MailFrame
+              box={box}
               messageId={item.id}
               images={images}
               onShowImages={onShowImages}
@@ -84,7 +87,7 @@ export function MessageItem({
           ) : (
             <MailText text={item.text} />
           )}
-          <FileList messageId={item.id} files={item.files} />
+          <FileList box={box} messageId={item.id} files={item.files} />
         </div>
       ) : null}
     </article>

@@ -11,6 +11,7 @@ export const draft = mailSchema.table(
     mailboxId: uuid()
       .notNull()
       .references(() => mailbox.id, { onDelete: "cascade" }),
+    senderId: uuid().references(() => mailbox.id, { onDelete: "set null" }),
     content: text().$type<Stored<string>>().notNull(),
     replyToId: uuid().references(() => message.id, { onDelete: "set null" }),
     sendingAt: timestamp({ withTimezone: true }),

@@ -35,12 +35,20 @@ describe("several addresses of one person", () => {
       { at: new Date(), outgoing: false, unread: true, place: "inbox" },
     );
     const home = await ownMailbox(db, mari, 1);
-    expect((await listThreads(db, home, { folder: "inbox" })).threads).toEqual(
-      [],
-    );
-    await expect(getThread(db, home, threadId)).rejects.toMatchObject({
+    expect(
+      (await listThreads(db, [home], { folder: "inbox" })).threads,
+    ).toEqual([]);
+    await expect(getThread(db, [home], threadId)).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
+    const all = await listThreads(db, await ownMailboxes(db, mari), {
+      folder: "inbox",
+    });
+    expect(all.threads).toMatchObject([{ id: threadId, box: 2 }]);
+    const jaan = await ownMailboxes(db, people.user("jaan"));
+    expect((await listThreads(db, jaan, { folder: "inbox" })).threads).toEqual(
+      [],
+    );
     await expect(removeMailbox(db, work)).rejects.toMatchObject({
       code: "CONFLICT",
     });

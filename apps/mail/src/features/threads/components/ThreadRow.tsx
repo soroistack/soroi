@@ -4,6 +4,8 @@ import { cn } from "@soroi/ui";
 import { Link } from "@tanstack/react-router";
 import { Archive, Check, Paperclip, Trash2 } from "lucide-react";
 import { shortStamp } from "~/features/clock/format";
+import { boxName } from "~/features/mailbox/box-name";
+import { AddressMark } from "~/features/mailbox/components/AddressMark";
 import { useBox } from "~/features/mailbox/components/use-box";
 import { useSession } from "~/features/session/components/use-session";
 import { RowAction } from "~/features/threads/components/RowAction";
@@ -36,11 +38,12 @@ export function ThreadRow({
       aria-current={active || undefined}
       className={cn(
         "group rounded-control relative flex items-center transition-colors",
-        active
-          ? "pointer-fine:bg-accent/12"
-          : picked
-            ? "bg-raised"
+        picked
+          ? "bg-raised"
+          : unread
+            ? "bg-surface hover:bg-raised/60"
             : "hover:bg-raised/60",
+        active && "pointer-fine:bg-accent/20",
       )}
     >
       <button
@@ -63,7 +66,7 @@ export function ThreadRow({
           {picked ? (
             <Check className="size-3" />
           ) : unread ? (
-            <span className="bg-accent size-2 rounded-full">
+            <span className="bg-accent size-2.5 rounded-full">
               <span className="sr-only">Unread</span>
             </span>
           ) : null}
@@ -71,16 +74,16 @@ export function ThreadRow({
       </button>
       <Link
         to="/mail/$box/$threadId"
-        params={{ box: String(box), threadId: item.id }}
+        params={{ box: boxName(box), threadId: item.id }}
         search={(prev) => prev}
         onClick={onOpen}
         tabIndex={active ? 0 : -1}
-        className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 py-2.5 pr-4 text-sm outline-none md:flex-nowrap"
+        className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 py-2.5 pr-4 text-base outline-none md:flex-nowrap"
       >
         <span
           className={cn(
-            "flex min-w-0 flex-1 items-center gap-2 md:w-48 md:flex-none",
-            unread && "font-semibold",
+            "flex min-w-0 flex-1 items-center gap-2 md:w-52 md:flex-none",
+            unread ? "font-semibold" : "text-fg-muted",
           )}
         >
           <span className="truncate">{peopleLine(item, sent)}</span>
@@ -98,7 +101,7 @@ export function ThreadRow({
             <span
               className={cn(
                 "mr-3",
-                unread ? "text-fg font-semibold" : "text-fg",
+                unread ? "text-fg font-semibold" : "text-fg-muted",
               )}
             >
               {item.subject || "No subject"}
@@ -123,7 +126,13 @@ export function ThreadRow({
             className="text-fg-subtle size-3.5 shrink-0"
           />
         ) : null}
-        <span className="text-fg-subtle text-2xs shrink-0 text-right font-mono transition-opacity md:min-w-24 md:group-hover:opacity-0">
+        <AddressMark box={item.box} />
+        <span
+          className={cn(
+            "text-2xs shrink-0 text-right font-mono transition-opacity md:min-w-32 md:group-hover:opacity-0",
+            unread ? "text-accent font-semibold" : "text-fg-subtle",
+          )}
+        >
           {shortStamp(item.at, timeZone)}
         </span>
       </Link>

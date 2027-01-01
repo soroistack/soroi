@@ -1,4 +1,4 @@
-import { readPinnedApps } from "@soroi/suite";
+import { readFirstOpen, readPinnedApps } from "@soroi/suite";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { projectCounts } from "~/features/projects/server/workspace-counts";
@@ -14,10 +14,11 @@ export const getViewer = createServerFn().handler(async () => {
   const headers = getRequestHeaders();
   const viewer = await viewerFromHeaders(headers);
   if (!viewer) return null;
-  const [workspaces, color, pinnedApps] = await Promise.all([
+  const [workspaces, color, pinnedApps, firstOpen] = await Promise.all([
     workspacesFromHeaders(headers),
     colorFromHeaders(headers, viewer),
     readPinnedApps(pool, viewer.id),
+    readFirstOpen(pool, viewer.id, "monitor"),
   ]);
   const counts = await projectCounts(
     workspaces.map((workspace) => workspace.id),
@@ -26,6 +27,7 @@ export const getViewer = createServerFn().handler(async () => {
     ...viewer,
     color,
     pinnedApps,
+    firstOpen,
     workspaces: workspaces.map((workspace) => ({
       ...workspace,
       itemCount: counts.get(workspace.id) ?? 0,

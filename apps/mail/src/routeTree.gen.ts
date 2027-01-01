@@ -24,9 +24,10 @@ import { Route as ApiGoogleConnectRouteImport } from './routes/api.google.connec
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as AppMailBoxIndexRouteImport } from './routes/_app.mail.$box.index'
 import { Route as AppMailBoxThreadIdRouteImport } from './routes/_app.mail.$box.$threadId'
-import { Route as AppMailBoxSettingsRouteImport } from './routes/_app.mail.$box.settings'
 import { Route as AppMailBoxDraftsIndexRouteImport } from './routes/_app.mail.$box.drafts.index'
 import { Route as AppMailBoxDraftsDraftIdRouteImport } from './routes/_app.mail.$box.drafts.$draftId'
+import { Route as AppMailBoxSettingsIndexRouteImport } from './routes/_app.mail.$box.settings.index'
+import { Route as AppMailBoxSettingsSetupRouteImport } from './routes/_app.mail.$box.settings.setup'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -102,11 +103,6 @@ const AppMailBoxThreadIdRoute = AppMailBoxThreadIdRouteImport.update({
   path: '/$threadId',
   getParentRoute: () => AppMailBoxRoute,
 } as any)
-const AppMailBoxSettingsRoute = AppMailBoxSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AppMailBoxRoute,
-} as any)
 const AppMailBoxDraftsIndexRoute = AppMailBoxDraftsIndexRouteImport.update({
   id: '/drafts/',
   path: '/drafts/',
@@ -115,6 +111,16 @@ const AppMailBoxDraftsIndexRoute = AppMailBoxDraftsIndexRouteImport.update({
 const AppMailBoxDraftsDraftIdRoute = AppMailBoxDraftsDraftIdRouteImport.update({
   id: '/drafts/$draftId',
   path: '/drafts/$draftId',
+  getParentRoute: () => AppMailBoxRoute,
+} as any)
+const AppMailBoxSettingsIndexRoute = AppMailBoxSettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => AppMailBoxRoute,
+} as any)
+const AppMailBoxSettingsSetupRoute = AppMailBoxSettingsSetupRouteImport.update({
+  id: '/settings/setup',
+  path: '/settings/setup',
   getParentRoute: () => AppMailBoxRoute,
 } as any)
 
@@ -132,10 +138,11 @@ export interface FileRoutesByFullPath {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/mail/': typeof AppMailIndexRoute
   '/mail/$box/$threadId': typeof AppMailBoxThreadIdRoute
-  '/mail/$box/settings': typeof AppMailBoxSettingsRoute
   '/mail/$box/': typeof AppMailBoxIndexRoute
   '/mail/$box/drafts/$draftId': typeof AppMailBoxDraftsDraftIdRoute
+  '/mail/$box/settings/setup': typeof AppMailBoxSettingsSetupRoute
   '/mail/$box/drafts/': typeof AppMailBoxDraftsIndexRoute
+  '/mail/$box/settings/': typeof AppMailBoxSettingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
@@ -150,10 +157,11 @@ export interface FileRoutesByTo {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/mail': typeof AppMailIndexRoute
   '/mail/$box/$threadId': typeof AppMailBoxThreadIdRoute
-  '/mail/$box/settings': typeof AppMailBoxSettingsRoute
   '/mail/$box': typeof AppMailBoxIndexRoute
   '/mail/$box/drafts/$draftId': typeof AppMailBoxDraftsDraftIdRoute
+  '/mail/$box/settings/setup': typeof AppMailBoxSettingsSetupRoute
   '/mail/$box/drafts': typeof AppMailBoxDraftsIndexRoute
+  '/mail/$box/settings': typeof AppMailBoxSettingsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -171,10 +179,11 @@ export interface FileRoutesById {
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/mail/': typeof AppMailIndexRoute
   '/_app/mail/$box/$threadId': typeof AppMailBoxThreadIdRoute
-  '/_app/mail/$box/settings': typeof AppMailBoxSettingsRoute
   '/_app/mail/$box/': typeof AppMailBoxIndexRoute
   '/_app/mail/$box/drafts/$draftId': typeof AppMailBoxDraftsDraftIdRoute
+  '/_app/mail/$box/settings/setup': typeof AppMailBoxSettingsSetupRoute
   '/_app/mail/$box/drafts/': typeof AppMailBoxDraftsIndexRoute
+  '/_app/mail/$box/settings/': typeof AppMailBoxSettingsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -192,10 +201,11 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/mail/'
     | '/mail/$box/$threadId'
-    | '/mail/$box/settings'
     | '/mail/$box/'
     | '/mail/$box/drafts/$draftId'
+    | '/mail/$box/settings/setup'
     | '/mail/$box/drafts/'
+    | '/mail/$box/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/mcp'
@@ -210,10 +220,11 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/mail'
     | '/mail/$box/$threadId'
-    | '/mail/$box/settings'
     | '/mail/$box'
     | '/mail/$box/drafts/$draftId'
+    | '/mail/$box/settings/setup'
     | '/mail/$box/drafts'
+    | '/mail/$box/settings'
   id:
     | '__root__'
     | '/_app'
@@ -230,10 +241,11 @@ export interface FileRouteTypes {
     | '/api/trpc/$'
     | '/_app/mail/'
     | '/_app/mail/$box/$threadId'
-    | '/_app/mail/$box/settings'
     | '/_app/mail/$box/'
     | '/_app/mail/$box/drafts/$draftId'
+    | '/_app/mail/$box/settings/setup'
     | '/_app/mail/$box/drafts/'
+    | '/_app/mail/$box/settings/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -356,13 +368,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMailBoxThreadIdRouteImport
       parentRoute: typeof AppMailBoxRoute
     }
-    '/_app/mail/$box/settings': {
-      id: '/_app/mail/$box/settings'
-      path: '/settings'
-      fullPath: '/mail/$box/settings'
-      preLoaderRoute: typeof AppMailBoxSettingsRouteImport
-      parentRoute: typeof AppMailBoxRoute
-    }
     '/_app/mail/$box/drafts/': {
       id: '/_app/mail/$box/drafts/'
       path: '/drafts'
@@ -377,23 +382,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMailBoxDraftsDraftIdRouteImport
       parentRoute: typeof AppMailBoxRoute
     }
+    '/_app/mail/$box/settings/': {
+      id: '/_app/mail/$box/settings/'
+      path: '/settings'
+      fullPath: '/mail/$box/settings/'
+      preLoaderRoute: typeof AppMailBoxSettingsIndexRouteImport
+      parentRoute: typeof AppMailBoxRoute
+    }
+    '/_app/mail/$box/settings/setup': {
+      id: '/_app/mail/$box/settings/setup'
+      path: '/settings/setup'
+      fullPath: '/mail/$box/settings/setup'
+      preLoaderRoute: typeof AppMailBoxSettingsSetupRouteImport
+      parentRoute: typeof AppMailBoxRoute
+    }
   }
 }
 
 interface AppMailBoxRouteChildren {
   AppMailBoxThreadIdRoute: typeof AppMailBoxThreadIdRoute
-  AppMailBoxSettingsRoute: typeof AppMailBoxSettingsRoute
   AppMailBoxIndexRoute: typeof AppMailBoxIndexRoute
   AppMailBoxDraftsDraftIdRoute: typeof AppMailBoxDraftsDraftIdRoute
+  AppMailBoxSettingsSetupRoute: typeof AppMailBoxSettingsSetupRoute
   AppMailBoxDraftsIndexRoute: typeof AppMailBoxDraftsIndexRoute
+  AppMailBoxSettingsIndexRoute: typeof AppMailBoxSettingsIndexRoute
 }
 
 const AppMailBoxRouteChildren: AppMailBoxRouteChildren = {
   AppMailBoxThreadIdRoute: AppMailBoxThreadIdRoute,
-  AppMailBoxSettingsRoute: AppMailBoxSettingsRoute,
   AppMailBoxIndexRoute: AppMailBoxIndexRoute,
   AppMailBoxDraftsDraftIdRoute: AppMailBoxDraftsDraftIdRoute,
+  AppMailBoxSettingsSetupRoute: AppMailBoxSettingsSetupRoute,
   AppMailBoxDraftsIndexRoute: AppMailBoxDraftsIndexRoute,
+  AppMailBoxSettingsIndexRoute: AppMailBoxSettingsIndexRoute,
 }
 
 const AppMailBoxRouteWithChildren = AppMailBoxRoute._addFileChildren(

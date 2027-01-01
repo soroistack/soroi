@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { ComposePage } from "~/features/compose/components/ComposePage";
+import { boxNumber } from "~/features/mailbox/box-name";
 import { notFoundOnMissing } from "~/platform/not-found-on-missing";
 
 export const Route = createFileRoute("/_app/mail/$box/drafts/$draftId")({
@@ -9,7 +10,7 @@ export const Route = createFileRoute("/_app/mail/$box/drafts/$draftId")({
     await notFoundOnMissing(
       queryClient.ensureQueryData(
         trpc.drafts.get.queryOptions({
-          box: Number(params.box),
+          box: boxNumber(params.box),
           id: params.draftId,
         }),
       ),

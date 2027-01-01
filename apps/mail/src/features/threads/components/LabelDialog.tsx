@@ -8,6 +8,8 @@ import { Check, Plus, Tag } from "lucide-react";
 import { toast } from "sonner";
 import { useBox } from "~/features/mailbox/components/use-box";
 import { Picker } from "~/features/shell/components/Picker";
+import { labelNames, sameName } from "~/features/threads/label-names";
+import { byBox } from "~/features/threads/thread-change";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function LabelDialog({
@@ -16,7 +18,7 @@ export function LabelDialog({
   onClose,
 }: {
   threads: ThreadView[];
-  onPick: (label: LabelView) => void;
+  onPick: (labels: LabelView[], everywhere: boolean) => void;
   onClose: () => void;
 }) {
   const trpc = useTRPC();
@@ -29,22 +31,36 @@ export function LabelDialog({
     trpc.threads.createLabel.mutationOptions({
       onSuccess: () =>
         queryClient.invalidateQueries(trpc.threads.labels.pathFilter()),
+      onError: (error) => toast.error(error.message),
     }),
   );
+  const boxes = byBox(threads).map((part) => part.box);
+  const has = (item: ThreadView, name: string) =>
+    item.labels.some((own) => sameName(own.name, name));
+  const pick = async (name: string) => {
+    const everywhere = threads.every((item) => has(item, name));
+    const found = await Promise.all(
+      boxes.map(
+        (own) =>
+          labels.find(
+            (label) => label.box === own && sameName(label.name, name),
+          ) ?? create.mutateAsync({ box: own, name: name.slice(0, 100) }),
+      ),
+    );
+    onPick(found, everywhere);
+  };
   return (
     <Picker
       title="Label"
       placeholder="Label, or a new name"
       onClose={onClose}
       rowsFor={(text) => {
-        const known = labels.map((label) => {
-          const everywhere = threads.every((item) =>
-            item.labels.some((own) => own.id === label.id),
-          );
+        const known = labelNames(labels).map((name) => {
+          const everywhere = threads.every((item) => has(item, name));
           const Icon = everywhere ? Check : Tag;
           return {
-            id: label.id,
-            name: label.name,
+            id: name,
+            name,
             detail: everywhere ? "Enter takes it off" : undefined,
             icon: (
               <Icon
@@ -55,11 +71,11 @@ export function LabelDialog({
                 }
               />
             ),
-            run: () => onPick(label),
+            run: () => void pick(name),
           };
         });
         const wanted = text.toLowerCase();
-        const same = labels.some((item) => item.name.toLowerCase() === wanted);
+        const same = known.some((row) => sameName(row.name, text));
         return [
           ...known.filter((row) => row.name.toLowerCase().includes(wanted)),
           ...(text && !same
@@ -68,12 +84,7 @@ export function LabelDialog({
                   id: "new",
                   name: `New label "${text}"`,
                   icon: <Plus className="text-fg-subtle size-4 shrink-0" />,
-                  run: () =>
-                    void create
-                      .mutateAsync({ box, name: text.slice(0, 100) })
-                      .then(onPick, (error: Error) =>
-                        toast.error(error.message),
-                      ),
+                  run: () => void pick(text),
                 },
               ]
             : []),

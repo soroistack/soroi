@@ -109,6 +109,12 @@ const migrations: Migration[] = [
        where 'errors' = any(pinned_apps) and not 'monitor' = any(pinned_apps)`,
     ],
   },
+  {
+    id: 8,
+    statements: [
+      `alter table auth.users add column if not exists opened_apps text[]`,
+    ],
+  },
 ];
 
 export function migrateMcp(pool: pg.Pool) {

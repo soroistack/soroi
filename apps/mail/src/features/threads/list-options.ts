@@ -10,7 +10,7 @@ const folderOptions = (
   { folder, label }: MailSearch,
 ) =>
   trpc.threads.list.infiniteQueryOptions(
-    { box, folder: folder ?? "inbox", labelId: label },
+    { box, folder: folder ?? "inbox", label },
     { getNextPageParam: (page) => page.next },
   );
 

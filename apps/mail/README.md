@@ -56,7 +56,7 @@ Gmail delivers to port 25 of the server in the MX record. The container listens 
 - Port 25 must reach the container: in Soroi Deploy, the app's public ports hold 25 over TCP.
 - The firewall of the server must let port 25 in from everywhere. Nothing goes out on port 25.
 - Check from any computer: `openssl s_client -starttls smtp -connect mail.soroi.dev:25` shows `220` and a certificate.
-- Then in Soroi Mail, Settings, copy your forwarding address. In Gmail: Settings, See all settings, Forwarding and POP/IMAP, Add a forwarding address, paste it, Next, Proceed, OK. Soroi Mail shows Google's question: press Confirm forwarding. Reload Gmail's settings, pick "Forward a copy of incoming mail to", keep Gmail's copy in the Inbox, Save Changes.
+- Then in Soroi Mail, Settings, Gmail setup, copy your forwarding address. In Gmail: Settings, See all settings, Forwarding and POP/IMAP, Add a forwarding address, paste it, Next, Proceed, OK. Soroi Mail shows Google's question: press Confirm forwarding. Reload Gmail's settings, pick "Forward a copy of incoming mail to", keep Gmail's copy in the Inbox, Save Changes.
 
 ## Google project
 
@@ -78,5 +78,5 @@ Review, before other people use it (Google says up to 10 days):
 - https://search.google.com/search-console : verify soroi.dev with the same Google account.
 - Branding page: Verify Branding, then Publish branding within 7 days.
 - https://console.cloud.google.com/auth/verification : Prepare for verification. Reason for `gmail.send`: "Soroi Mail is a mail client. The person writes a mail or a reply and presses Send, and the app sends it from their own Gmail address. It never reads Gmail, so no narrower scope does this."
-- Demo video, unlisted on YouTube, consent page in English: open mail.soroi.dev, sign in, Settings, Connect Gmail, show the whole consent page and the client ID in the address bar, write a mail, press Send, show it in Gmail's Sent.
+- Demo video, unlisted on YouTube, consent page in English: open mail.soroi.dev, sign in, Settings, Gmail setup, Connect Gmail, show the whole consent page and the client ID in the address bar, write a mail, press Send, show it in Gmail's Sent.
 - Submit for verification. Answers come by e-mail to the owners of the project.

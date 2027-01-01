@@ -76,29 +76,32 @@ describe("mailbox of one person", () => {
       unread: false,
       addLabels: [label.id],
     });
-    const inbox = await listThreads(db, box, { folder: "inbox" });
+    const inbox = await listThreads(db, [box], { folder: "inbox" });
     expect(inbox.threads.map((item) => item.id)).toEqual([school]);
-    const labelled = await listThreads(db, box, {
+    const labelled = await listThreads(db, [box], {
       folder: "inbox",
-      labelId: label.id,
+      label: label.name,
     });
     expect(labelled.threads[0]).toMatchObject({
       id: invoice,
       unread: 0,
       labels: [{ name: "Kodu" }],
     });
-    expect(await mailCounts(db, box)).toMatchObject({ unread: 1, messages: 2 });
+    expect(await mailCounts(db, [box])).toMatchObject({
+      unread: 1,
+      messages: 2,
+    });
     await updateThreads(db, box, { ids: [invoice], unread: true });
-    expect((await getThread(db, box, invoice)).thread.unread).toBe(1);
+    expect((await getThread(db, [box], invoice)).thread.unread).toBe(1);
   });
 
   it("goes through a long list page by page", async () => {
     const box = await people.box("mari");
-    const first = await listThreads(db, box, { folder: "inbox", limit: 1 });
+    const first = await listThreads(db, [box], { folder: "inbox", limit: 1 });
     expect(first.next).toBeNull();
     await updateThreads(db, box, { ids: [invoice], place: "inbox" });
-    const again = await listThreads(db, box, { folder: "inbox", limit: 1 });
-    const second = await listThreads(db, box, {
+    const again = await listThreads(db, [box], { folder: "inbox", limit: 1 });
+    const second = await listThreads(db, [box], {
       folder: "inbox",
       limit: 1,
       before: again.next!,
@@ -113,7 +116,7 @@ describe("mailbox of one person", () => {
   it("finds mail by words, sender and accents left out", async () => {
     const box = await people.box("mari");
     const ids = async (query: string) =>
-      (await searchThreads(db, box, query)).threads.map((item) => item.id);
+      (await searchThreads(db, [box], query)).threads.map((item) => item.id);
     expect(await ids("tahtaeg")).toEqual([invoice]);
     expect(await ids("from:liis pidu")).toEqual([school]);
     expect(await ids("from:liis arve")).toEqual([]);
@@ -136,7 +139,7 @@ describe("mailbox of one person", () => {
     await expect(deleteThreads(db, box, [id])).rejects.toThrow(/trash first/);
     await updateThreads(db, box, { ids: [id], place: "trash" });
     await deleteThreads(db, box, [id]);
-    await expect(getThread(db, box, id)).rejects.toThrow(/does not exist/);
+    await expect(getThread(db, [box], id)).rejects.toThrow(/does not exist/);
   });
 });
 
@@ -144,10 +147,10 @@ describe("another person", () => {
   it("sees none of it", async () => {
     const jaan = await people.box("jaan");
     for (const folder of ["inbox", "archive", "trash", "sent"] as const)
-      expect((await listThreads(db, jaan, { folder })).threads).toEqual([]);
-    expect((await searchThreads(db, jaan, "arve")).threads).toEqual([]);
-    expect(await listLabels(db, jaan)).toEqual([]);
-    expect(await mailCounts(db, jaan)).toEqual({
+      expect((await listThreads(db, [jaan], { folder })).threads).toEqual([]);
+    expect((await searchThreads(db, [jaan], "arve")).threads).toEqual([]);
+    expect(await listLabels(db, [jaan])).toEqual([]);
+    expect(await mailCounts(db, [jaan])).toEqual({
       unread: 0,
       drafts: 0,
       messages: 0,
@@ -157,8 +160,8 @@ describe("another person", () => {
   it("cannot reach it by id", async () => {
     const mari = await people.box("mari");
     const jaan = await people.box("jaan");
-    const [label] = await listLabels(db, mari);
-    const { messages } = await getThread(db, mari, invoice);
+    const [label] = await listLabels(db, [mari]);
+    const { messages } = await getThread(db, [mari], invoice);
     const draft = await createDraft(db, mari, {
       content: { subject: "Vastus" },
     });
@@ -168,23 +171,23 @@ describe("another person", () => {
       text: "x",
     });
     const attempts = [
-      () => getThread(db, jaan, invoice),
+      () => getThread(db, [jaan], invoice),
       () => requireMessage(db, jaan, messages[0]!.id),
       () => updateThreads(db, jaan, { ids: [invoice], place: "trash" }),
       () => updateThreads(db, jaan, { ids: [own, invoice], unread: false }),
       () => updateThreads(db, jaan, { ids: [own], addLabels: [label!.id] }),
       () => deleteThreads(db, jaan, [invoice]),
-      () => getDraft(db, jaan, draft),
+      () => getDraft(db, [jaan], draft),
       () =>
         createDraft(db, jaan, { mode: "reply", messageId: messages[0]!.id }),
     ];
     for (const attempt of attempts)
       await expect(attempt()).rejects.toThrow(/does not exist/);
-    expect((await getThread(db, mari, invoice)).thread.place).toBe("inbox");
-    expect(await listDrafts(db, jaan)).toEqual([]);
-    const list = await listThreads(db, jaan, {
+    expect((await getThread(db, [mari], invoice)).thread.place).toBe("inbox");
+    expect(await listDrafts(db, [jaan])).toEqual([]);
+    const list = await listThreads(db, [jaan], {
       folder: "inbox",
-      labelId: label!.id,
+      label: label!.name,
     });
     expect(list.threads).toEqual([]);
   });

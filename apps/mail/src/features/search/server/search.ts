@@ -62,12 +62,12 @@ async function namesByThread(db: DbOrTx, labels: FoldedLabel[]) {
 
 export async function searchThreads(
   db: DbOrTx,
-  box: Mailbox,
+  boxes: Mailbox[],
   text: string,
   before?: ThreadCursor,
 ) {
   const query = parseQuery(text);
-  const labels = (await listLabels(db, box)).map((label) => ({
+  const labels = (await listLabels(db, boxes)).map((label) => ({
     id: label.id,
     name: fold(label.name),
   }));
@@ -93,7 +93,10 @@ export async function searchThreads(
       .innerJoin(thread, eq(thread.id, message.threadId))
       .where(
         and(
-          eq(message.mailboxId, box.id),
+          inArray(
+            message.mailboxId,
+            boxes.map((box) => box.id),
+          ),
           notInArray(thread.place, HIDDEN_PLACES),
           query.label.length > 0
             ? inArray(
@@ -138,7 +141,7 @@ export async function searchThreads(
     found.length > 0
       ? await db.select().from(thread).where(inArray(thread.id, found))
       : [];
-  const views = await threadViews(db, box, rows);
+  const views = await threadViews(db, boxes, rows);
   return {
     threads: found.flatMap((id) => views.find((view) => view.id === id) ?? []),
     next: cursor,

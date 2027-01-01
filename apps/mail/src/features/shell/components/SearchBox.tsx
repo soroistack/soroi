@@ -2,8 +2,9 @@ import { useState } from "react";
 import { cn } from "@soroi/ui";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Search } from "lucide-react";
+import { boxName } from "~/features/mailbox/box-name";
 import { useBox } from "~/features/mailbox/components/use-box";
-import { fieldLook } from "~/features/shell/look";
+import { fieldLook, noAutofill } from "~/features/shell/look";
 import { focusPage } from "~/features/shortcuts/bindings";
 import { KeyHint } from "~/features/shortcuts/components/KeyHint";
 
@@ -26,13 +27,14 @@ export function SearchBox({ className }: { className?: string }) {
         focusPage();
         void navigate({
           to: "/mail/$box",
-          params: { box: String(box) },
+          params: { box: boxName(box) },
           search: text.trim() ? { q: text.trim() } : {},
         });
       }}
     >
       <Search className="text-fg-subtle pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
       <input
+        {...noAutofill}
         type="search"
         value={text}
         onChange={(event) => setText(event.target.value)}

@@ -1,4 +1,9 @@
-import { readPinnedApps, viewerColor } from "@soroi/suite";
+import {
+  markAppOpened,
+  readFirstOpen,
+  readPinnedApps,
+  viewerColor,
+} from "@soroi/suite";
 // Server functions. Pages import them. In the browser, the TanStack Start compiler turns each body into an RPC call.
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
@@ -22,9 +27,10 @@ export const getSession = createServerFn().handler(async () => {
     auth.workspaces.list(),
     hasSharedPages(db, user.id),
   ]);
-  const [color, pinnedApps, counts] = await Promise.all([
+  const [color, pinnedApps, firstOpen, counts] = await Promise.all([
     viewerColor(auth.workspaces, current?.workspace.id, user.id),
     readPinnedApps(pool, user.id),
+    readFirstOpen(pool, user.id, "notes"),
     pageCounts(workspaces.map((row) => row.workspace.id)),
   ]);
   // UTC until the first page load has set the cookie.
@@ -36,6 +42,7 @@ export const getSession = createServerFn().handler(async () => {
       name: user.name,
       color,
       pinnedApps,
+      firstOpen,
     },
     timeZone: zone && isValidTimeZone(zone) ? zone : "UTC",
     workspace: current?.workspace ?? null,
@@ -63,6 +70,13 @@ export const sessionQuery = {
 
 export const signOut = createServerFn({ method: "POST" }).handler(() =>
   auth.signOut(),
+);
+
+export const finishIntro = createServerFn({ method: "POST" }).handler(
+  async () => {
+    const user = await auth.user();
+    if (user) await markAppOpened(pool, user.id, "notes");
+  },
 );
 
 export const switchWorkspace = createServerFn({ method: "POST" })

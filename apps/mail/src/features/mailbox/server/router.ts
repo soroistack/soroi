@@ -46,12 +46,13 @@ export const mailboxRouter = createTRPCRouter({
   list: userProcedure.query(async ({ ctx }) =>
     Promise.all(
       (await ownMailboxes(ctx.db, ctx.user)).map(async (box) => {
-        const { unread, messages } = await mailCounts(ctx.db, box);
+        const { unread, messages } = await mailCounts(ctx.db, [box]);
         return {
           box: box.number,
           address: addressOf(box),
           unread,
           empty: messages === 0,
+          sends: box.google !== null && box.googleLostAt === null,
         };
       }),
     ),

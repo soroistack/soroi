@@ -6,7 +6,6 @@ import { Paperclip, X } from "lucide-react";
 import { toast } from "sonner";
 import { fileSize } from "~/features/attachments/file-size";
 import { uploadDraftFile } from "~/features/compose/upload-draft-file";
-import { useBox } from "~/features/mailbox/components/use-box";
 import { KeyHint } from "~/features/shortcuts/components/KeyHint";
 import { useKeys } from "~/features/shortcuts/use-keys";
 import { useTRPC } from "~/platform/trpc-client";
@@ -14,7 +13,7 @@ import { useTRPC } from "~/platform/trpc-client";
 export function DraftFiles({ draft }: { draft: DraftView }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const box = useBox();
+  const { box } = draft;
   const picker = useRef<HTMLInputElement>(null);
   const refresh = () => queryClient.invalidateQueries(trpc.drafts.pathFilter());
   const add = useMutation({

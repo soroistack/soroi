@@ -7,9 +7,11 @@ import {
 } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { addressTabs } from "~/features/mailbox/address-tabs";
+import { boxName } from "~/features/mailbox/box-name";
 import { SettingsSection } from "~/features/mailbox/components/SettingsSection";
 import { useBox } from "~/features/mailbox/components/use-box";
-import { fieldLook, softButton } from "~/features/shell/look";
+import { fieldLook, noAutofill, softButton } from "~/features/shell/look";
 import { KeyHint } from "~/features/shortcuts/components/KeyHint";
 import { useKeys } from "~/features/shortcuts/use-keys";
 import { useTRPC } from "~/platform/trpc-client";
@@ -22,11 +24,7 @@ export function AddressesSection() {
   const field = useRef<HTMLInputElement>(null);
   const [address, setAddress] = useState("");
   const { data: boxes } = useSuspenseQuery(trpc.mailbox.list.queryOptions());
-  const open = (number: number) =>
-    navigate({
-      to: "/mail/$box/settings",
-      params: { box: String(number) },
-    });
+  const tabs = addressTabs(boxes);
   const refresh = () =>
     queryClient.invalidateQueries(trpc.mailbox.list.pathFilter());
   const add = useMutation(
@@ -34,7 +32,10 @@ export function AddressesSection() {
       onSuccess: async (made) => {
         setAddress("");
         await refresh();
-        await open(made.box);
+        await navigate({
+          to: "/mail/$box/settings/setup",
+          params: { box: boxName(made.box) },
+        });
       },
       onError: (error) => toast.error(error.message),
     }),
@@ -43,7 +44,11 @@ export function AddressesSection() {
     trpc.mailbox.remove.mutationOptions({
       onSuccess: async (_, input) => {
         const other = boxes.find((item) => item.box !== input.box)!;
-        if (input.box === box) await open(other.box);
+        if (input.box === box)
+          await navigate({
+            to: "/mail/$box/settings",
+            params: { box: boxName(other.box) },
+          });
         await refresh();
       },
       onError: (error) => toast.error(error.message),
@@ -53,21 +58,22 @@ export function AddressesSection() {
   return (
     <SettingsSection
       title="Your e-mails"
-      text="Each address has its own inbox, labels and settings. The number opens it from any page."
+      text="Each address has its own inbox and labels. All shows them together. The number opens it from any page."
     >
       <ul className="-mx-3 flex flex-col">
         {boxes.map((item) => (
           <li key={item.box} className="flex h-10 items-center gap-3 px-3">
-            <KeyHint keys={String(item.box)} />
+            <KeyHint id={tabs.find((tab) => tab.box === item.box)!.key} />
+            <span className="min-w-0 truncate text-sm">{item.address}</span>
             <Link
-              to="/mail/$box/settings"
-              params={{ box: String(item.box) }}
+              to="/mail/$box/settings/setup"
+              params={{ box: boxName(item.box) }}
               className={cn(
-                "hover:text-fg min-w-0 truncate text-sm transition-colors",
-                item.box === box ? "text-fg font-medium" : "text-fg-muted",
+                "hover:text-fg shrink-0 text-sm transition-colors",
+                item.sends ? "text-fg-subtle" : "text-accent",
               )}
             >
-              {item.address}
+              {item.sends ? "Gmail setup" : "Finish the Gmail setup"}
             </Link>
             {item.empty && boxes.length > 1 ? (
               <ConfirmButton
@@ -93,6 +99,7 @@ export function AddressesSection() {
           }}
         >
           <input
+            {...noAutofill}
             ref={field}
             type="email"
             required

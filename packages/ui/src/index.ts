@@ -38,6 +38,7 @@ export { PageHeader } from "./page/PageHeader";
 export { StatusPage } from "./page/StatusPage";
 export type { HeaderWorkspaces } from "./shell/AppHeader";
 export { AppHeader } from "./shell/AppHeader";
+export { AppIntro } from "./shell/AppIntro";
 export { AppsMenu } from "./shell/AppsMenu";
 export { NavLink } from "./shell/NavLink";
 export { NavTab } from "./shell/NavTab";

@@ -481,10 +481,10 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     lead: "Keep your Gmail address. New mail comes in by forwarding, old mail from a Google Takeout file, and what you send still leaves from Gmail.",
     description:
       "Soroi Mail is another home for your Gmail: a list and a conversation you go through with the keyboard, labels, search and replies from the same address, encrypted at rest.",
-    mainAlt: "The Soroi Mail inbox with two addresses at the top and one line per conversation",
+    mainAlt: "The Soroi Mail inbox with the mail of two addresses in one list and the labels beside it",
     features: [
       ["All by keyboard", "Read, sort, answer and send with keys. Archive one mail and the next one opens."],
-      ["All your addresses", "Keep several Gmail addresses side by side. A number key opens each one."],
+      ["All your addresses", "See the mail of all your Gmail addresses in one list, or one address at a time. A number key opens each."],
       ["Old mail too", "Upload the .mbox file from Google Takeout. Messages you already have are left out."],
       ["Safe HTML", "Mails are cleaned and shown in a closed frame. Images from the web stay blocked until you ask."],
       ["Private", "Only you see your mail. The text is encrypted at rest."],
