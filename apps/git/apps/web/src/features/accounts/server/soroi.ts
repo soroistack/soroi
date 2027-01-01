@@ -1,4 +1,4 @@
-import { bunSql, createAuth, password } from "@soroi/auth";
+import { bunSql, createAuth, password, RECENT_MS } from "@soroi/auth";
 import { sendCookies, tanstackStart } from "@soroi/auth/tanstack";
 import {
   appUrl,
@@ -15,7 +15,7 @@ import {
 import { user } from "~/features/accounts/server/auth-schema";
 import { namespaces, orgMembers } from "~/features/repos/server/schema";
 import { db } from "~/platform/db";
-import { env } from "~/platform/env";
+import { env, suiteMode } from "~/platform/env";
 import { postgresClient } from "~/platform/postgres";
 
 // Suite mode: Soroi Account owns people, sessions and workspaces in the suite's Postgres (schema
@@ -67,7 +67,11 @@ export async function soroiSession(headers: Headers) {
   // A read can renew the shared session. The new cookie must go out with this response.
   sendCookies(api.headers);
   return found
-    ? { userId: found.user.id, workspaceId: found.session.workspaceId }
+    ? {
+        userId: found.user.id,
+        workspaceId: found.session.workspaceId,
+        recentSignIn: Date.now() - (found.reauthAt?.getTime() ?? 0) < RECENT_MS,
+      }
     : null;
 }
 
@@ -86,6 +90,22 @@ export const soroiFirstOpen = (userId: string) =>
 
 export const markGitOpened = (userId: string) =>
   markAppOpened(identityDatabase, userId, "git");
+
+export async function queueAccessNotice(
+  userId: string,
+  kind: "git_token" | "ssh_key" | "runner",
+  name: string,
+) {
+  if (!suiteMode) return;
+  try {
+    await identityDatabase.query(
+      "select auth.queue_access_notice($1::uuid, $2, $3)",
+      [userId, kind, name],
+    );
+  } catch (error) {
+    console.error("access notice", error);
+  }
+}
 
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

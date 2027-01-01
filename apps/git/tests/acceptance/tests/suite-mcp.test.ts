@@ -133,10 +133,20 @@ describe.skipIf(!ready)("MCP through the Soroi relay", () => {
     expect((await callTool(write, "get_repo", { repo: "nobody/none" })).isError).toBe(true);
     expect((await callTool(write, "get_repo", { repo: "not-a-repo-name" })).isError).toBe(true);
     expect((await callTool(write, "no_such_tool")).isError).toBe(true);
-    // Account sends any workspace id. Git ignores it: repo access follows the person.
     const stranger = relay(outsiderId, "write");
     expect((await callTool(stranger, "read_file", { repo: fullName, path: "README.md" })).isError).toBe(true);
     expect((await callTool(stranger, "list_repos")).text).not.toContain(fullName);
+  });
+
+  test("an agent stays in the workspace of its connection", async () => {
+    const { rows } = await pool.query<{ id: string }>("insert into auth.workspaces (name) values ($1) returning id", [`Other ${run}`]);
+    const otherId = rows[0]!.id;
+    await pool.query("insert into auth.members (workspace_id, user_id, role) values ($1, $2, 'owner')", [otherId, devId]);
+    const other = relay(devId, "write", { workspaceId: otherId });
+    expect((await callTool(other, "list_repos")).text).not.toContain(fullName);
+    expect((await callTool(other, "list_workspaces")).text).not.toContain(workspaceName);
+    expect((await callTool(other, "read_file", { repo: fullName, path: "README.md" })).isError).toBe(true);
+    await pool.query("delete from auth.workspaces where id = $1", [otherId]);
   });
 
   test("/mcp takes only a relay token for Git, and the relay token works nowhere else", async () => {

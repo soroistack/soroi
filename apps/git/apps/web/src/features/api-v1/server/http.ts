@@ -1,6 +1,6 @@
 import type { Viewer } from "~/features/accounts/accounts";
 import { userByToken } from "~/features/access-tokens/server/service";
-import { viewerFromHeaders } from "~/features/accounts/server/service";
+import { sessionFromHeaders } from "~/features/accounts/server/service";
 
 export const json = (status: number, body: unknown) =>
   Response.json(body, { status });
@@ -11,7 +11,9 @@ export const apiError = (status: number, message: string) =>
 export const unauthorized = () => apiError(401, "Log in to continue");
 export const notFound = () => apiError(404, "Not found");
 
-type Auth = { ok: true; viewer: Viewer | null } | { ok: false };
+type Auth =
+  | { ok: true; viewer: Viewer | null; recentSignIn: boolean }
+  | { ok: false };
 
 export function bearerToken(headers: Headers) {
   const value = headers.get("authorization") ?? "";
@@ -26,10 +28,11 @@ export async function apiViewer(request: Request): Promise<Auth> {
   const token = bearerToken(request.headers);
   if (token?.startsWith("pgt_")) {
     const viewer = await userByToken(token);
-    return viewer ? { ok: true, viewer } : { ok: false };
+    return viewer ? { ok: true, viewer, recentSignIn: true } : { ok: false };
   }
   if (token) return { ok: false };
-  return { ok: true, viewer: await viewerFromHeaders(request.headers) };
+  const { viewer, recentSignIn } = await sessionFromHeaders(request.headers);
+  return { ok: true, viewer, recentSignIn };
 }
 
 // Requiring JSON blocks cross-site form posts, because browsers preflight a JSON request.

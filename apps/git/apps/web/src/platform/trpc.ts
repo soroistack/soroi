@@ -1,11 +1,12 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { z, ZodError } from "zod/v4";
-import { viewerFromHeaders } from "~/features/accounts/server/service";
+import { messages } from "~/features/accounts/accounts";
+import { sessionFromHeaders } from "~/features/accounts/server/service";
 
 export const createTRPCContext = async ({ headers }: { headers: Headers }) => {
-  const viewer = await viewerFromHeaders(headers);
-  return { viewer, headers };
+  const { viewer, recentSignIn } = await sessionFromHeaders(headers);
+  return { viewer, recentSignIn, headers };
 };
 
 export type TRPCContext = Awaited<ReturnType<typeof createTRPCContext>>;
@@ -38,6 +39,12 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
       message: "Log in to continue",
     });
   return next({ ctx: { viewer: ctx.viewer } });
+});
+
+export const recentSignInProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (!ctx.recentSignIn)
+    throw new TRPCError({ code: "FORBIDDEN", message: messages.confirmSignIn });
+  return next();
 });
 
 export function trpcError(code: TRPCError["code"], message: string) {

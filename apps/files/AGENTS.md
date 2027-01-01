@@ -37,7 +37,7 @@ Files is a Drive for a workspace: folders, uploads, previews, trash, sharing, an
 ## Serving content
 
 - `/api/content/:id` is a plain Nitro route. Images (no SVG), PDF, video and audio show inline. Text-like files are sent as `text/plain`. Everything else downloads as `application/octet-stream`.
-- Every response except PDF gets a `sandbox` CSP. PDFs need the browser viewer, so the route rule in `nitro.config.ts` only allows framing from the same origin.
+- Every file except PDF gets a `sandbox` CSP. Nitro's rule headers replace the ones on the returned response, so `content-route.ts` copies the CSP from `serveContent` to `event.res.headers`. PDFs need the browser viewer and keep the CSP of the route rule in `nitro.config.ts`, which only allows framing from the same origin.
 - Range requests must keep working: video seeking and the text preview use them.
 - `/api/zip` (KAA-102) zips folders and selections while the client reads: one chunk of one file at a time, never a whole file or zip in memory. Already compressed types are stored, the rest is deflated. ZIP64 starts past 4 GB.
 - The zip checks `accessTo` for each picked id and leaves out what the actor cannot see. Everything under a visible folder is in, except the trash. A missing blob skips that file, not the whole zip.
@@ -56,7 +56,7 @@ Files is a Drive for a workspace: folders, uploads, previews, trash, sharing, an
 - The root holds two folders that are not in the database: `My files` and `Shared with me`. The top of `Shared with me` only lists shares; new items go inside a shared folder.
 - WebDAV paths need unique names. A sibling with the same name gets a number (`a (2).txt`), oldest first. Writes still go through the services and `requireAccess`.
 - DELETE puts the item in the Files trash. A full workspace answers 507, so the desktop shows "No space left".
-- GET always downloads (`application/octet-stream`, `sandbox` CSP), so a browser never renders a file from this origin.
+- GET always downloads (`application/octet-stream`, `sandbox` CSP from `routeRules`), so a browser never renders a file from this origin.
 
 ## Docs and Sheets
 

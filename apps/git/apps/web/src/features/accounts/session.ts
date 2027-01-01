@@ -36,7 +36,7 @@ const suiteLinks = (): SuiteLinks | null =>
 
 // What the shell needs on every page: who is logged in, their workspaces and the instance name.
 export const getShell = createServerFn({ method: "GET" }).handler(async () => {
-  const { viewer, activeWorkspace } =
+  const { viewer, activeWorkspace, recentSignIn } =
     await sessionFromHeaders(getRequestHeaders());
   const [workspaces, pinnedApps, firstOpen] = viewer
     ? await Promise.all([
@@ -47,6 +47,7 @@ export const getShell = createServerFn({ method: "GET" }).handler(async () => {
     : [[], [], false];
   return {
     viewer,
+    recentSignIn,
     workspaces,
     activeWorkspace,
     pinnedApps,

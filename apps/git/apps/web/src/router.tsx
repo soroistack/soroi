@@ -25,6 +25,7 @@ export function getRouter() {
       queryClient,
       trpc,
       viewer: null,
+      recentSignIn: false,
       workspaces: [],
       activeWorkspace: null,
       pinnedApps: [],

@@ -33,7 +33,7 @@ A board of screens, like a Figma board. Agents make every screen over MCP; peopl
 
 Screens come from agents and from other people. They never run in Design's origin:
 
-- `/frame/<screen>` compiles the screen and the board's components into one page (`frame-document.ts`) and serves it with a CSP `sandbox` header, so it has an opaque origin even when opened in a tab. Iframes add `sandbox` without `allow-same-origin`.
+- `/frame/<screen>` compiles the screen and the board's components into one page (`frame-document.ts`) and serves it with a CSP `sandbox` header, so it has an opaque origin even when opened in a tab. With a share token it answers 404 to a top-level visit (`Sec-Fetch-Dest: document`), so a shared screen cannot pose as a page of Design. Iframes add `sandbox` without `allow-same-origin`.
 - The page loads `/runtime/tailwind.js` (Tailwind's browser build) and `/runtime/react.js` (`src/features/frames/runtime/runtime.ts`: React, the module loader, the height report). `pnpm runtime` builds both into `public/runtime/`; `dev`, `build` and the Dockerfile run it. Bump `RUNTIME_VERSION` when the runtime changes.
 - Frames post their height to the board with `postMessage`; the board checks `event.source` and asks again with `soroi:measure` after it hydrates.
 

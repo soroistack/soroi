@@ -12,7 +12,7 @@ Hidden from self-hosters: no flag, no `--help` line, no README section. `SOROI_A
 
 | Env | |
 | --- | --- |
-| `SOROI_AUTH_DATABASE_URL` | The suite's identity Postgres (schema `auth`, owned and migrated by Soroi Account). Read only here. |
+| `SOROI_AUTH_DATABASE_URL` | The suite's identity Postgres (schema `auth`, owned and migrated by Soroi Account). Git only reads it, and calls `auth.queue_access_notice` so Account e-mails the person about a new token, SSH key or runner. |
 | `SOROI_AUTH_SECRET` | The suite's `AUTH_SECRET`, the same value as Soroi Account's. Sessions do not depend on it, but `/mcp` checks Account's relay tokens with it. |
 | `SOROI_DOMAIN` | Cookie domain and account links. Default `soroi.localhost`. |
 | `SOROI_GIT_ADMINS` | Comma-separated e-mails that get instance admin. |
@@ -25,7 +25,9 @@ What changes in suite mode:
 - `syncSoroiUser` copies the person and all members of their workspaces, and drops workspaces they left. Page loads sync at most every 30 seconds; tokens, SSH keys and MCP calls sync on every call, so leaving a workspace removes push access at once.
 - Workspace create, members, rename and delete are refused here and link to Account.
 - Git over HTTPS takes `pgt_` tokens only; a password gets a 403 with the reason. SSH keys and `pgj_` job tokens work as in the default mode.
-- MCP: agents connect to the one Soroi MCP in Account (`account.soroi.dev/mcp`). Account forwards `git_*` tools to `/mcp` with a relay token (`@soroi/mcp`); `/mcp` takes nothing else, and never a `pgt_` token. The tools run API v1 in-process as the relay's person (`handleApiV1AsViewer`), so API v1 and git never see the relay token. Read access lists and runs only GET tools. Settings, CLI links to Account's AI agents page instead of MCP setup.
+- MCP: agents connect to the one Soroi MCP in Account (`account.soroi.dev/mcp`). Account forwards `git_*` tools to `/mcp` with a relay token (`@soroi/mcp`); `/mcp` takes nothing else, and never a `pgt_` token. The tools run API v1 in-process as the relay's person (`handleApiV1AsViewer`), so API v1 and git never see the relay token. Each call works only in the workspace of the relay token: `list_repos` shows its repos, and a repo of another workspace is refused. Read access lists and runs only GET tools. Settings, CLI links to Account's AI agents page instead of MCP setup.
+- A new access token or SSH key and the runner registration token need a sign-in in the last 15 minutes (`recentSignInProcedure`, and `recentSignIn` on API v1 routes for the session cookie). Else the page links to Account's `/reauth`. A `pgt_` token on API v1 needs no new sign-in.
+- Webhooks, imports, mirrors, linked repos and provider calls refuse private addresses and connect to the address that was checked (`platform/pinned-address.ts`). git follows no redirects itself: `openRemote` follows and checks them first. A `SOROI_DOMAIN` that ends with `localhost` turns this off, so local development can use this machine.
 - Without suite mode `/mcp` answers 404: self-hosted PlainGit has no MCP.
 
 The default mode must behave exactly as before: every suite branch checks `suiteMode` (`platform/env.ts`) on the server, or `suite` from the root route context in the browser.
