@@ -113,11 +113,19 @@ export const Route = createRootRouteWithContext<{
 });
 
 function RootComponent() {
-  const { viewer, instanceName, pinnedApps, firstOpen } =
+  const { viewer, instanceName, pinnedApps, firstOpen, suite } =
     Route.useRouteContext();
   const { renderedAt } = Route.useLoaderData();
   const pathname = useLocation({ select: (l) => l.pathname });
   const theme = viewer && viewer.theme !== "system" ? viewer.theme : undefined;
+  if (suite && !viewer && pathname === "/")
+    return (
+      <RootDocument>
+        <NowContext value={renderedAt}>
+          <Outlet />
+        </NowContext>
+      </RootDocument>
+    );
   return (
     <RootDocument theme={theme}>
       <NowContext value={renderedAt}>

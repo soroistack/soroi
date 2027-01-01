@@ -52,8 +52,10 @@ const capitalize = (word: string) => word.charAt(0).toUpperCase() + word.slice(1
 
 const SUBJECT = /^(feat|fix|perf)(\([^)]*\))?!?:\s*(.+)$/;
 
+const webFolder = (app: string) => (app === "git" ? "apps/git/apps/web" : `apps/${app}`);
+
 function days(app: string): Day[] {
-  const log = git("log", "--no-merges", "--format=%cs%x09%s", "--", `apps/${app}/src`,
+  const log = git("log", "--no-merges", "--format=%cs%x09%s", "--", `${webFolder(app)}/src`,
     ...Object.keys(FORMER).filter((old) => FORMER[old] === app).map((old) => `apps/${old}/src`));
   const byDate = new Map<string, Change[]>();
   for (const line of log.split("\n").filter(Boolean)) {
@@ -77,7 +79,7 @@ function days(app: string): Day[] {
 }
 
 const write = (app: string, data: unknown) =>
-  writeFileSync(join(root, "apps", app, "changelog.json"), `${JSON.stringify(data, null, 2)}\n`);
+  writeFileSync(join(root, webFolder(app), "changelog.json"), `${JSON.stringify(data, null, 2)}\n`);
 
 // One commit can touch several apps: the site shows it once, with every app's name.
 const site = new Map<string, (Change & { apps: string[] })[]>();

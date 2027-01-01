@@ -26,7 +26,7 @@ export function TrailAgent({
   children?: ReactNode;
 }) {
   const app = useContext(LandingAppContext);
-  if (!app || app === "mail") return null;
+  if (!app) return null;
   const task = agentTasks[app];
   return (
     <TrailPage

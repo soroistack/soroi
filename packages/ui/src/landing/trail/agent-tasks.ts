@@ -9,7 +9,7 @@ export type AgentTask = {
   answer: string;
 };
 
-export const agentTasks: Record<Exclude<LandingAppId, "mail">, AgentTask> = {
+export const agentTasks: Record<LandingAppId, AgentTask> = {
   analytics: {
     can: "it can add a site to Analytics and tell you who sent the visitors.",
     ask: "The sauna site got busy this week. Find out why and do more of it.",
@@ -91,6 +91,17 @@ export const agentTasks: Record<Exclude<LandingAppId, "mail">, AgentTask> = {
     ],
     answer: "Here is the link for the carpenter. The visit is on Tuesday at 9.",
   },
+  git: {
+    can: "it can read the code, open and comment on merge requests, run pipelines and read why a job failed.",
+    ask: "The Sunday hours are wrong in the booking app. Fix it and open a merge request.",
+    calls: [
+      { app: "git", tool: "read_file", did: "Found it in src/hours.ts" },
+      { app: "git", tool: "create_merge_request", did: "Close at 22 on Sundays" },
+      { app: "git", tool: "get_pipeline", did: "All tests passed" },
+      { app: "chat", tool: "post_message", did: "Asked Jaan to read it" },
+    ],
+    answer: "The merge request is open and green. Jaan can read it now.",
+  },
   issues: {
     can: "it works on the same board as you: it picks up an issue, writes comments and moves the card.",
     ask: "Take the first issue on the board and finish it.",
@@ -101,6 +112,17 @@ export const agentTasks: Record<Exclude<LandingAppId, "mail">, AgentTask> = {
       { app: "chat", tool: "post_message", did: "Asked Liis to look" },
     ],
     answer: "The booking page is live and waits for Liis to look at it.",
+  },
+  mail: {
+    can: "it can search and read your mail, sort it and write drafts. Only you press Send.",
+    ask: "What do I have to answer today?",
+    calls: [
+      { app: "mail", tool: "list_threads", did: "Nine new, one needs you" },
+      { app: "mail", tool: "update_threads", did: "Archived six newsletters" },
+      { app: "calendar", tool: "create_event", did: "Chimney, Thursday 9:00" },
+      { app: "mail", tool: "create_draft", did: "An answer to Marko" },
+    ],
+    answer: "Only Marko waits for you. The answer is in Drafts: read it and press Send.",
   },
   map: {
     can: "it can find places and plan a route.",
