@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { createSshKeyInput } from "~/features/ssh-keys/ssh-keys";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -23,6 +24,7 @@ export function AddSshKeyDialog({
   onAdded,
 }: AddSshKeyDialogProps) {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const change = usePlannedChange(trpc.sshKeys, {
@@ -45,6 +47,8 @@ export function AddSshKeyDialog({
       await change.start({ operation: "ssh_key.create", input: value });
     },
   });
+
+  if (!canManage) return null;
 
   return (
     <>

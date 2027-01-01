@@ -1,8 +1,8 @@
 import {
   hostCookieName,
-  isDeployTicket,
   isHttps,
   isLockProof,
+  isUnlockTicket,
   LOCK_COOKIE_SECONDS,
   lockProof,
   readCookie,
@@ -60,7 +60,8 @@ export function pathOfTicket(headers: Headers, ticket: string) {
   const state = started.slice(0, dot);
   return token &&
     dot > 0 &&
-    isDeployTicket(env.DEPLOY_RELAY_SECRET, ticket, {
+    isUnlockTicket(env.DEPLOY_RELAY_SECRET, ticket, {
+      app: "deploy",
       state,
       sessionToken: token,
     })

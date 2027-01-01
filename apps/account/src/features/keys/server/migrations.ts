@@ -3,7 +3,7 @@ import type { Migration } from "~/platform/schema-migrations";
 import { migrateSchema } from "~/platform/schema-migrations";
 
 // Soroi project keys, in schema "keys" of the identity database. Deploy's SDK keys page makes and
-// revokes them. Errors, Analytics and Issues read project_keys to check the keys that the SDK sends.
+// revokes them. Monitor, Analytics and Issues read project_keys to check the keys that the SDK sends.
 // See @soroi/suite/project-keys.
 const migrations: Migration[] = [
   {
@@ -31,6 +31,12 @@ const migrations: Migration[] = [
         sent_at timestamptz not null default now()
       )`,
       `create index email_sends_key_idx on keys.email_sends(key_id, sent_at)`,
+    ],
+  },
+  {
+    id: 2,
+    statements: [
+      `alter table keys.email_sends add column id uuid not null default gen_random_uuid()`,
     ],
   },
 ];

@@ -1,7 +1,12 @@
 import type { RouteTime } from "~/features/map/queries";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { splitStops } from "~/features/map/map-url";
-import { parkingQuery, placeQuery, routeQuery } from "~/features/map/queries";
+import {
+  parkingQuery,
+  placeQuery,
+  routeQuery,
+  transitQuery,
+} from "~/features/map/queries";
 import { useMapSearch } from "~/features/map/use-map-search";
 
 /** The stops, their places and the routes of the directions in the URL. */
@@ -52,12 +57,21 @@ export function useDirections() {
   const carPoints = lot ? [...points.slice(0, -1), lot.position] : points;
   const waitsForLot =
     parking && (lots.isPending || (lot !== null && walk.isPending));
+  const transit = mode === "transit";
   const routes = useQuery({
-    ...routeQuery(carPoints, mode, time),
-    enabled: ready && !waitsForLot,
+    ...routeQuery(carPoints, transit ? "foot" : mode, time),
+    enabled: ready && !transit && !waitsForLot,
   });
-  const list = routes.data?.routes ?? [];
-  const selected = Math.min(search.r ?? 0, Math.max(0, list.length - 1));
+  const trips = useQuery({
+    ...transitQuery(points, time),
+    enabled: ready && transit,
+  });
+  const list = (transit ? undefined : routes.data?.routes) ?? [];
+  const tripList = (transit ? trips.data?.trips : undefined) ?? [];
+  const selected = Math.min(
+    search.r ?? 0,
+    Math.max(0, (transit ? tripList : list).length - 1),
+  );
   return {
     active,
     stops,
@@ -69,6 +83,9 @@ export function useDirections() {
     list,
     selected,
     route: list[selected] ?? null,
+    trips,
+    tripList,
+    trip: tripList[selected] ?? null,
     parking,
     lots,
     lot,

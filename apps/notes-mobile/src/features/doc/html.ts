@@ -2,9 +2,9 @@ import type { DocMark, DocNode } from "~/features/doc/doc";
 import { sameDoc } from "~/features/doc/doc";
 
 // The native editor (react-native-enriched-html) reads and writes a small HTML dialect:
-// <p>, <h1>-<h6>, <ul>/<ol> with <li>, <blockquote> and <codeblock> holding <p> lines, <br> for an
-// empty line, and inline <b> <i> <u> <s> <code> <a href> <mention> <img>. This module converts it
-// to and from the doc format. A page opens for editing only when its doc survives the round trip.
+// <p>, <h1>-<h6>, <ul>/<ol> with <li>, <ul data-type="checkbox"> with <li checked>, <blockquote> and
+// <codeblock> holding <p> lines, <br> for an empty line, and inline <b> <i> <u> <s> <code> <a href>
+// <mention> <img>. This module converts it to and from the doc format. A page opens for editing only when its doc survives the round trip.
 
 /** How the editor shows page links and images. */
 export type Refs = {
@@ -118,17 +118,20 @@ function blockToHtml(node: DocNode, refs: Refs): string {
       return paragraph(`h${level}`, node, refs);
     }
     case "bulletList":
+    case "taskList":
     case "orderedList": {
-      const tag = node.type === "bulletList" ? "ul" : "ol";
+      const tag = node.type === "orderedList" ? "ol" : "ul";
+      const type = node.type === "taskList" ? ' data-type="checkbox"' : "";
       const items = (node.content ?? []).map((item) => {
         const first = item.content?.[0];
         // The editor has one paragraph per item. More blocks fall out of the item and fail the round trip.
         const rest = (item.content ?? [])
           .slice(1)
           .map((b) => blockToHtml(b, refs));
-        return `<li>${inlineToHtml(first?.content, refs)}</li>\n${rest.join("")}`;
+        const checked = item.attrs?.checked === true ? " checked" : "";
+        return `<li${checked}>${inlineToHtml(first?.content, refs)}</li>\n${rest.join("")}`;
       });
-      return `<${tag}>\n${items.join("")}</${tag}>\n`;
+      return `<${tag}${type}>\n${items.join("")}</${tag}>\n`;
     }
     case "blockquote":
       return `<blockquote>\n${(node.content ?? []).map((b) => blockToHtml(b, refs)).join("")}</blockquote>\n`;
@@ -268,7 +271,7 @@ export function htmlToDoc(
   let code: string[] | null = null;
   let codeLine: string | null = null;
   let block: DocNode | null = null;
-  let item = false;
+  let item: DocNode | null = null;
   const marks: (DocMark | null)[] = [];
   let mention = 0;
 
@@ -282,12 +285,12 @@ export function htmlToDoc(
         first?.type === "paragraph"
           ? [first, ...rest]
           : [{ type: "paragraph" }, ...parts];
-      (list.content ??= []).push({ type: "listItem", content: lead });
+      (list.content ??= []).push({ ...item, content: lead });
     } else {
       parent().push(...parts);
     }
     block = null;
-    item = false;
+    item = null;
   };
   const addInline = (node: DocNode) => {
     if (!block) block = { type: "paragraph" };
@@ -351,12 +354,18 @@ export function htmlToDoc(
     } else if (tag === "li") {
       closeBlock();
       block = { type: "paragraph" };
-      item = true;
+      item =
+        list?.type === "taskList"
+          ? { type: "taskItem", attrs: { checked: "checked" in attrs } }
+          : { type: "listItem" };
     } else if (tag === "ul" || tag === "ol") {
       closeBlock();
       list =
         tag === "ul"
-          ? { type: "bulletList" }
+          ? {
+              type:
+                attrs["data-type"] === "checkbox" ? "taskList" : "bulletList",
+            }
           : { type: "orderedList", attrs: { start: 1, type: null } };
       parent().push(list);
     } else if (tag === "blockquote") {
@@ -392,6 +401,15 @@ export function htmlToDoc(
   }
   closeBlock();
   return { type: "doc", content: top };
+}
+
+export function visibleText(html: string) {
+  return decode(
+    html
+      .replace(/<\/?(?:html|ul|ol|blockquote|codeblock)\b[^>]*>\n?/g, "")
+      .replace(/<img\b[^>]*>/g, "#")
+      .replace(/<[^>]*>/g, ""),
+  ).replace(/\n$/, "");
 }
 
 /** The editor HTML of a doc, or null when the editor would change the doc. */

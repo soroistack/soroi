@@ -25,6 +25,8 @@ import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as AppAlbumsIndexRouteImport } from './routes/_app.albums.index'
 import { Route as AppAlbumsAlbumIdRouteImport } from './routes/_app.albums.$albumId'
 import { Route as AppMemoriesDayRouteImport } from './routes/_app.memories.$day'
+import { Route as ApiMobileSignOutRouteImport } from './routes/api.mobile.sign-out'
+import { Route as ApiMobileTokenRouteImport } from './routes/api.mobile.token'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const AppRoute = AppRouteImport.update({
@@ -106,6 +108,16 @@ const AppMemoriesDayRoute = AppMemoriesDayRouteImport.update({
   path: '/memories/$day',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiMobileSignOutRoute = ApiMobileSignOutRouteImport.update({
+  id: '/api/mobile/sign-out',
+  path: '/api/mobile/sign-out',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileTokenRoute = ApiMobileTokenRouteImport.update({
+  id: '/api/mobile/token',
+  path: '/api/mobile/token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -127,6 +139,8 @@ export interface FileRoutesByFullPath {
   '/s/$token': typeof STokenRoute
   '/albums/$albumId': typeof AppAlbumsAlbumIdRoute
   '/memories/$day': typeof AppMemoriesDayRoute
+  '/api/mobile/sign-out': typeof ApiMobileSignOutRoute
+  '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/albums/': typeof AppAlbumsIndexRoute
 }
@@ -145,6 +159,8 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/albums/$albumId': typeof AppAlbumsAlbumIdRoute
   '/memories/$day': typeof AppMemoriesDayRoute
+  '/api/mobile/sign-out': typeof ApiMobileSignOutRoute
+  '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/albums': typeof AppAlbumsIndexRoute
 }
@@ -165,6 +181,8 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/albums/$albumId': typeof AppAlbumsAlbumIdRoute
   '/_app/memories/$day': typeof AppMemoriesDayRoute
+  '/api/mobile/sign-out': typeof ApiMobileSignOutRoute
+  '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/albums/': typeof AppAlbumsIndexRoute
 }
@@ -185,6 +203,8 @@ export interface FileRouteTypes {
     | '/s/$token'
     | '/albums/$albumId'
     | '/memories/$day'
+    | '/api/mobile/sign-out'
+    | '/api/mobile/token'
     | '/api/trpc/$'
     | '/albums/'
   fileRoutesByTo: FileRoutesByTo
@@ -203,6 +223,8 @@ export interface FileRouteTypes {
     | '/'
     | '/albums/$albumId'
     | '/memories/$day'
+    | '/api/mobile/sign-out'
+    | '/api/mobile/token'
     | '/api/trpc/$'
     | '/albums'
   id:
@@ -222,6 +244,8 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/albums/$albumId'
     | '/_app/memories/$day'
+    | '/api/mobile/sign-out'
+    | '/api/mobile/token'
     | '/api/trpc/$'
     | '/_app/albums/'
   fileRoutesById: FileRoutesById
@@ -235,6 +259,8 @@ export interface RootRouteChildren {
   ApiUploadRoute: typeof ApiUploadRoute
   AuthSplatRoute: typeof AuthSplatRoute
   STokenRoute: typeof STokenRoute
+  ApiMobileSignOutRoute: typeof ApiMobileSignOutRoute
+  ApiMobileTokenRoute: typeof ApiMobileTokenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -352,6 +378,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMemoriesDayRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/mobile/sign-out': {
+      id: '/api/mobile/sign-out'
+      path: '/api/mobile/sign-out'
+      fullPath: '/api/mobile/sign-out'
+      preLoaderRoute: typeof ApiMobileSignOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/token': {
+      id: '/api/mobile/token'
+      path: '/api/mobile/token'
+      fullPath: '/api/mobile/token'
+      preLoaderRoute: typeof ApiMobileTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -395,6 +435,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiUploadRoute: ApiUploadRoute,
   AuthSplatRoute: AuthSplatRoute,
   STokenRoute: STokenRoute,
+  ApiMobileSignOutRoute: ApiMobileSignOutRoute,
+  ApiMobileTokenRoute: ApiMobileTokenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

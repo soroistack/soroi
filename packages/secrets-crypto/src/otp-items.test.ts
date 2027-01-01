@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { ImportedCode } from "./otp-import";
-import { itemFromCode, matchItem, withCode } from "./otp-items";
+import { itemFromCode, itemWithCode, matchItem, withCode } from "./otp-items";
 import type { ItemData } from "./vault";
 
 const login = (
@@ -51,12 +51,18 @@ describe("matchItem", () => {
     assert.equal(matchItem(code("", "kaarel"), items), null);
   });
 
-  it("prefers items without a code", () => {
-    const items = [
-      { id: "a", data: login("GitHub", "", [], true) },
-      { id: "b", data: login("GitHub") },
-    ];
+  it("never picks an item with a code", () => {
+    const items = [{ id: "a", data: login("GitHub", "", [], true) }];
+    assert.equal(matchItem(code("GitHub"), items), null);
+    items.push({ id: "b", data: login("GitHub") });
     assert.equal(matchItem(code("GitHub"), items), "b");
+  });
+
+  it("finds the item that already has the code under another name", () => {
+    const held = { id: "a", data: withCode(login("Work"), "jbsw y3dp ehpk 3pxp") };
+    const items = [{ id: "b", data: login("GitHub", "", [], true) }, held];
+    assert.equal(itemWithCode(code("GitHub", "kaarel"), items), held);
+    assert.equal(itemWithCode({ ...code("GitHub"), otp: "GEZDGNBV" }, items), undefined);
   });
 });
 

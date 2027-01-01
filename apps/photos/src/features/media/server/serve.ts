@@ -4,6 +4,7 @@ import { Readable } from "node:stream";
 import type { MediaVariant } from "~/features/media/media-item";
 import { and, eq } from "drizzle-orm";
 import { sharedAlbumHas } from "~/features/albums/server/service";
+import { isRasterOrVideo } from "~/features/media/server/ingest";
 import { parseRange } from "~/features/media/server/range";
 import { media } from "~/features/media/server/schema";
 import { visibleMedia } from "~/features/media/server/service";
@@ -94,7 +95,11 @@ export async function serveMedia(
   if (!info) return notFound(headers);
 
   const original = variant === "original" || variant === "download";
-  headers.set("content-type", original ? found.mime : "image/webp");
+  const safe = !original || isRasterOrVideo(found.mime);
+  headers.set(
+    "content-type",
+    !safe ? "application/octet-stream" : original ? found.mime : "image/webp",
+  );
   // A file never changes after upload. A public link may stop working, so shared copies are not cached for long.
   // Private items stay out of the browser cache, so locking hides them again.
   headers.set(
@@ -107,7 +112,7 @@ export async function serveMedia(
   );
   headers.set("x-content-type-options", "nosniff");
   headers.set("accept-ranges", "bytes");
-  if (variant === "download") {
+  if (variant === "download" || !safe) {
     headers.set(
       "content-disposition",
       `attachment; filename="${asciiName(found.fileName)}"; filename*=UTF-8''${encodeURIComponent(found.fileName)}`,

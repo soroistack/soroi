@@ -703,11 +703,14 @@ describe("Notes tasks", () => {
     ).rows;
     expect(kept).toBeDefined();
     // A task page with nothing written on it goes when it becomes an event.
-    const empty = await createNotesTask(db, owner, {
+    const input = {
+      id: randomUUID(),
       workspaceId: secondWorkspace,
       title: "Call the bank",
       when: { date: "2026-12-11", time: null, endDate: null, endTime: null },
-    });
+    };
+    const empty = await createNotesTask(db, owner, input);
+    expect(await createNotesTask(db, owner, input)).toEqual(empty);
     await taskToEvent(db, owner, {
       pageId: empty.pageId,
       calendarId,

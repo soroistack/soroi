@@ -126,6 +126,9 @@
   --color-line-strong: var(--line-strong);
   /* Focus and selection fill: a step brighter than raised. */
   --color-selected: color-mix(in oklch, var(--raised) 92%, var(--fg));
+  /* Board columns must be opaque. On 1x screens the browser scrolls a see-through box on the main thread, and it lags. */
+  --color-column: color-mix(in oklab, var(--raised) 25%, var(--canvas));
+  --color-column-target: color-mix(in oklab, var(--accent) 6%, var(--canvas));
   --color-fg: var(--fg);
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);

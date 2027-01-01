@@ -19,6 +19,7 @@ import {
 import {
   claimInvites,
   invitePerson,
+  joinGroup,
   resendInvite,
 } from "~/features/invites/server/service";
 import { peopleKnownTo } from "~/features/members/server/members";
@@ -57,7 +58,7 @@ export const groupsRouter = createTRPCRouter({
       addPerson(ctx.db, ctx.actor, input.groupId, input),
     ),
 
-  // Adds someone by e-mail: links their account, or e-mails them an invite to the group.
+  // Adds someone by e-mail and e-mails them an invite to the group.
   invitePerson: personProcedure
     .input(personInviteInput)
     .mutation(({ ctx, input }) =>
@@ -69,6 +70,10 @@ export const groupsRouter = createTRPCRouter({
     .mutation(({ ctx, input }) =>
       resendInvite(ctx.db, ctx.actor, input.personId),
     ),
+
+  join: personProcedure
+    .input(groupRef)
+    .mutation(({ ctx, input }) => joinGroup(ctx.db, ctx.actor, input.groupId)),
 
   updatePerson: personProcedure
     .input(personUpdateInput)

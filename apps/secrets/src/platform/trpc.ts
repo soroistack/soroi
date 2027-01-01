@@ -3,8 +3,8 @@ import { and, eq, isNull } from "drizzle-orm";
 import superjson from "superjson";
 import { z, ZodError } from "zod/v4";
 import { auth } from "~/platform/auth";
-import { db } from "~/platform/db";
-import { project, projectAccess } from "~/platform/schema";
+import { db, type DbOrTx } from "~/platform/db";
+import { device, project, projectAccess } from "~/platform/schema";
 
 export const createTRPCContext = ({ headers }: { headers: Headers }) => ({
   db,
@@ -35,13 +35,40 @@ const t = initTRPC.context<TRPCContext>().create({
 export const createTRPCRouter = t.router;
 export const publicProcedure = t.procedure;
 
+// A phone can revoke a desktop but cannot delete its token, so a revoked device's token stops here.
+// Returns the token id for a device call, null for a browser session.
+export async function checkDevice(db: DbOrTx) {
+  const current = await auth.session();
+  const tokenId =
+    current?.session.method === "token" ? current.session.id : null;
+  if (!tokenId) return { ok: true as const, tokenId };
+  const [known] = await db
+    .select()
+    .from(device)
+    .where(eq(device.tokenId, tokenId));
+  if (known?.revokedAt) return { ok: false as const, tokenId };
+  if (known && Date.now() - known.lastSeenAt.getTime() > 60_000) {
+    await db
+      .update(device)
+      .set({ lastSeenAt: new Date() })
+      .where(eq(device.id, known.id));
+  }
+  return { ok: true as const, tokenId };
+}
+
+export const DEVICE_REMOVED = "This device was removed. Connect it again.";
+
 // The tRPC route runs inside a TanStack Start request, so the auth adapter reads its cookie.
-export const userProcedure = publicProcedure.use(async ({ next }) => {
+export const userProcedure = publicProcedure.use(async ({ ctx, next }) => {
   const user = await auth.user();
   if (!user) {
     throw new TRPCError({ code: "UNAUTHORIZED", message: "Sign in first." });
   }
-  return next({ ctx: { user } });
+  const checked = await checkDevice(ctx.db);
+  if (!checked.ok) {
+    throw new TRPCError({ code: "UNAUTHORIZED", message: DEVICE_REMOVED });
+  }
+  return next({ ctx: { user, tokenId: checked.tokenId } });
 });
 
 export const memberProcedure = userProcedure.use(async ({ next }) => {

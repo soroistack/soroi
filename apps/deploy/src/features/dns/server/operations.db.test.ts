@@ -51,6 +51,38 @@ describe.skipIf(!databaseUrl)("DNS operations (database)", () => {
     ).rejects.toThrow(/cannot host dokkr\.dev/);
   });
 
+  it("holds an agent's replaced record and new MX, NS, CAA and TXT records for approval", async () => {
+    const member = await t.createMember();
+    const name = domain();
+    await t.runOk(member, "zone.create", { name });
+    const zone = await zoneRow(member.workspace.id, name);
+    const outcomeOf = async (type: string, value: string) => {
+      const { db, operations, deps } = t.get();
+      const planned = await operations.runOperation(
+        db,
+        {
+          workspace: member.workspace,
+          actor: { ...t.mcpContext(member).actor, scope: "write" },
+          operation: "dns_record.set",
+          input: { zoneId: zone.id, name: "www", type, values: [value] },
+        },
+        deps,
+      );
+      return planned.ok ? planned.decision.outcome : planned.message;
+    };
+
+    expect(await outcomeOf("A", "192.0.2.1")).toBe("auto");
+    expect(await outcomeOf("A", "192.0.2.2")).toBe("await_approval");
+    for (const [type, value] of [
+      ["MX", "10 mail.example.org."],
+      ["NS", "ns1.example.org."],
+      ["CAA", '0 issue "letsencrypt.org"'],
+      ["TXT", "v=spf1 -all"],
+    ] as const) {
+      expect(await outcomeOf(type, value)).toBe("await_approval");
+    }
+  });
+
   it("sets, updates, imports and deletes records and frees the name on delete", async () => {
     const { db } = t.get();
     const member = await t.createMember();

@@ -10,10 +10,15 @@ import type {
   PaddingOptions,
 } from "maplibre-gl";
 import type { MapTheme } from "~/features/map/map-style";
-import { FONT_MEDIUM } from "~/features/map/map-style";
+import type { Bus } from "~/features/traffic/bus";
+import type { FlowSegment } from "~/features/traffic/road-event";
+import type { TransitTrip } from "~/features/transit/trip";
+import { distance } from "@soroi/map-nav";
+import { FIRST_LABEL_LAYER, FONT_MEDIUM } from "~/features/map/map-style";
+import { VEHICLES } from "~/features/transit/vehicles";
 
-// Our own layers on top of the base map: routes, the walk from a parking lot, markers and
-// the position puck. Plain functions on a MapLibre map, shared by the web page and the phone embed.
+// Our own layers on top of the base map: slow roads, routes, the walk from a parking lot,
+// buses, markers and the position puck. Plain functions on a MapLibre map, shared by the web page and the phone embed.
 
 type Feature = GeoFeature<Geometry, Record<string, unknown>>;
 
@@ -26,6 +31,8 @@ export const COLORS = {
   alternativeCase: "#6f8fc4",
   parking: "#3a6fd8",
   start: "#ffffff",
+  slow: "#f0962e",
+  jam: "#d6322f",
 };
 
 const PIN_SCALE = 2;
@@ -63,6 +70,26 @@ function pinImage(): ImageData {
   return ctx.getImageData(0, 0, w, h);
 }
 
+function busImage(color: string, halo: string): ImageData {
+  const size = 30 * PIN_SCALE;
+  const ctx = document.createElement("canvas").getContext("2d")!;
+  ctx.canvas.width = size;
+  ctx.canvas.height = size;
+  ctx.scale(PIN_SCALE, PIN_SCALE);
+  ctx.beginPath();
+  ctx.moveTo(15, 1.5);
+  ctx.lineTo(21, 7.5);
+  ctx.arc(15, 15, 9.5, -0.9, Math.PI + 0.9);
+  ctx.closePath();
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = halo;
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.fill();
+  return ctx.getImageData(0, 0, size, size);
+}
+
 function collection(features: Feature[]): FeatureCollection {
   return { type: "FeatureCollection", features };
 }
@@ -75,9 +102,38 @@ function setData(map: MapLibreMap, id: string, data: FeatureCollection) {
 export function addOverlays(map: MapLibreMap, theme: MapTheme) {
   if (map.getSource("routes")) return;
   const halo = theme === "dark" ? "#14171d" : "#ffffff";
-  for (const id of ["routes", "walk", "markers", "puck"]) {
+  for (const id of [
+    "flow",
+    "routes",
+    "walk",
+    "trip",
+    "buses",
+    "markers",
+    "puck",
+  ]) {
     map.addSource(id, { type: "geojson", data: EMPTY });
   }
+
+  map.addLayer(
+    {
+      id: "flow",
+      type: "line",
+      source: "flow",
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": [
+          "match",
+          ["get", "level"],
+          "jam",
+          COLORS.jam,
+          COLORS.slow,
+        ],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.5, 16, 5],
+        "line-offset": ["interpolate", ["linear"], ["zoom"], 10, 1, 16, 4],
+      },
+    },
+    FIRST_LABEL_LAYER,
+  );
 
   map.addLayer({
     id: "route-alt-case",
@@ -135,6 +191,104 @@ export function addOverlays(map: MapLibreMap, theme: MapTheme) {
       "line-dasharray": [0.5, 2],
     },
   });
+
+  map.addLayer({
+    id: "trip-ride-case",
+    type: "line",
+    source: "trip",
+    filter: ["==", ["get", "kind"], "ride"],
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: {
+      "line-color": halo,
+      "line-width": ["interpolate", ["linear"], ["zoom"], 8, 4.5, 16, 9],
+    },
+  });
+  map.addLayer({
+    id: "trip-ride",
+    type: "line",
+    source: "trip",
+    filter: ["==", ["get", "kind"], "ride"],
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: {
+      "line-color": ["get", "color"],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 8, 2.5, 16, 5.5],
+    },
+  });
+  map.addLayer({
+    id: "trip-walk",
+    type: "line",
+    source: "trip",
+    filter: ["==", ["get", "kind"], "walk"],
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: {
+      "line-color": COLORS.route,
+      "line-width": ["interpolate", ["linear"], ["zoom"], 12, 2, 16, 4],
+      "line-dasharray": [0.5, 2],
+    },
+  });
+  map.addLayer({
+    id: "trip-stops",
+    type: "circle",
+    source: "trip",
+    filter: ["==", ["get", "kind"], "stop"],
+    paint: {
+      "circle-radius": 4.5,
+      "circle-color": "#ffffff",
+      "circle-stroke-color": ["get", "color"],
+      "circle-stroke-width": 2.5,
+    },
+  });
+
+  for (const kind of ["bus", "tram"] as const) {
+    if (!map.hasImage(kind))
+      map.addImage(kind, busImage(VEHICLES[kind].color, halo), {
+        pixelRatio: PIN_SCALE,
+      });
+  }
+  map.addLayer(
+    {
+      id: "buses",
+      type: "symbol",
+      source: "buses",
+      layout: {
+        "icon-image": ["get", "kind"],
+        "icon-size": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          10,
+          0.2,
+          14,
+          0.42,
+          16,
+          0.8,
+        ],
+        "icon-rotate": ["get", "headingDegrees"],
+        "icon-rotation-alignment": "map",
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
+        "text-field": ["get", "line"],
+        "text-font": FONT_MEDIUM,
+        "text-size": 9,
+        "text-allow-overlap": true,
+        "text-ignore-placement": true,
+      },
+      paint: {
+        "icon-opacity": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          13,
+          0.55,
+          16,
+          0.8,
+        ],
+        "text-color": "#ffffff",
+        "text-opacity": ["step", ["zoom"], 0, 15.5, 1],
+      },
+    },
+    FIRST_LABEL_LAYER,
+  );
 
   map.addLayer({
     id: "markers",
@@ -266,6 +420,109 @@ export function setWalk(map: MapLibreMap, line: LngLat[] | null) {
         : [],
     ),
   );
+}
+
+export function setTrip(map: MapLibreMap, trip: TransitTrip | null) {
+  setData(
+    map,
+    "trip",
+    collection(
+      (trip?.legs ?? []).flatMap((leg): Feature[] => {
+        const color = leg.kind === "ride" ? VEHICLES[leg.vehicle].color : "";
+        const line: Feature = {
+          type: "Feature",
+          properties: { kind: leg.kind, color },
+          geometry: { type: "LineString", coordinates: leg.line },
+        };
+        if (leg.kind === "walk") return [line];
+        return [
+          line,
+          ...[leg.line[0]!, leg.line.at(-1)!].map((coordinates): Feature => ({
+            type: "Feature",
+            properties: { kind: "stop", color },
+            geometry: { type: "Point", coordinates },
+          })),
+        ];
+      }),
+    ),
+  );
+}
+
+export function setFlow(
+  map: MapLibreMap,
+  flow: Pick<FlowSegment, "line" | "level">[],
+) {
+  setData(
+    map,
+    "flow",
+    collection(
+      flow.map(({ line, level }) => ({
+        type: "Feature",
+        properties: { level },
+        geometry: { type: "LineString", coordinates: line },
+      })),
+    ),
+  );
+}
+
+function setBuses(map: MapLibreMap, buses: Bus[]) {
+  setData(
+    map,
+    "buses",
+    collection(
+      buses.map(({ kind, line, headingDegrees, position }) => ({
+        type: "Feature",
+        properties: { kind, line, headingDegrees },
+        geometry: { type: "Point", coordinates: position },
+      })),
+    ),
+  );
+}
+
+const GLIDE_MS = 10_000;
+const GLIDE_STEP_MS = 250;
+const GLIDE_STEP_CLOSE_UP_MS = 80;
+const CLOSE_UP_ZOOM = 15;
+const GLIDE_FROM_ZOOM = 12;
+const GLIDE_AT_MOST_METRES = 500;
+
+export function glideBuses(
+  map: MapLibreMap,
+  drawnAt: Map<string, LngLat>,
+  buses: Bus[],
+): () => void {
+  const from = new Map(drawnAt);
+  drawnAt.clear();
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const start = performance.now();
+  const draw = (share: number) => {
+    const moved = buses.map((bus) => {
+      const a = from.get(bus.id);
+      const b = bus.position;
+      const position: LngLat =
+        !a || still || distance(a, b) > GLIDE_AT_MOST_METRES
+          ? b
+          : [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share];
+      drawnAt.set(bus.id, position);
+      return { ...bus, position };
+    });
+    setBuses(map, moved);
+  };
+  draw(0);
+  if (still || !buses.some((bus) => from.has(bus.id))) return () => undefined;
+  let timer = 0;
+  const step = () => {
+    const share = Math.min(1, (performance.now() - start) / GLIDE_MS);
+    const zoom = map.getZoom();
+    if (share === 1 || zoom >= GLIDE_FROM_ZOOM) draw(share);
+    if (share < 1)
+      timer = window.setTimeout(
+        step,
+        zoom < CLOSE_UP_ZOOM ? GLIDE_STEP_MS : GLIDE_STEP_CLOSE_UP_MS,
+      );
+  };
+  step();
+  return () => window.clearTimeout(timer);
 }
 
 export type MarkerRole = "from" | "to" | "via" | "place" | "parking";

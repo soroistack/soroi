@@ -52,12 +52,34 @@ const TYPES_BY_EXTENSION: Record<string, string> = {
   ".3gp": "video/3gpp",
 };
 
+const RASTER_AND_VIDEO_TYPES = new Set([
+  ...Object.values(TYPES_BY_EXTENSION),
+  "image/jpg",
+  "image/bmp",
+  "image/jxl",
+  "image/heic-sequence",
+  "image/heif-sequence",
+  "image/x-dcraw",
+  "image/x-pentax-pef",
+  "image/x-samsung-srw",
+  "video/x-m4v",
+  "video/mpeg",
+  "video/ogg",
+  "video/mp2t",
+  "video/3gpp2",
+  "video/avi",
+  "video/x-msvideo",
+  "video/x-ms-wmv",
+]);
+
+export function isRasterOrVideo(mime: string) {
+  return RASTER_AND_VIDEO_TYPES.has(mime);
+}
+
 export function mediaType(fileName: string, declared: string) {
   const byExtension = TYPES_BY_EXTENSION[extname(fileName).toLowerCase()];
-  const type =
-    declared.startsWith("image/") || declared.startsWith("video/")
-      ? declared
-      : byExtension;
+  const [bare = ""] = declared.toLowerCase().split(";");
+  const type = isRasterOrVideo(bare.trim()) ? bare.trim() : byExtension;
   if (!type) return null;
   return {
     mime: type,

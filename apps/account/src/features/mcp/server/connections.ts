@@ -115,7 +115,7 @@ export async function approveConsent(args: {
         message: "You are not a member of that workspace. Pick another one.",
       };
     }
-    const [row] = await tx.query<{ id: string }>(
+    const [row] = await tx.query<{ id: string; is_new: boolean }>(
       `with updated as (
          update mcp.connections set client_name = $3, label = $4, workspace_id = $5
          where user_id = $1 and client_id = $2 and revoked_at is null returning id
@@ -123,10 +123,16 @@ export async function approveConsent(args: {
          insert into mcp.connections (user_id, client_id, client_name, label, workspace_id)
          select $1, $2, $3, $4, $5 where not exists (select 1 from updated) returning id
        )
-       select id from updated union all select id from inserted`,
+       select id, false as is_new from updated union all select id, true from inserted`,
       [userId, pending.clientId, clientName, args.label, workspaceId],
     );
     if (!row) throw new Error("The connection was not saved.");
+    if (row.is_new) {
+      await tx.query("select auth.queue_access_notice($1, 'agent', $2)", [
+        userId,
+        args.label ?? clientName,
+      ]);
+    }
     for (const level of ACCESS_LEVELS) {
       const apps = (Object.keys(args.levels) as McpAppId[]).filter(
         (app) => args.levels[app] === level,

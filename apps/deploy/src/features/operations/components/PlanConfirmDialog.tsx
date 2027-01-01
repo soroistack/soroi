@@ -14,7 +14,8 @@ interface PlanConfirmDialogProps {
 }
 
 // Shows the plan's exact effects and monthly cost before anything runs. A destructive
-// plan gets a red confirm button. Progress streams while it runs.
+// plan gets a red confirm button. Progress streams while it runs. A member asks an owner or
+// admin to approve it instead.
 export function PlanConfirmDialog({
   change,
   confirmLabel,
@@ -31,8 +32,12 @@ export function PlanConfirmDialog({
         if (!next) change.close();
       }}
       title={`${plan.summary}?`}
-      description="This happens:"
-      confirmLabel={label}
+      description={
+        change.needsApproval
+          ? "An owner or admin has to approve this. Then this happens:"
+          : "This happens:"
+      }
+      confirmLabel={change.needsApproval ? "Ask for approval" : label}
       tone={plan.destructive ? "danger" : "primary"}
       size={size}
       onConfirm={change.run}

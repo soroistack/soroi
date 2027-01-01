@@ -8,7 +8,7 @@ import { Logo } from "~/features/shell/components/Logo";
 import { accountUrl } from "~/platform/account-links";
 
 export type ConnectTarget =
-  | { kind: "desktop"; port: number; state: string }
+  | { kind: "desktop"; port: number; state: string; challenge?: string }
   | { kind: "phone"; challenge: string; state: string; redirect: string };
 
 type Step = "ask" | "busy" | "done";
@@ -45,7 +45,7 @@ export function ConnectPage({
     setError(null);
     const result =
       target.kind === "desktop"
-        ? await connectDesktop()
+        ? await connectDesktop({ data: { challenge: target.challenge } })
         : await connectMobile({ data: { challenge: target.challenge } });
     if (!result.ok) {
       // Only Account may check a password. It sends the person back here, and the page connects
@@ -69,8 +69,8 @@ export function ConnectPage({
       return;
     }
     setStep("done");
-    // Desktop: the app listens on this port of the same computer. Phone: the app swaps the code
-    // and its own verifier for the token, so an app that catches the redirect gets nothing.
+    // Desktop: the app listens on this port of the same computer. The app swaps the code and its own
+    // verifier for the token, so the browser history and an app that catches the redirect get nothing.
     const back =
       target.kind === "desktop"
         ? new URL(`http://127.0.0.1:${target.port}/callback`)

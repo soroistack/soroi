@@ -7,10 +7,14 @@ import {
   describePlanActor,
   groupPendingPlans,
   PENDING_REFETCH_MS,
+  withRunningPlans,
 } from "~/features/approvals/approvals";
 import { ApprovalBatchBar } from "~/features/approvals/components/ApprovalBatchBar";
+import { ApprovalHistory } from "~/features/approvals/components/ApprovalHistory";
 import { ApprovalRow } from "~/features/approvals/components/ApprovalRow";
+import { useRunningPlans } from "~/features/approvals/components/use-approval-run";
 import { useBatchApprove } from "~/features/approvals/components/use-batch-approve";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Checkbox } from "~/ui/Checkbox";
 import { EmptyState } from "~/ui/EmptyState";
@@ -20,7 +24,8 @@ import { PageHeader } from "~/ui/PageHeader";
 
 export function ApprovalList() {
   const trpc = useTRPC();
-  const { data: plans } = useSuspenseQuery(
+  const canManage = useCanManage();
+  const { data: pending } = useSuspenseQuery(
     trpc.operations.listPending.queryOptions(undefined, {
       refetchInterval: PENDING_REFETCH_MS,
     }),
@@ -28,6 +33,7 @@ export function ApprovalList() {
   const { data: agentNames } = useSuspenseQuery(
     trpc.mcp.agentNames.queryOptions(),
   );
+  const plans = withRunningPlans(pending, useRunningPlans());
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   // Plans that left the list (approved elsewhere, expired) drop out of the selection.
   const selected = plans.filter((plan) => checked.has(plan.id));
@@ -35,7 +41,10 @@ export function ApprovalList() {
   const approve = useBatchApprove();
   useResumeAfterReauth<{ planIds: string[] }>(
     trpc.operations.approveMany.mutationKey(),
-    (input) => void approve(input.planIds).catch(() => undefined),
+    (input) =>
+      void approve(
+        plans.filter((plan) => input.planIds.includes(plan.id)),
+      ).catch(() => undefined),
   );
 
   function toggle(ids: string[], on: boolean) {
@@ -63,14 +72,25 @@ export function ApprovalList() {
         {plans.length === 0 ? (
           <EmptyState
             icon={ShieldCheck}
-            title="Nothing waits for you"
-            description="When an agent plans a paid or destructive change, it shows up here."
+            title={canManage ? "Nothing waits for you" : "Nothing waits"}
+            description={
+              canManage
+                ? "When a member or an agent plans a paid or destructive change, it shows up here."
+                : "Paid and destructive changes you ask for wait here until an owner or admin approves them."
+            }
           />
         ) : (
           <>
-            {selected.length > 0 ? (
+            {canManage && (plans.length > 1 || selected.length > 0) ? (
               <ApprovalBatchBar
                 plans={selected}
+                waiting={plans.length}
+                onSelectAll={(on) =>
+                  toggle(
+                    plans.map((plan) => plan.id),
+                    on,
+                  )
+                }
                 approve={approve}
                 onDone={() => setChecked(new Set())}
               />
@@ -83,14 +103,14 @@ export function ApprovalList() {
                   return (
                     <motion.li
                       key={group.key}
-                      layout
+                      layout="position"
                       variants={listItem}
                       initial="hidden"
                       animate="visible"
                       exit="exit"
                       transition={{ delay: staggerDelay(index) }}
                     >
-                      {first && group.plans.length > 1 ? (
+                      {canManage && first && group.plans.length > 1 ? (
                         <div className="bg-raised/30 flex items-center gap-3 px-4 py-2 sm:px-5">
                           <Checkbox
                             checked={ids.every((id) => checked.has(id))}
@@ -102,7 +122,11 @@ export function ApprovalList() {
                             label={
                               <span className="text-fg-muted text-sm">
                                 {group.plans.length} plans from{" "}
-                                {describePlanActor(first.actor, agentNames)}
+                                {describePlanActor(
+                                  first.actor,
+                                  agentNames,
+                                  first.actorName,
+                                )}
                                 {" · "}
                                 <code className="font-mono text-xs">
                                   {first.operation}
@@ -119,7 +143,11 @@ export function ApprovalList() {
                               plan={plan}
                               agentNames={agentNames}
                               selected={checked.has(plan.id)}
-                              onSelectedChange={(on) => toggle([plan.id], on)}
+                              onSelectedChange={
+                                canManage
+                                  ? (on) => toggle([plan.id], on)
+                                  : undefined
+                              }
                             />
                           </li>
                         ))}
@@ -132,6 +160,7 @@ export function ApprovalList() {
           </>
         )}
       </GlassPanel>
+      <ApprovalHistory />
     </div>
   );
 }

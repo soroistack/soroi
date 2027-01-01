@@ -2,6 +2,7 @@
   "name": "soroi-split-mobile",
   "main": "expo-router/entry",
   "dependencies": {
+    "@soroi/phone-report": "link:../../packages/phone-report",
     "@tanstack/react-query": "^5.108.4",
     "expo": "~58.1.1",
     "expo-clipboard": "~58.0.4",

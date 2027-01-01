@@ -1,6 +1,7 @@
 import type { ChargeGateway } from "~/features/billing/server/service";
 import type { CloudDeps } from "~/features/cloud-resources/server/service";
 import type { DomainPricing } from "~/features/domains/server/selling-price";
+import type { DeployEmail } from "~/features/email/server/send-email";
 import type { Clock } from "~/providers/hetzner/clock";
 import type {
   Registrar,
@@ -22,11 +23,7 @@ export interface DomainConfig {
   baseUrl: string;
 }
 
-export interface DomainEmail {
-  to: string;
-  subject: string;
-  text: string;
-}
+export type DomainEmail = DeployEmail & { to: string };
 
 // What the domains feature reaches outside Dokkr. Tests pass fakes for all of it.
 export interface DomainDeps {

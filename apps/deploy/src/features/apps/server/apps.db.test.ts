@@ -2202,6 +2202,74 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
     expect(created.plan.status).toBe("pending");
   });
 
+  it("holds an agent's replaced, secret and removed env vars and its public ports for a person's approval", async () => {
+    const { db, drizzle, operations } = t.get();
+    const { member, server } = await appServerMember();
+    const created = await run(member, "app.create", {
+      serverId: server.id,
+      name: "guarded-env",
+      source: { kind: "image" },
+    });
+    const appId = String(created.id);
+    const { setAppEnvTool } = await import("~/features/apps/server/mcp-tools");
+    const setAsAgent = async (vars: Record<string, string>) => {
+      const output = await setAppEnvTool.run(
+        {
+          ...t.mcpContext(member),
+          actor: { ...t.mcpContext(member).actor, scope: "write" },
+          operations: mods().deps,
+        },
+        { appId, vars },
+      );
+      return output.data as { status: string; plan: { planId: string } };
+    };
+
+    expect((await setAsAgent({ MODE: "prod" })).status).toBe("executed");
+    for (const key of ["AUTH_SECRET", "ENCRYPTION_KEYS", "REDIS_URL"]) {
+      expect((await setAsAgent({ [key]: "known" })).status).toBe(
+        "awaiting_approval",
+      );
+    }
+    const replaced = await setAsAgent({ MODE: "debug" });
+    expect(replaced.status).toBe("awaiting_approval");
+    for (const [operation, input] of [
+      ["app.unset_env", { appId, keys: ["MODE"] }],
+      [
+        "app.update_settings",
+        { appId, publicPorts: [{ port: 7881, protocol: "tcp" }] },
+      ],
+    ] as const) {
+      const planned = await planOf(member, operation, input, "mcp");
+      expect(planned).toMatchObject({
+        decision: { outcome: "await_approval" },
+      });
+    }
+
+    const { AppEnvVar } = mods().schema;
+    const stored = async () =>
+      (
+        await db
+          .select()
+          .from(AppEnvVar)
+          .where(drizzle.eq(AppEnvVar.appId, appId))
+      ).map((row) => [row.key, box.decrypt(row.encryptedValue)]);
+    expect(await stored()).toEqual([["MODE", "prod"]]);
+
+    const { planId } = replaced.plan;
+    await operations.approvePlan(db, {
+      planId,
+      workspace: member.workspace,
+      user: member.user,
+    });
+    const executed = await operations.executePlan(
+      db,
+      { planId, workspace: member.workspace, actor: member.actor },
+      mods().deps,
+    );
+    expect(executed.ok).toBe(true);
+    expect(await stored()).toEqual([["MODE", "debug"]]);
+  });
+
   it("points a domain at the server, regenerates routes, and removes only Soroi Deploy's records", async () => {
     const { db, drizzle, cloud } = t.get();
     const { member, server, profile } = await appServerMember();
@@ -2360,7 +2428,8 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
 
   it("records new SSH logins, changed security files and a silent agent", async () => {
     const { db, drizzle } = t.get();
-    const { member, server, profile, agentToken } = await appServerMember();
+    const { member, server, profile, agentToken, connection } =
+      await appServerMember();
     const { AuditEvent } = await import("~/features/audit/server/schema");
     const { alertSilentAgents } =
       await import("~/features/apps/server/host-security");
@@ -2410,9 +2479,10 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       },
     ]);
 
+    const lastHeartbeatAt = new Date(Date.now() - 11 * 60_000);
     await db
       .update(AppServer)
-      .set({ lastHeartbeatAt: new Date(Date.now() - 11 * 60_000) })
+      .set({ lastHeartbeatAt })
       .where(drizzle.eq(AppServer.id, profile.id));
     await alertSilentAgents(db, new Date());
     await alertSilentAgents(db, new Date());
@@ -2421,6 +2491,27 @@ describe.skipIf(!databaseUrl)("apps and deploys (database)", () => {
       "agent.disconnected",
       "agent.reconnected",
     ]);
+    expect((await events()).at(-1)?.details).toEqual({
+      silentSince: lastHeartbeatAt.toISOString(),
+    });
+
+    await createWebApp(member, server.id, connection.id);
+    const { loadAlertContext } =
+      await import("~/features/audit/server/alert-email");
+    const context = await loadAlertContext(db, {
+      workspaceId: member.workspace.id,
+      actorType: "user",
+      actorId: member.user.id,
+      type: "agent.disconnected",
+      subjectType: "server",
+      subjectId: server.id,
+      subjectLabel: server.name,
+    });
+    expect(context.apps.map((app) => app.name)).toEqual(["web"]);
+    expect(context).toMatchObject({
+      workspaceName: member.workspace.name,
+      serverIp: server.data.ipv4,
+    });
   });
 
   it("summarises a server's apps with live usage", async () => {

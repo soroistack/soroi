@@ -3,6 +3,8 @@ import { and, desc, eq, notInArray } from "drizzle-orm";
 import { webhookDeliveries, webhooks } from "~/features/webhooks/server/schema";
 import { WEBHOOK_EVENTS } from "~/features/webhooks/webhooks";
 import { db } from "~/platform/db";
+import { pinnedFetch } from "~/platform/outbound-fetch";
+import { PRIVATE_ADDRESS } from "~/platform/pinned-address";
 
 type Hook = typeof webhooks.$inferSelect;
 
@@ -114,6 +116,7 @@ function networkError(error: unknown) {
     error instanceof Error
       ? `${error.name} ${error.message} ${cause}`
       : String(error);
+  if (text.includes(PRIVATE_ADDRESS)) return PRIVATE_ADDRESS;
   if (text.includes("TimeoutError") || text.includes("timed out"))
     return "Timed out after 10 s";
   if (/ECONNREFUSED|Connection refused|ConnectionRefused/i.test(text))
@@ -145,7 +148,7 @@ async function post(
   }
   try {
     // A redirect could point the request at an internal address, so it is not followed.
-    const res = await fetch(hook.url, {
+    const res = await pinnedFetch(hook.url, {
       method: "POST",
       headers,
       body,

@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. Customers are people outside the workspace. They write in the chat widget or by e-mail; the team answers from one inbox. Team chat is Soroi Chat, bug and crash reports are Soroi Errors. No AI of its own: the user's agent reads and answers over MCP. Do not add help-center articles, canned answers, tags, SLAs, ratings or several inboxes per workspace without a decision in KAA-91.
+Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. Customers are people outside the workspace. They write in the chat widget or by e-mail; the team answers from one inbox. Team chat is Soroi Chat, bug and crash reports are Soroi Monitor. No AI of its own: the user's agent reads and answers over MCP. Do not add help-center articles, canned answers, tags, SLAs, ratings or several inboxes per workspace without a decision in KAA-91.
 
 ## Structure
 
@@ -21,7 +21,7 @@ Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. 
 ## Data rules
 
 - Tables live in the Postgres schema `support` of the shared `soroi` database. Migrations go to `drizzle.__support_migrations`.
-- One `inbox` per workspace, made on first use (`ensureInbox`), named after the workspace. Its `public_key` is public (it sits in the script tag). `email_name` is unique across all workspaces.
+- One `inbox` per workspace, made on first use (`ensureInbox`), named after the workspace. Its `public_key` is public (it sits in the script tag). `email_name` is unique across all workspaces, and names like `admin` and `postmaster` are refused (`RESERVED_EMAIL_NAMES`).
 - `conversation.number` counts per workspace (#1, #2). An advisory lock per workspace keeps two new questions from taking one number. Links are `/inbox/<number>`.
 - `conversation.waiting` is true while the customer wrote last in an open conversation. `preview` and `last_message_at` follow the newest message.
 - A team answer opens a closed conversation again unless it closes it. The first answer takes an unassigned conversation.

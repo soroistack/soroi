@@ -18,16 +18,19 @@ import { album, albumItem, albumShare } from "~/features/albums/server/schema";
 import { media } from "~/features/media/server/schema";
 import { removeMediaFiles } from "~/features/media/server/storage";
 import { TRASH_DAYS } from "~/features/media/trash";
+import { authMember } from "~/features/members/server/auth-tables";
 import { namesOf } from "~/features/members/server/members";
 import { isEmptyQuery, parseQuery } from "~/features/search/query";
 
 export type Actor = { userId: string };
 
-// The person owns the album or has a share on it.
+export const sharesWorkspaceWithOwner = sql`${albumShare.userId} in (select theirs.user_id from ${authMember} mine join ${authMember} theirs using (workspace_id) where mine.user_id = ${album.ownerId})`;
+
+// The person owns the album, or has a share on it and still shares a workspace with the owner.
 export function albumOpenTo(actor: Actor) {
   return or(
     eq(album.ownerId, actor.userId),
-    sql`exists (select 1 from ${albumShare} where ${albumShare.albumId} = ${album.id} and ${albumShare.userId} = ${actor.userId})`,
+    sql`exists (select 1 from ${albumShare} where ${albumShare.albumId} = ${album.id} and ${albumShare.userId} = ${actor.userId} and ${sharesWorkspaceWithOwner})`,
   );
 }
 

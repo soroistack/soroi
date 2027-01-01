@@ -15,10 +15,12 @@ const fields = z.object({
 
 export const meetingsRouter = createTRPCRouter({
   list: memberProcedure.query(({ ctx }) => listMeetings(ctx.db, ctx.actor)),
-  create: memberProcedure.input(fields).mutation(async ({ ctx, input }) => {
-    const row = await createMeeting(ctx.db, ctx.actor, input);
-    return { id: row.id, code: row.code };
-  }),
+  create: memberProcedure
+    .input(fields.extend({ id: z.uuid().optional() }))
+    .mutation(async ({ ctx, input: { id, ...values } }) => {
+      const row = await createMeeting(ctx.db, ctx.actor, values, id);
+      return { id: row.id, code: row.code };
+    }),
   update: memberProcedure
     .input(fields.extend({ id: z.uuid() }))
     .mutation(({ ctx, input: { id, ...values } }) =>

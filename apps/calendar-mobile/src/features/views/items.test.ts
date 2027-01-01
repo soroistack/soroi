@@ -30,6 +30,9 @@ function occurrence(changes: Partial<Occurrence>): Occurrence {
     allDay: false,
     repeat: "none",
     repeatUntil: null,
+    repeatEvery: 1,
+    repeatWeekdays: [],
+    repeatCount: null,
     location: "",
     notes: "",
     seriesStart: start,
@@ -44,6 +47,7 @@ const empty: Agenda = {
   occurrences: [],
   tasks: [],
   overdue: [],
+  undated: [],
   today: "2026-12-05",
   holidays: [],
 };
@@ -123,6 +127,7 @@ describe("itemsByDay", () => {
         },
       ],
       overdue: [],
+      undated: [],
       today: "2026-12-05",
       holidays: [{ date: "2026-12-03", name: "Test day", localName: "Test" }],
     };

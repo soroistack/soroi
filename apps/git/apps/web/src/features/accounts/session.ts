@@ -13,7 +13,9 @@ import {
 } from "~/features/accounts/server/service";
 import {
   accountUrl,
+  markGitOpened,
   soroi,
+  soroiFirstOpen,
   soroiPinnedApps,
   soroiWorkspaceIdOf,
 } from "~/features/accounts/server/soroi";
@@ -34,19 +36,22 @@ const suiteLinks = (): SuiteLinks | null =>
 
 // What the shell needs on every page: who is logged in, their workspaces and the instance name.
 export const getShell = createServerFn({ method: "GET" }).handler(async () => {
-  const { viewer, activeWorkspace } =
+  const { viewer, activeWorkspace, recentSignIn } =
     await sessionFromHeaders(getRequestHeaders());
-  const [workspaces, pinnedApps] = viewer
+  const [workspaces, pinnedApps, firstOpen] = viewer
     ? await Promise.all([
         listWorkspaces(viewer),
         suiteMode ? soroiPinnedApps(viewer.id) : [],
+        suiteMode ? soroiFirstOpen(viewer.id) : false,
       ])
-    : [[], []];
+    : [[], [], false];
   return {
     viewer,
+    recentSignIn,
     workspaces,
     activeWorkspace,
     pinnedApps,
+    firstOpen,
     instanceName: env.PLAINGIT_NAME,
     baseUrl: env.PLAINGIT_URL,
     suite: suiteLinks(),
@@ -78,6 +83,13 @@ export const getSignupState = createServerFn({ method: "GET" }).handler(
       allowed: await signupAllowed(),
       providers: loginProviders.map((p) => ({ id: p.id, name: p.name })),
     };
+  },
+);
+
+export const finishIntro = createServerFn({ method: "POST" }).handler(
+  async () => {
+    const viewer = await viewerFromHeaders(getRequestHeaders());
+    if (viewer) await markGitOpened(viewer.id);
   },
 );
 

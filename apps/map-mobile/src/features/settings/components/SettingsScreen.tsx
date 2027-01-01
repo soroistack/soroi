@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FeedbackForm } from "~/features/feedback/components/FeedbackForm";
 import { updateSettings, useSettings } from "~/features/settings/settings";
 import { fonts, useColors } from "~/features/theme/theme";
 import { PressScale } from "~/features/ui/components/PressScale";
@@ -27,6 +28,8 @@ export function SettingsScreen() {
 
   return (
     <ScrollView
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
       style={{ backgroundColor: colors.canvas }}
       contentContainerStyle={[
         styles.content,
@@ -42,6 +45,37 @@ export function SettingsScreen() {
           <Feather name="arrow-left" size={22} color={colors.fgMuted} />
         </PressScale>
         <Text style={[styles.title, { color: colors.fg }]}>Settings</Text>
+      </View>
+
+      <View style={row}>
+        <View style={styles.texts}>
+          <Text style={label}>Traffic</Text>
+          <Text style={hint}>
+            Slow roads in orange, jams in red. Tallinn only, measured from
+            moving buses.
+          </Text>
+        </View>
+        <Switch
+          value={settings.layers.traffic}
+          onValueChange={(traffic) =>
+            updateSettings({ layers: { ...settings.layers, traffic } })
+          }
+        />
+      </View>
+
+      <View style={row}>
+        <View style={styles.texts}>
+          <Text style={label}>Buses and trams</Text>
+          <Text style={hint}>
+            Where each one is now, with its line number. Tallinn only.
+          </Text>
+        </View>
+        <Switch
+          value={settings.layers.buses}
+          onValueChange={(buses) =>
+            updateSettings({ layers: { ...settings.layers, buses } })
+          }
+        />
       </View>
 
       <View style={row}>
@@ -120,6 +154,11 @@ export function SettingsScreen() {
           ]}
         />
         <Text style={hint}>Restart the app after you change it.</Text>
+      </View>
+
+      <View style={[row, styles.column]}>
+        <Text style={label}>Feedback</Text>
+        <FeedbackForm />
       </View>
     </ScrollView>
   );

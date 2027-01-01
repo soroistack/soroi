@@ -27,7 +27,7 @@ function json(body: unknown, status = 200) {
 
 // Issues made with a key show the person who made the key as the creator.
 // When that person is gone, the workspace owner stands in.
-async function creatorOf(key: {
+export async function creatorOf(key: {
   workspaceId: string;
   createdBy: string | null;
 }) {

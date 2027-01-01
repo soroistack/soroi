@@ -14,7 +14,7 @@ import {
 import { DomainOrder } from "~/features/domains/server/schema";
 import { getStoredPlan } from "~/features/operations/server/service";
 
-// Older than a plan lives (15 minutes), with room for a slow execute.
+// The browser pays right before it confirms, so an hour leaves room for a slow execute.
 const GRACE_MS = 60 * 60 * 1000;
 const LIVE_PLAN_STATUSES = new Set(["pending", "approved", "executing"]);
 

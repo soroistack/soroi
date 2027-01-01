@@ -49,7 +49,7 @@ export const serverEnvSchema = z.object({
   // only the hard-coded superadmin (features/accounts/server/superadmin.ts) opens /admin.
   OPERATOR_EMAILS: commaList,
   RESEND_API_KEY: z.string().default(""),
-  EMAIL_FROM: z.string().default("Soroi Deploy <hello@dokkr.dev>"),
+  EMAIL_FROM: z.string().default("Soroi Deploy <no-reply@soroi.dev>"),
   HETZNER_API_BASE: z.string().default(""),
   // How often the resource mirror lists every Hetzner project. Each run costs about 13 requests per project.
   RESOURCE_SYNC_INTERVAL_MS: optionalNumber.pipe(
@@ -169,8 +169,6 @@ export const serverEnvSchema = z.object({
   APP_BUCKETS_S3_SECRET_KEY: z.string().default(""),
   // Development only: one endpoint for every location, e.g. `pnpm s3:fake` on http://localhost:4020.
   APP_BUCKETS_S3_DEV_ENDPOINT: z.string().default(""),
-  // Server error reports. Used only when APP_ENV is production. Empty turns Sentry off.
-  SENTRY_DSN: z.string().default(""),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -248,6 +246,15 @@ export function productionEnvProblems(env: ServerEnv) {
     env.SOROI_DOMAIN !== "localhost" &&
       !env.SOROI_DOMAIN.endsWith(".localhost"),
     "SOROI_DOMAIN must be the public suite domain, e.g. soroi.dev.",
+  );
+
+  need(
+    env.OPERATOR_EMAILS.length > 0,
+    "OPERATOR_EMAILS must be set: security alerts go to these addresses.",
+  );
+  need(
+    env.RESEND_API_KEY !== "",
+    "RESEND_API_KEY must be set: security alerts go through it.",
   );
 
   // Fakes and dev-only switches.
@@ -372,10 +379,6 @@ export function productionEnvProblems(env: ServerEnv) {
     env.APP_BUCKETS_S3_ACCESS_KEY === "" ||
       env.APP_BUCKETS_S3_ACCESS_KEY !== env.OFFSITE_S3_ACCESS_KEY,
     "APP_BUCKETS_S3_ACCESS_KEY must not be the backup key: app servers receive it.",
-  );
-  need(
-    env.SENTRY_DSN === "" || isHttpsUrl(env.SENTRY_DSN),
-    "SENTRY_DSN must be an https URL or empty.",
   );
   return problems;
 }

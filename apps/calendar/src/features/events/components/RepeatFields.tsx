@@ -180,7 +180,7 @@ export function RepeatFields({
                 min={form.startDate}
                 value={form.repeatUntil}
                 onChange={(day) => set({ repeatUntil: day })}
-                className="w-44"
+                className="w-full sm:w-44"
               />
             ) : null}
             {form.repeatEnds === "after" ? (

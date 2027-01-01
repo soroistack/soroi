@@ -10,6 +10,7 @@ export function NewAlbumButton() {
   const trpc = useTRPC();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [id, setId] = useState("");
   const [title, setTitle] = useState("");
   const create = useMutation(
     trpc.albums.create.mutationOptions({
@@ -20,7 +21,14 @@ export function NewAlbumButton() {
   );
   return (
     <>
-      <Button variant="primary" size="sm" onClick={() => setOpen(true)}>
+      <Button
+        variant="primary"
+        size="sm"
+        onClick={() => {
+          setId(crypto.randomUUID());
+          setOpen(true);
+        }}
+      >
         <Plus />
         New album
       </Button>
@@ -30,7 +38,7 @@ export function NewAlbumButton() {
             className="flex flex-col gap-4"
             onSubmit={(event) => {
               event.preventDefault();
-              create.mutate({ title });
+              create.mutate({ id, title });
             }}
           >
             <TextField

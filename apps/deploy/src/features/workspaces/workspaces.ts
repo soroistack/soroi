@@ -19,10 +19,10 @@ export function canManageWorkspace(role: WorkspaceRole) {
 // Why a request cannot act on a workspace. The UI shows a page for each.
 export type WorkspaceRefusal = "no_workspace" | "not_member" | "not_enabled";
 
-// How strict approvals are in a workspace, least strict first. The owner picks one in Settings.
+// How strict approvals are in a workspace, least strict first. An owner or admin picks one in Settings.
 export const APPROVAL_LEVELS = ["all", "all_2fa"] as const;
 export type ApprovalLevel = (typeof APPROVAL_LEVELS)[number];
-export const DEFAULT_APPROVAL_LEVEL: ApprovalLevel = "all";
+export const DEFAULT_APPROVAL_LEVEL: ApprovalLevel = "all_2fa";
 
 export const APPROVAL_LEVEL_TEXT: Record<
   ApprovalLevel,
@@ -39,7 +39,3 @@ export const APPROVAL_LEVEL_TEXT: Record<
       "Like All, and every approval asks for your 2FA code in Soroi Account.",
   },
 };
-
-export function canSetApprovalLevel(role: WorkspaceRole) {
-  return role === "owner";
-}

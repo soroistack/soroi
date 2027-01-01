@@ -43,7 +43,7 @@ export function SharesList({
             key={row.id}
             className="flex flex-wrap items-center gap-3 py-2.5 text-sm"
           >
-            <span className="min-w-0 flex-1 truncate font-medium">
+            <span className="min-w-full flex-1 truncate font-medium sm:min-w-0">
               {names.get(row.itemId) ?? "A deleted item"}
             </span>
             <span className="text-fg-muted text-caption">

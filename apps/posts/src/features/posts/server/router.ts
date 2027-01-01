@@ -75,7 +75,7 @@ export const postsRouter = createTRPCRouter({
 
   // Creates an empty post. Designs come from the team's agent over MCP, or from a layout by hand.
   create: memberProcedure
-    .input(postFieldsSchema)
+    .input(postFieldsSchema.extend({ id: z.uuid().optional() }))
     .mutation(async ({ ctx, input }) => {
       await checkLanguage(ctx.db, ctx.workspace.id, input.languageId);
       const row = await createPost(ctx.db, {

@@ -1,4 +1,9 @@
-import { readPinnedApps, viewerColor } from "@soroi/suite";
+import {
+  markAppOpened,
+  readFirstOpen,
+  readPinnedApps,
+  viewerColor,
+} from "@soroi/suite";
 // Server functions. Pages import them. In the browser, the TanStack Start compiler turns each body into an RPC call.
 import { createServerFn } from "@tanstack/react-start";
 import { auth } from "~/platform/auth";
@@ -9,9 +14,10 @@ export const getSession = createServerFn().handler(async () => {
   const user = await auth.user();
   if (!user) return null;
   const current = await auth.workspaces.current();
-  const [color, pinnedApps] = await Promise.all([
+  const [color, pinnedApps, firstOpen] = await Promise.all([
     viewerColor(auth.workspaces, current?.workspace.id, user.id),
     readPinnedApps(pool, user.id),
+    readFirstOpen(pool, user.id, "map"),
   ]);
   return {
     user: {
@@ -20,6 +26,7 @@ export const getSession = createServerFn().handler(async () => {
       name: user.name,
       color,
       pinnedApps,
+      firstOpen,
     },
   };
 });
@@ -37,4 +44,11 @@ export const sessionQuery = {
 
 export const signOut = createServerFn({ method: "POST" }).handler(() =>
   auth.signOut(),
+);
+
+export const finishIntro = createServerFn({ method: "POST" }).handler(
+  async () => {
+    const user = await auth.user();
+    if (user) await markAppOpened(pool, user.id, "map");
+  },
 );
