@@ -629,8 +629,8 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           ? [...changes, "Takes effect with the next deploy"]
           : changes,
         destructive: false,
-        sensitive: changesWhatRuns(app, input)
-          ? "Changing the branch or a command of an app needs approval in Soroi Deploy."
+        sensitive: changesWhatRunsOrListens(app, input)
+          ? "Changing the branch, a command or the public ports of an app needs approval in Soroi Deploy."
           : undefined,
         paid: false,
         cost: FREE,
@@ -987,9 +987,12 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           "Takes effect with the next deploy",
         ],
         destructive: false,
-        sensitive: input.keys.some(runsCode)
-          ? "Setting a variable that can run code needs approval in Soroi Deploy."
-          : undefined,
+        sensitive:
+          replaced.length > 0
+            ? "Replacing a variable needs approval in Soroi Deploy."
+            : input.keys.some((key) => runsCode(key) || looksSecret(key))
+              ? "Setting a secret or a variable that can run code needs approval in Soroi Deploy."
+              : undefined,
         paid: false,
         cost: FREE,
         subject: subjectOf(app),
@@ -1016,7 +1019,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
   const unsetEnv = defineOperation({
     name: "app.unset_env",
     description:
-      "Removes environment variables from an app. Free. Takes effect with the next deploy.",
+      "Removes environment variables from an app. Needs approval. Free. Takes effect with the next deploy.",
     input: unsetEnvInput,
     plan: async ({ db, workspace }, input) => {
       const app = await idleApp(db, workspace.id, input.appId);
@@ -1037,6 +1040,7 @@ export function createAppOperations(deps: AppDeps = defaultCloudDeps) {
           "Takes effect with the next deploy",
         ],
         destructive: false,
+        sensitive: "Removing a variable needs approval in Soroi Deploy.",
         paid: false,
         cost: FREE,
         subject: subjectOf(app),
@@ -1771,13 +1775,13 @@ function settingChanges(
 }
 
 // The branch, the commands and the build settings decide what runs with the app's secrets.
-function changesWhatRuns(
+function changesWhatRunsOrListens(
   app: AppRow,
   input: z.output<typeof updateAppSettingsInput>,
 ) {
-  const { branch, releaseCommand, build } = input;
+  const { appId, branch, releaseCommand, build, publicPorts } = input;
   return (
-    settingChanges(app, { appId: input.appId, branch, releaseCommand, build })
+    settingChanges(app, { appId, branch, releaseCommand, build, publicPorts })
       .length > 0
   );
 }
@@ -1799,6 +1803,13 @@ function runsCode(key: string) {
       "ENV",
       "PATH",
     ].includes(key)
+  );
+}
+
+function looksSecret(key: string) {
+  return (
+    /SECRET|KEY|TOKEN|PASS|CREDENTIAL/.test(key) ||
+    /(DATABASE|POSTGRES|PG|MYSQL|MARIADB|REDIS|MONGO|DB).*_UR[LI]$/.test(key)
   );
 }
 

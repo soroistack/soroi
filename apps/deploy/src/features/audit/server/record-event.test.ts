@@ -110,6 +110,43 @@ describe("security alerts", () => {
     ).toBeNull();
   });
 
+  it("alerts on a guarded env, DNS or database change, not on a new plain one", () => {
+    const guarded = (operation: string) => {
+      const row = executed("user", operation);
+      return { ...row, details: { ...row.details, sensitive: "Why" } };
+    };
+    for (const [operation, title] of [
+      ["app.set_env", "Environment variables changed"],
+      ["dns_record.set", "DNS record changed"],
+      ["database.set_public_access", "Database opened to the internet"],
+    ] as const) {
+      expect(alertTitle(guarded(operation))).toBe(title);
+      expect(alertTitle(executed("user", operation))).toBeNull();
+    }
+    expect(alertTitle(guarded("app.update_settings"))).toBeNull();
+  });
+
+  it("names the old and new approval level", () => {
+    const text = JSON.stringify(
+      alertEmail(
+        {
+          actorType: "user",
+          actorId: "u1",
+          type: "workspace.approval_level_changed",
+          subjectType: "workspace",
+          subjectLabel: "Kaarel",
+          details: { from: "all_2fa", to: "all" },
+        },
+        "Approval level changed",
+        { ...NO_CONTEXT, personName: "Kaarel" },
+        at,
+        base,
+      ).body,
+    );
+    expect(text).toContain('["Before","All + 2FA"]');
+    expect(text).toContain('["Now","All"]');
+  });
+
   it("alerts only on SSH logins with a reason", () => {
     const login = {
       actorType: "system" as const,

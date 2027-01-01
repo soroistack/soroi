@@ -16,9 +16,13 @@ const ALERT_EVENTS: Partial<Record<AuditEventType, string>> = {
   "app.deploy_token_created": "Deploy token created",
   "app.ci_token_created": "CI token created",
   "offsite.copies_failed": "Nightly backup failed",
+  "database.credentials_revealed": "Database password revealed",
+  "workspace.approval_level_changed": "Approval level changed",
+  "git.connected": "Git account connected",
 };
 
-// Executed operations that add a way into a server or an app.
+// Executed operations that add a way into a server or an app, or change what it runs, its
+// secrets or where its domain points.
 const ALERT_OPERATIONS: Record<string, string> = {
   "app.connect_ci": "Deploy token created",
   "ssh_key.create": "SSH key added",
@@ -28,6 +32,19 @@ const ALERT_OPERATIONS: Record<string, string> = {
   "firewall.remove": "Firewall removed from a server",
   "firewall.delete": "Firewall deleted",
   "server.create": "Server added",
+  "app.unset_env": "Environment variables removed",
+  "app.change_source": "App source changed",
+  "dns_record.delete": "DNS record deleted",
+  "zone.import": "DNS records replaced",
+  "zone.delete": "DNS zone deleted",
+  "app.rotate_database_password": "Database password changed",
+  "database.rotate_password": "Database password changed",
+};
+
+const SENSITIVE_ALERT_OPERATIONS: Record<string, string> = {
+  "app.set_env": "Environment variables changed",
+  "dns_record.set": "DNS record changed",
+  "database.set_public_access": "Database opened to the internet",
 };
 
 export function alertTitle(row: AuditRow) {
@@ -38,9 +55,13 @@ export function alertTitle(row: AuditRow) {
   }
   if (row.type !== "operation.executed") return ALERT_EVENTS[row.type] ?? null;
   const operation = row.details?.operation;
-  return typeof operation === "string"
-    ? (ALERT_OPERATIONS[operation] ?? null)
-    : null;
+  if (typeof operation !== "string") return null;
+  return (
+    ALERT_OPERATIONS[operation] ??
+    (row.details?.sensitive
+      ? (SENSITIVE_ALERT_OPERATIONS[operation] ?? null)
+      : null)
+  );
 }
 
 async function deliver(due: { row: AuditRow; title: string }[], at: Date) {

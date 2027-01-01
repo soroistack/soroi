@@ -275,16 +275,16 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
     const asOwner = modules.createCaller(
       contextFor(owner, { active: owner.workspaceId }),
     );
-    expect((await asOwner.me()).current.approvalLevel).toBe("all");
+    expect((await asOwner.me()).current.approvalLevel).toBe("all_2fa");
 
     await expect(
       modules
         .createCaller(contextFor(admin, { active: owner.workspaceId }))
-        .setApprovalLevel({ level: "all_2fa" }),
+        .setApprovalLevel({ level: "all" }),
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
 
-    await asOwner.setApprovalLevel({ level: "all_2fa" });
-    expect((await asOwner.me()).current.approvalLevel).toBe("all_2fa");
+    await asOwner.setApprovalLevel({ level: "all" });
+    expect((await asOwner.me()).current.approvalLevel).toBe("all");
     const events = await modules.db
       .select()
       .from(modules.AuditEvent)
@@ -294,7 +294,7 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
     expect(events).toEqual([
       expect.objectContaining({
         type: "workspace.approval_level_changed",
-        details: { from: "all", to: "all_2fa" },
+        details: { from: "all_2fa", to: "all" },
       }),
     ]);
   });
@@ -316,11 +316,13 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
         contextFor(owner, { active: owner.workspaceId, sessionId, reauthAt }),
       ).things.confirm();
 
+    const asOwner = modules.createCaller(
+      contextFor(owner, { active: owner.workspaceId }),
+    );
+    await asOwner.setApprovalLevel({ level: "all" });
     expect(await confirmAs(null)).toBe("done");
 
-    await modules
-      .createCaller(contextFor(owner, { active: owner.workspaceId }))
-      .setApprovalLevel({ level: "all_2fa" });
+    await asOwner.setApprovalLevel({ level: "all_2fa" });
     await expect(confirmAs(null)).rejects.toMatchObject({
       code: "PRECONDITION_FAILED",
     });

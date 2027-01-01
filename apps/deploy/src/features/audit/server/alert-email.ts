@@ -6,6 +6,10 @@ import { accountUrl } from "~/features/accounts/accounts";
 import { formatMonthlyCents, formatUtc } from "~/features/approvals/approvals";
 import { formatDuration } from "~/features/apps/components/app-status";
 import { parseMcpAuditLabel } from "~/features/audit/audit";
+import {
+  APPROVAL_LEVEL_TEXT,
+  APPROVAL_LEVELS,
+} from "~/features/workspaces/workspaces";
 
 export type AuditRow = typeof AuditEvent.$inferInsert;
 
@@ -40,6 +44,11 @@ export const NO_CONTEXT: AlertContext = {
 function detail(row: AuditRow, key: string) {
   const value = row.details?.[key];
   return typeof value === "string" ? value : null;
+}
+
+function approvalLevelLabel(row: AuditRow, key: "from" | "to") {
+  const level = APPROVAL_LEVELS.find((entry) => entry === detail(row, key));
+  return level ? APPROVAL_LEVEL_TEXT[level].label : null;
 }
 
 function detailList(row: AuditRow, key: string) {
@@ -298,6 +307,35 @@ export function alertEmail(
           ...appList("It can deploy these apps:"),
           facts([]),
           { button: "Open the CI tokens", url: page("/settings") },
+        ];
+      case "database.credentials_revealed":
+        return [
+          `${who} opened the password of the database role ${detail(row, "role")}.`,
+          facts([]),
+          "Not you? Rotate the password now, then sign out the other sessions.",
+          {
+            button: "Open the database",
+            url: page(
+              row.subjectType === "app"
+                ? `/apps/${row.subjectId}?tab=database`
+                : `/databases/${row.subjectId}`,
+            ),
+          },
+        ];
+      case "workspace.approval_level_changed":
+        return [
+          `${who} changed how changes are approved in this workspace.`,
+          facts([
+            ["Before", approvalLevelLabel(row, "from")],
+            ["Now", approvalLevelLabel(row, "to")],
+          ]),
+          { button: "Open the settings", url: page("/settings") },
+        ];
+      case "git.connected":
+        return [
+          `${who} connected a git account. Apps can now deploy code from it.`,
+          facts([["Account", row.subjectLabel]]),
+          { button: "Open the apps", url: page("/apps") },
         ];
       case "offsite.copies_failed":
         return [
