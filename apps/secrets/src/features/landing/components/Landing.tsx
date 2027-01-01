@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -108,17 +109,17 @@ export function Landing() {
             <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
               Logins with their 2FA codes, notes, API keys and env files. Press
               ⌘K, type a name and hit Enter to copy one. The desktop app fills a
-              login when you ask. Your own AI agent can find an item and save
-              one, but it never gets a value back. What is new is under{" "}
-              <TrailLink to="changes">Changes</TrailLink>
+              login when you ask. Only the names, never the values, are open to{" "}
+              <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent back="Opened from Your vault" side="right" sheet={KeyTag} />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={KeyTag}
-          back={{ id: "app", label: "Opened from Your vault" }}
+          back={{ id: "mcp", label: "Opened from Your AI agent" }}
           side="left"
           text="What is new in Secrets, latest first."
           next={

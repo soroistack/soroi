@@ -138,7 +138,7 @@ export const demoSession: SessionData = {
     name: liis.name,
     color: "amber",
     pinnedApps: [],
-  firstOpen: false,
+    firstOpen: false,
   },
   workspace: CAFE,
   role: "owner",

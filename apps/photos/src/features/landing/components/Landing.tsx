@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -100,16 +101,21 @@ export function Landing() {
                 The files stay as you took them, RAW and video too, and a file
                 you upload twice is kept once. The desktop app for Linux and
                 macOS backs up whole folders. What is only for you goes behind a
-                password of its own. What is new is under{" "}
-                <TrailLink to="changes">Changes</TrailLink>
+                password of its own. Albums and labels you can leave to{" "}
+                <TrailLink to="mcp">your AI agent</TrailLink>
               </p>
             </div>
           </section>
+          <TrailAgent
+            back="Taken after All of them"
+            side="left"
+            sheet={PhotoPrint}
+          />
           <TrailPage
             id="changes"
             title="Changes"
             sheet={PhotoPrint}
-            back={{ id: "app", label: "Taken after All of them" }}
+            back={{ id: "mcp", label: "Taken after Your AI agent" }}
             side="right"
             text="What is new in Photos, latest first."
             next={

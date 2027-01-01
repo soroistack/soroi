@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -108,16 +109,21 @@ export function Landing() {
             <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
               By day, week or month, in the browser on a computer or a phone. A
               calendar from Google, Outlook or iCloud comes in with its iCal
-              link. What is new lies under{" "}
-              <TrailLink to="changes">Changes</TrailLink>
+              link. Busy week? Hand the planning to{" "}
+              <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent
+          back="Earlier: Your calendar"
+          side="right"
+          sheet={EventSheet}
+        />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={EventSheet}
-          back={{ id: "app", label: "Earlier: Your calendar" }}
+          back={{ id: "mcp", label: "Earlier: Your AI agent" }}
           side="left"
           text="What is new in Calendar, latest first."
           next={

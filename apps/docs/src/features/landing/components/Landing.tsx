@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -93,18 +94,22 @@ export function Landing() {
               <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
                 Everyone in your workspace can open and edit them, and every
                 change saves itself. On a phone the pages turn into one long
-                sheet. Your own AI agent can read and write them over MCP. The
-                app for Linux and macOS keeps them on your computer and needs no
-                account. What is new is under{" "}
-                <TrailLink to="changes">Changes</TrailLink>
+                sheet. The app for Linux and macOS keeps them on your computer
+                and needs no account. The next one can come from{" "}
+                <TrailLink to="mcp">your AI agent</TrailLink>
               </p>
             </div>
           </section>
+          <TrailAgent
+            back="Continued from Your documents"
+            side="left"
+            sheet={PaperSheet}
+          />
           <TrailPage
             id="changes"
             title="Changes"
             sheet={PaperSheet}
-            back={{ id: "app", label: "Continued from Your documents" }}
+            back={{ id: "mcp", label: "Continued from Your AI agent" }}
             side="right"
             text="What is new in Docs, latest first."
             next={

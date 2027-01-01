@@ -1,11 +1,13 @@
 import { appLogos } from "@soroi/suite";
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
   TrailPage,
   TrailSections,
 } from "@soroi/ui";
+import { Bot } from "lucide-react";
 import { DemoChat } from "~/features/landing/components/DemoChat";
 import { FamilyDemo } from "~/features/landing/components/FamilyDemo";
 import { HeroDemo } from "~/features/landing/components/HeroDemo";
@@ -131,18 +133,28 @@ export function Landing() {
               <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
                 The café on the computer, the family on the phone, both in the
                 browser. Press ⌘K to jump to a channel or a person, drop photos
-                and files into a message, and start a call from any chat. In the
-                workspace your own AI agent can read and post over MCP, and its
-                messages say so. What is new is under{" "}
-                <TrailLink to="changes">Changes</TrailLink>
+                and files into a message, and start a call from any chat. One
+                more can join the channel:{" "}
+                <TrailLink to="mcp">your AI agent</TrailLink>
               </p>
             </div>
           </section>
+          <TrailAgent
+            back="In reply to Your chat"
+            side="left"
+            sheet={MessageSheet}
+          >
+            <span className="chat-avatar">
+              <span className="bg-raised text-fg-muted grid size-10 place-items-center rounded-full">
+                <Bot aria-hidden className="size-5" />
+              </span>
+            </span>
+          </TrailAgent>
           <TrailPage
             id="changes"
             title="Changes"
             sheet={MessageSheet}
-            back={{ id: "app", label: "In reply to Your chat" }}
+            back={{ id: "mcp", label: "In reply to Your AI agent" }}
             side="right"
             text="What is new in Chat, latest first."
             next={

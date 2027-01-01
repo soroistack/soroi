@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -90,16 +91,21 @@ export function Landing() {
             <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
               A trip, a flat, the lunch at work. Add friends by name, no account
               needed, or invite them by e-mail to see it too. Download the whole
-              group as CSV. Your own AI agent can add bills over MCP. What is
-              new is under <TrailLink to="changes">Changes</TrailLink>
+              group as CSV. Too many bills? Give them to{" "}
+              <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent
+          back="Carried over from Your group"
+          side="left"
+          sheet={BillSheet}
+        />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={BillSheet}
-          back={{ id: "app", label: "Carried over from Your group" }}
+          back={{ id: "mcp", label: "Carried over from Your AI agent" }}
           side="right"
           text="What is new in Split, latest first."
           next={

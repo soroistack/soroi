@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -110,17 +111,17 @@ export function Landing() {
               Find an e-mail by its address or subject, or show only the ones
               that bounced. Every app gets its own API key, so you can revoke
               one without the others. The content of an e-mail is deleted after
-              30 days. Your own AI agent can read the log over MCP, but never
-              the content. What is new is under{" "}
-              <TrailLink to="changes">Changes</TrailLink>
+              30 days. To find out why one bounced, ask{" "}
+              <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent back="From: One log" side="right" sheet={EnvelopeSheet} />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={EnvelopeSheet}
-          back={{ id: "app", label: "From: One log" }}
+          back={{ id: "mcp", label: "From: Your AI agent" }}
           side="left"
           text="What is new in Send, latest first."
           next={

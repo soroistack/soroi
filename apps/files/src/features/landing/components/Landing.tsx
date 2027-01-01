@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -91,17 +92,18 @@ export function Landing() {
             <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
               Private until you share them, with a link or with people in your
               workspace. ⌘K finds any of them by name. A whole folder comes out
-              as one zip, and what you delete waits 30 days in the trash. Your
-              own AI agent can work with them over MCP. What is new is in{" "}
-              <TrailLink to="changes">Changes</TrailLink>
+              as one zip, and what you delete waits 30 days in the trash. The
+              sorting you can leave to{" "}
+              <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent back="Up to Your files" side="left" sheet={FolderSheet} />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={FolderSheet}
-          back={{ id: "app", label: "Up to Your files" }}
+          back={{ id: "mcp", label: "Up to Your AI agent" }}
           side="right"
           text="What is new in Files, latest first."
           next={

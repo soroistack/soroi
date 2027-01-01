@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -73,11 +74,25 @@ export function Landing() {
               <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
                 Click a row to see every change of that text, word by word. Show
                 only what is missing or out of sync, or paste rows from a
-                spreadsheet. Texts for the next release wait on a branch. What
-                is new is under <TrailLink to="changes">Changes</TrailLink>
+                spreadsheet. Texts for the next release wait on a branch. The
+                empty cells you can leave to{" "}
+                <TrailLink to="mcp">your AI agent</TrailLink>
               </p>
             </div>
           </section>
+          <SectionLanguage.Provider
+            value={{
+              sheetKey: "landing.your_ai_agent",
+              locale: "en",
+              onPick: null,
+            }}
+          >
+            <TrailAgent
+              back="Row above: Your sheet"
+              side="left"
+              sheet={KeySheet}
+            />
+          </SectionLanguage.Provider>
           <SectionLanguage.Provider
             value={{ sheetKey: "landing.changes", locale: "en", onPick: null }}
           >
@@ -85,7 +100,7 @@ export function Landing() {
               id="changes"
               title="Changes"
               sheet={KeySheet}
-              back={{ id: "app", label: "Row above: Your sheet" }}
+              back={{ id: "mcp", label: "Row above: Your AI agent" }}
               side="right"
               text="What is new in Translate, latest first."
               next={

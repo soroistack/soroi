@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -25,6 +26,7 @@ const named =
 const AroundFrame = named("Look around");
 const PointFrame = named("Point at it");
 const AgentFrame = named("Tell your agent");
+const AnyAppFrame = named("Your AI agent");
 const ChangesFrame = named("Changes");
 
 export function Landing() {
@@ -103,16 +105,17 @@ export function Landing() {
               Up to 24 screens, in rows by section. Give a friend with a Soroi
               account an edit link, and their agent can push to the same board.
               Turn a link off and it stops working, also for the people who came
-              in with it. What is new is under{" "}
-              <TrailLink to="changes">Changes</TrailLink>
+              in with it. The one who draws it all is{" "}
+              <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent back="Next to The board" side="left" sheet={AnyAppFrame} />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={ChangesFrame}
-          back={{ id: "app", label: "Next to The board" }}
+          back={{ id: "mcp", label: "Next to Your AI agent" }}
           side="right"
           text="What is new in Design, latest first."
           next={

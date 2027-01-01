@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -92,17 +93,21 @@ export function Landing() {
               This one holds the costs of a trip. Everyone in the workspace
               edits the same sheet and sees the others' changes within seconds.
               In the browser, or as an app for Linux and macOS that keeps your
-              sheets on your computer and needs no account. Your own AI agent
-              can read and fill them over MCP. What is new is under{" "}
-              <TrailLink to="changes">Changes</TrailLink>
+              sheets on your computer and needs no account. The typing you can
+              leave to <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent
+          back="Above: The whole sheet"
+          side="left"
+          sheet={CellSheet}
+        />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={CellSheet}
-          back={{ id: "app", label: "Above: The whole sheet" }}
+          back={{ id: "mcp", label: "Above: Your AI agent" }}
           side="right"
           text="What is new in Sheets, latest first."
           next={

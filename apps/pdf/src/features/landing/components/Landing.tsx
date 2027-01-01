@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -90,18 +91,22 @@ export function Landing() {
             </h2>
             <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
               Everyone in the workspace opens the same files. Add a note, join
-              two PDFs, split a few pages out, or print after all. Your own AI
-              agent can read, mark and fill them in over MCP. There is also an
-              app for Linux and macOS that needs no account. What is new is
-              under <TrailLink to="changes">Changes</TrailLink>
+              two PDFs, split a few pages out, or print after all. There is also
+              an app for Linux and macOS that needs no account. Long form? Give
+              it to <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent
+          back="Page before: Your PDFs"
+          side="left"
+          sheet={PageSheet}
+        />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={PageSheet}
-          back={{ id: "app", label: "Page before: Your PDFs" }}
+          back={{ id: "mcp", label: "Page before: Your AI agent" }}
           side="right"
           text="What is new in PDF, latest first."
           next={

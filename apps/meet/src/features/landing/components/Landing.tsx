@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -96,16 +97,21 @@ export function Landing() {
             <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
               Planned ones come first, and a meeting with people in it says how
               many. Every meeting keeps its link, so one link can do for every
-              Sunday. Your own AI agent can make a link for you over MCP. What
-              is new is under <TrailLink to="changes">Changes</TrailLink>
+              Sunday. The link can also come from{" "}
+              <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent
+          back="Joined from Your meetings"
+          side="left"
+          sheet={TileSheet}
+        />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={TileSheet}
-          back={{ id: "app", label: "Joined from Your meetings" }}
+          back={{ id: "mcp", label: "Joined from Your AI agent" }}
           side="right"
           text="What is new in Meet, latest first."
           next={

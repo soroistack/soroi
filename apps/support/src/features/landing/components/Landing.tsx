@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -94,17 +95,17 @@ export function Landing() {
               <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
                 Everyone in the workspace sees the same questions and who has
                 taken them. The inbox has an e-mail address of its own, so
-                forward your support address to it. Your own AI agent can read
-                the questions and answer them over MCP. What is new is under{" "}
-                <TrailLink to="changes">Changes</TrailLink>
+                forward your support address to it. The easy questions can go to{" "}
+                <TrailLink to="mcp">your AI agent</TrailLink>
               </p>
             </div>
           </section>
+          <TrailAgent back="Re: One inbox" side="left" sheet={TeamSheet} />
           <TrailPage
             id="changes"
             title="Changes"
             sheet={TeamSheet}
-            back={{ id: "app", label: "Re: One inbox" }}
+            back={{ id: "mcp", label: "Re: Your AI agent" }}
             side="right"
             text="What is new in Support, latest first."
             next={

@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -91,17 +92,21 @@ export function Landing() {
             <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
               Every site with 90 days of history, and the errors of every app
               one tab away. SDKs for JavaScript, PHP, Python and Rust, and one
-              JSON request from anything else. Your own AI agent can read it
-              all, post the updates and draft the postmortem over MCP. What is
-              new is under <TrailLink to="changes">Changes</TrailLink>
+              JSON request from anything else. The fix can come from{" "}
+              <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent
+          back="Last check: One screen"
+          side="left"
+          sheet={MonitorSheet}
+        />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={MonitorSheet}
-          back={{ id: "app", label: "Last check: One screen" }}
+          back={{ id: "mcp", label: "Last check: Your AI agent" }}
           side="right"
           text="What is new in Monitor, latest first."
           next={

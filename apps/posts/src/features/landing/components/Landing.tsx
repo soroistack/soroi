@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -111,16 +112,21 @@ export function Landing() {
             <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
               Everyone in the workspace sees and edits them. Undo still works
               tomorrow, on your agent's changes too. Each channel gets its own
-              tracked link. What is new is under{" "}
-              <TrailLink to="changes">Changes</TrailLink>
+              tracked link. The designs come from{" "}
+              <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent
+          back="Step back to Your posts"
+          side="right"
+          sheet={ArtboardSheet}
+        />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={ArtboardSheet}
-          back={{ id: "app", label: "Step back to Your posts" }}
+          back={{ id: "mcp", label: "Step back to Your AI agent" }}
           side="left"
           text="What is new in Posts, latest first."
           next={

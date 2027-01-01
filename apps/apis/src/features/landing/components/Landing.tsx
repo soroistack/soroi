@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -107,16 +108,21 @@ export function Landing() {
             <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
               Inside the workspace every endpoint also has its test cases, the
               line in the code and every server from local to live. New
-              teammates get it with their login. What is new is under{" "}
-              <TrailLink to="changes">Changes</TrailLink>
+              teammates get it with their login. The docs write themselves with{" "}
+              <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent
+          back="From: The whole picture"
+          side="right"
+          sheet={TabSheet}
+        />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={TabSheet}
-          back={{ id: "app", label: "From: The whole picture" }}
+          back={{ id: "mcp", label: "From: Your AI agent" }}
           side="left"
           text="What is new in APIs, latest first."
           next={
