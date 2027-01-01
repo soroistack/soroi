@@ -112,6 +112,7 @@ export const trip: GroupData = {
   name: "Weekend on Hiiumaa",
   currency: "EUR",
   updatedAt: new Date("2026-12-12T18:00:00Z"),
+  askToJoin: false,
   people,
   entries: [],
   balances: [],

@@ -126,6 +126,22 @@ describe("inbox", () => {
       updateInbox(db, workspaceId, { emailName: other.emailName }),
     ).rejects.toThrow(/taken/);
   });
+
+  it("gives no workspace a reserved e-mail name", async () => {
+    await expect(
+      updateInbox(db, workspaceId, { emailName: "Postmaster" }),
+    ).rejects.toThrow(/reserved/);
+    const reserved = randomUUID();
+    await db.execute(
+      sql`insert into auth.workspaces (id, name) values (${reserved}, 'Security')`,
+    );
+    const made = await ensureInbox(db, reserved, null);
+    expect(made.emailName).toMatch(/^security-.+/);
+    await db.execute(
+      sql`delete from support.inbox where workspace_id = ${reserved}`,
+    );
+    await db.execute(sql`delete from auth.workspaces where id = ${reserved}`);
+  });
 });
 
 describe("chat widget", () => {

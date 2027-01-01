@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
   authenticateOverlay,
@@ -8,10 +9,14 @@ import { resetDatabase, seedProject } from "~/platform/test-database";
 
 let projectId = "";
 let userId = "";
+let workspaceId = "";
 
 beforeEach(async () => {
   await resetDatabase();
-  ({ projectId, userId } = await seedProject());
+  ({ projectId, userId, workspaceId } = await seedProject());
+  await db.execute(
+    sql`insert into auth.members (workspace_id, user_id, role) values (${workspaceId}, ${userId}, 'member')`,
+  );
 });
 
 afterAll(() => pool.end());
@@ -58,6 +63,20 @@ describe("overlay grants", () => {
     expect(
       await authenticateOverlay(db, request(token, origin), tooLate),
     ).toBeNull();
+  });
+
+  it("end when the person leaves the workspace", async () => {
+    const origin = "https://staging.shop.test";
+    const { token } = await createOverlayGrant(db, {
+      projectId,
+      userId,
+      origin,
+    });
+    expect(
+      await authenticateOverlay(db, request(token, origin)),
+    ).not.toBeNull();
+    await db.execute(sql`delete from auth.members where user_id = ${userId}`);
+    expect(await authenticateOverlay(db, request(token, origin))).toBeNull();
   });
 
   it("refuse API tokens and unknown tokens", async () => {
