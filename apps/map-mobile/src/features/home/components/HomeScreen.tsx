@@ -69,6 +69,7 @@ export function HomeScreen() {
             kind: "point",
             address: near?.address ?? "",
             area: near?.area ?? "",
+            postal: near?.postal,
             position: event.position,
           },
         }),
