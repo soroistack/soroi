@@ -23,20 +23,21 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
     <TrailHero
       title={
         <>
-          See where the <TrailWord>page</TrailWord> ends
+          <TrailWord>Write</TrailWord> offers and contracts
         </>
       }
-      lead="Write offers, letters and contracts on real A4 pages. Open a Word file, and send one back."
+      lead="Type on real A4 pages, in the browser. Open the Word files people send you, and send back Word or PDF."
       signInHref={signInHref}
       shown={["hub", second ? "second" : "", ...files]}
     >
       <div
         ref={stage}
         role="img"
-        aria-label="An offer is written on an A4 page. When the page is full, the next heading moves to page two. Then the offer is saved as a Word file and as a PDF."
+        aria-label="An offer is written on A4 pages, with a table of prices, a list and a drawing. Then it is saved as a Word file and as a PDF."
         className="docs-desk"
       >
-        <div id="hub" data-sheet="hub" className="docs-first">
+        <div id="hub" className="docs-first">
+          <span data-sheet="hub" className="docs-heading" />
           <HeroPage
             doc={scene.first}
             number={second ? 1 : null}

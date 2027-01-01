@@ -49,20 +49,20 @@ function buildFrames() {
       show({ first: doc(...top, build(value.slice(0, end))) }, ms);
   }
 
-  show({}, 700);
+  show({}, 500);
   show({ saving: true }, 0);
-  type(p, offer.heading, 1, 42);
-  show({}, 260);
+  type(p, offer.heading, 2, 50);
+  show({}, 200);
   top.push(h(1, offer.heading));
-  show({ first: doc(...top), block: "h1" }, 700);
-  type(p, offer.intro, 3, 34);
+  show({ first: doc(...top), block: "h1" }, 500);
+  type(p, offer.intro, 6, 34);
   show({ block: "paragraph" }, 200);
   top.push(p(offer.intro));
 
   const empty = offer.prices.map((row, i) =>
     i === 0 ? row : row.map(() => ""),
   );
-  show({ first: doc(...top, table(empty)), tool: "table", writing: null }, 520);
+  show({ first: doc(...top, table(empty)), tool: "table", writing: null }, 450);
   for (let row = 1; row < offer.prices.length; row++)
     show(
       {
@@ -72,17 +72,17 @@ function buildFrames() {
         ),
         tool: null,
       },
-      190,
+      140,
     );
   top.push(table(offer.prices));
 
   show({ writing: 1, block: "h2" }, 200);
-  type((part) => h(2, part), offer.needsHeading, 2, 40);
+  type((part) => h(2, part), offer.needsHeading, 3, 40);
   top.push(h(2, offer.needsHeading));
   offer.needs.forEach((item, i) => {
     const done = offer.needs.slice(0, i);
     show({ block: "paragraph", tool: "list" }, 60);
-    type((part) => bullets([...done, part]), item, 2, 34);
+    type((part) => bullets([...done, part]), item, 4, 34);
   });
   top.push(bullets(offer.needs));
   show({ block: "h2", tool: null }, 120);
@@ -90,8 +90,8 @@ function buildFrames() {
   const page1 = doc(...top);
   top.push(h(2, offer.termsHeading));
   show({ block: "paragraph" }, 120);
-  type(p, offer.terms.slice(0, FITS), 2, 36);
-  show({}, 420);
+  type(p, offer.terms.slice(0, FITS), 6, 34);
+  show({}, 150);
 
   // One more word, and the heading goes to the next page together with its text.
   const next: DocNode[] = [h(2, offer.termsHeading)];
@@ -101,9 +101,9 @@ function buildFrames() {
       second: doc(...next, p(offer.terms.slice(0, FITS + 5))),
       writing: 2,
     },
-    1300,
+    500,
   );
-  for (let end = FITS + 5; end < offer.terms.length + 3; end += 3)
+  for (let end = FITS + 5; end < offer.terms.length + 6; end += 6)
     show({ second: doc(...next, p(offer.terms.slice(0, end))) }, 30);
   next.push(p(offer.terms));
   show({ block: "h2" }, 100);
@@ -118,7 +118,7 @@ function buildFrames() {
       block: "paragraph",
       writing: null,
     },
-    900,
+    700,
   );
   for (let end = 2; end < offer.name.length + 2; end += 2)
     show(

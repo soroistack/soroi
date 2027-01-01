@@ -75,6 +75,12 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .docs-heading {
+    position: absolute;
+    inset: 12% 9% auto;
+    height: 1px;
+  }
+
   .docs-page-end {
     position: absolute;
     right: 9%;
@@ -349,6 +355,10 @@
       right: 12.1cqw;
     }
 
+    .docs-heading {
+      inset: 14.5% 12.1% auto;
+    }
+
     .docs-page-end {
       right: 12.1%;
       bottom: 8.5%;
@@ -368,6 +378,12 @@
       --scale: 0.52;
       height: 45rem;
     }
+  }
+}
+
+@media (64rem <= width < 80rem) {
+  h1.trail-title + div {
+    padding-left: calc(3.7 * clamp(2.25rem, 5vw, 5.25rem));
   }
 }
 
