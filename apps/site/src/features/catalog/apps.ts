@@ -174,7 +174,7 @@ export const apps: SuiteApp[] = [
     name: "Deploy",
     job: "Servers and deploys",
     summary:
-      "Push a repo and it runs on your server, with a database, a domain and backups.",
+      "Buy a server, push a repo and it runs there, with a database, a domain and security fixes.",
     logo: appLogos.deploy,
     accent: "oklch(0.72 0.14 180)",
   },

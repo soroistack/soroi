@@ -22,7 +22,7 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
           <TrailWord>Push</TrailWord> your code, it goes live
         </>
       }
-      lead="Connect a Git repo to your own server. Every push builds and runs there, with a domain, HTTPS and a database."
+      lead="Buy a server here and connect a Git repo. Every push builds and runs there, with a domain, HTTPS and a database."
       signInHref={signInHref}
       shown={[
         ...(scene.push ? ["hub"] : []),
