@@ -80,3 +80,9 @@
     }
   }
 }
+
+@media (64rem <= width < 80rem) {
+  h1.trail-title + div > p {
+    max-width: 19rem;
+  }
+}

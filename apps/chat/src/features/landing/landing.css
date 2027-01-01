@@ -237,3 +237,10 @@
     padding-left: 0;
   }
 }
+
+@media (width >= 64rem) {
+  h1.trail-title + div {
+    justify-content: flex-start;
+    gap: 2.5rem;
+  }
+}

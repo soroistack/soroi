@@ -43,14 +43,14 @@ export function BuyDemo() {
   const stage = useRef<HTMLDivElement>(null);
   const [city, setCity] = useState<City>("hel1");
   const [size, setSize] = useState(1);
-  const [order, setOrder] = useState({ number: 2, city, size });
+  const [order, setOrder] = useState({ city, size });
   const film = useFrames({ frames: [...STEPS], still: 0, loop: false, stage });
   const step = STEPS[film.index] ?? STEPS[0];
   const soldOut = SIZES[size]?.soldOut.includes(city) ?? false;
   const ordered = SIZES[order.size];
 
   function launch() {
-    setOrder({ number: order.number + 1, city, size });
+    setOrder({ city, size });
     film.playFrom(soldOut ? 0 : 1);
   }
 
@@ -119,7 +119,7 @@ export function BuyDemo() {
           ) : (
             <Server aria-hidden className="text-fg-muted size-4" />
           )}
-          <span className="font-medium">vosu-{order.number}</span>
+          <span className="font-medium">vosu-2</span>
           <span className="text-fg-muted text-sm">
             {ordered?.cpus} CPUs, {cityName(order.city)}
           </span>

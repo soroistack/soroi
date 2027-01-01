@@ -34,14 +34,14 @@ export function TrailHero({
           <div className="flex gap-3">
             <a
               href={signInHref}
-              className="rounded-control bg-accent text-accent-ink inline-flex h-12 items-center px-7 text-base font-semibold transition-opacity duration-150 hover:opacity-85"
+              className="rounded-control bg-accent text-accent-ink inline-flex h-12 items-center px-7 whitespace-nowrap text-base font-semibold transition-opacity duration-150 hover:opacity-85"
             >
               {signInLabel}
             </a>
             {app && desktopApps[app] && (
               <a
                 href="#download"
-                className="rounded-control bg-accent/12 text-accent hover:bg-accent/20 inline-flex h-12 items-center px-7 text-base font-semibold transition-colors duration-150"
+                className="rounded-control bg-accent/12 text-accent hover:bg-accent/20 inline-flex h-12 items-center px-7 whitespace-nowrap text-base font-semibold transition-colors duration-150"
               >
                 Download
               </a>
