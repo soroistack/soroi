@@ -45,8 +45,9 @@ export const auth = createAuth({
     acceptInvite: "/invite",
     resetPassword: "/reset-password",
     twoFactor: "/login/two-factor",
+    twoFactorSetup: "/login/two-factor-setup",
   },
-  twoFactor: { issuer: "Soroi" },
+  twoFactor: { issuer: "Soroi", required: true },
   workspaces: { roles: ROLES },
   // Account makes no tokens. The module lets Security list and revoke the tokens of every app's phone and desktop apps.
   tokens: { prefix: "sa" },

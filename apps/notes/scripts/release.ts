@@ -44,7 +44,7 @@ async function grantCalendar() {
       `grant update (plan, updated_at, updated_by) on notes.page to ${quoted}`,
     );
     await client.query(
-      `grant insert (workspace_id, title, doc, plan, created_by, updated_by) on notes.page to ${quoted}`,
+      `grant insert (id, workspace_id, title, doc, plan, created_by, updated_by) on notes.page to ${quoted}`,
     );
     await client.query(`grant delete on notes.page to ${quoted}`);
     await client.query("commit");

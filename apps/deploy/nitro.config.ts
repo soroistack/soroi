@@ -6,7 +6,7 @@ export default defineConfig({
   experimental: { tasks: true },
   plugins: [
     "./server-plugins/exit-on-shutdown.ts",
-    "./server-plugins/sentry.ts",
+    "./server-plugins/errors.ts",
     "./server-plugins/security-headers.ts",
     "./server-plugins/background-jobs.ts",
   ],

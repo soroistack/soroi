@@ -1,0 +1,7 @@
+import { env } from "~/platform/env";
+
+export function googleUrl(url: string) {
+  if (!env.GOOGLE_FAKE_URL) return url;
+  const { pathname, search } = new URL(url);
+  return `${env.GOOGLE_FAKE_URL}${pathname}${search}`;
+}

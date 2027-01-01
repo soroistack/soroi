@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { Button, cn, inputClasses, Modal, TextField } from "@soroi/ui";
+import {
+  Button,
+  cn,
+  inputClasses,
+  Modal,
+  TextField,
+  useRetryId,
+} from "@soroi/ui";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import { Check, Plus, X } from "lucide-react";
@@ -22,6 +29,7 @@ export function NewGroupDialog({ onClose }: { onClose: () => void }) {
     trpc.groups.members.queryOptions(),
   );
   const me = session.user;
+  const retry = useRetryId();
   const [name, setName] = useState("");
   const [currency, setCurrency] = useState<(typeof CURRENCIES)[number]>("EUR");
   const [guest, setGuest] = useState("");
@@ -67,14 +75,15 @@ export function NewGroupDialog({ onClose }: { onClose: () => void }) {
         className="flex flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault();
-          create.mutate({
+          const input = {
             name: name.trim() || "New group",
             currency,
             people: people.map(({ name: who, userId }) => ({
               name: who,
               userId,
             })),
-          });
+          };
+          create.mutate({ id: retry.idFor(input), ...input });
         }}
       >
         <div className="grid gap-4 sm:grid-cols-[1fr_auto]">

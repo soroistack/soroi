@@ -34,6 +34,7 @@ if (result.ok) navigate({ href: result.redirectTo });
 | --- | --- |
 | `{ ok: true, next: "signed_in", redirectTo }` | Signed in. `redirectTo` is `next` when it is a path on this site, else `pages.afterSignIn`. |
 | `{ ok: true, next: "two_factor", redirectTo }` | The user has 2FA on. `redirectTo` is `pages.twoFactor`. See [Two-factor](/docs/two-factor). |
+| `{ ok: true, next: "two_factor_setup", redirectTo }` | 2FA is required and the user has none yet. `redirectTo` is `pages.twoFactorSetup`. |
 | `{ ok: false, error }` | `invalid_credentials`, `email_not_verified`, `access_denied`, `rate_limited`, `forbidden_origin` |
 
 - A wrong password and an unknown e-mail both give `invalid_credentials`. Both take the same time.
@@ -55,6 +56,7 @@ const result = await auth.password.reset({ token, password });
 - `requestReset` always answers `{ ok: true }`, so it does not show which e-mails have accounts.
 - Each link works once and for 1 hour. A new request does not cancel older links, so a stranger cannot cancel the owner's link. At most 3 reset e-mails per hour go to one address.
 - `reset` errors: `invalid_token`, `link_expired`, `weak_password`, `password_too_long`.
+- The link always goes to the main e-mail, also when the user typed an extra one.
 - A reset signs out every session, deletes every API token and cancels pending e-mail changes. Send the user to the login page after it.
 - A reset also marks the e-mail as verified, because the link reached that inbox.
 

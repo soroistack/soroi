@@ -175,6 +175,22 @@ describe("entries", () => {
     expect(history[1]?.before?.description).toBe("Design");
   });
 
+  it("keeps one entry when a save is sent again", async () => {
+    const input = {
+      id: randomUUID(),
+      startedAt: when("2026-11-04", "09:00"),
+      endedAt: when("2026-11-04", "10:00"),
+    };
+    await createEntry(db, mari, input);
+    await createEntry(db, mari, input);
+    const entries = await listEntries(db, mari, {
+      from: when("2026-11-04", "00:00"),
+      to: when("2026-11-05", "00:00"),
+    });
+    expect(entries.map((row) => row.id)).toEqual([input.id]);
+    await expect(createEntry(db, jaan, input)).rejects.toThrow(/not found/);
+  });
+
   it("refuses an end before the start", async () => {
     await expect(
       createEntry(db, mari, {

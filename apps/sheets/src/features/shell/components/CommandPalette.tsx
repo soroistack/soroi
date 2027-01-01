@@ -119,7 +119,7 @@ export function CommandPalette({ pinnedApps }: { pinnedApps: SuiteAppId[] }) {
   function choose(row: Row) {
     if (row.kind === "more") return apps.setExpanded(true);
     close();
-    if (row.kind === "new") create.mutate({});
+    if (row.kind === "new") create.mutate({ id: crypto.randomUUID() });
     else if (row.kind === "all") void navigate({ to: "/" });
     else if (row.kind === "sheet")
       void navigate({ to: "/s/$workbookId", params: { workbookId: row.id } });

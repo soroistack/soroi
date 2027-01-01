@@ -4,6 +4,7 @@ import { ConnectPage } from "~/features/connect/components/ConnectPage";
 import { isPhoneRedirect } from "~/features/connect/phone-redirect";
 import { getSession } from "~/features/session/functions";
 import { accountLoginUrl, accountUrl } from "~/platform/account-links";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 type Search = { challenge: string; state: string; redirect: string };
 
@@ -17,7 +18,9 @@ export const Route = createFileRoute("/mobile")({
       challenge: isChallenge(challenge) ? challenge : "",
       state: /^[\w-]{16,64}$/.test(state) ? state : "",
       // Any other redirect falls back to the app's own scheme.
-      redirect: isPhoneRedirect(back) ? back : "soroisecrets://connect",
+      redirect: isPhoneRedirect(back, SOROI_DOMAIN)
+        ? back
+        : "soroisecrets://connect",
     };
   },
   beforeLoad: async ({ location }) => {

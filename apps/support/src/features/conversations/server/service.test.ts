@@ -126,6 +126,22 @@ describe("inbox", () => {
       updateInbox(db, workspaceId, { emailName: other.emailName }),
     ).rejects.toThrow(/taken/);
   });
+
+  it("gives no workspace a reserved e-mail name", async () => {
+    await expect(
+      updateInbox(db, workspaceId, { emailName: "Postmaster" }),
+    ).rejects.toThrow(/reserved/);
+    const reserved = randomUUID();
+    await db.execute(
+      sql`insert into auth.workspaces (id, name) values (${reserved}, 'Security')`,
+    );
+    const made = await ensureInbox(db, reserved, null);
+    expect(made.emailName).toMatch(/^security-.+/);
+    await db.execute(
+      sql`delete from support.inbox where workspace_id = ${reserved}`,
+    );
+    await db.execute(sql`delete from auth.workspaces where id = ${reserved}`);
+  });
 });
 
 describe("chat widget", () => {
@@ -170,10 +186,15 @@ describe("chat widget", () => {
 
   it("e-mails the answer to a visitor who left an address", async () => {
     await widget("contact", visitor, { email: "Kati@Example.com" });
-    const sent = await replyToConversation(db, jaan, {
+    const reply = {
+      id: randomUUID(),
       number: 1,
       body: "Open the order and press Change address.",
-    });
+    };
+    const sent = await replyToConversation(db, jaan, reply);
+    const again = await replyToConversation(db, jaan, reply);
+    expect(again.message.id).toBe(sent.message.id);
+    expect(testOutbox).toHaveLength(1);
     expect(sent.emailed).toBe(true);
     expect(sent.conversation.waiting).toBe(false);
     expect(sent.conversation.assigneeId).toBe(jaan.userId);

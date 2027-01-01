@@ -60,23 +60,23 @@ export const revokeToken = createServerFn({ method: "POST" })
   .handler(({ data }) => auth.tokens.revoke(data));
 
 export const revokeOtherSessions = createServerFn({ method: "POST" }).handler(
-  () => auth.sessions.revokeOthers(),
+  async () => {
+    const result = await auth.sessions.revokeOthers();
+    if (!result.ok) return result;
+    for (const token of await auth.tokens.list()) {
+      await auth.tokens.revoke({ id: token.id });
+    }
+    return result;
+  },
 );
 
-// Needs a sign-in in the last 15 minutes, or the password. Else it returns reauth_required.
-// Users without a password must sign in again (Google) to pass.
-export const startTwoFactorSetup = createServerFn({ method: "POST" })
-  .validator((data: { password?: string }) => data)
-  .handler(({ data }) => auth.twoFactor.setup({ password: data.password }));
-
-// Signs out the user's other sessions.
-export const enableTwoFactor = createServerFn({ method: "POST" })
+export const startAuthenticatorMove = createServerFn({ method: "POST" })
   .validator((data: Code) => data)
-  .handler(({ data }) => auth.twoFactor.enable({ code: data.code }));
+  .handler(({ data }) => auth.twoFactor.startMove({ code: data.code }));
 
-export const disableTwoFactor = createServerFn({ method: "POST" })
+export const finishAuthenticatorMove = createServerFn({ method: "POST" })
   .validator((data: Code) => data)
-  .handler(({ data }) => auth.twoFactor.disable({ code: data.code }));
+  .handler(({ data }) => auth.twoFactor.finishMove({ code: data.code }));
 
 export const regenerateRecoveryCodes = createServerFn({ method: "POST" })
   .validator((data: Code) => data)

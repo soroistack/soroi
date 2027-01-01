@@ -154,20 +154,30 @@ export async function viewerFromHeaders(headers: Headers) {
   return (await sessionFromHeaders(headers)).viewer;
 }
 
+const signedOut = { viewer: null, activeWorkspace: null, recentSignIn: false };
+
 // The viewer and, in suite mode, the Git slug of the workspace that is active in Soroi Account.
 export async function sessionFromHeaders(headers: Headers) {
   if (suiteMode) {
     const session = await soroiSession(headers);
-    if (!session) return { viewer: null, activeWorkspace: null };
+    if (!session) return signedOut;
     await syncSoroiUser(session.userId, 30_000);
     const activeWorkspace = session.workspaceId
       ? await soroiWorkspaceSlug(session.userId, session.workspaceId)
       : null;
-    return { viewer: await userById(session.userId), activeWorkspace };
+    return {
+      viewer: await userById(session.userId),
+      activeWorkspace,
+      recentSignIn: session.recentSignIn,
+    };
   }
   const session = await auth.api.getSession({ headers });
-  if (!session) return { viewer: null, activeWorkspace: null };
-  return { viewer: await userById(session.user.id), activeWorkspace: null };
+  if (!session) return signedOut;
+  return {
+    viewer: await userById(session.user.id),
+    activeWorkspace: null,
+    recentSignIn: true,
+  };
 }
 
 // The owner of an access token or SSH key. Suite mode first copies their workspaces from Soroi

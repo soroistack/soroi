@@ -10,7 +10,7 @@ import { accountLoginUrl, accountUrl } from "~/platform/account-links";
 export const Route = createFileRoute("/_app")({
   beforeLoad: async ({ location, context }) => {
     const session = await context.queryClient.ensureQueryData(sessionQuery);
-    if (!session && location.pathname === "/")
+    if (location.pathname === "/" && (!session || "about" in location.search))
       return { session: null as unknown as SessionData, landing: true };
     if (!session) throw redirect({ href: accountLoginUrl(location.href) });
     if (!session.workspace) throw redirect({ href: accountUrl("/welcome") });

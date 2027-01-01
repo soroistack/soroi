@@ -1,9 +1,7 @@
-type Day = { date: string; changes: { kind: "new" | "fix"; text: string }[] };
+import type { ChangeDay } from "./changelog";
 
-// The images workflow writes changelog.json into the app's folder before the build
-// (packages/ui/scripts/changelog.ts). Without the file, the section stays hidden.
-const files = import.meta.glob<Day[]>("/changelog.json", { eager: true, import: "default" });
-const DAYS = Object.values(files)[0] ?? [];
+import { changeDays } from "./changelog";
+
 const SHOWN = 4;
 
 const formatDate = (date: string) =>
@@ -15,8 +13,8 @@ const formatDate = (date: string) =>
   });
 
 export function LandingChanges() {
-  if (DAYS.length === 0) return null;
-  const older = DAYS.slice(SHOWN);
+  if (changeDays.length === 0) return null;
+  const older = changeDays.slice(SHOWN);
   return (
     <section id="changes" className="grid scroll-mt-8 grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-16">
       <div className="flex flex-col gap-3">
@@ -24,7 +22,7 @@ export function LandingChanges() {
         <p className="text-fg-muted">What changed in the app lately, newest first.</p>
       </div>
       <div className="min-w-0 lg:col-span-2">
-        <DayList days={DAYS.slice(0, SHOWN)} />
+        <DayList days={changeDays.slice(0, SHOWN)} />
         {older.length > 0 && (
           <details className="group mt-4">
             <summary className="text-fg-muted hover:text-fg cursor-pointer list-none font-medium">
@@ -41,7 +39,7 @@ export function LandingChanges() {
   );
 }
 
-function DayList({ days }: { days: Day[] }) {
+function DayList({ days }: { days: ChangeDay[] }) {
   return (
     <ol className="divide-line border-line divide-y border-y">
       {days.map((day) => (

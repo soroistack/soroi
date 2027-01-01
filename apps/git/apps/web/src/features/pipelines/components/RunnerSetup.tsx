@@ -35,7 +35,7 @@ export function RunnerSetup({
       <p className="text-fg-muted text-sm">
         Install pgit on any machine with Docker, then run these commands. The
         runner only makes outbound requests, so the machine needs no open ports.
-        It starts with all your projects, and you can change that above.
+        It starts with all projects you own, and you can change that above.
       </p>
       <div className="rounded-control border-line bg-raised/50 flex items-start gap-2 border p-3">
         <pre className="min-w-0 flex-1 overflow-x-auto font-mono text-xs leading-6">

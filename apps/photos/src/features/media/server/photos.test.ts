@@ -20,6 +20,7 @@ import {
 import { handleMcpRequest } from "~/features/mcp/server/mcp-server";
 import { ingest } from "~/features/media/server/ingest";
 import { media } from "~/features/media/server/schema";
+import { serveMedia } from "~/features/media/server/serve";
 import {
   deleteForever,
   getDetail,
@@ -177,6 +178,39 @@ describe("ingest", () => {
     });
     expect(result.status).toBe("unsupported");
   });
+
+  it("refuses SVG, and shows a stored one only as a download", async () => {
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>');
+    const uploadSvg = (declaredType: string, fileName: string) =>
+      ingest(db, {
+        body: Readable.from(svg),
+        fileName,
+        declaredType,
+        lastModified: null,
+        timeZone: "UTC",
+        ownerId: mari.userId,
+      });
+    expect((await uploadSvg("image/svg+xml", "a.svg")).status).toBe(
+      "unsupported",
+    );
+    const id = added(await uploadSvg("image/svg+xml", "a.jpg"));
+    await db
+      .update(media)
+      .set({ mime: "image/svg+xml" })
+      .where(eq(media.id, id));
+    const { id: albumId } = await createAlbum(db, mari, "Old", [id]);
+    const { shareToken } = await setLink(db, mari, albumId, true);
+    const response = await serveMedia(
+      new Request(`http://photos.test/media/${id}/original?s=${shareToken}`),
+      id,
+      "original",
+    );
+    expect(response.headers.get("content-type")).toBe(
+      "application/octet-stream",
+    );
+    expect(response.headers.get("content-disposition")).toMatch(/^attachment/);
+    await response.body?.cancel();
+  });
 });
 
 describe("library", () => {
@@ -288,9 +322,32 @@ describe("albums", () => {
       setShare(db, mari, id, outsider.userId, "view"),
     ).rejects.toThrow("one of your workspaces");
 
+    const member = sql`workspace_id = ${workspaceId} and user_id = ${jaan.userId}`;
+    await db.execute(sql`delete from auth.members where ${member}`);
+    await expect(getAlbum(db, jaan, id)).rejects.toThrow("No such album");
+    await expect(getDetail(db, jaan, own)).rejects.toThrow("No such photo");
+    expect((await listAlbums(db, jaan)).shared).toEqual([]);
+    expect((await getAlbum(db, mari, id)).sharedWith).toBe(0);
+    await db.execute(
+      sql`insert into auth.members (workspace_id, user_id, role) values (${workspaceId}, ${jaan.userId}, 'member')`,
+    );
+    expect((await getAlbum(db, mari, id)).sharedWith).toBe(1);
+
     await setShare(db, mari, id, jaan.userId, "none");
     await expect(getAlbum(db, jaan, id)).rejects.toThrow("No such album");
     await expect(getDetail(db, jaan, own)).rejects.toThrow("No such photo");
+  });
+
+  it("keeps one album when a save is sent again", async () => {
+    const id = randomUUID();
+    const own = added(await upload(mari, await picture("#15f")));
+    await createAlbum(db, mari, "Trip to Muhu", [own], id);
+    await createAlbum(db, mari, "Trip to Saaremaa", [own], id);
+    const mine = (await listAlbums(db, mari)).own;
+    expect(mine.filter((album) => album.title.startsWith("Trip to"))).toEqual([
+      expect.objectContaining({ id, title: "Trip to Saaremaa", count: 1 }),
+    ]);
+    await expect(createAlbum(db, jaan, "Mine", [], id)).rejects.toThrow();
   });
 
   it("opens a public link without a session until the owner turns it off", async () => {

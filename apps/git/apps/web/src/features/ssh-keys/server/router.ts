@@ -4,12 +4,17 @@ import {
   deleteKey,
   listKeys,
 } from "~/features/ssh-keys/server/service";
-import { createTRPCRouter, failure, protectedProcedure } from "~/platform/trpc";
+import {
+  createTRPCRouter,
+  failure,
+  protectedProcedure,
+  recentSignInProcedure,
+} from "~/platform/trpc";
 
 export const sshKeysRouter = createTRPCRouter({
   list: protectedProcedure.query(({ ctx }) => listKeys(ctx.viewer.id)),
 
-  add: protectedProcedure
+  add: recentSignInProcedure
     .input(z.object({ name: z.string(), publicKey: z.string() }))
     .mutation(async ({ ctx, input }) => {
       const res = await addKey(ctx.viewer.id, input.name, input.publicKey);

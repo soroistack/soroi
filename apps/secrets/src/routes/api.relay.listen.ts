@@ -1,11 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  checkDevice,
-  DEVICE_REMOVED,
-} from "~/features/e2e/server/e2e-procedure";
 import { listen } from "~/features/relay/server/relay-hub";
 import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
+import { checkDevice, DEVICE_REMOVED } from "~/platform/trpc";
 
 // Server-sent events for devices that hold vault keys: "request" asks for an answer through
 // e2e.relay.respond, "done" says another device answered. A comment every 25 s keeps proxies open.

@@ -81,6 +81,7 @@ export const entriesRouter = createTRPCRouter({
   create: memberProcedure
     .input(
       z.object({
+        id: z.uuid().optional(),
         userId: z.uuid().optional(),
         description: descriptionSchema,
         projectId: projectSchema,
@@ -92,6 +93,7 @@ export const entriesRouter = createTRPCRouter({
     .mutation(({ ctx, input }) => {
       const times = entryTimes(input, ctx.actor.timeZone);
       return createEntry(ctx.db, ctx.actor, {
+        id: input.id,
         userId: input.userId,
         description: input.description,
         projectId: input.projectId,

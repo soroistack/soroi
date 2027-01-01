@@ -199,32 +199,38 @@ export async function createRepo(viewer: Viewer, input: CreateRepoInput) {
 
 // The viewer's own repos and the ones shared with them, newest activity first. Other people's public
 // repos are left out.
-export async function listForViewer(viewer: Viewer) {
+export async function listForViewer(
+  viewer: Viewer,
+  workspace: string | null = null,
+) {
   const rows = await selectRepos()
     .where(
-      or(
-        eq(namespaces.userId, viewer.id),
-        exists(
-          db
-            .select({ one: sql`1` })
-            .from(collaborators)
-            .where(
-              and(
-                eq(collaborators.repoId, repos.id),
-                eq(collaborators.userId, viewer.id),
+      and(
+        workspace === null ? undefined : eq(namespaces.slug, workspace),
+        or(
+          eq(namespaces.userId, viewer.id),
+          exists(
+            db
+              .select({ one: sql`1` })
+              .from(collaborators)
+              .where(
+                and(
+                  eq(collaborators.repoId, repos.id),
+                  eq(collaborators.userId, viewer.id),
+                ),
               ),
-            ),
-        ),
-        exists(
-          db
-            .select({ one: sql`1` })
-            .from(orgMembers)
-            .where(
-              and(
-                eq(orgMembers.namespaceId, repos.namespaceId),
-                eq(orgMembers.userId, viewer.id),
+          ),
+          exists(
+            db
+              .select({ one: sql`1` })
+              .from(orgMembers)
+              .where(
+                and(
+                  eq(orgMembers.namespaceId, repos.namespaceId),
+                  eq(orgMembers.userId, viewer.id),
+                ),
               ),
-            ),
+          ),
         ),
       ),
     )
@@ -454,7 +460,7 @@ export async function creatableNamespaces(viewer: Viewer) {
 }
 
 // The repos a user can push to without instance admin rights: their own, write and admin
-// collaborations, and every repo of a workspace they belong to. Runners build only these.
+// collaborations, and every repo of a workspace they belong to.
 export async function pushableRepoIds(userId: string, among?: number[]) {
   if (among?.length === 0) return new Set<number>();
   const rows = await db
@@ -490,6 +496,27 @@ export async function pushableRepoIds(userId: string, among?: number[]) {
               ),
           ),
         ),
+      ),
+    );
+  return new Set(rows.map((r) => r.id));
+}
+
+export async function ownedRepoIds(userId: string, among: number[]) {
+  const rows = await db
+    .select({ id: repos.id })
+    .from(repos)
+    .innerJoin(namespaces, eq(namespaces.id, repos.namespaceId))
+    .leftJoin(
+      orgMembers,
+      and(
+        eq(orgMembers.namespaceId, repos.namespaceId),
+        eq(orgMembers.userId, userId),
+      ),
+    )
+    .where(
+      and(
+        inArray(repos.id, among),
+        or(eq(namespaces.userId, userId), eq(orgMembers.role, "owner")),
       ),
     );
   return new Set(rows.map((r) => r.id));

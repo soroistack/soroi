@@ -23,6 +23,7 @@ export const Route = createFileRoute("/")({
   }),
   // A shared link opens with its place or routes already in the page.
   loader: async ({ context, deps }) => {
+    if (!import.meta.env.SSR) return;
     const { queryClient } = context;
     if (deps.place && !deps.dir)
       await queryClient.ensureQueryData(placeQuery(deps.place));
@@ -46,7 +47,7 @@ export const Route = createFileRoute("/")({
           ? [parsePointRef(refs[i]!)!]
           : [],
     );
-    if (points.length === refs.length && deps.plain)
+    if (points.length === refs.length && deps.plain && deps.mode !== "transit")
       await queryClient.ensureQueryData(routeQuery(points, deps.mode ?? "car"));
   },
   head: () => ({ meta: [{ title: "Soroi Map" }] }),

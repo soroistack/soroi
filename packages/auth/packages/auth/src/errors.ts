@@ -23,6 +23,7 @@ export const authErrors = [
   "invalid_code",
   "two_factor_not_enabled",
   "two_factor_already_enabled",
+  "two_factor_required",
   "challenge_expired",
   "not_found",
   "forbidden",
@@ -31,6 +32,7 @@ export const authErrors = [
   "owner_cannot_leave",
   "transfer_ownership_first",
   "email_unavailable",
+  "main_email",
 ] as const;
 
 export type AuthError = (typeof authErrors)[number];
@@ -86,6 +88,7 @@ export const messages: { en: Record<AuthError, string> } = {
     invalid_code: "The code is not correct.",
     two_factor_not_enabled: "Two-factor sign-in is not on.",
     two_factor_already_enabled: "Two-factor sign-in is already on.",
+    two_factor_required: "Two-factor sign-in cannot be turned off here.",
     challenge_expired: "The sign-in expired. Sign in again.",
     not_found: "Not found.",
     forbidden: "You do not have permission to do this.",
@@ -94,5 +97,6 @@ export const messages: { en: Record<AuthError, string> } = {
     owner_cannot_leave: "Transfer the ownership before you leave.",
     transfer_ownership_first: "Transfer or delete your workspaces first.",
     email_unavailable: "E-mail is not set up here yet, so this does not work. Ask the owner.",
+    main_email: "This is your main e-mail. Make another one the main e-mail first.",
   },
 };

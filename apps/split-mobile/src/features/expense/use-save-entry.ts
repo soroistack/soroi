@@ -1,5 +1,6 @@
 import type { EntryData, EntryInput } from "~/features/api/types";
 import { useState } from "react";
+import { randomUUID } from "expo-crypto";
 import { Alert } from "react-native";
 import { isApiError } from "~/features/api/client";
 import { useSaveEntry as useSaveMutation } from "~/features/api/queries";
@@ -8,14 +9,15 @@ import { useSaveEntry as useSaveMutation } from "~/features/api/queries";
 // the form opened with. After a conflict the next save keeps this version on purpose, as on the web.
 export function useSaveEntry(entry: EntryData | undefined) {
   const save = useSaveMutation();
+  const [newId] = useState(() => (entry ? undefined : randomUUID()));
   const [baseRevision, setBaseRevision] = useState(entry?.revision);
 
   function submit(
-    input: Omit<EntryInput, "baseRevision">,
+    input: Omit<EntryInput, "baseRevision" | "id">,
     onSaved: () => void,
   ) {
     save.mutate(
-      { ...input, baseRevision },
+      { ...input, id: newId, baseRevision },
       {
         onSuccess: onSaved,
         onError: (error) => {

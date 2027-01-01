@@ -9,6 +9,31 @@ export function clock(date: Date, timeZone: string) {
   return format(new TZDate(date, timeZone), "HH:mm");
 }
 
+const pad = (n: number) => String(n).padStart(2, "0");
+
+// A wall-clock "HH:mm" as the person reads it: "14:30", or "2:30 PM" with the 12-hour clock.
+export function wallTime(value: string, hour12: boolean) {
+  if (!hour12) return value;
+  const [hour = 0, minute = 0] = value.split(":").map(Number);
+  return `${hour % 12 || 12}:${pad(minute)} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+export function timeLabel(date: Date, timeZone: string, hour12: boolean) {
+  return wallTime(clock(date, timeZone), hour12);
+}
+
+// The hour lines of the day and week views: "09:00" or "9 AM".
+export function hourLabel(hour: number, hour12: boolean) {
+  return hour12
+    ? `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`
+    : `${pad(hour)}:00`;
+}
+
+// A date as people in Europe write it: "24.12.2026".
+export function euDate(key: DayKey) {
+  return isDayKey(key) ? dayLabel(key, "dd.MM.yyyy") : "";
+}
+
 export function dayLabel(key: DayKey, pattern: string) {
   return format(new TZDate(utcOfKey(key), "UTC"), pattern);
 }

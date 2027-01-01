@@ -7,7 +7,7 @@ Server-only, framework-agnostic auth. No UI, no client SDK, no runtime dependenc
 - Call the package only from server code: server functions, server actions, route handlers, server loaders. Never import `~/auth` or `@soroi/auth` into browser code. Pages import `AuthError` and `messages` from `@soroi/auth/errors` (no server code).
 - Everything that changes something must run in a POST request (TanStack `createServerFn({ method: "POST" })`, a Next.js server action, a POST route). The package refuses changes over GET (`forbidden_origin`).
 - Follow the app's own file layout. The config can live in any server-only module (`src/auth.ts`, `lib/auth.ts`, …); page paths go in `pages`; `basePath` (default `/auth`) is where the routes mount.
-- Handle `reauth_required`: sensitive changes (e-mail change, first password, unlink, delete, provider link, `tokens.create`, `twoFactor.setup`) need a sign-in in the last 15 minutes. Ask for the password and call `auth.account.reauthenticate({ password })` (or `{ code }` when two-factor is on) or pass `password` to the call; users without a password sign in again.
+- Handle `reauth_required`: sensitive changes (e-mail change, add, main and remove, first password, unlink, delete, provider link, `tokens.create`, `twoFactor.setup`) need a sign-in in the last 15 minutes. Ask for the password and call `auth.account.reauthenticate({ password })` (or `{ code }` when two-factor is on) or pass `password` to the call; users without a password sign in again.
 - `pages.signIn` must handle `?verified=1` ("E-mail confirmed, sign in") and `?verified=reset` ("E-mail confirmed, choose a password", linked to the reset form): a verification link opened in another browser only verifies, and drops the password that was set before.
 - Show `email_unavailable` and hide sign-up and reset when no e-mail is set up (`email: false`).
 - MCP clients sign in through `createOAuthServer` (docs: MCP sign-in). Do not write OAuth server code by hand.
@@ -68,7 +68,7 @@ Routes it serves (all redirect, none render):
 | `GET /auth/google?next=/x`, `GET /auth/github?next=/x` | Login button links |
 | `GET /auth/google?link=1&next=/settings` | Link a provider to the signed-in user |
 | `GET /auth/{google,github}/callback` | Register this as the redirect URI |
-| `GET /auth/verify?token=` | Sign-up and e-mail change links |
+| `GET /auth/verify?token=` | Sign-up, e-mail change and extra e-mail links |
 | `POST /auth/sign-out` | `<form method="post" action="/auth/sign-out">` |
 | `GET /auth/dev?next=/x` | Dev login (`devLogin`), local hosts only |
 
@@ -89,6 +89,9 @@ auth.password.resendVerification({ email })       // always { ok: true }
 auth.account.reauthenticate({ password })        // opens a 15-minute window for sensitive changes
 auth.account.changePassword({ current?, next })
 auth.account.changeEmail({ email, password? })    // link must be opened while signed in as this user
+auth.account.emails()                             // { main, extra, pending }; extra ones sign in with the password and accept invites
+auth.account.addEmail({ email, password?, next? }) // link must be opened while signed in as this user
+auth.account.makeMainEmail({ email, password? }) / removeEmail({ email, password? })
 auth.account.linked()                             // { hasPassword, accounts }
 auth.account.unlink({ provider, password? })
 auth.account.delete({ password? })
@@ -108,9 +111,10 @@ auth.workspaces.current() / list()
 auth.workspaces.requireMember({ role?, workspaceId? }) // { user, session, workspace, role }; throws forbidden
 auth.workspaces.create({ name }) / switch({ workspaceId }) / rename({ name }) / delete()
 auth.workspaces.members() / setRole({ userId, role }) / removeMember({ userId }) / leave() / transferOwnership({ userId })
+auth.workspaces.setEmail({ email })               // which confirmed e-mail members see; null follows the main one
 auth.workspaces.invite({ email, role }) / invites() / revokeInvite({ email })
 auth.workspaces.inviteInfo({ token })              // works signed out
-auth.workspaces.acceptInvite({ token })            // signed-in user's verified e-mail must match
+auth.workspaces.acceptInvite({ token })            // must be for a confirmed e-mail of the signed-in user
 
 auth.tokens.create({ name, scopes?, expiresInDays?, workspaceId?, password? }) // { token } → show once
 auth.tokens.list() / revoke({ id })
@@ -129,7 +133,7 @@ Workspace functions act on the session's active workspace unless `workspaceId` i
 
 ## Error codes (`AuthError`)
 
-`invalid_input invalid_email weak_password password_too_long invalid_credentials email_not_verified email_taken signup_closed access_denied rate_limited forbidden_origin not_signed_in reauth_required invalid_token link_expired oauth_failed oauth_denied oauth_email_unverified account_linked_elsewhere last_sign_in_method method_disabled invalid_code two_factor_not_enabled two_factor_already_enabled challenge_expired not_found forbidden already_member invite_email_mismatch owner_cannot_leave transfer_ownership_first`
+`invalid_input invalid_email weak_password password_too_long invalid_credentials email_not_verified email_taken signup_closed access_denied rate_limited forbidden_origin not_signed_in reauth_required invalid_token link_expired oauth_failed oauth_denied oauth_email_unverified account_linked_elsewhere last_sign_in_method method_disabled invalid_code two_factor_not_enabled two_factor_already_enabled challenge_expired not_found forbidden already_member invite_email_mismatch owner_cannot_leave transfer_ownership_first email_unavailable main_email`
 
 English defaults: `import { messages } from "@soroi/auth/errors"; messages.en[code]`. A thrown `AuthException` that crosses a server function boundary arrives as a plain `Error` whose `message` is the code. For full coverage type the app's map as `Record<AuthError, string>`.
 

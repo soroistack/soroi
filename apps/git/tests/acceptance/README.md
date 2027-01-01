@@ -63,7 +63,7 @@ Other knobs:
 | `runner-projects.test.ts` | runner scopes all, selected and instance, collaborators, owner and admin checks |
 | `pipeline-file.test.ts` | `.plaingit-ci.yml`: images, variables, templates, `only:` for branches and tags, no pipeline without jobs, broken files fail with the error |
 | `mcp.test.ts` | self-hosted `/mcp` answers 404, with or without a token |
-| `suite-mcp.test.ts` | suite mode: Soroi relay tokens, tools/list and tools/call without initialize, code and merge requests, read access lists and runs only GET tools, permissions follow the person, `pgt_` refused on `/mcp`, relay token refused on API v1 and git |
+| `suite-mcp.test.ts` | suite mode: Soroi relay tokens, tools/list and tools/call without initialize, code and merge requests, read access lists and runs only GET tools, permissions follow the person and the workspace of the token, `pgt_` refused on `/mcp`, relay token refused on API v1 and git |
 | `webhooks.test.ts` | push and merge request events, HMAC `X-Hub-Signature-256`, event filters, ping, who may add hooks |
 | `mirrors.test.ts` | import from an https remote, URL rules, mirrors follow HEAD and refuse pushes, mirror sync with webhooks and no pipelines, private import token never in the repo config |
 | `cli.test.ts` | `pgit login`, `repo list/create`, `mr create/list/view/comment/merge`, `pipeline list/view/run`, `job log` and `--follow`, `workspace` |

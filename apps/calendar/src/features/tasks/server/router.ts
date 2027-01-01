@@ -44,6 +44,7 @@ export const tasksRouter = createTRPCRouter({
   create: personProcedure
     .input(
       z.object({
+        id: z.uuid().optional(),
         title: z.string().trim().min(1).max(200),
         when,
       }),

@@ -103,6 +103,9 @@ AUTH_SECRET=<openssl rand -base64 48>
 # Also set in Account's env (same value): Account signs Deploy's MCP relay tokens with it.
 DEPLOY_RELAY_SECRET=<openssl rand -base64 48>
 ENCRYPTION_KEYS=v1:<openssl rand -base64 32>
+# Who gets the security alerts, comma-separated, and the Resend key that sends them.
+OPERATOR_EMAILS=
+RESEND_API_KEY=
 # Prices in the UI are Hetzner's own. Hetzner bills you directly.
 DOKKR_MARKUP_PCT=0
 
@@ -117,8 +120,8 @@ GITHUB_APP_CLIENT_SECRET=
 
 Keep `ENCRYPTION_KEYS` safe: it encrypts the Hetzner token and every app's env values. Without it they are lost.
 
-Optional: `RESEND_API_KEY` for Deploy's own emails (domain renewals, operator alerts). Password resets and
-sign-in emails come from Soroi Account.
+`OPERATOR_EMAILS` and `RESEND_API_KEY` are required: security alerts and domain renewals go through them, and Soroi
+Deploy does not start without them. Password resets and sign-in emails come from Soroi Account.
 
 ### 1.5 Caddy in front of Soroi Deploy
 
@@ -214,10 +217,10 @@ Copies start after 01:00 UTC each night (03:00 in Tallinn in winter). A new data
 15 minutes. Soroi Deploy's own database is copied too, as `dokkr/<date>.dump.gpg`. The shared Postgres page shows the
 last copy of each database and any error.
 
-Apps with a persistent folder (Soroi Errors' SQLite, Soroi Git's repositories) get a copy of the folder each night
+Apps with a persistent folder (Soroi Monitor's SQLite, Soroi Git's repositories) get a copy of the folder each night
 too, as `data/<server>/<app>/<date>.tar.gpg`: a tar, encrypted with the same passphrase. SQLite files are copied
 while the app is paused for a few seconds; everything else is packed while the app runs. Folders over 4 GB are
-skipped. The app's Settings tab shows the last copy, the kept copies and any error. The same 30-day lock and
+skipped, and each skipped or failed copy is in the alert e-mail. The app's Settings tab shows the last copy, the kept copies and any error. The same 30-day lock and
 lifecycle rule cover the `data/` prefix; the bucket needs no change.
 
 ## 2. GitHub App
@@ -388,8 +391,9 @@ or Agents page of its own. Account forwards each tool call to Deploy's `/mcp` wi
 with `DEPLOY_RELAY_SECRET`, which only Account and Deploy hold:
 
 - Read: servers, apps, plans and the audit log.
-- Write: free changes run at once. Paid and destructive changes wait in Approvals, as the workspace owner's
-  approval level in Settings says (All, All + 2FA; default All). An agent can never approve a
+- Write: free changes run at once. Paid, destructive and sensitive changes (for example a replaced variable or DNS
+  record) wait in Approvals, as the workspace owner's approval level in Settings says (All, All + 2FA; default
+  All + 2FA). An agent can never approve a
   plan.
 
 Revoking an agent in Account stops it at once.

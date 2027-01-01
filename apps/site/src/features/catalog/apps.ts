@@ -1,7 +1,6 @@
 import type { SuiteAppId } from "@soroi/suite";
 import type { LucideIcon } from "lucide-react";
 import { appLogos, liveApps } from "@soroi/suite";
-import { Mail } from "lucide-react";
 
 type BuiltApp = {
   id: SuiteAppId;
@@ -111,16 +110,6 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.7 0.16 22)",
   },
   {
-    id: "slides",
-    status: statusOf("slides"),
-    name: "Slides",
-    job: "Slide decks",
-    summary:
-      "Decks that look made by a designer. Write the words and numbers, Slides does the layout, charts and motion.",
-    logo: appLogos.slides,
-    accent: "oklch(0.87 0.14 95)",
-  },
-  {
     id: "chat",
     status: statusOf("chat"),
     name: "Chat",
@@ -190,13 +179,13 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.72 0.14 180)",
   },
   {
-    id: "errors",
-    status: statusOf("errors"),
+    id: "monitor",
+    status: statusOf("monitor"),
     name: "Monitor",
     job: "Errors, uptime and status pages",
     summary:
       "Errors from all your apps in one inbox, uptime checks for your sites, and public status pages for your customers.",
-    logo: appLogos.errors,
+    logo: appLogos.monitor,
     accent: "oklch(0.72 0.13 75)",
   },
   {
@@ -261,11 +250,33 @@ export const apps: SuiteApp[] = [
   },
   {
     id: "mail",
-    status: "soon",
+    status: statusOf("mail"),
     name: "Mail",
-    job: "E-mail and SMS",
-    summary: "One API to send e-mail and SMS from all your apps.",
-    icon: Mail,
+    job: "Your Gmail, in Soroi",
+    summary:
+      "Keep your Gmail address, read and answer your mail here. Threads, labels, search and old mail from Google Takeout, encrypted at rest.",
+    logo: appLogos.mail,
+    accent: "oklch(0.74 0.12 85)",
+  },
+  {
+    id: "send",
+    status: statusOf("send"),
+    name: "Send",
+    job: "E-mail from your code",
+    summary:
+      "Send receipts, password links and invites from your code and your own domain. Use the Soroi SDK or plain HTTP, and see what happened to each e-mail.",
+    logo: appLogos.send,
+    accent: "oklch(0.72 0.1 180)",
+  },
+  {
+    id: "apis",
+    status: statusOf("apis"),
+    name: "APIs",
+    job: "API docs",
+    summary:
+      "API docs that your own agent writes from your code. Your team reads all of it, and a public page shows the endpoints you pick.",
+    logo: appLogos.apis,
+    accent: "oklch(0.78 0.12 95)",
   },
 ];
 

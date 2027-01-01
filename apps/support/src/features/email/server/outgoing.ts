@@ -4,12 +4,9 @@ import type {
 } from "~/features/conversations/server/schema";
 import type { InboxRow } from "~/features/inbox/server/schema";
 import type { DbOrTx } from "~/platform/db";
+import { renderEmail } from "@soroi/suite/email";
 import { eq } from "drizzle-orm";
-import {
-  escapeHtml,
-  parseAddress,
-  textToHtml,
-} from "~/features/email/email-text";
+import { parseAddress } from "~/features/email/email-text";
 import { sendEmail } from "~/features/email/server/mailer";
 import { authUser } from "~/features/members/server/auth-tables";
 import { env } from "~/platform/env";
@@ -23,10 +20,6 @@ function fromInbox(inbox: InboxRow) {
 
 export function replyAddress(inbox: InboxRow, row: ConversationRow) {
   return `${inbox.emailName}+${row.replyKey}@${env.INBOUND_EMAIL_DOMAIN}`;
-}
-
-function layout(paragraphs: string, footer: string) {
-  return `<div style="font-family:system-ui,sans-serif;max-width:560px;color:#111">${paragraphs}<p style="margin:24px 0 0;font-size:13px;color:#666">${footer}</p></div>`;
 }
 
 export async function emailReplyToCustomer(
@@ -58,12 +51,16 @@ export async function emailReplyToCustomer(
     from: fromInbox(inbox),
     to: row.customerEmail,
     replyTo: replyAddress(inbox, row),
-    subject,
-    text: `${reply.body}\n\n--\n${signature}\nReply to this e-mail to answer.`,
-    html: layout(
-      textToHtml(reply.body),
-      `${escapeHtml(signature)}<br>Reply to this e-mail to answer.`,
-    ),
+    ...renderEmail({
+      app: "Soroi Support",
+      subject,
+      title: null,
+      body: [
+        { text: reply.body },
+        signature,
+        "Reply to this e-mail to answer.",
+      ],
+    }),
     headers: threading,
   });
 }
@@ -75,15 +72,21 @@ export async function emailNewQuestion(
 ) {
   if (!inbox.notifyEmail) return false;
   const who = row.customerName || row.customerEmail || "A visitor";
-  const link = `${env.BASE_URL}/inbox/${row.number}`;
   return sendEmail({
     from: fromInbox(inbox),
     to: inbox.notifyEmail,
-    subject: `New question #${row.number}: ${row.subject}`,
-    text: `${who} asked:\n\n${first.body}\n\nAnswer it in Soroi Support: ${link}`,
-    html: layout(
-      `<p style="margin:0 0 12px;color:#666">${escapeHtml(who)} asked:</p>${textToHtml(first.body)}`,
-      `<a href="${escapeHtml(link)}">Answer it in Soroi Support</a>`,
-    ),
+    ...renderEmail({
+      app: "Soroi Support",
+      subject: `New question #${row.number}: ${row.subject}`,
+      mark: row.subject,
+      body: [
+        `${who} asked:`,
+        { quote: first.body },
+        {
+          button: "Answer in Soroi Support",
+          url: `${env.BASE_URL}/inbox/${row.number}`,
+        },
+      ],
+    }),
   });
 }

@@ -8,6 +8,8 @@ import {
 } from "@expo-google-fonts/instrument-sans";
 import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono";
 import { Unbounded_500Medium } from "@expo-google-fonts/unbounded";
+import { startReports } from "@soroi/phone-report";
+import Constants from "expo-constants";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { hideAsync, preventAutoHideAsync } from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -21,9 +23,17 @@ import { startSync } from "~/features/sync/sync-state";
 import { fonts, useColors, useIsDark } from "~/features/theme/theme";
 import { useWelcomed } from "~/features/welcome/welcome";
 
+startReports({
+  name: "notes-mobile",
+  key: "pk_95c65e6964caefe0f3716b15c548a8dd",
+  release: Constants.expoConfig?.version,
+  system: `${Platform.OS} ${Platform.Version}`,
+});
 void preventAutoHideAsync();
 void startSync();
 startReminders();
+
+export { ErrorScreen as ErrorBoundary } from "~/features/feedback/components/ErrorScreen";
 
 export default function RootLayout() {
   const colors = useColors();

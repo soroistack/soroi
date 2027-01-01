@@ -6,6 +6,8 @@ import { CalendarPage } from "~/features/views/components/CalendarPage";
 import { isDayKey, todayIn, viewDays, VIEWS } from "~/features/views/days";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
+import landingCss from "~/features/landing/landing.css?url";
+
 const searchSchema = z.object({
   // Week when missing, so plain links to "/" need no search params.
   view: z.enum(VIEWS).optional().catch(undefined),
@@ -30,9 +32,10 @@ export const Route = createFileRoute("/_app/")({
     );
     return { today, now: new Date() };
   },
-  head: ({ match }) =>
-    match.context.landing
-      ? landingHead("calendar", SOROI_DOMAIN, landingShots)
-      : { meta: [{ title: "Soroi Calendar" }] },
+  head: ({ match }) => {
+    if (!match.context.landing) return { meta: [{ title: "Soroi Calendar" }] };
+    const { meta, links } = landingHead("calendar", SOROI_DOMAIN, landingShots);
+    return { meta, links: [...links, { rel: "stylesheet", href: landingCss }] };
+  },
   component: CalendarPage,
 });

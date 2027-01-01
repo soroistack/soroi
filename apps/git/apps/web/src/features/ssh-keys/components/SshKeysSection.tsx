@@ -3,6 +3,8 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
+import { ConfirmSignIn } from "~/features/accounts/components/ConfirmSignIn";
+import { useRecentSignIn } from "~/features/accounts/use-recent-sign-in";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { EmptyState } from "~/ui/EmptyState";
@@ -20,6 +22,7 @@ import { TextInput } from "~/ui/TextInput";
 export function SshKeysSection() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const recentSignIn = useRecentSignIn();
   const { data: keys } = useSuspenseQuery(trpc.sshKeys.list.queryOptions());
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: trpc.sshKeys.list.queryKey() });
@@ -79,42 +82,46 @@ export function SshKeysSection() {
         </ul>
       )}
 
-      <form
-        className={`${panel} mt-6 space-y-4 p-4 sm:p-5`}
-        onSubmit={(e) => {
-          e.preventDefault();
-          const form = e.currentTarget;
-          const data = new FormData(form);
-          add.mutate(
-            {
-              name: formText(data, "name"),
-              publicKey: formText(data, "publicKey"),
-            },
-            { onSuccess: () => form.reset() },
-          );
-        }}
-      >
-        <h3 className="text-sm font-semibold">Add a key</h3>
-        <Field label="Name" hint="Leave empty to use the key comment.">
-          <TextInput name="name" placeholder="Laptop" {...noAutofill} />
-        </Field>
-        <Field label="Public key">
-          <TextArea
-            name="publicKey"
-            required
-            rows={3}
-            placeholder="ssh-ed25519 AAAA... you@laptop"
-            className="font-mono text-xs"
-            {...noAutofill}
+      {recentSignIn ? (
+        <form
+          className={`${panel} mt-6 space-y-4 p-4 sm:p-5`}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const form = e.currentTarget;
+            const data = new FormData(form);
+            add.mutate(
+              {
+                name: formText(data, "name"),
+                publicKey: formText(data, "publicKey"),
+              },
+              { onSuccess: () => form.reset() },
+            );
+          }}
+        >
+          <h3 className="text-sm font-semibold">Add a key</h3>
+          <Field label="Name" hint="Leave empty to use the key comment.">
+            <TextInput name="name" placeholder="Laptop" {...noAutofill} />
+          </Field>
+          <Field label="Public key">
+            <TextArea
+              name="publicKey"
+              required
+              rows={3}
+              placeholder="ssh-ed25519 AAAA... you@laptop"
+              className="font-mono text-xs"
+              {...noAutofill}
+            />
+          </Field>
+          <FormError
+            message={add.error?.message ?? remove.error?.message ?? ""}
           />
-        </Field>
-        <FormError
-          message={add.error?.message ?? remove.error?.message ?? ""}
-        />
-        <Button variant="primary" disabled={add.isPending}>
-          Add key
-        </Button>
-      </form>
+          <Button variant="primary" disabled={add.isPending}>
+            Add key
+          </Button>
+        </form>
+      ) : (
+        <ConfirmSignIn />
+      )}
     </section>
   );
 }

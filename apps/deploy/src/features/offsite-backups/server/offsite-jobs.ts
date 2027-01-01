@@ -17,13 +17,16 @@ export const offsiteCopiesJob: BackgroundJob = {
     const now = new Date();
     await service.failStaleCopies(db, now);
     await service.failStaleDataCopies(db, now);
-    await service.queueNightlyCopies(db, { config, now });
-    await service.queueNightlyDataCopies(db, { config, now });
-    await service.copyDokkrDatabase(
-      db,
-      { config, now },
-      dokkrCopyDeps(env.POSTGRES_URL),
-    );
-    await service.reportFailedCopies(db, now);
+    try {
+      await service.queueNightlyCopies(db, { config, now });
+      await service.queueNightlyDataCopies(db, { config, now });
+      await service.copyDokkrDatabase(
+        db,
+        { config, now },
+        dokkrCopyDeps(env.POSTGRES_URL),
+      );
+    } finally {
+      await service.reportFailedCopies(db, now);
+    }
   },
 };

@@ -8,6 +8,8 @@ import { OverviewPage } from "~/features/stats/components/OverviewPage";
 import { chartModeSchema, sortSchema } from "~/features/stats/stats";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
+import landingCss from "~/features/landing/landing.css?url";
+
 // Signed-out visitors get the landing page, signed-in ones the overview of their apps.
 export const Route = createFileRoute("/")({
   validateSearch: z.object({
@@ -23,10 +25,16 @@ export const Route = createFileRoute("/")({
       context.trpc.stats.overview.queryOptions(),
     );
   },
-  head: ({ match }) =>
-    match.context.viewer
-      ? { meta: [{ title: "All apps · Soroi Analytics" }] }
-      : landingHead("analytics", SOROI_DOMAIN, landingShots),
+  head: ({ match }) => {
+    if (match.context.viewer)
+      return { meta: [{ title: "All apps · Soroi Analytics" }] };
+    const { meta, links } = landingHead(
+      "analytics",
+      SOROI_DOMAIN,
+      landingShots,
+    );
+    return { meta, links: [...links, { rel: "stylesheet", href: landingCss }] };
+  },
   component: RouteComponent,
 });
 

@@ -16,14 +16,17 @@ type Session = Parameters<typeof SessionRow>[0]["session"];
 
 export function SessionsSection({
   sessions,
+  tokenCount,
   now,
 }: {
   sessions: Session[];
+  tokenCount: number;
   now: Date;
 }) {
   const router = useRouter();
   const [showAll, setShowAll] = useState(false);
-  const others = sessions.filter((session) => !session.current).length;
+  const others =
+    sessions.filter((session) => !session.current).length + tokenCount;
   const shown = showAll ? sessions : sessions.slice(0, FIRST);
 
   async function revoke(id: string) {
@@ -36,7 +39,7 @@ export function SessionsSection({
   return (
     <Section
       title="Signed-in devices"
-      description="Each browser where you are signed in. Signing one out ends its session in every Soroi app."
+      description="Each browser where you are signed in. Signing one out ends its session in every Soroi app. Signing out the others also signs out your phone and desktop apps."
       actions={
         others > 0 ? (
           <ConfirmButton

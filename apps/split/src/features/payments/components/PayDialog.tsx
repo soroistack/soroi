@@ -59,7 +59,7 @@ export function PayDialog({
       onError: (error) => toast.error(error.message),
     }),
   );
-  const { save } = useSaveEntry(group.id, undefined, () => {
+  const { save, newId } = useSaveEntry(group.id, undefined, () => {
     onClose();
     toast.success(`Payment recorded. ${name} can confirm they got it.`);
   });
@@ -183,6 +183,7 @@ export function PayDialog({
           loading={save.isPending}
           onClick={() =>
             save.mutate({
+              id: newId,
               groupId: group.id,
               kind: "payment",
               title: `${payer?.name ?? "Someone"} paid ${name}`,

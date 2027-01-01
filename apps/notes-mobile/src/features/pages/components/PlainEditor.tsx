@@ -1,17 +1,38 @@
 import type { ComponentRef } from "react";
 import type { DocNode } from "~/features/doc/doc";
-import type { PlainPart } from "~/features/doc/plain";
+import type { History } from "~/features/doc/history";
+import type { Cursor, Edited, PlainPart } from "~/features/doc/plain";
 import type { LocalPage } from "~/features/sync/sync";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { launchImageLibraryAsync } from "expo-image-picker";
-import { Alert, ScrollView, StyleSheet, TextInput } from "react-native";
+import {
+  Alert,
+  Keyboard,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+} from "react-native";
 import {
   KeyboardAvoidingView,
   useKeyboardState,
 } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { addImage, partsDoc, removeImage } from "~/features/doc/plain";
+import { record, redo, startHistory, undo } from "~/features/doc/history";
+import {
+  addImage,
+  checkToText,
+  cursorBetween,
+  editText,
+  joinCheckAbove,
+  partsDoc,
+  removeImage,
+  tick,
+  toggleCheck,
+} from "~/features/doc/plain";
+import { PlainBar } from "~/features/pages/components/PlainBar";
+import { PlainCheck } from "~/features/pages/components/PlainCheck";
 import { PlainImage } from "~/features/pages/components/PlainImage";
+import { noSpellingMenu } from "~/features/pages/spelling";
 import { usePageSave } from "~/features/pages/use-page-save";
 import { keepImage } from "~/features/store/images";
 import { fonts, useColors } from "~/features/theme/theme";
@@ -24,23 +45,68 @@ type Props = {
   onDoc: (doc: DocNode) => void;
 };
 
-/** The page editor in Expo Go: plain paragraphs and photos only. */
+/** The page editor in Expo Go: plain paragraphs, checkboxes and photos only. */
 export function PlainEditor({ page, parts: initial, isNew, onDoc }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardState();
   const save = usePageSave(page.id, isNew);
-  const firstBody = useRef<ComponentRef<typeof TextInput>>(null);
+  const inputs = useRef(new Map<string, ComponentRef<typeof TextInput>>());
+  const selection = useRef({ start: 0, end: 0 });
   const [title, setTitle] = useState(page.title);
-  const [parts, setParts] = useState(initial);
-  // The text part the cursor was in last. A new photo goes after it.
-  const [at, setAt] = useState(initial.length - 1);
+  const [history, setHistory] = useState(() => startHistory(initial));
+  const [active, setActive] = useState<string | null>(null);
+  const [cursor, setCursor] = useState<Cursor | null>(null);
+  const parts = history.now;
+  const activePart = parts.find((p) => p.key === active);
 
-  function change(next: PlainPart[]) {
-    setParts(next);
-    const doc = partsDoc(next);
+  useEffect(() => {
+    const input = cursor && inputs.current.get(cursor.key);
+    if (!input) return;
+    input.focus();
+    input.setSelection(cursor.at, cursor.at);
+  }, [cursor]);
+
+  function show(next: History<PlainPart[]>) {
+    setHistory(next);
+    const doc = partsDoc(next.now);
     onDoc(doc);
     save({ doc });
+  }
+
+  function change(next: Edited) {
+    if (next.parts === parts) return;
+    show(record(history, next.parts, Date.now()));
+    if (next.cursor) setCursor(next.cursor);
+  }
+
+  function travel(next: History<PlainPart[]>) {
+    show(next);
+    setCursor(cursorBetween(parts, next.now));
+  }
+
+  function onBackspace(part: PlainPart) {
+    if (selection.current.start > 0 || selection.current.end > 0) return;
+    change(
+      part.kind === "check"
+        ? checkToText(parts, part.key)
+        : joinCheckAbove(parts, part.key),
+    );
+  }
+
+  function onCheck() {
+    const last = parts.at(-1)!;
+    change(
+      activePart
+        ? toggleCheck(parts, {
+            key: activePart.key,
+            at: selection.current.start,
+          })
+        : toggleCheck(parts, {
+            key: last.key,
+            at: last.kind === "text" ? last.text.length : 0,
+          }),
+    );
   }
 
   async function pickPhoto() {
@@ -52,9 +118,7 @@ export function PlainEditor({ page, parts: initial, isNew, onDoc }: Props) {
     if (!asset) return;
     try {
       const src = await keepImage(asset.uri, asset.mimeType);
-      const index = Math.min(at, parts.length - 1);
-      change(addImage(parts, index, src));
-      setAt(index + 2);
+      change(addImage(parts, active, src));
     } catch {
       Alert.alert("The photo could not be added", "Try another photo.");
     }
@@ -79,52 +143,93 @@ export function PlainEditor({ page, parts: initial, isNew, onDoc }: Props) {
           autoFocus={isNew}
           returnKeyType="next"
           submitBehavior="submit"
-          onSubmitEditing={() => firstBody.current?.focus()}
+          onFocus={() => setActive(null)}
+          onSubmitEditing={() => {
+            const first = parts.find((p) => p.kind !== "image");
+            if (first) setCursor({ key: first.key, at: 0 });
+          }}
           style={[styles.title, { color: colors.fg }]}
           selectionColor={colors.accent}
           maxLength={200}
           multiline
           scrollEnabled={false}
+          {...noSpellingMenu}
         />
-        {parts.map((part, index) =>
-          part.kind === "image" ? (
-            <PlainImage
-              key={part.key}
-              src={String(part.attrs.src ?? "")}
-              alt={String(part.attrs.alt ?? "")}
-              onRemove={() => {
-                change(removeImage(parts, part.key));
-                setAt(Math.max(0, index - 1));
-              }}
-            />
-          ) : (
+        {parts.map((part, index) => {
+          if (part.kind === "image")
+            return (
+              <PlainImage
+                key={part.key}
+                src={String(part.attrs.src ?? "")}
+                alt={String(part.attrs.alt ?? "")}
+                onRemove={() =>
+                  change({ parts: removeImage(parts, part.key), cursor: null })
+                }
+              />
+            );
+          const check = part.kind === "check";
+          const input = (
             <TextInput
-              key={`text-${index}`}
-              ref={index === 0 ? firstBody : undefined}
+              key={part.key}
+              ref={(node) => {
+                if (node) inputs.current.set(part.key, node);
+                else inputs.current.delete(part.key);
+              }}
               value={part.text}
-              onFocus={() => setAt(index)}
-              onChangeText={(text) =>
-                change(
-                  parts.map((p, i) =>
-                    i === index ? { kind: "text", text } : p,
-                  ),
-                )
-              }
-              placeholder={index === 0 ? "Write here." : ""}
+              onFocus={() => setActive(part.key)}
+              onSelectionChange={(e) => {
+                selection.current = e.nativeEvent.selection;
+              }}
+              onKeyPress={(e) => {
+                if (e.nativeEvent.key === "Backspace") onBackspace(part);
+              }}
+              onChangeText={(text) => change(editText(parts, part.key, text))}
+              placeholder={parts.length === 1 ? "Write here." : ""}
               placeholderTextColor={colors.fgSubtle}
               style={[
                 styles.body,
                 { color: colors.fg },
+                check && styles.checkText,
+                check &&
+                  part.checked && {
+                    color: colors.fgSubtle,
+                    textDecorationLine: "line-through",
+                  },
                 index === parts.length - 1 && styles.last,
               ]}
               selectionColor={colors.accent}
               multiline
               scrollEnabled={false}
+              {...noSpellingMenu}
             />
-          ),
-        )}
+          );
+          return check ? (
+            <PlainCheck
+              key={part.key}
+              checked={part.checked}
+              onTick={() =>
+                change({ parts: tick(parts, part.key), cursor: null })
+              }
+            >
+              {input}
+            </PlainCheck>
+          ) : (
+            input
+          );
+        })}
       </ScrollView>
-      {keyboard.isVisible ? null : (
+      {keyboard.isVisible ? (
+        <PlainBar
+          canUndo={history.past.length > 0}
+          canRedo={history.future.length > 0}
+          checked={activePart?.kind === "check"}
+          onUndo={() => travel(undo(history))}
+          onRedo={() => travel(redo(history))}
+          onCheck={onCheck}
+          onImage={() => void pickPhoto()}
+          onDone={() => Keyboard.dismiss()}
+        />
+      ) : (
         <RoundButton
           icon="image"
           label="Add a photo"
@@ -154,5 +259,6 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     textAlignVertical: "top",
   },
+  checkText: { flex: 1, paddingLeft: 10 },
   last: { minHeight: 240 },
 });

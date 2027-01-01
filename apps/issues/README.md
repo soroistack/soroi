@@ -11,6 +11,7 @@ It started as Kanbanana. It now runs in the browser only, with the Soroi login a
 - Boards with drag and drop, one column per status
 - Teams with keys, so issues get ids like `WEB-12`
 - Status, priority, assignee, labels, Markdown descriptions and comments
+- Bug reports and ideas from the users of your apps, in a Triage status (`@soroi/sdk/feedback`)
 - Keys: `C` new issue, `/` search, `Ctrl+Enter` save
 
 People, invites and workspaces are managed in Soroi Account.

@@ -55,6 +55,10 @@ export type EventFields = {
   allDay: boolean;
   repeat: Repeat;
   repeatUntil: string | null;
+  repeatEvery: number;
+  // Weekly only: ISO weekdays, 1 is Monday. Empty means the weekday of the first start.
+  repeatWeekdays: number[];
+  repeatCount: number | null;
   location: string;
   notes: string;
 };

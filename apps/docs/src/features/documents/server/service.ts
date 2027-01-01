@@ -47,12 +47,13 @@ export async function createDocument(
   db: DbOrTx,
   workspaceId: string,
   userId: string,
-  input: { title: string; body?: DocNode; pageSize?: PageSize },
+  input: { id?: string; title: string; body?: DocNode; pageSize?: PageSize },
 ) {
   const body = input.body ?? emptyDoc;
   const [created] = await db
     .insert(document)
     .values({
+      id: input.id,
       workspaceId,
       title: input.title,
       body,
@@ -61,8 +62,15 @@ export async function createDocument(
       createdBy: userId,
       updatedBy: userId,
     })
+    .onConflictDoNothing({ target: document.id })
     .returning(summary);
-  return created!;
+  if (created) return created;
+  const { id } = await findDocument(db, workspaceId, input.id!);
+  const [found] = await db
+    .select(summary)
+    .from(document)
+    .where(eq(document.id, id));
+  return found!;
 }
 
 export async function saveDocument(

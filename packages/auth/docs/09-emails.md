@@ -29,12 +29,26 @@ email: {
 | `verifyEmail` | Sign-up, and sign-in before verification | `/auth/verify?token=` (24 hours) |
 | `accountExists` | Sign-up with an e-mail that has an account | `pages.signIn` |
 | `resetPassword` | `requestReset` | `pages.resetPassword?token=` (1 hour) |
-| `passwordChanged` | `changePassword` | none |
-| `changeEmail` | `changeEmail`, to the new address | `/auth/verify?token=` (24 hours) |
-| `emailChanged` | The new address was confirmed, to the old address | none |
+| `passwordChanged` | `changePassword` and `resetPassword` | none |
+| `securityAlert` | See below | none |
+| `changeEmail` | `changeEmail` and `addEmail`, to the new address | `/auth/verify?token=` (24 hours) |
+| `emailChanged` | The new address was confirmed or became the main one, to the old address | none |
+| `emailAdded` | An extra e-mail was confirmed, to the main one | none |
+| `emailRemoved` | `removeEmail`, to the removed address | none |
 | `accountLinked` | Google or GitHub was linked to the user | none |
 | `tokenCreated` | An API token was created | none |
 | `invite` | `workspaces.invite` | `pages.acceptInvite?token=` (7 days) |
+
+## Security alerts
+
+`securityAlert` gets an `event`:
+
+- `new_sign_in`: a browser the user has not signed in with before. Not for accounts under an hour old.
+- `wrong_codes`: the first sign-in step passed, then 3 wrong codes. At most once an hour.
+- `two_factor_on`, `two_factor_moved`, `two_factor_off`, `recovery_code_used`, `recovery_codes_changed`
+- `account_unlinked`, `account_deleted`
+
+`securityTexts[event]` has the default subject and line, for your own template.
 
 ## Your own templates
 
@@ -54,9 +68,12 @@ templates: {
 | --- | --- |
 | all | `appName`, `url`, `email`, `name` |
 | `emailChanged` | also `newEmail` |
+| `emailAdded` | also `newEmail`; no `url` |
+| `emailRemoved` | no `url` |
 | `passwordChanged` | no `url` |
 | `accountLinked` | also `provider` ("Google", "GitHub"); no `url` |
 | `tokenCreated` | also `tokenName`; no `url` |
+| `securityAlert` | also `event`, `ip`, `userAgent`, `at`; no `url` |
 | `invite` | also `workspace`, `invitedBy`, `role` |
 
 Escape values you put into HTML. The default templates do. Keep user-written text (workspace names, user names) out of the subject line: the default invite subject has only the app name.

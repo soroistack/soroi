@@ -103,11 +103,11 @@ export const useRestoreEntry = () =>
   useWrite<{ entryId: string }>("entries.restore");
 export const useCreateGroup = () =>
   useWrite<
-    { name: string; currency: string; people: PersonInput[] },
+    { id: string; name: string; currency: string; people: PersonInput[] },
     { id: string }
   >("groups.create");
 export const useAddPerson = () =>
-  useWrite<{ groupId: string } & PersonInput, { id: string }>(
+  useWrite<{ id?: string; groupId: string } & PersonInput, { id: string }>(
     "groups.addPerson",
   );
 export const useRemovePerson = () =>

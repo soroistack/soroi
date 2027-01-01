@@ -3,6 +3,7 @@
 @import "@fontsource-variable/unbounded";
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource/virgil";
 
 :root {
   --accent: oklch(0.5 0.13 255);
@@ -27,6 +28,7 @@
 }
 
 @theme inline {
+  --font-board: "Virgil", ui-sans-serif, system-ui, sans-serif;
   --color-state-ok: var(--state-ok);
   --color-state-warn: var(--state-warn);
   --color-state-down: var(--state-down);

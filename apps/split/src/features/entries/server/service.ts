@@ -16,8 +16,9 @@ import {
 import { balancesOf, settlePlan } from "~/features/money/settle";
 import { checkPayers, splitOwed } from "~/features/money/split";
 import { payLabels } from "~/features/payments/server/service";
+import { removed } from "~/features/sync/server/schema";
 
-// entryId edits that entry. id makes a new entry with an id the app chose.
+// entryId edits that entry. id makes a new entry with an id the app chose. Saving that id again edits it.
 // baseRevision is the revision the edit started from; without it the edit always wins.
 export type EntryInput = {
   groupId: string;
@@ -39,7 +40,7 @@ const badRequest = (message: string) =>
 // The whole group as one page needs it: people, live entries with shares, balances and the plan.
 export async function getGroup(db: DbOrTx, actor: Actor, groupId: string) {
   const row = await requireGroup(db, actor, groupId);
-  const people = await db
+  const rows = await db
     .select({
       id: person.id,
       name: person.name,
@@ -49,6 +50,13 @@ export async function getGroup(db: DbOrTx, actor: Actor, groupId: string) {
     .from(person)
     .where(eq(person.groupId, groupId))
     .orderBy(asc(person.position));
+  const askToJoin = rows.some(
+    (item) => item.userId === actor.userId && item.email !== null,
+  );
+  const people = rows.map((item) => {
+    if (item.userId === actor.userId) return { ...item, email: null };
+    return item.email ? { ...item, userId: null } : item;
+  });
   const entries = await db
     .select({
       id: entry.id,
@@ -107,6 +115,7 @@ export async function getGroup(db: DbOrTx, actor: Actor, groupId: string) {
     name: row.name,
     currency: row.currency,
     updatedAt: row.updatedAt,
+    askToJoin,
     // payTo lists the person's methods as lists may show them: IBANs masked. Empty means no details yet.
     people: people.map((item) => ({
       ...item,
@@ -203,6 +212,24 @@ async function lockEntry(db: DbOrTx, entryId: string, groupId?: string) {
 const entryNotFound = () =>
   new TRPCError({ code: "NOT_FOUND", message: "Entry not found." });
 
+async function madeEarlier(db: DbOrTx, id: string) {
+  const [found] = await db
+    .select({ id: entry.id })
+    .from(entry)
+    .where(eq(entry.id, id));
+  if (found) return found.id;
+  const [gone] = await db
+    .select({ id: removed.id })
+    .from(removed)
+    .where(and(eq(removed.kind, "entry"), eq(removed.id, id)));
+  if (gone)
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "This entry was removed for good.",
+    });
+  return undefined;
+}
+
 async function textsFor(db: DbOrTx, groupId: string) {
   const [people, [found]] = await Promise.all([
     db
@@ -277,16 +304,16 @@ export async function saveEntry(db: DbOrTx, actor: Actor, input: EntryInput) {
   }
 
   return db.transaction(async (tx) => {
-    if (input.entryId) {
-      const current = await lockEntry(tx, input.entryId, input.groupId);
+    let entryId =
+      input.entryId ?? (input.id && (await madeEarlier(tx, input.id)));
+    if (entryId) {
+      const current = await lockEntry(tx, entryId, input.groupId);
       if (!current) throw entryNotFound();
       await checkRevision(tx, actor, current, input.baseRevision);
       if (current.deletedAt) throw entryNotFound();
-    } else if (input.id && (await lockEntry(tx, input.id))) {
-      throw badRequest("That id is taken.");
     }
-    const before = input.entryId
-      ? ((await snapshotOf(tx, input.entryId))?.snap ?? null)
+    const before = entryId
+      ? ((await snapshotOf(tx, entryId))?.snap ?? null)
       : null;
     const values = {
       kind: input.kind,
@@ -300,7 +327,6 @@ export async function saveEntry(db: DbOrTx, actor: Actor, input: EntryInput) {
       updatedAt: new Date(),
       clientId: actor.clientId ?? null,
     };
-    let entryId = input.entryId;
     let revision = 1;
     if (entryId) {
       // A confirmed payment stays confirmed only while its amount and people stay.

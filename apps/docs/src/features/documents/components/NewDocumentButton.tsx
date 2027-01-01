@@ -27,7 +27,7 @@ export function NewDocumentButton() {
       variant="primary"
       size="sm"
       loading={create.isPending}
-      onClick={() => create.mutate({})}
+      onClick={() => create.mutate({ id: crypto.randomUUID() })}
     >
       {create.isPending ? null : <Plus />}
       New document

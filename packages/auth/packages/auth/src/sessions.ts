@@ -1,12 +1,15 @@
-import { type Core, type RequestContext, type SessionWithUser, hit, safeNext } from "./core.js";
+import { type Core, type RequestContext, type SessionWithUser, alertUser, hit, safeNext } from "./core.js";
 import { verifyPassword } from "./password-hash.js";
-import { randomToken, sha256 } from "./crypto.js";
+import { hmac, randomToken, safeEqual, sha256 } from "./crypto.js";
 import type { Db, Row } from "./db.js";
 import { AuthException } from "./errors.js";
 import type { Session, SignInMethod, User } from "./types.js";
 
 const DAY = 86_400;
 const CHALLENGE_SECONDS = 600;
+const SETUP_SECONDS = 1800;
+const KNOWN_BROWSER_SECONDS = 400 * DAY;
+const NEW_ACCOUNT_MS = 3600_000;
 
 export const userColumns = (a: string) =>
   `${a}.id::text as u_id, ${a}.email as u_email, ${a}.email_verified_at is not null as u_verified,
@@ -41,12 +44,35 @@ export const toSession = (row: Row): Session => ({
   providerEmail: (row.s_provider_email as string | null) ?? null,
 });
 
+/** By e-mail it finds the user of any confirmed address. The returned `email` is always the main one. */
 export async function getUser(core: Core, db: Db, where: "id" | "email", value: string): Promise<(User & { passwordHash: string | null }) | null> {
   const [row] = await db.query(
-    `select ${userColumns("u")}, u.password_hash from ${core.s}.users u where ${where === "id" ? "u.id = $1::uuid" : "u.email = $1"}`,
+    `select ${userColumns("u")}, u.password_hash from ${core.s}.users u
+     where ${where === "id" ? "u.id = $1::uuid" : `u.email = $1 or u.id = (select user_id from ${core.s}.user_emails where email = $1)`}`,
     [value],
   );
   return row ? { ...toUser(row), passwordHash: (row.password_hash as string | null) ?? null } : null;
+}
+
+/**
+ * True when no other user has the address, as main or extra e-mail. Two tables hold addresses, so no unique index
+ * covers both: the lock makes claims of one address wait for each other until the transaction ends.
+ */
+export async function claimEmail(core: Core, tx: Db, email: string, userId: string | null = null): Promise<boolean> {
+  await tx.query("select pg_advisory_xact_lock(hashtext($1))", [`soroi-auth:${core.s}:${email}`]);
+  const [taken] = await tx.query(
+    `select 1 from ${core.s}.users where email = $1 and id is distinct from $2::uuid
+     union all select 1 from ${core.s}.user_emails where email = $1 and user_id is distinct from $2::uuid`,
+    [email, userId],
+  );
+  return !taken;
+}
+
+/** Reads the main e-mail and holds the user row, so e-mail changes and workspace picks of one user do not overlap. */
+export async function lockMainEmail(core: Core, tx: Db, userId: string): Promise<string> {
+  const [row] = await tx.query<{ email: string }>(`select email from ${core.s}.users where id = $1::uuid for update`, [userId]);
+  if (!row) throw new AuthException("not_signed_in");
+  return row.email;
 }
 
 export async function insertUser(
@@ -55,6 +81,7 @@ export async function insertUser(
   then?: (user: User, tx: Db) => Promise<void>,
 ): Promise<User> {
   return core.db.transaction(async (tx) => {
+    if (!(await claimEmail(core, tx, data.email))) throw new AuthException("email_taken");
     const [row] = await tx.query(
       `insert into ${core.s}.users as u (email, name, image, password_hash, email_verified_at)
        values ($1, $2, $3, $4, case when $5::boolean then now() end)
@@ -85,7 +112,17 @@ export async function createSession(
   );
   ctx.setCookie(core.cookies.session, token, core.sessionDays * DAY);
   ctx.cache.session = undefined;
+  await noticeNewBrowser(core, ctx, userId);
   return token;
+}
+
+async function noticeNewBrowser(core: Core, ctx: RequestContext, userId: string): Promise<void> {
+  const proof = hmac(core.keys.browser, `known:${userId}`);
+  const known = safeEqual(ctx.cookie(core.cookies.known) ?? "", proof);
+  ctx.setCookie(core.cookies.known, proof, KNOWN_BROWSER_SECONDS);
+  if (known) return;
+  const user = await getUser(core, core.db, "id", userId);
+  if (user && Date.now() - user.createdAt.getTime() > NEW_ACCOUNT_MS) alertUser(core, ctx, user, "new_sign_in");
 }
 
 async function loadCookieSession(core: Core, ctx: RequestContext): Promise<SessionWithUser | null> {
@@ -169,7 +206,7 @@ export async function revokeAccess(core: Core, db: Db, userId: string, exceptSes
   await db.query(`delete from ${core.s}.api_tokens where user_id = $1::uuid`, [userId]);
   await db.query(`delete from ${core.s}.oauth_token where user_id = $1`, [userId]);
   await db.query(`delete from ${core.s}.oauth_authorization where user_id = $1`, [userId]);
-  await db.query(`delete from ${core.s}.email_tokens where user_id = $1::uuid and kind = 'change_email'`, [userId]);
+  await db.query(`delete from ${core.s}.email_tokens where user_id = $1::uuid and kind in ('change_email', 'add_email')`, [userId]);
   await db.query(`delete from ${core.s}.challenges where user_id = $1::uuid`, [userId]);
 }
 
@@ -210,9 +247,9 @@ export async function twoFactorEnabled(core: Core, userId: string): Promise<bool
   return !!row;
 }
 
-export type SignInStep = { next: "signed_in"; redirectTo: string } | { next: "two_factor"; redirectTo: string };
+export type SignInStep = { next: "signed_in" | "two_factor" | "two_factor_setup"; redirectTo: string };
 
-/** Creates the session, or a two-factor challenge when the user has 2FA on. */
+/** Creates the session, or a two-factor challenge when the user has 2FA on or must turn it on first. */
 export async function finishSignIn(
   core: Core,
   ctx: RequestContext,
@@ -222,15 +259,19 @@ export async function finishSignIn(
   providerEmail: string | null = null,
 ): Promise<SignInStep> {
   const target = safeNext(core, next, core.pages.afterSignIn);
-  if (await twoFactorEnabled(core, userId)) {
+  const enabled = await twoFactorEnabled(core, userId);
+  if (enabled || core.twoFactorRequired) {
     const challenge = randomToken();
+    const seconds = enabled ? CHALLENGE_SECONDS : SETUP_SECONDS;
     await core.db.query(
       `insert into ${core.s}.challenges (id, user_id, method, next, expires_at, provider_email)
        values ($1, $2::uuid, $3, $4, now() + make_interval(secs => $5::int), $6)`,
-      [sha256(challenge), userId, method, target, CHALLENGE_SECONDS, providerEmail],
+      [sha256(challenge), userId, method, target, seconds, providerEmail],
     );
-    ctx.setCookie(core.cookies.challenge, challenge, CHALLENGE_SECONDS);
-    return { next: "two_factor", redirectTo: core.pages.twoFactor };
+    ctx.setCookie(core.cookies.challenge, challenge, seconds);
+    return enabled
+      ? { next: "two_factor", redirectTo: core.pages.twoFactor }
+      : { next: "two_factor_setup", redirectTo: core.pages.twoFactorSetup };
   }
   await createSession(core, ctx, userId, method, providerEmail);
   return { next: "signed_in", redirectTo: target };

@@ -15,6 +15,7 @@ import { setLastPosition } from "~/features/home/last-position";
 import { onPlacePicked } from "~/features/home/picked-place";
 import { MapView } from "~/features/map/components/MapView";
 import { useMapBridge } from "~/features/map/use-map-bridge";
+import { useSettings } from "~/features/settings/settings";
 
 type Screen =
   | { kind: "browse" }
@@ -68,6 +69,7 @@ export function HomeScreen() {
             kind: "point",
             address: near?.address ?? "",
             area: near?.area ?? "",
+            postal: near?.postal,
             position: event.position,
           },
         }),
@@ -75,6 +77,11 @@ export function HomeScreen() {
     }
   }, []);
   const { webRef, send, onMessage } = useMapBridge(onEvent);
+  const { layers } = useSettings();
+
+  useEffect(() => {
+    send({ type: "layers", layers });
+  }, [layers, send]);
 
   const showMe = useCallback(async () => {
     const here = await currentPosition();
