@@ -2,14 +2,16 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { MessageItem } from "~/features/conversations/components/MessageItem";
 import { MailCard } from "~/features/landing/components/MailCard";
 import { MailReply } from "~/features/landing/components/MailReply";
-import { demoTime, grete } from "~/features/landing/demo-inbox";
+import { demoTime, kati } from "~/features/landing/demo-inbox";
 import { useDemo } from "~/features/landing/use-demo";
+import { useMembers } from "~/features/members/components/use-members";
 import { useTRPC } from "~/platform/trpc-client";
 
 // The last answer as the customer gets it. A reply shows up in the conversation under it.
 export function MailDemo() {
   const { mailed, replyByEmail } = useDemo();
   const trpc = useTRPC();
+  const { nameOf } = useMembers();
   const {
     data: { conversation, messages },
   } = useSuspenseQuery(trpc.conversations.get.queryOptions({ number: mailed }));
@@ -21,12 +23,13 @@ export function MailDemo() {
         subject={conversation.subject}
         time={demoTime(answer.createdAt)}
         body={answer.body}
+        author={nameOf(answer.authorId)}
       >
         <MailReply
           key={mailed}
           example={
-            mailed === grete.conversation.number
-              ? "Perfect, thank you! His name is Muri."
+            mailed === kati.conversation.number
+              ? "Then three towels for Saturday, please."
               : ""
           }
           onSend={(body) => replyByEmail(mailed, body)}

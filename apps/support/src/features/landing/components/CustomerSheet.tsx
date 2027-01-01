@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Avatar, cn } from "@soroi/ui";
-import { grete } from "~/features/landing/demo-inbox";
+import { kati } from "~/features/landing/demo-inbox";
 
 // A section on the customer's side of the conversation.
 export function CustomerSheet({
@@ -17,7 +17,7 @@ export function CustomerSheet({
       </div>
       <Avatar
         name={null}
-        email={grete.conversation.customerEmail}
+        email={kati.conversation.customerEmail}
         className="bg-surface absolute top-full left-0 mt-3 size-9 text-xs"
       />
     </div>

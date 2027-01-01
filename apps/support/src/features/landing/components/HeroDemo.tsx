@@ -2,9 +2,7 @@ import { useRef } from "react";
 import { TrailHero, TrailReplay, TrailWord, useFrames } from "@soroi/ui";
 import { HeroInbox } from "~/features/landing/components/HeroInbox";
 import { HeroSite } from "~/features/landing/components/HeroSite";
-import { MailCard } from "~/features/landing/components/MailCard";
-import { demoTime, grete } from "~/features/landing/demo-inbox";
-import { answer, heroFrames } from "~/features/landing/hero-script";
+import { heroFrames } from "~/features/landing/hero-script";
 import { useHeroThreads } from "~/features/landing/use-hero-threads";
 
 export function HeroDemo({ signInHref }: { signInHref: string }) {
@@ -17,45 +15,33 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
     stage,
   });
   const { scene } = heroFrames[film.index]!;
-  const threads = useHeroThreads(track, scene.asked);
-  const drawn = { question: scene.arrived, answer: scene.mailed };
+  const threads = useHeroThreads(track, scene);
+  const drawn = { question: scene.arrived, answer: scene.delivered };
   return (
     <TrailHero
       title={
         <>
-          They <TrailWord>left</TrailWord>, your answer follows
+          Answer customers from one <TrailWord>inbox</TrailWord>
         </>
       }
-      lead="Customers ask in a chat on your site or by e-mail. Your team answers from one inbox, and if the page is closed by then, the answer arrives by e-mail."
+      lead="They ask in a chat on your site or by e-mail. Your team sees every question in one place and answers there."
       signInHref={signInHref}
       shown={["hub"]}
     >
       <div
         ref={stage}
         role="img"
-        aria-label="A customer asks in the chat on a website, leaves an address and closes the page. The next morning Liis answers in the inbox, and the answer arrives as an e-mail."
+        aria-label="An e-mail and a question from the chat on a website land in one inbox. Liis answers the question, and the answer shows in the chat right away. Jaan takes the e-mail."
         className="support-stage"
       >
         <div ref={track} inert data-side={scene.side} className="support-track">
-          <div data-sheet="hub" className="support-theirs">
-            <HeroSite scene={scene} />
-            <div
-              data-stop="mail"
-              data-out={scene.mailed || undefined}
-              className="support-mail"
-            >
-              <MailCard
-                subject={grete.conversation.subject}
-                time={demoTime(answer.createdAt)}
-                body={answer.body}
-              />
-            </div>
-          </div>
+          <HeroSite scene={scene} />
           <HeroInbox scene={scene} />
           <svg aria-hidden className="trail-threads">
             {threads.map(({ id, d, end }) => (
               <g
                 key={id}
+                data-way={id}
                 data-drawn={drawn[id as keyof typeof drawn] || undefined}
               >
                 <path d={d} pathLength={1} />
@@ -65,7 +51,7 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
           </svg>
         </div>
       </div>
-      <TrailReplay film={film} again="Ask again" />
+      <TrailReplay film={film} again="Answer again" />
     </TrailHero>
   );
 }

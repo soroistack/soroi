@@ -20,11 +20,8 @@ export const SITE = "vosusaunad.ee";
 export const INBOX_NAME = "Võsu saunad";
 export const GREETING = "Hi! Ask us anything about the saunas.";
 
-// The clock of the demos: a Friday morning in Võsu.
-const MORNING = new Date("2026-12-18T08:12:00+02:00");
-export const demoTime = (date: Date, now = MORNING) =>
-  shortStamp(date, "Europe/Tallinn", now);
-export const EVENING = new Date("2026-12-17T21:48:00+02:00");
+const NOW = new Date("2026-12-18T11:49:00+02:00");
+export const demoTime = (date: Date) => shortStamp(date, "Europe/Tallinn", NOW);
 
 const member = (
   userId: string,
@@ -49,6 +46,7 @@ type Line = [
   author: "customer" | "jaan" | "liis" | "mari",
   at: Date,
   body: string,
+  emailed?: boolean,
 ];
 
 function thread(
@@ -61,7 +59,7 @@ function thread(
   subject = subjectFrom(lines[0]![2]),
 ): Thread {
   const messages = lines.map(
-    ([author, createdAt, body], index): MessageView => {
+    ([author, createdAt, body, emailed], index): MessageView => {
       const team = author !== "customer";
       return {
         id: `${number}-${index}`,
@@ -70,7 +68,7 @@ function thread(
         via: null,
         source: team ? "app" : customer.channel,
         body,
-        emailedAt: team && customer.customerEmail ? createdAt : null,
+        emailedAt: emailed ? createdAt : null,
         createdAt,
       };
     },
@@ -97,62 +95,66 @@ function thread(
 
 export const grete = thread(
   58,
-  { customerName: null, customerEmail: "grete@gretesaar.ee", channel: "chat" },
+  {
+    customerName: "Grete Saar",
+    customerEmail: "grete@gretesaar.ee",
+    channel: "chat",
+  },
   [
     [
       "customer",
-      EVENING,
+      new Date("2026-12-18T11:48:00+02:00"),
       "Hi! We have the big sauna on Saturday. Can our dog come along?",
     ],
     [
       "liis",
-      MORNING,
+      NOW,
       "Hi! Gladly, just not in the steam room. I will leave a water bowl by the door.",
     ],
   ],
 );
 
-export const others = [
-  thread(
-    57,
-    {
-      customerName: "Peeter Mägi",
-      customerEmail: "peeter@magipuit.ee",
-      channel: "email",
-    },
+export const peeter = thread(
+  57,
+  {
+    customerName: "Peeter Mägi",
+    customerEmail: "peeter@magipuit.ee",
+    channel: "email",
+  },
+  [
     [
-      [
-        "customer",
-        new Date("2026-12-17T19:06:00+02:00"),
-        "Hello,\n\nwe were there with the whole workshop on 12 December. Could the invoice go to our company, Mägi Puit OÜ?",
-      ],
+      "customer",
+      new Date("2026-12-18T11:46:00+02:00"),
+      "Hello,\n\nwe were there with the whole workshop on 12 December. Could the invoice go to our company, Mägi Puit OÜ?",
     ],
-    "Invoice for 12 December",
-  ),
-  thread(
-    55,
-    { customerName: null, customerEmail: "kati@katikask.ee", channel: "chat" },
+  ],
+  "Invoice for 12 December",
+);
+
+export const kati = thread(
+  55,
+  { customerName: null, customerEmail: "kati@katikask.ee", channel: "chat" },
+  [
     [
-      [
-        "customer",
-        new Date("2026-12-17T15:20:00+02:00"),
-        "Do you have towels, or do we bring our own?",
-      ],
-      [
-        "jaan",
-        new Date("2026-12-17T15:41:00+02:00"),
-        "We have them, 3 euros each. Bring your own if you like, there is a warm rail to dry them on.",
-      ],
+      "customer",
+      new Date("2026-12-18T10:52:00+02:00"),
+      "Do you have towels, or do we bring our own?",
     ],
-  ),
-];
+    [
+      "jaan",
+      new Date("2026-12-18T11:20:00+02:00"),
+      "We have them, 3 euros each. Bring your own if you like, there is a warm rail to dry them on.",
+      true,
+    ],
+  ],
+);
 
 const NOBODY = "The visitor has no conversation yet.";
 
 // The inbox of the demos. It answers the app's own queries and changes in the browser, with the
 // rules of conversations/server/service.ts. Nothing is sent anywhere.
 export function demoBackend(onEmailed: (number: number) => void) {
-  let threads = [grete, ...others];
+  let threads = [grete, peeter, kati];
   // Demo time goes on by a minute with every message.
   let minutes = 0;
 
@@ -205,7 +207,7 @@ export function demoBackend(onEmailed: (number: number) => void) {
     >,
   ) {
     const old = find(number);
-    const now = new Date(MORNING.getTime() + (minutes + 1) * 60_000);
+    const now = new Date(NOW.getTime() + (minutes + 1) * 60_000);
     if (message) minutes += 1;
     const next: Thread = {
       conversation: {
@@ -258,7 +260,7 @@ export function demoBackend(onEmailed: (number: number) => void) {
         authorId: liis.userId,
         source: "app",
         body: body.trim(),
-        emailedAt: customerEmail ? MORNING : null,
+        emailedAt: customerEmail ? NOW : null,
       },
     );
     if (customerEmail) onEmailed(number);
@@ -289,7 +291,7 @@ export function demoBackend(onEmailed: (number: number) => void) {
       return current;
     }
     const number = Math.max(...threads.map((t) => t.conversation.number)) + 1;
-    const at = new Date(MORNING.getTime() + ++minutes * 60_000);
+    const at = new Date(NOW.getTime() + ++minutes * 60_000);
     const made = thread(
       number,
       { customerName: null, customerEmail: null, channel: "chat" },
@@ -310,9 +312,7 @@ export function demoBackend(onEmailed: (number: number) => void) {
   function replyByEmail(number: number, body: string) {
     change(
       number,
-      number === grete.conversation.number
-        ? { customerName: "Grete Saar" }
-        : {},
+      number === kati.conversation.number ? { customerName: "Kati Kask" } : {},
       {
         author: "customer",
         authorId: null,

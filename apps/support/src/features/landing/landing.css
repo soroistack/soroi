@@ -13,7 +13,7 @@
     grid-template-columns: repeat(2, min(24rem, 84vw));
     gap: 2.5rem;
     width: max-content;
-    height: 39rem;
+    height: 44.5rem;
     transition: translate 800ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
@@ -31,35 +31,6 @@
     grid-template-rows: auto 1fr;
   }
 
-  .support-page {
-    transition: filter 600ms ease-out;
-  }
-
-  .support-page[data-gone] {
-    filter: saturate(0.6) brightness(0.65);
-  }
-
-  .support-mail {
-    position: absolute;
-    top: 21rem;
-    right: -0.75rem;
-    left: 1.75rem;
-    z-index: 4;
-    translate: 3rem -1rem;
-    scale: 0.9;
-    opacity: 0;
-  }
-
-  .support-mail[data-out] {
-    translate: 0;
-    scale: 1;
-    opacity: 1;
-    transition:
-      translate 700ms cubic-bezier(0.2, 1, 0.3, 1) 500ms,
-      scale 700ms cubic-bezier(0.2, 1, 0.3, 1) 500ms,
-      opacity 250ms ease-out 500ms;
-  }
-
   .support-arrival {
     display: grid;
     grid-template-rows: 0fr;
@@ -74,14 +45,12 @@
       opacity 250ms ease-out 700ms;
   }
 
-  .support-answer {
-    position: relative;
-    opacity: 0;
+  .support-row[data-taken] {
+    animation: support-take 1600ms ease-out;
   }
 
-  .support-answer[data-here] {
-    opacity: 1;
-    transition: opacity 200ms ease-out;
+  .support-theirs :is(.support-chat-who, [data-stop="reply"]) {
+    animation: support-pop 300ms ease-out 700ms backwards;
   }
 
   .support-bubble {
@@ -168,10 +137,15 @@
     }
 
     .support-track {
-      grid-template-columns: 22rem minmax(0, 1fr);
-      gap: 3.5rem;
+      grid-template-columns: 20rem minmax(0, 1fr);
+      gap: 2.5rem;
       width: auto;
-      height: 38rem;
+      height: 35rem;
+    }
+
+    .support-inbox {
+      grid-template-rows: 1fr;
+      grid-template-columns: 15rem minmax(0, 1fr);
     }
 
     .support-track[data-side="ours"] {
@@ -182,36 +156,37 @@
       height: 35rem;
     }
 
-    .support-mail {
-      top: 19.5rem;
-      right: -1.25rem;
-      left: 2.25rem;
-    }
-
     h1.trail-title {
-      font-size: min(5vw, 5.1rem);
-    }
-
-    h1.trail-title + div {
-      padding-left: calc(5.9 * min(5vw, 5.1rem));
+      max-width: 13em;
     }
   }
 
   @media (width >= 88rem) {
     .support-track {
-      grid-template-columns: 26rem minmax(0, 1fr);
+      grid-template-columns: 22rem minmax(0, 1fr);
       gap: 4.5rem;
     }
 
     .support-inbox {
-      grid-template-rows: 1fr;
       grid-template-columns: 19.5rem minmax(0, 1fr);
     }
   }
 }
 
-@media (width < 88rem) {
-  .support-others {
+h1.trail-title + div > p {
+  max-width: 24rem;
+}
+
+@media (width < 40rem) {
+  h1.trail-title + div > p {
+    max-width: 19.5rem;
+  }
+}
+
+@media (width < 64rem) {
+  .support-row > p,
+  .support-inbox form p,
+  .support-track [data-way="answer"] {
     display: none;
   }
 }
@@ -372,5 +347,11 @@
   from {
     opacity: 0;
     translate: 0 8px;
+  }
+}
+
+@keyframes support-take {
+  from {
+    background: color-mix(in oklab, var(--accent) 24%, transparent);
   }
 }

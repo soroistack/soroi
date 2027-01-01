@@ -25,15 +25,15 @@ export function Landing() {
       <TrailLanding app="support" domain={SOROI_DOMAIN} signInHref={signInHref}>
         <HeroDemo signInHref={signInHref} />
         <TrailSections>
-          <p id="ten" className="trail-statement font-display font-medium">
-            It is ten in the evening and you are off. Questions still come in
-            through <TrailLink to="chat">the chat</TrailLink>
+          <p id="ask" className="trail-statement font-display font-medium">
+            A customer is on your site and has a question. They ask it in{" "}
+            <TrailLink to="chat">the chat</TrailLink>
           </p>
           <TrailPage
             id="chat"
             title="The chat"
             sheet={CustomerSheet}
-            back={{ id: "ten", label: "Re: Ten in the evening" }}
+            back={{ id: "ask", label: "Re: A customer on your site" }}
             side="left"
             text="It sits in the corner of your site, and nobody needs an account. Ask something, as a customer would. Whatever you write stays in this browser tab."
             next={
@@ -54,8 +54,8 @@ export function Landing() {
             text="A dot means that somebody waits. You are Liis here, so pick a question and answer it. Whoever answers first has the conversation, until they hand it on."
             next={
               <>
-                If they left an address and closed the chat, the answer goes out{" "}
-                <TrailLink to="mail">by e-mail</TrailLink>
+                The answer shows in the chat. When the customer is not there, it
+                can reach them <TrailLink to="mail">by e-mail</TrailLink>
               </>
             }
           >
@@ -67,7 +67,7 @@ export function Landing() {
             sheet={CustomerSheet}
             back={{ id: "turn", label: "Re: Your turn" }}
             side="left"
-            text="It comes from your business, signed by whoever answered. The customer simply replies, and the reply lands in the same conversation. Send one and see."
+            text="Customers can write by e-mail too, and your answer goes back the same way. It also goes by e-mail when somebody asked in the chat, left an address and closed the page. Their reply lands in the same conversation. Send one and see."
             next={
               <>
                 Chat or e-mail, everything ends up in{" "}
@@ -93,9 +93,9 @@ export function Landing() {
               </h2>
               <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
                 Everyone in the workspace sees the same questions and who has
-                taken them. It has an e-mail address too, so forward your
-                support address to it. Your own AI agent can read the questions
-                and draft answers over MCP. What is new is under{" "}
+                taken them. The inbox has an e-mail address of its own, so
+                forward your support address to it. Your own AI agent can read
+                the questions and answer them over MCP. What is new is under{" "}
                 <TrailLink to="changes">Changes</TrailLink>
               </p>
             </div>

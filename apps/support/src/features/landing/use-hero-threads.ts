@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import type { HeroScene } from "~/features/landing/hero-script";
 import { useEffect, useState } from "react";
 
 export interface HeroThread {
@@ -22,10 +23,9 @@ function place(element: HTMLElement, track: HTMLElement) {
 }
 
 // The way of the conversation over the desk: the question goes right into the inbox, the
-// answer goes back left to the customer.
 export function useHeroThreads(
   track: RefObject<HTMLElement | null>,
-  asked: boolean,
+  { asked, answered }: HeroScene,
 ) {
   const [threads, setThreads] = useState<HeroThread[]>([]);
 
@@ -33,47 +33,44 @@ export function useHeroThreads(
   useEffect(() => {
     const element = track.current;
     if (!element || !asked) return;
+    const stops = [
+      '[data-stop="question"]',
+      '[data-stop="row"]',
+      '[data-stop="answer"] > li:last-child .rounded-panel',
+      '[data-stop="reply"]',
+    ].map((stop) => element.querySelector<HTMLElement>(stop));
     const measure = () => {
-      const find = (stop: string) =>
-        element.querySelector<HTMLElement>(`[data-stop="${stop}"]`);
-      const stops = [
-        find("question"),
-        find("row"),
-        element.querySelector<HTMLElement>(
-          '[data-stop="answer"] .rounded-panel',
-        ),
-        find("mail"),
-      ].map((stop) => stop && place(stop, element));
-      const [question, row, answer, mail] = stops;
-      if (!question || !row || !answer || !mail) return;
-      const y1 = question.top + question.height / 2;
-      const y2 = row.top + 42;
-      const bend = (row.left - question.right) * 0.55;
-      const x3 = answer.left + 44;
-      const y4 = Math.min(
-        Math.max(mail.top + 44, answer.bottom + 24),
-        mail.bottom - 24,
+      const [question, row, answer, reply] = stops.map(
+        (stop) => stop && place(stop, element),
       );
-      const back = (x3 - mail.right) * 0.5;
-      setThreads([
-        {
+      const next: HeroThread[] = [];
+      if (question && row) {
+        const y1 = question.top + question.height / 2;
+        const y2 = row.top + 42;
+        const bend = (row.left - question.right) * 0.55;
+        next.push({
           id: "question",
           d: `M${question.right} ${y1}C${question.right + bend} ${y1} ${row.left - bend} ${y2} ${row.left} ${y2}`,
           end: [row.left, y2],
-        },
-        {
+        });
+      }
+      if (answer && reply) {
+        const x1 = answer.left + 44;
+        const y2 = reply.top + reply.height / 2;
+        const back = (x1 - reply.right) * 0.5;
+        next.push({
           id: "answer",
-          d: `M${x3} ${answer.bottom}C${x3} ${y4} ${x3 - back} ${y4} ${mail.right} ${y4}`,
-          end: [mail.right, y4],
-        },
-      ]);
+          d: `M${x1} ${answer.bottom}C${x1} ${y2} ${x1 - back} ${y2} ${reply.right} ${y2}`,
+          end: [reply.right, y2],
+        });
+      }
+      setThreads(next);
     };
     const resize = new ResizeObserver(measure);
     resize.observe(element);
-    for (const stop of element.querySelectorAll("[data-stop]"))
-      resize.observe(stop);
+    for (const stop of stops) if (stop) resize.observe(stop);
     return () => resize.disconnect();
-  }, [track, asked]);
+  }, [track, asked, answered]);
 
   return threads;
 }
