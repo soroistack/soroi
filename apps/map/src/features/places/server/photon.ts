@@ -20,6 +20,7 @@ export type PhotonFeature = {
     locality?: string;
     district?: string;
     city?: string;
+    postcode?: string;
     county?: string;
     state?: string;
     country?: string;
@@ -56,6 +57,7 @@ export function photonPlace(
   const area = [...new Set([town, p.city ? undefined : p.state, p.country])]
     .filter((part): part is string => Boolean(part) && part !== name)
     .join(", ");
+  const city = [p.postcode, town].filter(Boolean).join(" ");
   const position: [number, number] = [
     feature.geometry.coordinates[0],
     feature.geometry.coordinates[1],
@@ -67,6 +69,9 @@ export function photonPlace(
     address,
     area,
     position,
+    ...(address
+      ? { postal: [address, city, p.country].filter(Boolean).join(", ") }
+      : {}),
     ...(near ? { distance: Math.round(metresBetween(near, position)) } : {}),
   };
 }

@@ -3,21 +3,12 @@ import { useState } from "react";
 import { Button, cn, ConfirmButton, inputClasses, Modal } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { LENGTHS, lengthLabel } from "~/features/meetings/meeting-length";
 import { useZone } from "~/features/session/components/use-zone";
 import { fromLocalInput, toLocalInput } from "~/features/time/format";
 import { useTRPC } from "~/platform/trpc-client";
 
 const field = cn(inputClasses, "h-10");
-
-const LENGTHS = [15, 30, 45, 60, 90, 120, 180];
-
-function lengthLabel(minutes: number) {
-  if (minutes < 60) return `${minutes} min`;
-  const hours = minutes / 60;
-  return Number.isInteger(hours)
-    ? `${hours} h`
-    : `${Math.floor(hours)} h 30 min`;
-}
 
 // The next full half hour, so a new meeting starts at a round time.
 function nextSlot(now: Date) {
@@ -45,6 +36,7 @@ export function MeetingDialog({
           (meeting.endsAt.getTime() - meeting.startsAt.getTime()) / 60_000,
         )
       : 30;
+  const [newId] = useState(() => crypto.randomUUID());
   const [title, setTitle] = useState(meeting?.title ?? "");
   const [planned, setPlanned] = useState(
     meeting ? meeting.startsAt !== null : true,
@@ -78,7 +70,7 @@ export function MeetingDialog({
     }
     const values = { title: title.trim(), startsAt, endsAt };
     if (meeting) update.mutate({ id: meeting.id, ...values });
-    else create.mutate(values);
+    else create.mutate({ id: newId, ...values });
   }
 
   return (

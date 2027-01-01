@@ -205,9 +205,9 @@ describe("work and private", () => {
       "general",
     ]);
     expect((await activity(db, boss, {})).items).toEqual([]);
-    expect(await unreadChannelCounts(db, boss.userId, [workspaceId])).toEqual(
-      {},
-    );
+    expect(
+      await unreadChannelCounts(db, boss.userId, [boss.workspaceId]),
+    ).toEqual({});
     const synced = await pull(db, boss);
     expect(synced.messages).toEqual([]);
     expect(synced.channels.map((item) => item.name)).toEqual(["general"]);
@@ -606,10 +606,13 @@ describe("groups", () => {
     ).rejects.toThrow("only people you have a chat with");
     expect((await personalChats(db, mari.me)).directs).toHaveLength(1);
 
-    const { id } = await createGroup(db, mari.me, {
+    const input = {
+      id: randomUUID(),
       name: "Trip",
       userIds: [liis.me.userId],
-    });
+    };
+    const { id } = await createGroup(db, mari.me, input);
+    expect(await createGroup(db, mari.me, input)).toEqual({ id, invited: [] });
     await say(mari, id, "Tallinn first");
     await expect(getChannel(db, liis.me, id)).rejects.toThrow(
       "No such channel",

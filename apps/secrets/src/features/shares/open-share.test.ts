@@ -7,7 +7,9 @@ const item: ItemData = {
   name: "Stripe",
   urls: [],
   username: "ops",
-  fields: [{ id: "password", label: "Password", type: "secret", value: "pä$$" }],
+  fields: [
+    { id: "password", label: "Password", type: "secret", value: "pä$$" },
+  ],
   notes: "",
   tags: [],
 };

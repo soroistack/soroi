@@ -20,7 +20,7 @@ export function WebhooksPage() {
   return (
     <Page
       title="Webhooks"
-      description="Tell your app what happened to its e-mails, in the same format as Resend."
+      description="Tell your app what happened to its e-mails. Every message is signed."
       actions={
         isAdmin ? (
           <Button variant="primary" onClick={() => setAdding(true)}>

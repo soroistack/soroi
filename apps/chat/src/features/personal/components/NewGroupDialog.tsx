@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Modal, TextField } from "@soroi/ui";
+import { Button, Modal, TextField, useRetryId } from "@soroi/ui";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { ContactPicker } from "~/features/personal/components/ContactPicker";
@@ -10,6 +10,7 @@ export function NewGroupDialog({ onClose }: { onClose: () => void }) {
   const trpc = useTRPC();
   const navigate = useNavigate();
   const { refresh, onError } = usePersonalChange();
+  const retry = useRetryId();
   const [name, setName] = useState("");
   const [userIds, setUserIds] = useState<string[]>([]);
   const create = useMutation(
@@ -31,7 +32,11 @@ export function NewGroupDialog({ onClose }: { onClose: () => void }) {
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          create.mutate({ name, userIds });
+          create.mutate({
+            id: retry.idFor([name, userIds]),
+            name,
+            userIds,
+          });
         }}
       >
         <TextField

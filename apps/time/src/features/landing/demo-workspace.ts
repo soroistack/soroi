@@ -249,6 +249,7 @@ export function demoBackend() {
       name: "You",
       color: "teal",
       pinnedApps: [],
+      firstOpen: false,
     },
     workspace: null,
     role: "admin",

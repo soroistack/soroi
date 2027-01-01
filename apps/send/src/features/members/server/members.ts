@@ -20,7 +20,6 @@ export async function memberRole(
   return row?.role ?? null;
 }
 
-/** The e-mail the person picked for this workspace in Account, else their main one. */
 export async function memberEmail(
   db: DbOrTx,
   workspaceId: string,
@@ -34,7 +33,6 @@ export async function memberEmail(
   return rows[0]!.email;
 }
 
-/** False after Account deleted the workspace. Nobody can revoke its keys then, so they stop here. */
 export async function workspaceExists(db: DbOrTx, workspaceId: string) {
   const { rows } = await db.execute(
     sql`select 1 from auth.workspaces where id = ${workspaceId}`,

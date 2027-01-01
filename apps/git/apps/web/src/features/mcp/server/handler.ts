@@ -2,6 +2,7 @@ import type { RelayClaims } from "@soroi/mcp";
 import type { Viewer } from "~/features/accounts/accounts";
 import { relayClaimsFromRequest, relayRefused } from "@soroi/mcp";
 import { credentialUser } from "~/features/accounts/server/service";
+import { soroiWorkspaceSlug } from "~/features/accounts/server/soroi";
 import { handleApiV1AsViewer } from "~/features/api-v1/server/handler";
 import { tools, toolsFor } from "~/features/mcp/server/tools";
 import { env, suiteMode } from "~/platform/env";
@@ -32,7 +33,7 @@ function toolResult(text: string, isError: boolean) {
 async function callTool(
   request: Request,
   viewer: Viewer,
-  access: RelayClaims["access"],
+  { access, workspaceId }: RelayClaims,
   params: unknown,
 ) {
   const p = (params ?? {}) as { name?: unknown; arguments?: unknown };
@@ -47,7 +48,10 @@ async function callTool(
     p.arguments && typeof p.arguments === "object"
       ? (p.arguments as Record<string, unknown>)
       : {};
-  const call = tool.call(args);
+  const workspace = await soroiWorkspaceSlug(viewer.id, workspaceId);
+  if (!workspace)
+    return toolResult("The person is not in this workspace.", true);
+  const call = tool.call(args, workspace);
   if ("error" in call) return toolResult(call.error, true);
   const headers = new Headers();
   if (call.body !== undefined) headers.set("content-type", "application/json");
@@ -96,7 +100,6 @@ export async function handleMcp(request: Request) {
       status: 405,
       headers: { allow: "POST" },
     });
-  // Git has no workspaces of its own here. Repository permissions follow the person.
   const viewer = await credentialUser(claims.userId);
   if (!viewer) return relayRefused();
 
@@ -149,9 +152,7 @@ export async function handleMcp(request: Request) {
         ),
       });
     case "tools/call":
-      return answer(
-        await callTool(request, viewer, claims.access, message.params),
-      );
+      return answer(await callTool(request, viewer, claims, message.params));
     default:
       return reply(200, {
         jsonrpc: "2.0",

@@ -15,8 +15,8 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 ## Data rules
 
 - Every event goes through `ingestEvent` (`features/events/server/ingest.ts`). It owns grouping and regressions.
-- Every SDK sends the protocol in `features/events/protocol.ts`. Change the SDKs (`packages/sdk/src/errors` = `@soroi/sdk/errors`, `sdk/php`, `sdk/python`, `sdk/rust`) together with it. The `@soroi/sdk` package also sends to `/api/sdk/events` and `/api/sdk/reports` with a Soroi project key (`X-Soroi-Key` or `?key=`, checked against Account's `keys.project_keys`); without `?project=` the key's own project is used, made on the first event (`project.soroi_key_id`).
-- Bug reports and ideas that people write go to Soroi Issues (KAA-162, `features/feedback` there). The Reports tab and the `/reports` endpoints stay until the desktop apps, the apps with only a DSN and `Errors.sendReport` users switch. Do not build on them. `/events/<event id>` opens the error an issue names.
+- Every SDK sends the protocol in `features/events/protocol.ts`. Change the SDKs (`packages/sdk/src/errors` = `@soroi/sdk/errors`, `sdk/php`, `sdk/python`, `sdk/rust`) together with it. The `@soroi/sdk` package also sends to `/api/sdk/events` with a Soroi project key (`X-Soroi-Key` or `?key=`, checked against Account's `keys.project_keys`); without `?project=` the key's own project is used, made on the first event (`project.soroi_key_id`).
+- Bug reports and ideas that people write go to Soroi Issues (KAA-162, `features/feedback` there), not here. The `report` table keeps the reports from before that; nothing reads or writes it. `/events/<event id>` opens the error an issue names.
 - SDK code runs inside other people's apps: no dependencies, rate limited, never throws, never sends secret headers.
 - Each guide in `features/docs/guides/` must be tried in a real app of that framework before it changes. Note in the PR which ones were tried.
 - `pnpm seed` must keep working: it is the demo. It reads the demo files, so seeded frames match the real source.
@@ -29,7 +29,7 @@ Scope (KAA-62): monitors with HTTP checks, 90 days of history, public status pag
 
 - Uptime tables live in the Postgres schema `status` of the shared `soroi` database (`platform/postgres.ts`, `statusDb`). Migrations are in `drizzle-status/` (`pnpm db:generate:status`) and go to `drizzle.__status_migrations`.
 - Checks run in the app's own process (`server-plugins/checks.ts`, every 10 s), from one place. `runDueChecks` claims due monitors with `for update skip locked` and moves `next_check_at` first, so two app instances never check the same monitor twice.
-- A check is a GET with redirects (5 at most, each host checked again), a 10 s timeout and no private addresses in production. Up: a 2xx (or the expected status) and the keyword in the first 1 MB. Slow: up but slower than `slow_ms`.
+- A check is a GET with redirects (5 at most, each host checked again), a 10 s timeout and no private addresses in production. The check is on the address the connection uses (`guardedLookup`), not on a lookup before it. Up: a 2xx (or the expected status) and the keyword in the first 1 MB. Slow: up but slower than `slow_ms`.
 - State: down after 2 failed checks in a row (`FAILS_TO_DOWN`); after a failure the next check runs in 30 s. One slow check makes it degraded, one good check operational. `unknown` until the first check and after a rule change.
 - Shown state = check state, raised by open incidents on the monitor and replaced by maintenance during its window (`shownState`). An incident or maintenance without monitors covers every monitor of the workspace.
 - History: `check` keeps raw checks for 30 days (the chart and the last checks). `monitor_day` keeps counts per UTC day for uptime and the 90-day bar. Checks during maintenance count apart and are not downtime. Uptime = (checks - maintenance - down) / (checks - maintenance); degraded counts as up.

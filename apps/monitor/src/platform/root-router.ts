@@ -5,13 +5,11 @@ import { monitorsRouter } from "~/features/monitors/server/router";
 import { pagesRouter } from "~/features/pages/server/router";
 import { projectsRouter } from "~/features/projects/server/router";
 import { publicRouter } from "~/features/public/server/router";
-import { reportsRouter } from "~/features/reports/server/router";
 import { createTRPCRouter } from "~/platform/trpc";
 
 export const appRouter = createTRPCRouter({
   projects: projectsRouter,
   issues: issuesRouter,
-  reports: reportsRouter,
   docs: docsRouter,
   monitors: monitorsRouter,
   incidents: incidentsRouter,

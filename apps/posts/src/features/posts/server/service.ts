@@ -1,6 +1,7 @@
 import type { CopyInput } from "~/features/copies/copy";
 import type { DesignSpec } from "~/features/designs/spec";
 import type { DbOrTx } from "~/platform/db";
+import { TRPCError } from "@trpc/server";
 import { and, asc, count, desc, eq, inArray, max } from "drizzle-orm";
 import {
   getLanguage,
@@ -121,11 +122,12 @@ export type PostDetail = NonNullable<Awaited<ReturnType<typeof getPost>>>;
 
 export async function createPost(
   db: DbOrTx,
-  input: PostFields & { workspaceId: string; userId: string },
+  input: PostFields & { id?: string; workspaceId: string; userId: string },
 ) {
   const [row] = await db
     .insert(post)
     .values({
+      id: input.id,
       workspaceId: input.workspaceId,
       createdBy: input.userId,
       title: input.title,
@@ -134,9 +136,20 @@ export async function createPost(
       languageId: input.languageId,
       link: input.link,
     })
+    .onConflictDoNothing({ target: post.id })
     .returning();
-  if (!row) throw new Error("Post insert returned nothing");
-  return row;
+  if (row) return row;
+  const { id, workspaceId, title, brand, brief, languageId, link } = input;
+  const saved = await updatePost(db, workspaceId, id!, {
+    title,
+    brand,
+    brief,
+    languageId,
+    link,
+  });
+  if (!saved)
+    throw new TRPCError({ code: "NOT_FOUND", message: "No such post." });
+  return saved;
 }
 
 export async function updatePost(
@@ -149,7 +162,7 @@ export async function updatePost(
     .update(post)
     .set({ ...fields, updatedAt: new Date() })
     .where(and(eq(post.id, postId), eq(post.workspaceId, workspaceId)))
-    .returning({ id: post.id });
+    .returning();
   return row ?? null;
 }
 

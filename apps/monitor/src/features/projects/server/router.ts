@@ -7,7 +7,6 @@ import {
   projectDsn,
 } from "~/features/projects/server/create-project";
 import { projectSummaries } from "~/features/projects/server/summaries";
-import { reportCount } from "~/features/reports/server/reports";
 import { env } from "~/platform/env";
 import { event } from "~/platform/schema";
 import {
@@ -39,7 +38,6 @@ export const projectsRouter = createTRPCRouter({
       baseUrl: base.origin,
       dsn: projectDsn(base.origin, ctx.project),
       counts: issueCounts(ctx.db, { projectId: ctx.project.id }),
-      reportCount: reportCount(ctx.db, ctx.project.id),
       latestEvent: latest ?? null,
       now: new Date(),
     };

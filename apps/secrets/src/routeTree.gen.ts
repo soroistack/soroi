@@ -25,6 +25,7 @@ import { Route as SShareIdRouteImport } from './routes/s.$shareId'
 import { Route as AppPProjectIdRouteImport } from './routes/_app.p.$projectId'
 import { Route as AppPeopleIndexRouteImport } from './routes/_app.people.index'
 import { Route as AppPeopleUserIdRouteImport } from './routes/_app.people.$userId'
+import { Route as ApiConnectSignOutRouteImport } from './routes/api.connect.sign-out'
 import { Route as ApiConnectTokenRouteImport } from './routes/api.connect.token'
 import { Route as ApiRelayListenRouteImport } from './routes/api.relay.listen'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
@@ -111,6 +112,11 @@ const AppPeopleUserIdRoute = AppPeopleUserIdRouteImport.update({
   path: '/people/$userId',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiConnectSignOutRoute = ApiConnectSignOutRouteImport.update({
+  id: '/api/connect/sign-out',
+  path: '/api/connect/sign-out',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiConnectTokenRoute = ApiConnectTokenRouteImport.update({
   id: '/api/connect/token',
   path: '/api/connect/token',
@@ -157,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/s/$shareId': typeof SShareIdRoute
   '/p/$projectId': typeof AppPProjectIdRouteWithChildren
   '/people/$userId': typeof AppPeopleUserIdRoute
+  '/api/connect/sign-out': typeof ApiConnectSignOutRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/relay/listen': typeof ApiRelayListenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -179,6 +186,7 @@ export interface FileRoutesByTo {
   '/s/$shareId': typeof SShareIdRoute
   '/': typeof AppIndexRoute
   '/people/$userId': typeof AppPeopleUserIdRoute
+  '/api/connect/sign-out': typeof ApiConnectSignOutRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/relay/listen': typeof ApiRelayListenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -204,6 +212,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/p/$projectId': typeof AppPProjectIdRouteWithChildren
   '/_app/people/$userId': typeof AppPeopleUserIdRoute
+  '/api/connect/sign-out': typeof ApiConnectSignOutRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/relay/listen': typeof ApiRelayListenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -229,6 +238,7 @@ export interface FileRouteTypes {
     | '/s/$shareId'
     | '/p/$projectId'
     | '/people/$userId'
+    | '/api/connect/sign-out'
     | '/api/connect/token'
     | '/api/relay/listen'
     | '/api/trpc/$'
@@ -251,6 +261,7 @@ export interface FileRouteTypes {
     | '/s/$shareId'
     | '/'
     | '/people/$userId'
+    | '/api/connect/sign-out'
     | '/api/connect/token'
     | '/api/relay/listen'
     | '/api/trpc/$'
@@ -275,6 +286,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/p/$projectId'
     | '/_app/people/$userId'
+    | '/api/connect/sign-out'
     | '/api/connect/token'
     | '/api/relay/listen'
     | '/api/trpc/$'
@@ -292,6 +304,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
   SShareIdRoute: typeof SShareIdRoute
+  ApiConnectSignOutRoute: typeof ApiConnectSignOutRoute
   ApiConnectTokenRoute: typeof ApiConnectTokenRoute
   ApiRelayListenRoute: typeof ApiRelayListenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
@@ -411,6 +424,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPeopleUserIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/connect/sign-out': {
+      id: '/api/connect/sign-out'
+      path: '/api/connect/sign-out'
+      fullPath: '/api/connect/sign-out'
+      preLoaderRoute: typeof ApiConnectSignOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/connect/token': {
       id: '/api/connect/token'
       path: '/api/connect/token'
@@ -506,6 +526,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
   SShareIdRoute: SShareIdRoute,
+  ApiConnectSignOutRoute: ApiConnectSignOutRoute,
   ApiConnectTokenRoute: ApiConnectTokenRoute,
   ApiRelayListenRoute: ApiRelayListenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,

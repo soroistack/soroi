@@ -87,6 +87,10 @@ export function mutate<T>(path: string, input: unknown) {
   });
 }
 
+export async function endSignIn() {
+  await request("/api/mobile/sign-out", { method: "POST" }).catch(() => {});
+}
+
 /** Sends one file as the raw body and returns its id. */
 export async function upload(headers: Record<string, string>, file: Blob) {
   const { status, body } = await request("/api/files", {

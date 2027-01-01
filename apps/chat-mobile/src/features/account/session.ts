@@ -9,11 +9,12 @@ import { loadChat, wipeChat } from "~/features/chat/store";
 import { wipeDrafts } from "~/features/composer/drafts";
 import { wipeFiles } from "~/features/files/local-files";
 import { stopPush } from "~/features/push/push";
+import { endSignIn } from "~/features/sync/api";
 
 // The signed-in account, shared by the screens and the sync. Signing out deletes the phone's copy.
 // undefined while the account is read at start-up, null when signed out.
 
-const STOP_PUSH_MS = 3000;
+const END_ACCESS_MS = 3000;
 const sleep = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -53,13 +54,14 @@ export async function startSession() {
 }
 
 // A dead connection must not hold the person back.
-const stopNotices = () => Promise.race([stopPush(), sleep(STOP_PUSH_MS)]);
+const endAccess = () =>
+  Promise.race([stopPush().then(endSignIn), sleep(END_ACCESS_MS)]);
 
 let leaving: Promise<void> | null = null;
 
 export async function signIn(account: Account) {
   // The old account's messages must not show up as notices for the new one.
-  if (session.account) await stopNotices();
+  if (session.account) await endAccess();
   await leaving;
   wipeChat();
   wipeFiles();
@@ -77,7 +79,7 @@ export function signOut(expired = false) {
 }
 
 async function leave(expired: boolean) {
-  await stopNotices();
+  await endAccess();
   await forgetAccount();
   set({ account: null, expired });
   wipeChat();

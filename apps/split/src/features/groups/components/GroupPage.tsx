@@ -18,6 +18,7 @@ import { ExpenseDialog } from "~/features/entries/components/ExpenseDialog";
 import { PaymentDialog } from "~/features/entries/components/PaymentDialog";
 import { entriesCsv } from "~/features/entries/entries-csv";
 import { GroupSettingsDialog } from "~/features/groups/components/GroupSettingsDialog";
+import { JoinGroupPanel } from "~/features/groups/components/JoinGroupPanel";
 import { PayDialog } from "~/features/payments/components/PayDialog";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -120,6 +121,8 @@ export function GroupPage() {
             </div>
           </div>
         </div>
+
+        {group.askToJoin ? <JoinGroupPanel groupId={groupId} /> : null}
 
         {group.people.length === 0 ? (
           <div className="border-line rounded-panel flex flex-col items-center gap-3 border border-dashed px-6 py-10 text-center">

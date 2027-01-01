@@ -70,6 +70,7 @@ function NewIssueForm({
   canStay: boolean;
   onDone: (created: IssueDetail, stay: boolean) => void;
 }) {
+  const [id] = useState(() => crypto.randomUUID());
   const firstTodo =
     overview.states.find((s) => s.kind === "unstarted") ?? overview.states[0];
   const [teamId, setTeamId] = useState(
@@ -92,7 +93,16 @@ function NewIssueForm({
     if (!canSubmit) return;
     preloadPage();
     create.mutate(
-      { teamId, title, description, stateId, priority, assigneeId, labelIds },
+      {
+        id,
+        teamId,
+        title,
+        description,
+        stateId,
+        priority,
+        assigneeId,
+        labelIds,
+      },
       { onSuccess: (created) => onDone(created, stay && canStay) },
     );
   };

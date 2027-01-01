@@ -12,6 +12,9 @@ export const Route = createFileRoute("/connect")({
     if (!page.signedIn) {
       throw redirect({ to: "/login", search: { next: location.href } });
     }
+    if (page.consent.ok && !page.recent) {
+      throw redirect({ to: "/reauth", search: { next: location.href } });
+    }
     return page;
   },
   head: () => ({ meta: [{ title: "Connect an agent · Soroi Account" }] }),

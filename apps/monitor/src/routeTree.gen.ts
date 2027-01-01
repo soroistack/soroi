@@ -24,9 +24,7 @@ import { Route as AppDocsGuideRouteImport } from './routes/_app.docs.$guide'
 import { Route as AppEventsEventIdRouteImport } from './routes/_app.events.$eventId'
 import { Route as AppPProjectRouteImport } from './routes/_app.p.$project'
 import { Route as ApiProjectEventsRouteImport } from './routes/api.$project.events'
-import { Route as ApiProjectReportsRouteImport } from './routes/api.$project.reports'
 import { Route as ApiSdkEventsRouteImport } from './routes/api.sdk.events'
-import { Route as ApiSdkReportsRouteImport } from './routes/api.sdk.reports'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as AppUptimeIncidentsIndexRouteImport } from './routes/_app._uptime.incidents.index'
 import { Route as AppUptimeIncidentsIncidentIdRouteImport } from './routes/_app._uptime.incidents.$incidentId'
@@ -37,8 +35,6 @@ import { Route as AppUptimePagesPageIdRouteImport } from './routes/_app._uptime.
 import { Route as AppPProjectIndexRouteImport } from './routes/_app.p.$project.index'
 import { Route as AppPProjectSetupRouteImport } from './routes/_app.p.$project.setup'
 import { Route as AppPProjectIssuesIssueIdRouteImport } from './routes/_app.p.$project.issues.$issueId'
-import { Route as AppPProjectReportsIndexRouteImport } from './routes/_app.p.$project.reports.index'
-import { Route as AppPProjectReportsReportIdRouteImport } from './routes/_app.p.$project.reports.$reportId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -113,19 +109,9 @@ const ApiProjectEventsRoute = ApiProjectEventsRouteImport.update({
   path: '/api/$project/events',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiProjectReportsRoute = ApiProjectReportsRouteImport.update({
-  id: '/api/$project/reports',
-  path: '/api/$project/reports',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiSdkEventsRoute = ApiSdkEventsRouteImport.update({
   id: '/api/sdk/events',
   path: '/api/sdk/events',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiSdkReportsRoute = ApiSdkReportsRouteImport.update({
-  id: '/api/sdk/reports',
-  path: '/api/sdk/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
@@ -181,17 +167,6 @@ const AppPProjectIssuesIssueIdRoute =
     path: '/issues/$issueId',
     getParentRoute: () => AppPProjectRoute,
   } as any)
-const AppPProjectReportsIndexRoute = AppPProjectReportsIndexRouteImport.update({
-  id: '/reports/',
-  path: '/reports/',
-  getParentRoute: () => AppPProjectRoute,
-} as any)
-const AppPProjectReportsReportIdRoute =
-  AppPProjectReportsReportIdRouteImport.update({
-    id: '/reports/$reportId',
-    path: '/reports/$reportId',
-    getParentRoute: () => AppPProjectRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -206,9 +181,7 @@ export interface FileRoutesByFullPath {
   '/events/$eventId': typeof AppEventsEventIdRoute
   '/p/$project': typeof AppPProjectRouteWithChildren
   '/api/$project/events': typeof ApiProjectEventsRoute
-  '/api/$project/reports': typeof ApiProjectReportsRoute
   '/api/sdk/events': typeof ApiSdkEventsRoute
-  '/api/sdk/reports': typeof ApiSdkReportsRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/docs/': typeof AppDocsIndexRoute
   '/incidents/$incidentId': typeof AppUptimeIncidentsIncidentIdRoute
@@ -220,8 +193,6 @@ export interface FileRoutesByFullPath {
   '/pages/': typeof AppUptimePagesIndexRoute
   '/p/$project/': typeof AppPProjectIndexRoute
   '/p/$project/issues/$issueId': typeof AppPProjectIssuesIssueIdRoute
-  '/p/$project/reports/$reportId': typeof AppPProjectReportsReportIdRoute
-  '/p/$project/reports/': typeof AppPProjectReportsIndexRoute
 }
 export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
@@ -235,9 +206,7 @@ export interface FileRoutesByTo {
   '/docs/$guide': typeof AppDocsGuideRoute
   '/events/$eventId': typeof AppEventsEventIdRoute
   '/api/$project/events': typeof ApiProjectEventsRoute
-  '/api/$project/reports': typeof ApiProjectReportsRoute
   '/api/sdk/events': typeof ApiSdkEventsRoute
-  '/api/sdk/reports': typeof ApiSdkReportsRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/docs': typeof AppDocsIndexRoute
   '/incidents/$incidentId': typeof AppUptimeIncidentsIncidentIdRoute
@@ -249,8 +218,6 @@ export interface FileRoutesByTo {
   '/pages': typeof AppUptimePagesIndexRoute
   '/p/$project': typeof AppPProjectIndexRoute
   '/p/$project/issues/$issueId': typeof AppPProjectIssuesIssueIdRoute
-  '/p/$project/reports/$reportId': typeof AppPProjectReportsReportIdRoute
-  '/p/$project/reports': typeof AppPProjectReportsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -268,9 +235,7 @@ export interface FileRoutesById {
   '/_app/events/$eventId': typeof AppEventsEventIdRoute
   '/_app/p/$project': typeof AppPProjectRouteWithChildren
   '/api/$project/events': typeof ApiProjectEventsRoute
-  '/api/$project/reports': typeof ApiProjectReportsRoute
   '/api/sdk/events': typeof ApiSdkEventsRoute
-  '/api/sdk/reports': typeof ApiSdkReportsRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/docs/': typeof AppDocsIndexRoute
   '/_app/_uptime/incidents/$incidentId': typeof AppUptimeIncidentsIncidentIdRoute
@@ -282,8 +247,6 @@ export interface FileRoutesById {
   '/_app/_uptime/pages/': typeof AppUptimePagesIndexRoute
   '/_app/p/$project/': typeof AppPProjectIndexRoute
   '/_app/p/$project/issues/$issueId': typeof AppPProjectIssuesIssueIdRoute
-  '/_app/p/$project/reports/$reportId': typeof AppPProjectReportsReportIdRoute
-  '/_app/p/$project/reports/': typeof AppPProjectReportsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -300,9 +263,7 @@ export interface FileRouteTypes {
     | '/events/$eventId'
     | '/p/$project'
     | '/api/$project/events'
-    | '/api/$project/reports'
     | '/api/sdk/events'
-    | '/api/sdk/reports'
     | '/api/trpc/$'
     | '/docs/'
     | '/incidents/$incidentId'
@@ -314,8 +275,6 @@ export interface FileRouteTypes {
     | '/pages/'
     | '/p/$project/'
     | '/p/$project/issues/$issueId'
-    | '/p/$project/reports/$reportId'
-    | '/p/$project/reports/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/mcp'
@@ -329,9 +288,7 @@ export interface FileRouteTypes {
     | '/docs/$guide'
     | '/events/$eventId'
     | '/api/$project/events'
-    | '/api/$project/reports'
     | '/api/sdk/events'
-    | '/api/sdk/reports'
     | '/api/trpc/$'
     | '/docs'
     | '/incidents/$incidentId'
@@ -343,8 +300,6 @@ export interface FileRouteTypes {
     | '/pages'
     | '/p/$project'
     | '/p/$project/issues/$issueId'
-    | '/p/$project/reports/$reportId'
-    | '/p/$project/reports'
   id:
     | '__root__'
     | '/_app'
@@ -361,9 +316,7 @@ export interface FileRouteTypes {
     | '/_app/events/$eventId'
     | '/_app/p/$project'
     | '/api/$project/events'
-    | '/api/$project/reports'
     | '/api/sdk/events'
-    | '/api/sdk/reports'
     | '/api/trpc/$'
     | '/_app/docs/'
     | '/_app/_uptime/incidents/$incidentId'
@@ -375,8 +328,6 @@ export interface FileRouteTypes {
     | '/_app/_uptime/pages/'
     | '/_app/p/$project/'
     | '/_app/p/$project/issues/$issueId'
-    | '/_app/p/$project/reports/$reportId'
-    | '/_app/p/$project/reports/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -387,9 +338,7 @@ export interface RootRouteChildren {
   SlugIndexRoute: typeof SlugIndexRoute
   SlugIncidentsIncidentIdRoute: typeof SlugIncidentsIncidentIdRoute
   ApiProjectEventsRoute: typeof ApiProjectEventsRoute
-  ApiProjectReportsRoute: typeof ApiProjectReportsRoute
   ApiSdkEventsRoute: typeof ApiSdkEventsRoute
-  ApiSdkReportsRoute: typeof ApiSdkReportsRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -500,25 +449,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiProjectEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/$project/reports': {
-      id: '/api/$project/reports'
-      path: '/api/$project/reports'
-      fullPath: '/api/$project/reports'
-      preLoaderRoute: typeof ApiProjectReportsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/sdk/events': {
       id: '/api/sdk/events'
       path: '/api/sdk/events'
       fullPath: '/api/sdk/events'
       preLoaderRoute: typeof ApiSdkEventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/sdk/reports': {
-      id: '/api/sdk/reports'
-      path: '/api/sdk/reports'
-      fullPath: '/api/sdk/reports'
-      preLoaderRoute: typeof ApiSdkReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/trpc/$': {
@@ -591,20 +526,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPProjectIssuesIssueIdRouteImport
       parentRoute: typeof AppPProjectRoute
     }
-    '/_app/p/$project/reports/': {
-      id: '/_app/p/$project/reports/'
-      path: '/reports'
-      fullPath: '/p/$project/reports/'
-      preLoaderRoute: typeof AppPProjectReportsIndexRouteImport
-      parentRoute: typeof AppPProjectRoute
-    }
-    '/_app/p/$project/reports/$reportId': {
-      id: '/_app/p/$project/reports/$reportId'
-      path: '/reports/$reportId'
-      fullPath: '/p/$project/reports/$reportId'
-      preLoaderRoute: typeof AppPProjectReportsReportIdRouteImport
-      parentRoute: typeof AppPProjectRoute
-    }
   }
 }
 
@@ -634,16 +555,12 @@ interface AppPProjectRouteChildren {
   AppPProjectSetupRoute: typeof AppPProjectSetupRoute
   AppPProjectIndexRoute: typeof AppPProjectIndexRoute
   AppPProjectIssuesIssueIdRoute: typeof AppPProjectIssuesIssueIdRoute
-  AppPProjectReportsReportIdRoute: typeof AppPProjectReportsReportIdRoute
-  AppPProjectReportsIndexRoute: typeof AppPProjectReportsIndexRoute
 }
 
 const AppPProjectRouteChildren: AppPProjectRouteChildren = {
   AppPProjectSetupRoute: AppPProjectSetupRoute,
   AppPProjectIndexRoute: AppPProjectIndexRoute,
   AppPProjectIssuesIssueIdRoute: AppPProjectIssuesIssueIdRoute,
-  AppPProjectReportsReportIdRoute: AppPProjectReportsReportIdRoute,
-  AppPProjectReportsIndexRoute: AppPProjectReportsIndexRoute,
 }
 
 const AppPProjectRouteWithChildren = AppPProjectRoute._addFileChildren(
@@ -682,9 +599,7 @@ const rootRouteChildren: RootRouteChildren = {
   SlugIndexRoute: SlugIndexRoute,
   SlugIncidentsIncidentIdRoute: SlugIncidentsIncidentIdRoute,
   ApiProjectEventsRoute: ApiProjectEventsRoute,
-  ApiProjectReportsRoute: ApiProjectReportsRoute,
   ApiSdkEventsRoute: ApiSdkEventsRoute,
-  ApiSdkReportsRoute: ApiSdkReportsRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

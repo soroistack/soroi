@@ -3,6 +3,7 @@ import type { RelayClaims } from "@soroi/mcp";
 import { signRelayToken } from "@soroi/mcp";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { entrySaveInput } from "~/features/entries/server/inputs";
 import {
   deleteEntry,
   getGroup,
@@ -215,6 +216,43 @@ describe("entries", () => {
     expect(shares.some((row) => row.personId === g.j)).toBe(false);
   });
 
+  it("saves an expense once when its answer got lost and the person saves again", async () => {
+    const g = await tripGroup();
+    const input = {
+      id: randomUUID(),
+      groupId: g.id,
+      kind: "expense" as const,
+      title: "Taxi",
+      amount: 1200,
+      day: "2026-12-01",
+      payers: [{ personId: g.m, paid: 1200 }],
+      split: {
+        mode: "equal" as const,
+        parts: [g.m, g.j].map((personId) => ({ personId, value: 1 })),
+      },
+    };
+    await saveEntry(db, mari, entrySaveInput.parse(input));
+    await saveEntry(db, mari, entrySaveInput.parse(input));
+    await saveEntry(
+      db,
+      mari,
+      entrySaveInput.parse({ ...input, title: "Bolt" }),
+    );
+    const data = await getGroup(db, mari, g.id);
+    expect(data.entries).toMatchObject([{ id: input.id, title: "Bolt" }]);
+    expect(net(data)[g.j]).toBe(-600);
+
+    const other = await tripGroup();
+    await expect(
+      saveEntry(db, mari, {
+        ...input,
+        groupId: other.id,
+        payers: [{ personId: other.m, paid: 1200 }],
+        split: { mode: "equal", parts: [{ personId: other.m, value: 1 }] },
+      }),
+    ).rejects.toThrow("Entry not found.");
+  });
+
   it("refuses bad splits and people from other groups", async () => {
     const g = await tripGroup();
     const other = await tripGroup();
@@ -277,7 +315,9 @@ describe("entries", () => {
 
   it("adds people with their next position", async () => {
     const g = await tripGroup();
-    await addPerson(db, mari, g.id, { name: "  Liis  " });
+    const liis = { id: randomUUID(), name: "  Liis  " };
+    await addPerson(db, mari, g.id, liis);
+    await addPerson(db, mari, g.id, liis);
     const data = await getGroup(db, mari, g.id);
     expect(data.people.at(-1)?.name).toBe("Liis");
     await expect(

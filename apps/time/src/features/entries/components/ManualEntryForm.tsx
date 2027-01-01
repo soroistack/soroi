@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, cn, inputClasses } from "@soroi/ui";
+import { Button, cn, inputClasses, useRetryId } from "@soroi/ui";
 import { useMutation } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -19,6 +19,7 @@ export function ManualEntryForm({ userId }: { userId?: string }) {
   const trpc = useTRPC();
   const refresh = useRefresh();
   const { timeZone } = useSession();
+  const retry = useRetryId();
   const [description, setDescription] = useState("");
   const [projectId, setProjectId] = useState<string | null>(null);
   const [date, setDate] = useState(() => localDate(new Date(), timeZone));
@@ -30,6 +31,7 @@ export function ManualEntryForm({ userId }: { userId?: string }) {
     trpc.entries.create.mutationOptions({
       onSuccess: () => {
         setDescription("");
+        retry.saved();
         toast.success("Entry added.");
         return refresh();
       },
@@ -41,7 +43,8 @@ export function ManualEntryForm({ userId }: { userId?: string }) {
       className="grid gap-3 sm:grid-cols-[1fr_14rem]"
       onSubmit={(event) => {
         event.preventDefault();
-        create.mutate({ userId, description, projectId, date, start, end });
+        const input = { userId, description, projectId, date, start, end };
+        create.mutate({ id: retry.idFor(input), ...input });
       }}
     >
       <input

@@ -1,7 +1,9 @@
 import type { AccountKeys, Keypair } from "@soroi/secrets-crypto";
 import type { PulledVault } from "~/features/items/vault-types";
 import {
+  accountKeypair,
   fromB64url,
+  inboxKemSeed,
   newKeypair,
   openInboxPrivate,
   openOldVaultKey,
@@ -21,10 +23,7 @@ export function openVault(
   vault: PulledVault,
   account: AccountKeys,
 ): OpenVault | null {
-  const me: Keypair = {
-    privateKey: account.encPrivate,
-    publicKey: account.encPublic,
-  };
+  const me = accountKeypair(account);
   const newest = vault.keys
     .filter((key) => key.myGrant)
     .sort((a, b) => b.keyVersion - a.keyVersion)[0];
@@ -57,9 +56,12 @@ export function openVault(
       const row = vault.keys.find((key) => key.keyVersion === keyVersion);
       const key = keys.get(keyVersion);
       if (!row || !key) throw new Error("No key for this item.");
-      const pair = newKeypair(
-        openInboxPrivate(key, vault.id, keyVersion, row.inboxPrivate),
-      );
+      const pair: Keypair = {
+        ...newKeypair(
+          openInboxPrivate(key, vault.id, keyVersion, row.inboxPrivate),
+        ),
+        kemSeed: inboxKemSeed(key, vault.id, keyVersion),
+      };
       if (fromB64url(row.inboxPublic).join() !== pair.publicKey.join()) {
         throw new Error("The vault inbox key does not match.");
       }

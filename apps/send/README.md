@@ -1,6 +1,6 @@
 # Soroi Send
 
-E-mail for your apps, through Amazon SES: own domains, API keys, a log of every e-mail, a suppression list, signed webhooks and MCP tools. The API takes the same requests as Resend. Runs at send.soroi.dev.
+E-mail for your apps, through Amazon SES: own domains, API keys, a log of every e-mail, a suppression list, signed webhooks and MCP tools. Apps send with `@soroi/sdk` or plain HTTP. Runs at send.soroi.dev.
 
 ## Local
 
@@ -16,9 +16,23 @@ Nothing goes to AWS. E-mail goes to the mail catcher at `SMTP_URL` (Mailroom or 
 
 Tests need a database `soroi_send_test`: `createdb soroi_send_test && pnpm db:migrate:test && pnpm test`.
 
-## Switch an app from Resend
+## Send from an app
 
-An app with the `resend` package needs two settings and no code:
+```ts
+import { createEmail } from "@soroi/sdk/email";
+
+const email = createEmail({
+  key: process.env.SOROI_SEND_KEY, // snd_...
+  from: "Acme <orders@acme.com>",
+});
+await email.send({ to: "ann@example.com", subject: "Your order", html });
+```
+
+The SDK needs a version after 0.2.0. Self-hosted: add `url: "https://send.example.com"`.
+
+## Move an app from Resend
+
+The API takes the same requests as Resend, so an app can move before its code does. With the `resend` package it needs two settings:
 
 ```sh
 RESEND_BASE_URL=https://send.soroi.dev/api
@@ -41,11 +55,11 @@ Limits, counted in recipients: a key sends to 200 a minute and 5,000 a day, a wo
 
 Do this once, in one region. These steps follow the AWS docs. Nobody has run them against a real account yet.
 
-1. Ask for production access: https://eu-central-1.console.aws.amazon.com/ses/home?region=eu-central-1#/account, **Request production access**, type Transactional. AWS answers within 4 days. Until then SES sends only to addresses you verified there, 200 a day.
-2. Open https://eu-central-1.console.aws.amazon.com/cloudshell/home?region=eu-central-1 and paste:
+1. Ask for production access: https://eu-north-1.console.aws.amazon.com/ses/home?region=eu-north-1#/account, **Request production access**, type Transactional. AWS answers within 4 days. Until then SES sends only to addresses you verified there, 200 a day.
+2. Open https://eu-north-1.console.aws.amazon.com/cloudshell/home?region=eu-north-1 and paste:
 
 ```sh
-export AWS_REGION=eu-central-1
+export AWS_REGION=eu-north-1
 account=$(aws sts get-caller-identity --query Account --output text)
 topic=$(aws sns create-topic --name soroi-send-events --query TopicArn --output text)
 aws sns set-topic-attributes --topic-arn "$topic" --attribute-name SignatureVersion --attribute-value 2
@@ -80,7 +94,7 @@ Image: `apps/send/Dockerfile` (context = repo root), release command `node .outp
 | `BASE_URL`, `SOROI_DOMAIN`, `AUTH_SECRET`    | As in the other apps                                                            |
 | `POSTGRES_URL`                               | Account's database with the role `soroi_send`                                   |
 | `SEND_WORKSPACES`                            | Ids of the workspaces that may send, with commas. Empty: nobody. `*`: everybody |
-| `SES_REGION`                                 | `eu-central-1`                                                                  |
+| `SES_REGION`                                 | `eu-north-1`                                                                    |
 | `SES_ACCESS_KEY_ID`, `SES_SECRET_ACCESS_KEY` | The access key of the IAM user `soroi-send`                                     |
 | `SES_CONFIGURATION_SET`                      | `soroi-send`                                                                    |
 | `SES_SNS_TOPIC_ARN`                          | The ARN of the topic                                                            |

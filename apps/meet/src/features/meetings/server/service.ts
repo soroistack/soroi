@@ -98,6 +98,7 @@ export async function createMeeting(
   db: DbOrTx,
   actor: Actor,
   input: unknown,
+  id?: string,
 ): Promise<MeetingRow> {
   const values = valuesOf(input);
   // A clash of two random codes is very unlikely. One more try covers it.
@@ -107,12 +108,14 @@ export async function createMeeting(
         .insert(meeting)
         .values({
           ...values,
+          id,
           workspaceId: actor.workspaceId,
           createdBy: actor.userId,
           code: newMeetingCode((count) => randomBytes(count)),
         })
+        .onConflictDoNothing({ target: meeting.id })
         .returning();
-      return row!;
+      return row ?? (await updateMeeting(db, actor, id!, values));
     } catch (error) {
       if (attempt < 3 && isUniqueViolation(error)) continue;
       throw error;

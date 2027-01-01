@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as EmbedRouteImport } from './routes/embed'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
+import { Route as ApiLiveRouteImport } from './routes/api.live'
 import { Route as ApiParkingRouteImport } from './routes/api.parking'
 import { Route as ApiProbesRouteImport } from './routes/api.probes'
 import { Route as ApiReverseRouteImport } from './routes/api.reverse'
@@ -42,9 +44,19 @@ const McpRoute = McpRouteImport.update({
   path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLiveRoute = ApiLiveRouteImport.update({
+  id: '/api/live',
+  path: '/api/live',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiParkingRoute = ApiParkingRouteImport.update({
@@ -88,7 +100,9 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/embed': typeof EmbedRoute
   '/mcp': typeof McpRoute
+  '/settings': typeof SettingsRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/live': typeof ApiLiveRoute
   '/api/parking': typeof ApiParkingRoute
   '/api/probes': typeof ApiProbesRoute
   '/api/reverse': typeof ApiReverseRoute
@@ -102,7 +116,9 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/embed': typeof EmbedRoute
   '/mcp': typeof McpRoute
+  '/settings': typeof SettingsRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/live': typeof ApiLiveRoute
   '/api/parking': typeof ApiParkingRoute
   '/api/probes': typeof ApiProbesRoute
   '/api/reverse': typeof ApiReverseRoute
@@ -117,7 +133,9 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/embed': typeof EmbedRoute
   '/mcp': typeof McpRoute
+  '/settings': typeof SettingsRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/live': typeof ApiLiveRoute
   '/api/parking': typeof ApiParkingRoute
   '/api/probes': typeof ApiProbesRoute
   '/api/reverse': typeof ApiReverseRoute
@@ -133,7 +151,9 @@ export interface FileRouteTypes {
     | '/about'
     | '/embed'
     | '/mcp'
+    | '/settings'
     | '/api/health'
+    | '/api/live'
     | '/api/parking'
     | '/api/probes'
     | '/api/reverse'
@@ -147,7 +167,9 @@ export interface FileRouteTypes {
     | '/about'
     | '/embed'
     | '/mcp'
+    | '/settings'
     | '/api/health'
+    | '/api/live'
     | '/api/parking'
     | '/api/probes'
     | '/api/reverse'
@@ -161,7 +183,9 @@ export interface FileRouteTypes {
     | '/about'
     | '/embed'
     | '/mcp'
+    | '/settings'
     | '/api/health'
+    | '/api/live'
     | '/api/parking'
     | '/api/probes'
     | '/api/reverse'
@@ -176,7 +200,9 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   EmbedRoute: typeof EmbedRoute
   McpRoute: typeof McpRoute
+  SettingsRoute: typeof SettingsRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiLiveRoute: typeof ApiLiveRoute
   ApiParkingRoute: typeof ApiParkingRoute
   ApiProbesRoute: typeof ApiProbesRoute
   ApiReverseRoute: typeof ApiReverseRoute
@@ -216,11 +242,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
       fullPath: '/api/health'
       preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/live': {
+      id: '/api/live'
+      path: '/api/live'
+      fullPath: '/api/live'
+      preLoaderRoute: typeof ApiLiveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/parking': {
@@ -280,7 +320,9 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   EmbedRoute: EmbedRoute,
   McpRoute: McpRoute,
+  SettingsRoute: SettingsRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiLiveRoute: ApiLiveRoute,
   ApiParkingRoute: ApiParkingRoute,
   ApiProbesRoute: ApiProbesRoute,
   ApiReverseRoute: ApiReverseRoute,

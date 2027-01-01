@@ -7,6 +7,7 @@ description: TOTP codes from an authenticator app, and recovery codes.
 
 ```ts
 createAuth({ /* … */ twoFactor: { issuer: "Leads" } }); // or twoFactor: true
+createAuth({ /* … */ twoFactor: { required: true } });  // nobody signs in without it
 ```
 
 Codes are TOTP (RFC 6238): 6 digits, 30 seconds, SHA-1. They work with Google Authenticator, 1Password, Authy and the others. The secret is stored encrypted with AES-256-GCM.
@@ -26,6 +27,20 @@ const result = await auth.twoFactor.enable({ code });
 ```
 
 Show the recovery codes once and ask the user to save them. `enable` signs out the user's other sessions.
+
+## Require it
+
+With `required: true` a user without 2FA gets no session. `password.signIn` returns `{ ok: true, next: "two_factor_setup", redirectTo: pages.twoFactorSetup }`, and Google and GitHub redirect there. A `challenge` cookie (30 minutes) remembers the first step. On that page:
+
+```ts
+const started = await auth.twoFactor.startEnrolment();          // { ok: true, secret, uri }
+const result = await auth.twoFactor.finishEnrolment({ code });
+// { ok: true, recoveryCodes, redirectTo }: signed in now
+```
+
+- `disable` returns `two_factor_required`.
+- Sessions from before you turned it on stay. Delete them in your release when they must end.
+- API tokens are not asked for a code.
 
 ## Sign in with a code
 
@@ -50,6 +65,8 @@ if (result.ok) navigate({ href: result.redirectTo });
 await auth.twoFactor.status();                          // { enabled, recoveryCodesLeft }
 await auth.twoFactor.regenerateRecoveryCodes({ code }); // new codes; the old ones stop working
 await auth.twoFactor.disable({ code });
+await auth.twoFactor.startMove({ code });               // { secret, uri } for a new phone
+await auth.twoFactor.finishMove({ code });              // a code from the new app; { recoveryCodes }
 ```
 
-`disable` and `regenerateRecoveryCodes` need a current code or a recovery code.
+`disable`, `startMove` and `regenerateRecoveryCodes` need a current code or a recovery code. The old app works until `finishMove`, which also signs out the user's other sessions.

@@ -6,8 +6,7 @@ export const rustGuides: Guide[] = [
     name: "Rust",
     group: "Rust",
     sdk: "none",
-    summary:
-      "Desktop apps, CLIs and servers. Panics, errors and bug reports from the people who use the app.",
+    summary: "Desktop apps, CLIs and servers. Panics and errors.",
     steps: [
       {
         title: "Add the crate",
@@ -49,20 +48,6 @@ if let Err(error) = save(&note) {
 }
 
 soroi_monitor::capture_message("Sync gave up after 5 tries", soroi_monitor::Level::Warning);`,
-        },
-      },
-      {
-        title: "Add Report a bug",
-        text: "send_report works even when crash reports are off. It adds the release, the OS, the breadcrumbs and the last error, so the report links to its issue. It blocks for up to 8 seconds: call it off the UI thread. Reports show on the project's Reports tab.",
-        code: {
-          language: "rust",
-          code: `std::thread::spawn(move || {
-    let sent = soroi_monitor::send_report(soroi_monitor::Report {
-        message: text,
-        email: Some(email).filter(|e| !e.is_empty()),
-    });
-    // Show "Thanks" or the error in the app.
-});`,
         },
       },
     ],

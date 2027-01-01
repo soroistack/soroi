@@ -57,6 +57,7 @@ export function Composer({
   channelId,
   parentId = null,
   placeholder,
+  autoFocus = false,
   replyTo = null,
   onReplyChange,
   ref,
@@ -64,6 +65,7 @@ export function Composer({
   channelId: string;
   parentId?: string | null;
   placeholder: string;
+  autoFocus?: boolean;
   /** The message to answer, in a personal chat. */
   replyTo?: ReplyView | null;
   onReplyChange?: (reply: ReplyView | null) => void;
@@ -199,7 +201,7 @@ export function Composer({
         onFiles={addFiles}
         onEscape={replyTo ? () => onReplyChange?.(null) : undefined}
         slim={slim}
-        autoFocus={slim && hasKeyboard()}
+        autoFocus={autoFocus && hasKeyboard()}
         className="rounded-panel bg-raised/70 focus-within:bg-raised transition-colors"
         start={
           <>

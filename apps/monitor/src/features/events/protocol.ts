@@ -85,32 +85,6 @@ export const eventSchema = z.object({
 
 export type IncomingEvent = z.input<typeof eventSchema>;
 
-// A bug report a person writes in the app: one JSON object per POST to /api/<project>/reports.
-// SDKs send it with sendReport / send_report, even when automatic error reports are off.
-export const reportSchema = z.object({
-  message: z
-    .string()
-    .trim()
-    .min(1)
-    .transform((value) => value.slice(0, 10_000)),
-  email: z
-    .string()
-    .trim()
-    .max(200)
-    .optional()
-    .nullable()
-    .transform((value) => value || null),
-  release: text(200),
-  environment: text(60),
-  platform: z.string().max(40).default("other"),
-  sdk: sdkSchema,
-  tags: z.record(z.string().max(60), z.string().max(200)).default({}),
-  breadcrumbs: breadcrumbsSchema,
-  lastEventId: z.string().max(64).optional().nullable(),
-});
-
-export type IncomingReport = z.input<typeof reportSchema>;
-
 function toDate(value: string | number | undefined, fallback: Date) {
   if (value === undefined) return fallback;
   const date = new Date(value);
@@ -179,36 +153,4 @@ function normalizeBreadcrumbs(
     message: crumb.message,
     level: crumb.level,
   }));
-}
-
-export type NormalizedReport = {
-  message: string;
-  email: string | null;
-  release: string | null;
-  environment: string | null;
-  platform: string;
-  sdk: string | null;
-  tags: Record<string, string>;
-  breadcrumbs: Breadcrumb[];
-  lastEventId: string | null;
-  createdAt: Date;
-};
-
-export function toNormalizedReport(
-  input: z.output<typeof reportSchema>,
-  receivedAt: Date,
-): NormalizedReport {
-  return {
-    message: input.message,
-    email: input.email,
-    release: input.release ?? null,
-    environment: input.environment ?? null,
-    platform: input.platform,
-    sdk: input.sdk ? `${input.sdk.name}/${input.sdk.version}` : null,
-    tags: input.tags,
-    breadcrumbs: normalizeBreadcrumbs(input.breadcrumbs, receivedAt),
-    // Event ids are stored without dashes.
-    lastEventId: input.lastEventId?.replaceAll("-", "") || null,
-    createdAt: receivedAt,
-  };
 }

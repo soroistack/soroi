@@ -39,6 +39,8 @@ export async function nominatimPlace(id: string): Promise<PlaceResult | null> {
     ? [a.road, a.house_number].filter(Boolean).join(" ")
     : "";
   const name = found.name || address || id;
+  const town = a.city ?? a.town ?? a.village;
+  const city = [a.postcode, town].filter(Boolean).join(" ");
   return {
     id,
     name,
@@ -47,9 +49,10 @@ export async function nominatimPlace(id: string): Promise<PlaceResult | null> {
         ? "address"
         : (found.type ?? "place"),
     address,
-    area: [a.city ?? a.town ?? a.village, a.country]
-      .filter((part) => part && part !== name)
-      .join(", "),
+    area: [town, a.country].filter((part) => part && part !== name).join(", "),
     position: [Number(found.lon), Number(found.lat)],
+    ...(address
+      ? { postal: [address, city, a.country].filter(Boolean).join(", ") }
+      : {}),
   };
 }

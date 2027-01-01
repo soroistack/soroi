@@ -1,6 +1,11 @@
 import type { Viewer, WorkspaceRef } from "~/features/accounts/accounts";
 import { AppHeader, NavLink, NavTab } from "@soroi/ui";
-import { openWorkspace, signOut } from "~/features/accounts/session";
+import {
+  finishIntro,
+  openWorkspace,
+  signOut,
+} from "~/features/accounts/session";
+import { landingShots } from "~/features/landing/landing-shots";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export function TopBar({
@@ -42,6 +47,11 @@ export function TopBar({
       }
       user={{ ...viewer, pinnedApps: viewer.pinnedApps ?? [] }}
       onSignOut={signOut}
+      intro={{
+        firstOpen: viewer.firstOpen ?? false,
+        shot: landingShots.main,
+        onDone: finishIntro,
+      }}
     />
   );
 }

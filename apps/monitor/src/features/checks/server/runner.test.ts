@@ -5,7 +5,12 @@ import type { Actor } from "~/platform/actor";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { checkNow, runDueChecks } from "~/features/checks/server/runner";
-import { createIncident } from "~/features/incidents/server/service";
+import {
+  createIncident,
+  getIncident,
+  listIncidents,
+  postUpdate,
+} from "~/features/incidents/server/service";
 import { monitor, monitorDay } from "~/features/monitors/server/schema";
 import { createMonitor, getMonitor } from "~/features/monitors/server/service";
 import { createPage, setPageMonitors } from "~/features/pages/server/service";
@@ -121,6 +126,35 @@ describe("checks", () => {
     expect(item.state).toBe("maintenance");
     expect(item.uptimes.day).toBeNull();
     answer = { status: 200, body: "all good", delay: 0 };
+  });
+
+  it("keeps one incident and one update when a save is sent again", async () => {
+    const id = randomUUID();
+    const input = {
+      id,
+      kind: "incident" as const,
+      title: "Slow checkout",
+      impact: "degraded" as const,
+      body: "Looking into it.",
+      monitorIds: [(await newMonitor()).id],
+    };
+    await createIncident(statusDb, actor, input);
+    await createIncident(statusDb, actor, { ...input, title: "Slow orders" });
+    const update = {
+      updateId: randomUUID(),
+      status: "resolved",
+      body: "Works again.",
+    };
+    await postUpdate(statusDb, actor, id, update);
+    await postUpdate(statusDb, actor, id, update);
+    const saved = await getIncident(statusDb, actor, id);
+    expect(saved.title).toBe("Slow orders");
+    expect(saved.updates.map((row) => row.body)).toEqual([
+      "Works again.",
+      "Looking into it.",
+    ]);
+    const all = await listIncidents(statusDb, actor, { limit: 200 });
+    expect(all.filter((row) => row.title.startsWith("Slow"))).toHaveLength(1);
   });
 
   it("claims due monitors once", async () => {

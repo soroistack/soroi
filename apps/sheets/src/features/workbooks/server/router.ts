@@ -60,6 +60,7 @@ export const workbooksRouter = createTRPCRouter({
   create: memberProcedure
     .input(
       z.object({
+        id: z.uuid().optional(),
         title: titleSchema.optional(),
         tabs: z
           .array(z.object({ name: z.string().max(80), cells: cellsSchema }))

@@ -161,21 +161,37 @@ function blockNodes(
       }
       case "list": {
         const t = token as Tokens.List;
-        const items = t.items.map((item) => {
+        const start = typeof t.start === "number" ? t.start : 1;
+        let list = null as DocNode | null;
+        for (const [index, item] of t.items.entries()) {
           const content = blockNodes(item.tokens, resolve, missing);
           if (content[0]?.type !== "paragraph")
             content.unshift({ type: "paragraph" });
-          return { type: "listItem", content };
-        });
-        out.push(
-          t.ordered
-            ? {
-                type: "orderedList",
-                attrs: { start: typeof t.start === "number" ? t.start : 1 },
-                content: items,
-              }
-            : { type: "bulletList", content: items },
-        );
+          const type = item.task
+            ? "taskList"
+            : t.ordered
+              ? "orderedList"
+              : "bulletList";
+          if (list?.type !== type) {
+            list = {
+              type,
+              ...(type === "orderedList"
+                ? { attrs: { start: start + index } }
+                : {}),
+              content: [],
+            };
+            out.push(list);
+          }
+          list.content!.push(
+            item.task
+              ? {
+                  type: "taskItem",
+                  attrs: { checked: item.checked === true },
+                  content,
+                }
+              : { type: "listItem", content },
+          );
+        }
         break;
       }
       case "code": {
@@ -202,6 +218,7 @@ function blockNodes(
       case "hr":
         out.push({ type: "horizontalRule" });
         break;
+      case "checkbox":
       case "space":
       case "def":
         break;
@@ -315,6 +332,16 @@ function blockMarkdown(
     case "bulletList":
       return children
         .map((item) => indent(blocks(item.content ?? [], "\n"), "  ", "- "))
+        .join("\n");
+    case "taskList":
+      return children
+        .map((item) =>
+          indent(
+            blocks(item.content ?? [], "\n"),
+            "  ",
+            item.attrs?.checked === true ? "- [x] " : "- [ ] ",
+          ),
+        )
         .join("\n");
     case "orderedList": {
       const start = Number(node.attrs?.start ?? 1);

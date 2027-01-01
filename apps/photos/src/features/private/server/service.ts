@@ -56,16 +56,36 @@ export async function createPassword(
     });
 }
 
+const MAX_TRIES = 10;
+const TRIES_WINDOW_MS = 15 * 60_000;
+const tries = new Map<string, number[]>();
+
+function countTry(userId: string) {
+  const now = Date.now();
+  const recent = (tries.get(userId) ?? []).filter(
+    (time) => now - time < TRIES_WINDOW_MS,
+  );
+  if (recent.length >= MAX_TRIES)
+    throw new TRPCError({
+      code: "TOO_MANY_REQUESTS",
+      message: "Too many wrong passwords. Try again in 15 minutes.",
+    });
+  tries.set(userId, [...recent, now]);
+}
+
 export async function checkPassword(
   db: DbOrTx,
   actor: Actor,
   password: string,
 ) {
+  countTry(actor.userId);
   const [row] = await db
     .select({ hash: privateVault.passwordHash })
     .from(privateVault)
     .where(vaultOf(actor));
-  return row ? verifyPassword(password, row.hash) : false;
+  const correct = row ? await verifyPassword(password, row.hash) : false;
+  if (correct) tries.delete(actor.userId);
+  return correct;
 }
 
 export function privateItems(db: DbOrTx, actor: Actor): Promise<MediaItem[]> {

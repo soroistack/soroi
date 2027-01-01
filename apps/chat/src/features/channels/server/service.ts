@@ -470,7 +470,7 @@ export async function markRead(
     );
 }
 
-/** How many conversations per workspace have messages the person has not read. */
+/** How many conversations per given workspace have messages the person has not read. */
 export async function unreadChannelCounts(
   db: DbOrTx,
   userId: string,

@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { CORE } from "../src/index.js";
 import { base32Decode } from "../src/crypto.js";
 import { totpCode } from "../src/modules/two-factor.js";
-import { Browser, setup } from "./helpers.js";
+import { Browser, linkFrom, setup } from "./helpers.js";
 
 const codeFor = (secret: string, offset = 0) => totpCode(base32Decode(secret), Math.floor(Date.now() / 30_000) + offset);
 
@@ -88,6 +88,70 @@ describe("two-factor", () => {
   test("the TOTP secret is encrypted in the database", async () => {
     const [row] = await auth[CORE].db.query<{ secret: string }>(`select secret from ${auth[CORE].s}.two_factor limit 1`);
     expect(row!.secret).not.toMatch(/^[A-Z2-7]+$/);
+  });
+});
+
+describe("required two-factor", () => {
+  const { auth, sent } = setup({ twoFactor: { issuer: "Acme", required: true }, pages: { twoFactorSetup: "/login/setup", afterSignIn: "/app" } });
+  const email = "must@example.com";
+  const password = "long enough pw";
+
+  test("nobody gets a session before the authenticator works, and nobody can turn it off", async () => {
+    await auth.users.create({ email, password });
+    const browser = new Browser(auth);
+    const first = await browser.call((a) => a.password.signIn({ email, password, next: "/app/deep" }));
+    expect(first).toEqual({ ok: true, next: "two_factor_setup", redirectTo: "/login/setup" });
+    expect(await browser.call((a) => a.user(), { method: "GET" })).toBeNull();
+    expect(await new Browser(auth).call((a) => a.twoFactor.startEnrolment())).toEqual({ ok: false, error: "challenge_expired" });
+
+    const started = await browser.call((a) => a.twoFactor.startEnrolment());
+    if (!started.ok) throw new Error(started.error);
+    expect(await browser.call((a) => a.twoFactor.finishEnrolment({ code: "000000" }))).toEqual({ ok: false, error: "invalid_code" });
+    expect(await browser.call((a) => a.user(), { method: "GET" })).toBeNull();
+    const done = await browser.call((a) => a.twoFactor.finishEnrolment({ code: codeFor(started.secret) }));
+    expect(done).toMatchObject({ ok: true, redirectTo: "/app/deep" });
+    expect((await browser.call((a) => a.user(), { method: "GET" }))?.email).toBe(email);
+    expect(await browser.call((a) => a.twoFactor.disable({ code: codeFor(started.secret, 1) }))).toEqual({ ok: false, error: "two_factor_required" });
+
+    const thief = new Browser(auth);
+    expect(await thief.call((a) => a.password.signIn({ email, password }))).toMatchObject({ next: "two_factor" });
+    expect(await thief.call((a) => a.twoFactor.startEnrolment())).toEqual({ ok: false, error: "two_factor_already_enabled" });
+
+    const moving = await browser.call((a) => a.twoFactor.startMove({ code: codeFor(started.secret, 1) }));
+    if (!moving.ok) throw new Error(moving.error);
+    expect(await browser.call((a) => a.twoFactor.finishMove({ code: "000000" }))).toEqual({ ok: false, error: "invalid_code" });
+    expect(await browser.call((a) => a.twoFactor.finishMove({ code: codeFor(moving.secret) }))).toMatchObject({ ok: true });
+    expect(await thief.call((a) => a.twoFactor.verify({ code: codeFor(moving.secret, 1) }))).toMatchObject({ ok: true });
+  });
+
+  test("a new browser, wrong codes and a password reset send a notice; the same browser does not", async () => {
+    const person = "notice@example.com";
+    await auth.users.create({ email: person, password });
+    await auth[CORE].db.query(`update ${auth[CORE].s}.users set created_at = now() - interval '2 days' where email = $1`, [person]);
+    const subjects = () => sent.filter((mail) => mail.to === person).map((mail) => mail.subject);
+    const browser = new Browser(auth);
+    await browser.call((a) => a.password.signIn({ email: person, password }));
+    const started = await browser.call((a) => a.twoFactor.startEnrolment());
+    if (!started.ok) throw new Error(started.error);
+    const done = await browser.call((a) => a.twoFactor.finishEnrolment({ code: codeFor(started.secret) }));
+    if (!done.ok) throw new Error(done.error);
+    expect(subjects().sort()).toEqual(["New sign-in to app.example.test", "Two-factor sign-in is on for app.example.test"]);
+
+    sent.length = 0;
+    await browser.call((a) => a.signOut());
+    await browser.call((a) => a.password.signIn({ email: person, password }));
+    await browser.call((a) => a.twoFactor.verify({ code: codeFor(started.secret, 1) }));
+    expect(subjects()).toEqual([]);
+
+    const thief = new Browser(auth);
+    await thief.call((a) => a.password.signIn({ email: person, password }));
+    for (let i = 0; i < 4; i++) await thief.call((a) => a.twoFactor.verify({ code: "000000" }));
+    expect(subjects()).toEqual(["Someone tried to sign in to app.example.test"]);
+
+    await thief.call((a) => a.password.requestReset({ email: person }));
+    const { token } = linkFrom(sent.at(-1));
+    await thief.call((a) => a.password.reset({ token, password: "another long pw" }));
+    expect(subjects().at(-1)).toBe("Your app.example.test password changed");
   });
 });
 

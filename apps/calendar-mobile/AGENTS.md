@@ -23,11 +23,13 @@ The same lean scope as the web app (see `apps/calendar/AGENTS.md`). The phone sh
 - Online only. The server owns every calendar and event. The phone keeps nothing but the account in SecureStore. React Query caches answers in memory, polls the open month and the calendar list every 30 seconds and refetches when the app comes back to the front.
 - Calendars from an iCal link (`feed`) are read-only, like on the web. Adding a link stays on the web and in Dayglass; the server reads it, so the phone shows its events.
 - The server is `EXPO_PUBLIC_CALENDAR_URL`, else `https://calendar.soroi.dev`.
-- Sign-in uses PKCE: the app opens `/mobile` in the system browser, gets a one-time code back on `soroicalendar://connect` (Expo Go: `exp://…/--/connect`), and swaps it with the verifier at `POST /api/connect/token`. The token (`sc_…`) belongs to the person (calendars are personal, not per workspace), lives only in SecureStore and never goes in a URL. A 401 signs the phone out and the welcome screen says the access ended.
+- Sign-in uses PKCE: the app opens `/mobile` in the system browser, gets a one-time code back on `soroicalendar://connect` (Expo Go, only with a local server: `exp://…/--/connect`), and swaps it with the verifier at `POST /api/connect/token`. The token (`sc_…`) belongs to the person (calendars are personal, not per workspace), lives only in SecureStore and never goes in a URL. A 401 signs the phone out and the welcome screen says the access ended.
 - Requests and answers are superjson, so event times stay `Date` objects both ways.
 - Timed events show in the phone's time zone (`phoneTimeZone()`), as the web uses the browser's.
+- A new event is saved with an id its form made (`useCreateEvent`), so saving again after a lost answer changes that event and makes no second one.
 - `features/api/types.ts` copies the router outputs of `apps/calendar`. Change it when the server output changes.
-- `features/views/{days,format}.ts` and `features/events/{kind,repeat,repeat.test,event-form,series-label}.ts` are copies of the web files. `shared.test.ts` fails when they drift. Change both together.
+- `features/views/{days,format}.ts` and `features/events/{kind,repeat,repeat.test,repeat-presets,event-form,series-label}.ts` are copies of the web files. `shared.test.ts` fails when they drift. Change both together.
+- A custom repeat made on the web shows its rule and stays as it is on save. The phone offers only the presets.
 
 ## Home screen widget
 
@@ -36,6 +38,11 @@ The same lean scope as the web app (see `apps/calendar/AGENTS.md`). The phone sh
 - The widget reads no server. While the app runs, `useWidgetSync` builds the props (`features/widget/agenda.ts`) from the coming 8 days and sends them; every change in the app refreshes it. iOS gets a timeline with an entry when each timed event ends and at each midnight, so it moves on without the app. Android has only snapshots and stays as the app last left it.
 - Sign-out replaces the widget with the signed-out props, so it never shows the last person's events.
 - `sync.ts` loads the widget module lazily and skips it in Expo Go, where it would throw. The widget needs a development build.
+
+## Reports
+
+- `@soroi/phone-report` (`packages/phone-report`) sends errors to Soroi Monitor and the feedback form in Settings to Soroi Issues, with the public key in `src/app/_layout.tsx`. It sends no errors in development. Native crashes are not covered.
+- `features/feedback/components` is the same in every phone app. Change all six together.
 
 ## Expo
 

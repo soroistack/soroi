@@ -9,7 +9,16 @@ export default defineConfig({
     "./server-plugins/errors.ts",
     "./server-plugins/trash-purge.ts",
   ],
-  routeRules: { "/**": { headers: SECURITY_HEADERS } },
+  routeRules: {
+    "/**": { headers: SECURITY_HEADERS },
+    "/media/**": {
+      headers: {
+        ...SECURITY_HEADERS,
+        "content-security-policy":
+          "sandbox; default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+      },
+    },
+  },
   handlers: [
     {
       route: "/media/:id/:variant",

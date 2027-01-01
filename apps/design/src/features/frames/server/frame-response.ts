@@ -45,6 +45,11 @@ export async function handleFrameRequest(request: Request, screenId: string) {
     headers: FRAME_HEADERS,
   });
   if (!/^[0-9a-f-]{36}$/.test(screenId)) return notFound;
+  if (
+    new URL(request.url).searchParams.has("share") &&
+    request.headers.get("sec-fetch-dest") === "document"
+  )
+    return notFound;
   const row = await getScreen(db, screenId);
   const board = row ? await boardOf(request, screenId, row.prototypeId) : null;
   if (!row || !board) return notFound;

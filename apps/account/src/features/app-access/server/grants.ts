@@ -8,7 +8,8 @@ import { accountDatabaseRole, suiteApps } from "@soroi/suite/apps";
 // Apps see who is signed in. They never see password hashes, second factors or e-mail links.
 const READ_AUTH = [
   "grant usage on schema auth to {role}",
-  "grant select (id, email, email_verified_at, name, image, has_password, created_at, time_format, pinned_apps) on auth.users to {role}",
+  "grant select (id, email, email_verified_at, name, image, has_password, created_at, time_format, pinned_apps, opened_apps) on auth.users to {role}",
+  "grant update (opened_apps) on auth.users to {role}",
   "grant select on auth.workspaces, auth.members to {role}",
   // Apps read and renew sessions, switch the workspace and sign out. They cannot make a session.
   "grant select, delete on auth.sessions to {role}",
@@ -18,7 +19,7 @@ const READ_AUTH = [
 // Tenants keep their migration journals in the shared "drizzle" schema, one table each.
 const TENANT = ["grant usage, create on schema drizzle to {role}"];
 
-// Calendar, Chat, Docs, PDF, Secrets, Sheets, Split and Time make API tokens for their desktop and phone apps and read them on each call.
+// APIs, Calendar, Chat, Docs, Files, Notes, PDF, Photos, Posts, Secrets, Sheets, Split and Time make API tokens for their desktop and phone apps and read them on each call.
 // Each app's token prefix keeps its tokens out of the other apps.
 const API_TOKENS = [
   "grant select, insert, delete on auth.api_tokens to {role}",
@@ -26,7 +27,7 @@ const API_TOKENS = [
   "grant select, insert, update, delete on auth.rate_limits to {role}",
 ];
 
-// Errors, Analytics and Issues check Soroi project keys from the SDK. They see the secret key's hash only.
+// Monitor, Analytics and Issues check Soroi project keys from the SDK. They see the secret key's hash only.
 // The update reads last_used_at in its WHERE, so select needs that column too.
 const PROJECT_KEYS = [
   "grant usage on schema keys to {role}",
@@ -44,21 +45,30 @@ const MANAGE_PROJECT_KEYS = [
 // Chat, Notes and Split keep invites by e-mail, and match them with every confirmed e-mail of the person.
 const EXTRA_EMAILS = ["grant select on auth.user_emails to {role}"];
 
+const ACCESS_NOTICES = [
+  "grant execute on function auth.queue_access_notice(uuid, text, text) to {role}",
+];
+
 const EXTRA: Partial<Record<string, string[]>> = {
   // Deleting a workspace deletes its secrets.
   secrets: [
     ...API_TOKENS,
     "grant references (id) on auth.workspaces to {role}",
   ],
+  git: ACCESS_NOTICES,
+  apis: API_TOKENS,
   calendar: API_TOKENS,
   chat: [...API_TOKENS, ...EXTRA_EMAILS],
   docs: API_TOKENS,
   pdf: API_TOKENS,
+  posts: API_TOKENS,
   sheets: API_TOKENS,
-  notes: EXTRA_EMAILS,
+  files: API_TOKENS,
+  notes: [...API_TOKENS, ...EXTRA_EMAILS],
+  photos: API_TOKENS,
   split: [...API_TOKENS, ...EXTRA_EMAILS],
   time: API_TOKENS,
-  errors: PROJECT_KEYS,
+  monitor: PROJECT_KEYS,
   analytics: PROJECT_KEYS,
   issues: PROJECT_KEYS,
   deploy: MANAGE_PROJECT_KEYS,

@@ -24,7 +24,7 @@ A repo object:
 
 A linked repo also has `"linked": { "provider": "github", "path": "acme/shop", "webUrl": "https://github.com/acme/shop" }`.
 
-- `GET /api/v1/repos` lists the repos you own or work on.
+- `GET /api/v1/repos` lists the repos you own or work on. `?workspace=sunly` keeps only one workspace.
 - `POST /api/v1/repos` with `{ "namespace": "sunly", "name": "api", "description": "", "isPrivate": true }` creates one. `namespace` is optional and defaults to you. `isPrivate` defaults to `true`. Returns the repo.
 - `GET /api/v1/repos/{ns}/{name}` returns one repo.
 - `GET /api/v1/repos/{ns}/{name}/contents/{path}?ref=main` returns the file as `text/plain`. `ref` defaults to the default branch.
@@ -95,14 +95,14 @@ Pipeline `state` is `pending`, `running`, `success`, `failed` or `canceled`.
 
 ## Workspaces
 
-- `GET /api/v1/workspaces` lists your personal workspace first, then the team workspaces you belong to: `[{ "slug": "kaarel", "name": "kaarel", "role": "owner", "personal": true }, { "slug": "sunly", "name": "Sunly", "role": "member" }]`.
+- `GET /api/v1/workspaces` lists your personal workspace first, then the team workspaces you belong to: `[{ "slug": "kaarel", "name": "kaarel", "role": "owner", "personal": true }, { "slug": "sunly", "name": "Sunly", "role": "member" }]`. `?workspace=sunly` keeps only that one.
 - `POST /api/v1/workspaces` with `{ "slug": "sunly", "name": "Sunly" }` creates a team workspace. You become its owner.
 - `PUT /api/v1/workspaces/{slug}/members` with `{ "username": "mari", "role": "member" }` adds a member or changes their role (`member` or `owner`). Owners only. A workspace always keeps an owner, so the last owner cannot step down.
 
 ## Runners
 
 - `GET /api/v1/runners/registration_token` returns `{ "token": "pgrt_..." }`, your registration token for `pgit runner register`. See [runner-protocol.md](runner-protocol.md).
-- `PUT /api/v1/runners/{id}/projects` with `{ "scope": "selected", "repos": ["sunly/api"] }` sets what a runner builds: `all` your projects, the `selected` ones, or `instance` for every project (admins only, else `403`). The runner's owner or an admin can do this; for others the runner is `404`. Every repo must be one you can push to, else `400`.
+- `PUT /api/v1/runners/{id}/projects` with `{ "scope": "selected", "repos": ["sunly/api"] }` sets what a runner builds: `all` projects you own, the `selected` ones, or `instance` for every project (admins only, else `403`). The runner's owner or an admin can do this; for others the runner is `404`. Every repo must be one you can push to, else `400`.
 
 ## Pipeline file
 

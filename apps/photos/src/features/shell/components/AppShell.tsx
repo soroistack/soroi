@@ -1,7 +1,8 @@
 import { AppHeader, NavLink, NavTab } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
+import { landingShots } from "~/features/landing/landing-shots";
 import { SearchBox } from "~/features/search/components/SearchBox";
-import { signOut } from "~/features/session/functions";
+import { finishIntro, signOut } from "~/features/session/functions";
 import { useTimeZoneCookie } from "~/features/session/use-time-zone-cookie";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
 import { NAV_ITEMS } from "~/features/shell/nav-items";
@@ -37,6 +38,11 @@ export function AppShell() {
         }
         user={session.user}
         onSignOut={signOut}
+        intro={{
+          firstOpen: session.user.firstOpen,
+          shot: landingShots.main,
+          onDone: finishIntro,
+        }}
       />
       <main id="scroller" className="relative min-h-0 flex-1 overflow-y-auto">
         <Outlet />

@@ -1,6 +1,6 @@
 import type { TaskDraft } from "~/features/tasks/plan";
 import { useState } from "react";
-import { Button, cn, inputClasses, Modal } from "@soroi/ui";
+import { Button, cn, inputClasses, Modal, useRetryId } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useCalendarList } from "~/features/calendars/components/use-calendar-list";
@@ -25,6 +25,7 @@ export function NewTaskDialog({
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const list = useCalendarList();
+  const retry = useRetryId();
   const [draft, setDraft] = useState(initial);
   const set = (changes: Partial<TaskDraft>) =>
     setDraft((current) => ({ ...current, ...changes }));
@@ -49,6 +50,7 @@ export function NewTaskDialog({
         onSubmit={(event) => {
           event.preventDefault();
           create.mutate({
+            id: retry.idFor([draft.title, draft.date, draft.time]),
             title: draft.title,
             when: {
               date: draft.date,

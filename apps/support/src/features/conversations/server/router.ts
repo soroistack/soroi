@@ -32,6 +32,7 @@ export const conversationsRouter = createTRPCRouter({
   reply: memberProcedure
     .input(
       z.object({
+        id: z.uuid().optional(),
         number,
         body: z.string().min(1).max(MAX_BODY),
         close: z.boolean().optional(),

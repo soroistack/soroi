@@ -41,4 +41,6 @@ Send is our own Resend on Amazon SES (KAA-19): apps send e-mail over an API, and
 
 ## The API
 
-Paths, bodies, answers and webhook payloads follow Resend's, so its SDK works with `RESEND_BASE_URL`. Check a change with the real `resend` package.
+Apps send with our own SDK: `@soroi/sdk/email` (`packages/sdk`) with a `snd_` key. The app and the landing page show only that and plain HTTP.
+
+Paths, bodies, answers and webhook payloads follow Resend's, so an app can move here with `RESEND_BASE_URL` and change its code later. Check a change with the SDK and with the real `resend` package.

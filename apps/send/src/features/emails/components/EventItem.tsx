@@ -1,6 +1,5 @@
 import type { EventType } from "~/features/emails/email-status";
 import type { EventView } from "~/features/emails/server/service";
-import { useMoment } from "~/features/clock/use-moment";
 import { STATUS_LABELS } from "~/features/emails/email-status";
 
 function explain(type: EventType, detail: EventView["detail"]) {
@@ -22,15 +21,16 @@ function explain(type: EventType, detail: EventView["detail"]) {
 export function EventItem({
   title,
   at,
+  time,
   recipient,
   detail = {},
 }: {
   title: "Accepted" | EventType;
   at: Date;
+  time: string;
   recipient?: string;
   detail?: EventView["detail"];
 }) {
-  const moment = useMoment();
   const text = title === "Accepted" ? null : explain(title, detail);
   return (
     <li className="grid gap-x-4 sm:grid-cols-[8rem_1fr]">
@@ -38,7 +38,7 @@ export function EventItem({
         dateTime={at.toISOString()}
         className="text-caption text-fg-subtle tabular-nums sm:pt-0.5"
       >
-        {moment(at)}
+        {time}
       </time>
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className="text-sm font-medium wrap-break-word">

@@ -166,8 +166,12 @@ describe.skipIf(!databaseUrl)("createPlanProcedures (database)", () => {
     expect(executed).toContain(response.plan.id);
   });
 
-  it("confirms without a recent sign-in on the default approval level", async () => {
-    const { caller } = await createUser(null);
+  it("confirms without a recent sign-in on the All approval level", async () => {
+    const { caller, workspace } = await createUser(null);
+    await modules.db
+      .update(modules.Workspace)
+      .set({ approvalLevel: "all" })
+      .where(modules.drizzle.eq(modules.Workspace.id, workspace.id));
     const planned = await caller.wipes.plan({
       operation: "test.wipe",
       input: { target: "disk" },
@@ -215,7 +219,11 @@ describe.skipIf(!databaseUrl)("createPlanProcedures (database)", () => {
   });
 
   it("turns engine refusals into tRPC errors", async () => {
-    const { caller } = await createUser();
+    const { caller, workspace } = await createUser();
+    await modules.db
+      .update(modules.Workspace)
+      .set({ approvalLevel: "all" })
+      .where(modules.drizzle.eq(modules.Workspace.id, workspace.id));
     const planned = await caller.wipes.plan({
       operation: "test.wipe",
       input: { target: "cache" },

@@ -45,8 +45,6 @@
     "@noble/hashes": "^2.5.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-    "@sentry/node": "^11.9.0",
-    "@sentry/react": "^11.9.0",
     "@soroi/auth": "link:../../packages/auth/packages/auth",
     "@soroi/mcp": "link:../../packages/mcp",
     "@soroi/suite": "link:../../packages/suite",

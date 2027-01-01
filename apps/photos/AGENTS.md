@@ -27,12 +27,12 @@ The desktop app (KAA-40, `soroi-desktop` `apps/soroi-photos`) gets a `ph_` API t
 
 - Tables live in the Postgres schema `photos` of the shared `soroi` database. Migrations go to `drizzle.__photos_migrations`.
 - Photos ignore workspaces (KAA-36, 2026-12-07). A library belongs to one person and looks the same whatever workspace is active. The header has no workspace switcher. Relay claims still carry a workspace; Photos reads only the person.
-- Someone else sees an album, and the photos in it, only through their own `album_share` row: `view` to look, `add` to also add their own photos. The owner can share with people who share at least one workspace with them. Only the owner renames, shares or deletes an album.
+- Someone else sees an album, and the photos in it, only through their own `album_share` row: `view` to look, `add` to also add their own photos. The owner can share with people who share at least one workspace with them, and the share works only while they do. Only the owner renames, shares or deletes an album.
 - Files live on disk under `MEDIA_DIR`, never in Postgres: `<id[0:2]>/<id>/original`, `thumb.webp` (480 px high) and `preview.webp` (2048 px). The original is never changed.
 - The same file (SHA-256) is stored once per person. Uploading a trashed copy brings it back.
 - `taken_at` is the wall clock where the photo was taken, without a zone. EXIF first, then the QuickTime date, then the file's modified time in the uploader's zone. Format it as UTC on both server and client.
 - Trash is a soft delete. "Delete forever" removes rows and files, and `server-plugins/trash-purge.ts` deletes every item trashed more than `TRASH_DAYS` (30) days ago, hourly.
-- `/media/:id/:variant` is a plain Nitro route. It serves the owner, people who see the photo through an album shared with them, or anyone with `?s=<shareToken>` when that public album holds the photo. It answers Range requests, so videos seek.
+- `/media/:id/:variant` is a plain Nitro route. It serves the owner, people who see the photo through an album shared with them, or anyone with `?s=<shareToken>` when that public album holds the photo. It answers Range requests, so videos seek. Only the raster and video types in `ingest.ts` show; anything else stored downloads as `application/octet-stream`. The `sandbox` CSP is in `routeRules`, because Nitro's rule headers replace the handler's.
 - Turning the public link off clears the token. Turning it on makes a new one.
 - Labels and descriptions come from the user or their own agent over MCP (`describe_photos`). The app runs no model.
 
@@ -40,7 +40,7 @@ The desktop app (KAA-40, `soroi-desktop` `apps/soroi-photos`) gets a `ph_` API t
 
 - `media.locked` marks an item in the person's Private collection. Every library query (`ownLibrary`, `visibleMedia`, `ownIds`, album items) leaves locked items out. Only `ownPrivate` lists them. Add the same filter to any new query.
 - Moving an item in removes it from every album and clears album covers that pointed at it.
-- The Private password is per person (`photos.private_vault`, scrypt), apart from the Soroi account. There is no reset yet.
+- The Private password is per person (`photos.private_vault`, scrypt), apart from the Soroi account. There is no reset yet. Ten tries in 15 minutes lock it for that time (in memory, one process).
 - Unlocking sets the `photos_private` cookie: an HMAC token for the person, 10 minutes, HttpOnly, SameSite=Strict. Leaving `/private` locks it again (`onLeave`).
 - `/media` serves a locked item only to its owner with a valid unlock cookie, never through a share token, and with `Cache-Control: no-store`.
 - Deleting from Private skips the trash.

@@ -1,4 +1,6 @@
-export type FlowCall = { app: string; tool: string };
+import type { SuiteAppId } from "@soroi/suite";
+
+export type FlowCall = { app: SuiteAppId; tool: string };
 
 export const flowPrompt =
   "I want a booking page for my bike shop, and ads for the spring sale.";
@@ -20,7 +22,7 @@ export const flowCalls: FlowCall[] = [
   { app: "secrets", tool: "save_secret" },
   { app: "translate", tool: "upsert_translations" },
   { app: "deploy", tool: "create_app" },
-  { app: "mail", tool: "create_template" },
+  { app: "send", tool: "add_domain" },
   { app: "posts", tool: "create_post" },
   { app: "analytics", tool: "get_app_stats" },
   { app: "monitor", tool: "set_issue_status" },

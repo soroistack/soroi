@@ -31,7 +31,7 @@ export const group = splitSchema.table(
 );
 
 // Someone who shares costs in a group. userId links a Soroi account, which then sees the group; a guest has none.
-// email is set while an invite waits. Signing in with that e-mail links userId and clears it.
+// email is set while an invite waits. Signing in with that e-mail links userId; joining or changing something in the group clears email.
 export const person = splitSchema.table(
   "person",
   {

@@ -3,13 +3,14 @@
 // No imports: nitro.config.ts loads this file without the `~` alias.
 
 const STRIPE_JS = ["https://js.stripe.com", "https://*.js.stripe.com"];
-const SENTRY_INGEST = [
-  "https://*.ingest.sentry.io",
-  "https://*.ingest.de.sentry.io",
+const REPORTS = [
+  "https://monitor.soroi.dev",
+  "https://issues.soroi.dev",
+  "https://analytics.soroi.dev",
 ];
 
 // TanStack Start writes inline hydration scripts and does not pass a nonce to React's stream yet,
-// so scripts need 'unsafe-inline'. Everything else is locked to Dokkr, Stripe.js and Sentry.
+// so scripts need 'unsafe-inline'. Everything else is locked to Dokkr, Stripe.js and the Soroi apps that take reports.
 const directives: Record<string, string[]> = {
   "default-src": ["'self'"],
   "script-src": ["'self'", "'unsafe-inline'", ...STRIPE_JS],
@@ -18,7 +19,7 @@ const directives: Record<string, string[]> = {
   "img-src": ["'self'", "data:", "blob:", "https://*.stripe.com"],
   // Fonts are bundled (@fontsource), never loaded from a CDN.
   "font-src": ["'self'", "data:"],
-  "connect-src": ["'self'", "https://api.stripe.com", ...SENTRY_INGEST],
+  "connect-src": ["'self'", "https://api.stripe.com", ...REPORTS],
   "frame-src": [...STRIPE_JS, "https://hooks.stripe.com"],
   "worker-src": ["'self'", "blob:"],
   "object-src": ["'none'"],

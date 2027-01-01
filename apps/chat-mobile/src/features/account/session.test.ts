@@ -117,19 +117,21 @@ it("signs out once when the server refuses the token", async () => {
   expect(native.unregister).toHaveBeenCalledTimes(1);
 });
 
-it("stops the notices on sign-out, also when this start did not register the phone", async () => {
+it("stops the notices and ends the sign-in on sign-out, also when this start did not register the phone", async () => {
   await signOut();
   expect(requests).toEqual([
     { path: "/api/trpc/push.unregister", token: "Bearer ch_mari" },
+    { path: "/api/mobile/sign-out", token: "Bearer ch_mari" },
   ]);
   expect(native.unregister).toHaveBeenCalled();
   expect(native.dismissAll).toHaveBeenCalled();
 });
 
-it("stops the old account's notices when another one signs in", async () => {
+it("ends the old account's sign-in when another one signs in", async () => {
   await signIn(account("jaan"));
   expect(requests).toEqual([
     { path: "/api/trpc/push.unregister", token: "Bearer ch_mari" },
+    { path: "/api/mobile/sign-out", token: "Bearer ch_mari" },
   ]);
   expect(currentAccount()?.userId).toBe("jaan");
 });

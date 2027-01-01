@@ -1,0 +1,2 @@
+ALTER TABLE "mail"."draft" ADD COLUMN "sender_id" uuid;--> statement-breakpoint
+ALTER TABLE "mail"."draft" ADD CONSTRAINT "draft_sender_id_mailbox_id_fk" FOREIGN KEY ("sender_id") REFERENCES "mail"."mailbox"("id") ON DELETE set null ON UPDATE no action;

@@ -76,12 +76,17 @@ export function EmailPage() {
 
       <Section title="What happened">
         <ol className="flex flex-col gap-4">
-          <EventItem title="Accepted" at={mail.createdAt} />
+          <EventItem
+            title="Accepted"
+            at={mail.createdAt}
+            time={moment(mail.createdAt)}
+          />
           {mail.events.map((event) => (
             <EventItem
               key={event.id}
               title={event.type}
               at={event.happenedAt}
+              time={moment(event.happenedAt)}
               recipient={event.recipient}
               detail={event.detail}
             />

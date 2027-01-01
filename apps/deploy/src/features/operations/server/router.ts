@@ -1,11 +1,11 @@
-import type { Actor, Plan } from "~/features/operations/operations";
+import type { Actor } from "~/features/operations/operations";
 import type { BatchOutcome } from "~/features/operations/server/service";
 import { tracked } from "@trpc/server";
 import { z } from "zod/v4";
-import { getUsers } from "~/features/accounts/server/service";
 import { assertRecentSignIn } from "~/features/accounts/server/step-up";
 import {
   MAX_BATCH_PLANS,
+  planHistoryInput,
   planIdInput,
   planOperationInput,
 } from "~/features/operations/operations";
@@ -21,8 +21,10 @@ import {
   executePlan,
   getPlan,
   listPendingPlans,
+  listReviewedPlans,
   rejectPlan,
   runOperation,
+  withPersonNames,
 } from "~/features/operations/server/service";
 import {
   createTRPCRouter,
@@ -32,20 +34,6 @@ import {
 
 function userActor(userId: string): Actor {
   return { type: "user", userId };
-}
-
-// Adds the name of the person who asked, so an approver knows who waits.
-async function actorNamer(plans: Plan[]) {
-  const people = await getUsers(
-    plans.flatMap(({ actor }) => (actor.type === "user" ? [actor.userId] : [])),
-  );
-  return <T extends Plan>(plan: T) => ({
-    ...plan,
-    actorName:
-      plan.actor.type === "user"
-        ? (people.get(plan.actor.userId)?.name ?? null)
-        : null,
-  });
 }
 
 const planIdsInput = z.object({
@@ -91,15 +79,20 @@ export const operationsRouter = createTRPCRouter({
       planId: input.planId,
       workspaceId: ctx.workspace.id,
     });
-    if (!plan) throw trpcError("NOT_FOUND", "Plan not found.");
-    const named = await actorNamer([plan]);
-    return named(plan);
+    const [named] = await withPersonNames(plan ? [plan] : []);
+    if (!named) throw trpcError("NOT_FOUND", "Plan not found.");
+    return named;
   }),
 
   listPending: workspaceProcedure.query(async ({ ctx }) => {
-    const plans = await listPendingPlans(ctx.db, ctx.workspace.id);
-    return plans.map(await actorNamer(plans));
+    return withPersonNames(await listPendingPlans(ctx.db, ctx.workspace.id));
   }),
+
+  history: workspaceProcedure
+    .input(planHistoryInput)
+    .query(({ ctx, input }) =>
+      listReviewedPlans(ctx.db, ctx.workspace.id, input),
+    ),
 
   approve: workspaceProcedure
     .input(planIdInput)
@@ -180,7 +173,7 @@ export const operationsRouter = createTRPCRouter({
         planId: input.planId,
         workspaceId: ctx.workspace.id,
       });
-      // The approval used up the Account check, but a destructive plan may still run within its 15 minutes.
+      // The approval used up the Account check, but a destructive plan may still run until it expires.
       if (found?.destructive && ctx.workspace.approvalLevel === "all_2fa") {
         assertRecentSignIn(ctx.session.session);
       }

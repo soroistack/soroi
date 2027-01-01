@@ -1,18 +1,14 @@
 import { useState } from "react";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
-import { toast } from "sonner";
 import { AgentsSection } from "~/features/security/components/AgentsSection";
 import { CodeRow } from "~/features/security/components/CodeRow";
 import { GoogleRow } from "~/features/security/components/GoogleRow";
+import { MoveAuthenticatorRow } from "~/features/security/components/MoveAuthenticatorRow";
 import { PasswordRow } from "~/features/security/components/PasswordRow";
 import { RecoveryCodes } from "~/features/security/components/RecoveryCodes";
 import { SessionsSection } from "~/features/security/components/SessionsSection";
 import { TokensSection } from "~/features/security/components/TokensSection";
-import { TwoFactorSetup } from "~/features/security/components/TwoFactorSetup";
-import {
-  disableTwoFactor,
-  regenerateRecoveryCodes,
-} from "~/features/security/functions";
+import { regenerateRecoveryCodes } from "~/features/security/functions";
 import { authMessage } from "~/ui/auth-message";
 import { Badge } from "~/ui/Badge";
 import { FormError } from "~/ui/FormError";
@@ -25,8 +21,14 @@ const route = getRouteApi("/_app/security/");
 
 export function SecurityPage() {
   const security = route.useLoaderData();
-  const { twoFactor: status, sessions, tokens, agents, now, hasPassword } =
-    security;
+  const {
+    twoFactor: status,
+    sessions,
+    tokens,
+    agents,
+    now,
+    hasPassword,
+  } = security;
   const { error } = route.useSearch();
   const google =
     security.accounts.find((account) => account.provider === "google") ?? null;
@@ -79,17 +81,9 @@ export function SecurityPage() {
           value={
             status.enabled
               ? "Each sign-in also asks for a code from your authenticator app."
-              : "Recommended. It takes about two minutes."
+              : "Sign out and sign in again to set it up."
           }
-        >
-          {status.enabled ? null : (
-            <TwoFactorSetup
-              hasPassword={hasPassword}
-              googleEnabled={security.googleEnabled}
-              onEnabled={showCodes}
-            />
-          )}
-        </SettingRow>
+        />
         {status.enabled ? (
           <>
             <CodeRow
@@ -106,28 +100,15 @@ export function SecurityPage() {
                 return result;
               }}
             />
-            <CodeRow
-              label="Turn off two-factor sign-in"
-              value="Sign-in then asks for no code."
-              buttonLabel="Turn off"
-              hint="Enter the code that your authenticator app shows now, or one of your recovery codes."
-              fieldLabel="Code from your app or a recovery code"
-              placeholder="Code"
-              danger
-              onSubmit={async (code) => {
-                const result = await disableTwoFactor({ data: { code } });
-                if (result.ok) {
-                  setCodes(null);
-                  toast.success("Two-factor sign-in is off");
-                  await router.invalidate();
-                }
-                return result;
-              }}
-            />
+            <MoveAuthenticatorRow onMoved={showCodes} />
           </>
         ) : null}
       </Section>
-      <SessionsSection sessions={sessions} now={now} />
+      <SessionsSection
+        sessions={sessions}
+        tokenCount={tokens.length}
+        now={now}
+      />
       <TokensSection tokens={tokens} now={now} />
       <AgentsSection agents={agents} now={now} />
     </Page>

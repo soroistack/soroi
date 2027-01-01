@@ -1,8 +1,10 @@
 import type {
   EnrichedTextInputInstance,
   OnChangeStateEvent,
+  TextShortcut,
 } from "react-native-enriched-html";
 import type { DocNode } from "~/features/doc/doc";
+import type { History } from "~/features/doc/history";
 import type { Refs } from "~/features/doc/html";
 import type { LinkChoice } from "~/features/pages/components/LinkSuggestions";
 import type { LocalPage } from "~/features/sync/sync";
@@ -23,18 +25,41 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { appendText } from "~/features/dictation/append";
 import { DictationPanel } from "~/features/dictation/components/DictationPanel";
 import { useDictation } from "~/features/dictation/use-dictation";
+import { markersToChecks, withoutMarkers } from "~/features/doc/checks";
 import { sameDoc } from "~/features/doc/doc";
-import { editableHtml, htmlToDoc, LINK_INDICATOR } from "~/features/doc/html";
+import {
+  cursorAfter,
+  record,
+  redo,
+  startHistory,
+  undo,
+} from "~/features/doc/history";
+import {
+  editableHtml,
+  htmlToDoc,
+  LINK_INDICATOR,
+  visibleText,
+} from "~/features/doc/html";
 import { FormatBar } from "~/features/pages/components/FormatBar";
 import { LinkSuggestions } from "~/features/pages/components/LinkSuggestions";
 import { OpenLinkChip } from "~/features/pages/components/OpenLinkChip";
 import { fit } from "~/features/pages/editor-refs";
+import { noSpellingMenu } from "~/features/pages/spelling";
 import { usePageSave } from "~/features/pages/use-page-save";
 import { createPage } from "~/features/store/db";
 import { keepImage } from "~/features/store/images";
 import { usePageTitles } from "~/features/store/use-pages";
 import { fonts, radius, useColors } from "~/features/theme/theme";
 import { RoundButton } from "~/features/ui/components/RoundButton";
+
+type Written = { doc: DocNode; html: string };
+
+const SHORTCUTS: TextShortcut[] = [
+  { trigger: "- ", style: "unordered_list" },
+  { trigger: "1. ", style: "ordered_list" },
+  { trigger: "[] ", style: "checkbox_list" },
+  { trigger: "[ ] ", style: "checkbox_list" },
+];
 
 type Props = {
   page: LocalPage;
@@ -58,6 +83,10 @@ export function PageEditor({ page, html, refs, isNew, onDoc }: Props) {
   const [linkAt, setLinkAt] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   const lastDoc = useRef(page.doc);
+  const selection = useRef(0);
+  const [history, setHistory] = useState(() =>
+    startHistory<Written>({ doc: page.doc, html }),
+  );
   const save = usePageSave(page.id, isNew);
   const dictation = useDictation(addSpoken);
 
@@ -68,10 +97,44 @@ export function PageEditor({ page, html, refs, isNew, onDoc }: Props) {
       Alert.alert("The text could not be added", text);
       return;
     }
+    keep(record(history, { doc, html: next }, Date.now()));
     editor.current?.setValue(next);
+  }
+
+  function keep(next: History<Written>) {
+    const { doc } = next.now;
     lastDoc.current = doc;
+    setHistory(next);
     onDoc(doc);
     save({ doc });
+  }
+
+  function travel(next: History<Written>) {
+    const from = visibleText(history.now.html);
+    const to = visibleText(next.now.html);
+    const at = from === to ? selection.current : cursorAfter(from, to);
+    keep(next);
+    editor.current?.setValue(next.now.html);
+    editor.current?.setSelection(at, at);
+  }
+
+  function onHtml(value: string) {
+    const doc = htmlToDoc(value, refs);
+    // The editor also reports its first value. Only real edits are saved.
+    if (sameDoc(doc, lastDoc.current)) return;
+    const checks = markersToChecks(doc);
+    const next = checks === doc ? null : editableHtml(checks, refs);
+    if (next === null) {
+      keep(record(history, { doc, html: value }, Date.now()));
+      return;
+    }
+    const text = visibleText(value);
+    const at = cursorAfter(visibleText(history.now.html), text);
+    const end =
+      visibleText(next).length - withoutMarkers(text.slice(at)).length;
+    keep(record(history, { doc: checks, html: next }, Date.now()));
+    editor.current?.setValue(next);
+    editor.current?.setSelection(end, end);
   }
 
   function dictate() {
@@ -131,6 +194,7 @@ export function PageEditor({ page, html, refs, isNew, onDoc }: Props) {
         maxLength={200}
         multiline
         scrollEnabled={false}
+        {...noSpellingMenu}
       />
       <EnrichedTextInput
         ref={editor}
@@ -142,14 +206,12 @@ export function PageEditor({ page, html, refs, isNew, onDoc }: Props) {
         mentionIndicators={[LINK_INDICATOR]}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        onChangeHtml={(e) => {
-          const doc = htmlToDoc(e.nativeEvent.value, refs);
-          // The editor also reports its first value. Only real edits are saved.
-          if (sameDoc(doc, lastDoc.current)) return;
-          lastDoc.current = doc;
-          onDoc(doc);
-          save({ doc });
+        textShortcuts={SHORTCUTS}
+        onChangeHtml={(e) => onHtml(e.nativeEvent.value)}
+        onChangeSelection={(e) => {
+          selection.current = e.nativeEvent.end;
         }}
+        {...noSpellingMenu}
         onChangeState={(e) => setFormat(e.nativeEvent)}
         onStartMention={() => setMention("")}
         onChangeMention={(e) => setMention(e.text)}
@@ -190,6 +252,12 @@ export function PageEditor({ page, html, refs, isNew, onDoc }: Props) {
             marginLeft: 8,
             gapWidth: 12,
           },
+          ulCheckbox: {
+            boxColor: colors.accent,
+            boxSize: 20,
+            marginLeft: 0,
+            gapWidth: 10,
+          },
           ol: { markerColor: colors.accent, marginLeft: 8, gapWidth: 10 },
         }}
       />
@@ -203,6 +271,10 @@ export function PageEditor({ page, html, refs, isNew, onDoc }: Props) {
         <FormatBar
           editor={editor}
           state={format}
+          canUndo={history.past.length > 0}
+          canRedo={history.future.length > 0}
+          onUndo={() => travel(undo(history))}
+          onRedo={() => travel(redo(history))}
           onImage={() => void addImage()}
           onDictate={dictation.available ? dictate : undefined}
           onDone={() => editor.current?.blur()}

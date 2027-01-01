@@ -27,6 +27,7 @@ import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as LoginTwoFactorRouteImport } from './routes/login_.two-factor'
+import { Route as LoginTwoFactorSetupRouteImport } from './routes/login_.two-factor-setup'
 import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
 import { Route as OauthRegisterRouteImport } from './routes/oauth.register'
 import { Route as OauthRevokeRouteImport } from './routes/oauth.revoke'
@@ -132,6 +133,11 @@ const LoginTwoFactorRoute = LoginTwoFactorRouteImport.update({
   path: '/login/two-factor',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginTwoFactorSetupRoute = LoginTwoFactorSetupRouteImport.update({
+  id: '/login_/two-factor-setup',
+  path: '/login/two-factor-setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OauthAuthorizeRoute = OauthAuthorizeRouteImport.update({
   id: '/oauth/authorize',
   path: '/oauth/authorize',
@@ -216,6 +222,7 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/login/two-factor': typeof LoginTwoFactorRoute
+  '/login/two-factor-setup': typeof LoginTwoFactorSetupRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/revoke': typeof OauthRevokeRoute
@@ -247,6 +254,7 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/login/two-factor': typeof LoginTwoFactorRoute
+  '/login/two-factor-setup': typeof LoginTwoFactorSetupRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/revoke': typeof OauthRevokeRoute
@@ -281,6 +289,7 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/login_/two-factor': typeof LoginTwoFactorRoute
+  '/login_/two-factor-setup': typeof LoginTwoFactorSetupRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/revoke': typeof OauthRevokeRoute
@@ -316,6 +325,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/login/two-factor'
+    | '/login/two-factor-setup'
     | '/oauth/authorize'
     | '/oauth/register'
     | '/oauth/revoke'
@@ -347,6 +357,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/login/two-factor'
+    | '/login/two-factor-setup'
     | '/oauth/authorize'
     | '/oauth/register'
     | '/oauth/revoke'
@@ -380,6 +391,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/login_/two-factor'
+    | '/login_/two-factor-setup'
     | '/oauth/authorize'
     | '/oauth/register'
     | '/oauth/revoke'
@@ -414,6 +426,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
   LoginTwoFactorRoute: typeof LoginTwoFactorRoute
+  LoginTwoFactorSetupRoute: typeof LoginTwoFactorSetupRoute
   OauthAuthorizeRoute: typeof OauthAuthorizeRoute
   OauthRegisterRoute: typeof OauthRegisterRoute
   OauthRevokeRoute: typeof OauthRevokeRoute
@@ -549,6 +562,13 @@ declare module '@tanstack/react-router' {
       path: '/login/two-factor'
       fullPath: '/login/two-factor'
       preLoaderRoute: typeof LoginTwoFactorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login_/two-factor-setup': {
+      id: '/login_/two-factor-setup'
+      path: '/login/two-factor-setup'
+      fullPath: '/login/two-factor-setup'
+      preLoaderRoute: typeof LoginTwoFactorSetupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/oauth/authorize': {
@@ -687,6 +707,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
   LoginTwoFactorRoute: LoginTwoFactorRoute,
+  LoginTwoFactorSetupRoute: LoginTwoFactorSetupRoute,
   OauthAuthorizeRoute: OauthAuthorizeRoute,
   OauthRegisterRoute: OauthRegisterRoute,
   OauthRevokeRoute: OauthRevokeRoute,

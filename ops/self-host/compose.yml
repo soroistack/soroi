@@ -63,6 +63,7 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       EMAIL_FROM: ${EMAIL_FROM:-Soroi <no-reply@soroi.dev>}
+      MAIL_RELAY_SECRET: ${MAIL_RELAY_SECRET:-}
     command: ["node", ".output/release.cjs"]
 
   account:
@@ -170,15 +171,6 @@ services:
     volumes:
       - pdf:/data
 
-  slides:
-    <<: *app
-    image: ghcr.io/soroistack/slides:${SOROI_VERSION:-main}
-    profiles: [slides]
-    environment:
-      <<: *env
-      BASE_URL: https://slides.${SOROI_DOMAIN}
-      POSTGRES_URL: postgres://soroi_slides:${SOROI_DB_PASSWORD}@postgres:5432/soroi
-
   sheets:
     <<: *app
     image: ghcr.io/soroistack/sheets:${SOROI_VERSION:-main}
@@ -278,6 +270,24 @@ services:
       INBOUND_EMAIL_DOMAIN: support.${SOROI_DOMAIN}
       RESEND_WEBHOOK_SECRET: ${RESEND_WEBHOOK_SECRET:-}
 
+  mail:
+    <<: *app
+    image: ghcr.io/soroistack/mail:${SOROI_VERSION:-main}
+    profiles: [mail]
+    ports:
+      - "25:25"
+    environment:
+      <<: *env
+      BASE_URL: https://mail.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_mail:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      MAIL_ENCRYPTION_KEYS: ${MAIL_ENCRYPTION_KEYS:-}
+      MAIL_RELAY_SECRET: ${MAIL_RELAY_SECRET:-}
+      MAIL_INBOUND_DOMAIN: in.mail.${SOROI_DOMAIN}
+      GOOGLE_CLIENT_ID: ${MAIL_GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${MAIL_GOOGLE_CLIENT_SECRET:-}
+    volumes:
+      - mail:/data
+
   send:
     <<: *app
     image: ghcr.io/soroistack/send:${SOROI_VERSION:-main}
@@ -293,6 +303,15 @@ services:
       SES_CONFIGURATION_SET: ${SES_CONFIGURATION_SET:-}
       SES_SNS_TOPIC_ARN: ${SES_SNS_TOPIC_ARN:-}
       SES_MAX_PER_SECOND: ${SES_MAX_PER_SECOND:-10}
+
+  apis:
+    <<: *app
+    image: ghcr.io/soroistack/apis:${SOROI_VERSION:-main}
+    profiles: [apis]
+    environment:
+      <<: *env
+      BASE_URL: https://apis.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_apis:${SOROI_DB_PASSWORD}@postgres:5432/soroi
 
   # Analytics keeps the visits in its own database and reads only who is signed in from Account's.
   analytics:
@@ -325,4 +344,5 @@ volumes:
   files:
   pdf:
   chat:
+  mail:
   monitor:

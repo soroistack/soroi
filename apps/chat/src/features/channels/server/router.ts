@@ -46,7 +46,7 @@ export const channelsRouter = createTRPCRouter({
   ...openChannel(memberProcedure),
   sidebar: memberProcedure.query(({ ctx }) => sidebar(ctx.db, ctx.actor)),
   // The header shows it in personal chats too, also to a person without a workspace.
-  // The list has every workspace of a browser session, and only its own one for a phone's token.
+  // The list has every workspace of a browser session, and only its own one for an app's token.
   unreadByWorkspace: userProcedure.query(async ({ ctx }) => {
     const mine = await auth.workspaces.list();
     return unreadChannelCounts(

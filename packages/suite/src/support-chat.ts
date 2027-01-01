@@ -1,10 +1,10 @@
+import type { SuiteAppId } from "./apps";
 import { appUrl } from "./urls";
 
 // "Ask a question" in every Soroi app opens the chat widget of Soroi's own inbox in Soroi Support.
 // Bug reports and ideas go to Soroi Issues instead (telemetry.ts).
-// The inbox key is public: it sits in the widget's script tag. Empty until the inbox exists on
-// support.soroi.dev; until then the menu item stays hidden.
-const SOROI_INBOX_KEY = "";
+// The inbox key is public: it sits in the widget's script tag.
+const SOROI_INBOX_KEY = "BUEV9bcAMI8Ni7OdFHHt";
 
 const viteEnv = import.meta.env as { VITE_SOROI_SUPPORT_KEY?: string } | undefined;
 
@@ -23,10 +23,21 @@ type SupportWidget = {
   identify: (person: { email?: string; name?: string }) => void;
 };
 
+// These apps guard servers and passwords, so they run no script from another app.
+const chatInNewTab: ReadonlySet<SuiteAppId> = new Set(["deploy", "secrets"]);
+
 /** Loads the widget once, without its corner button, and opens it for the signed-in person. */
-export function openSupportChat(domain: string, person?: { email?: string; name?: string | null }) {
+export function openSupportChat(
+  app: SuiteAppId,
+  domain: string,
+  person?: { email?: string; name?: string | null },
+) {
   const key = inboxKey(domain);
   if (!key) return;
+  if (chatInNewTab.has(app)) {
+    window.open(appUrl("support", domain, `/chat/${key}`), "_blank", "noopener");
+    return;
+  }
   const who = { email: person?.email, name: person?.name ?? undefined };
   const loaded = (globalThis as { SoroiSupport?: SupportWidget }).SoroiSupport;
   if (loaded) {

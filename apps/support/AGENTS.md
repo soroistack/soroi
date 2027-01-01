@@ -21,7 +21,7 @@ Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. 
 ## Data rules
 
 - Tables live in the Postgres schema `support` of the shared `soroi` database. Migrations go to `drizzle.__support_migrations`.
-- One `inbox` per workspace, made on first use (`ensureInbox`), named after the workspace. Its `public_key` is public (it sits in the script tag). `email_name` is unique across all workspaces.
+- One `inbox` per workspace, made on first use (`ensureInbox`), named after the workspace. Its `public_key` is public (it sits in the script tag). `email_name` is unique across all workspaces, and names like `admin` and `postmaster` are refused (`RESERVED_EMAIL_NAMES`).
 - `conversation.number` counts per workspace (#1, #2). An advisory lock per workspace keeps two new questions from taking one number. Links are `/inbox/<number>`.
 - `conversation.waiting` is true while the customer wrote last in an open conversation. `preview` and `last_message_at` follow the newest message.
 - A team answer opens a closed conversation again unless it closes it. The first answer takes an unassigned conversation.

@@ -14,7 +14,10 @@ export type MapHandlers = {
   onReady: (map: MapLibreMap) => void;
   onContextMenu?: (position: LngLat, point: { x: number; y: number }) => void;
   onMapClick?: () => void;
+  onPick?: (position: LngLat) => void;
 };
+
+const DOUBLE_CLICK_MS = 250;
 
 // MapLibre is an imperative library, so the map lives in an effect. Everything we draw on it
 // goes through map-controller.ts.
@@ -37,6 +40,7 @@ export function MapCanvas({
 
   useEffect(() => {
     let cancelled = false;
+    let picking = 0;
     // MapLibre touches `window` when it loads, so it loads in the browser only.
     void import("maplibre-gl").then(({ default: maplibregl }) => {
       if (cancelled || !container.current) return;
@@ -49,6 +53,7 @@ export function MapCanvas({
         interactive,
         attributionControl: { compact: true },
         dragRotate: true,
+        fadeDuration: 0,
       });
       mapRef.current = map;
       if (interactive) {
@@ -71,10 +76,20 @@ export function MapCanvas({
           event.point,
         );
       });
-      map.on("click", () => handlersRef.current.onMapClick?.());
+      map.on("click", ({ lngLat, originalEvent }) => {
+        const { onMapClick, onPick } = handlersRef.current;
+        onMapClick?.();
+        window.clearTimeout(picking);
+        if (!onPick || originalEvent.detail > 1) return;
+        picking = window.setTimeout(
+          () => onPick([lngLat.lng, lngLat.lat]),
+          DOUBLE_CLICK_MS,
+        );
+      });
     });
     return () => {
       cancelled = true;
+      window.clearTimeout(picking);
       mapRef.current?.remove();
       mapRef.current = null;
     };

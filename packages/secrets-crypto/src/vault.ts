@@ -1,6 +1,8 @@
+import { hkdf } from "@noble/hashes/hkdf.js";
+import { sha256 } from "@noble/hashes/sha2.js";
 import { isSealed, openSealed, openSym, sealSym, sealTo } from "./box";
-import type { Keypair } from "./types";
-import { fromUtf8 } from "./encoding";
+import type { Keypair, Recipient } from "./types";
+import { fromUtf8, utf8 } from "./encoding";
 import type { Passkey } from "./passkeys";
 
 export const contexts = {
@@ -58,10 +60,10 @@ export const sealItem = (
 
 // Agents hold no vault key. They seal new items to the vault's inbox key.
 export const sealItemToInbox = (
-  inboxPublic: Uint8Array,
+  inbox: Recipient,
   ref: ItemRef,
   data: ItemData,
-) => sealTo(inboxPublic, JSON.stringify(data), itemContext(ref));
+) => sealTo(inbox, JSON.stringify(data), itemContext(ref));
 
 export function openItem(
   keys: { vaultKey: Uint8Array; inbox: () => Keypair },
@@ -75,11 +77,11 @@ export function openItem(
 }
 
 export const sealVaultKeyFor = (
-  memberEncPublic: Uint8Array,
+  member: Recipient,
   vaultId: string,
   keyVersion: number,
   vaultKey: Uint8Array,
-) => sealTo(memberEncPublic, vaultKey, contexts.vaultKey(vaultId, keyVersion));
+) => sealTo(member, vaultKey, contexts.vaultKey(vaultId, keyVersion));
 
 export const openVaultKey = (
   member: Keypair,
@@ -101,6 +103,20 @@ export const openInboxPrivate = (
   keyVersion: number,
   sealed: string,
 ) => openSym(vaultKey, sealed, contexts.vaultInbox(vaultId, keyVersion));
+
+// Everyone who holds the vault key can make it, so nothing extra is stored.
+export const inboxKemSeed = (
+  vaultKey: Uint8Array,
+  vaultId: string,
+  keyVersion: number,
+) =>
+  hkdf(
+    sha256,
+    vaultKey,
+    utf8(contexts.vaultInbox(vaultId, keyVersion)),
+    utf8("soroi-secrets/v2/inbox-kem"),
+    64,
+  );
 
 export const sealOldVaultKey = (
   newKey: Uint8Array,

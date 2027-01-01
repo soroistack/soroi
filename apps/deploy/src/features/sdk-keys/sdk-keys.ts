@@ -31,8 +31,13 @@ export const soroi = createSoroi({
 export const SDK_CLIENT_CODE = `import { createSoroi } from "@soroi/sdk/client"
 import { errors } from "@soroi/sdk/errors"
 import { analytics } from "@soroi/sdk/analytics"
+import { feedback } from "@soroi/sdk/feedback"
 
 export const soroi = createSoroi({
   publicKey: "pk_...",
-  use: [errors(), analytics()],
+  use: [errors(), analytics(), feedback()],
 })`;
+
+export const SDK_FEEDBACK_CODE = `import { soroi } from "./client"
+
+await soroi.feedback.send({ kind: "bug", message, email })`;
