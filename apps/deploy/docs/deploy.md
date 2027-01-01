@@ -38,7 +38,7 @@ Create these in the Hetzner Console (Cloud):
 | Project              | Purpose                                                                                               | Token in Soroi Deploy?                                                                                         |
 | -------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `dokkr-operator`     | Soroi Deploy's own server, Volume, Primary IPs and the bucket for Soroi Deploy's own DB backups       | **No.** Soroi Deploy never gets this token, so a compromised Soroi Deploy cannot delete itself or its backups. |
-| `dokkr-backups`      | Backup Storage Boxes for shared Postgres, and the Object Storage buckets for managed-database backups | Yes, purpose **Backups**                                                                                       |
+| `dokkr-backups`      | Backup Storage Boxes for shared Postgres                                                              | Yes, purpose **Backups**                                                                                       |
 | `dokkr-workspaces-1` | Tenant resources. Add `-2`, `-3` … when one fills up                                                  | Yes, purpose **Workspaces**                                                                                    |
 
 ### 1.2 API tokens (added in Soroi Deploy's operator console, never in `.env`)
@@ -60,18 +60,12 @@ New accounts start with low limits. Ask for:
 
 ### 1.4 Object Storage (Console only: buckets and keys have no API)
 
-- **Managed-database backups** (project `dokkr-backups`): one bucket per location you offer, e.g.
-  `dokkr-db-backups-fsn1`, `dokkr-db-backups-nbg1`, `dokkr-db-backups-hel1` (bucket names are unique: add a suffix if one is
-  taken). Versioning on. Lifecycle: delete noncurrent versions after 30 days. Then Security → S3 credentials → Generate.
-  Put them in `.env` as `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY` and
-  `BACKUP_S3_BUCKETS={"fsn1":"dokkr-db-backups-fsn1","nbg1":"dokkr-db-backups-nbg1","hel1":"dokkr-db-backups-hel1"}`.
-  Managed databases are offered only in these locations.
+- **Managed databases** use the locked backup bucket of `docs/mvp.md` section 1.9 (`OFFSITE_*`). Without it nobody can
+  create one.
 - **Soroi Deploy's own database** (project `dokkr-operator`): one bucket in a **different location than the Soroi Deploy server**, e.g.
   `dokkr-control-plane-hel1` when the server is in fsn1. Versioning on, Object Lock on with a default retention of
   14 days (governance), lifecycle: delete noncurrent versions after 45 days. Generate S3 credentials in this project.
   They go only into `/root/dokkr-setup.env` on the server (section 3), never into `.env`.
-
-The S3 keys cover their whole project. This is why the two kinds of backup live in two projects.
 
 ### 1.5 Backup Storage Box (shared Postgres on app servers)
 
@@ -183,7 +177,6 @@ The setup script writes it from `.env.example` with `APP_ENV`, `VITE_APP_ENV`, `
 | `HETZNER_API_BASE`                                                          | **empty**                                                                                                              |
 | `STRIPE_SECRET_KEY`, `VITE_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` | section 7.1 (live keys only)                                                                                           |
 | `DOKKR_MARKUP_PCT`, `DEFAULT_SPEND_CAP_CENTS`                               | `20`, `5000` (or your choice)                                                                                          |
-| `BACKUP_S3_*`                                                               | section 1.4 (managed-database buckets); `BACKUP_S3_URI_STYLE=host`                                                     |
 | `AGENT_BINARY_PATH`                                                         | `/home/dokkr/dokkr/agent/dist/dokkr-agent` (built by every deploy)                                                     |
 | `GITHUB_APP_*`, `GITHUB_WEBHOOK_SECRET`                                     | section 7.2                                                                                                            |
 | `GITLAB_*`                                                                  | section 7.3                                                                                                            |

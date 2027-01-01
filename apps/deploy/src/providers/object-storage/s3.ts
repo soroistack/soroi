@@ -1,5 +1,5 @@
 // A small S3 client for Object Storage: list, delete and create buckets, signed with AWS Signature V4.
-// Dokkr uses it to purge a deleted database's backup prefix and to manage app buckets.
+// Dokkr uses it to manage app buckets.
 import { createHash, createHmac } from "node:crypto";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
@@ -293,24 +293,6 @@ export function createS3Client(config: S3Config) {
       ) {
         fail("delete", response);
       }
-    },
-    // Deletes every object under the prefix. Returns how many it deleted.
-    async deletePrefix(bucket: string, prefix: string) {
-      if (!prefix.endsWith("/") || prefix.length < 3) {
-        throw new Error("Refusing to delete a prefix that is not a directory.");
-      }
-      const keys = await listKeys(bucket, prefix);
-      for (const key of keys) {
-        const response = await call({ method: "DELETE", bucket, key });
-        if (
-          response.status !== 204 &&
-          response.status !== 200 &&
-          response.status !== 404
-        ) {
-          fail("delete", response);
-        }
-      }
-      return keys.length;
     },
     async createBucket(bucket: string) {
       const response = await call({ method: "PUT", bucket });

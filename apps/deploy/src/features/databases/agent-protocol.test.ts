@@ -40,7 +40,8 @@ describe("agent protocol", () => {
     expect(
       agentCommandSchema.safeParse({
         type: "backupNow",
-        backupType: "everything",
+        urls: "",
+        passphrase: "p",
       }).success,
     ).toBe(false);
   });
@@ -50,7 +51,7 @@ describe("agent protocol", () => {
       [...AGENT_COMMAND_TYPES].sort(),
     );
     expect(COMMAND_SECRET_FIELDS.createUser).toContain("password");
-    expect(COMMAND_SECRET_FIELDS.restore).toContain("sourceRepoConfig");
+    expect(COMMAND_SECRET_FIELDS.restore).toEqual(["urls", "passphrase"]);
   });
 
   it("keeps test restores off database servers", () => {
@@ -75,7 +76,7 @@ describe("agent protocol", () => {
         commandId: "6f2b7a3e-1111-4222-8333-444455556666",
         ok: true,
         error: null,
-        output: { kind: "backup", label: "20261001-010000F" },
+        output: { kind: "backup", sizeBytes: 9_000_000, parts: 1 },
       }).success,
     ).toBe(true);
     expect(

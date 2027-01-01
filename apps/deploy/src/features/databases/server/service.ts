@@ -1,5 +1,4 @@
 import type { SecretBox } from "~/features/databases/server/agent-commands";
-import type { BackupStorageConfig } from "~/features/databases/server/backup-storage";
 import type { DatabaseRow } from "~/features/databases/server/database-records";
 import type { DatabaseDeps } from "~/features/databases/server/provisioning";
 import type { WorkspaceRow } from "~/features/operations/server/define-operation";
@@ -27,22 +26,19 @@ import {
 import {
   connectionUri,
   DATABASE_SIZE_NAMES,
-  DEFAULT_BACKUP_RETENTION_DAYS,
   DATABASE_SIZES,
   POSTGRES_VERSIONS,
 } from "~/features/databases/databases";
-import { repositoryBytes } from "~/features/databases/engines/postgres/pgbackrest";
 import {
   defaultSecretBox,
   listCommands,
 } from "~/features/databases/server/agent-commands";
 import {
-  backupLocations,
-  backupStorageFromEnv,
-} from "~/features/databases/server/backup-storage";
+  listBackups,
+  offsiteFromEnv,
+} from "~/features/databases/server/database-backups";
 import { quoteDatabase } from "~/features/databases/server/database-quote";
 import {
-  backupTimeline,
   DATABASE_NOT_FOUND,
   findDatabase,
   listDatabases,
@@ -55,7 +51,8 @@ import {
   ManagedDatabase,
 } from "~/features/databases/server/schema";
 import { listTestRestores } from "~/features/databases/server/test-restore";
-import { findLocation } from "~/features/locations/locations";
+import { findLocation, LOCATION_CODES } from "~/features/locations/locations";
+import { OFFSITE_RETENTION_DAYS } from "~/features/offsite-backups/offsite-backups";
 import { DEFAULT_LOCATION } from "~/features/projects/projects";
 
 export {
@@ -65,16 +62,10 @@ export {
 
 export { defaultSecretBox } from "~/features/databases/server/agent-commands";
 
-export {
-  backupStorageFromEnv,
-  bucketFor,
-  repoSettingsFor,
-} from "~/features/databases/server/backup-storage";
-export type { BackupStorageConfig } from "~/features/databases/server/backup-storage";
 export { silentDatabases } from "~/features/databases/server/operator-health";
 export type { DatabaseDeps } from "~/features/databases/server/provisioning";
 
-// What tenants see of a database. Never includes token hashes or the cipher pass.
+// What tenants see of a database. Never includes token hashes.
 export function toSummary(row: DatabaseRow) {
   const metrics = row.latestMetrics;
   return {
@@ -92,7 +83,6 @@ export function toSummary(row: DatabaseRow) {
     port: row.port,
     publicAccess: row.publicAccess,
     allowedCidrs: row.allowedCidrs,
-    backupRetentionDays: row.backupRetentionDays,
     restoredFromId: row.restoredFromId,
     lastHeartbeatAt: row.lastHeartbeatAt,
     lastTestRestoreAt: row.lastTestRestoreAt,
@@ -118,7 +108,6 @@ async function monthlyCentsOf(row: DatabaseRow, deps: DatabaseDeps) {
         serverType: row.serverType,
         location: row.location,
         volumeGb: row.volumeGb,
-        retentionDays: row.backupRetentionDays,
       },
       deps,
     );
@@ -135,20 +124,19 @@ async function lastBackupTimes(db: DbOrTx, databaseIds: string[]) {
   const rows = await db
     .select({
       databaseId: DatabaseBackup.databaseId,
-      stoppedAt: max(DatabaseBackup.stoppedAt),
+      finishedAt: max(DatabaseBackup.finishedAt),
     })
     .from(DatabaseBackup)
     .where(
       and(
         inArray(DatabaseBackup.databaseId, databaseIds),
-        eq(DatabaseBackup.error, false),
-        isNull(DatabaseBackup.expiredAt),
+        eq(DatabaseBackup.status, "uploaded"),
       ),
     )
     .groupBy(DatabaseBackup.databaseId);
   return new Map(
     rows.flatMap((row) =>
-      row.stoppedAt ? [[row.databaseId, row.stoppedAt] as const] : [],
+      row.finishedAt ? [[row.databaseId, row.finishedAt] as const] : [],
     ),
   );
 }
@@ -198,11 +186,8 @@ export async function getDatabaseDetail(
           targetDatabaseId: DatabaseRestore.targetDatabaseId,
           targetName: target.name,
           targetStatus: target.status,
-          targetType: DatabaseRestore.targetType,
-          targetTime: DatabaseRestore.targetTime,
-          backupLabel: DatabaseRestore.backupLabel,
+          backupAt: DatabaseBackup.createdAt,
           status: DatabaseRestore.status,
-          restoredBackup: DatabaseRestore.restoredBackup,
           error: DatabaseRestore.error,
           createdAt: DatabaseRestore.createdAt,
           finishedAt: DatabaseRestore.finishedAt,
@@ -210,6 +195,10 @@ export async function getDatabaseDetail(
         })
         .from(DatabaseRestore)
         .innerJoin(target, eq(target.id, DatabaseRestore.targetDatabaseId))
+        .innerJoin(
+          DatabaseBackup,
+          eq(DatabaseBackup.id, DatabaseRestore.backupId),
+        )
         .where(
           and(
             eq(DatabaseRestore.workspaceId, workspaceId),
@@ -256,9 +245,6 @@ function metricsOf(row: DatabaseRow) {
     collectedAt: metrics.collectedAt,
     postgres: metrics.postgres,
     disk: metrics.disk,
-    lastArchivedAt: metrics.backup.lastArchivedAt,
-    lastFailedArchiveAt: metrics.backup.lastFailedArchiveAt,
-    failedArchiveCount: metrics.backup.failedArchiveCount,
   };
 }
 
@@ -317,29 +303,22 @@ export async function getConnectionInfo(
   };
 }
 
-// The backup timeline and the window the point-in-time slider covers.
-export async function getBackupTimeline(
-  db: DbOrTx,
-  workspaceId: string,
-  id: string,
-) {
+export async function getBackups(db: DbOrTx, workspaceId: string, id: string) {
   const row = await findDatabase(db, workspaceId, id, { allowDeleted: true });
   if (!row) throw DATABASE_NOT_FOUND();
-  const timeline = await backupTimeline(db, row);
+  const backups = await listBackups(db, row.id, new Date());
   return {
-    backups: timeline.backups,
-    recoverableWindow: timeline.window,
-    repositoryBytes: repositoryBytes({
-      stanza: "",
-      status: { code: 0, message: "" },
-      cipher: null,
-      pgVersion: null,
-      backups: timeline.backups,
-      walMin: null,
-      walMax: null,
-    }),
-    lastArchivedAt: row.latestMetrics?.backup.lastArchivedAt ?? null,
-    backupsExpireAt: row.backupsExpireAt,
+    backups: backups.map((backup) => ({
+      id: backup.id,
+      status: backup.status,
+      createdAt: backup.createdAt,
+      finishedAt: backup.finishedAt,
+      sizeBytes: backup.sizeBytes,
+      error: backup.error,
+      keptUntil: new Date(
+        backup.createdAt.getTime() + OFFSITE_RETENTION_DAYS * 86_400_000,
+      ),
+    })),
   };
 }
 
@@ -436,29 +415,27 @@ export async function revealCredentials(
   };
 }
 
-// What the create form offers. Locations without a backup bucket cannot host databases.
-export async function getDatabaseOptions(storage?: BackupStorageConfig) {
-  const config = storage ?? (await backupStorageFromEnv());
+// What the create form offers. Without the locked backup bucket no location hosts databases.
+export async function getDatabaseOptions(
+  deps: Pick<DatabaseDeps, "offsite"> = {},
+) {
+  const offsite = await (deps.offsite ?? offsiteFromEnv)();
   return {
     versions: POSTGRES_VERSIONS,
     sizes: Object.entries(DATABASE_SIZES).map(([name, size]) => ({
       name,
       ...size,
     })),
-    locations: backupLocations(config),
+    locations: offsite ? [...LOCATION_CODES] : [],
   };
 }
 
-// The public price list on the database hosting page. Quoted in one location, the default one when
-// it has backup storage. Signed-out visitors see it, so it holds selling prices only.
+// The public price list on the database hosting page, quoted in the default location.
+// Signed-out visitors see it, so it holds selling prices only.
 export async function getDatabasePlanPrices(
   deps: DatabaseDeps = defaultCloudDeps,
-  storage?: BackupStorageConfig,
 ) {
-  const { locations } = await getDatabaseOptions(storage);
-  const location = locations.includes(DEFAULT_LOCATION)
-    ? DEFAULT_LOCATION
-    : (locations[0] ?? DEFAULT_LOCATION);
+  const location = DEFAULT_LOCATION;
   const sizes = await Promise.all(
     DATABASE_SIZE_NAMES.map(async (name) => {
       const quote = await quoteDatabase(
@@ -466,7 +443,6 @@ export async function getDatabasePlanPrices(
           serverType: DATABASE_SIZES[name].serverType,
           location,
           volumeGb: DATABASE_SIZES[name].volumeGb,
-          retentionDays: DEFAULT_BACKUP_RETENTION_DAYS,
         },
         deps,
       );
@@ -482,9 +458,8 @@ export async function getCreateDatabaseOptions(
   db: DbOrTx,
   workspace: WorkspaceRow,
   deps: DatabaseDeps = defaultCloudDeps,
-  storage?: BackupStorageConfig,
 ) {
-  const base = await getDatabaseOptions(storage);
+  const base = await getDatabaseOptions(deps);
   const { getCreateOptions } =
     await import("~/features/servers/server/service");
   const [serverOptions, servers] = await Promise.all([
@@ -506,7 +481,6 @@ export async function getCreateDatabaseOptions(
                 serverType: size.serverType,
                 location,
                 volumeGb: size.volumeGb,
-                retentionDays: DEFAULT_BACKUP_RETENTION_DAYS,
               },
               deps,
             );
@@ -523,17 +497,22 @@ export async function getCreateDatabaseOptions(
       };
     }),
   );
+  const locations = base.locations.filter((location) =>
+    sizes.some((size) =>
+      size.prices.some((price) => price.location === location),
+    ),
+  );
   const counts = new Map<string, number>();
   for (const server of withoutManaged(servers)) {
     const location = server.data.location;
-    if (base.locations.includes(location))
+    if (locations.some((code) => code === location))
       counts.set(location, (counts.get(location) ?? 0) + 1);
   }
   const busiest = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
   return {
     versions: base.versions,
     sizes,
-    locations: base.locations.map((code) => ({
+    locations: locations.map((code) => ({
       code,
       city: findLocation(code)?.city ?? code,
     })),
@@ -550,7 +529,6 @@ export async function listFailedTestRestores(db: DbOrTx, since: Date) {
       databaseName: ManagedDatabase.name,
       workspaceId: ManagedDatabase.workspaceId,
       error: DatabaseTestRestore.error,
-      targetTime: DatabaseTestRestore.targetTime,
       finishedAt: DatabaseTestRestore.finishedAt,
     })
     .from(DatabaseTestRestore)

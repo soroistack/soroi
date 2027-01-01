@@ -72,14 +72,6 @@ export function parseS3Endpoint(
   };
 }
 
-// The endpoint template holds "{location}", e.g. "https://{location}.your-objectstorage.com".
-export function endpointForLocation(template: string, location: string) {
-  if (!/^[a-z0-9-]+$/.test(location)) {
-    throw new Error(`Invalid location "${location}".`);
-  }
-  return template.replaceAll("{location}", location);
-}
-
 function assertSafeValue(key: string, value: string) {
   if (value === "" || /[\r\n\0]/.test(value) || value !== value.trim()) {
     throw new Error(`pgBackRest option ${key} has an unsafe value.`);
@@ -408,13 +400,4 @@ export function recoverableWindow(
       ? lastArchivedAt
       : last.stoppedAt;
   return { earliest: first.stoppedAt, latest };
-}
-
-// Bytes the repository holds, as pgBackRest reports them.
-export function repositoryBytes(timeline: BackupTimeline | null) {
-  if (!timeline) return 0;
-  return timeline.backups.reduce(
-    (sum, backup) => sum + (backup.repoDeltaBytes ?? backup.repoSizeBytes ?? 0),
-    0,
-  );
 }

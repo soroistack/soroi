@@ -223,6 +223,14 @@ while the app is paused for a few seconds; everything else is packed while the a
 skipped, and each skipped or failed copy is in the alert e-mail. The app's Settings tab shows the last copy, the kept copies and any error. The same 30-day lock and
 lifecycle rule cover the `data/` prefix; the bucket needs no change.
 
+Managed databases get one backup each night too, as `databases/<database id>/<time>.sql.gpg.part00`, `.part01` and so
+on: a `pg_dumpall` of the whole database, encrypted with the same passphrase and cut into 4 GB parts. Restore one from
+the database's Backups tab. By hand, download all its parts, then join them in order:
+
+```bash
+cat *.sql.gpg.part* | gpg --decrypt | psql -d postgres
+```
+
 ## 2. GitHub App
 
 github.com → Settings → Developer settings → GitHub Apps → New GitHub App:

@@ -16,8 +16,6 @@ export const DATABASE_STATUSES = [
   "deleted",
 ] as const;
 
-export const BACKUP_TYPES = ["full", "diff", "incr"] as const;
-
 export const RESTORE_STATUSES = [
   "provisioning",
   "restoring",
@@ -42,7 +40,6 @@ export const AGENT_COMMAND_STATUSES = [
 export type DatabaseEngine = (typeof DATABASE_ENGINES)[number];
 export type PostgresVersion = (typeof POSTGRES_VERSIONS)[number];
 export type DatabaseStatus = (typeof DATABASE_STATUSES)[number];
-export type BackupType = (typeof BACKUP_TYPES)[number];
 export type RestoreStatus = (typeof RESTORE_STATUSES)[number];
 export type TestRestoreStatus = (typeof TEST_RESTORE_STATUSES)[number];
 export type AgentCommandStatus = (typeof AGENT_COMMAND_STATUSES)[number];
@@ -64,7 +61,6 @@ export const DATABASE_SIZE_NAMES = Object.keys(DATABASE_SIZES) as [
 export const POSTGRES_PORT = 5432;
 export const DEFAULT_DATABASE_NAME = "app";
 export const ADMIN_ROLE_NAME = "app_admin";
-export const DEFAULT_BACKUP_RETENTION_DAYS = 14;
 // How long the old database stays stopped after a switch-over before Dokkr deletes it.
 export const SWITCH_OVER_KEEP_DAYS = 7;
 export const MAX_ALLOWED_CIDRS = 20;
@@ -138,9 +134,7 @@ export const createDatabaseInput = z.object({
     .max(MAX_VOLUME_GB)
     .optional()
     .describe("Data volume size in GB. Defaults to the size preset."),
-  location: z
-    .enum(LOCATION_CODES)
-    .describe("Location code, e.g. fsn1. Backups stay in the same region."),
+  location: z.enum(LOCATION_CODES).describe("Location code, e.g. fsn1."),
   networkId: z
     .uuid()
     .optional()
@@ -156,13 +150,6 @@ export const createDatabaseInput = z.object({
     .max(MAX_ALLOWED_CIDRS)
     .default([])
     .describe("CIDR ranges that may connect when publicAccess is on."),
-  backupRetentionDays: z
-    .number()
-    .int()
-    .min(7)
-    .max(35)
-    .default(DEFAULT_BACKUP_RETENTION_DAYS)
-    .describe("Days of point-in-time recovery to keep."),
 });
 
 export const databaseIdInput = z.object({ id: databaseId });
@@ -215,29 +202,14 @@ export const setPublicAccessInput = z.object({
   allowedCidrs: z.array(cidrSchema).max(MAX_ALLOWED_CIDRS).default([]),
 });
 
-export const backupNowInput = z.object({
-  id: databaseId,
-  type: z.enum(BACKUP_TYPES).default("full"),
+export const restoreDatabaseInput = z.object({
+  id: databaseId.describe("The database whose backup to restore."),
+  name: databaseNameSchema.describe("Name of the new, restored database."),
+  backupId: z
+    .uuid()
+    .optional()
+    .describe("A backup ID from list_backups. Default: the newest backup."),
 });
-
-export const restoreDatabaseInput = z
-  .object({
-    id: databaseId.describe("The database whose backups to restore."),
-    name: databaseNameSchema.describe("Name of the new, restored database."),
-    targetTime: z.iso
-      .datetime({ offset: true })
-      .optional()
-      .describe("Point in time to restore to, ISO 8601."),
-    backupLabel: z
-      .string()
-      .regex(/^\d{8}-\d{6}F(_\d{8}-\d{6}[DI])?$/, "Not a backup label.")
-      .optional()
-      .describe("A backup label from list_backups. Restores that backup."),
-  })
-  .refine(
-    (input) => !(input.targetTime && input.backupLabel),
-    "Pick a point in time or a backup, not both.",
-  );
 
 export const switchOverInput = z.object({
   id: databaseId.describe("The restored database that becomes the primary."),
@@ -289,7 +261,7 @@ export const planDatabaseInput = z.discriminatedUnion("operation", [
   }),
   z.object({
     operation: z.literal("database.backup_now"),
-    input: backupNowInput,
+    input: databaseIdInput,
   }),
   z.object({
     operation: z.literal("database.restore"),

@@ -33,7 +33,7 @@ export function DatabaseList() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Databases"
-        description="A managed database runs on its own server, with backups and restore to any minute. A free Postgres runs on an app's server, one database per app."
+        description="A managed database runs on its own server, with a locked backup every night. A free Postgres runs on an app's server, one database per app."
         meta={`${total} ${total === 1 ? "database" : "databases"}`}
         actions={
           <>

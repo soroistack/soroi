@@ -1,4 +1,3 @@
-import type { TestRestoreCheck } from "~/features/databases/agent-protocol";
 import type { DatabaseDeps } from "~/features/databases/server/provisioning";
 import type { DbOrTx } from "~/platform/db";
 import {
@@ -24,17 +23,20 @@ import {
   markGone,
   recordResource,
 } from "~/features/cloud-resources/server/service";
-import { SENTINEL_INTERVAL_MS } from "~/features/databases/agent-protocol";
 import { postgresEngine } from "~/features/databases/engines/postgres/postgres-engine";
 import { enqueueCommand } from "~/features/databases/server/agent-commands";
-import { backupTimeline } from "~/features/databases/server/database-records";
+import {
+  requireOffsite,
+  restorableBackups,
+  restoreSourceOf,
+} from "~/features/databases/server/database-backups";
 import {
   BOOTSTRAP_TOKEN_TTL_MS,
   DATABASE_IMAGE,
   loadDeps,
-  sourceRepoConfig,
 } from "~/features/databases/server/provisioning";
 import {
+  DatabaseBackup,
   DatabaseTestRestore,
   ManagedDatabase,
 } from "~/features/databases/server/schema";
@@ -46,8 +48,6 @@ export const TEST_RESTORE_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
 const FIRST_TEST_AFTER_MS = 24 * 60 * 60 * 1000;
 const RUNNING_TIMEOUT_MS = 8 * 60 * 60 * 1000;
 const BOOT_TIMEOUT_MS = 60 * 60 * 1000;
-// The newest sentinel before the target is at most one interval old. Archive delay adds another.
-const PITR_TOLERANCE_MS = 3 * SENTINEL_INTERVAL_MS;
 // Workers restore onto their own disk. These x86 types have 40, 80, 160 and 240 GB.
 const WORKER_TYPES = [
   { name: "cx23", diskGb: 40 },
@@ -59,68 +59,10 @@ const WORKER_TYPES = [
 type DatabaseRow = typeof ManagedDatabase.$inferSelect;
 type TestRestoreRow = typeof DatabaseTestRestore.$inferSelect;
 
-// Two restores fit on the worker's disk with room for WAL replay.
+// The encrypted copy and the restored cluster both fit on the worker's disk.
 export function workerTypeFor(dataBytes: number) {
   const neededGb = (dataBytes / 1024 ** 3) * 2.5 + 10;
   return WORKER_TYPES.find((type) => type.diskGb >= neededGb) ?? null;
-}
-
-// A random point inside the recoverable window, away from its newest edge so the WAL is archived.
-export function pickTargetTime(
-  window: { earliest: string; latest: string },
-  random = Math.random,
-) {
-  const start = new Date(window.earliest).getTime();
-  const end = new Date(window.latest).getTime() - 10 * 60 * 1000;
-  if (end <= start) return null;
-  return new Date(start + Math.floor(random() * (end - start))).toISOString();
-}
-
-// Judges the worker's report. The agent checks integrity; Dokkr checks that each restore reached its target.
-export function judgeTestRestore(input: {
-  checks: TestRestoreCheck[] | null;
-  error: string | null;
-  targetTime: Date | null;
-  expectedMinSentinelSeq: number | null;
-}): { passed: boolean; reason: string | null } {
-  if (input.error) return { passed: false, reason: input.error };
-  if (!input.checks || input.checks.length === 0) {
-    return { passed: false, reason: "The worker reported no checks." };
-  }
-  for (const check of input.checks) {
-    if (!check.ok)
-      return {
-        passed: false,
-        reason: `${check.name}: ${check.error ?? "failed"}`,
-      };
-    if (check.target.type === "time" && check.sentinel?.maxWrittenAt) {
-      const target = new Date(check.target.time).getTime();
-      const written = new Date(check.sentinel.maxWrittenAt).getTime();
-      if (written > target) {
-        return {
-          passed: false,
-          reason: `${check.name}: the restore went past its target time.`,
-        };
-      }
-      if (target - written > PITR_TOLERANCE_MS) {
-        return {
-          passed: false,
-          reason: `${check.name}: the restore stopped short of its target time.`,
-        };
-      }
-    }
-    if (
-      check.target.type === "latest" &&
-      input.expectedMinSentinelSeq !== null &&
-      (check.sentinel?.maxSeq ?? 0) < input.expectedMinSentinelSeq
-    ) {
-      return {
-        passed: false,
-        reason: `${check.name}: the latest restore misses recent writes.`,
-      };
-    }
-  }
-  return { passed: true, reason: null };
 }
 
 // Records the outcome and an audit event. The test-restore job deletes the worker afterwards.
@@ -128,7 +70,7 @@ export async function finishTestRestore(
   db: DbOrTx,
   input: {
     testRestoreId: string;
-    checks: TestRestoreCheck[] | null;
+    counts: { tables: number; rows: number } | null;
     error: string | null;
     now: Date;
   },
@@ -138,21 +80,15 @@ export async function finishTestRestore(
     .from(DatabaseTestRestore)
     .where(eq(DatabaseTestRestore.id, input.testRestoreId));
   if (!row || row.status === "passed" || row.status === "failed") return null;
-  const verdict = judgeTestRestore({
-    checks: input.checks,
-    error: input.error,
-    targetTime: row.targetTime,
-    expectedMinSentinelSeq: row.expectedMinSentinelSeq,
-  });
-  const counts = (input.checks ?? []).flatMap((check) => check.tableCounts);
+  const passed = input.counts !== null && input.error === null;
+  const reason = passed ? null : (input.error ?? "The worker sent no result.");
   const [updated] = await db
     .update(DatabaseTestRestore)
     .set({
-      status: verdict.passed ? "passed" : "failed",
-      checks: input.checks,
-      checkedTables: counts.length,
-      checkedRows: counts.reduce((sum, entry) => sum + entry.rows, 0),
-      error: verdict.reason,
+      status: passed ? "passed" : "failed",
+      checkedTables: input.counts?.tables ?? null,
+      checkedRows: input.counts?.rows ?? null,
+      error: reason,
       finishedAt: input.now,
       agentTokenHash: null,
     })
@@ -177,22 +113,21 @@ export async function finishTestRestore(
     await recordEvent(db, {
       workspaceId: database.workspaceId,
       actor: SYSTEM_AUDIT_ACTOR,
-      type: verdict.passed
+      type: passed
         ? "database.test_restore_passed"
         : "database.test_restore_failed",
       subject: { type: "database", id: database.id, label: database.name },
       details: {
         testRestoreId: row.id,
-        reason: verdict.reason,
-        targetTime: row.targetTime?.toISOString() ?? null,
+        reason,
         checkedTables: updated.checkedTables,
         checkedRows: updated.checkedRows,
       },
     });
   }
-  if (!verdict.passed) {
+  if (!passed) {
     console.error(
-      `Test restore ${row.id} of database ${row.databaseId} failed: ${verdict.reason}`,
+      `Test restore ${row.id} of database ${row.databaseId} failed: ${reason}`,
     );
   }
   return updated;
@@ -251,20 +186,17 @@ export async function startTestRestore(
   database: DatabaseRow,
   deps: DatabaseDeps,
   now: Date,
-  random = Math.random,
 ) {
-  const timeline = await backupTimeline(db, database);
-  if (!timeline.window)
-    return { ok: false as const, reason: "no_backups" as const };
+  const [backup] = await restorableBackups(db, database.id, now);
+  if (!backup) return { ok: false as const, reason: "no_backups" as const };
   const dataBytes = (database.latestMetrics?.postgres.databases ?? []).reduce(
     (sum, entry) => sum + entry.sizeBytes,
     0,
   );
   const workerType = workerTypeFor(dataBytes);
   if (!workerType) return { ok: false as const, reason: "too_large" as const };
-  const targetTime = pickTargetTime(timeline.window, random);
-  const sentinel = database.latestMetrics?.sentinel ?? null;
   const loaded = await loadDeps(deps);
+  const offsite = requireOffsite(loaded.offsite);
   const bootstrapToken = generateToken("otr");
   const projectId = await workerProjectFor(db, database);
   const [row] = await db
@@ -272,12 +204,10 @@ export async function startTestRestore(
     .values({
       databaseId: database.id,
       status: "scheduled",
-      targetTime: targetTime ? new Date(targetTime) : null,
+      backupId: backup.id,
       workerProjectId: projectId,
       bootstrapTokenHash: hashToken(bootstrapToken),
       bootstrapExpiresAt: new Date(now.getTime() + BOOTSTRAP_TOKEN_TTL_MS),
-      // Allow for writes that were not archived yet when the sentinel was reported.
-      expectedMinSentinelSeq: sentinel ? Math.max(0, sentinel.seq - 3) : null,
       scheduledAt: now,
     })
     .returning();
@@ -289,19 +219,7 @@ export async function startTestRestore(
       target: { testRestoreId: row.id },
       command: {
         type: "testRestore",
-        sourceRepoConfig: sourceRepoConfig(loaded, database),
-        sourceStanza: postgresEngine.backupSetName,
-        targets: [
-          { name: "latest", target: { type: "latest" } },
-          ...(targetTime
-            ? [
-                {
-                  name: "point-in-time",
-                  target: { type: "time" as const, time: targetTime },
-                },
-              ]
-            : []),
-        ],
+        ...restoreSourceOf(offsite, backup, now),
       },
     },
     loaded.box,
@@ -316,13 +234,11 @@ export async function startTestRestore(
       bootstrapToken,
       agentSha256: loaded.agentBinary?.sha256 ?? "0".repeat(64),
       pgVersion: database.version,
-      stanza: postgresEngine.backupSetName,
       server: { memoryGb: 4, cores: 2 },
       volumeId: null,
       privateNetworkCidr: null,
       publicAccess: false,
       allowedCidrs: [],
-      pgbackrestConfig: null,
     });
     // The egress firewall has no inbound rules, so it also blocks every inbound connection.
     const created = await providers.cloud.createServer({
@@ -350,7 +266,7 @@ export async function startTestRestore(
   } catch (error) {
     await finishTestRestore(db, {
       testRestoreId: row.id,
-      checks: null,
+      counts: null,
       error: "Soroi Deploy could not create the test-restore worker.",
       now,
     });
@@ -390,7 +306,7 @@ export async function cleanUpTestRestores(
   for (const row of stuck) {
     await finishTestRestore(db, {
       testRestoreId: row.id,
-      checks: null,
+      counts: null,
       error:
         row.status === "running"
           ? "The test restore took too long."
@@ -459,8 +375,7 @@ export async function listTestRestores(
     .select({
       id: DatabaseTestRestore.id,
       status: DatabaseTestRestore.status,
-      targetTime: DatabaseTestRestore.targetTime,
-      checks: DatabaseTestRestore.checks,
+      backupAt: DatabaseBackup.createdAt,
       checkedTables: DatabaseTestRestore.checkedTables,
       checkedRows: DatabaseTestRestore.checkedRows,
       error: DatabaseTestRestore.error,
@@ -469,6 +384,10 @@ export async function listTestRestores(
       finishedAt: DatabaseTestRestore.finishedAt,
     })
     .from(DatabaseTestRestore)
+    .innerJoin(
+      DatabaseBackup,
+      eq(DatabaseBackup.id, DatabaseTestRestore.backupId),
+    )
     .where(eq(DatabaseTestRestore.databaseId, databaseId))
     .orderBy(desc(DatabaseTestRestore.scheduledAt))
     .limit(limit);

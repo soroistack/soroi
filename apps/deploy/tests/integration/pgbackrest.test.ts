@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-// Backup and restore against real pgBackRest, Postgres 17 and MinIO, with the configs Dokkr renders.
+// Backups against real pgBackRest, Postgres 17 and MinIO, with the configs Dokkr renders.
 // Needs Docker. Without it the suite is skipped with a message.
 import type { StartedNetwork, StartedTestContainer } from "testcontainers";
 import { GenericContainer, Network, Wait } from "testcontainers";
@@ -16,15 +16,7 @@ import {
   renderPgbackrestConfig,
 } from "~/features/databases/engines/postgres/pgbackrest";
 import { renderPostgresConf } from "~/features/databases/engines/postgres/postgres-config";
-import {
-  sentinelInsertStatement,
-  sentinelSetupStatements,
-} from "~/features/databases/engines/postgres/sql";
-import { judgeTestRestore } from "~/features/databases/server/test-restore";
 import { createS3Client } from "~/providers/object-storage/s3";
-
-import type { AgentContext } from "../../agent/src/agent-context";
-import { runCommand } from "../../agent/src/commands";
 
 const IMAGE = "dokkr-pgbackrest-test:17";
 const MINIO_IMAGE = "minio/minio:RELEASE.2025-04-22T22-12-26Z";
@@ -49,64 +41,7 @@ if (!hasDocker) {
   );
 }
 
-function shellQuote(value: string) {
-  return `'${value.replaceAll("'", "'\\''")}'`;
-}
-
-// Runs the agent's handlers inside a container. Stdin goes through a file, because docker exec here has no stdin.
-function containerContext(
-  container: StartedTestContainer,
-  config: AgentContext["config"],
-): AgentContext {
-  let counter = 0;
-  const files: AgentContext["files"] = {
-    realPath: (path) => Promise.resolve(path),
-    symlinks: () => Promise.resolve([]),
-    read: async (path) => {
-      const result = await container.exec(["cat", path]);
-      return result.exitCode === 0 ? result.stdout : null;
-    },
-    write: async (path, content, mode) => {
-      const encoded = Buffer.from(content, "utf8").toString("base64");
-      const result = await container.exec([
-        "sh",
-        "-c",
-        `mkdir -p "$(dirname ${shellQuote(path)})" && echo ${encoded} | base64 -d > ${shellQuote(path)} && chmod ${mode.toString(8)} ${shellQuote(path)}`,
-      ]);
-      if (result.exitCode !== 0)
-        throw new Error(`Could not write ${path}: ${result.output}`);
-    },
-    remove: async (path) => {
-      await container.exec(["rm", "-rf", path]);
-    },
-  };
-  return {
-    config,
-    files,
-    run: async (command, args, options = {}) => {
-      let argv = [command, ...args];
-      if (options.input !== undefined) {
-        counter += 1;
-        const path = `/tmp/dokkr-stdin-${counter}`;
-        await files.write(path, options.input, 0o644);
-        argv = ["sh", "-c", `${argv.map(shellQuote).join(" ")} < ${path}`];
-      }
-      const result = await container.exec(argv);
-      return {
-        code: result.exitCode,
-        stdout: result.stdout,
-        stderr: result.stderr,
-      };
-    },
-    now: () => new Date(),
-    sleep: (ms) =>
-      new Promise((resolve) => setTimeout(resolve, Math.min(ms, 1000))),
-    addresses: () => [],
-    log: () => undefined,
-  };
-}
-
-describe.skipIf(!hasDocker)("pgBackRest backup and restore (Docker)", () => {
+describe.skipIf(!hasDocker)("pgBackRest backup (Docker)", () => {
   const repoPath = `/db-${randomUUID()}`;
   const retentionPath = `/retention-${randomUUID()}`;
   const cipherPass = randomBytes(32).toString("base64url");
@@ -143,7 +78,6 @@ describe.skipIf(!hasDocker)("pgBackRest backup and restore (Docker)", () => {
     archiveAsync: false,
     logPath: null,
   });
-  // What a restore server or test-restore worker gets: read-only use of the source repository.
   const sourceConfig = renderPgbackrestConfig({
     repo,
     stanza: "main",
@@ -156,9 +90,6 @@ describe.skipIf(!hasDocker)("pgBackRest backup and restore (Docker)", () => {
   let network: StartedNetwork | undefined;
   let minio: StartedTestContainer | undefined;
   let s3: ReturnType<typeof createS3Client>;
-  let worker: StartedTestContainer | null = null;
-  let targetTime = "";
-  let backupLabels: string[] = [];
 
   function requireNetwork() {
     if (!network) throw new Error("The Docker network did not start.");
@@ -269,7 +200,6 @@ describe.skipIf(!hasDocker)("pgBackRest backup and restore (Docker)", () => {
   });
 
   afterAll(async () => {
-    await worker?.stop();
     await minio?.stop();
     await network?.stop();
   });
@@ -320,8 +250,6 @@ describe.skipIf(!hasDocker)("pgBackRest backup and restore (Docker)", () => {
         primary,
         `INSERT INTO t SELECT i, '${MARKER}' FROM generate_series(1, 10) i`,
       );
-      await psql(primary, sentinelSetupStatements().join(";\n"));
-      await psql(primary, sentinelInsertStatement());
       await execOk(primary, [
         "pgbackrest",
         "--stanza=main",
@@ -333,9 +261,8 @@ describe.skipIf(!hasDocker)("pgBackRest backup and restore (Docker)", () => {
         primary,
         `INSERT INTO t SELECT i, '${MARKER}' FROM generate_series(11, 20) i`,
       );
-      await psql(primary, sentinelInsertStatement());
       await psql(primary, "SELECT pg_sleep(1.5)");
-      targetTime = (
+      const targetTime = (
         await psql(
           primary,
           `SELECT to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`,
@@ -346,7 +273,6 @@ describe.skipIf(!hasDocker)("pgBackRest backup and restore (Docker)", () => {
         primary,
         `INSERT INTO t SELECT i, '${MARKER}' FROM generate_series(21, 30) i`,
       );
-      await psql(primary, sentinelInsertStatement());
       await execOk(primary, [
         "pgbackrest",
         "--stanza=main",
@@ -372,7 +298,6 @@ describe.skipIf(!hasDocker)("pgBackRest backup and restore (Docker)", () => {
         "diff",
       ]);
       expect(timeline?.walMin).toMatch(/^[0-9A-F]{24}$/);
-      backupLabels = timeline?.backups.map((backup) => backup.label) ?? [];
       const window = recoverableWindow(timeline ?? null, null);
       expect(window?.earliest && window.earliest < targetTime).toBe(true);
 
@@ -425,78 +350,7 @@ describe.skipIf(!hasDocker)("pgBackRest backup and restore (Docker)", () => {
     }
   });
 
-  it("restores into a fresh container through the agent: latest and point in time, checked with pg_amcheck", async () => {
-    worker = await new GenericContainer(IMAGE)
-      .withNetwork(requireNetwork())
-      .withEntrypoint(["sleep"])
-      .withCommand(["infinity"])
-      .withResourcesQuota({ memory: 0.5 })
-      .start();
-    const ctx = containerContext(worker, {
-      baseUrl: "https://dokkr.test",
-      bootstrapToken: null,
-      mode: "test-restore",
-      pgVersion: "17",
-      stanza: "main",
-      privateNetworkCidr: null,
-      volumeDevice: null,
-    });
-    const output = await runCommand(ctx, {
-      type: "testRestore",
-      sourceRepoConfig: sourceConfig,
-      sourceStanza: "main",
-      targets: [
-        { name: "latest", target: { type: "latest" } },
-        { name: "point-in-time", target: { type: "time", time: targetTime } },
-      ],
-    });
-    if (output.kind !== "testRestore") throw new Error("Wrong output.");
-    const [latest, pitr] = output.checks;
-    expect(latest, latest?.error ?? "").toMatchObject({
-      ok: true,
-      amcheckOk: true,
-    });
-    expect(latest?.restoredBackup).toBe(backupLabels[1]);
-    expect(latest?.tableCounts).toContainEqual({
-      database: "postgres",
-      table: "public.t",
-      rows: 30,
-    });
-    expect(latest?.sentinel).toMatchObject({
-      maxSeq: 3,
-      gapless: true,
-      checksumsOk: true,
-    });
-
-    // Exactly the rows written before T: the full backup plus WAL replay up to T.
-    expect(pitr, pitr?.error ?? "").toMatchObject({
-      ok: true,
-      amcheckOk: true,
-    });
-    expect(pitr?.restoredBackup).toBe(backupLabels[0]);
-    expect(pitr?.tableCounts).toContainEqual({
-      database: "postgres",
-      table: "public.t",
-      rows: 20,
-    });
-    expect(pitr?.sentinel).toMatchObject({
-      maxSeq: 2,
-      gapless: true,
-      checksumsOk: true,
-    });
-
-    expect(
-      judgeTestRestore({
-        checks: output.checks,
-        error: null,
-        targetTime: new Date(targetTime),
-        expectedMinSentinelSeq: 3,
-      }),
-    ).toEqual({ passed: true, reason: null });
-  });
-
   it("finds a corrupted repository object with pgbackrest verify", async () => {
-    if (!worker) throw new Error("No worker container.");
     const keys = await s3.listKeys(
       BUCKET,
       `${repoPath.slice(1)}/archive/main/`,
@@ -508,34 +362,30 @@ describe.skipIf(!hasDocker)("pgBackRest backup and restore (Docker)", () => {
       segment,
       Buffer.from("this is not an encrypted WAL segment"),
     );
-    const ctx = containerContext(worker, {
-      baseUrl: "https://dokkr.test",
-      bootstrapToken: null,
-      mode: "test-restore",
-      pgVersion: "17",
-      stanza: "main",
-      privateNetworkCidr: null,
-      volumeDevice: null,
-    });
-    await ctx.files.write("/etc/pgbackrest/verify.conf", sourceConfig, 0o644);
-    const result = await exec(worker, [
+    const verifier = await new GenericContainer(IMAGE)
+      .withNetwork(requireNetwork())
+      .withEntrypoint(["sleep"])
+      .withCommand(["infinity"])
+      .withCopyContentToContainer([
+        {
+          content: sourceConfig,
+          target: "/etc/pgbackrest/verify.conf",
+          mode: 0o644,
+        },
+      ])
+      .withResourcesQuota({ memory: 0.5 })
+      .start();
+    const result = await exec(verifier, [
       "pgbackrest",
       "--config=/etc/pgbackrest/verify.conf",
       "--stanza=main",
       "--log-level-console=info",
       "verify",
     ]);
+    await verifier.stop();
     expect(
       result.exitCode !== 0 || /invalid|checksum|error/i.test(result.output),
       result.output,
     ).toBe(true);
-  });
-
-  it("purges a repository prefix, as the reaper does after retention", async () => {
-    const prefix = `${retentionPath.slice(1)}/`;
-    expect((await s3.listKeys(BUCKET, prefix)).length).toBeGreaterThan(0);
-    expect(await s3.deletePrefix(BUCKET, prefix)).toBeGreaterThan(0);
-    expect(await s3.listKeys(BUCKET, prefix)).toEqual([]);
-    await expect(s3.deletePrefix(BUCKET, "/")).rejects.toThrow();
   });
 });

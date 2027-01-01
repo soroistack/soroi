@@ -1,9 +1,10 @@
 // postgresql.conf, pg_hba.conf and listen_addresses for a managed Postgres server. Pure functions.
-import { ARCHIVE_TIMEOUT_SECONDS } from "~/features/databases/agent-protocol";
 import { archiveCommand } from "~/features/databases/engines/postgres/pgbackrest";
 import { parseCidr, rangeHasIp, toRange } from "~/features/networks/ip-ranges";
 
 const MB = 1024 * 1024;
+// Postgres archives a WAL segment at least this often, so point-in-time restores stay current.
+const ARCHIVE_TIMEOUT_SECONDS = 300;
 
 function mb(bytes: number) {
   return `${Math.max(1, Math.floor(bytes / MB))}MB`;
@@ -35,7 +36,7 @@ export function renderPostgresConf(input: {
   memoryGb: number;
   cores: number;
   stanza: string;
-  // Test-restore workers never archive into the source repository.
+  // Managed databases have nightly copies instead of a WAL archive.
   archive: boolean;
   // Off for the shared Postgres on an app server: it is reachable only on the host's Docker network.
   ssl?: boolean;
