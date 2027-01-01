@@ -5,6 +5,7 @@ export type DemoDeploy = AppDeploymentPage["items"][number];
 export type DemoLine = Omit<LogLine, "id">;
 
 export const DEMO_DOMAIN = "pood.tammevosu.ee";
+export const DEMO_SERVER = "vosu-1";
 
 // Friday 18 December 2026, 16:52 in Estonia.
 export const DEMO_NOW = new Date("2026-12-18T14:52:00Z");
@@ -71,6 +72,15 @@ export const potatoes = demoDeploy({
   commitAuthor: "Liis Tamm",
   hoursAgo: 121,
   seconds: 51,
+});
+
+export const sauna = demoDeploy({
+  number: 1,
+  status: "live",
+  commitSha: "c3f8a15e7b9d204f6a1e8c5b0d72943ef61b8a4c",
+  commitMessage: "Book the smoke sauna online",
+  commitAuthor: "Jaan Tamm",
+  seconds: 61,
 });
 
 export const say = (

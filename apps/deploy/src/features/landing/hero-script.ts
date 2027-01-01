@@ -1,44 +1,38 @@
 import type { DeploymentStatus } from "~/features/apps/apps";
+import type { DemoDeploy } from "~/features/landing/demo-deploys";
 import { say, switchLines } from "~/features/landing/demo-deploys";
 
-export const heroLines = [
-  say("build", "Fetching commit 4e1b7c9a20d3"),
-  say("build", "#9 [build 3/5] RUN npm ci"),
-  say("build", "#9 added 214 packages in 7s"),
-  say("build", "#11 [build 5/5] RUN npm run build"),
-  say("build", "#11 ✓ built in 3.06s"),
-  say("release", "Running the release command"),
-  say("release", "1 migration applied"),
-  ...switchLines,
-  say("deploy", "Live in 48 s"),
-];
+export function heroLines({ commitSha, durationMs }: DemoDeploy) {
+  return [
+    say("build", `Fetching commit ${commitSha?.slice(0, 12)}`),
+    say("build", "#9 added 214 packages in 7s"),
+    say("build", "#11 ✓ built in 3.06s"),
+    say("release", "Running the release command"),
+    say("release", "1 migration applied"),
+    ...switchLines,
+    say("deploy", `Live in ${(durationMs ?? 0) / 1000} s`),
+  ];
+}
 
 export interface HeroScene {
   // null before the push arrives.
-  status: DeploymentStatus | null;
-  // How many lines the log shows.
+  push: DeploymentStatus | null;
   lines: number;
-  // The new version. It exists once it starts.
-  version: "checking" | "healthy" | null;
   // The domain points at the new version.
   switched: boolean;
-  old: "serving" | "stopping" | "kept";
-  // What the visitor sees and does in the shop meanwhile.
   cheese: boolean;
-  basket: number;
-  pressed: number | null;
+  pressed: boolean;
+  next: DeploymentStatus | null;
 }
 
 function buildFrames() {
   let scene: HeroScene = {
-    status: null,
+    push: null,
     lines: 0,
-    version: null,
     switched: false,
-    old: "serving",
     cheese: false,
-    basket: 1,
-    pressed: null,
+    pressed: false,
+    next: null,
   };
   const frames: { ms: number; scene: HeroScene }[] = [];
   function show(change: Partial<HeroScene>, ms: number) {
@@ -46,25 +40,19 @@ function buildFrames() {
     frames.push({ ms, scene });
   }
 
-  show({}, 1100);
-  show({ status: "queued" }, 1100);
-  show({ status: "building", lines: 1 }, 650);
-  show({ lines: 2, pressed: 1, basket: 2 }, 450);
-  show({ pressed: null }, 350);
-  show({ lines: 3 }, 550);
-  show({ lines: 4 }, 850);
-  show({ lines: 5 }, 550);
-  show({ status: "releasing", lines: 6 }, 500);
-  show({ lines: 7 }, 600);
-  show({ lines: 8, version: "checking" }, 900);
-  show({ pressed: 0, basket: 3 }, 450);
-  show({ pressed: null }, 650);
-  show({ version: "healthy" }, 800);
-  show({ lines: 9, switched: true, old: "stopping" }, 1300);
-  show({ cheese: true }, 1000);
-  show({ pressed: 3, basket: 4 }, 450);
-  show({ pressed: null }, 1000);
-  show({ lines: 10, status: "live", old: "kept" }, 0);
+  show({}, 1000);
+  show({ push: "queued" }, 1300);
+  show({ push: "building", lines: 1 }, 700);
+  show({ lines: 2 }, 1000);
+  show({ lines: 3 }, 700);
+  show({ push: "releasing", lines: 4 }, 500);
+  show({ lines: 5 }, 600);
+  show({ lines: 6 }, 800);
+  show({ lines: 7, switched: true }, 900);
+  show({ push: "live", lines: 8, cheese: true }, 2400);
+  show({ pressed: true }, 350);
+  show({ pressed: false, next: "building" }, 1500);
+  show({ next: "live" }, 1200);
   return frames;
 }
 
