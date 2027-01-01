@@ -125,6 +125,11 @@
   @media (width >= 64rem) {
     h1.trail-title + div {
       padding-left: calc(8 * clamp(2.25rem, 5vw, 5.25rem));
+      column-gap: 1.5rem;
+    }
+
+    h1.trail-title + div a {
+      white-space: nowrap;
     }
 
     .mon-stage {
