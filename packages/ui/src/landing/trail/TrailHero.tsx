@@ -47,7 +47,18 @@ export function TrailHero({
               </a>
             )}
           </div>
-          {app && desktopApps[app] && <p className="text-fg-muted text-sm">In the browser and on {desktopSystems(app)}</p>}
+          <div className="text-fg-muted flex flex-col gap-1 text-sm">
+            {app && desktopApps[app] && <p>In the browser and on {desktopSystems(app)}</p>}
+            <p>
+              Works with{" "}
+              <a
+                href="#mcp"
+                className="text-fg hover:text-accent underline underline-offset-4 transition-colors duration-150"
+              >
+                your AI agent
+              </a>
+            </p>
+          </div>
         </div>
       </div>
       {children}

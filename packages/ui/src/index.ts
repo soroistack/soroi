@@ -19,6 +19,7 @@ export type { LandingShot, LandingShots } from "./landing/landing-shot";
 export { LandingFooter } from "./landing/LandingFooter";
 export { LandingHeader } from "./landing/LandingHeader";
 export { LandingPage } from "./landing/LandingPage";
+export { TrailAgent } from "./landing/trail/TrailAgent";
 export { TrailChanges } from "./landing/trail/TrailChanges";
 export { TrailHero } from "./landing/trail/TrailHero";
 export { TrailLanding } from "./landing/trail/TrailLanding";

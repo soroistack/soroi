@@ -4,7 +4,7 @@ export type { SuiteApp, SuiteAppId } from "./apps";
 export { accountDatabaseRole, desktopApps, desktopId, desktopSystems, isArchOnly, liveApps, suiteApp, suiteApps } from "./apps";
 export type { SuiteRuntime } from "./runtime";
 export { appRuns, suiteRuntime, suiteRuntimeScript } from "./runtime";
-export { appUrl, DESKTOP_URL, desktopPackageUrl, siteUrl, STATUS_URL, suiteOrigins } from "./urls";
+export { appUrl, DESKTOP_URL, desktopPackageUrl, MCP_URL, siteUrl, STATUS_URL, suiteOrigins } from "./urls";
 export { appLogos, soroiLogo } from "./logos";
 export type { SuiteLink } from "./links";
 export { suiteLinks } from "./links";

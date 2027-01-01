@@ -51,7 +51,7 @@ export function TrailLanding({
         )}
       </main>
       <footer className="mt-24 flex flex-wrap items-center gap-x-8 px-4 pb-8 text-sm font-medium sm:px-8">
-        <span className="text-fg-muted mr-auto py-3">One login and the same people in every Soroi app</span>
+        <span className="text-fg-muted mr-auto py-3">One login, the same people and one MCP server for every Soroi app</span>
         <a href={siteUrl(domain)} className={nav}>
           All apps
         </a>

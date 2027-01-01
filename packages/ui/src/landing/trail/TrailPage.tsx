@@ -17,7 +17,7 @@ export function TrailPage({
 }: {
   id: string;
   title: string;
-  text: string;
+  text: ReactNode;
   next: ReactNode;
   back: { id: string; label: string };
   side: "left" | "right";

@@ -376,17 +376,17 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
   },
   deploy: {
     title: "Push your code, it goes live",
-    lead: "Connect a Git repo to your own server. Every push builds and runs there, with a domain, HTTPS and a database.",
+    lead: "Buy a server here and connect a Git repo. Every push builds and runs there, with a domain, HTTPS and a database.",
     description:
-      "Soroi Deploy builds your apps from Git and runs them on your own servers, with databases, domains and backups.",
+      "Soroi Deploy builds your apps from Git and runs them on servers you buy there, with databases, domains, backups and security fixes.",
     mainAlt: "Soroi Deploy with two servers, the apps on each one and the latest deploys",
     features: [
       ["Apps", "Every push builds and goes live after a health check. The old version serves until then."],
-      ["Servers", "Many small apps share one server, with live CPU, memory and disk."],
-      ["Databases", "Each app can have its own Postgres, copied every night and encrypted."],
+      ["Servers", "Buy one here, or queue a size that is sold out. Many small apps share one server."],
+      ["Databases", "Each app can have its own Postgres. Go back to any minute of the last 14 days."],
       ["Domains", "Point a domain at the server and HTTPS comes by itself."],
       ["AI", "Claude plans a change over MCP. You approve what costs money or deletes."],
-      ["Security", "Critical vulnerabilities in what you run, and the fixes for them."],
+      ["Security", "Critical vulnerabilities in what you run. Most fixes go on by themselves."],
     ],
     detail: {
       title: "Logs, metrics and the way back",

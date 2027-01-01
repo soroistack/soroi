@@ -9,6 +9,9 @@ export const DESKTOP_URL = "https://desktop.soroi.dev";
 // Soroi's own public status page in Soroi Monitor.
 export const STATUS_URL = "https://status.soroi.dev/soroi";
 
+// The one MCP server of every Soroi app.
+export const MCP_URL = "https://account.soroi.dev/mcp";
+
 /** The page of an app's desktop version on the Soroi Desktop site. */
 export function desktopPackageUrl(desktopPackage: string): string {
   return `${DESKTOP_URL}/${desktopId(desktopPackage)}`;
