@@ -304,6 +304,12 @@
     }
   }
 
+  @media (width < 80rem) {
+    .trail-threads [data-thread="hub"] {
+      display: none;
+    }
+  }
+
   @media (width >= 64rem) {
     h1.trail-title {
       font-size: clamp(2.25rem, 4.9vw, 4.85rem);
