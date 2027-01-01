@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { TrailHero, TrailReplay, TrailWord, useFrames } from "@soroi/ui";
 import { HeroFolder } from "~/features/landing/components/HeroFolder";
-import { HeroVisitor } from "~/features/landing/components/HeroVisitor";
+import { HeroPreview } from "~/features/landing/components/HeroPreview";
 import { heroFrames } from "~/features/landing/hero-script";
 
 export function HeroDemo({ signInHref }: { signInHref: string }) {
@@ -17,40 +17,32 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
     <TrailHero
       title={
         <>
-          Send a{" "}
-          <span className="whitespace-nowrap">
-            <TrailWord>folder</TrailWord>,
-          </span>{" "}
-          get it back full
+          Keep your <TrailWord>files</TrailWord> in one place
         </>
       }
-      lead="Share a folder with a link. The other side adds their files to it, without an account."
+      lead="Put files and whole folders here and open them in any browser. When someone else needs a folder, send a link."
       signInHref={signInHref}
-      shown={[scene.dropped && "hub", scene.opened && "visitor"].filter(
+      shown={[scene.dropped && "hub", scene.opened && "preview"].filter(
         (id) => id !== false,
       )}
     >
       <div
         ref={stage}
         role="img"
-        aria-label="The folder Kitchen is dropped into Soroi Files and gets a link. A carpenter opens the link and adds a quote, a sketch and oak samples, and the three files land in the folder"
+        aria-label="The folder Kitchen is dropped into Soroi Files, next to Taxes 2026 and Budget. Its five files upload, the floor plan opens in the browser, and the folder gets a link"
       >
         <div inert className="files-desk">
           <HeroFolder scene={scene} />
           <div
-            data-sheet="visitor"
+            data-sheet="preview"
             data-out={scene.opened || undefined}
             className="trail-sheet"
           >
-            <HeroVisitor scene={scene} />
-            <p className="text-fg-muted px-6 pt-3 text-sm">
-              Toomas, the carpenter. He has no account, and he does not see the
-              budget.
-            </p>
+            <HeroPreview />
           </div>
         </div>
       </div>
-      <TrailReplay film={film} again="Send it again" />
+      <TrailReplay film={film} again="Drop it again" />
     </TrailHero>
   );
 }

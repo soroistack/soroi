@@ -22,8 +22,7 @@ function textFile(name: string, mime: string, text: string): DemoFile {
   };
 }
 
-const KB = 1024;
-const MB = KB * KB;
+const MB = 1024 * 1024;
 
 export const plan: DemoFile = {
   name: "Floor plan.png",
@@ -63,12 +62,6 @@ Mari
 `,
 );
 
-const quote: DemoFile = {
-  name: "Quote, oak worktop.pdf",
-  mime: "application/pdf",
-  size: 214 * KB,
-};
-
 const sketch: DemoFile = {
   name: "Corner cabinet.jpg",
   mime: "image/jpeg",
@@ -83,9 +76,7 @@ const oak: DemoFile = {
   src: samples,
 };
 
-// Mari's folder, and what the carpenter puts into it.
-export const sentFiles = [plan, sheet, list];
-export const addedFiles = [quote, sketch, oak];
+export const kitchenFiles = [plan, sheet, list, sketch, oak];
 
 export const openFiles = [sketch, oak, sheet, list];
 
