@@ -22,6 +22,8 @@ import { Route as AppBrandsBrandIdRouteImport } from './routes/_app.brands.$bran
 import { Route as AppLanguagesIndexRouteImport } from './routes/_app.languages.index'
 import { Route as AppLanguagesLanguageIdRouteImport } from './routes/_app.languages.$languageId'
 import { Route as AppPPostIdRouteImport } from './routes/_app.p.$postId'
+import { Route as ApiDesktopSignOutRouteImport } from './routes/api.desktop.sign-out'
+import { Route as ApiDesktopTokenRouteImport } from './routes/api.desktop.token'
 import { Route as ApiSocialIndexRouteImport } from './routes/api.social.index'
 import { Route as ApiSocialActionRouteImport } from './routes/api.social.$action'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
@@ -93,6 +95,16 @@ const AppPPostIdRoute = AppPPostIdRouteImport.update({
   path: '/p/$postId',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiDesktopSignOutRoute = ApiDesktopSignOutRouteImport.update({
+  id: '/api/desktop/sign-out',
+  path: '/api/desktop/sign-out',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDesktopTokenRoute = ApiDesktopTokenRouteImport.update({
+  id: '/api/desktop/token',
+  path: '/api/desktop/token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSocialIndexRoute = ApiSocialIndexRouteImport.update({
   id: '/api/social/',
   path: '/api/social/',
@@ -136,6 +148,8 @@ export interface FileRoutesByFullPath {
   '/brands/$brandId': typeof AppBrandsBrandIdRoute
   '/languages/$languageId': typeof AppLanguagesLanguageIdRoute
   '/p/$postId': typeof AppPPostIdRouteWithChildren
+  '/api/desktop/sign-out': typeof ApiDesktopSignOutRoute
+  '/api/desktop/token': typeof ApiDesktopTokenRoute
   '/api/social/$action': typeof ApiSocialActionRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/languages/': typeof AppLanguagesIndexRoute
@@ -155,6 +169,8 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/brands/$brandId': typeof AppBrandsBrandIdRoute
   '/languages/$languageId': typeof AppLanguagesLanguageIdRoute
+  '/api/desktop/sign-out': typeof ApiDesktopSignOutRoute
+  '/api/desktop/token': typeof ApiDesktopTokenRoute
   '/api/social/$action': typeof ApiSocialActionRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/languages': typeof AppLanguagesIndexRoute
@@ -177,6 +193,8 @@ export interface FileRoutesById {
   '/_app/brands/$brandId': typeof AppBrandsBrandIdRoute
   '/_app/languages/$languageId': typeof AppLanguagesLanguageIdRoute
   '/_app/p/$postId': typeof AppPPostIdRouteWithChildren
+  '/api/desktop/sign-out': typeof ApiDesktopSignOutRoute
+  '/api/desktop/token': typeof ApiDesktopTokenRoute
   '/api/social/$action': typeof ApiSocialActionRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/languages/': typeof AppLanguagesIndexRoute
@@ -199,6 +217,8 @@ export interface FileRouteTypes {
     | '/brands/$brandId'
     | '/languages/$languageId'
     | '/p/$postId'
+    | '/api/desktop/sign-out'
+    | '/api/desktop/token'
     | '/api/social/$action'
     | '/api/trpc/$'
     | '/languages/'
@@ -218,6 +238,8 @@ export interface FileRouteTypes {
     | '/'
     | '/brands/$brandId'
     | '/languages/$languageId'
+    | '/api/desktop/sign-out'
+    | '/api/desktop/token'
     | '/api/social/$action'
     | '/api/trpc/$'
     | '/languages'
@@ -239,6 +261,8 @@ export interface FileRouteTypes {
     | '/_app/brands/$brandId'
     | '/_app/languages/$languageId'
     | '/_app/p/$postId'
+    | '/api/desktop/sign-out'
+    | '/api/desktop/token'
     | '/api/social/$action'
     | '/api/trpc/$'
     | '/_app/languages/'
@@ -254,6 +278,8 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
+  ApiDesktopSignOutRoute: typeof ApiDesktopSignOutRoute
+  ApiDesktopTokenRoute: typeof ApiDesktopTokenRoute
   ApiSocialActionRoute: typeof ApiSocialActionRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   ApiSocialIndexRoute: typeof ApiSocialIndexRoute
@@ -352,6 +378,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPPostIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/desktop/sign-out': {
+      id: '/api/desktop/sign-out'
+      path: '/api/desktop/sign-out'
+      fullPath: '/api/desktop/sign-out'
+      preLoaderRoute: typeof ApiDesktopSignOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/desktop/token': {
+      id: '/api/desktop/token'
+      path: '/api/desktop/token'
+      fullPath: '/api/desktop/token'
+      preLoaderRoute: typeof ApiDesktopTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/social/': {
       id: '/api/social/'
       path: '/api/social'
@@ -443,6 +483,8 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
+  ApiDesktopSignOutRoute: ApiDesktopSignOutRoute,
+  ApiDesktopTokenRoute: ApiDesktopTokenRoute,
   ApiSocialActionRoute: ApiSocialActionRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   ApiSocialIndexRoute: ApiSocialIndexRoute,

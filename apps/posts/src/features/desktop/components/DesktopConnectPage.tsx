@@ -13,7 +13,7 @@ const route = getRouteApi("/desktop");
 type Step = "ask" | "busy" | "done";
 
 export function DesktopConnectPage() {
-  const { port, state } = route.useSearch();
+  const { port, state, challenge } = route.useSearch();
   const { session } = route.useRouteContext();
   const [step, setStep] = useState<Step>("ask");
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +21,7 @@ export function DesktopConnectPage() {
   async function run(resumed: boolean) {
     setStep("busy");
     setError(null);
-    const result = await connectDesktop();
+    const result = await connectDesktop({ data: { challenge } });
     if (!result.ok) {
       if (result.error === "reauth_required") {
         if (resumed) {
@@ -44,13 +44,12 @@ export function DesktopConnectPage() {
     setStep("done");
     const back = new URL(`http://127.0.0.1:${port}/callback`);
     back.searchParams.set("state", state);
-    back.searchParams.set("token", result.token);
-    back.searchParams.set("workspace", result.workspace);
-    back.searchParams.set("email", session.user.email);
+    for (const [key, value] of Object.entries(result.answer))
+      back.searchParams.set(key, value);
     window.location.replace(back.toString());
   }
 
-  const broken = !port || !state;
+  const broken = !port || !state || challenge === "";
 
   function connect(event: FormEvent) {
     event.preventDefault();
