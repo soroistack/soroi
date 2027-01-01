@@ -1,6 +1,8 @@
 import { buttonVariants } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useSearch } from "@tanstack/react-router";
+import { addressTabs } from "~/features/mailbox/address-tabs";
+import { ALL_BOXES, boxName } from "~/features/mailbox/box-name";
 import { useBox } from "~/features/mailbox/components/use-box";
 import { KeyHint } from "~/features/shortcuts/components/KeyHint";
 import { useTRPC } from "~/platform/trpc-client";
@@ -15,7 +17,6 @@ const EMPTY = {
 export function EmptyList({ older }: { older: boolean }) {
   const trpc = useTRPC();
   const box = useBox();
-  const params = { box: String(box) };
   const { folder, label, q } = useSearch({ from: "/_app/mail/$box" });
   const { data: boxes } = useSuspenseQuery(trpc.mailbox.list.queryOptions());
   const { data: counts } = useSuspenseQuery(
@@ -44,16 +45,17 @@ export function EmptyList({ older }: { older: boolean }) {
           file brings the old mail.
         </p>
         <Link
-          to="/mail/$box/settings"
-          params={params}
+          to="/mail/$box/settings/setup"
+          params={{ box: boxName(box || boxes[0]!.box) }}
           className={buttonVariants({ variant: "primary" })}
         >
           Set it up
-          <KeyHint id="settings" />
         </Link>
       </div>
     );
-  const next = boxes.find((item) => item.box !== box && item.unread > 0);
+  const next = addressTabs(boxes).find(
+    (item) => item.box !== ALL_BOXES && item.box !== box && item.unread > 0,
+  );
   return (
     <div className="m-auto flex flex-col items-center gap-3 text-center">
       <h2 className="font-display text-title font-medium tracking-tight">
@@ -62,11 +64,11 @@ export function EmptyList({ older }: { older: boolean }) {
       {next ? (
         <Link
           to="/mail/$box"
-          params={{ box: String(next.box) }}
+          params={{ box: boxName(next.box) }}
           className="text-fg-muted hover:text-fg flex items-center gap-2 transition-colors"
         >
-          {next.unread} unread at {next.address}
-          <KeyHint keys={String(next.box)} />
+          {next.unread} unread at {next.name}
+          <KeyHint id={next.key} />
         </Link>
       ) : (
         <p className="text-fg-muted">Nothing waits for you.</p>

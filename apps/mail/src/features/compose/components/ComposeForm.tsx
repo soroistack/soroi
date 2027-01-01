@@ -11,8 +11,10 @@ import { Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AddressField } from "~/features/compose/components/AddressField";
 import { DraftFiles } from "~/features/compose/components/DraftFiles";
+import { FromField } from "~/features/compose/components/FromField";
 import { useDraftContent } from "~/features/compose/components/use-draft-content";
-import { useBox } from "~/features/mailbox/components/use-box";
+import { boxName } from "~/features/mailbox/box-name";
+import { noAutofill } from "~/features/shell/look";
 import { focusPage } from "~/features/shortcuts/bindings";
 import { KeyHint } from "~/features/shortcuts/components/KeyHint";
 import { useKeys } from "~/features/shortcuts/use-keys";
@@ -43,20 +45,17 @@ export function ComposeForm({
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const box = useBox();
-  const { data: setup } = useSuspenseQuery(
-    trpc.mailbox.setup.queryOptions({ box }),
-  );
-  const { content, change, dropSave, saving } = useDraftContent(
-    draft,
-    onChange,
-  );
+  const { box } = draft;
+  const { data: boxes } = useSuspenseQuery(trpc.mailbox.list.queryOptions());
+  const { content, from, change, changeFrom, dropSave, saving } =
+    useDraftContent(draft, onChange);
+  const sender = boxes.find((item) => item.box === from);
   const [copies, setCopies] = useState(
     Boolean(draft.content.cc || draft.content.bcc),
   );
   const refresh = () =>
     Promise.all([
-      queryClient.invalidateQueries(trpc.drafts.pathFilter()),
+      queryClient.invalidateQueries(trpc.drafts.list.pathFilter()),
       queryClient.invalidateQueries(trpc.threads.pathFilter()),
     ]);
   const afterSend = useRef<(() => void) | undefined>(undefined);
@@ -82,16 +81,16 @@ export function ComposeForm({
       onError: (error) => toast.error(error.message),
     }),
   );
-  const canSend = setup.google !== null && !setup.google.lost;
+  const canSend = Boolean(sender?.sends);
   const submit = (after?: () => void) => {
     if (send.isPending) return;
     if (!canSend) {
-      toast.error("Connect Gmail in Settings first. Mail is sent through it.");
+      toast.error("Connect this address to Gmail first. Mail goes out there.");
       return;
     }
     dropSave();
     afterSend.current = after;
-    send.mutate({ box, id: draft.id, content });
+    send.mutate({ box, id: draft.id, content, from });
   };
   const discard = () => {
     if (remove.isPending) return;
@@ -116,6 +115,9 @@ export function ComposeForm({
         submit(onSent);
       }}
     >
+      {boxes.length > 1 ? (
+        <FromField boxes={boxes} value={from} onChange={changeFrom} />
+      ) : null}
       <div className="flex items-start gap-1">
         <div className="flex min-w-0 flex-1 flex-col">
           <AddressField
@@ -147,6 +149,7 @@ export function ComposeForm({
       </div>
       {inThread ? null : (
         <input
+          {...noAutofill}
           value={content.subject}
           onChange={(event) => change({ subject: event.target.value })}
           placeholder="Subject"
@@ -162,7 +165,7 @@ export function ComposeForm({
         placeholder="Write your mail"
         aria-label="Text"
         className={cn(
-          "placeholder:text-fg-subtle field-sizing-content min-h-48 resize-none px-3 py-2 text-sm leading-6 outline-none",
+          "placeholder:text-fg-subtle text-mail field-sizing-content min-h-48 resize-none px-3 py-2 outline-none",
           !inThread && "md:min-h-96",
         )}
       />
@@ -194,12 +197,13 @@ export function ComposeForm({
         <p className="text-fg-subtle text-caption ml-auto min-w-0 px-2 wrap-anywhere">
           {canSend ? (
             <>
-              From {setup.google?.email}. {saving ? "Saving" : "Draft saved."}
+              {boxes.length > 1 ? null : `From ${sender?.address}. `}
+              {saving ? "Saving" : "Draft saved."}
             </>
           ) : (
             <Link
-              to="/mail/$box/settings"
-              params={{ box: String(box) }}
+              to="/mail/$box/settings/setup"
+              params={{ box: boxName(from) }}
               className="text-accent hover:text-fg underline underline-offset-2 transition-colors"
             >
               Connect Gmail to send

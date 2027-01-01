@@ -8,6 +8,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { ComposeForm } from "~/features/compose/components/ComposeForm";
 import { useCreateDraft } from "~/features/compose/components/use-create-draft";
+import { boxName } from "~/features/mailbox/box-name";
 import { focusOnOpen } from "~/features/shell/look";
 import { HintBar } from "~/features/shortcuts/components/HintBar";
 import { useKeys } from "~/features/shortcuts/use-keys";
@@ -54,7 +55,7 @@ export function Conversation({
 
   const at = threads.findIndex((item) => item.id === thread.id);
   const neighbour = (step: 1 | -1) => (at < 0 ? undefined : threads[at + step]);
-  const params = { box: String(box) };
+  const params = { box: boxName(box) };
   const toList = () => void navigate({ to: "/mail/$box", params, search });
   const show = (next: ThreadView | undefined) => {
     if (!next) return toList();
@@ -79,7 +80,7 @@ export function Conversation({
   const answer = (mode: ComposeMode) => {
     const field = document.querySelector<HTMLElement>("[data-answer] textarea");
     if (field && mode !== "forward") return field.focus();
-    create.start({ mode, messageId: current.id }, setWriting);
+    create.start({ box: thread.box, mode, messageId: current.id }, setWriting);
   };
   const showImages = (id: string) => setImages(new Set([...images, id]));
 
@@ -111,8 +112,8 @@ export function Conversation({
   useEffect(() => {
     if (thread.unread === 0 || readFor.current === messages.length) return;
     readFor.current = messages.length;
-    markRead(box, thread);
-  }, [box, thread, messages.length, markRead]);
+    markRead(thread);
+  }, [thread, messages.length, markRead]);
 
   return (
     <>
@@ -142,6 +143,7 @@ export function Conversation({
             <MessageItem
               key={item.id}
               item={item}
+              box={thread.box}
               open={isOpen(item)}
               current={messages.length > 1 && item === current}
               images={images.has(item.id)}
@@ -161,7 +163,7 @@ export function Conversation({
               onSentAndDone={() => {
                 if (thread.place === "inbox") {
                   goOn(1);
-                  change(box, [thread], { place: "archive" });
+                  change([thread], { place: "archive" });
                 } else toList();
               }}
             />

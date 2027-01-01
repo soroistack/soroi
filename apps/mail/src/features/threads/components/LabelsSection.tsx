@@ -13,7 +13,7 @@ export function LabelsSection() {
   return (
     <SettingsSection
       title="Labels"
-      text="Press L on a mail to label it or to make a new label. An import brings your Gmail labels."
+      text="Press Shift and L on a mail to label it or to make a new label. An import brings your Gmail labels."
     >
       {labels.length > 0 ? (
         <ul className="flex flex-col gap-1">

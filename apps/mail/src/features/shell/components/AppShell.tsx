@@ -6,6 +6,7 @@ import { Keyboard, Settings } from "lucide-react";
 import { NewMailButton } from "~/features/compose/components/NewMailButton";
 import { landingShots } from "~/features/landing/landing-shots";
 import { useLiveUpdates } from "~/features/live/use-live-updates";
+import { boxName } from "~/features/mailbox/box-name";
 import { useBox } from "~/features/mailbox/components/use-box";
 import { finishIntro, signOut } from "~/features/session/functions";
 import { AccountTabs } from "~/features/shell/components/AccountTabs";
@@ -36,11 +37,11 @@ export function AppShell() {
         mobileNav={<AccountTabs />}
         actions={
           <>
-            <SearchBox className="hidden w-44 lg:block xl:w-64" />
+            <SearchBox className="hidden w-44 lg:block 2xl:w-64" />
             <NewMailButton />
             <Link
               to="/mail/$box/settings"
-              params={{ box: String(box) }}
+              params={{ box: boxName(box) }}
               aria-label="Settings"
               title="Settings"
               className={buttonVariants({ variant: "ghost", size: "icon" })}

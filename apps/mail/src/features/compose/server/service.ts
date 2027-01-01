@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { SQL } from "drizzle-orm";
 import type {
   ComposeMode,
   DraftContent,
@@ -8,7 +9,17 @@ import type { Address } from "~/features/inbound/server/parse-mail";
 import type { Mailbox } from "~/features/mailbox/server/schema";
 import type { Db, DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, asc, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  getTableColumns,
+  inArray,
+  isNull,
+  lt,
+  or,
+} from "drizzle-orm";
 import parseAddresses from "nodemailer/lib/addressparser";
 import MailComposer from "nodemailer/lib/mail-composer";
 import { draftFrom, EMPTY_DRAFT } from "~/features/compose/server/quote";
@@ -19,6 +30,7 @@ import {
   parseMessage,
 } from "~/features/inbound/server/parse-mail";
 import { publish } from "~/features/live/server/live-bus";
+import { mailbox } from "~/features/mailbox/server/schema";
 import { googleOf, ownAddresses } from "~/features/mailbox/server/service";
 import {
   blobStore,
@@ -47,6 +59,8 @@ export interface DraftFileView {
 
 export interface DraftView {
   id: string;
+  box: number;
+  from: number;
   content: DraftContent;
   replyToId: string | null;
   files: DraftFileView[];
@@ -55,16 +69,18 @@ export interface DraftView {
 
 const fileKey = (box: Mailbox, id: string) => `${box.id}/draft/${id}`;
 
+const noSuchDraft = () =>
+  new TRPCError({
+    code: "NOT_FOUND",
+    message: "This draft does not exist.",
+  });
+
 async function requireDraft(db: DbOrTx, box: Mailbox, id: string) {
   const [row] = await db
     .select()
     .from(draft)
     .where(and(eq(draft.mailboxId, box.id), eq(draft.id, id)));
-  if (!row)
-    throw new TRPCError({
-      code: "NOT_FOUND",
-      message: "This draft does not exist.",
-    });
+  if (!row) throw noSuchDraft();
   return row;
 }
 
@@ -87,13 +103,35 @@ async function filesOf(db: DbOrTx, ids: string[]) {
   }));
 }
 
-async function views(db: DbOrTx, rows: Draft[]): Promise<DraftView[]> {
+async function draftViews(
+  db: DbOrTx,
+  boxes: Mailbox[],
+  which?: SQL,
+): Promise<DraftView[]> {
+  const rows = await db
+    .select({ ...getTableColumns(draft), from: mailbox.number })
+    .from(draft)
+    .leftJoin(mailbox, eq(mailbox.id, draft.senderId))
+    .where(
+      and(
+        inArray(
+          draft.mailboxId,
+          boxes.map((box) => box.id),
+        ),
+        which,
+      ),
+    )
+    .orderBy(desc(draft.updatedAt))
+    .limit(200);
   const files = await filesOf(
     db,
     rows.map((row) => row.id),
   );
+  const numbers = new Map(boxes.map((box) => [box.id, box.number]));
   return rows.map((row) => ({
     id: row.id,
+    box: numbers.get(row.mailboxId)!,
+    from: row.from ?? numbers.get(row.mailboxId)!,
     content: openAs<DraftContent>("mail.draft.content", row.id, row.content),
     replyToId: row.replyToId,
     files: files
@@ -103,18 +141,13 @@ async function views(db: DbOrTx, rows: Draft[]): Promise<DraftView[]> {
   }));
 }
 
-export async function listDrafts(db: DbOrTx, box: Mailbox) {
-  const rows = await db
-    .select()
-    .from(draft)
-    .where(eq(draft.mailboxId, box.id))
-    .orderBy(desc(draft.updatedAt))
-    .limit(200);
-  return views(db, rows);
-}
+export const listDrafts = (db: DbOrTx, boxes: Mailbox[]) =>
+  draftViews(db, boxes);
 
-export async function getDraft(db: DbOrTx, box: Mailbox, id: string) {
-  return (await views(db, [await requireDraft(db, box, id)]))[0]!;
+export async function getDraft(db: DbOrTx, boxes: Mailbox[], id: string) {
+  const [found] = await draftViews(db, boxes, eq(draft.id, id));
+  if (!found) throw noSuchDraft();
+  return found;
 }
 
 export async function createDraft(
@@ -179,11 +212,13 @@ export async function saveDraft(
   box: Mailbox,
   id: string,
   content: DraftContent,
+  sender?: Mailbox,
 ) {
   await requireDraft(db, box, id);
   await db
     .update(draft)
     .set({
+      senderId: sender?.id,
       content: seal("mail.draft.content", id, content),
       updatedAt: new Date(),
     })
@@ -308,9 +343,19 @@ async function buildMessage(
   return { raw: await composed.build(), original };
 }
 
+async function senderOf(db: Db, box: Mailbox, row: Draft) {
+  if (!row.senderId) return box;
+  const [sender] = await db
+    .select()
+    .from(mailbox)
+    .where(and(eq(mailbox.id, row.senderId), eq(mailbox.userId, box.userId)));
+  return sender ?? box;
+}
+
 export async function sendDraft(db: Db, box: Mailbox, id: string) {
   const row = await requireDraft(db, box, id);
-  const account = googleOf(box);
+  const sender = await senderOf(db, box, row);
+  const account = googleOf(sender);
   if (!account)
     throw new TRPCError({
       code: "PRECONDITION_FAILED",
@@ -344,10 +389,11 @@ export async function sendDraft(db: Db, box: Mailbox, id: string) {
     });
   let sent: { id: string; threadId: string };
   try {
-    const [parent] = original
-      ? await db.select().from(thread).where(eq(thread.id, original.threadId))
-      : [];
-    sent = await sendThroughGmail(box, raw, parent?.gmailThreadId ?? null);
+    const [parent] =
+      original && sender.id === box.id
+        ? await db.select().from(thread).where(eq(thread.id, original.threadId))
+        : [];
+    sent = await sendThroughGmail(sender, raw, parent?.gmailThreadId ?? null);
   } catch (error) {
     await db.update(draft).set({ sendingAt: null }).where(eq(draft.id, id));
     throw error;
@@ -355,17 +401,19 @@ export async function sendDraft(db: Db, box: Mailbox, id: string) {
   let threadId: string | null = null;
   try {
     const parsed = await parseMessage(raw);
+    const home = original ? box : sender;
+    const ofHome = home.id === sender.id;
     const filed = await fileMessage(
       db,
-      box,
-      { ...parsed, gmailThreadId: sent.threadId },
+      home,
+      { ...parsed, gmailThreadId: ofHome ? sent.threadId : null },
       raw,
       {
         at: new Date(),
         outgoing: true,
         unread: false,
         place: "archive",
-        gmailId: sent.id,
+        gmailId: ofHome ? sent.id : undefined,
         threadId: original?.threadId,
       },
     );

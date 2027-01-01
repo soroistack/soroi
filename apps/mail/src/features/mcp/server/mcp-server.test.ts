@@ -117,7 +117,7 @@ describe("mail tools", () => {
     });
     const { content } = await getDraft(
       db,
-      await people.box("mari"),
+      [await people.box("mari")],
       draft.data.id,
     );
     expect(content.text).toMatch(/^Tuleb küll!\n\nOn .* wrote:\n> Kas Uku/);
@@ -148,7 +148,7 @@ describe("mail tools", () => {
     );
     expect(refused.isError).toBe(true);
     expect(
-      (await getThread(db, await people.box("mari"), threadId)).thread.place,
+      (await getThread(db, [await people.box("mari")], threadId)).thread.place,
     ).toBe("archive");
   });
 

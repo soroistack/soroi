@@ -6,6 +6,7 @@ import type {
   ThreadCursor,
   ThreadView,
 } from "~/features/threads/server/service";
+import { sameName } from "~/features/threads/label-names";
 import { HIDDEN_PLACES, PLACES } from "~/features/threads/places";
 
 export interface ThreadChange {
@@ -20,12 +21,20 @@ export type ThreadPages = InfiniteData<
   unknown
 >;
 
+export const byBox = (threads: ThreadView[]) =>
+  [...new Set(threads.map((item) => item.box))].map((box) => ({
+    box,
+    threads: threads.filter((item) => item.box === box),
+  }));
+
 export function changed(thread: ThreadView, change: ThreadChange): ThreadView {
   const gone = new Set(change.removeLabels?.map((label) => label.id));
   const labels = [
     ...thread.labels,
-    ...(change.addLabels ?? []).filter((label) =>
-      thread.labels.every((own) => own.id !== label.id),
+    ...(change.addLabels ?? []).filter(
+      (label) =>
+        label.box === thread.box &&
+        thread.labels.every((own) => own.id !== label.id),
     ),
   ]
     .filter((label) => !gone.has(label.id))
@@ -68,7 +77,7 @@ export function undoOf(threads: ThreadView[], change: ThreadChange) {
     item.labels.some((own) => own.id === label.id);
   for (const label of change.addLabels ?? [])
     add(
-      threads.filter((item) => !has(item, label)),
+      threads.filter((item) => item.box === label.box && !has(item, label)),
       { removeLabels: [label] },
     );
   for (const label of change.removeLabels ?? [])
@@ -81,18 +90,19 @@ export function undoOf(threads: ThreadView[], change: ThreadChange) {
 
 function belongs(
   thread: ThreadView,
-  list: { folder?: Folder; labelId?: string },
+  list: { folder?: Folder; label?: string },
 ) {
   const hidden = HIDDEN_PLACES.includes(thread.place);
-  if (list.labelId)
-    return !hidden && thread.labels.some((label) => label.id === list.labelId);
+  const { label } = list;
+  if (label)
+    return !hidden && thread.labels.some((own) => sameName(own.name, label));
   if (list.folder === "sent") return !hidden && thread.sentTo.length > 0;
   return thread.place === list.folder;
 }
 
 export function withThreads(
   data: ThreadPages,
-  list: { folder?: Folder; labelId?: string; query?: string },
+  list: { folder?: Folder; label?: string; query?: string },
   threads: ThreadView[],
 ): ThreadPages {
   const fresh = new Map(threads.map((item) => [item.id, item]));

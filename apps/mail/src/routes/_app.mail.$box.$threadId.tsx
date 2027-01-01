@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { z } from "zod/v4";
+import { boxNumber } from "~/features/mailbox/box-name";
 import { ThreadPage } from "~/features/threads/components/ThreadPage";
 import { listOptions } from "~/features/threads/list-options";
 import { notFoundOnMissing } from "~/platform/not-found-on-missing";
@@ -8,7 +9,7 @@ export const Route = createFileRoute("/_app/mail/$box/$threadId")({
   loaderDeps: ({ search }) => search,
   loader: async ({ context: { queryClient, trpc }, params, deps, preload }) => {
     if (!z.uuid().safeParse(params.threadId).success) throw notFound();
-    const box = Number(params.box);
+    const box = boxNumber(params.box);
     const [found, list] = await Promise.all([
       notFoundOnMissing(
         queryClient.ensureQueryData(

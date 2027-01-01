@@ -152,8 +152,8 @@ export const tools: McpTool[] = [
       const data = await Promise.all(
         ctx.mailboxes.map(async (box) => {
           const [counts, labels] = await Promise.all([
-            mailCounts(ctx.db, box),
-            listLabels(ctx.db, box),
+            mailCounts(ctx.db, [box]),
+            listLabels(ctx.db, [box]),
           ]);
           return {
             mailbox: addressOf(box),
@@ -183,15 +183,15 @@ export const tools: McpTool[] = [
     }),
     async run(ctx, input) {
       const box = pick(ctx, input.mailbox);
-      const labels = input.label ? await listLabels(ctx.db, box) : [];
+      const labels = input.label ? await listLabels(ctx.db, [box]) : [];
       const label = labels.find(
         (item) => item.name.toLowerCase() === input.label?.toLowerCase(),
       );
       if (input.label && !label)
         return { isError: true, text: `There is no label "${input.label}".` };
-      const { threads, next } = await listThreads(ctx.db, box, {
+      const { threads, next } = await listThreads(ctx.db, [box], {
         folder: input.folder,
-        labelId: label?.id,
+        label: label?.name,
         unread: input.unreadOnly,
         before: page(input.before),
         limit: input.limit,
@@ -220,7 +220,7 @@ export const tools: McpTool[] = [
       const box = pick(ctx, input.mailbox);
       const { threads, next } = await searchThreads(
         ctx.db,
-        box,
+        [box],
         input.query,
         page(input.before),
       );
@@ -242,7 +242,7 @@ export const tools: McpTool[] = [
     input: z.object({ mailbox, id: z.uuid() }),
     async run(ctx, input) {
       const box = pick(ctx, input.mailbox);
-      const found = await getThread(ctx.db, box, input.id);
+      const found = await getThread(ctx.db, [box], input.id);
       return {
         text: UNTRUSTED,
         data: {
@@ -278,7 +278,7 @@ export const tools: McpTool[] = [
       for (const name of addLabels)
         added.push(await createLabel(ctx.db, box, name));
       const gone = new Set(removeLabels.map((name) => name.toLowerCase()));
-      const removed = (await listLabels(ctx.db, box)).filter((label) =>
+      const removed = (await listLabels(ctx.db, [box])).filter((label) =>
         gone.has(label.name.toLowerCase()),
       );
       await updateThreads(ctx.db, box, {
@@ -297,7 +297,7 @@ export const tools: McpTool[] = [
     input: z.object({ mailbox }),
     async run(ctx, input) {
       const box = pick(ctx, input.mailbox);
-      const drafts = await listDrafts(ctx.db, box);
+      const drafts = await listDrafts(ctx.db, [box]);
       return {
         text: `${drafts.length} drafts.`,
         data: drafts.map((item) => draftOut(ctx, box, item)),
@@ -327,7 +327,7 @@ export const tools: McpTool[] = [
         messageId,
         content,
       });
-      const draft = await getDraft(ctx.db, box, id);
+      const draft = await getDraft(ctx.db, [box], id);
       return {
         text: `The draft waits for the person to send it: ${mailUrl(ctx, box, `/drafts/${id}`)}`,
         data: draftOut(ctx, box, draft),
@@ -348,14 +348,14 @@ export const tools: McpTool[] = [
     }),
     async run(ctx, { mailbox: address, id, ...changes }) {
       const box = pick(ctx, address);
-      const { content } = await getDraft(ctx.db, box, id);
+      const { content } = await getDraft(ctx.db, [box], id);
       const given = Object.fromEntries(
         Object.entries(changes).filter(([, value]) => value !== undefined),
       );
       await saveDraft(ctx.db, box, id, { ...content, ...given });
       return {
         text: "Saved.",
-        data: draftOut(ctx, box, await getDraft(ctx.db, box, id)),
+        data: draftOut(ctx, box, await getDraft(ctx.db, [box], id)),
       };
     },
   }),

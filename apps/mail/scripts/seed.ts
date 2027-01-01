@@ -293,7 +293,7 @@ const wanted = await add(
   },
   { unread: true, labels: ["Tellimused"] },
 );
-const { messages } = await getThread(db, box, wanted);
+const { messages } = await getThread(db, [box], wanted);
 await createDraft(db, box, {
   mode: "reply",
   messageId: messages[0]!.id,

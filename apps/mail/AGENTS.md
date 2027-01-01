@@ -18,7 +18,7 @@ A calm place for the person's Gmail (KAA-37). Mail comes in by forwarding and fr
 
 ## Privacy
 
-- A mailbox is one e-mail address of one person, not of a workspace. Its number (1 to 9) is in the page address and is the key that opens it. Every query filters by the mailbox of the signed-in person (`requestMailbox`, `mailboxProcedure`). What belongs to someone else answers 404, the same as what does not exist.
+- A mailbox is one e-mail address of one person, not of a workspace. Its number (1 to 9) is in the page address. `/mail/all` (`ALL_BOXES`) shows all addresses of the person in one list, and is there only when they have more than one. Reads take a list of mailboxes (`mailboxesProcedure`), changes take one (`mailboxProcedure`): each thread, label and draft carries its own `box`, so a change in All goes to the right mailbox. Every query filters by the mailbox of the signed-in person (`requestMailbox`, `mailboxProcedure`). What belongs to someone else answers 404, the same as what does not exist.
 - Text, people, subjects, label names, file names and Google tokens are sealed (`SEALED` in `platform/encryption.ts`, README, Encryption). A new column with content goes there and gets the type `Stored`.
 - Lookups use HMACs with the mailbox's own key (`id_key`, `ref_keys`, `subject_key`, `name_key`), never the plain value.
 - Agents are off for Mail until the person turns them on in Account (`defaultAccess`). There is no send tool: an agent writes a draft, the person presses Send. Tool answers mark mail text as data from strangers.
@@ -26,7 +26,11 @@ A calm place for the person's Gmail (KAA-37). Mail comes in by forwarding and fr
 ## Keys and look
 
 - Everything a person does with mail has a shortcut in `features/shortcuts/keys.ts`. The listener, the command list, the help, the hint bar and the hints on buttons all read that table. Bind a key with `useKeys` in the component that does the work.
-- Folders are places (`threads/places.ts`) plus one tab per label. Spam and Trash show only in their own folder, never under a label, in Sent or in search.
+- The folders are the tabs at the top, and H and L go through them. Labels stand beside the list, never in the tabs; on small screens one button opens them. Two addresses may have a label with the same name: pages and lists name a label by its name, not its id.
+- An unread mail has a brighter row, bold text and a dot. A read one is muted.
+- Fields outside a login carry `noAutofill`, so password managers stay away.
+- Settings show what people change often. What they do once for an address is on the Gmail setup page.
+- Folders are places (`threads/places.ts`). Spam and Trash show only in their own folder, never under a label, in Sent or in search.
 - The list and one conversation are two pages, never side by side. After Archive or Trash the next conversation opens.
 - A change shows at once and goes to the server after that (`useChangeThreads`). It can be undone.
 - No borders. Fields and buttons stand out by their fill (`shell/look.ts`), and focus is a brighter one.
@@ -51,6 +55,7 @@ A calm place for the person's Gmail (KAA-37). Mail comes in by forwarding and fr
 
 ## Mail out
 
+- With more than one address, every mail shows its From field. A draft stays in the mailbox of the mail it answers, and `sender_id` says which address sends it. The copy of an answer stays in its conversation, the copy of a new mail goes to the sender's mailbox.
 - `drafts.send` builds the mail, sends it and files our copy. Google may forward or export the same mail later: `copyOfGmailId` leaves it out.
 - `features/google/testing/fake-google.ts` follows Google's docs. Change both when the call changes.
 

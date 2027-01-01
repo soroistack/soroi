@@ -22,14 +22,16 @@ const key = (
   more: Partial<KeyInfo> = {},
 ): KeyInfo => ({ group, label, keys, ...more });
 
-type AccountKey = `box${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
+type AddressKey = `tab${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10}`;
 
-const ACCOUNT_KEYS = Object.fromEntries(
-  [1, 2, 3, 4, 5, 6, 7, 8, 9].map((number) => [
-    `box${number}`,
-    key("Go to", `E-mail address ${number}`, [String(number)]),
+const ADDRESS_KEYS = Object.fromEntries(
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((place) => [
+    `tab${place}`,
+    key("Go to", `Address ${place}`, [String(place % 10)]),
   ]),
-) as Record<AccountKey, KeyInfo>;
+) as Record<AddressKey, KeyInfo>;
+
+export const isAddressKey = (id: string) => /^tab\d+$/.test(id);
 
 export const KEYS = {
   palette: key("Anywhere", "Find a command", ["mod+k"], { inFields: true }),
@@ -39,16 +41,18 @@ export const KEYS = {
   help: key("Anywhere", "Show all keys", ["?"]),
   back: key("Anywhere", "Back, or leave a field", ["Escape"]),
 
+  nextTab: key("Go to", "the next tab", ["l", "ArrowRight"]),
+  previousTab: key("Go to", "the previous tab", ["h", "ArrowLeft"]),
   inbox: key("Go to", "Inbox", ["g i"]),
   drafts: key("Go to", "Drafts", ["g d"]),
   sent: key("Go to", "Sent", ["g t", "g s"]),
   archived: key("Go to", "Archive", ["g a", "g e"]),
   spammed: key("Go to", "Spam", ["g !"]),
   trashed: key("Go to", "Trash", ["g #", "g x"]),
-  labels: key("Go to", "A label", ["g l"]),
+  labels: key("Go to", "a label", ["g l"]),
   settings: key("Go to", "Settings", [",", "g ,"]),
 
-  ...ACCOUNT_KEYS,
+  ...ADDRESS_KEYS,
 
   down: key("In a list", "Next", ["j", "ArrowDown"], { repeats: true }),
   up: key("In a list", "Previous", ["k", "ArrowUp"], { repeats: true }),
@@ -68,7 +72,7 @@ export const KEYS = {
   toggleUnread: key("Mail, picked or open", "Read or unread", ["u"]),
   read: key("Mail, picked or open", "Mark as read", ["shift+i"]),
   unread: key("Mail, picked or open", "Mark as unread", ["shift+u"]),
-  label: key("Mail, picked or open", "Label", ["l"]),
+  label: key("Mail, picked or open", "Label", ["shift+l"]),
   deleteForever: key(
     "Mail, picked or open",
     "Delete for good, in spam or trash",
@@ -92,6 +96,9 @@ export const KEYS = {
 
   send: key("Writing", "Send", ["mod+Enter"], { inFields: true }),
   sendArchive: key("Writing", "Send, archive and go on", ["mod+shift+Enter"], {
+    inFields: true,
+  }),
+  from: key("Writing", "Change the From address", ["mod+shift+f"], {
     inFields: true,
   }),
   copies: key("Writing", "Cc and Bcc", ["mod+shift+c"], { inFields: true }),
@@ -130,6 +137,8 @@ const NAMES: Record<string, string> = {
   Escape: "Esc",
   ArrowDown: "↓",
   ArrowUp: "↑",
+  ArrowLeft: "←",
+  ArrowRight: "→",
   Delete: "Del",
   shift: "Shift",
 };

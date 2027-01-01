@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { Button } from "@soroi/ui";
 import { ImageOff } from "lucide-react";
-import { useBox } from "~/features/mailbox/components/use-box";
 import { onPress } from "~/features/shortcuts/bindings";
 import { KeyHint } from "~/features/shortcuts/components/KeyHint";
 
@@ -9,15 +8,16 @@ const SANDBOX = "allow-same-origin allow-popups allow-popups-to-escape-sandbox";
 const MAX_HEIGHT = 20_000;
 
 export function MailFrame({
+  box,
   messageId,
   images,
   onShowImages,
 }: {
+  box: number;
   messageId: string;
   images: boolean;
   onShowImages: () => void;
 }) {
-  const box = useBox();
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(160);
   const [blocked, setBlocked] = useState(0);
@@ -33,7 +33,16 @@ export function MailFrame({
       ),
     );
     setHeight(
-      Math.min(MAX_HEIGHT, Math.max(48, Math.ceil(page.body.scrollHeight))),
+      Math.min(
+        MAX_HEIGHT,
+        Math.ceil(
+          Math.max(
+            48,
+            page.body.scrollHeight,
+            page.body.getBoundingClientRect().height,
+          ),
+        ),
+      ),
     );
   };
   return (

@@ -23,7 +23,9 @@ export function HintBar({ ids }: { ids: KeyId[] }) {
       {hints.map(({ id, keys }) => (
         <span key={id} className="flex items-center gap-1.5">
           <KeyHint keys={keys} className="text-fg-muted opacity-100" />
-          {keyInfo(id).label}
+          <span className="inline-block first-letter:uppercase">
+            {keyInfo(id).label}
+          </span>
         </span>
       ))}
     </p>

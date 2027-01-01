@@ -2,7 +2,6 @@ import type { ThreadView } from "~/features/threads/server/service";
 import type { ThreadChange } from "~/features/threads/thread-change";
 
 export interface UndoStep {
-  box: number;
   steps: { threads: ThreadView[]; change: ThreadChange }[];
 }
 

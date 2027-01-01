@@ -5,10 +5,13 @@ import { useAppList } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { AtSign, LayoutGrid, Search, Tag } from "lucide-react";
+import { addressTabs } from "~/features/mailbox/address-tabs";
+import { boxName } from "~/features/mailbox/box-name";
 import { useBox } from "~/features/mailbox/components/use-box";
 import { Picker } from "~/features/shell/components/Picker";
 import { handlerOf } from "~/features/shortcuts/bindings";
-import { KEY_IDS, keyInfo } from "~/features/shortcuts/keys";
+import { isAddressKey, KEY_IDS, keyInfo } from "~/features/shortcuts/keys";
+import { labelNames } from "~/features/threads/label-names";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -22,7 +25,6 @@ const ORDER: KeyGroup[] = [
   "Go to",
 ];
 const LEFT_OUT = new Set<KeyId>(["palette", "back", "down", "up", "open"]);
-const isAccount = (id: KeyId) => /^box\d$/.test(id);
 const ICON = "text-fg-subtle size-4 shrink-0";
 
 export function CommandPalette({
@@ -52,7 +54,7 @@ export function CommandPalette({
         (id) =>
           keyInfo(id).group === group &&
           !LEFT_OUT.has(id) &&
-          !isAccount(id) &&
+          !isAddressKey(id) &&
           handlerOf(id),
       ),
     ).map((id) => ({
@@ -71,40 +73,42 @@ export function CommandPalette({
       run: () =>
         void navigate({
           to: "/mail/$box",
-          params: { box: String(box) },
+          params: { box: boxName(box) },
           search: { q: text },
         }),
     };
+    const labelRows = labelNames(labels)
+      .filter((name) => matches(`Label ${name}`))
+      .map((name) => ({
+        id: `label-${name}`,
+        name,
+        detail: "Label",
+        icon: <Tag className={ICON} />,
+        run: () =>
+          void navigate({
+            to: "/mail/$box",
+            params: { box: boxName(box) },
+            search: { label: name },
+          }),
+      }));
     return [
+      ...(startText ? labelRows : []),
       ...commands.filter((row) => matches(row.name)),
-      ...boxes
-        .filter((item) => item.box !== box && matches(item.address))
+      ...addressTabs(boxes)
+        .filter((item) => item.box !== box && matches(item.name))
         .map((item) => ({
           id: `box-${item.box}`,
-          name: item.address,
+          name: item.name === "All" ? "All mail" : item.name,
           detail: item.unread > 0 ? `${item.unread} unread` : undefined,
           icon: <AtSign className={ICON} />,
-          keys: String(item.box),
+          keys: keyInfo(item.key).keys[0],
           run: () =>
             void navigate({
               to: "/mail/$box",
-              params: { box: String(item.box) },
+              params: { box: boxName(item.box) },
             }),
         })),
-      ...labels
-        .filter((label) => matches(`Label ${label.name}`))
-        .map((label) => ({
-          id: label.id,
-          name: label.name,
-          detail: "Label",
-          icon: <Tag className={ICON} />,
-          run: () =>
-            void navigate({
-              to: "/mail/$box",
-              params: { box: String(box) },
-              search: { label: label.id },
-            }),
-        })),
+      ...(startText ? [] : labelRows),
       ...(text ? [search] : []),
       ...apps.links
         .filter((link) => !link.current && matches(`${link.name} ${link.job}`))

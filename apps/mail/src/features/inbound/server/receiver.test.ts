@@ -68,7 +68,7 @@ describe("mail receiver", () => {
     const box = await people.box("mari");
     await deliver(inboundAddress(box), lease);
     await deliver(inboundAddress(box), lease);
-    const { threads } = await listThreads(db, box, { folder: "inbox" });
+    const { threads } = await listThreads(db, [box], { folder: "inbox" });
     expect(threads).toHaveLength(1);
     expect(threads[0]).toMatchObject({
       subject: "Üürileping, Kase 5",
@@ -77,7 +77,7 @@ describe("mail receiver", () => {
       hasFiles: true,
       people: [{ name: "Grete Saar", address: "grete@kinnisvara.example" }],
     });
-    const { messages } = await getThread(db, box, threads[0]!.id);
+    const { messages } = await getThread(db, [box], threads[0]!.id);
     expect(messages[0]!.files).toMatchObject([
       { name: "Üürileping.pdf", size: PDF.length },
     ]);
@@ -121,7 +121,7 @@ describe("mail receiver", () => {
       text: "Kell 18?",
       messageId: "<sauna-1@magi.example>",
     });
-    const { threads } = await listThreads(db, box, { folder: "inbox" });
+    const { threads } = await listThreads(db, [box], { folder: "inbox" });
     const sauna = threads.filter((item) => item.subject.includes("Saun"));
     expect(sauna).toHaveLength(1);
     expect(sauna[0]).toMatchObject({ messages: 2, unread: 2 });
@@ -132,11 +132,11 @@ describe("mail receiver", () => {
     const send = (subject: string, from = "Loterii <win@loto.example>") =>
       deliver(inboundAddress(box), { from, subject, text: "Võitsid!" });
     const subjects = async (folder: "inbox" | "spam") =>
-      (await listThreads(db, box, { folder })).threads
+      (await listThreads(db, [box], { folder })).threads
         .map((item) => item.subject)
         .filter((subject) => subject.startsWith("Loto"));
     await send("Loto 1");
-    const [first] = (await listThreads(db, box, { folder: "inbox" })).threads;
+    const [first] = (await listThreads(db, [box], { folder: "inbox" })).threads;
     await updateThreads(db, box, { ids: [first!.id], place: "spam" });
     await send("Loto 2");
     await send("Loto sõbralt", "Kati <kati@saar.example>");
@@ -186,7 +186,7 @@ To cancel: https://mail-settings.google.com/mail/uf-%5BANGjdJ8-x%5D-Zq1`,
       confirmed: false,
     });
     expect(google.confirmed).toHaveLength(0);
-    expect((await listThreads(db, box, { folder: "inbox" })).threads).toEqual(
+    expect((await listThreads(db, [box], { folder: "inbox" })).threads).toEqual(
       [],
     );
   });

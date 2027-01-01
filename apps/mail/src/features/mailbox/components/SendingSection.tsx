@@ -18,14 +18,15 @@ export function SendingSection() {
   const queryClient = useQueryClient();
   const box = useBox();
   const link = useRef<HTMLAnchorElement>(null);
-  const { google: result } = useSearch({ from: "/_app/mail/$box/settings" });
+  const { google: result } = useSearch({
+    from: "/_app/mail/$box/settings/setup",
+  });
   const { data: setup } = useSuspenseQuery(
     trpc.mailbox.setup.queryOptions({ box }),
   );
   const disconnect = useMutation(
     trpc.mailbox.disconnectGoogle.mutationOptions({
-      onSuccess: () =>
-        queryClient.invalidateQueries(trpc.mailbox.setup.pathFilter()),
+      onSuccess: () => queryClient.invalidateQueries(trpc.mailbox.pathFilter()),
     }),
   );
   const { google } = setup;

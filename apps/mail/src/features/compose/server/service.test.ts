@@ -1,3 +1,4 @@
+import type { Mailbox } from "~/features/mailbox/server/schema";
 import { simpleParser } from "mailparser";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -10,7 +11,11 @@ import {
 } from "~/features/compose/server/service";
 import { startFakeGoogle } from "~/features/google/testing/fake-google";
 import { parseMessage } from "~/features/inbound/server/parse-mail";
-import { setGoogle } from "~/features/mailbox/server/service";
+import {
+  addMailbox,
+  ownMailbox,
+  setGoogle,
+} from "~/features/mailbox/server/service";
 import { makePeople } from "~/features/mailbox/testing/people";
 import { fileMessage } from "~/features/threads/server/file-message";
 import { getThread, listThreads } from "~/features/threads/server/service";
@@ -20,7 +25,10 @@ const google = await startFakeGoogle(3298);
 const people = await makePeople("mari");
 const box = () => people.box("mari");
 
-async function connect() {
+async function connect(
+  to: () => Promise<Mailbox> = box,
+  email = "mari.tamm@gmail.example",
+) {
   const code = await fetch(
     `${google.url}/fake/consent?answer=allow&send=1&redirect_uri=http://x.example/&scope=openid&code_challenge=${CHALLENGE}`,
     { redirect: "manual" },
@@ -38,8 +46,8 @@ async function connect() {
       code_verifier: "verifier",
     }),
   }).then((answer) => answer.json())) as { refresh_token: string };
-  await setGoogle(db, await box(), {
-    email: "mari.tamm@gmail.example",
+  await setGoogle(db, await to(), {
+    email,
     name: "Mari Tamm",
     refreshToken: token.refresh_token,
   });
@@ -55,10 +63,10 @@ async function incoming(mail: string) {
     raw,
     { at: new Date(), outgoing: false, unread: true, place: "inbox" },
   );
-  return getThread(db, await box(), threadId);
+  return getThread(db, [await box()], threadId);
 }
 
-beforeAll(connect);
+beforeAll(() => connect());
 beforeEach(() => {
   google.sent.length = 0;
 });
@@ -93,7 +101,7 @@ describe("sending", () => {
       mode: "replyAll",
       messageId: messages[0]!.id,
     });
-    const draft = await getDraft(db, await box(), id);
+    const draft = await getDraft(db, [await box()], id);
     expect(draft.content).toMatchObject({
       to: "Marko Rand <marko@rand.example>",
       cc: "Liis <liis@kask.example>",
@@ -116,8 +124,8 @@ describe("sending", () => {
       "<offer-1@rand.example>",
     ]);
     expect(mail.bcc).toMatchObject({ text: "peeter@magi.example" });
-    expect(await listDrafts(db, await box())).toEqual([]);
-    const after = await getThread(db, await box(), thread.id);
+    expect(await listDrafts(db, [await box()])).toEqual([]);
+    const after = await getThread(db, [await box()], thread.id);
     expect(after.messages.at(-1)).toMatchObject({
       outgoing: true,
       text: "Sobib, alustame jaanuaris.",
@@ -128,11 +136,46 @@ describe("sending", () => {
       mode: "reply",
       messageId: after.messages.at(-1)!.id,
     });
-    expect((await getDraft(db, await box(), next)).content.to).toContain(
+    expect((await getDraft(db, [await box()], next)).content.to).toContain(
       "marko@",
     );
     await sendDraft(db, await box(), next);
     expect(google.sent[1]!.threadId).toBe(google.sent[0]!.threadId);
+  });
+
+  it("answers from another address of the person, and keeps the answer in the conversation", async () => {
+    const mari = people.user("mari");
+    await addMailbox(db, mari, "mari@puuviljaaed.example");
+    const work = () => ownMailbox(db, mari, 2);
+    await connect(work, "mari@puuviljaaed.example");
+    const { thread, messages } = await incoming(
+      offer
+        .replace("offer-1", "offer-3")
+        .replace("older@", "older-3@")
+        .replace("Terrassi hind", "Aia hind"),
+    );
+    const id = await createDraft(db, await box(), {
+      mode: "reply",
+      messageId: messages[0]!.id,
+    });
+    const draft = await getDraft(db, [await box()], id);
+    expect(draft).toMatchObject({ box: 1, from: 1 });
+    await saveDraft(db, await box(), id, draft.content, await work());
+    expect(await getDraft(db, [await box()], id)).toMatchObject({ from: 2 });
+    const { threadId } = await sendDraft(db, await box(), id);
+    expect(threadId).toBe(thread.id);
+    const mail = await simpleParser(google.sent[0]!.raw);
+    expect(mail.from!.text).toContain("<mari@puuviljaaed.example>");
+    expect(mail.inReplyTo).toBe("<offer-3@rand.example>");
+
+    const fresh = await createDraft(db, await box(), {
+      content: { to: "anu@puu.example", subject: "Mahl", text: "x" },
+    });
+    const { content } = await getDraft(db, [await box()], fresh);
+    await saveDraft(db, await box(), fresh, content, await work());
+    await sendDraft(db, await box(), fresh);
+    const sent = await listThreads(db, [await work()], { folder: "sent" });
+    expect(sent.threads).toMatchObject([{ subject: "Mahl" }]);
   });
 
   it("forwards the text and the attachment", async () => {
@@ -141,7 +184,7 @@ describe("sending", () => {
       mode: "forward",
       messageId: messages[0]!.id,
     });
-    const { content } = await getDraft(db, await box(), id);
+    const { content } = await getDraft(db, [await box()], id);
     await saveDraft(db, await box(), id, {
       ...content,
       to: "jaan@kask.example",
@@ -221,7 +264,7 @@ On küll.`);
       /not an e-mail address/,
     );
     expect(google.sent).toHaveLength(0);
-    expect(await getDraft(db, await box(), id)).toBeTruthy();
+    expect(await getDraft(db, [await box()], id)).toBeTruthy();
   });
 
   it("takes no headers from the subject or a name", async () => {
@@ -249,7 +292,7 @@ On küll.`);
     );
     expect((await box()).googleLostAt).not.toBeNull();
     expect(
-      (await listThreads(db, await box(), { folder: "sent" })).threads.length,
+      (await listThreads(db, [await box()], { folder: "sent" })).threads.length,
     ).toBeGreaterThan(0);
   });
 });

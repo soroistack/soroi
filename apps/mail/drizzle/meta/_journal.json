@@ -15,6 +15,13 @@
       "when": 1798423168590,
       "tag": "0001_spam_sender",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798810076197,
+      "tag": "0002_draft_sender",
+      "breakpoints": true
     }
   ]
 }

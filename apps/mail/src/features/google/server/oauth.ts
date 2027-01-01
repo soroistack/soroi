@@ -31,7 +31,10 @@ function cookie(value: string, maxAge: number) {
 }
 
 function back(headers: Headers, box: Mailbox, result: string) {
-  headers.set("location", `/mail/${box.number}/settings?google=${result}`);
+  headers.set(
+    "location",
+    `/mail/${box.number}/settings/setup?google=${result}`,
+  );
   headers.append("set-cookie", cookie("", 0));
   return new Response(null, { status: 302, headers });
 }

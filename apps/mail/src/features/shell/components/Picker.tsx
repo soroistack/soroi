@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useRef, useState } from "react";
 import { cn, Modal } from "@soroi/ui";
-import { fieldLook } from "~/features/shell/look";
+import { fieldLook, noAutofill } from "~/features/shell/look";
 import { focusPage } from "~/features/shortcuts/bindings";
 import { KeyHint } from "~/features/shortcuts/components/KeyHint";
 
@@ -44,6 +44,7 @@ export function Picker({
   return (
     <Modal title={title} onClose={close}>
       <input
+        {...noAutofill}
         autoFocus
         value={text}
         onChange={(event) => {

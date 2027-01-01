@@ -43,11 +43,13 @@ export type Folder = Place | "sent";
 
 export interface LabelView {
   id: string;
+  box: number;
   name: string;
 }
 
 export interface ThreadView {
   id: string;
+  box: number;
   subject: string;
   preview: string;
   people: (Address & { me: boolean })[];
@@ -86,26 +88,40 @@ export interface ThreadCursor {
 }
 
 const PAGE = 50;
+const idsOf = (boxes: Mailbox[]) => boxes.map((box) => box.id);
+const numberOf = (boxes: Mailbox[], mailboxId: string) =>
+  boxes.find((box) => box.id === mailboxId)!.number;
 const notFound = (what: string) =>
   new TRPCError({ code: "NOT_FOUND", message: `This ${what} does not exist.` });
 
 export async function listLabels(
   db: DbOrTx,
-  box: Mailbox,
+  boxes: Mailbox[],
 ): Promise<LabelView[]> {
-  const rows = await db.select().from(label).where(eq(label.mailboxId, box.id));
+  const rows = await db
+    .select()
+    .from(label)
+    .where(inArray(label.mailboxId, idsOf(boxes)));
   return rows
     .map((row) => ({
       id: row.id,
+      box: numberOf(boxes, row.mailboxId),
       name: open("mail.label.name", row.id, row.name),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-async function labelsOfThreads(db: DbOrTx, box: Mailbox, ids: string[]) {
+async function labelsOfThreads(
+  db: DbOrTx,
+  boxes: Mailbox[],
+  threadIds: string[],
+) {
   const [labels, links] = await Promise.all([
-    listLabels(db, box),
-    db.select().from(threadLabel).where(inArray(threadLabel.threadId, ids)),
+    listLabels(db, boxes),
+    db
+      .select()
+      .from(threadLabel)
+      .where(inArray(threadLabel.threadId, threadIds)),
   ]);
   return (id: string) => {
     const own = new Set(
@@ -124,18 +140,23 @@ const UNREADABLE = {
 
 export async function threadViews(
   db: DbOrTx,
-  box: Mailbox,
+  boxes: Mailbox[],
   rows: Thread[],
 ): Promise<ThreadView[]> {
   if (rows.length === 0) return [];
-  const ids = rows.map((row) => row.id);
+  const threadIds = rows.map((row) => row.id);
   const [labelsOf, drafts] = await Promise.all([
-    labelsOfThreads(db, box, ids),
+    labelsOfThreads(db, boxes, threadIds),
     db
       .select({ threadId: message.threadId })
       .from(draft)
       .innerJoin(message, eq(message.id, draft.replyToId))
-      .where(and(eq(draft.mailboxId, box.id), inArray(message.threadId, ids))),
+      .where(
+        and(
+          inArray(draft.mailboxId, idsOf(boxes)),
+          inArray(message.threadId, threadIds),
+        ),
+      ),
   ]);
   return rows.map((row) => {
     let head;
@@ -148,6 +169,7 @@ export async function threadViews(
     }
     return {
       id: row.id,
+      box: numberOf(boxes, row.mailboxId),
       subject: head.subject,
       preview: head.preview,
       people: head.people,
@@ -165,24 +187,30 @@ export async function threadViews(
 
 export async function listThreads(
   db: DbOrTx,
-  box: Mailbox,
+  boxes: Mailbox[],
   input: {
     folder: Folder;
-    labelId?: string;
+    label?: string;
     unread?: boolean;
     before?: ThreadCursor;
     limit?: number;
   },
 ) {
-  const { folder, labelId, unread, before, limit = PAGE } = input;
+  const { folder, unread, before, limit = PAGE } = input;
+  const named = input.label?.trim().toLowerCase();
+  const labels = named
+    ? (await listLabels(db, boxes)).filter(
+        (item) => item.name.toLowerCase() === named,
+      )
+    : [];
   const time = folder === "sent" ? thread.lastSentAt : thread.lastMessageAt;
   const rows = await db
     .select()
     .from(thread)
     .where(
       and(
-        eq(thread.mailboxId, box.id),
-        labelId
+        inArray(thread.mailboxId, idsOf(boxes)),
+        named
           ? and(
               notInArray(thread.place, HIDDEN_PLACES),
               inArray(
@@ -190,7 +218,12 @@ export async function listThreads(
                 db
                   .select({ id: threadLabel.threadId })
                   .from(threadLabel)
-                  .where(eq(threadLabel.labelId, labelId)),
+                  .where(
+                    inArray(
+                      threadLabel.labelId,
+                      labels.map((item) => item.id),
+                    ),
+                  ),
               ),
             )
           : folder === "sent"
@@ -210,7 +243,7 @@ export async function listThreads(
   const page = rows.slice(0, limit);
   const last = page.at(-1);
   return {
-    threads: await threadViews(db, box, page),
+    threads: await threadViews(db, boxes, page),
     next:
       last && rows.length > limit
         ? {
@@ -223,23 +256,26 @@ export async function listThreads(
   };
 }
 
-export async function mailCounts(db: DbOrTx, box: Mailbox) {
+export async function mailCounts(db: DbOrTx, boxes: Mailbox[]) {
   const [[inbox], [drafts], [all]] = await Promise.all([
     db
       .select({ n: count() })
       .from(thread)
       .where(
         and(
-          eq(thread.mailboxId, box.id),
+          inArray(thread.mailboxId, idsOf(boxes)),
           eq(thread.place, "inbox"),
           gt(thread.unread, 0),
         ),
       ),
-    db.select({ n: count() }).from(draft).where(eq(draft.mailboxId, box.id)),
+    db
+      .select({ n: count() })
+      .from(draft)
+      .where(inArray(draft.mailboxId, idsOf(boxes))),
     db
       .select({ n: count() })
       .from(message)
-      .where(eq(message.mailboxId, box.id)),
+      .where(inArray(message.mailboxId, idsOf(boxes))),
   ]);
   return { unread: inbox!.n, drafts: drafts!.n, messages: all!.n };
 }
@@ -268,14 +304,14 @@ function messageView(row: Message): MessageView {
   };
 }
 
-export async function getThread(db: DbOrTx, box: Mailbox, id: string) {
+export async function getThread(db: DbOrTx, boxes: Mailbox[], id: string) {
   const [row] = await db
     .select()
     .from(thread)
-    .where(and(eq(thread.mailboxId, box.id), eq(thread.id, id)));
+    .where(and(inArray(thread.mailboxId, idsOf(boxes)), eq(thread.id, id)));
   if (!row) throw notFound("thread");
   const [views, messages] = await Promise.all([
-    threadViews(db, box, [row]),
+    threadViews(db, boxes, [row]),
     db
       .select()
       .from(message)
@@ -396,7 +432,11 @@ export async function deleteThreads(db: Db, box: Mailbox, ids: string[]) {
 export async function createLabel(db: Db, box: Mailbox, name: string) {
   const row = await ensureLabel(db, box, lookupHasher(box), name.trim());
   publish(box);
-  return { id: row.id, name: open("mail.label.name", row.id, row.name) };
+  return {
+    id: row.id,
+    box: box.number,
+    name: open("mail.label.name", row.id, row.name),
+  };
 }
 
 export async function renameLabel(

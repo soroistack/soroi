@@ -1,4 +1,4 @@
-import type { LabelView, ThreadView } from "~/features/threads/server/service";
+import type { ThreadView } from "~/features/threads/server/service";
 import type { ThreadChange } from "~/features/threads/thread-change";
 import { useState } from "react";
 import { ConfirmDialog } from "@soroi/ui";
@@ -14,13 +14,13 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useBox } from "~/features/mailbox/components/use-box";
 import { focusPage } from "~/features/shortcuts/bindings";
 import { useKeys } from "~/features/shortcuts/use-keys";
 import { ActionButton } from "~/features/threads/components/ActionButton";
 import { LabelDialog } from "~/features/threads/components/LabelDialog";
 import { useChangeThreads } from "~/features/threads/components/use-change-threads";
 import { HIDDEN_PLACES } from "~/features/threads/places";
+import { byBox } from "~/features/threads/thread-change";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function ThreadActions({
@@ -36,14 +36,11 @@ export function ThreadActions({
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const box = useBox();
   const { change } = useChangeThreads();
   const [labelling, setLabelling] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const deleteForever = useMutation(
     trpc.threads.deleteForever.mutationOptions({
-      onMutate: () => onMoved("gone", 1),
-      onSuccess: () => toast.success("Deleted."),
       onError: (error) => toast.error(error.message),
       onSettled: () => queryClient.invalidateQueries(trpc.threads.pathFilter()),
     }),
@@ -52,11 +49,11 @@ export function ThreadActions({
   const move = (place: ThreadView["place"], step: 1 | -1 = 1) => {
     if (threads.every((item) => item.place === place)) return;
     onMoved(place, step);
-    change(box, threads, { place });
+    change(threads, { place });
   };
   const apply = (next: ThreadChange) => {
     if (next.unread) onUnread?.();
-    change(box, threads, next);
+    change(threads, next);
   };
   const anyUnread = threads.some((item) => item.unread > 0);
   const hidden =
@@ -81,11 +78,13 @@ export function ThreadActions({
       : {},
   );
 
-  const toggleLabel = (label: LabelView) => {
-    const everywhere = threads.every((item) =>
-      item.labels.some((own) => own.id === label.id),
-    );
-    apply(everywhere ? { removeLabels: [label] } : { addLabels: [label] });
+  const deleteAll = () => {
+    onMoved("gone", 1);
+    for (const part of byBox(threads))
+      deleteForever.mutate(
+        { box: part.box, ids: part.threads.map((item) => item.id) },
+        { onSuccess: () => toast.success("Deleted.") },
+      );
   };
 
   return (
@@ -147,7 +146,9 @@ export function ThreadActions({
       {labelling ? (
         <LabelDialog
           threads={threads}
-          onPick={toggleLabel}
+          onPick={(labels, everywhere) =>
+            apply(everywhere ? { removeLabels: labels } : { addLabels: labels })
+          }
           onClose={() => setLabelling(false)}
         />
       ) : null}
@@ -159,9 +160,7 @@ export function ThreadActions({
               : "Delete this conversation?"
           }
           confirmLabel="Delete for good"
-          onConfirm={() =>
-            deleteForever.mutate({ box, ids: threads.map((item) => item.id) })
-          }
+          onConfirm={deleteAll}
           onClose={() => {
             setDeleting(false);
             requestAnimationFrame(focusPage);

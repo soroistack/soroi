@@ -2,13 +2,14 @@ import type { ThreadView } from "~/features/threads/server/service";
 import { useEffect } from "react";
 import { Button } from "@soroi/ui";
 import { useNavigate, useRouter } from "@tanstack/react-router";
+import { boxName } from "~/features/mailbox/box-name";
 import { SearchBox } from "~/features/shell/components/SearchBox";
-import { focusOnOpen } from "~/features/shell/look";
 import { HintBar } from "~/features/shortcuts/components/HintBar";
 import { useKeys } from "~/features/shortcuts/use-keys";
 import { useRowKeys } from "~/features/shortcuts/use-row-keys";
 import { EmptyList } from "~/features/threads/components/EmptyList";
 import { FolderTabs } from "~/features/threads/components/FolderTabs";
+import { ListFrame } from "~/features/threads/components/ListFrame";
 import { ThreadActions } from "~/features/threads/components/ThreadActions";
 import { ThreadRow } from "~/features/threads/components/ThreadRow";
 import { useChangeThreads } from "~/features/threads/components/use-change-threads";
@@ -32,7 +33,7 @@ export function ThreadList() {
   const chosen = threads.filter((item) => picked.has(item.id));
   const route = (threadId: string) => ({
     to: "/mail/$box/$threadId" as const,
-    params: { box: String(box), threadId },
+    params: { box: boxName(box), threadId },
     search,
   });
 
@@ -64,7 +65,7 @@ export function ThreadList() {
     back: () => {
       if (picked.size > 0) setPicked(new Set());
       else if (search.q || search.label || search.folder)
-        void navigate({ to: "/mail/$box", params: { box: String(box) } });
+        void navigate({ to: "/mail/$box", params: { box: boxName(box) } });
     },
   });
   useEffect(() => {
@@ -89,69 +90,74 @@ export function ThreadList() {
   return (
     <>
       <h1 className="sr-only">Mail</h1>
-      <div className="mx-auto flex min-h-12 w-full max-w-6xl shrink-0 flex-wrap items-center gap-x-2 px-3 py-2 sm:px-6">
-        {chosen.length > 0 ? (
-          <span className="px-3 text-sm font-medium">
-            {chosen.length} picked
-          </span>
-        ) : (
-          <FolderTabs />
-        )}
-        <ThreadActions
-          threads={acted}
-          onMoved={onMoved}
-          keysOnly={chosen.length === 0}
-        />
-        <SearchBox className="mt-2 w-full lg:hidden" />
-      </div>
-      <div
-        data-page
-        ref={focusOnOpen}
-        tabIndex={-1}
-        className="min-h-0 flex-1 overflow-y-auto outline-none"
+      <ListFrame
+        top={
+          <>
+            {chosen.length > 0 ? (
+              <span className="px-3 text-sm font-medium">
+                {chosen.length} picked
+              </span>
+            ) : (
+              <FolderTabs />
+            )}
+            <ThreadActions
+              threads={acted}
+              onMoved={onMoved}
+              keysOnly={chosen.length === 0}
+            />
+            <SearchBox className="mt-2 w-full lg:hidden" />
+          </>
+        }
       >
-        <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-1 pb-4 sm:px-6">
-          {threads.length > 0 ? (
-            <ul className="flex flex-col">
-              {threads.map((item) => (
-                <ThreadRow
-                  key={item.id}
-                  item={item}
-                  active={item.id === cursor}
-                  picked={picked.has(item.id)}
-                  sent={search.folder === "sent"}
-                  onPick={() => toggle(item.id, item.id)}
-                  onOpen={() => state.setCursor(item.id)}
-                  onMove={(place) => {
-                    const index = ids.indexOf(item.id);
-                    if (item.id === cursor)
-                      state.setCursor(ids[index + 1] ?? ids[index - 1] ?? null);
-                    change(box, [item], { place });
-                  }}
-                />
-              ))}
-            </ul>
-          ) : (
-            <EmptyList older={list.hasNextPage} />
-          )}
-          {list.hasNextPage ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="mt-3 self-center"
-              loading={list.isFetchingNextPage}
-              onClick={() => void list.fetchNextPage()}
-            >
-              {search.q ? "Search older mail" : "Show older"}
-            </Button>
-          ) : null}
-        </div>
-      </div>
+        {threads.length > 0 ? (
+          <ul className="flex flex-col gap-0.5">
+            {threads.map((item) => (
+              <ThreadRow
+                key={item.id}
+                item={item}
+                active={item.id === cursor}
+                picked={picked.has(item.id)}
+                sent={search.folder === "sent"}
+                onPick={() => toggle(item.id, item.id)}
+                onOpen={() => state.setCursor(item.id)}
+                onMove={(place) => {
+                  const index = ids.indexOf(item.id);
+                  if (item.id === cursor)
+                    state.setCursor(ids[index + 1] ?? ids[index - 1] ?? null);
+                  change([item], { place });
+                }}
+              />
+            ))}
+          </ul>
+        ) : (
+          <EmptyList older={list.hasNextPage} />
+        )}
+        {list.hasNextPage ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="mt-3 self-center"
+            loading={list.isFetchingNextPage}
+            onClick={() => void list.fetchNextPage()}
+          >
+            {search.q ? "Search older mail" : "Show older"}
+          </Button>
+        ) : null}
+      </ListFrame>
       <HintBar
         ids={
           chosen.length > 0
             ? ["archive", "spam", "trash", "toggleUnread", "label", "back"]
-            : ["down", "up", "open", "archive", "select", "palette", "help"]
+            : [
+                "down",
+                "up",
+                "open",
+                "archive",
+                "select",
+                "nextTab",
+                "palette",
+                "help",
+              ]
         }
       />
     </>
