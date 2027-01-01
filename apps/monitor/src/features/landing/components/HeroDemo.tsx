@@ -1,13 +1,9 @@
 import { useRef } from "react";
 import { TrailHero, TrailReplay, TrailWord, useFrames } from "@soroi/ui";
+import { HeroInbox } from "~/features/landing/components/HeroInbox";
 import { HeroIssue } from "~/features/landing/components/HeroIssue";
-import { HeroMonitor } from "~/features/landing/components/HeroMonitor";
-import { HeroStatusPage } from "~/features/landing/components/HeroStatusPage";
-import { UptimeLine } from "~/features/landing/components/UptimeLine";
+import { HeroUptime } from "~/features/landing/components/HeroUptime";
 import { heroFrames } from "~/features/landing/hero-script";
-
-// The status page is tallest with this update. Its hidden copy keeps the height of the demo still.
-const tallest = heroFrames.find((frame) => frame.scene.updates === 2)!.scene;
 
 export function HeroDemo({ signInHref }: { signInHref: string }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -18,52 +14,35 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
     stage,
   });
   const { scene } = heroFrames[film.index]!;
-  const shown = [
-    scene.fell && "hub",
-    scene.events > 0 && "issue",
-    scene.page && "page",
-  ].filter((id) => id !== false);
   return (
     <TrailHero
       title={
         <>
-          What{" "}
-          <span className="whitespace-nowrap">
-            <TrailWord>broke</TrailWord>,
-          </span>{" "}
-          where, and when
+          See what <TrailWord>broke</TrailWord> in your code
         </>
       }
-      lead="Soroi Monitor checks your sites, catches the errors in your code and gives your customers a status page."
+      lead="Soroi Monitor collects the errors of all your apps and shows the line that caused each one. It also checks if your sites are up and gives your customers a status page."
       signInHref={signInHref}
-      shown={shown}
+      shown={[scene.events > 0 && "hub", scene.open && "issue"].filter(
+        (id) => id !== false,
+      )}
     >
       <div
         ref={stage}
         role="img"
-        aria-label="The order page of a bakery stops answering at 14:02. The error shows its line of code, the status page tells the customers, and at 14:21 the page is back."
+        aria-label="The order page of a bakery breaks. The error lands in the inbox, counts to 23 and opens on the line of code that caused it. The order page and the status page show that it is down, until the fix."
         className="mon-stage"
       >
-        <UptimeLine scene={scene} />
         <div inert className="contents">
-          <HeroMonitor scene={scene} />
+          <HeroInbox scene={scene} />
           <div
             data-sheet="issue"
-            data-out={scene.events > 0 || undefined}
-            className="trail-sheet"
+            data-out={scene.open || undefined}
+            className="trail-sheet mon-issue"
           >
             <HeroIssue scene={scene} />
           </div>
-          <div
-            data-sheet="page"
-            data-out={scene.page || undefined}
-            className="trail-sheet mon-page"
-          >
-            <div className="invisible">
-              <HeroStatusPage scene={tallest} />
-            </div>
-            <HeroStatusPage scene={scene} />
-          </div>
+          <HeroUptime scene={scene} />
         </div>
       </div>
       <TrailReplay film={film} again="Break it again" />

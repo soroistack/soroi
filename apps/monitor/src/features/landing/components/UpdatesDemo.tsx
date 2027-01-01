@@ -8,7 +8,7 @@ import { UpdateForm } from "~/features/incidents/components/UpdateForm";
 import { DemoApi } from "~/features/landing/components/DemoApi";
 import {
   BAKERY,
-  incidentAfter,
+  firstUpdate,
   incidentTitle,
   onTheDay,
 } from "~/features/landing/demo-bakery";
@@ -37,7 +37,7 @@ export function UpdatesDemo() {
         createdAt: onTheDay("14:12", zone, index * 240),
       }))
       .reverse(),
-    ...incidentAfter(1, zone).updates,
+    firstUpdate(zone),
   ];
   return (
     <DemoApi onCall={onCall}>
