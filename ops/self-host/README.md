@@ -47,6 +47,7 @@ Open https://account.example.com, sign in and create a workspace. Change the pas
 | `POSTGRES_PASSWORD` | The password of the Postgres superuser. |
 | `SOROI_DB_PASSWORD` | The password of the apps' own database roles. |
 | `MAIL_ENCRYPTION_KEYS` | Soroi Mail only. Encrypts the mail in the database and in the `mail` volume. Mail does not start without it. **A lost key means lost mail**: keep a copy outside the server. The mail address and Google steps are in [apps/mail/README.md](../../apps/mail/README.md). |
+| `MAIL_RELAY_SECRET` | Soroi Mail only. Lets Mail trust only Account, and no other app. At least 32 characters, not the same as `AUTH_SECRET`. Mail does not start without it. Make it with `openssl rand -base64 48`. |
 | `MAIL_GOOGLE_CLIENT_ID`, `MAIL_GOOGLE_CLIENT_SECRET` | Soroi Mail only. A Google OAuth client for sending. Redirect URL: `https://mail.<domain>/api/google/callback`. |
 | `SOROI_VERSION` | Optional. An image tag: a commit of this repository. Default: `main`. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Sign-in with Google. Redirect URL: `https://account.<domain>/auth/google/callback`. |

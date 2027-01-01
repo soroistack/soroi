@@ -4,13 +4,18 @@ import {
   deleteToken,
   listTokens,
 } from "~/features/access-tokens/server/service";
-import { createTRPCRouter, failure, protectedProcedure } from "~/platform/trpc";
+import {
+  createTRPCRouter,
+  failure,
+  protectedProcedure,
+  recentSignInProcedure,
+} from "~/platform/trpc";
 
 export const accessTokensRouter = createTRPCRouter({
   list: protectedProcedure.query(({ ctx }) => listTokens(ctx.viewer.id)),
 
   // The plain token goes back once. Only its hash is stored.
-  create: protectedProcedure
+  create: recentSignInProcedure
     .input(z.object({ name: z.string() }))
     .mutation(async ({ ctx, input }) => {
       const res = await createToken(ctx.viewer.id, input.name);

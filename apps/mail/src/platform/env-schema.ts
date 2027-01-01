@@ -26,6 +26,10 @@ export const serverEnvSchema = z
     PORT: z.string().optional(),
     POSTGRES_URL: z.string().startsWith("postgres"),
     AUTH_SECRET: z.string().min(32),
+    MAIL_RELAY_SECRET: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.string().min(32).optional(),
+    ),
     SOROI_DOMAIN: z.string().default("soroi.localhost"),
     DEV_LOGIN: z.string().optional(),
     MAIL_INBOUND_DOMAIN: z.string().default("in.mail.soroi.localhost"),
@@ -48,6 +52,13 @@ export const serverEnvSchema = z
   })
   .refine((env) => !(env.APP_ENV === "production" && env.GOOGLE_FAKE_URL), {
     message: "GOOGLE_FAKE_URL is only for development and tests",
+  })
+  .refine((env) => env.APP_ENV !== "production" || env.MAIL_RELAY_SECRET, {
+    message:
+      "MAIL_RELAY_SECRET must be set, the same value as in Soroi Account",
+  })
+  .refine((env) => env.MAIL_RELAY_SECRET !== env.AUTH_SECRET, {
+    message: "MAIL_RELAY_SECRET cannot be the same as AUTH_SECRET",
   });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;

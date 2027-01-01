@@ -17,6 +17,7 @@ import {
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod/v4";
+import { recordEvent } from "~/features/audit/server/service";
 import {
   defaultCloudDeps,
   getResource,
@@ -31,7 +32,6 @@ import {
   POSTGRES_VERSIONS,
 } from "~/features/databases/databases";
 import { repositoryBytes } from "~/features/databases/engines/postgres/pgbackrest";
-import { recordDatabaseEvent } from "~/features/databases/server/agent-api";
 import {
   defaultSecretBox,
   listCommands,
@@ -420,9 +420,12 @@ export async function revealCredentials(
   const password = (box ?? (await defaultSecretBox())).decrypt(
     row.encryptedPassword,
   );
-  await recordDatabaseEvent(db, database, "database.credentials_revealed", {
-    role: row.role,
-    userId: input.userId,
+  await recordEvent(db, {
+    workspaceId: database.workspaceId,
+    actor: { type: "user", id: input.userId, label: null },
+    type: "database.credentials_revealed",
+    subject: { type: "database", id: database.id, label: database.name },
+    details: { role: row.role },
   });
   const host = database.host ?? database.publicHost ?? "";
   return {

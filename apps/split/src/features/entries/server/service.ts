@@ -40,7 +40,7 @@ const badRequest = (message: string) =>
 // The whole group as one page needs it: people, live entries with shares, balances and the plan.
 export async function getGroup(db: DbOrTx, actor: Actor, groupId: string) {
   const row = await requireGroup(db, actor, groupId);
-  const people = await db
+  const rows = await db
     .select({
       id: person.id,
       name: person.name,
@@ -50,6 +50,13 @@ export async function getGroup(db: DbOrTx, actor: Actor, groupId: string) {
     .from(person)
     .where(eq(person.groupId, groupId))
     .orderBy(asc(person.position));
+  const askToJoin = rows.some(
+    (item) => item.userId === actor.userId && item.email !== null,
+  );
+  const people = rows.map((item) => {
+    if (item.userId === actor.userId) return { ...item, email: null };
+    return item.email ? { ...item, userId: null } : item;
+  });
   const entries = await db
     .select({
       id: entry.id,
@@ -108,6 +115,7 @@ export async function getGroup(db: DbOrTx, actor: Actor, groupId: string) {
     name: row.name,
     currency: row.currency,
     updatedAt: row.updatedAt,
+    askToJoin,
     // payTo lists the person's methods as lists may show them: IBANs masked. Empty means no details yet.
     people: people.map((item) => ({
       ...item,

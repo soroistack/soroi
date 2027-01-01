@@ -69,14 +69,12 @@ describe("parseServerEnv in production", () => {
     expect(() => parseServerEnv(productionEnv(overrides))).toThrow(pattern);
   });
 
-  it("starts without Stripe, Resend or operator emails", () => {
+  it("starts without Stripe", () => {
     const env = parseServerEnv(
       productionEnv({
-        OPERATOR_EMAILS: "",
         STRIPE_SECRET_KEY: "",
         STRIPE_WEBHOOK_SECRET: "",
         VITE_STRIPE_PUBLISHABLE_KEY: "",
-        RESEND_API_KEY: "",
       }),
     );
     expect(env.APP_ENV).toBe("production");
@@ -97,6 +95,8 @@ describe("parseServerEnv in production", () => {
     [{ ENCRYPTION_KEYS: `v1:${key(1)},v1:${key(2)}` }, /appears twice/],
     [{ IDENTITY_DATABASE_URL: "" }, /IDENTITY_DATABASE_URL/],
     [{ SOROI_DOMAIN: "soroi.localhost" }, /SOROI_DOMAIN/],
+    [{ OPERATOR_EMAILS: " , " }, /OPERATOR_EMAILS/],
+    [{ RESEND_API_KEY: "" }, /RESEND_API_KEY/],
     [
       { PORKBUN_API_KEY: "pk1_sb_x", PORKBUN_SECRET_KEY: "sk1_sb_x" },
       /sandbox/,

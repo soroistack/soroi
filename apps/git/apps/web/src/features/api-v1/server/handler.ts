@@ -1,4 +1,5 @@
 import type { Viewer } from "~/features/accounts/accounts";
+import { messages } from "~/features/accounts/accounts";
 import {
   apiError,
   apiViewer,
@@ -54,6 +55,7 @@ interface Route {
   // Segments after /api/v1/. ":x" takes one segment, "*" the rest.
   pattern: string[];
   login: boolean;
+  recentSignIn?: true;
   run: (ctx: {
     request: Request;
     viewer: Viewer | null;
@@ -96,6 +98,7 @@ const routes: Route[] = [
     method: "POST",
     pattern: ["user", "keys"],
     login: true,
+    recentSignIn: true,
     run: ({ request, viewer }) => postKey(request, needViewer(viewer)),
   },
   {
@@ -114,7 +117,7 @@ const routes: Route[] = [
     method: "GET",
     pattern: ["repos"],
     login: true,
-    run: ({ viewer }) => listRepos(needViewer(viewer)),
+    run: ({ request, viewer }) => listRepos(request, needViewer(viewer)),
   },
   {
     method: "POST",
@@ -272,6 +275,7 @@ const routes: Route[] = [
     method: "GET",
     pattern: ["runners", "registration_token"],
     login: true,
+    recentSignIn: true,
     run: ({ viewer }) => getRegistrationToken(needViewer(viewer)),
   },
   {
@@ -285,7 +289,7 @@ const routes: Route[] = [
     method: "GET",
     pattern: ["workspaces"],
     login: true,
-    run: ({ viewer }) => getWorkspaces(needViewer(viewer)),
+    run: ({ request, viewer }) => getWorkspaces(request, needViewer(viewer)),
   },
   {
     method: "POST",
@@ -324,6 +328,7 @@ async function dispatch(
   request: Request,
   segments: string[],
   viewer: Viewer | null,
+  recentSignIn: boolean,
 ) {
   let methodMismatch = false;
   for (const route of routes) {
@@ -334,6 +339,8 @@ async function dispatch(
       continue;
     }
     if (route.login && !viewer) return unauthorized();
+    if (route.recentSignIn && !recentSignIn)
+      return apiError(403, messages.confirmSignIn);
     return route.run({ request, viewer, ...found });
   }
   return methodMismatch ? apiError(405, "Method not allowed") : notFound();
@@ -345,11 +352,11 @@ export async function handleApiV1(request: Request) {
   if (protocol) return protocol;
   const auth = await apiViewer(request);
   if (!auth.ok) return unauthorized();
-  return dispatch(request, segments, auth.viewer);
+  return dispatch(request, segments, auth.viewer, auth.recentSignIn);
 }
 
 // MCP runs its tools as the person that Soroi Account vouched for. The request carries no
 // credentials, and the runner protocol stays out of reach.
 export function handleApiV1AsViewer(request: Request, viewer: Viewer) {
-  return dispatch(request, segmentsOf(request), viewer);
+  return dispatch(request, segmentsOf(request), viewer, false);
 }

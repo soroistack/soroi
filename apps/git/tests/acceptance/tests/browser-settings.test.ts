@@ -111,7 +111,7 @@ describe("runners", () => {
     await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "50");
     await expect(page.getByRole("main")).toContainText("Job slots in use");
     await expect(row.getByRole("link", { name: new RegExp(`${alice.username}/ci-one`) })).toBeVisible();
-    await expect(row).toContainText("All your projects");
+    await expect(row).toContainText("All projects you own");
 
     await row.getByRole("button", { name: "Change" }).click();
     // Only an admin can pick the whole instance.
@@ -120,7 +120,7 @@ describe("runners", () => {
     await page.getByRole("checkbox", { name: `${alice.username}/ci-two` }).check();
     await page.getByRole("button", { name: "Save" }).click();
     await expect(row).toContainText(`${alice.username}/ci-two`);
-    await expect(row).not.toContainText("All your projects");
+    await expect(row).not.toContainText("All projects you own");
 
     // The token is hidden until asked for, and matches the API's.
     await expect(page.getByRole("main")).toContainText(`pgit runner register --url ${server.url} --token pgrt_`);
@@ -154,7 +154,7 @@ describe("runners", () => {
     await page.getByRole("radio", { name: "Every project on this instance" }).check();
     await page.getByRole("button", { name: "Save" }).click();
     await expect(row.getByRole("button", { name: "Change" })).toBeVisible();
-    await expect(row).not.toContainText("All your projects");
+    await expect(row).not.toContainText("All projects you own");
   });
 });
 

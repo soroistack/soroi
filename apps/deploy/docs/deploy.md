@@ -173,21 +173,21 @@ Production refuses to start with a weak or missing secret (section 5). The refus
 The setup script writes it from `.env.example` with `APP_ENV`, `VITE_APP_ENV`, `BASE_URL`, `POSTGRES_URL`,
 `AUTH_SECRET`, `ENCRYPTION_KEYS` and `AGENT_BINARY_PATH` filled. Fill in the rest:
 
-| Variable                                                                    | Production value                                                                                                             |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `APP_ENV`, `VITE_APP_ENV`                                                   | `production` (both)                                                                                                          |
-| `BASE_URL`                                                                  | `https://dokkr.kaarel.dev`                                                                                                   |
-| `OPERATOR_EMAILS`                                                           | who gets operator alert emails (low registrar balance, failed refunds), comma-separated. It gives **no** access to `/admin`. |
-| `RESEND_API_KEY`, `EMAIL_FROM`                                              | section 7.6; `Soroi Deploy <no-reply@soroi.dev>`                                                                             |
-| `IDENTITY_DATABASE_URL`, `SOROI_DOMAIN`, `VITE_SOROI_DOMAIN`                | **required**: Soroi Account's database and the suite domain. Sign-in (Google, GitHub, password) lives in Soroi Account       |
-| `HETZNER_API_BASE`                                                          | **empty**                                                                                                                    |
-| `STRIPE_SECRET_KEY`, `VITE_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` | section 7.1 (live keys only)                                                                                                 |
-| `DOKKR_MARKUP_PCT`, `DEFAULT_SPEND_CAP_CENTS`                               | `20`, `5000` (or your choice)                                                                                                |
-| `BACKUP_S3_*`                                                               | section 1.4 (managed-database buckets); `BACKUP_S3_URI_STYLE=host`                                                           |
-| `AGENT_BINARY_PATH`                                                         | `/home/dokkr/dokkr/agent/dist/dokkr-agent` (built by every deploy)                                                           |
-| `GITHUB_APP_*`, `GITHUB_WEBHOOK_SECRET`                                     | section 7.2                                                                                                                  |
-| `GITLAB_*`                                                                  | section 7.3                                                                                                                  |
-| `PORKBUN_*`, `INWX_*`, domain prices                                        | sections 7.4 and 7.5                                                                                                         |
+| Variable                                                                    | Production value                                                                                                       |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `APP_ENV`, `VITE_APP_ENV`                                                   | `production` (both)                                                                                                    |
+| `BASE_URL`                                                                  | `https://dokkr.kaarel.dev`                                                                                             |
+| `OPERATOR_EMAILS`                                                           | who gets security and operator alert emails, comma-separated. It gives **no** access to `/admin`.                      |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                              | section 7.6; `Soroi Deploy <no-reply@soroi.dev>`                                                                       |
+| `IDENTITY_DATABASE_URL`, `SOROI_DOMAIN`, `VITE_SOROI_DOMAIN`                | **required**: Soroi Account's database and the suite domain. Sign-in (Google, GitHub, password) lives in Soroi Account |
+| `HETZNER_API_BASE`                                                          | **empty**                                                                                                              |
+| `STRIPE_SECRET_KEY`, `VITE_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` | section 7.1 (live keys only)                                                                                           |
+| `DOKKR_MARKUP_PCT`, `DEFAULT_SPEND_CAP_CENTS`                               | `20`, `5000` (or your choice)                                                                                          |
+| `BACKUP_S3_*`                                                               | section 1.4 (managed-database buckets); `BACKUP_S3_URI_STYLE=host`                                                     |
+| `AGENT_BINARY_PATH`                                                         | `/home/dokkr/dokkr/agent/dist/dokkr-agent` (built by every deploy)                                                     |
+| `GITHUB_APP_*`, `GITHUB_WEBHOOK_SECRET`                                     | section 7.2                                                                                                            |
+| `GITLAB_*`                                                                  | section 7.3                                                                                                            |
+| `PORKBUN_*`, `INWX_*`, domain prices                                        | sections 7.4 and 7.5                                                                                                   |
 
 Node reads this file itself (`node --env-file=.env`, see `ops/pm2.config.cjs`). Put values with spaces, `#` or
 newlines in double quotes.

@@ -252,7 +252,7 @@ export const tools: McpTool[] = [
     name: "add_person",
     title: "Add person",
     description:
-      "Adds a person to a group by name, or by e-mail. With an e-mail, Split links the Soroi account with that e-mail, or e-mails an invite to join the group.",
+      "Adds a person to a group by name, or by e-mail. With an e-mail, Split e-mails an invite to join the group.",
     write: true,
     input: z.object({
       group: groupRef,
@@ -268,8 +268,6 @@ export const tools: McpTool[] = [
           name: input.name,
         });
         const how = {
-          linked:
-            "They have a Soroi account, so Split linked them and they see the group now.",
           sent: "Split e-mailed them an invite to the group.",
           email_off: "E-mail is not set up yet, so no invite went out.",
         }[made.invite];

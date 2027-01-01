@@ -60,6 +60,7 @@ The package links and redirects to your pages. It never renders them.
 | `verified` | `afterSignIn` | After the user opens a verification link |
 | `resetPassword` | `/reset-password` | The reset e-mail links here with `?token=` |
 | `twoFactor` | `/login/two-factor` | The code form, when the user has 2FA on |
+| `twoFactorSetup` | `/login/two-factor-setup` | Turning 2FA on at sign-in, when it is required |
 | `acceptInvite` | `/invite` | The invite e-mail links here with `?token=` |
 
 ## Other options
@@ -83,7 +84,7 @@ The package links and redirects to your pages. It never renders them.
 ## Modules
 
 ```ts
-twoFactor: true,                                     // or { issuer: "Acme" }
+twoFactor: true,                                     // or { issuer: "Acme", required: true }
 workspaces: { roles: ["owner", "admin", "member"] }, // highest first; the first is the owner
 tokens: true,                                        // or { prefix: "acme" } → tokens look like acme_…
 ```

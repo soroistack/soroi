@@ -15,6 +15,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { user } from "~/features/accounts/server/auth-schema";
+import { queueAccessNotice } from "~/features/accounts/server/soroi";
 import { refName } from "~/features/pipelines/server/config";
 import {
   jobs,
@@ -37,6 +38,7 @@ import { roleAtLeast } from "~/features/repos/repos";
 import { namespaces, repos } from "~/features/repos/server/schema";
 import {
   listForViewer,
+  ownedRepoIds,
   pushableRepoIds,
   repoById,
   roleFor,
@@ -120,6 +122,7 @@ export async function registerRunner(input: RegisterInput) {
     })
     .returning({ id: runners.id });
   if (!row) throw new Error("The new runner is missing.");
+  await queueAccessNotice(owner.userId, "runner", name);
   return { ok: true as const, id: row.id, token };
 }
 
@@ -366,7 +369,7 @@ export async function runnerByToken(token: string, capacity: number) {
 }
 
 // The pending jobs this runner may build, oldest first. An instance runner builds anything. Other
-// runners build only projects their owner can push to: all of them, or the selected ones.
+// runners build every project their owner owns, or the selected ones their owner can push to.
 async function candidates(runner: AuthRunner) {
   const pending = await db
     .select({ id: jobs.id, repoId: jobs.repoId })
@@ -376,10 +379,9 @@ async function candidates(runner: AuthRunner) {
     .limit(500);
   if (runner.scope === "instance") return pending;
   if (!runner.ownerUserId || pending.length === 0) return [];
-  const allowed = await pushableRepoIds(runner.ownerUserId, [
-    ...new Set(pending.map((p) => p.repoId)),
-  ]);
+  const repoIds = [...new Set(pending.map((p) => p.repoId))];
   if (runner.scope === "selected") {
+    const allowed = await pushableRepoIds(runner.ownerUserId, repoIds);
     const picked = await db
       .select({ repoId: runnerProjects.repoId })
       .from(runnerProjects)
@@ -387,7 +389,8 @@ async function candidates(runner: AuthRunner) {
     const set = new Set(picked.map((p) => p.repoId));
     return pending.filter((p) => allowed.has(p.repoId) && set.has(p.repoId));
   }
-  return pending.filter((p) => allowed.has(p.repoId));
+  const owned = await ownedRepoIds(runner.ownerUserId, repoIds);
+  return pending.filter((p) => owned.has(p.repoId));
 }
 
 // Takes the first job it can. The update only succeeds while the job is still pending, so two

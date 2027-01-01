@@ -1,8 +1,8 @@
 import type { Actor } from "~/features/groups/server/service";
 import type { DbOrTx } from "~/platform/db";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { activity } from "~/features/activity/server/schema";
-import { group } from "~/features/groups/server/schema";
+import { group, person } from "~/features/groups/server/schema";
 import { inYourGroups } from "~/features/groups/server/service";
 import { authUser } from "~/features/members/server/auth-tables";
 
@@ -18,6 +18,19 @@ export type ActivityKind =
   | "entry_deleted"
   | "entry_restored"
   | "payment_confirmed";
+
+async function acceptInvite(db: DbOrTx, actor: Actor, groupId: string) {
+  await db
+    .update(person)
+    .set({ email: null })
+    .where(
+      and(
+        eq(person.groupId, groupId),
+        eq(person.userId, actor.userId),
+        isNotNull(person.email),
+      ),
+    );
+}
 
 export async function logActivity(
   db: DbOrTx,
@@ -39,6 +52,7 @@ export async function logActivity(
     text: item.text,
     changes: item.changes ?? [],
   });
+  await acceptInvite(db, actor, item.groupId);
 }
 
 export const ACTIVITY_PAGE = 50;

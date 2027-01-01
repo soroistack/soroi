@@ -65,19 +65,15 @@ export async function touchGroup(db: DbOrTx, groupId: string) {
     .where(eq(group.id, groupId));
 }
 
-// A linked account must be someone the actor knows, or one found by its e-mail, and only once per group.
+// A linked account must be someone the actor knows, and only once per group.
 async function checkUser(
   db: DbOrTx,
   actor: Actor,
   groupId: string,
   userId: string,
-  options: { exceptPersonId?: string; byEmail?: boolean } = {},
+  options: { exceptPersonId?: string } = {},
 ) {
-  if (
-    !options.byEmail &&
-    userId !== actor.userId &&
-    !(await knowsPerson(db, actor.userId, userId))
-  )
+  if (userId !== actor.userId && !(await knowsPerson(db, actor.userId, userId)))
     throw badRequest("Add that person by e-mail.");
   const [taken] = await db
     .select({ id: person.id })
@@ -318,7 +314,6 @@ export async function addPerson(
   actor: Actor,
   groupId: string,
   input: PersonInput,
-  options: { byEmail?: boolean } = {},
 ) {
   await requireGroup(db, actor, groupId);
   if (input.id) {
@@ -329,7 +324,7 @@ export async function addPerson(
     if (earlier) return earlier;
   }
   const count = await checkRoom(db, groupId);
-  if (input.userId) await checkUser(db, actor, groupId, input.userId, options);
+  if (input.userId) await checkUser(db, actor, groupId, input.userId);
   await checkFreePersonId(db, input.id);
   const name = cleanName(input.name);
   const made = await db.transaction(async (tx) => {
@@ -371,10 +366,11 @@ export async function updatePerson(
       exceptPersonId: personId,
     });
   const name = input.name === undefined ? current.name : cleanName(input.name);
-  const userId = input.userId === undefined ? current.userId : input.userId;
+  const linkedId = current.email ? null : current.userId;
+  const userId = input.userId === undefined ? linkedId : input.userId;
   const changes: string[] = [];
   if (name !== current.name) changes.push(`renamed ${current.name} to ${name}`);
-  if (userId !== current.userId)
+  if (userId !== linkedId)
     changes.push(
       userId
         ? `linked ${name} to ${await memberName(db, userId)}`
@@ -384,7 +380,7 @@ export async function updatePerson(
   await db.transaction(async (tx) => {
     await tx
       .update(person)
-      .set(userId ? { name, userId, email: null } : { name, userId })
+      .set(userId === linkedId ? { name } : { name, userId, email: null })
       .where(eq(person.id, personId));
     await logActivity(tx, actor, {
       groupId: current.groupId,

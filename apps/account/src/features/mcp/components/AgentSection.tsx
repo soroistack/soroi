@@ -34,6 +34,11 @@ export type Agent = {
 
 const SAVE_FAILED = "Could not save. Reload the page and try again.";
 
+function saveFailed(result: { ok: false; confirm?: true }) {
+  if (result.confirm) window.location.assign("/reauth?next=/agents");
+  else toast.error(SAVE_FAILED);
+}
+
 const LEVEL_WORDS: Record<AccessLevel, string> = {
   write: "read and change",
   read: "read",
@@ -104,7 +109,7 @@ export function AgentSection({
     setSaving(false);
     if (!result.ok) {
       setWorkspaceId(before);
-      return void toast.error(SAVE_FAILED);
+      return saveFailed(result);
     }
   }
 
@@ -125,7 +130,7 @@ export function AgentSection({
     setSaving(false);
     if (!result.ok) {
       setLevels(before);
-      return void toast.error(SAVE_FAILED);
+      return saveFailed(result);
     }
   }
 

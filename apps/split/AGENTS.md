@@ -27,8 +27,9 @@ Split keeps shared expenses in groups: people, expenses split four ways (equal, 
 - Split ignores workspaces (KAA-17, 2026-12-07): friends share costs without sharing a workspace. A group belongs to the people linked in it (`inYourGroups`). Only they see and change it, whatever workspace is active. The header has no workspace switcher, and Split works for an account without a workspace.
 - A person is a name in one group. `userId` links a Soroi account (one person per account per group); guests have none. "You" in the UI is the person linked to the viewer. Removing that person takes the group away from them. The maker of a group is always linked in it.
 - A group links an account directly only when the actor knows it: the account shares a workspace or a group with them (`peopleKnownTo`). Anyone else is added by e-mail.
-- A person added by e-mail: an account with that verified e-mail, main or extra, is linked at once. Anyone else gets an e-mail from Split itself (`RESEND_API_KEY`, `platform/email.ts`) with a link to Account's `/signup?email=…&next=<group page>`, and `person.email` holds the e-mail until they sign in. No workspace invite is made. Without e-mail set up, the person is added and no e-mail goes out; "Send again" sends it later.
-- `claimInvites` runs on `groups.list` and `entries.group`: a viewer with a verified e-mail is linked to the waiting people with that e-mail, in every group.
+- A person added by e-mail gets an e-mail from Split itself (`RESEND_API_KEY`, `platform/email.ts`) with a link to Account's `/signup?email=…&next=<group page>`. The answer is the same with and without a Soroi account: never tell who has one. `person.email` holds the e-mail until they join: with the Join button (`groups.join`), by picking a payment method for the group, or by any change they make in it (`logActivity` clears it). No workspace invite is made. Without e-mail set up, the person is added and no e-mail goes out; "Send again" sends it later.
+- `claimInvites` runs on `groups.list` and `entries.group`: a viewer with a verified e-mail is linked to the waiting people with that e-mail, main or extra, in every group. They see the group then (`askToJoin`). While `person.email` is set, the others still see an invite: no `userId`, account name or payment details.
+- Invites are limited in `auth.rate_limits`: 30 an hour per sender and 5 a day per recipient, "Send again" included.
 - Amounts are integers in the group currency's minor unit (`currencyDigits`). The currency changes only while a group has no entries.
 - An entry is an expense or a payment. Each person in it has one `share` row: `paid` and `owed`. A balance is `sum(paid - owed)`; positive means the group owes them. Payments are entries with one payer and one exact share.
 - Splits round with the largest remainder method (`divide`): the shares always add up to the amount, and leftover minor units go to the earliest people in the group.
@@ -42,7 +43,7 @@ Split keeps shared expenses in groups: people, expenses split four ways (equal, 
 ## Payment details (KAA-55)
 
 - A payment method belongs to an account, not a group: an IBAN with the holder's name, or a Revolut, PayPal.me or Wise name. One is the default. The server checks the IBAN (country length and mod-97) on every save.
-- Only people linked in a shared group see them. `entries.group` sends `payTo` with IBANs masked; the full details come only from `payments.details` for one person in one group, for the pay screen.
+- Only people linked in a shared group see them, and only after the owner joined that group (`person.email` is null). `entries.group` sends `payTo` with IBANs masked; the full details come only from `payments.details` for one person in one group, for the pay screen.
 - `group_method` lets a person show only one method in one group. Without a row the group sees all methods, the default first.
 - Every change writes a `payment_log` row and e-mails the owner, so a stolen session cannot quietly redirect payments. Agents get no MCP tools for payment details.
 - "Request details" e-mails a linked person without methods, at most once a day per asker and group.

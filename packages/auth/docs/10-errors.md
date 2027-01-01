@@ -64,6 +64,7 @@ A thrown `AuthException` that crosses a server function boundary arrives in the 
 | `invalid_code` | Wrong two-factor or recovery code |
 | `two_factor_not_enabled` | 2FA is off for this user |
 | `two_factor_already_enabled` | 2FA is already on |
+| `two_factor_required` | This app does not let anyone turn 2FA off |
 | `challenge_expired` | The two-factor step timed out or had too many wrong codes |
 | `not_found` | The workspace, member or token does not exist for this user |
 | `forbidden` | The role is too low, or an API token tried an account change |

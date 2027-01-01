@@ -40,6 +40,7 @@ export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
   trpc: TRPCOptionsProxy<AppRouter>;
   viewer: Viewer | null;
+  recentSignIn: boolean;
   workspaces: Workspace[];
   activeWorkspace: string | null;
   pinnedApps: SuiteAppId[];

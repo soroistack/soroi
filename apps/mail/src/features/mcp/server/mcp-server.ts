@@ -60,7 +60,8 @@ function createServer(ctx: ToolContext) {
 }
 
 export async function handleMcpRequest(request: Request) {
-  const claims = relayClaimsFromRequest(request, env.AUTH_SECRET, "mail");
+  if (!env.MAIL_RELAY_SECRET) return relayRefused();
+  const claims = relayClaimsFromRequest(request, env.MAIL_RELAY_SECRET, "mail");
   if (!claims) return relayRefused();
   if (request.method !== "POST") {
     return new Response(null, { status: 405, headers: { Allow: "POST" } });

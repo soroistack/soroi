@@ -36,13 +36,11 @@ export function unlockUrl(path: string) {
 
 // Accepts only same-site paths, so a crafted link cannot send a user to another site after sign-in.
 export function safeRedirectPath(value: string | undefined) {
-  if (
-    !value?.startsWith("/") ||
-    value.startsWith("//") ||
-    value.startsWith("/\\")
-  )
-    return "/";
-  return value;
+  if (!value?.startsWith("/")) return "/";
+  const url = new URL(value, "https://here.invalid");
+  return url.origin === "https://here.invalid"
+    ? `${url.pathname}${url.search}${url.hash}`
+    : "/";
 }
 
 // Percent-encodes every character except letters, digits and "-._", so a value survives

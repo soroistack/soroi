@@ -248,6 +248,15 @@ export function productionEnvProblems(env: ServerEnv) {
     "SOROI_DOMAIN must be the public suite domain, e.g. soroi.dev.",
   );
 
+  need(
+    env.OPERATOR_EMAILS.length > 0,
+    "OPERATOR_EMAILS must be set: security alerts go to these addresses.",
+  );
+  need(
+    env.RESEND_API_KEY !== "",
+    "RESEND_API_KEY must be set: security alerts go through it.",
+  );
+
   // Fakes and dev-only switches.
   need(
     env.HETZNER_API_BASE === "",

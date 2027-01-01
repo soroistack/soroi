@@ -487,7 +487,7 @@ describe.skipIf(!databaseUrl)("locked copies of app folders (database)", () => {
     expect(JSON.stringify(listed)).not.toContain(PASSPHRASE);
   });
 
-  it("fails every copy of a failed command, and copies whose server never answers", async () => {
+  it("fails every copy of a failed command, and copies whose server never answers, and alerts on them and on skipped ones", async () => {
     const { db } = t.get();
     const { service } = get();
     const member = await t.createMember();
@@ -518,6 +518,15 @@ describe.skipIf(!databaseUrl)("locked copies of app folders (database)", () => {
       db,
       night("2031-06-02T01:30:00Z", [app.id]),
     );
+    const oldServer = await createServer(member, { hostProtocol: 6 });
+    const skipped = await createApp(member, oldServer.id, "mail", {
+      dataPath: "/data",
+      deployed: true,
+    });
+    await service.queueNightlyDataCopies(
+      db,
+      night("2031-06-02T01:30:00Z", [skipped.id]),
+    );
     await service.failStaleDataCopies(db, new Date("2031-06-02T05:00:00Z"));
     expect((await rowsOf(app.id))[1]?.status).toBe("queued");
     await service.failStaleDataCopies(db, new Date("2031-06-02T10:00:00Z"));
@@ -544,6 +553,9 @@ describe.skipIf(!databaseUrl)("locked copies of app folders (database)", () => {
     expect(events).toHaveLength(1);
     expect(events[0]?.details?.copies).toContain(
       "folder of errors: The server did not answer. Is it running?",
+    );
+    expect(events[0]?.details?.copies).toContainEqual(
+      expect.stringContaining("folder of mail: The server's agent is too old"),
     );
   });
 });

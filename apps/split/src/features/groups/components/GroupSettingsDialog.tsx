@@ -171,9 +171,9 @@ export function GroupSettingsDialog({
           </Button>
         </div>
         <p className="text-fg-subtle text-caption">
-          With an e-mail the person sees the group and their own balance: an
-          account with that e-mail is linked at once, anyone else gets an
-          invite. Someone in an expense cannot be removed.
+          With an e-mail the person gets an invite and sees the group and their
+          own balance. Their payment details show after they join. Someone in an
+          expense cannot be removed.
         </p>
       </div>
 

@@ -1,4 +1,4 @@
-import type { EmailConfig, EmailContent, EmailMessage, TemplateData, Templates } from "./types.js";
+import type { EmailConfig, EmailContent, EmailMessage, SecurityEvent, TemplateData, Templates } from "./types.js";
 
 /** Sends through Resend's HTTP API. */
 export function resend(apiKey: string | undefined): EmailConfig["send"] {
@@ -42,6 +42,45 @@ function layout(title: string, lines: string[], button?: { label: string; url: s
   return { subject: title, html, text };
 }
 
+export const securityTexts: Record<SecurityEvent, { subject: (appName: string) => string; line: string }> = {
+  new_sign_in: {
+    subject: (appName) => `New sign-in to ${appName}`,
+    line: "Your account was opened in a browser it has not been used in before.",
+  },
+  wrong_codes: {
+    subject: (appName) => `Someone tried to sign in to ${appName}`,
+    line: "Someone passed the first step of your sign-in, but entered wrong two-factor codes. They did not get in. They may know your password.",
+  },
+  two_factor_on: {
+    subject: (appName) => `Two-factor sign-in is on for ${appName}`,
+    line: "An authenticator app was added to your account. Every sign-in now asks for its code.",
+  },
+  two_factor_moved: {
+    subject: (appName) => `Your ${appName} authenticator app changed`,
+    line: "Your account now takes codes from a new authenticator app. The old app and the old recovery codes stopped working.",
+  },
+  two_factor_off: {
+    subject: (appName) => `Two-factor sign-in is off for ${appName}`,
+    line: "Your account no longer asks for a code at sign-in.",
+  },
+  recovery_code_used: {
+    subject: (appName) => `A ${appName} recovery code was used`,
+    line: "One of your recovery codes was used in place of a code from your authenticator app.",
+  },
+  recovery_codes_changed: {
+    subject: (appName) => `New ${appName} recovery codes`,
+    line: "New recovery codes were made for your account. The old ones stopped working.",
+  },
+  account_unlinked: {
+    subject: (appName) => `A sign-in method was removed from ${appName}`,
+    line: "A Google or GitHub account can no longer sign in to your account.",
+  },
+  account_deleted: {
+    subject: (appName) => `Your ${appName} account was deleted`,
+    line: "Your account and the workspaces you owned alone were deleted.",
+  },
+};
+
 export const defaultTemplates: Templates = {
   verifyEmail: ({ appName, url }) =>
     layout(`Confirm your e-mail for ${appName}`, ["Open the link to confirm your e-mail and sign in.", "The link works for 24 hours."], {
@@ -75,6 +114,12 @@ export const defaultTemplates: Templates = {
     layout(`A ${provider} account was connected to ${appName}`, [`You can now sign in to ${appName} with this ${provider} account.`, "If you did not do this, reset your password and remove it in your settings at once."]),
   tokenCreated: ({ appName, tokenName }) =>
     layout(`A new ${appName} API token was created`, [`An API token named "${tokenName}" can now act as your account.`, "If you did not do this, revoke it in your settings at once."]),
+  securityAlert: ({ appName, event, ip, userAgent, at }) =>
+    layout(securityTexts[event].subject(appName), [
+      securityTexts[event].line,
+      [at.toUTCString(), ip ? `IP ${ip}` : "", userAgent ?? ""].filter(Boolean).join(", "),
+      "If this was not you, reset your password at once.",
+    ]),
   // User-written text (workspace and inviter names) stays out of the subject line.
   invite: ({ appName, url, workspace, invitedBy }) =>
     layout(`You are invited to a workspace on ${appName}`, [`${invitedBy ?? "Someone"} invited you to the workspace ${workspace}. The invite works for 7 days.`], {

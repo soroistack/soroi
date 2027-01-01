@@ -105,14 +105,32 @@ async function authorizeKey(request: Request): Promise<Authorized> {
   return { projectId: created.id };
 }
 
+async function readCapped(request: Request, max: number) {
+  if (Number(request.headers.get("content-length")) > max) return null;
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return Buffer.concat(chunks).toString("utf8");
+    size += value.length;
+    if (size > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+}
+
 async function readBody<T>(
   request: Request,
   authorized: Authorized,
   schema: z.ZodType<T>,
 ): Promise<Parsed<T>> {
   if ("response" in authorized) return authorized;
-  const body = await request.text();
-  if (body.length > MAX_BODY_BYTES) {
+  const body = await readCapped(request, MAX_BODY_BYTES);
+  if (body === null) {
     return {
       response: json({ error: "The body is larger than 512 KB." }, 413),
     };

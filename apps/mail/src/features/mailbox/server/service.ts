@@ -2,8 +2,8 @@ import { createHmac, randomBytes, randomInt, randomUUID } from "node:crypto";
 import type { Mailbox } from "~/features/mailbox/server/schema";
 import type { Db, DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { asc, eq, sql } from "drizzle-orm";
-import { draft } from "~/features/compose/server/schema";
+import { and, asc, eq, sql } from "drizzle-orm";
+import { draft, draftFile } from "~/features/compose/server/schema";
 import { mailImport } from "~/features/imports/server/schema";
 import { mailbox } from "~/features/mailbox/server/schema";
 import { message } from "~/features/threads/server/schema";
@@ -210,12 +210,29 @@ export async function setForwarding(
 }
 
 export async function usedBytes(db: DbOrTx, box: Mailbox) {
-  const [row] = await db
-    .select({ used: sql<string>`coalesce(sum(${message.size}), 0)` })
-    .from(message)
-    .innerJoin(mailbox, eq(mailbox.id, message.mailboxId))
-    .where(eq(mailbox.userId, box.userId));
-  return Number(row?.used ?? 0);
+  const own = eq(mailbox.userId, box.userId);
+  const [messages, files, uploads] = await Promise.all([
+    db
+      .select({ used: sql<string>`coalesce(sum(${message.size}), 0)` })
+      .from(message)
+      .innerJoin(mailbox, eq(mailbox.id, message.mailboxId))
+      .where(own),
+    db
+      .select({ used: sql<string>`coalesce(sum(${draftFile.size}), 0)` })
+      .from(draftFile)
+      .innerJoin(draft, eq(draft.id, draftFile.draftId))
+      .innerJoin(mailbox, eq(mailbox.id, draft.mailboxId))
+      .where(own),
+    db
+      .select({ used: sql<string>`coalesce(sum(${mailImport.size}), 0)` })
+      .from(mailImport)
+      .innerJoin(mailbox, eq(mailbox.id, mailImport.mailboxId))
+      .where(and(own, eq(mailImport.state, "uploading"))),
+  ]);
+  return [...messages, ...files, ...uploads].reduce(
+    (sum, { used }) => sum + Number(used),
+    0,
+  );
 }
 
 export const quotaBytes = () => env.MAIL_QUOTA_GB * 1024 ** 3;

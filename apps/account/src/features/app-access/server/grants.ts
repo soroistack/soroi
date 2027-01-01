@@ -45,12 +45,17 @@ const MANAGE_PROJECT_KEYS = [
 // Chat, Notes and Split keep invites by e-mail, and match them with every confirmed e-mail of the person.
 const EXTRA_EMAILS = ["grant select on auth.user_emails to {role}"];
 
+const ACCESS_NOTICES = [
+  "grant execute on function auth.queue_access_notice(uuid, text, text) to {role}",
+];
+
 const EXTRA: Partial<Record<string, string[]>> = {
   // Deleting a workspace deletes its secrets.
   secrets: [
     ...API_TOKENS,
     "grant references (id) on auth.workspaces to {role}",
   ],
+  git: ACCESS_NOTICES,
   apis: API_TOKENS,
   calendar: API_TOKENS,
   chat: [...API_TOKENS, ...EXTRA_EMAILS],

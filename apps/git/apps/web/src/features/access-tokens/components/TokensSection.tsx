@@ -3,6 +3,8 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
+import { ConfirmSignIn } from "~/features/accounts/components/ConfirmSignIn";
+import { useRecentSignIn } from "~/features/accounts/use-recent-sign-in";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { CopyButton } from "~/ui/CopyButton";
@@ -17,6 +19,7 @@ import { TextInput } from "~/ui/TextInput";
 export function TokensSection() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const recentSignIn = useRecentSignIn();
   const { data: tokens } = useSuspenseQuery(
     trpc.accessTokens.list.queryOptions(),
   );
@@ -53,27 +56,31 @@ export function TokensSection() {
         </div>
       )}
 
-      <form
-        className="mb-6 flex flex-col gap-2 sm:flex-row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const form = e.currentTarget;
-          create.mutate(
-            { name: formText(new FormData(form), "name") },
-            { onSuccess: () => form.reset() },
-          );
-        }}
-      >
-        <TextInput
-          name="name"
-          placeholder="Token name, for example CI"
-          required
-          className="sm:max-w-xs"
-        />
-        <Button variant="primary" disabled={create.isPending}>
-          Create token
-        </Button>
-      </form>
+      {recentSignIn ? (
+        <form
+          className="mb-6 flex flex-col gap-2 sm:flex-row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const form = e.currentTarget;
+            create.mutate(
+              { name: formText(new FormData(form), "name") },
+              { onSuccess: () => form.reset() },
+            );
+          }}
+        >
+          <TextInput
+            name="name"
+            placeholder="Token name, for example CI"
+            required
+            className="sm:max-w-xs"
+          />
+          <Button variant="primary" disabled={create.isPending}>
+            Create token
+          </Button>
+        </form>
+      ) : (
+        <ConfirmSignIn />
+      )}
       <FormError
         message={create.error?.message ?? remove.error?.message ?? ""}
       />

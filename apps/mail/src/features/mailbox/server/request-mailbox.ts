@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { ownMailboxes } from "~/features/mailbox/server/service";
 import { auth } from "~/platform/auth";
+import { lockedRequest } from "~/platform/browser-lock";
 import { db } from "~/platform/db";
 
 export async function requestMailbox(
@@ -17,7 +18,7 @@ export async function requestMailbox(
 
 export async function requestUser(request: Request) {
   const headers = new Headers();
-  const api = auth.withRequest(request);
+  const api = auth.withRequest(lockedRequest(request));
   const user = await api.user();
   for (const cookie of api.headers.getSetCookie())
     headers.append("set-cookie", cookie);

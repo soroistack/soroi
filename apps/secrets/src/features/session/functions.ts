@@ -10,11 +10,12 @@ import { projectCounts } from "~/features/projects/server/workspace-counts";
 import { visibleRotation } from "~/features/rotation/server/visible-rotation";
 import { auth } from "~/platform/auth";
 import { db, pool } from "~/platform/db";
+import { checkDevice } from "~/platform/trpc";
 
 // The guard of every signed-in page. Null means signed out.
 export const getSession = createServerFn().handler(async () => {
   const user = await auth.user();
-  if (!user) return null;
+  if (!user || !(await checkDevice(db)).ok) return null;
   const [current, workspaces] = await Promise.all([
     auth.workspaces.current(),
     auth.workspaces.list(),
