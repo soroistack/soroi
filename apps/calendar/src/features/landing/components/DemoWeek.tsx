@@ -35,8 +35,7 @@ export function DemoWeek({
   tasks = [],
   holidays = [],
   anyTime = true,
-  // The calendar whose events pop in when they arrive.
-  fresh,
+  fresh = [],
   spot = null,
   // Days left out at the start of the week on a phone.
   phoneSkips = 0,
@@ -48,7 +47,7 @@ export function DemoWeek({
   holidays?: Holiday[];
   // The row above the hours. It stays when it is empty, so a tick moves nothing.
   anyTime?: boolean;
-  fresh?: string;
+  fresh?: string[];
   spot?: { day: DayKey; minutes: number } | null;
   phoneSkips?: number;
 }) {
@@ -191,7 +190,7 @@ export function DemoWeek({
                   key={row.item.id}
                   className={cn(
                     "contents",
-                    row.item.calendarId === fresh && "demo-fresh",
+                    fresh.includes(row.item.calendarId) && "demo-fresh",
                   )}
                 >
                   <TimedBlock

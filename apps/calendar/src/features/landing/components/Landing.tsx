@@ -12,6 +12,7 @@ import { HeroDemo } from "~/features/landing/components/HeroDemo";
 import { LayersDemo } from "~/features/landing/components/LayersDemo";
 import { NotesDemo } from "~/features/landing/components/NotesDemo";
 import { RepeatDemo } from "~/features/landing/components/RepeatDemo";
+import { ShareDemo } from "~/features/landing/components/ShareDemo";
 import { landingShots } from "~/features/landing/landing-shots";
 import { accountLoginUrl } from "~/platform/account-links";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
@@ -22,33 +23,33 @@ export function Landing() {
     <TrailLanding app="calendar" domain={SOROI_DOMAIN} signInHref={signInHref}>
       <HeroDemo signInHref={signInHref} />
       <TrailSections>
-        <p id="same" className="trail-statement font-display font-medium">
-          Most weeks look like the last one. Write those down{" "}
-          <TrailLink to="once">once</TrailLink>
+        <p id="plans" className="trail-statement font-display font-medium">
+          Everyone at home has plans of their own. Put them all{" "}
+          <TrailLink to="beside">next to yours</TrailLink>
         </p>
-        <TrailPage
-          id="once"
-          title="Once"
-          sheet={EventSheet}
-          back={{ id: "same", label: "Earlier: Most weeks" }}
-          side="left"
-          text="Pick the days and how often. The event is on every one of them, up to a date, for a number of times or for good. Change it here and watch February."
-          next={
-            <>
-              What the others in the family plan goes{" "}
-              <TrailLink to="beside">next to yours</TrailLink>
-            </>
-          }
-        >
-          <RepeatDemo />
-        </TrailPage>
         <TrailPage
           id="beside"
           title="Next to yours"
           sheet={EventSheet}
-          back={{ id: "once", label: "Earlier: Once" }}
-          side="right"
+          back={{ id: "plans", label: "Earlier: Everyone's plans" }}
+          side="left"
           text="Add the calendars that Liis and Jaan share with you, the dated pages from Soroi Notes and the public holidays. Untick one and the rest takes its room."
+          next={
+            <>
+              Most weeks look like the last one. Write those down{" "}
+              <TrailLink to="once">once</TrailLink>
+            </>
+          }
+        >
+          <LayersDemo />
+        </TrailPage>
+        <TrailPage
+          id="once"
+          title="Once"
+          sheet={EventSheet}
+          back={{ id: "beside", label: "Earlier: Next to yours" }}
+          side="right"
+          text="Pick the days and how often. The event is on every one of them, up to a date, for a number of times or for good. Change it here and watch February."
           next={
             <>
               Each block in the week opens, and inside is{" "}
@@ -56,15 +57,31 @@ export function Landing() {
             </>
           }
         >
-          <LayersDemo />
+          <RepeatDemo />
         </TrailPage>
         <TrailPage
           id="bring"
           title="What to bring"
           sheet={EventSheet}
-          back={{ id: "beside", label: "Earlier: Next to yours" }}
+          back={{ id: "once", label: "Earlier: Once" }}
           side="left"
           text="An event has a place and notes. Start a line with [ ] and it becomes a box to tick, for you and for everyone who may change the calendar."
+          next={
+            <>
+              Liis and Jaan come along. Show them{" "}
+              <TrailLink to="share">just the weekend</TrailLink>
+            </>
+          }
+        >
+          <NotesDemo />
+        </TrailPage>
+        <TrailPage
+          id="share"
+          title="Just the weekend"
+          sheet={EventSheet}
+          back={{ id: "bring", label: "Earlier: What to bring" }}
+          side="right"
+          text="You pick who sees each calendar and who may change it. Liis gets the weekend, not your work or your dentist. Change her access and look at her week."
           next={
             <>
               That was one weekend. The rest of the year is in{" "}
@@ -72,7 +89,7 @@ export function Landing() {
             </>
           }
         >
-          <NotesDemo />
+          <ShareDemo />
         </TrailPage>
         <section
           id="app"
@@ -101,7 +118,7 @@ export function Landing() {
           title="Changes"
           sheet={EventSheet}
           back={{ id: "app", label: "Earlier: Your calendar" }}
-          side="right"
+          side="left"
           text="What is new in Calendar, latest first."
           next={
             <>

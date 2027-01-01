@@ -13,19 +13,16 @@
 }
 
 @layer components {
-  .cal-desk {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-  }
-
   .cal-hub {
     position: relative;
     z-index: 1;
   }
 
-  .cal-desk .trail-sheet {
-    width: calc(100% - 1.75rem);
+  .cal-lists {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
   }
 
   .cal-sheet {
@@ -44,16 +41,16 @@
     --hue: 340;
   }
 
+  #share {
+    --hue: 285;
+  }
+
   #changes {
     --hue: 320;
   }
 
   .demo-week {
     --hour: 2.25rem;
-  }
-
-  .cal-hub .demo-week {
-    --hour: 2.5rem;
   }
 
   .demo-days {
@@ -86,7 +83,7 @@
   .demo-dialog {
     position: absolute;
     z-index: 6;
-    top: 15rem;
+    top: 21rem;
     left: 50%;
     width: min(20rem, calc(100% - 2rem));
     margin-left: calc(min(20rem, 100% - 2rem) / -2);
@@ -158,43 +155,30 @@
     }
 
     .demo-dialog {
-      top: 11rem;
+      top: 17rem;
       left: 38%;
     }
   }
 
   @media (width >= 64rem) {
-    .cal-desk {
-      display: grid;
-      grid-template-columns: 9fr 5fr;
-      grid-template-rows: auto 1fr;
-      column-gap: 5rem;
-      row-gap: 2.5rem;
-      align-items: start;
-    }
-
     .cal-hub {
-      grid-row: 1 / -1;
+      display: grid;
+      grid-template-columns: 15rem minmax(0, 1fr);
+      gap: 1rem;
     }
 
-    .cal-desk .trail-sheet {
-      grid-column: 2;
-      width: 100%;
+    .demo-dialog {
+      top: 10rem;
+      left: calc(66% - 10.5rem);
+    }
+
+    .cal-lists {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      padding-block: 0.5rem;
     }
   }
-}
-
-/* Outside the layer, because the field's own colours are utilities. */
-.demo-access select {
-  transition:
-    background-color 200ms ease-out,
-    color 200ms ease-out;
-}
-
-.demo-access[data-on] select {
-  background-color: color-mix(in oklab, var(--accent) 13%, var(--surface));
-  color: var(--accent);
-  font-weight: 600;
 }
 
 @keyframes demo-arrive {
