@@ -60,40 +60,22 @@ const edited = (locale: DemoLocale, before: string, after: string) => ({
   after,
 });
 
-// The rule that changes at the top of the page, around its number of hours.
-export const cancelParts: Record<DemoLocale, [string, string]> = {
-  en: ["Free cancellation up to ", " hours before"],
-  et: ["Tasuta tühistamine kuni ", " tundi enne"],
-  fi: ["Peruuta maksutta ", " tuntia ennen"],
-};
 const cancel = (locale: DemoLocale, hours: number) =>
-  cancelParts[locale].join(String(hours));
-
-export const englishChange = change(
-  31,
-  "Liis Tamm",
-  "2026-12-18T12:02:00Z",
-  "One day is too short to rent the boat again",
-  "web",
-  [edited("en", cancel("en", 24), cancel("en", 48))],
-);
-
-export const othersChange = change(
-  32,
-  "Mari Tamm",
-  "2026-12-21T07:40:00Z",
-  "Estonian and Finnish say 48 too",
-  "web",
-  [
-    edited("et", cancel("et", 24), cancel("et", 48)),
-    edited("fi", cancel("fi", 24), cancel("fi", 48)),
-  ],
-);
+  ({
+    en: `Free cancellation up to ${hours} hours before`,
+    et: `Tasuta tühistamine kuni ${hours} tundi enne`,
+    fi: `Peruuta maksutta ${hours} tuntia ennen`,
+  })[locale];
 
 const CHILDREN = "Children under 12 ride free";
 const KIDS = "Kids under 12 ride free";
 
 const texts: Record<string, Record<DemoLocale, string>> = {
+  "boats.canoe": {
+    en: "Canoe for three",
+    et: "Kanuu kolmele",
+    fi: "Kanootti kolmelle",
+  },
   "boats.kayak": {
     en: "Kayak for two",
     et: "Kajak kahele",
@@ -144,7 +126,6 @@ if (kids) {
   );
 }
 
-// The language files of the site before the last three changes.
 export const oldFiles: Record<
   string,
   Record<string, string>

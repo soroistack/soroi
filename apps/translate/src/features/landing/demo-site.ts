@@ -1,11 +1,21 @@
 import type { DemoLocale } from "~/features/landing/demo-project";
 
+export const siteStyle = {
+  "--sand": "light-dark(#f6f0e4, #22262a)",
+  "--ink": "light-dark(#23312f, #ece6d8)",
+  "--sea": "light-dark(#a9cdd0, #2f5359)",
+  "--far": "light-dark(#7ba79c, #21403f)",
+  "--hull": "light-dark(#b4532f, #d98258)",
+  "--site-font": `"Iowan Old Style", "Palatino Linotype", Palatino, P052, Georgia, serif`,
+};
+
 const CSS = `
-:root { color-scheme: light dark; --sand: light-dark(#f6f0e4, #22262a); --ink: light-dark(#23312f, #ece6d8);
-  --sea: light-dark(#a9cdd0, #2f5359); --far: light-dark(#7ba79c, #21403f); --hull: light-dark(#b4532f, #d98258); }
+:root { color-scheme: light dark; ${Object.entries(siteStyle)
+  .map((entry) => entry.join(": "))
+  .join("; ")}; }
 * { box-sizing: border-box; margin: 0; }
 body { min-height: 100vh; display: flex; flex-direction: column; background: var(--sand); color: var(--ink);
-  font: 1rem/1.5 "Iowan Old Style", "Palatino Linotype", Palatino, P052, Georgia, serif; }
+  font: 1rem/1.5 var(--site-font); }
 svg { display: block; width: 100%; flex: 1 0 9rem; }
 main { display: grid; align-content: start; gap: 1.25rem; padding: 1.5rem 1.5rem 5rem; }
 h1 { font-size: clamp(1.5rem, 6vw, 2.25rem); line-height: 1.15; font-weight: 400; letter-spacing: -0.01em; }
@@ -15,7 +25,7 @@ a { justify-self: start; padding: 0.6rem 1.25rem; border-radius: 0.25rem; backgr
 small { font-size: 0.9375rem; opacity: 0.8; }
 `;
 
-const BAY = `<svg viewBox="0 0 600 144" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+export const BAY = `<svg viewBox="0 0 600 144" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <rect width="600" height="144" fill="var(--sea)"/>
 <path d="M0 52Q60 34 130 46T290 44Q360 30 430 42T600 38V0H0Z" fill="var(--sand)"/>
 <path d="M0 60Q80 40 160 50T320 48Q400 34 470 46T600 42V54Q480 58 380 54T150 60Q60 62 0 66Z" fill="var(--far)"/>
@@ -35,7 +45,7 @@ export function siteDocument(
   const show = (key: string) => escape(text(key));
   return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><title>Käsmu boats</title><style>${CSS}</style></head><body>${BAY}<main>
 <h1>${show("home.title")}</h1>
-<ul><li>${show("boats.rowing")}</li><li>${show("boats.kayak")}</li><li>${show("safety.vests")}</li><li>${show("safety.kids")}</li></ul>
+<ul><li>${show("boats.rowing")}</li><li>${show("boats.kayak")}</li><li>${show("boats.canoe")}</li><li>${show("safety.vests")}</li><li>${show("safety.kids")}</li></ul>
 <a href="#book">${show("booking.button")}</a>
 <small>${show("booking.cancel")}</small>
 </main></body></html>`;

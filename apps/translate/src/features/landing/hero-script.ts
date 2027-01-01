@@ -1,66 +1,54 @@
 import type { DemoLocale } from "~/features/landing/demo-project";
-import { englishChange, othersChange } from "~/features/landing/demo-project";
+import { demoKeys } from "~/features/landing/demo-project";
+
+export const button = demoKeys.find((row) => row.key === "booking.button")!
+  .values as Record<DemoLocale, string>;
+export const COMMAND = "translate pull";
 
 export interface HeroScene {
-  // The hours in each language, while they are typed.
-  hours: Record<DemoLocale, string>;
-  // The language with the caret in it.
-  editing: DemoLocale | null;
-  // The languages with a text that is not saved yet.
-  pending: DemoLocale[];
-  // The save form is open, with this many letters of the reason in it.
-  reason: number | null;
   pressed: boolean;
-  // How many of the two changes are saved.
-  saved: number;
-  // How far the thread went: 1 is Estonian, 2 is Finnish too.
-  reached: number;
+  row: boolean;
+  editing: boolean;
+  typed: number;
+  save: "open" | "pressed" | "saved" | null;
+  agent: boolean;
+  command: number;
+  pulled: boolean;
+  site: DemoLocale;
 }
 
 function buildFrames() {
   let scene: HeroScene = {
-    hours: { en: "24", et: "24", fi: "24" },
-    editing: null,
-    pending: [],
-    reason: null,
     pressed: false,
-    saved: 0,
-    reached: 0,
+    row: false,
+    editing: false,
+    typed: 0,
+    save: null,
+    agent: false,
+    command: 0,
+    pulled: false,
+    site: "en",
   };
   const frames: { ms: number; scene: HeroScene }[] = [];
   function show(change: Partial<HeroScene>, ms: number) {
     scene = { ...scene, ...change };
     frames.push({ ms, scene });
   }
-  function type(locale: DemoLocale, pending: DemoLocale[]) {
-    const hours = (text: string) => ({ ...scene.hours, [locale]: text });
-    show({ editing: locale }, 420);
-    show({ hours: hours(""), pending }, 150);
-    show({ hours: hours("4") }, 150);
-    show({ hours: hours("48") }, 420);
-  }
-  function save(message: string) {
-    show({ editing: null, reason: 0 }, 400);
-    for (let reason = 1; reason <= message.length; reason++)
-      show({ reason }, reason % 5 === 0 ? 55 : 28);
-    show({}, 350);
-    show({ pressed: true }, 220);
-    show(
-      { pressed: false, reason: null, pending: [], saved: scene.saved + 1 },
-      0,
-    );
-  }
 
-  show({}, 1100);
-  type("en", ["en"]);
-  save(englishChange[0]?.message ?? "");
-  show({}, 1900);
-  show({ reached: 1 }, 700);
-  type("et", ["et"]);
-  show({ reached: 2 }, 700);
-  type("fi", ["et", "fi"]);
-  save(othersChange[0]?.message ?? "");
-  show({}, 0);
+  show({}, 1300);
+  show({ pressed: true }, 300);
+  show({ pressed: false, row: true }, 1500);
+  show({ editing: true }, 450);
+  for (let typed = 1; typed <= button.et.length; typed++) show({ typed }, 65);
+  show({ save: "open" }, 700);
+  show({ save: "pressed" }, 250);
+  show({ save: "saved", editing: false }, 900);
+  show({ agent: true }, 1500);
+  for (let command = 1; command <= COMMAND.length; command++)
+    show({ command }, 45);
+  show({}, 350);
+  show({ pulled: true }, 1100);
+  show({ site: "et" }, 1200);
   return frames;
 }
 
