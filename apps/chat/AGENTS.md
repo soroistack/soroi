@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Chat is team chat in one workspace (KAA-58): channels, direct messages between two people (or a note to yourself), threads, mentions, unread state, files and images, live updates, MCP tools, webhooks (KAA-75), bridges to Telegram, Discord and Slack (KAA-73), workspace emojis and reactions (KAA-74), and calls on Soroi Meet (KAA-79). The desktop app is KAA-59 and the phone app KAA-60. Personal chats (KAA-89) are a space of their own next to the workspaces. Do not add private channels, group direct messages in a workspace, search, presence, typing dots or browser notifications without a decision in KAA-58.
+Chat is team chat in one workspace (KAA-58): channels, direct messages between two people (or a note to yourself), threads, mentions, unread state, files and images, live updates, MCP tools, webhooks (KAA-75), bridges to Telegram, Discord and Slack (KAA-73), workspace emojis and reactions (KAA-74), and calls on Soroi Meet (KAA-79). The desktop app is KAA-59, and the phone app is `apps/chat-mobile` (KAA-60). Personal chats (KAA-89) are a space of their own next to the workspaces. Do not add private channels, group direct messages in a workspace, search, presence, typing dots or browser notifications without a decision in KAA-58.
 
 ## Structure
 
@@ -100,6 +100,15 @@ KAA-79. A call runs on Soroi Meet. Chat starts it, posts its card and follows wh
 - The standard emoji list (`features/emojis/unicode-emojis.json`) comes from `emojibase-data` via `pnpm emoji:data` and loads on first use as its own chunk. Skin tones are left out. Recently used emojis are kept per browser in `localStorage`.
 - Standard emojis show as Google Noto Emoji images from `public/emoji/noto-17` (`s/` static 64 px, `a/` animated 48 px, WebP; see its README). Text keeps the character; `NotoEmoji` draws the image with the character hidden beside it for copy and screen readers, and falls back to the character when there is no image. An emoji moves only on hover and never with reduced motion. The folder is cached as immutable, so a new Noto version gets a new folder. The Emojis page credits Noto (Apache 2.0 images, CC BY 4.0 animations).
 
+## GIFs
+
+KAA-129. KLIPY, only when `KLIPY_API_KEY` is set; else there is no button.
+
+- A GIF is a message whose whole body is `[GIF: title](https://static.klipy.com/...)` (`gif-message.ts`). Only KLIPY's media hosts show inline, and the search leaves out a GIF with a file on another host. It has no Edit.
+- The search goes through our server with `content_filter=high` (G rated), without any user id. KLIPY allows server calls only with its written approval (developers@klipy.com).
+- KLIPY's rules: images load straight from its URLs, unchanged; never store, proxy or cache them; keep the order of results and do not filter them; the search field says "Search KLIPY". So KLIPY sees the IP address of everyone who sees a GIF.
+- The picker opens on a search for reactions, not on KLIPY's trending list.
+
 ## Live updates
 
 - `GET /api/events` is a server-sent event stream per person and workspace. Every change publishes an event after its transaction (`features/live/server/live-bus.ts`); the browser invalidates the matching queries.
@@ -111,7 +120,7 @@ KAA-79. A call runs on Soroi Meet. Chat starts it, posts its card and follows wh
 KAA-89, web only. `features/personal`. Chats with people outside any workspace, one to one or in a group.
 
 - They use the tables of the workspace chats with `workspace_id` = `PERSONAL_SPACE` (`@soroi/suite/personal-space`), an id that no workspace has. Every query filters on the actor's workspace, so neither side reads the other. A database check keeps kind `group` in this space and kind `channel` out of it. A new query without that filter breaks the wall: `personal.test.ts` tests it.
-- The browser uses the `personal.*` branch of the tRPC router. `personalProcedure` takes only a browser session. API tokens (phone, desktop), sync, MCP, webhooks and workspace emojis do not reach personal chats.
+- The browser uses the `personal.*` branch of the tRPC router. `personalProcedure` takes only a browser session. API tokens (phone, desktop), sync, push, MCP, webhooks, bridges, workspace emojis and Soroi Files do not reach personal chats.
 - It looks like a messenger, not like a workspace: a list of chats with the last message, and bubbles (`PersonalShell`, `ChatList`, `PersonalChat`). A phone shows the list or the chat. Do not put channel parts (sidebar sections, threads, Activity) into it.
 - The header's workspace switcher picks the space, "Personal" first (`useHeaderWorkspaces`). The cookie `soroi_chat_space` keeps the last one, and `/` opens it.
 - An answer quotes one message of the same chat (`message.reply_to_id`). There are no threads: the server refuses `parentId` here and `replyToId` in a workspace.
@@ -120,9 +129,9 @@ KAA-89, web only. `features/personal`. Chats with people outside any workspace, 
 - Never say if an e-mail address has an account. A request is saved as typed and answers the same for every address. The sender sees "No answer yet" also after a decline. It reaches only a person who confirmed that address, main or extra. No e-mail is sent. 20 requests a day.
 - An invite link works 7 days for everyone who has it. Each person has one, and a new one replaces it. The code is in the query, not in the path, so page paths in telemetry do not hold it.
 - A group has up to 20 people, open invites included. A person invites only people they already chat with, and those accept first. Everyone in it can invite and rename. New people read the earlier messages. When the last person leaves, the group and its files are deleted.
-- After a block nobody can write, react or add files in the one-to-one chat, and the blocked person's requests, links and invites do not arrive. Both stay in shared groups, but the blocked person's messages there give the blocker no notice. The blocked person is not told.
+- After a block nobody can write, react, call or add files in the one-to-one chat, and the blocked person's requests, links and invites do not arrive. Both stay in shared groups, but the blocked person's messages there give the blocker no notice, and their calls do not ring. The blocked person is not told.
 - People see each other's account name. Only a request shows the sender's e-mail address.
-- Release Account before Chat (its grant for `auth.user_emails`).
+- Release Account before Chat (its grant for `auth.user_emails`), and Meet before Chat for calls.
 
 ## Sync
 
@@ -134,3 +143,13 @@ For the desktop and phone apps. `channel`, `channel_member`, `message` and `atta
 - The apps call the same tRPC API with an API token (`ch_…`, scope `chat`, bound to one workspace). Account's database grant for `chat` includes `API_TOKENS`, so release Account before Chat.
 - The desktop app (KAA-59, soroi-desktop `apps/soroi-chat`) opens `/desktop` with its loopback port and a PKCE challenge. The page sends back a one-time code, and `POST /api/mobile/token` swaps it for the token. The token never goes into an address.
 - `POST /api/mobile/sign-out` with the token deletes it, so signing out in an app also ends its access here.
+- The phone app opens `/mobile`, which works the same way and redirects to `soroichat://connect` (Expo Go and Expo web addresses work only on a local domain).
+
+## Push notifications
+
+`features/push`: the phone app registers its Expo push token with `push.register` (`chat.push_device`). `notifyPhones` sends through Expo's push service.
+
+- Only mentions and the other side of a direct message get one. A plain thread reply gives none.
+- It waits 4 seconds, so a person who reads the message on another screen gets none.
+- A phone counts only while its API token is valid. Signing out calls `push.unregister`, which removes the phones of that API token. Expo's `DeviceNotRegistered` removes the phone too.
+- Messages go out from the process that saved them. A restart in the 4 seconds loses them; the unread count stays right.

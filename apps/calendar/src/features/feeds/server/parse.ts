@@ -1,6 +1,5 @@
-import { TZDate } from "@date-fns/tz";
 import ICAL from "ical.js";
-import { isValidTimeZone } from "~/features/views/days";
+import { instant } from "~/features/feeds/ical-time";
 
 export type FeedEvent = {
   title: string;
@@ -22,28 +21,6 @@ const MAX_STEPS = 50_000;
 const DAY_MS = 86_400_000;
 
 type Time = ICAL.Time;
-
-// Whole days go to UTC midnight. A time in a zone the feed describes (VTIMEZONE) converts with
-// it. Many feeds name an IANA zone without describing it; ical.js then sees a floating time,
-// so the zone comes from the TZID parameter.
-function instant(time: Time, tzid: string | null): Date {
-  if (time.isDate)
-    return new Date(Date.UTC(time.year, time.month - 1, time.day));
-  const zone = time.zone?.tzid;
-  if (zone && zone !== "floating") return time.toJSDate();
-  const parts = [
-    time.year,
-    time.month - 1,
-    time.day,
-    time.hour,
-    time.minute,
-    time.second,
-  ] as const;
-  if (tzid && isValidTimeZone(tzid)) {
-    return new Date(new TZDate(...parts, tzid).getTime());
-  }
-  return new Date(Date.UTC(...parts));
-}
 
 function clip(text: string | null | undefined, max: number) {
   return (text ?? "").trim().slice(0, max);

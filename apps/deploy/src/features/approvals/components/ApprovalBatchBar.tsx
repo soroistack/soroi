@@ -1,4 +1,4 @@
-import type { Plan } from "~/features/operations/operations";
+import type { WaitingPlan } from "~/features/approvals/approvals";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -14,7 +14,7 @@ function message(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
 }
 
-function countDestructive(plans: Plan[]) {
+function countDestructive(plans: WaitingPlan[]) {
   return plans.filter((plan) => plan.destructive).length;
 }
 
@@ -30,10 +30,10 @@ export function ApprovalBatchBar({
   approve,
   onDone,
 }: {
-  plans: Plan[];
+  plans: WaitingPlan[];
   waiting: number;
   onSelectAll: (on: boolean) => void;
-  approve: (plans: Plan[]) => Promise<void>;
+  approve: (plans: WaitingPlan[]) => Promise<void>;
   onDone: () => void;
 }) {
   const trpc = useTRPC();

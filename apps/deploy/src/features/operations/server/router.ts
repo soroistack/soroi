@@ -24,7 +24,7 @@ import {
   listReviewedPlans,
   rejectPlan,
   runOperation,
-  withReviewerNames,
+  withPersonNames,
 } from "~/features/operations/server/service";
 import {
   createTRPCRouter,
@@ -79,14 +79,14 @@ export const operationsRouter = createTRPCRouter({
       planId: input.planId,
       workspaceId: ctx.workspace.id,
     });
-    const [named] = await withReviewerNames(plan ? [plan] : []);
+    const [named] = await withPersonNames(plan ? [plan] : []);
     if (!named) throw trpcError("NOT_FOUND", "Plan not found.");
     return named;
   }),
 
-  listPending: workspaceProcedure.query(({ ctx }) =>
-    listPendingPlans(ctx.db, ctx.workspace.id),
-  ),
+  listPending: workspaceProcedure.query(async ({ ctx }) => {
+    return withPersonNames(await listPendingPlans(ctx.db, ctx.workspace.id));
+  }),
 
   history: workspaceProcedure
     .input(planHistoryInput)
@@ -173,7 +173,7 @@ export const operationsRouter = createTRPCRouter({
         planId: input.planId,
         workspaceId: ctx.workspace.id,
       });
-      // The approval used up the Account check, but a destructive plan may still run within its 15 minutes.
+      // The approval used up the Account check, but a destructive plan may still run until it expires.
       if (found?.destructive && ctx.workspace.approvalLevel === "all_2fa") {
         assertRecentSignIn(ctx.session.session);
       }

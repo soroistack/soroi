@@ -3,6 +3,7 @@ import { HardDriveDownload } from "lucide-react";
 import { toast } from "sonner";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 
@@ -12,12 +13,15 @@ export function BackupNowButton({
   database: DatabaseDetailData;
 }) {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const flow = usePlannedChange(trpc.databases, {
     onExecuted: () => {
       toast.success("Backup started. It shows on the timeline when it ends.");
     },
   });
   const reachable = ["available", "degraded"].includes(database.status);
+
+  if (!canManage) return null;
 
   return (
     <>

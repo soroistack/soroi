@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as MobileRouteImport } from './routes/mobile'
 import { Route as PersonalRouteImport } from './routes/personal'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
@@ -48,6 +49,11 @@ const DesktopRoute = DesktopRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MobileRoute = MobileRouteImport.update({
+  id: '/mobile',
+  path: '/mobile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PersonalRoute = PersonalRouteImport.update({
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
+  '/mobile': typeof MobileRoute
   '/personal': typeof PersonalRouteWithChildren
   '/activity': typeof AppActivityRoute
   '/channels': typeof AppChannelsRoute
@@ -197,6 +204,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
+  '/mobile': typeof MobileRoute
   '/activity': typeof AppActivityRoute
   '/channels': typeof AppChannelsRoute
   '/emojis': typeof AppEmojisRoute
@@ -225,6 +233,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
+  '/mobile': typeof MobileRoute
   '/personal': typeof PersonalRouteWithChildren
   '/_app/activity': typeof AppActivityRoute
   '/_app/channels': typeof AppChannelsRoute
@@ -255,6 +264,7 @@ export interface FileRouteTypes {
     | '/'
     | '/desktop'
     | '/mcp'
+    | '/mobile'
     | '/personal'
     | '/activity'
     | '/channels'
@@ -281,6 +291,7 @@ export interface FileRouteTypes {
   to:
     | '/desktop'
     | '/mcp'
+    | '/mobile'
     | '/activity'
     | '/channels'
     | '/emojis'
@@ -308,6 +319,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/desktop'
     | '/mcp'
+    | '/mobile'
     | '/personal'
     | '/_app/activity'
     | '/_app/channels'
@@ -337,6 +349,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   DesktopRoute: typeof DesktopRoute
   McpRoute: typeof McpRoute
+  MobileRoute: typeof MobileRoute
   PersonalRoute: typeof PersonalRouteWithChildren
   ApiEmojisRoute: typeof ApiEmojisRoute
   ApiEventsRoute: typeof ApiEventsRoute
@@ -375,6 +388,13 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mobile': {
+      id: '/mobile'
+      path: '/mobile'
+      fullPath: '/mobile'
+      preLoaderRoute: typeof MobileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/personal': {
@@ -579,6 +599,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   DesktopRoute: DesktopRoute,
   McpRoute: McpRoute,
+  MobileRoute: MobileRoute,
   PersonalRoute: PersonalRouteWithChildren,
   ApiEmojisRoute: ApiEmojisRoute,
   ApiEventsRoute: ApiEventsRoute,

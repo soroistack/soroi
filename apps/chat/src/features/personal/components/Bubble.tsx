@@ -5,6 +5,8 @@ import { CallCard } from "~/features/calls/components/CallCard";
 import { shortStamp, timeLabel } from "~/features/clock/format";
 import { ReactionBar } from "~/features/emojis/components/ReactionBar";
 import { AttachmentList } from "~/features/files/components/AttachmentList";
+import { GifMessage } from "~/features/gifs/components/GifMessage";
+import { gifOf } from "~/features/gifs/gif-message";
 import { useMembers } from "~/features/members/components/use-members";
 import { AuthorAvatar } from "~/features/messages/components/AuthorAvatar";
 import { MessageBody } from "~/features/messages/components/MessageBody";
@@ -35,6 +37,7 @@ export function Bubble({
   const [editing, setEditing] = useState(false);
   const mine = message.authorId === session.user.id;
   const pending = message.seq === PENDING_SEQ;
+  const gif = gifOf(message.body);
   const color = memberOf(message.authorId)?.color;
   const { replyTo } = message;
   return (
@@ -90,7 +93,9 @@ export function Bubble({
             {message.call ? <CallCard call={message.call} /> : null}
             <AttachmentList files={message.attachments} />
             <div className="flex flex-wrap items-end justify-end gap-x-3">
-              {message.body && !message.call ? (
+              {gif ? (
+                <GifMessage {...gif} />
+              ) : message.body && !message.call ? (
                 <div className="mr-auto min-w-0">
                   <MessageBody body={message.body} />
                 </div>

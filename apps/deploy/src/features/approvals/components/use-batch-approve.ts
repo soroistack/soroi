@@ -1,4 +1,4 @@
-import type { Plan } from "~/features/operations/operations";
+import type { WaitingPlan } from "~/features/approvals/approvals";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useApprovalRun } from "~/features/approvals/components/use-approval-run";
@@ -61,7 +61,7 @@ export function useBatchApprove() {
     return true;
   });
 
-  return async function approveAndRun(plans: Plan[]) {
+  return async function approveAndRun(plans: WaitingPlan[]) {
     if (!(await start(plans))) throw new Error("Approval failed.");
   };
 }

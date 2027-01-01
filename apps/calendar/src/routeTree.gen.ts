@@ -14,6 +14,7 @@ import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MobileRouteImport } from './routes/mobile'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as AppImportRouteImport } from './routes/_app.import'
 import { Route as AppRepeatingRouteImport } from './routes/_app.repeating'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
@@ -43,6 +44,11 @@ const MobileRoute = MobileRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppImportRoute = AppImportRouteImport.update({
+  id: '/import',
+  path: '/import',
   getParentRoute: () => AppRoute,
 } as any)
 const AppRepeatingRoute = AppRepeatingRouteImport.update({
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
+  '/import': typeof AppImportRoute
   '/repeating': typeof AppRepeatingRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
+  '/import': typeof AppImportRoute
   '/repeating': typeof AppRepeatingRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
+  '/_app/import': typeof AppImportRoute
   '/_app/repeating': typeof AppRepeatingRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
@@ -121,6 +130,7 @@ export interface FileRouteTypes {
     | '/desktop'
     | '/mcp'
     | '/mobile'
+    | '/import'
     | '/repeating'
     | '/api/health'
     | '/auth/$'
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/desktop'
     | '/mcp'
     | '/mobile'
+    | '/import'
     | '/repeating'
     | '/api/health'
     | '/auth/$'
@@ -145,6 +156,7 @@ export interface FileRouteTypes {
     | '/desktop'
     | '/mcp'
     | '/mobile'
+    | '/_app/import'
     | '/_app/repeating'
     | '/api/health'
     | '/auth/$'
@@ -203,6 +215,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/import': {
+      id: '/_app/import'
+      path: '/import'
+      fullPath: '/import'
+      preLoaderRoute: typeof AppImportRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/repeating': {
       id: '/_app/repeating'
       path: '/repeating'
@@ -249,11 +268,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppImportRoute: typeof AppImportRoute
   AppRepeatingRoute: typeof AppRepeatingRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppImportRoute: AppImportRoute,
   AppRepeatingRoute: AppRepeatingRoute,
   AppIndexRoute: AppIndexRoute,
 }

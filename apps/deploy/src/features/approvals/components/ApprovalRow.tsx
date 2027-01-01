@@ -1,4 +1,4 @@
-import type { Plan } from "~/features/operations/operations";
+import type { WaitingPlan } from "~/features/approvals/approvals";
 import { useId, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight } from "lucide-react";
@@ -17,10 +17,11 @@ export function ApprovalRow({
   selected,
   onSelectedChange,
 }: {
-  plan: Plan;
+  plan: WaitingPlan;
   agentNames: Record<string, string>;
   selected: boolean;
-  onSelectedChange: (selected: boolean) => void;
+  // Only for a person who may approve.
+  onSelectedChange?: (selected: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const detailsId = useId();
@@ -29,11 +30,13 @@ export function ApprovalRow({
   return (
     <div className="hover:bg-raised/50 px-4 transition-colors sm:px-5">
       <div className="flex items-center gap-3">
-        <Checkbox
-          aria-label={`Select "${plan.summary}"`}
-          checked={selected}
-          onCheckedChange={(checked) => onSelectedChange(checked)}
-        />
+        {onSelectedChange ? (
+          <Checkbox
+            aria-label={`Select "${plan.summary}"`}
+            checked={selected}
+            onCheckedChange={(checked) => onSelectedChange(checked)}
+          />
+        ) : null}
         <div className="group relative flex min-w-0 flex-1 items-center gap-4 py-4">
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="flex items-start gap-2 sm:items-center">
@@ -51,7 +54,11 @@ export function ApprovalRow({
               </Link>
             </div>
             <div className="text-fg-muted flex flex-wrap items-center gap-2 text-sm">
-              <PlanActorBadge actor={plan.actor} agentNames={agentNames} />
+              <PlanActorBadge
+                actor={plan.actor}
+                agentNames={agentNames}
+                personName={plan.actorName}
+              />
               {plan.destructive ? (
                 <Badge tone="danger">Destructive</Badge>
               ) : null}
@@ -88,7 +95,9 @@ export function ApprovalRow({
             className="text-fg-subtle group-hover:text-fg hidden size-4 shrink-0 transition-colors sm:block"
           />
         </div>
-        <ApproveButton plan={plan} instant size="sm" />
+        {onSelectedChange ? (
+          <ApproveButton plan={plan} instant size="sm" />
+        ) : null}
       </div>
       {open ? (
         <ul

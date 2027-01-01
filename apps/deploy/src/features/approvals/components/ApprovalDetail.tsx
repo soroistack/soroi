@@ -50,7 +50,11 @@ export function ApprovalDetail({ planId }: { planId: string }) {
         {plan.status === "pending" || plan.review?.approved ? (
           <PlanStatusBadge status={plan.status} />
         ) : null}
-        <PlanActorBadge actor={plan.actor} agentNames={agentNames} />
+        <PlanActorBadge
+          actor={plan.actor}
+          agentNames={agentNames}
+          personName={plan.actorName}
+        />
         {plan.destructive ? <Badge tone="danger">Destructive</Badge> : null}
         {plan.paid ? <Badge tone="flare">Paid</Badge> : null}
         <span className="text-fg-muted">

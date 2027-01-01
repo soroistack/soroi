@@ -8,6 +8,7 @@ import {
   Rocket,
   Server,
 } from "lucide-react";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { buttonVariants } from "~/ui/button-variants";
 import { CopyButton } from "~/ui/CopyButton";
 
@@ -174,14 +175,16 @@ export function LaunchResult({ outcome }: { outcome: LaunchOutcome }) {
               this server.
             </p>
           </div>
-          <Link
-            to="/apps/new"
-            search={server ? { serverId: server.id } : {}}
-            className={buttonVariants({ size: "sm", variant: "secondary" })}
-          >
-            New app
-            <ArrowRight />
-          </Link>
+          <ManagersOnly>
+            <Link
+              to="/apps/new"
+              search={server ? { serverId: server.id } : {}}
+              className={buttonVariants({ size: "sm", variant: "secondary" })}
+            >
+              New app
+              <ArrowRight />
+            </Link>
+          </ManagersOnly>
         </section>
       )}
     </div>

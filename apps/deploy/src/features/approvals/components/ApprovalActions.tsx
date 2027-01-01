@@ -1,10 +1,16 @@
-import type { Plan } from "~/features/operations/operations";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { WaitingPlan } from "~/features/approvals/approvals";
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ApproveButton } from "~/features/approvals/components/ApproveButton";
 import { PlanReviewLabel } from "~/features/approvals/components/PlanReviewLabel";
 import { useRunningPlans } from "~/features/approvals/components/use-approval-run";
+import { memberAccess } from "~/features/workspaces/member-access";
+import { canManageWorkspace } from "~/features/workspaces/workspaces";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 
@@ -15,11 +21,16 @@ function message(error: unknown, fallback: string) {
 export function ApprovalActions({
   plan,
 }: {
-  plan: Plan & { reviewerName: string | null };
+  plan: WaitingPlan & { reviewerName: string | null };
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { data: me } = useSuspenseQuery(trpc.workspaces.me.queryOptions());
+  const mayApprove =
+    canManageWorkspace(me.current.role) ||
+    memberAccess(plan.operation, plan) === "run";
+  const own = plan.actor.type !== "system" && plan.actor.userId === me.userId;
   const execute = useMutation(trpc.operations.execute.mutationOptions());
   const reject = useMutation(trpc.operations.reject.mutationOptions());
 
@@ -42,13 +53,40 @@ export function ApprovalActions({
   async function rejectPlan() {
     try {
       await reject.mutateAsync({ planId: plan.id });
-      toast.success("Plan rejected. Nothing changed.");
+      toast.success(
+        mayApprove
+          ? "Plan rejected. Nothing changed."
+          : "Request withdrawn. Nothing changed.",
+      );
     } catch (error) {
       toast.error(message(error, "Reject failed. Try again."));
     }
     await refresh();
   }
 
+  if (!mayApprove) {
+    if (plan.status !== "pending" && plan.status !== "approved") {
+      return <PlanReviewLabel plan={plan} className="text-sm" />;
+    }
+    return (
+      <div className="flex flex-col gap-2 sm:items-end">
+        <p className="text-fg-muted text-sm">
+          {plan.status === "pending"
+            ? "Waits for an owner or admin. Send them the link to this page."
+            : "Approved. An owner or admin can run it."}
+        </p>
+        {own ? (
+          <Button
+            variant="ghost"
+            loading={reject.isPending}
+            onClick={() => void rejectPlan()}
+          >
+            Withdraw request
+          </Button>
+        ) : null}
+      </div>
+    );
+  }
   if (plan.status !== "pending" && !running) {
     return (
       <>

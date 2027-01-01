@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Split keeps shared expenses in groups: people, expenses split four ways (equal, exact, percent, shares), several payers, payments back, balances, a settle-up plan, payment details to settle with (KAA-55), an activity log, CSV out and MCP tools. The phone app lives in `apps/split-mobile`. Do not add currency conversion, receipts, recurring expenses or public share links without a decision in KAA-17.
+Split keeps shared expenses in groups: people, expenses split four ways (equal, exact, percent, shares), several payers, payments back, balances, a settle-up plan, payment details to settle with (KAA-55), an activity log, CSV out and MCP tools. The phone app lives in `apps/split-mobile`. Text pasted from an order or receipt fills the title, amount and note of a new expense (KAA-124, `features/entries/receipt-text.ts`, plain parsing). An expense stores no lines, and the phone app does not have this yet. Do not add currency conversion, stored receipts, recurring expenses or public share links without a decision in KAA-17.
 
 ## Structure
 

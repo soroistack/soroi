@@ -1,10 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Actor } from "~/platform/actor";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { createChannel, openDirect } from "~/features/channels/server/service";
 import { sendMessage } from "~/features/messages/server/service";
 import { signOutApp } from "~/features/mobile/sign-out";
+import { pushDevice } from "~/features/push/server/schema";
 import { db, pool } from "~/platform/db";
 import { appRouter } from "~/platform/root-router";
 
@@ -57,6 +58,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   for (const id of [workspaceId, elsewhere]) {
+    await db.execute(
+      sql`delete from chat.push_device where workspace_id = ${id}`,
+    );
     await db.execute(sql`delete from chat.channel where workspace_id = ${id}`);
     await db.execute(sql`delete from auth.workspaces where id = ${id}`);
   }
@@ -98,6 +102,15 @@ it("counts unread messages only in the workspace of its token", async () => {
     });
   }
   expect(await api.channels.unreadByWorkspace()).toEqual({ [workspaceId]: 1 });
+});
+
+it("stops the notices of this sign-in, also when the app forgot its push token", async () => {
+  const devices = () =>
+    db.select().from(pushDevice).where(eq(pushDevice.userId, mari.userId));
+  await api.push.register({ token: "ExponentPushToken[app-access-1]" });
+  expect(await devices()).toHaveLength(1);
+  await api.push.unregister();
+  expect(await devices()).toEqual([]);
 });
 
 it("ends only its own sign-in when the app signs out", async () => {

@@ -1,4 +1,4 @@
-import type { Plan } from "~/features/operations/operations";
+import type { WaitingPlan } from "~/features/approvals/approvals";
 import type { ButtonProps } from "~/ui/Button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useIsPresent } from "motion/react";
@@ -18,7 +18,7 @@ function message(error: unknown, fallback: string) {
 }
 
 interface ApproveButtonProps {
-  plan: Plan;
+  plan: WaitingPlan;
   // Approves on the first click. Destructive plans always ask first.
   instant?: boolean;
   size?: ButtonProps["size"];

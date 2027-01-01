@@ -11,6 +11,8 @@ import { EmojiPopover } from "~/features/emojis/components/EmojiPopover";
 import { ReactionBar } from "~/features/emojis/components/ReactionBar";
 import { useReaction } from "~/features/emojis/components/use-reaction";
 import { AttachmentList } from "~/features/files/components/AttachmentList";
+import { GifMessage } from "~/features/gifs/components/GifMessage";
+import { gifOf } from "~/features/gifs/gif-message";
 import { useMembers } from "~/features/members/components/use-members";
 import { AuthorAvatar } from "~/features/messages/components/AuthorAvatar";
 import { BotMark } from "~/features/messages/components/BotMark";
@@ -40,6 +42,7 @@ export function MessageItem({
   const react = useReaction(message);
   const pending = message.seq === PENDING_SEQ;
   const mine = message.authorId === session.user.id;
+  const gif = gifOf(message.body);
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries(
@@ -113,7 +116,9 @@ export function MessageItem({
         ) : (
           <>
             {message.call ? <CallCard call={message.call} /> : null}
-            {message.body && !message.call ? (
+            {gif ? (
+              <GifMessage {...gif} />
+            ) : message.body && !message.call ? (
               <MessageBody body={message.body} />
             ) : null}
             {message.editedAt ? (
@@ -149,7 +154,7 @@ export function MessageItem({
               <MessageSquare className="size-4" />
             </Link>
           ) : null}
-          {mine && !message.call ? (
+          {mine && !gif && !message.call ? (
             <button
               type="button"
               aria-label="Edit"

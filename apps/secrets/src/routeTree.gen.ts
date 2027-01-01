@@ -16,6 +16,7 @@ import { Route as MobileRouteImport } from './routes/mobile'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as AppDevicesRouteImport } from './routes/_app.devices'
+import { Route as AppImportRouteImport } from './routes/_app.import'
 import { Route as AppPersonalRouteImport } from './routes/_app.personal'
 import { Route as AppRotateRouteImport } from './routes/_app.rotate'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
@@ -64,6 +65,11 @@ const AppActivityRoute = AppActivityRouteImport.update({
 const AppDevicesRoute = AppDevicesRouteImport.update({
   id: '/devices',
   path: '/devices',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppImportRoute = AppImportRouteImport.update({
+  id: '/import',
+  path: '/import',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPersonalRoute = AppPersonalRouteImport.update({
@@ -149,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/mobile': typeof MobileRoute
   '/activity': typeof AppActivityRoute
   '/devices': typeof AppDevicesRoute
+  '/import': typeof AppImportRoute
   '/personal': typeof AppPersonalRoute
   '/rotate': typeof AppRotateRoute
   '/api/health': typeof ApiHealthRoute
@@ -171,6 +178,7 @@ export interface FileRoutesByTo {
   '/mobile': typeof MobileRoute
   '/activity': typeof AppActivityRoute
   '/devices': typeof AppDevicesRoute
+  '/import': typeof AppImportRoute
   '/personal': typeof AppPersonalRoute
   '/rotate': typeof AppRotateRoute
   '/api/health': typeof ApiHealthRoute
@@ -195,6 +203,7 @@ export interface FileRoutesById {
   '/mobile': typeof MobileRoute
   '/_app/activity': typeof AppActivityRoute
   '/_app/devices': typeof AppDevicesRoute
+  '/_app/import': typeof AppImportRoute
   '/_app/personal': typeof AppPersonalRoute
   '/_app/rotate': typeof AppRotateRoute
   '/api/health': typeof ApiHealthRoute
@@ -221,6 +230,7 @@ export interface FileRouteTypes {
     | '/mobile'
     | '/activity'
     | '/devices'
+    | '/import'
     | '/personal'
     | '/rotate'
     | '/api/health'
@@ -243,6 +253,7 @@ export interface FileRouteTypes {
     | '/mobile'
     | '/activity'
     | '/devices'
+    | '/import'
     | '/personal'
     | '/rotate'
     | '/api/health'
@@ -266,6 +277,7 @@ export interface FileRouteTypes {
     | '/mobile'
     | '/_app/activity'
     | '/_app/devices'
+    | '/_app/import'
     | '/_app/personal'
     | '/_app/rotate'
     | '/api/health'
@@ -347,6 +359,13 @@ declare module '@tanstack/react-router' {
       path: '/devices'
       fullPath: '/devices'
       preLoaderRoute: typeof AppDevicesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/import': {
+      id: '/_app/import'
+      path: '/import'
+      fullPath: '/import'
+      preLoaderRoute: typeof AppImportRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/personal': {
@@ -476,6 +495,7 @@ const AppPProjectIdRouteWithChildren = AppPProjectIdRoute._addFileChildren(
 interface AppRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
   AppDevicesRoute: typeof AppDevicesRoute
+  AppImportRoute: typeof AppImportRoute
   AppPersonalRoute: typeof AppPersonalRoute
   AppRotateRoute: typeof AppRotateRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -487,6 +507,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppActivityRoute: AppActivityRoute,
   AppDevicesRoute: AppDevicesRoute,
+  AppImportRoute: AppImportRoute,
   AppPersonalRoute: AppPersonalRoute,
   AppRotateRoute: AppRotateRoute,
   AppIndexRoute: AppIndexRoute,

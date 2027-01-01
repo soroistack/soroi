@@ -8,7 +8,7 @@ type Api = TRPCOptionsProxy<AppRouter>;
 /** What both spaces answer. The queries of each have their own keys, so their data never mixes in the browser. */
 export type SpaceApi = Pick<
   Api["personal"],
-  "channels" | "members" | "messages" | "emojis" | "calls"
+  "channels" | "members" | "messages" | "emojis" | "calls" | "gifs"
 >;
 
 export function useSpaceApi(): SpaceApi {

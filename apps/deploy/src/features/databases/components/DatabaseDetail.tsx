@@ -21,6 +21,7 @@ import {
   timeAgo,
 } from "~/features/databases/database-status";
 import { findLocation } from "~/features/locations/locations";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { PageHeader } from "~/ui/PageHeader";
@@ -128,7 +129,9 @@ export function DatabaseDetail({
         planId={planId}
         onDone={() => onPlanChange(null)}
       />
-      <OneTimeCredentials database={database} credentials={credentials} />
+      <ManagersOnly>
+        <OneTimeCredentials database={database} credentials={credentials} />
+      </ManagersOnly>
       <SwitchOverCard database={database} />
       <Tabs
         value={tab}

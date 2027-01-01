@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   describePlanActor,
   describeReview,
+  formatCountdown,
   formatPlanCost,
   groupPendingPlans,
   isAgentActor,
@@ -63,6 +64,10 @@ describe("describePlanActor", () => {
     );
     expect(describePlanActor(otherAgent, {})).toBe("An agent via MCP");
   });
+
+  it("names the person who asked", () => {
+    expect(describePlanActor(person, {}, "Jaan Kask")).toBe("Jaan Kask");
+  });
 });
 
 // Plans of the removed in-app assistant stay in the table and must still render.
@@ -116,5 +121,12 @@ describe("formatPlanCost", () => {
     expect(
       formatPlanCost({ monthlyCents: 500, billedSeparately: true }),
     ).toMatch(/\/month \+ billed separately$/);
+  });
+});
+
+describe("formatCountdown", () => {
+  it("shows hours for a request that waits a day", () => {
+    expect(formatCountdown(24 * 60 * 60 * 1000 - 1)).toBe("23 h 59 min");
+    expect(formatCountdown(12 * 60 * 1000 + 4000)).toBe("12:04");
   });
 });

@@ -1,5 +1,7 @@
 import type { Plan, StoredActor } from "~/features/operations/operations";
 
+export type WaitingPlan = Plan & { actorName: string | null };
+
 // How often the approvals list and the nav count check for new plans.
 export const PENDING_REFETCH_MS = 15_000;
 
@@ -44,6 +46,7 @@ export function approvalPath(planId: string) {
 export function describePlanActor(
   actor: StoredActor,
   agentNames: Record<string, string>,
+  personName: string | null = null,
 ) {
   switch (actor.type) {
     case "mcp":
@@ -51,7 +54,7 @@ export function describePlanActor(
     case "assistant":
       return "Assistant";
     case "user":
-      return "A person in Soroi Deploy";
+      return personName ?? "A person in Soroi Deploy";
     case "system":
       return "Soroi Deploy";
   }
@@ -88,10 +91,11 @@ export function describeReview(
   };
 }
 
-// "12:04" for minutes and seconds left. Zero when the time passed.
+// "23 h 59 min" for an hour or more left, else "12:04" in minutes and seconds.
 export function formatCountdown(msLeft: number) {
   const seconds = Math.max(0, Math.floor(msLeft / 1000));
   const minutes = Math.floor(seconds / 60);
+  if (minutes >= 60) return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
   return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
 }
 

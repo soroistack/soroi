@@ -2,9 +2,16 @@ import type { ItemData } from "@soroi/secrets-crypto";
 import type { Unlocked } from "~/features/keys/keys-store";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { passkeysOf } from "@soroi/secrets-crypto";
-import { Button, cn, focusFindField, useFindShortcut } from "@soroi/ui";
+import {
+  Button,
+  buttonVariants,
+  cn,
+  focusFindField,
+  useFindShortcut,
+} from "@soroi/ui";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { KeyRound, Lock, Plus, Search, TimerReset } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { FileUp, KeyRound, Lock, Plus, Search, TimerReset } from "lucide-react";
 import { toast } from "sonner";
 import { ItemForm } from "~/features/items/components/ItemForm";
 import { ItemHistory } from "~/features/items/components/ItemHistory";
@@ -166,6 +173,16 @@ export function VaultItems({
           <Lock />
           Lock
         </Button>
+        {vault.canEdit && !vault.rotateDue ? (
+          <Link
+            to="/import"
+            search={{ vault: vault.id }}
+            className={buttonVariants({ variant: "secondary" })}
+          >
+            <FileUp />
+            Import passwords
+          </Link>
+        ) : null}
         {vault.canEdit && !vault.rotateDue ? (
           <Button variant="secondary" onClick={() => setImporting(true)}>
             <TimerReset />
