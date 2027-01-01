@@ -4,21 +4,16 @@ import {
   parseAmount,
 } from "~/features/money/amount";
 
-// Reads text copied from an order or a receipt (Wolt, Bolt Food, a shop) in Estonian or English.
-// Amounts are in minor units and cover the whole quantity. A discount is negative.
 export type ReceiptLine = { name: string; quantity: number; amount: number };
 export type Receipt = {
   title: string;
   lines: ReceiptLine[];
   total: number | null;
-  // The currency of the text, when it is another one than the group's. A sign like "$" when several have it.
   otherCurrency: string | null;
 };
 
-// "2 x Pizza 8,90" can mean 8,90 together or each. other is the amount for the second reading.
 type Found = ReceiptLine & { other: number };
 
-// In lower case. "$" and "kr" belong to several currencies.
 const SYMBOLS: Record<string, string[]> = {
   "€": ["EUR"],
   "£": ["GBP"],
@@ -33,19 +28,16 @@ const SIGN = `(?:[€£$₴¥]|(?<!\\p{L})(?:zł|Kč|kr|${CURRENCIES.join("|")})
 const GROUPS = "(?<!\\d[.,:]?)(?:\\d{1,3}(?:[ .,]\\d{3})+|\\d+)";
 const NUMBER = `${GROUPS}(?:[.,]\\d{1,2})?(?![.,:]?\\d)`;
 const SIZE = "\\s*(?:%|(?:kg|g|l|ml|cl|dl|mm|cm|m|km)(?!\\p{L}))";
-// Without a currency sign only a number with two decimals is a price, but not "1,50 l" or "18.45.10".
 const CENTS = `${GROUPS}[.,]\\d{2}(?![.,:]?\\d|\\s?${SIGN}|${SIZE})`;
 const PRICE = `(?:${SIGN}\\s?[-−–]?${NUMBER}|${NUMBER}\\s?${SIGN}|${CENTS})`;
 const COUNT = "(?<![\\d.,])\\d+(?:[.,]\\d{1,3})?";
 const UNIT = "(?:\\s*(?:tk|pcs|kg|g|l)(?!\\p{L})\\.?)?";
 const PER = "(?:\\s*/\\s*\\p{L}+)?";
 
-// "1,99 €/kg" is not a price to pay.
 const PRICES = new RegExp(`${PRICE}(?!\\s*/)`, "giu");
 const PRICE_PER_UNIT = new RegExp(`${PRICE}\\s*/\\s*\\p{L}+`, "giu");
 const HAS_SIGN = new RegExp(SIGN, "iu");
 const BY_MEASURE = /\/|\d\s*(?:kg|g|l)(?!\p{L})/iu;
-// "2 x 8,90 €", "0,456 kg x 1,99 €/kg" or "8,90 € x 2".
 const EACH = new RegExp(
   `(?<count>${COUNT})${UNIT}\\s*[x×*]\\s*(?<price>${PRICE})${PER}|(?<price2>${PRICE})${PER}\\s*[x×*]\\s*(?<count2>${COUNT})${UNIT}`,
   "iu",
@@ -59,7 +51,6 @@ const TRAILING_COUNT =
 const ONLY_COUNT =
   /^(?:(?:kogus|qty|quantity):?\s*)?(?:[x×]\s?)?(\d{1,3})\s*(?:x|×|tk\.?|pcs)?$/i;
 
-// These run on lower case text without accents: "Käibemaks" is "kaibemaks".
 const VAT =
   /^(?:(?:sh|sis\w*|incl\w*|of which|millest)\W+|(?:kokku|total|summa)\W+)?(?:\d+\W*%\W*)?(?:km|kaibemaks|vat|tax|sales tax)\b/;
 const ROUNDING = /\b(?:umard\w*|rounding)\b/;
@@ -88,8 +79,6 @@ const clean = (text: string) =>
 
 const hasWord = (text: string) => /\p{L}{2}/u.test(text);
 
-// A separator before three digits groups thousands, because a price has at most two decimals. Only a price
-// per kilo or litre has three, like "1,739 €/l", and no thousands start with a zero.
 function withoutGroups(price: string, currency: string, byMeasure = false) {
   const digits = price.replace(/[^\d.,\s]/g, "").trim();
   const decimals = byMeasure && currencyDigits(currency) > 0;
@@ -102,11 +91,9 @@ function withoutGroups(price: string, currency: string, byMeasure = false) {
 const toMinor = (price: string, currency: string) =>
   parseAmount(withoutGroups(price, currency), currency) ?? 0;
 
-// Both numbers have at most three decimals. Whole thousandths keep a half cent exact, so it rounds up.
 const thousandths = (text: string) =>
   Math.round(Number(text.replace(",", ".")) * 1000);
 
-// The "-" in "Pizza - 9,50" is a dash, so a "-" with a space after it counts only at the start of a line.
 function isNegative(before: string, price: string, after: string) {
   return (
     /[-−–]/.test(price) ||
@@ -136,7 +123,6 @@ function readPrices(line: string, currency: string) {
     together = Math.round((thousandths(counted) * thousandths(price)) / scale);
     text = `${text.slice(0, match.index)}  ${text.slice(match.index + match[0].length)}`;
   }
-  // Next to a date, "18.45" is a time.
   const prices = [...text.matchAll(PRICES)].filter(
     (item) => !dated || HAS_SIGN.test(item[0]),
   );
@@ -157,7 +143,6 @@ function readPrices(line: string, currency: string) {
   const after = text.slice(last.index + last[0].length);
   const amount =
     toMinor(last[0], currency) * (isNegative(before, last[0], after) ? -1 : 1);
-  // Shop receipts end a line with the VAT group: "1,78 A".
   let name = `${before} ${after.replace(/^-?\s*[A-Z*]?\s*$/, "")}`;
   for (const item of prices) name = name.replace(item[0], " ");
   name = name.replace(PRICE_PER_UNIT, " ");
@@ -191,7 +176,6 @@ function otherCurrency(text: string, currency: string) {
   return other;
 }
 
-// Reads a line's amount as a person typed it. Unlike an expense, a line may be below zero.
 export function parseLineAmount(text: string, currency: string) {
   const minus = /^\s*[-−–]/.exec(text)?.[0] ?? "";
   const amount = parseAmount(text.slice(minus.length), currency);
@@ -200,7 +184,6 @@ export function parseLineAmount(text: string, currency: string) {
 
 export function readReceipt(text: string, currency: string): Receipt {
   const lines: Found[] = [];
-  // VAT, rounding and "you saved": mostly information, but sometimes part of the sum.
   const maybe: Found[] = [];
   let total: number | null = null;
   let totalIsPaid = false;
@@ -208,11 +191,9 @@ export function readReceipt(text: string, currency: string): Receipt {
   let itemsAboveTotal = false;
   let title = "";
   let anyPrice = false;
-  // Lines without a price since the last price. In text from a web page the name stands above its price.
   let waiting: string[] = [];
   let waitingCount: number | null = null;
 
-  // No receipt has a line this long, and the patterns are slow on it.
   const rows = text.split(/\r?\n/).filter((row) => row.length <= MAX_LINE);
   for (const raw of rows) {
     const line = raw.replace(/\t/g, "  ").replace(/\s/g, " ").trim();
@@ -222,7 +203,6 @@ export function readReceipt(text: string, currency: string): Receipt {
     if (!found) {
       const count = ONLY_COUNT.exec(line);
       if (count) waitingCount = Number(count[1]);
-      // "+ extra cheese" and "(no onions)" describe an item, they do not name one.
       else if (hasWord(line) && !/^[+(•·]/.test(line)) waiting.push(line);
       continue;
     }
@@ -245,9 +225,7 @@ export function readReceipt(text: string, currency: string): Receipt {
     waitingCount = null;
 
     if (!name) {
-      // "2 x 0,89" below a line that already has its price gives the quantity.
       const previous = lines.at(-1);
-      // A second price can be the one after a discount.
       if (previous && !found.onlyEach) previous.other = found.amount;
       else if (previous?.amount === found.amount) previous.quantity = quantity;
       continue;
@@ -261,7 +239,6 @@ export function readReceipt(text: string, currency: string): Receipt {
       other: found.count === null ? found.amount * quantity : found.other,
     };
     const off = -Math.abs(item.amount);
-    // "Paid 10.00, change 2.50" costs 7.50.
     if (total !== null && totalIsPaid && CHANGE.test(kind)) {
       total -= Math.abs(item.amount);
       totalIsPaid = false;
@@ -276,7 +253,6 @@ export function readReceipt(text: string, currency: string): Receipt {
       total = item.amount;
       totalIsPaid = PAID.test(kind);
     } else if (FEE.test(kind)) lines.push(item);
-    // Below the total come VAT tables and card slips.
     else if (total === null || !itemsAboveTotal) {
       items += 1;
       lines.push(item);

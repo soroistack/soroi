@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseLineAmount, readReceipt } from "~/features/entries/receipt-text";
 
-// The samples are made up after the look of real orders.
 const read = (text: string, currency = "EUR") => {
   const { lines, ...rest } = readReceipt(text, currency);
   return {

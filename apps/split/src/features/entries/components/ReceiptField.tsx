@@ -16,7 +16,6 @@ const noteOf = (rows: Row[]) =>
     .join("; ")
     .slice(0, MAX_NOTE);
 
-// An expense stores no lines. They fill the title, the amount and the note, and check the amount.
 export function ReceiptField({ form }: { form: ExpenseForm }) {
   const { currency } = form.group;
   const money = (minor: number) => formatMoney(minor, currency);
@@ -38,7 +37,6 @@ export function ReceiptField({ form }: { form: ExpenseForm }) {
     setRows(next);
     const total =
       found.total ?? found.lines.reduce((all, line) => all + line.amount, 0);
-    // What an earlier text filled in goes. What the person typed stays.
     const title = found.title.slice(0, 200);
     const amount = total > 0 ? amountText(total, currency) : "";
     if (!form.title.trim() || form.title === filled.title) form.setTitle(title);
@@ -49,7 +47,6 @@ export function ReceiptField({ form }: { form: ExpenseForm }) {
     );
   }
 
-  // The note follows the lines until someone rewrites that part of it.
   function change(next: Row[]) {
     const note = form.note.replace(noteOf(rows), () => noteOf(next));
     form.setNote(next.length ? note : note.replace(/; $/, ""));
