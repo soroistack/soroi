@@ -6,6 +6,7 @@ import { Keyboard, Settings } from "lucide-react";
 import { NewMailButton } from "~/features/compose/components/NewMailButton";
 import { landingShots } from "~/features/landing/landing-shots";
 import { useLiveUpdates } from "~/features/live/use-live-updates";
+import { addressTabs } from "~/features/mailbox/address-tabs";
 import { boxName } from "~/features/mailbox/box-name";
 import { useBox } from "~/features/mailbox/components/use-box";
 import { finishIntro, signOut } from "~/features/session/functions";
@@ -54,7 +55,7 @@ export function AppShell() {
         onSignOut={signOut}
         intro={{
           firstOpen: session.user.firstOpen,
-          home: accounts[0] && `/mail/${accounts[0].box}`,
+          home: `/mail/${boxName(addressTabs(accounts)[0]!.box)}`,
           shot: landingShots.main,
           onDone: finishIntro,
         }}
