@@ -259,7 +259,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     features: [
       ["Apps", "Every push builds and goes live after a health check. The old version serves until then."],
       ["Servers", "Buy one here, or queue a size that is sold out. Many small apps share one server."],
-      ["Databases", "Each app can have its own Postgres. Go back to any minute of the last 14 days."],
+      ["Databases", "Each app can have its own Postgres. A locked copy is made every night and kept for 30 days."],
       ["Domains", "Point a domain at the server and HTTPS comes by itself."],
       ["AI", "Claude plans a change over MCP. You approve what costs money or deletes."],
       ["Security", "Critical vulnerabilities in what you run. Most fixes go on by themselves."],

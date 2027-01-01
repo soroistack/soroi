@@ -16,37 +16,34 @@ const facts = {
     address: "postgres:5432",
     icon: Lock,
     safety:
-      "A copy leaves the server every night. It is locked for 30 days, and nobody can delete it.",
+      "An encrypted copy leaves the server every night. It is locked for 30 days, and nobody can delete it.",
   },
   own: {
     size: "Postgres 17, from 2 CPUs",
     address: "10.0.0.4:5432",
     icon: ShieldCheck,
     safety:
-      "Once a week Deploy restores a backup by itself and checks that the data is there.",
+      "An encrypted copy every night, locked for 30 days. Once a week Deploy restores the newest one by itself and reads every table.",
   },
 };
 
-const DAYS = 14;
-const QUARTERS = 96;
-const QUARTER_MS = 900_000;
-const NOW = Date.UTC(2026, 11, 18, 16, 45);
+const NIGHTS = 30;
+const DAY_MS = 86_400_000;
+const LAST_NIGHT = Date.UTC(2026, 11, 18, 1);
 
-const momentFormat = new Intl.DateTimeFormat("en-GB", {
+const nightFormat = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
   day: "numeric",
   month: "long",
-  hour: "2-digit",
-  minute: "2-digit",
   timeZone: "UTC",
 });
 
 export function DatabaseDemo() {
-  const [place, setPlace] = useState<Place>("shared");
-  const [quartersAgo, setQuartersAgo] = useState(150);
+  const [place, setPlace] = useState<Place>("own");
+  const [nightsAgo, setNightsAgo] = useState(4);
   const [restored, setRestored] = useState<string>();
   const { size, address, icon: Icon, safety } = facts[place];
-  const moment = momentFormat.format(NOW - quartersAgo * QUARTER_MS);
+  const night = nightFormat.format(LAST_NIGHT - nightsAgo * DAY_MS);
 
   return (
     <div className="flex flex-col gap-4">
@@ -72,32 +69,36 @@ export function DatabaseDemo() {
             {safety}
           </p>
         </div>
-        <label className="flex flex-col gap-2 text-sm">
-          Go back to any minute of the last {DAYS} days
-          <input
-            type="range"
-            min={0}
-            max={DAYS * QUARTERS}
-            value={DAYS * QUARTERS - quartersAgo}
-            aria-valuetext={moment}
-            onChange={(event) =>
-              setQuartersAgo(
-                DAYS * QUARTERS - event.currentTarget.valueAsNumber,
-              )
-            }
-            className="accent-ion h-9 w-full cursor-pointer"
-          />
-        </label>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="font-medium">{moment}</span>
-          <Button onClick={() => setRestored(moment)}>Restore a copy</Button>
-        </div>
+        {place === "own" && (
+          <>
+            <label className="flex flex-col gap-2 text-sm">
+              Pick a night from the last {NIGHTS}
+              <input
+                type="range"
+                min={1 - NIGHTS}
+                max={0}
+                value={-nightsAgo}
+                aria-valuetext={night}
+                onChange={(event) =>
+                  setNightsAgo(-event.currentTarget.valueAsNumber)
+                }
+                className="accent-ion h-9 w-full cursor-pointer"
+              />
+            </label>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="font-medium">{night}</span>
+              <Button onClick={() => setRestored(night)}>Restore a copy</Button>
+            </div>
+          </>
+        )}
       </div>
-      <p aria-live="polite" className="text-fg-muted min-h-12 px-1 text-sm">
-        {restored
-          ? `The copy of ${restored} is ready. The live database still runs, so look at it before you switch.`
-          : "A restore makes a copy next to the live database, so nothing gets lost."}
-      </p>
+      {place === "own" && (
+        <p aria-live="polite" className="text-fg-muted min-h-12 px-1 text-sm">
+          {restored
+            ? `The copy of ${restored} is ready. The live database still runs, so look at it before you switch.`
+            : "A restore starts a new database next to the live one, so nothing gets overwritten."}
+        </p>
+      )}
     </div>
   );
 }

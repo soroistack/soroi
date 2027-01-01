@@ -95,7 +95,7 @@ export function Landing() {
               >
                 database hosting
               </Link>
-              . Both are backed up all day. Pick a minute and get it back.
+              . Both get a locked copy every night, kept for 30 days.
             </>
           }
           next={
