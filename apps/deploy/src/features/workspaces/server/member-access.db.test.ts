@@ -470,6 +470,8 @@ describe.skipIf(!databaseUrl)("workspace roles (database)", () => {
     const { workspace, actor, user } = asked;
     const { approvePlan, decidePlans, executePlan } = modules.service;
     const refused = { ok: false, message: MANAGERS_ONLY };
+    const { createdAt, expiresAt } = asked.planned.plan;
+    expect((+expiresAt - +createdAt) / 3_600_000).toBeCloseTo(24, 1);
 
     expect(
       await approvePlan(modules.db, { workspace, user, planId }),

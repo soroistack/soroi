@@ -35,7 +35,11 @@ import {
   recordEvents,
   redactSecrets,
 } from "~/features/audit/server/service";
-import { MAX_BATCH_PLANS, PLAN_TTL_MS } from "~/features/operations/operations";
+import {
+  MAX_BATCH_PLANS,
+  MEMBER_PLAN_TTL_MS,
+  PLAN_TTL_MS,
+} from "~/features/operations/operations";
 import { recordActions } from "~/features/operations/server/action-tracker";
 import { decideApproval } from "~/features/operations/server/approval-policy";
 import {
@@ -294,7 +298,9 @@ export async function planOperation(
         autoApproved: auto,
         approvedAt: auto ? now : null,
         rejectedAt: decision.outcome === "reject" ? now : null,
-        expiresAt: new Date(now.getTime() + PLAN_TTL_MS),
+        expiresAt: new Date(
+          now.getTime() + (access === "ask" ? MEMBER_PLAN_TTL_MS : PLAN_TTL_MS),
+        ),
       })
       .returning();
     if (!row) throw new Error("Operation plan insert returned no row.");
