@@ -81,10 +81,10 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   docs: {
-    title: "See where the page ends",
-    lead: "Write offers, letters and contracts on real A4 pages. Open a Word file, and send one back.",
+    title: "Write offers and contracts",
+    lead: "Type on real A4 pages, in the browser. Open the Word files people send you, and send back Word or PDF.",
     description:
-      "Soroi Docs writes documents on A4 or Letter pages, opens and saves Word files, and prints to PDF.",
+      "Soroi Docs writes offers, letters and contracts on A4 or Letter pages, opens and saves Word files, and prints to PDF.",
     mainAlt: "A two-page offer in Soroi Docs with a heading, a table and a page break",
     features: [
       ["Pages", "A4 or Letter, with the page breaks that print will use."],
@@ -103,10 +103,10 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "It opens Word files, saves .docx and PDF, and keeps your documents on your computer with no account. Connect it to Soroi to see the same documents here.",
   },
   files: {
-    title: "Send a folder, get it back full",
-    lead: "Share a folder with a link. The other side adds their files to it, without an account.",
+    title: "Keep your files in one place",
+    lead: "Put files and whole folders here and open them in any browser. When someone else needs a folder, send a link.",
     description:
-      "Soroi Files stores files and folders, previews them in the browser, and shares them with a link or with people in your workspace.",
+      "Soroi Files keeps your files and folders in one place, opens them in any browser and shares a folder with one link.",
     mainAlt: "My files in Soroi Files with folders, PDFs and a video, and the storage in use",
     features: [
       ["Upload", "Drop files or whole folders. Large files stream straight to storage."],
@@ -117,8 +117,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       ["Agents", "Your own AI agent lists, reads, uploads and shares files over MCP."],
     ],
     detail: {
-      title: "A link that does one job",
-      text: "Share a folder with a view link for a client, or an edit link so they can drop their files in. Turn the link off and it is gone for good.",
+      title: "Share one folder with a link",
+      text: "Give a client a link that opens the folder, or one that lets them add their own files too. Turn the link off and it stops working.",
       alt: "The share dialog of a folder in Soroi Files",
     },
   },
@@ -145,18 +145,18 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "It opens any PDF on your computer to read, mark up and fill in, with no account. Connect it to Soroi to see the same PDFs here.",
   },
   calendar: {
-    title: "Calendars you share on your terms",
-    lead: "Keep several calendars, pick who sees each one, and put your team's calendars next to yours.",
+    title: "See your whole week at once",
+    lead: "Work, home and trips in one calendar, each in its own colour. Add your family's and your team's calendars next to yours.",
     description:
-      "Soroi Calendar keeps your calendars and events, shares each calendar with the people you pick, and shows dated pages from Soroi Notes.",
+      "Soroi Calendar shows work, home and trips in one week, each in its own colour, next to the calendars of your family and your team.",
     mainAlt: "A week in Soroi Calendar with events from three calendars",
     features: [
-      ["Calendars", "Keep work, home and team apart, each in its own colour."],
-      ["Sharing", "Per calendar: who sees the events and who may change them."],
+      ["Calendars", "Keep work, home and trips apart, each in its own colour."],
       ["Others' calendars", "Add a teammate's calendar to your list. Hide it with one click."],
+      ["Repeats and birthdays", "Every series in one list. A birthday needs a name and a date."],
+      ["Sharing", "Per calendar: who sees the events and who may change them."],
       ["Notes", "Pages with a date in Soroi Notes show on their day. Move them or tick them off here."],
       ["Holidays", "The public holidays of your country, kept up to date for you."],
-      ["Repeats and birthdays", "Every series in one list. A birthday needs a name and a date."],
     ],
     detail: {
       title: "The whole month at a glance",
@@ -167,10 +167,10 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "On the desktop it is called Dayglass: a month and the day's events, one click away in your menu bar or waybar. It works with no account. Connect it to Soroi to see and add events in the same calendars.",
   },
   sheets: {
-    title: "Watch the total keep up",
-    lead: "Type what things cost and click the cells to add up. Change a price later, and every sum that needs it is right again.",
+    title: "Add it up in a spreadsheet",
+    lead: "Type your numbers, write a formula and get the total. Open your Excel files here, and work on the same sheet with your team.",
     description:
-      "Soroi Sheets keeps your workspace's spreadsheets: tabs, formulas, CSV files and copy and paste with other spreadsheet apps.",
+      "Soroi Sheets is a spreadsheet for your workspace: formulas, tabs, and Excel and CSV files in and out.",
     mainAlt: "A budget in Soroi Sheets with sums in the last row",
     features: [
       ["Formulas", "SUM, AVERAGE, IF, ROUND and more. References follow when you copy a cell."],
@@ -251,18 +251,18 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   translate: {
-    title: "Say the same in every language",
-    lead: "One sheet for the texts of your app, a column per language. Change one, and the others are marked until someone checks them.",
+    title: "Translate your app in one sheet",
+    lead: "Every text of your app is a row, every language a column. Fill in what is missing, then pull the texts into your code.",
     description:
-      "Soroi Translate keeps an app's texts in one sheet, with history, branches, a command line tool and MCP.",
+      "Soroi Translate keeps the texts of your app in one sheet, a row for each text and a column for each language, and writes them into your code.",
     mainAlt: "The Soroi Translate sheet with a row per text and a column per language",
     features: [
       ["Sheet", "Edit texts in place, then save them together with a message."],
+      ["Command line", "translate pull writes your JSON files, and translate check stops CI when a text is missing."],
+      ["Out of sync", "When one language changes, the others are marked until someone checks them."],
+      ["MCP", "Your AI client reads keys and writes texts as change sets with a reason."],
       ["History", "Every save is a numbered change set. Every text shows its own past, word by word."],
       ["Branches", "Prepare texts for a release on a branch, then merge them into main."],
-      ["Command line", "translate pull writes your JSON files, and translate check stops CI when a text is missing."],
-      ["MCP", "Your AI client reads keys and writes texts as change sets with a reason."],
-      ["Out of sync", "When one language changes, the others are marked until someone checks them."],
     ],
     detail: {
       title: "Who changed it, and why",
@@ -277,11 +277,11 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "Soroi Secrets is a password manager for you, your family and your team. Logins, 2FA codes, keys and notes are encrypted before they leave your browser.",
     mainAlt: "The personal vault in Soroi Secrets with logins, notes and 2FA codes",
     features: [
-      ["Access", "Each person reads or edits only the projects you give them."],
-      ["Revoke", "One click ends all access of a person, and the share links they made."],
-      ["Rotation", "After a revoke, a list shows the secrets that person could see."],
-      ["Kinds", "Logins, API keys, env files and notes."],
-      ["Activity", "Every reveal, copy and export is in the log."],
+      ["Logins", "Press ⌘K, type a name and hit Enter to copy a password."],
+      ["2FA codes", "The six-digit code sits next to the login it belongs to."],
+      ["New passwords", "Generate writes 24 random characters, so nobody has to think one up."],
+      ["Encrypted", "Names, usernames and values are sealed in your browser. We get neither your master password nor your secret key."],
+      ["Shared projects", "Each person reads or edits only the projects you give them. One click ends their access."],
       ["Share links", "Send one secret to someone outside, with a link that ends."],
     ],
     detail: {
@@ -313,17 +313,17 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   posts: {
-    title: "Get every size from one post",
-    lead: "Put it together on an open canvas, in the look of your brand. Then download it for Instagram, Facebook and Google Ads in one zip.",
+    title: "Make posts in your brand's look",
+    lead: "Ask your own AI agent for a few designs, pick one and change it by hand. Then download it in every size for Instagram, Facebook and Google Ads.",
     description:
-      "Soroi Posts makes social posts and ads on an open canvas, with brand design languages, MCP for AI agents and export in every size.",
+      "Soroi Posts makes social posts and ads in the look of your brand. Your own AI agent designs them, you pick one, change it and download every size.",
     mainAlt: "The posts of a bakery in Soroi Posts, each with its picked design",
     features: [
+      ["Designs", "Your own AI agent makes designs and copies over MCP. You pick one."],
       ["Open canvas", "Text, boxes and circles anywhere. No fixed templates."],
-      ["Snapping", "Elements snap to edges, centres and equal gaps. Click a gap to set it."],
-      ["Every size", "Instagram, Facebook and Google Ads sizes from one design. Adjust any size by hand."],
       ["Design languages", "Your brand's colours, fonts, corners, voice and kinds of post in one place."],
-      ["MCP", "Your AI agent makes designs and copies. The app holds no AI keys."],
+      ["Every size", "Instagram, Facebook and Google Ads sizes from one design. Adjust any size by hand."],
+      ["Snapping", "Elements snap to edges, centres and equal gaps. Click a gap to set it."],
       ["Undo", "Undo outlives the page, and it takes back your agent's changes too."],
     ],
     detail: {
@@ -335,10 +335,10 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "A small window for replies. Your own Claude Code finds threads where your brand can help and drafts an answer. You read it, press Enter to see it on the page in Rove, and Enter again to post it.",
   },
   monitor: {
-    title: "What broke, where, and when",
-    lead: "Soroi Monitor checks your sites, catches the errors in your code and gives your customers a status page.",
+    title: "See what broke in your code",
+    lead: "Soroi Monitor collects the errors of all your apps and shows the line that caused each one. It also checks if your sites are up and gives your customers a status page.",
     description:
-      "Soroi Monitor collects errors from your apps, checks your sites on an interval, and shows public status pages with incidents and postmortems.",
+      "Soroi Monitor collects the errors of your apps with the line that caused each one, checks if your sites are up and gives your customers a status page.",
     mainAlt: "The Soroi Monitor inbox of a project with its issues",
     features: [
       ["Issues", "The same error arrives once, with a count and the last time it happened."],
@@ -375,8 +375,8 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     },
   },
   deploy: {
-    title: "Go ahead, push on Friday",
-    lead: "Soroi Deploy builds your app from Git on your own server. The old version serves until the new one is healthy.",
+    title: "Push your code, it goes live",
+    lead: "Connect a Git repo to your own server. Every push builds and runs there, with a domain, HTTPS and a database.",
     description:
       "Soroi Deploy builds your apps from Git and runs them on your own servers, with databases, domains and backups.",
     mainAlt: "Soroi Deploy with two servers, the apps on each one and the latest deploys",
@@ -437,17 +437,17 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "The same channels and direct messages in a window of their own, with a notification for every mention and direct message.",
   },
   support: {
-    title: "They left, your answer follows",
-    lead: "Customers ask in a chat on your site or by e-mail. Your team answers from one inbox, and if the page is closed by then, the answer arrives by e-mail.",
+    title: "Answer customers from one inbox",
+    lead: "They ask in a chat on your site or by e-mail. Your team sees every question in one place and answers there.",
     description:
-      "Soroi Support is a simple customer inbox: a chat widget with one script tag, e-mail in and out, open and closed conversations, assignees and MCP tools for your own agent.",
+      "Soroi Support puts the questions from the chat on your site and from e-mail in one inbox, where your team answers them.",
     mainAlt: "The Soroi Support inbox with open conversations and one customer question",
     features: [
+      ["One team inbox", "Questions from the chat and from e-mail in one list, and who takes each one."],
       ["Chat widget", "One script tag on your site or app. Visitors write without an account."],
-      ["Replies by e-mail", "A visitor who leaves an address gets your answer by e-mail when the chat is closed."],
       ["E-mail in", "Every inbox has its own address. Forward your support address to it."],
-      ["One team inbox", "Open and closed conversations, and who takes each one."],
       ["Live", "New questions and answers show at once, in the inbox and in the widget."],
+      ["Replies by e-mail", "A visitor who leaves an address gets your answer by e-mail when the chat is closed."],
       ["Your agent", "Your own agent reads the questions and answers them over MCP. The app has no AI of its own."],
     ],
     detail: {

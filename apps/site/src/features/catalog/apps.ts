@@ -63,9 +63,9 @@ export const apps: SuiteApp[] = [
     id: "secrets",
     status: statusOf("secrets"),
     name: "Secrets",
-    job: "Passwords and secrets",
+    job: "Passwords",
     summary:
-      "Shared secrets per project. Each person has their own access, and one click takes it away.",
+      "A password manager for you, your family and your team. Logins, 2FA codes, keys and notes, encrypted in your browser.",
     logo: appLogos.secrets,
     accent: "oklch(0.66 0.13 274)",
   },
@@ -75,7 +75,7 @@ export const apps: SuiteApp[] = [
     name: "Calendar",
     job: "Calendars",
     summary:
-      "Several calendars, shared on your terms. Add your team's calendars, and dated Notes pages show on their day.",
+      "Work, home and trips in one calendar. Add the calendars of your family and your team next to yours.",
     logo: appLogos.calendar,
     accent: "oklch(0.7 0.15 320)",
   },
@@ -204,7 +204,7 @@ export const apps: SuiteApp[] = [
     name: "Translate",
     job: "Translations",
     summary:
-      "Your app's texts in every language, with the reason for every change.",
+      "Translate the texts of your app in one sheet, then pull them into your code.",
     logo: appLogos.translate,
     accent: "oklch(0.68 0.12 232)",
   },
