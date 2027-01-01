@@ -1,6 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Mailbox } from "~/features/mailbox/server/schema";
 import type { GoogleAccount } from "~/features/mailbox/server/service";
+import { hostCookieName, readCookie } from "@soroi/suite/browser-lock";
 import { eq } from "drizzle-orm";
 import { forgetAccessToken } from "~/features/google/server/gmail";
 import { googleUrl } from "~/features/google/server/hosts";
@@ -17,7 +18,7 @@ import { env } from "~/platform/env";
 
 const SEND_SCOPE = "https://www.googleapis.com/auth/gmail.send";
 const SCOPES = `openid email profile ${SEND_SCOPE}`;
-const COOKIE = "mail_google";
+const COOKIE = hostCookieName(env.BASE_URL, "mail_google");
 const TIMEOUT = 15_000;
 
 export const googleReady = () =>
@@ -27,7 +28,7 @@ const redirectUri = () => `${env.BASE_URL}/api/google/callback`;
 
 function cookie(value: string, maxAge: number) {
   const secure = env.BASE_URL.startsWith("https:") ? "; Secure" : "";
-  return `${COOKIE}=${value}; Path=/api/google; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
+  return `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
 }
 
 function back(headers: Headers, box: Mailbox, result: string) {
@@ -73,9 +74,7 @@ const same = (a: string, b: string) =>
 
 export async function finishGoogle(request: Request) {
   const query = new URL(request.url).searchParams;
-  const saved = new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`).exec(
-    request.headers.get("cookie") ?? "",
-  )?.[1];
+  const saved = readCookie(request.headers.get("cookie"), COOKIE);
   const [state = "", verifier = "", number = "1"] = saved?.split(".") ?? [];
   const { mailbox: box, headers } = await requestMailbox(
     request,

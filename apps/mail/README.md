@@ -26,6 +26,7 @@ Image: `apps/mail/Dockerfile` (context = repo root), release command `node .outp
 | `BASE_URL`                                 | `https://mail.soroi.dev`                                                                    |
 | `POSTGRES_URL`                             | role `soroi_mail`                                                                           |
 | `AUTH_SECRET`, `SOROI_DOMAIN`              | as in the other apps                                                                        |
+| `MAIL_RELAY_SECRET`                        | the same value as in Soroi Account, not `AUTH_SECRET`. Mail does not start without it.      |
 | `MAIL_ENCRYPTION_KEYS`                     | `openssl rand -base64 32`. A lost key means lost mail: keep a copy in the password manager. |
 | `MAIL_INBOUND_DOMAIN`                      | `in.mail.soroi.dev`                                                                         |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | from the Google project below                                                               |

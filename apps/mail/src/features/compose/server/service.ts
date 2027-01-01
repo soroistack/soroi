@@ -31,7 +31,12 @@ import {
 } from "~/features/inbound/server/parse-mail";
 import { publish } from "~/features/live/server/live-bus";
 import { mailbox } from "~/features/mailbox/server/schema";
-import { googleOf, ownAddresses } from "~/features/mailbox/server/service";
+import {
+  googleOf,
+  ownAddresses,
+  quotaBytes,
+  usedBytes,
+} from "~/features/mailbox/server/service";
 import {
   blobStore,
   getSealed,
@@ -248,6 +253,11 @@ export async function addDraftFile(
     throw new TRPCError({
       code: "PAYLOAD_TOO_LARGE",
       message: "Gmail takes at most 25 MB of attachments in one mail.",
+    });
+  if ((await usedBytes(db, box)) + file.bytes.length > quotaBytes())
+    throw new TRPCError({
+      code: "PAYLOAD_TOO_LARGE",
+      message: "This file does not fit into your mailbox.",
     });
   const id = randomUUID();
   await putSealed(fileKey(box, id), file.bytes);

@@ -18,6 +18,8 @@ import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
 const MAX_BYTES = 50 * 1024 * 1024;
+const MAX_CLIENTS = 100;
+const MAX_CLIENTS_PER_IP = 10;
 
 function refusal(responseCode: number, text: string) {
   return Object.assign(new Error(text), { responseCode });
@@ -63,14 +65,28 @@ export function createReceiver() {
     throw new Error(
       "SMTP_TLS_CERT and SMTP_TLS_KEY are not set. Without them Google would send the mail unencrypted.",
     );
+  const open = new Map<string, number>();
   const server = new SMTPServer({
     name: env.MAIL_INBOUND_DOMAIN,
     banner: "Soroi Mail",
     size: MAX_BYTES,
-    maxClients: 20,
+    maxClients: MAX_CLIENTS,
+    socketTimeout: 30_000,
     disableReverseLookup: true,
     disabledCommands: tls ? ["AUTH"] : ["AUTH", "STARTTLS"],
     ...tls,
+    onConnect({ remoteAddress }, done) {
+      const count = (open.get(remoteAddress) ?? 0) + 1;
+      open.set(remoteAddress, count);
+      if (count > MAX_CLIENTS_PER_IP)
+        return done(refusal(421, "Too many connections"));
+      done();
+    },
+    onClose({ remoteAddress }) {
+      const count = (open.get(remoteAddress) ?? 1) - 1;
+      if (count > 0) open.set(remoteAddress, count);
+      else open.delete(remoteAddress);
+    },
     onRcptTo({ address }, _session, done) {
       recipient(address).then(() => done(), done);
     },

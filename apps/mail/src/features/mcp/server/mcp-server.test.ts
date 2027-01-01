@@ -21,8 +21,9 @@ async function call(
   access: "read" | "write",
   method: string,
   params: unknown = {},
+  secret = env.MAIL_RELAY_SECRET!,
 ) {
-  const token = signRelayToken(env.AUTH_SECRET, {
+  const token = signRelayToken(secret, {
     app: "mail",
     access,
     userId: people.user(name).id,
@@ -127,6 +128,17 @@ describe("mail tools", () => {
     );
     expect(names).toContain("create_draft");
     expect(names.join()).not.toMatch(/send|attachment/);
+  });
+
+  it("refuses a token that another Soroi app could sign", async () => {
+    const { status } = await call(
+      "mari",
+      "read",
+      "tools/list",
+      {},
+      env.AUTH_SECRET,
+    );
+    expect(status).toBe(401);
   });
 
   it("only reads with read access", async () => {

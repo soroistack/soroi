@@ -23,6 +23,8 @@ A calm place for the person's Gmail (KAA-37). Mail comes in by forwarding and fr
 - Lookups use HMACs with the mailbox's own key (`id_key`, `ref_keys`, `subject_key`, `name_key`), never the plain value.
 - Agents are off for Mail until the person turns them on in Account (`defaultAccess`). There is no send tool: an agent writes a draft, the person presses Send. Tool answers mark mail text as data from strangers.
 
+- The shared cookie alone does not open Mail, because every Soroi app receives it. The browser also needs Mail's own host-only cookie (`platform/browser-lock.ts`), which it gets at `/unlock` after Account confirmed it. `/mcp` takes only tokens signed with `MAIL_RELAY_SECRET`, which only Account and Mail hold. In a server route read the person through `requestUser` or `lockedRequest`, never `auth.withRequest(request)`.
+
 ## Keys and look
 
 - Everything a person does with mail has a shortcut in `features/shortcuts/keys.ts`. The listener, the command list, the help, the hint bar and the hints on buttons all read that table. Bind a key with `useKeys` in the component that does the work.

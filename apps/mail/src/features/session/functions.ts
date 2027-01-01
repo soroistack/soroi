@@ -5,7 +5,7 @@ import {
   viewerColor,
 } from "@soroi/suite";
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeaders } from "@tanstack/react-start/server";
+import { getRequest, getRequestHeaders } from "@tanstack/react-start/server";
 import { timeZoneFromCookie } from "~/features/clock/time-zone-cookie";
 import { auth } from "~/platform/auth";
 import { pool } from "~/platform/db";
@@ -22,7 +22,10 @@ function validTimeZone(zone: string | null) {
 
 export const getSession = createServerFn().handler(async () => {
   const user = await auth.user();
-  if (!user) return null;
+  if (!user) {
+    const elsewhere = await auth.withRequest(getRequest()).user();
+    return elsewhere ? ("locked" as const) : null;
+  }
   const current = await auth.workspaces.current();
   const [color, pinnedApps, firstOpen] = await Promise.all([
     viewerColor(auth.workspaces, current?.workspace.id, user.id),
@@ -44,7 +47,10 @@ export const getSession = createServerFn().handler(async () => {
   };
 });
 
-export type SessionData = NonNullable<Awaited<ReturnType<typeof getSession>>>;
+export type SessionData = Exclude<
+  Awaited<ReturnType<typeof getSession>>,
+  "locked" | null
+>;
 
 export const signOut = createServerFn({ method: "POST" }).handler(() =>
   auth.signOut(),
