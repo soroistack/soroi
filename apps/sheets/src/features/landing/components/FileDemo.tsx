@@ -1,4 +1,4 @@
-import type { DemoBook } from "~/features/landing/demo-trip";
+import type { DemoBook } from "~/features/landing/demo-budget";
 import { useRef, useState } from "react";
 import { cn } from "@soroi/ui";
 import { FileSpreadsheet, FileUp } from "lucide-react";
@@ -10,22 +10,21 @@ import { DemoSheet } from "~/features/landing/components/DemoSheet";
 import { DemoWorkbook } from "~/features/landing/components/DemoWorkbook";
 import {
   demoBook,
-  RASMUS_FILE,
-  rasmusBook,
-} from "~/features/landing/demo-trip";
+  OFFER_FILE,
+  offerBook,
+} from "~/features/landing/demo-budget";
 import { formatOf } from "~/features/workbooks/format";
 
 const button =
   "rounded-control inline-flex h-11 cursor-pointer items-center gap-2.5 px-4 text-sm font-semibold transition-colors duration-150";
 
-// Starts with the file of the other family. Opens an Excel, OpenDocument or CSV file of the visitor
 // with the app's own reader. Nothing leaves the browser.
 export function FileDemo() {
   const fileInput = useRef<HTMLInputElement>(null);
   const [opened, setOpened] = useState({
     count: 0,
-    name: RASMUS_FILE,
-    book: rasmusBook,
+    name: OFFER_FILE,
+    book: offerBook,
   });
   const [tabId, setTabId] = useState("0");
   const [error, setError] = useState<string | null>(null);
@@ -64,16 +63,16 @@ export function FileDemo() {
           <FileUp className="text-accent size-4" />
           Open a file of yours
         </button>
-        {opened.name === RASMUS_FILE ? null : (
+        {opened.name === OFFER_FILE ? null : (
           <button
             type="button"
-            onClick={() => show(RASMUS_FILE, rasmusBook)}
+            onClick={() => show(OFFER_FILE, offerBook)}
             className={cn(
               button,
               "text-fg-muted hover:text-fg hover:bg-surface",
             )}
           >
-            Back to {RASMUS_FILE}
+            Back to {OFFER_FILE}
           </button>
         )}
         <input

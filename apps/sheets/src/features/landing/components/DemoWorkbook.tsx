@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { DemoBook } from "~/features/landing/demo-trip";
+import type { DemoBook } from "~/features/landing/demo-budget";
 import { useState } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { demoBackend } from "~/features/landing/demo-workbook";

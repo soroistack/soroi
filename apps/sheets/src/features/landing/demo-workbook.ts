@@ -1,4 +1,4 @@
-import type { DemoBook } from "~/features/landing/demo-trip";
+import type { DemoBook } from "~/features/landing/demo-budget";
 import type { AppRouter } from "~/platform/root-router";
 import { QueryClient } from "@tanstack/react-query";
 import { createTRPCClient } from "@trpc/client";

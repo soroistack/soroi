@@ -20,10 +20,10 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
     <TrailHero
       title={
         <>
-          Watch the <TrailWord>total</TrailWord> keep up
+          Add it up in a <TrailWord>spreadsheet</TrailWord>
         </>
       }
-      lead="Type what things cost and click the cells to add up. Change a price later, and every sum that needs it is right again."
+      lead="Type your numbers, write a formula and get the total. Open your Excel files here, and work on the same sheet with your team."
       signInHref={signInHref}
       shown={["hub"]}
     >
@@ -47,7 +47,7 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
           />
         </div>
       </div>
-      <TrailReplay film={film} again="Count it again" />
+      <TrailReplay film={film} again="Add it up again" />
     </TrailHero>
   );
 }

@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { appLogos, appUrl } from "@soroi/suite";
 import { createEvaluator } from "~/features/formulas/evaluate";
-import { settleBook, TRIP_TITLE } from "~/features/landing/demo-trip";
+import { budgetBook, BUDGET_TITLE } from "~/features/landing/demo-budget";
 import { SharedGrid } from "~/features/shares/components/SharedGrid";
 import { bookOf } from "~/features/workbooks/book";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
-const tab = settleBook.tabs[0]!;
-const values = createEvaluator(bookOf(settleBook.tabs)).tabValues(0);
+const tab = budgetBook.tabs[0]!;
+const values = createEvaluator(bookOf(budgetBook.tabs)).tabValues(0);
 const host = appUrl("sheets", SOROI_DOMAIN).replace(/^https?:\/\//, "");
 
 function newShareId() {
@@ -53,7 +53,7 @@ export function LinkDemo() {
           >
             <div className="flex h-11 items-center gap-3 px-4">
               <img src={appLogos.sheets} alt="" className="size-5 rounded" />
-              <span className="truncate font-medium">{TRIP_TITLE}</span>
+              <span className="truncate font-medium">{BUDGET_TITLE}</span>
               <span className="text-fg-subtle text-caption ml-auto shrink-0">
                 Read only
               </span>

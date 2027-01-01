@@ -29,9 +29,9 @@
 
   .sheets-hub {
     position: absolute;
-    top: calc(108px * var(--zoom));
-    left: calc(524px * var(--zoom));
-    width: calc(160px * var(--zoom));
+    top: calc(136px * var(--zoom));
+    left: calc(648px * var(--zoom));
+    width: calc(140px * var(--zoom));
   }
 
   .sheets-threads {
@@ -182,16 +182,16 @@
 
   #excel {
     --col: 3;
-    --row: 24;
+    --row: 40;
   }
 
   #link {
-    --row: 48;
+    --row: 80;
   }
 
   #changes {
     --col: 3;
-    --row: 96;
+    --row: 120;
   }
 
   .sheets-frame {
@@ -309,14 +309,6 @@
     .sheets-hero {
       --zoom: 1.5;
     }
-  }
-}
-
-/* Outside the layer, because the width of the lead is a utility. The thread of the title goes past
-   the end of the lead. */
-@media (64rem <= width < 80rem) {
-  h1.trail-title + div > p {
-    max-width: 23rem;
   }
 }
 
