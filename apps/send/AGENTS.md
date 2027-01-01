@@ -34,7 +34,7 @@ Send is our own Resend on Amazon SES (KAA-19): apps send e-mail over an API, and
 ## Data rules
 
 - Tables live in the Postgres schema `send` of the shared `soroi` database. Migrations go to `drizzle.__send_migrations`.
-- API keys: only the sha256 is stored. Nothing logs or returns the key after it is made. Revoking a key cancels its waiting e-mails.
+- API keys: only the sha256 is stored. Nothing logs or returns the key after it is made. Revoking a key cancels its waiting e-mails. Deleting the workspace stops its keys and waiting e-mails too.
 - Bodies can hold password reset links. They are deleted after 30 days, MCP tools never return them, and attachments go once SES has the e-mail.
 - `email.status` follows `EVENT_RANK`: a late "delivered" never hides a bounce or complaint.
 - An e-mail goes out at least once. A restart in the middle can send it twice.

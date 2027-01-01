@@ -13,6 +13,7 @@ import { email, emailAttachment } from "~/features/emails/server/schema";
 import { isRevoked } from "~/features/keys/server/service";
 import { mayUseSend } from "~/features/limits/server/allowed-workspaces";
 import { isPaused } from "~/features/limits/server/pause";
+import { workspaceExists } from "~/features/members/server/members";
 import { ses } from "~/features/ses/server/ses";
 import { canRetry } from "~/features/ses/server/ses-error";
 import { suppressedAmong } from "~/features/suppressions/server/service";
@@ -74,6 +75,8 @@ async function fail(db: Db, row: EmailRow, message: string) {
 async function refusal(db: Db, row: EmailRow) {
   if (!mayUseSend(row.workspaceId))
     return "Sending is not open for this workspace.";
+  if (!(await workspaceExists(db, row.workspaceId)))
+    return "The workspace was deleted.";
   if (!(await isConfirmedDomain(db, row.workspaceId, row.fromDomain)))
     return `${row.fromDomain} is not a confirmed domain of this workspace.`;
   if (await isPaused(db, row.workspaceId))
