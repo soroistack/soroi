@@ -12,6 +12,10 @@ license-files = ["LICENSE"]
 requires-python = ">=3.10"
 keywords = ["api", "documentation", "fastapi", "django", "flask"]
 
+[project.urls]
+Homepage = "https://apis.soroi.dev"
+Source = "https://github.com/soroistack/soroi/tree/main/packages/python-apis"
+
 [dependency-groups]
 dev = [
     "django>=6.1; python_version >= '3.12'",

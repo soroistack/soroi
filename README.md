@@ -26,6 +26,9 @@ All your apps, one login: the same people and workspaces in every app, and ⌘K 
 | `packages/auth` | `@soroi/auth`, login and sign-up for all apps |
 | `packages/suite` | `@soroi/suite`, the app list, URLs and logos |
 | `packages/ui` | `@soroi/ui`, the shared theme, primitives and app header |
+| `packages/laravel-apis` | `soroi/laravel-apis` on Packagist, API docs inside a Laravel or Nova app |
+| `packages/node-apis` | `@soroi/apis` on npm, API docs inside a Node app |
+| `packages/python-apis` | `soroi-apis` on PyPI, API docs inside a Python app |
 
 Each app keeps its own `package.json`, lockfile and README for now. Run commands inside the app folder, for example `cd apps/deploy && pnpm dev`. The old names still appear inside the apps until the rebrand.
 
@@ -60,4 +63,6 @@ Production still runs the old repos (Dokkr, Glance, PlainGit). Nothing here depl
 [AGPL-3.0](LICENSE), except the code you put into your own projects, which is MIT:
 
 - `packages/auth`
+- `packages/sdk`
+- `packages/laravel-apis`, `packages/node-apis` and `packages/python-apis`
 - `apps/monitor/sdk` (JavaScript, PHP, Python)

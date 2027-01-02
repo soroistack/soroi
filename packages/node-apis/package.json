@@ -4,7 +4,8 @@
   "description": "API docs inside your own Express, Fastify, Hono, NestJS or Next.js app, read from your code.",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://soroi.dev",
+  "homepage": "https://apis.soroi.dev",
+  "keywords": ["api", "docs", "documentation", "express", "fastify", "hono", "nestjs", "nextjs"],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/soroistack/soroi.git",

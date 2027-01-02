@@ -2,6 +2,7 @@
     "name": "soroi/laravel-apis",
     "description": "API docs inside your Laravel or Nova app, read from its own code.",
     "type": "library",
+    "keywords": ["laravel", "nova", "api", "docs", "documentation"],
     "license": "MIT",
     "homepage": "https://apis.soroi.dev",
     "require": {
