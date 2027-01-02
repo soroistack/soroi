@@ -8,7 +8,7 @@ import {
   parseAddress,
   stripQuotedReply,
 } from "~/features/email/email-text";
-import { fetchReceivedEmail } from "~/features/email/server/mailer";
+import { fetchReceivedEmail, receiving } from "~/features/email/server/mailer";
 import { verifyWebhook } from "~/features/email/server/webhook-signature";
 import { inbox } from "~/features/inbox/server/schema";
 import { db as defaultDb } from "~/platform/db";
@@ -87,16 +87,16 @@ export async function receiveEmail(db: Db, mail: InboundEmail) {
   return saved.conversation.number;
 }
 
-// Resend posts `email.received` with the e-mail's id. The body comes from its API.
+// Soroi Send or Resend posts `email.received` with the e-mail's id. The body comes from its API.
 export async function handleInboundWebhook(
   request: Request,
   db: Db = defaultDb,
 ) {
-  if (!env.RESEND_WEBHOOK_SECRET || !env.RESEND_API_KEY) {
+  if (!receiving) {
     return new Response("E-mail in is not set up.", { status: 503 });
   }
   const body = await request.text();
-  if (!verifyWebhook(env.RESEND_WEBHOOK_SECRET, request.headers, body)) {
+  if (!verifyWebhook(receiving.secret, request.headers, body)) {
     return new Response("Bad signature.", { status: 401 });
   }
   const event = JSON.parse(body) as {
@@ -106,7 +106,7 @@ export async function handleInboundWebhook(
   if (event.type !== "email.received" || !event.data?.email_id) {
     return Response.json({ ignored: true });
   }
-  const received = await fetchReceivedEmail(event.data.email_id);
+  const received = await fetchReceivedEmail(receiving, event.data.email_id);
   const headerFrom = received.headers?.from;
   const number = await receiveEmail(db, {
     // The header keeps the sender's name; the top-level field is the bare address.

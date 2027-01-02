@@ -19,12 +19,17 @@ export const rateWindow = sendSchema.table(
   (table) => [primaryKey({ columns: [table.bucket, table.startedAt] })],
 );
 
-// Holds a workspace that bounced or was reported too often.
-export const senderPause = sendSchema.table("sender_pause", {
-  workspaceId: uuid().primaryKey(),
-  // Null after somebody resumed sending.
-  pausedAt: timestamp({ withTimezone: true }),
-  reason: text().notNull(),
-  // Only e-mails after this moment count for the next pause.
-  countFrom: timestamp({ withTimezone: true }).notNull(),
-});
+// Holds a domain that bounced or was reported too often.
+export const senderPause = sendSchema.table(
+  "sender_pause",
+  {
+    workspaceId: uuid().notNull(),
+    domain: text().notNull(),
+    // Null after somebody resumed sending.
+    pausedAt: timestamp({ withTimezone: true }),
+    reason: text().notNull(),
+    // Only e-mails after this moment count for the next pause.
+    countFrom: timestamp({ withTimezone: true }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.workspaceId, table.domain] })],
+);

@@ -86,4 +86,7 @@ export const localSes: Ses = {
   addDomain: async (name) => identity(name, false),
   readDomain: async (name) => identity(name, true),
   removeDomain: async () => {},
+  readReceived: async () => {
+    throw new Error("The local SES receives no e-mail.");
+  },
 };

@@ -6,7 +6,7 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import { EVENT_TYPES } from "~/features/emails/email-status";
+import { WEBHOOK_EVENTS } from "~/features/webhooks/webhook-events";
 import { sendSchema } from "~/platform/send-schema";
 
 export const webhook = sendSchema.table(
@@ -17,7 +17,7 @@ export const webhook = sendSchema.table(
     url: text().notNull(),
     // Signs every event, so it is stored as is. Only admins see it.
     secret: text().notNull(),
-    events: text({ enum: EVENT_TYPES }).array().notNull(),
+    events: text({ enum: WEBHOOK_EVENTS }).array().notNull(),
     createdBy: uuid().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

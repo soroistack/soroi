@@ -1,4 +1,4 @@
-import type { EventType } from "~/features/emails/email-status";
+import type { WebhookEvent } from "~/features/webhooks/webhook-events";
 import type { Actor } from "~/platform/actor";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
@@ -53,7 +53,7 @@ export type WebhookView = Awaited<ReturnType<typeof listWebhooks>>[number];
 export async function createWebhook(
   db: DbOrTx,
   actor: Actor,
-  input: { url: string; events: EventType[] },
+  input: { url: string; events: WebhookEvent[] },
 ) {
   requireAdmin(actor);
   const problem = receiverUrlProblem(input.url);

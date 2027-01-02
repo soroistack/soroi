@@ -41,13 +41,13 @@ RESEND_API_KEY=snd_...
 
 An app that calls `https://api.resend.com/emails` itself changes that URL to `https://send.soroi.dev/api/emails`.
 
-| Works                                                                              | Does not                                             |
-| ---------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `POST /emails`, `POST /emails/batch`, `GET /emails/:id`, `POST /emails/:id/cancel` | Domains, keys, audiences and broadcasts over the API |
-| `html`, `text`, `cc`, `bcc`, `reply_to`, `headers`, `tags`, `Idempotency-Key`      | Templates and `react` without the SDK                |
-| `attachments` with `content`, up to 15 MB in all                                   | `attachments` with `path`                            |
-| `scheduled_at` as an ISO time                                                      | `scheduled_at` as words ("in 1 hour")                |
-| Webhooks with `svix-*` or `webhook-*` headers                                      | Opens, clicks and received e-mail                    |
+| Works                                                                                                           | Does not                                             |
+| --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `POST /emails`, `POST /emails/batch`, `GET /emails/:id`, `POST /emails/:id/cancel`, `GET /emails/receiving/:id` | Domains, keys, audiences and broadcasts over the API |
+| `html`, `text`, `cc`, `bcc`, `reply_to`, `headers`, `tags`, `Idempotency-Key`                                   | Templates and `react` without the SDK                |
+| `attachments` with `content`, up to 15 MB in all                                                                | `attachments` with `path`                            |
+| `scheduled_at` as an ISO time                                                                                   | `scheduled_at` as words ("in 1 hour")                |
+| Webhooks with `svix-*` or `webhook-*` headers                                                                   | Opens and clicks, attachments of received e-mail     |
 
 Limits, counted in recipients: a key sends to 200 a minute and 5,000 a day, a workspace to 500 a minute and 20,000 a day. Over the limit the API answers 429 with `retry-after`.
 
@@ -84,6 +84,34 @@ aws sns subscribe --topic-arn "$(aws sns create-topic --name soroi-send-events -
 Send confirms the subscription itself. Leave raw message delivery off: raw messages have no signature, so Send refuses them.
 
 5. Add a domain in Send, set its DNS records, press **Send me a test**. Then send to `bounce@simulator.amazonses.com` and `complaint@simulator.amazonses.com` and see both states in the log.
+
+### Receive e-mail
+
+Optional. It needs the steps above and a confirmed domain. `inbox.soroi.dev` is the domain that receives.
+
+1. Add the DNS record `inbox.soroi.dev` MX 10 `inbound-smtp.eu-north-1.amazonaws.com`.
+2. Paste in the same CloudShell:
+
+```sh
+export AWS_REGION=eu-north-1
+domain=inbox.soroi.dev
+account=$(aws sts get-caller-identity --query Account --output text)
+topic=arn:aws:sns:$AWS_REGION:$account:soroi-send-events
+bucket=soroi-send-inbound-$account
+rule=arn:aws:ses:$AWS_REGION:$account:receipt-rule-set/soroi-send:receipt-rule/inbound
+aws s3api create-bucket --bucket $bucket --create-bucket-configuration LocationConstraint=$AWS_REGION
+aws s3api put-bucket-lifecycle-configuration --bucket $bucket --lifecycle-configuration '{"Rules":[{"ID":"week","Status":"Enabled","Filter":{},"Expiration":{"Days":7}}]}'
+aws s3api put-bucket-policy --bucket $bucket --policy '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"ses.amazonaws.com"},"Action":"s3:PutObject","Resource":"arn:aws:s3:::'$bucket'/*","Condition":{"StringEquals":{"AWS:SourceAccount":"'$account'","AWS:SourceArn":"'$rule'"}}}]}'
+aws sns set-topic-attributes --topic-arn $topic --attribute-name Policy --attribute-value '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"ses.amazonaws.com"},"Action":"sns:Publish","Resource":"'$topic'","Condition":{"StringEquals":{"AWS:SourceAccount":"'$account'","AWS:SourceArn":["arn:aws:ses:'$AWS_REGION:$account':configuration-set/soroi-send","'$rule'"]}}}]}'
+aws iam put-user-policy --user-name soroi-send --policy-name inbound --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"s3:GetObject","Resource":"arn:aws:s3:::'$bucket'/*"}]}'
+aws ses create-receipt-rule-set --rule-set-name soroi-send
+sleep 10
+aws ses create-receipt-rule --rule-set-name soroi-send --rule '{"Name":"inbound","Enabled":true,"ScanEnabled":true,"Recipients":["'$domain'"],"Actions":[{"S3Action":{"BucketName":"'$bucket'","TopicArn":"'$topic'"}}]}'
+aws ses set-active-receipt-rule-set --rule-set-name soroi-send
+echo "SES_INBOUND_BUCKET=$bucket"
+```
+
+3. Set `SES_INBOUND_BUCKET` and deploy. The app that gets the mail needs a webhook in Send with the event **Received**.
 
 ## Production
 

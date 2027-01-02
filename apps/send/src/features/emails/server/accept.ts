@@ -82,13 +82,6 @@ export async function acceptEmails(
         "Sending is not open for this workspace yet.",
       );
     }
-    if (await isPaused(tx, workspaceId)) {
-      throw apiError(
-        403,
-        "sending_paused",
-        "Sending is paused because too many e-mails bounced or were reported. An admin can resume it in Soroi Send.",
-      );
-    }
     const domainOf = (input: EmailInput) =>
       parseMailbox(input.from)!.address.split("@")[1]!;
     for (const name of new Set(inputs.map(domainOf))) {
@@ -97,6 +90,13 @@ export async function acceptEmails(
           403,
           "validation_error",
           `The ${name} domain is not confirmed in this workspace. Add it in Soroi Send and set its DNS records.`,
+        );
+      }
+      if (await isPaused(tx, workspaceId, name)) {
+        throw apiError(
+          403,
+          "sending_paused",
+          `Sending from ${name} is paused because too many e-mails bounced or were reported. An admin can resume it in Soroi Send.`,
         );
       }
     }

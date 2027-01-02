@@ -1,10 +1,10 @@
 import { z } from "zod/v4";
-import { EVENT_TYPES } from "~/features/emails/email-status";
 import {
   createWebhook,
   listWebhooks,
   removeWebhook,
 } from "~/features/webhooks/server/service";
+import { WEBHOOK_EVENTS } from "~/features/webhooks/webhook-events";
 import {
   adminProcedure,
   createTRPCRouter,
@@ -17,7 +17,7 @@ export const webhooksRouter = createTRPCRouter({
     .input(
       z.object({
         url: z.string().trim().min(1).max(500),
-        events: z.array(z.enum(EVENT_TYPES)).min(1),
+        events: z.array(z.enum(WEBHOOK_EVENTS)).min(1),
       }),
     )
     .mutation(({ ctx, input }) => createWebhook(ctx.db, ctx.actor, input)),

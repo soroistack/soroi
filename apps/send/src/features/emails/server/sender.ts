@@ -79,8 +79,8 @@ async function refusal(db: Db, row: EmailRow) {
     return "The workspace was deleted.";
   if (!(await isConfirmedDomain(db, row.workspaceId, row.fromDomain)))
     return `${row.fromDomain} is not a confirmed domain of this workspace.`;
-  if (await isPaused(db, row.workspaceId))
-    return "Sending is paused for this workspace.";
+  if (await isPaused(db, row.workspaceId, row.fromDomain))
+    return `Sending from ${row.fromDomain} is paused.`;
   if (row.keyId && (await isRevoked(db, row.keyId)))
     return "The API key was revoked.";
   return null;

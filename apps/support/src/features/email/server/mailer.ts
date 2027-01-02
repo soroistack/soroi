@@ -13,10 +13,29 @@ export type OutgoingEmail = {
 // Tests read the e-mails here instead of sending them.
 export const testOutbox: OutgoingEmail[] = [];
 
+const SEND_EMAILS_URL = `https://send.${env.SOROI_DOMAIN}/api/emails`;
+const RESEND_EMAILS_URL = "https://api.resend.com/emails";
+
 const key = env.SOROI_SEND_KEY || env.RESEND_API_KEY;
-const emailApiUrl = env.SOROI_SEND_KEY
-  ? `https://send.${env.SOROI_DOMAIN}/api/emails`
-  : "https://api.resend.com/emails";
+const emailApiUrl = env.SOROI_SEND_KEY ? SEND_EMAILS_URL : RESEND_EMAILS_URL;
+
+function receivingSetup() {
+  if (env.SOROI_SEND_WEBHOOK_SECRET && env.SOROI_SEND_KEY)
+    return {
+      secret: env.SOROI_SEND_WEBHOOK_SECRET,
+      key: env.SOROI_SEND_KEY,
+      url: SEND_EMAILS_URL,
+    };
+  if (env.RESEND_WEBHOOK_SECRET && env.RESEND_API_KEY)
+    return {
+      secret: env.RESEND_WEBHOOK_SECRET,
+      key: env.RESEND_API_KEY,
+      url: RESEND_EMAILS_URL,
+    };
+  return null;
+}
+
+export const receiving = receivingSetup();
 
 const mode = key
   ? "send"
@@ -74,18 +93,21 @@ export type ReceivedEmail = {
   text: string | null;
   html: string | null;
   message_id: string | null;
-  headers: Record<string, string> | null;
+  headers?: Record<string, string> | null;
 };
 
-// The webhook holds only metadata, so the body comes from Resend's API.
-export async function fetchReceivedEmail(emailId: string) {
+// The webhook holds only metadata, so the body comes from the API.
+export async function fetchReceivedEmail(
+  from: { url: string; key: string },
+  emailId: string,
+) {
   const response = await fetch(
-    `https://api.resend.com/emails/receiving/${encodeURIComponent(emailId)}`,
-    { headers: { authorization: `Bearer ${env.RESEND_API_KEY}` } },
+    `${from.url}/receiving/${encodeURIComponent(emailId)}`,
+    { headers: { authorization: `Bearer ${from.key}` } },
   );
   if (!response.ok) {
     throw new Error(
-      `Resend answered ${response.status} for e-mail ${emailId}: ${await response.text()}`,
+      `${new URL(from.url).host} answered ${response.status} for e-mail ${emailId}: ${await response.text()}`,
     );
   }
   return (await response.json()) as ReceivedEmail;

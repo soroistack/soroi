@@ -8,6 +8,7 @@ import { cancelQueued } from "~/features/emails/server/cancel";
 import { emailInputSchema } from "~/features/emails/server/email-input";
 import { findEmail, messageIdOf } from "~/features/emails/server/service";
 import { findKey } from "~/features/keys/server/service";
+import { findReceived } from "~/features/received/server/service";
 import { sesReady } from "~/features/ses/server/ses";
 import { db as defaultDb } from "~/platform/db";
 import { readBody } from "~/platform/read-body";
@@ -194,6 +195,37 @@ export function handleGet(request: Request, id: string, db: Db = defaultDb) {
         scheduled_at: row.scheduledAt,
         last_event:
           row.status === "queued" && row.scheduledAt ? "scheduled" : row.status,
+      };
+    },
+    db,
+  );
+}
+
+/** GET /api/emails/receiving/<id> */
+export function handleGetReceived(
+  request: Request,
+  id: string,
+  db: Db = defaultDb,
+) {
+  return answer(
+    request,
+    "full",
+    async (key) => {
+      const row = z.uuid().safeParse(id).success
+        ? await findReceived(db, key.workspaceId, id)
+        : null;
+      if (!row) throw notFound();
+      return {
+        object: "email",
+        id: row.id,
+        message_id: row.messageId,
+        from: row.fromHeader,
+        to: row.to,
+        received_for: row.receivedFor,
+        subject: row.subject,
+        html: row.html,
+        text: row.text,
+        created_at: row.createdAt,
       };
     },
     db,

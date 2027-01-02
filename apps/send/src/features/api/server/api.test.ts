@@ -20,7 +20,7 @@ import { email } from "~/features/emails/server/schema";
 import { sendDueEmails } from "~/features/emails/server/sender";
 import { getEmail } from "~/features/emails/server/service";
 import { createKey, revokeKey } from "~/features/keys/server/service";
-import { sendingHealth } from "~/features/limits/server/pause";
+import { isPaused, sendingHealth } from "~/features/limits/server/pause";
 import { LIMITS } from "~/features/limits/server/quota";
 import { rateWindow } from "~/features/limits/server/schema";
 import { dropSender, makeSender } from "~/features/members/server/test-people";
@@ -365,9 +365,8 @@ describe("bounces and complaints", () => {
     expect(await listSuppressions(db, shop.owner, "victim@")).toHaveLength(0);
   });
 
-  it("pauses the workspace when too many recipients bounce, also in one e-mail", async () => {
-    const before = await sendingHealth(db, other.workspaceId);
-    expect(before.pausedAt).toBeNull();
+  it("pauses only the domain whose e-mails bounce too often, also in one e-mail", async () => {
+    expect((await sendingHealth(db, other.workspaceId)).paused).toEqual([]);
     const to = Array.from({ length: 10 }, (_, n) => `gone${n}@example.com`);
     const { body } = await send(
       mail({ from: `x@${other.domainName}`, to }),
@@ -385,6 +384,11 @@ describe("bounces and complaints", () => {
       other.key,
     );
     expect(refused.body.name).toBe("sending_paused");
+    const { paused } = await sendingHealth(db, other.workspaceId);
+    expect(paused.map((item) => item.domain)).toEqual([other.domainName]);
+    expect(await isPaused(db, other.workspaceId, "another.example")).toBe(
+      false,
+    );
     expect((await send(mail())).status).toBe(200);
   });
 });

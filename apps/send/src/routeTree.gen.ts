@@ -27,6 +27,7 @@ import { Route as ApiSesEventsRouteImport } from './routes/api.ses.events'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as ApiEmailsIdIndexRouteImport } from './routes/api.emails.$id.index'
 import { Route as ApiEmailsIdCancelRouteImport } from './routes/api.emails.$id.cancel'
+import { Route as ApiEmailsReceivingIdRouteImport } from './routes/api.emails.receiving.$id'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -117,6 +118,11 @@ const ApiEmailsIdCancelRoute = ApiEmailsIdCancelRouteImport.update({
   path: '/api/emails/$id/cancel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiEmailsReceivingIdRoute = ApiEmailsReceivingIdRouteImport.update({
+  id: '/api/emails/receiving/$id',
+  path: '/api/emails/receiving/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/emails/': typeof AppEmailsIndexRoute
   '/api/emails/': typeof ApiEmailsIndexRoute
   '/api/emails/$id/cancel': typeof ApiEmailsIdCancelRoute
+  '/api/emails/receiving/$id': typeof ApiEmailsReceivingIdRoute
   '/api/emails/$id/': typeof ApiEmailsIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/emails': typeof AppEmailsIndexRoute
   '/api/emails': typeof ApiEmailsIndexRoute
   '/api/emails/$id/cancel': typeof ApiEmailsIdCancelRoute
+  '/api/emails/receiving/$id': typeof ApiEmailsReceivingIdRoute
   '/api/emails/$id': typeof ApiEmailsIdIndexRoute
 }
 export interface FileRoutesById {
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/_app/emails/': typeof AppEmailsIndexRoute
   '/api/emails/': typeof ApiEmailsIndexRoute
   '/api/emails/$id/cancel': typeof ApiEmailsIdCancelRoute
+  '/api/emails/receiving/$id': typeof ApiEmailsReceivingIdRoute
   '/api/emails/$id/': typeof ApiEmailsIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -196,6 +205,7 @@ export interface FileRouteTypes {
     | '/emails/'
     | '/api/emails/'
     | '/api/emails/$id/cancel'
+    | '/api/emails/receiving/$id'
     | '/api/emails/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
     | '/emails'
     | '/api/emails'
     | '/api/emails/$id/cancel'
+    | '/api/emails/receiving/$id'
     | '/api/emails/$id'
   id:
     | '__root__'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/_app/emails/'
     | '/api/emails/'
     | '/api/emails/$id/cancel'
+    | '/api/emails/receiving/$id'
     | '/api/emails/$id/'
   fileRoutesById: FileRoutesById
 }
@@ -248,6 +260,7 @@ export interface RootRouteChildren {
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   ApiEmailsIndexRoute: typeof ApiEmailsIndexRoute
   ApiEmailsIdCancelRoute: typeof ApiEmailsIdCancelRoute
+  ApiEmailsReceivingIdRoute: typeof ApiEmailsReceivingIdRoute
   ApiEmailsIdIndexRoute: typeof ApiEmailsIdIndexRoute
 }
 
@@ -379,6 +392,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiEmailsIdCancelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/emails/receiving/$id': {
+      id: '/api/emails/receiving/$id'
+      path: '/api/emails/receiving/$id'
+      fullPath: '/api/emails/receiving/$id'
+      preLoaderRoute: typeof ApiEmailsReceivingIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -416,6 +436,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   ApiEmailsIndexRoute: ApiEmailsIndexRoute,
   ApiEmailsIdCancelRoute: ApiEmailsIdCancelRoute,
+  ApiEmailsReceivingIdRoute: ApiEmailsReceivingIdRoute,
   ApiEmailsIdIndexRoute: ApiEmailsIdIndexRoute,
 }
 export const routeTree = rootRouteImport

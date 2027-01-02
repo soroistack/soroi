@@ -4,7 +4,7 @@ import { Button, ConfirmButton } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useMoment } from "~/features/clock/use-moment";
-import { STATUS_LABELS } from "~/features/emails/email-status";
+import { WEBHOOK_EVENT_LABELS } from "~/features/webhooks/webhook-events";
 import { useTRPC } from "~/platform/trpc-client";
 import { CodeField } from "~/ui/CodeField";
 
@@ -39,7 +39,7 @@ export function WebhookItem({ hook }: { hook: WebhookView }) {
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="font-mono text-sm break-all">{hook.url}</p>
           <p className="text-caption text-fg-muted">
-            {hook.events.map((type) => STATUS_LABELS[type]).join(", ")}
+            {hook.events.map((type) => WEBHOOK_EVENT_LABELS[type]).join(", ")}
           </p>
           <p className="text-caption text-fg-muted wrap-break-word">
             {hook.latest ? latestText(hook.latest, moment) : "No events yet"}

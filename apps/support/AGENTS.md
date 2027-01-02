@@ -40,7 +40,7 @@ Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. 
 - Out: Soroi Send with `SOROI_SEND_KEY`, or Resend with `RESEND_API_KEY`, from the `EMAIL_FROM` address with the inbox's name. Without a key, production sends nothing and development prints to the console. Tests collect mail in `testOutbox`.
 - A team answer goes by e-mail when the customer wrote by e-mail, or left an address and has no widget open (`isVisitorOnline`, from the open event streams). `In-Reply-To` points at the customer's last e-mail.
 - Every answer has Reply-To `<email_name>+<reply_key>@INBOUND_EMAIL_DOMAIN`. A reply there continues the conversation only when it comes from the conversation's customer; anyone else starts a new one.
-- In: Resend Receiving posts `email.received` to `POST /api/email/inbound`, signed Svix-style with `RESEND_WEBHOOK_SECRET` (`webhook-signature.ts`). The webhook has no body, so `fetchReceivedEmail` reads it from Resend's API. The envelope recipients (`received_for`) come first, so a forwarded support address still finds the inbox. The same Message-ID twice is filed once.
+- In: Soroi Send (`SOROI_SEND_WEBHOOK_SECRET`, and a `SOROI_SEND_KEY` with full access) or Resend (`RESEND_WEBHOOK_SECRET`, `RESEND_API_KEY`) posts `email.received` to `POST /api/email/inbound`, signed Svix-style (`webhook-signature.ts`). The webhook has no body, so `fetchReceivedEmail` reads it from the same API. The envelope recipients (`received_for`) come first, so a forwarded support address still finds the inbox. The same Message-ID twice is filed once.
 - New conversations are e-mailed to `inbox.notify_email` (the person who opened Support first, changeable in Settings).
 
 ## Live updates

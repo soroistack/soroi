@@ -4,7 +4,7 @@ function hmac(key: Buffer | string, data: string) {
   return createHmac("sha256", key).update(data).digest();
 }
 
-const sha256 = (data: string) =>
+export const sha256 = (data: string) =>
   createHash("sha256").update(data).digest("hex");
 
 /** The headers of one AWS request, signed with Signature V4. The URL has no query. */
