@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Campaigns sends newsletters to contacts (KAA-141). The first version has contacts, CSV import, a simple editor, test mails, send now or later, and results. It has no AI of its own. Do not add opens, clicks, A/B tests or automations without a decision in KAA-141.
+Campaigns sends newsletters to contacts (KAA-141). The person's agent designs every mail over MCP. In the app people only change the words, the subject and the preview line, then send. Do not add design settings (colours, fonts, blocks) to the app. It has no AI of its own. Do not add opens, clicks, A/B tests or automations without a decision in KAA-141.
 
 ## Structure
 
@@ -16,6 +16,15 @@ Campaigns sends newsletters to contacts (KAA-141). The first version has contact
 - One React component per `.tsx` file, routes included. Plain functions, no classes.
 - UI code imports only types from `server/`.
 - Page data comes from route loaders and suspense queries. No data fetching in effects.
+
+## The mail
+
+- A campaign is the agent's whole HTML. `prepareMail` checks it and answers with every problem at once, so the agent can fix them in one go. The rules for the agent are in `design-guide.ts`. Change both together.
+- `prepareMail` marks each text with `data-text`. A save from the app names marks and their new words, never HTML of the whole mail. The marks are taken out before a mail is sent or shown to the agent.
+- `{{postal_address}}` and `{{unsubscribe_url}}` must stay in every mail. A save that drops one is refused.
+- Every save names the `revision` it started from. An older one is refused, for the person and for the agent, so nobody overwrites the other.
+- The mail is shown in a sandboxed iframe without scripts. Never put its HTML into the page itself.
+- No MCP tool sends, schedules or changes contacts. Sending is always a click of a person.
 
 ## Who gets mail
 

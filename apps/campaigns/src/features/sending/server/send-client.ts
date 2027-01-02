@@ -1,8 +1,5 @@
 import { z } from "zod/v4";
 
-// The only way out for e-mail: the API of Soroi Send. The idempotency key of a mail is its
-// recipient id, so the same call made twice gives one e-mail.
-
 const TIMEOUT_MS = 20_000;
 
 export type OutgoingMail = {
@@ -11,21 +8,15 @@ export type OutgoingMail = {
   replyTo: string;
   subject: string;
   html: string;
-  text: string;
   headers: Record<string, string>;
   tags: { name: string; value: string }[];
 };
 
 export type PostOutcome =
-  // Send has the mail, now or since an earlier call.
   | { kind: "accepted" }
-  // Too many e-mails. Send took nothing.
   | { kind: "wait"; seconds: number; message: string }
-  // Send refuses the mail to this person.
   | { kind: "bad-mail"; message: string }
-  // Send refuses the workspace: a wrong key, an unconfirmed domain, sending is paused.
   | { kind: "refused"; message: string }
-  // No answer. Send may have the mail.
   | { kind: "unknown"; message: string };
 
 const refusalSchema = z.object({ message: z.string() });
@@ -63,10 +54,8 @@ export function createSendClient(options: { apiKey: string; url: string }) {
             reply_to: mail.replyTo || undefined,
             subject: mail.subject,
             html: mail.html,
-            text: mail.text,
             headers: mail.headers,
             tags: mail.tags,
-            // A restart of Send must not give anybody the mail twice either.
             send_once: true,
           }),
         });
@@ -79,11 +68,14 @@ export function createSendClient(options: { apiKey: string; url: string }) {
       const { status } = response;
       if (status === 200) return { kind: "accepted" };
       const message = await messageOf(response);
-      // The key was used with another body: our mail template changed after the first call.
       if (status === 409) return { kind: "accepted" };
       if (status === 429) {
         const seconds = Number(response.headers.get("retry-after"));
-        return { kind: "wait", seconds: seconds || 60, message };
+        return {
+          kind: "wait",
+          seconds: seconds || 60,
+          message: "Soroi Send is at its limit.",
+        };
       }
       if (status === 422 && message.startsWith("to"))
         return { kind: "bad-mail", message };
@@ -91,7 +83,6 @@ export function createSendClient(options: { apiKey: string; url: string }) {
       return { kind: "unknown", message };
     },
 
-    /** Stops the mail of a key, also when Send never got it. False: it is on its way already. */
     async cancel(key: string) {
       const response = await call("/emails/cancel", {
         method: "POST",
@@ -102,7 +93,6 @@ export function createSendClient(options: { apiKey: string; url: string }) {
         .canceled;
     },
 
-    /** Null when the key can send, read and cancel. Else what is wrong with it. */
     async problem() {
       try {
         const response = await call(

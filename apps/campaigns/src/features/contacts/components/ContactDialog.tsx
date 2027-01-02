@@ -4,8 +4,8 @@ import { Button, ConfirmButton, Modal, TextField } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useMoment } from "~/features/clock/use-moment";
-import { ContactChip } from "~/features/contacts/components/ContactChip";
-import { splitTags } from "~/features/contacts/csv";
+import { CONTACT_LABELS } from "~/features/contacts/contact-status";
+import { splitTags } from "~/features/contacts/read-contacts";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function ContactDialog({
@@ -46,12 +46,12 @@ export function ContactDialog({
         }}
       >
         {contact ? (
-          <div className="text-fg-muted flex flex-wrap items-center gap-2 text-sm">
-            <ContactChip status={contact.status} />
+          <p className="text-fg-muted text-sm">
+            {CONTACT_LABELS[contact.status]}.{" "}
             {contact.consentAt
-              ? `Agreed ${moment(contact.consentAt)}${contact.consentSource ? `, ${contact.consentSource}` : ""}`
+              ? `Agreed ${moment(contact.consentAt)}${contact.consentSource ? `, ${contact.consentSource}` : ""}.`
               : null}
-          </div>
+          </p>
         ) : (
           <TextField
             label="E-mail"

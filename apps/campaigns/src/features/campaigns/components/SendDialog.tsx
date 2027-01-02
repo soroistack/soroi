@@ -1,27 +1,40 @@
+import type { CampaignView } from "~/features/campaigns/server/service";
 import { useState } from "react";
-import { Button, cn, inputClasses, Modal } from "@soroi/ui";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Button, buttonVariants, cn, inputClasses, Modal } from "@soroi/ui";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { TagPicker } from "~/features/campaigns/components/TagPicker";
+import { sendProblem } from "~/features/campaigns/problems";
 import { useTRPC } from "~/platform/trpc-client";
 
+const peopleCount = (count: number) =>
+  `${count} ${count === 1 ? "person" : "people"}`;
+
 export function SendDialog({
-  campaignId,
-  tags,
-  problems,
+  campaign,
   onClose,
 }: {
-  campaignId: string;
-  tags: string[];
-  problems: string[];
+  campaign: Pick<CampaignView, "id" | "revision" | "subject" | "tags">;
   onClose: () => void;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const { data: settings } = useSuspenseQuery(trpc.settings.get.queryOptions());
+  const { data: known = [] } = useQuery(trpc.contacts.tags.queryOptions());
+  const [tags, setTags] = useState(campaign.tags);
   const [isLater, setIsLater] = useState(false);
   const [time, setTime] = useState("");
   const { data: audience } = useQuery({
     ...trpc.contacts.audience.queryOptions({ tags }),
     staleTime: 0,
+    placeholderData: keepPreviousData,
   });
   const schedule = useMutation(
     trpc.campaigns.schedule.mutationOptions({
@@ -32,74 +45,65 @@ export function SendDialog({
       onError: (error) => toast.error(error.message),
     }),
   );
+  const problem = sendProblem(campaign.subject, settings);
 
-  if (problems.length) {
+  if (problem) {
     return (
       <Modal title="Not ready yet" onClose={onClose}>
-        <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm">
-          {problems.map((problem) => (
-            <li key={problem}>{problem}</li>
-          ))}
-        </ul>
-        <Button autoFocus className="self-end" onClick={onClose}>
-          Back to the campaign
-        </Button>
+        <p>{problem}</p>
+        {campaign.subject.trim() ? (
+          <Link
+            to="/settings"
+            className={cn(buttonVariants({ variant: "primary" }), "self-end")}
+          >
+            Open settings
+          </Link>
+        ) : null}
       </Modal>
     );
   }
 
   const people = audience?.mailable ?? 0;
-  const left = [
-    audience?.blocked
-      ? `${audience.blocked} unsubscribed, bounced or reported spam`
-      : "",
-    audience?.noConsent ? `${audience.noConsent} never agreed to get mail` : "",
-  ].filter(Boolean);
+  const leftOut = (audience?.blocked ?? 0) + (audience?.noConsent ?? 0);
   return (
-    <Modal
-      title={
-        audience
-          ? `Send to ${people} ${people === 1 ? "person" : "people"}`
-          : "Send"
-      }
-      onClose={onClose}
-    >
+    <Modal title="Send" onClose={onClose}>
       <form
-        className="flex flex-col gap-5"
+        className="flex flex-col gap-6"
         onSubmit={(event) => {
           event.preventDefault();
           schedule.mutate({
-            id: campaignId,
+            id: campaign.id,
+            revision: campaign.revision,
+            tags,
             at: isLater ? new Date(time) : null,
           });
         }}
       >
-        {left.length ? (
-          <p className="text-fg-muted text-sm">Left out: {left.join(", ")}.</p>
-        ) : null}
-        <fieldset className="flex flex-col gap-3 text-sm">
+        <div className="flex flex-col gap-2">
+          <TagPicker known={known} tags={tags} onChange={setTags} />
+          <p className="text-fg-muted text-sm">
+            {leftOut
+              ? `${peopleCount(leftOut)} left out: unsubscribed, bounced or never agreed.`
+              : "Everybody here agreed to get your mail."}
+          </p>
+        </div>
+        <fieldset className="flex min-h-10 flex-wrap items-center gap-x-6 gap-y-2 text-sm">
           <legend className="sr-only">When</legend>
-          <label className="flex cursor-pointer items-center gap-2.5">
-            <input
-              type="radio"
-              name="when"
-              autoFocus
-              checked={!isLater}
-              onChange={() => setIsLater(false)}
-              className="accent-accent size-4"
-            />
-            Now
-          </label>
-          <label className="flex cursor-pointer items-center gap-2.5">
-            <input
-              type="radio"
-              name="when"
-              checked={isLater}
-              onChange={() => setIsLater(true)}
-              className="accent-accent size-4"
-            />
-            Later
-          </label>
+          {[false, true].map((later) => (
+            <label
+              key={String(later)}
+              className="flex cursor-pointer items-center gap-2"
+            >
+              <input
+                type="radio"
+                name="when"
+                checked={isLater === later}
+                onChange={() => setIsLater(later)}
+                className="accent-accent size-4"
+              />
+              {later ? "Later" : "Now"}
+            </label>
+          ))}
           {isLater ? (
             <input
               type="datetime-local"
@@ -107,18 +111,21 @@ export function SendDialog({
               required
               value={time}
               onChange={(event) => setTime(event.target.value)}
-              className={cn(inputClasses, "h-10 max-w-64")}
+              className={cn(inputClasses, "h-10 w-auto")}
             />
           ) : null}
         </fieldset>
         <Button
           type="submit"
           variant="primary"
+          autoFocus
           className="self-end"
           disabled={!people}
           loading={schedule.isPending}
         >
-          {isLater ? "Schedule" : "Send now"}
+          {people
+            ? `${isLater ? "Schedule for" : "Send to"} ${peopleCount(people)}`
+            : "Nobody to send to"}
         </Button>
       </form>
     </Modal>

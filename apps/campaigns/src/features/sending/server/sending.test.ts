@@ -21,7 +21,6 @@ import {
   createCampaign,
   getCampaign,
   moveCampaign,
-  saveCampaign,
   scheduleCampaign,
   sendTest,
 } from "~/features/campaigns/server/service";
@@ -89,12 +88,13 @@ async function addPeople(count: number) {
   });
 }
 
+const MAIL = `<!doctype html><html><body><h1>Ethiopia Guji is back</h1><p>{{postal_address}} <a href="{{unsubscribe_url}}">Unsubscribe</a></p></body></html>`;
+
 async function draft() {
-  const { id } = await createCampaign(db, actor);
-  await saveCampaign(db, actor, id, {
+  const { id } = await createCampaign(db, actor, {
     subject: "New beans",
     previewText: "",
-    parts: [{ id: "a", kind: "text", text: "Ethiopia Guji is back." }],
+    html: MAIL,
     tags: [],
   });
   return id;
@@ -102,7 +102,7 @@ async function draft() {
 
 async function startCampaign() {
   const id = await draft();
-  await scheduleCampaign(db, actor, id, null);
+  await scheduleCampaign(db, actor, { id, revision: 1, tags: [], at: null });
   return id;
 }
 
@@ -143,7 +143,6 @@ function sendEvent(
   );
 }
 
-// A minute passes, so the next worker may take what the dead one held.
 const leasesRunOut = () =>
   db
     .update(recipient)
@@ -170,7 +169,6 @@ describe("a send that is killed", () => {
       );
     }
 
-    // Takes one person who still waits off the list, while the worker is busy.
     async function somebodyLeaves(how: "unsubscribe" | "bounce") {
       const [row] = await db
         .select()
@@ -188,7 +186,6 @@ describe("a send that is killed", () => {
       }
     }
 
-    // The worst moment: Send has the e-mail, and the worker dies before it hears so.
     fake.beforeAnswer = async (_to, isNew) => {
       const count = fake.sent.length;
       if (isNew && (count === 20 || count === 45))
@@ -234,7 +231,6 @@ describe("a send that is killed", () => {
     expect([...fake.sent].sort()).toEqual(
       everybody.filter((address) => !left.includes(address)).sort(),
     );
-    // Some calls were made twice. Soroi Send turned them into one e-mail.
     expect(fake.posts).toBeGreaterThan(fake.sent.length);
   }, 90_000);
 
@@ -244,7 +240,6 @@ describe("a send that is killed", () => {
     fake.beforeAnswer = async () => {
       throw new Error("The line went dead.");
     };
-    // The answer is lost, then the server stays off for a day.
     fake.refuse = { status: 502, message: "Bad gateway" };
     await runSending(db);
     await db.update(recipient).set({
@@ -273,7 +268,6 @@ describe("leaving", () => {
       .set({ status: "posting" })
       .where(eq(recipient.id, unanswered.id));
 
-    // One presses the link of an earlier campaign, the other the link of this one.
     const [earlier] = await db
       .insert(recipient)
       .values({
@@ -324,7 +318,7 @@ describe("what Soroi Send says", () => {
     await runSending(db);
     expect(await getCampaign(db, actor, id)).toMatchObject({
       status: "sending",
-      note: "200 a minute",
+      note: "Soroi Send is at its limit.",
     });
     fake.refuse = null;
     await runSending(db);

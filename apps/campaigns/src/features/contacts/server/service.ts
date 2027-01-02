@@ -136,7 +136,6 @@ export async function updateContact(
     .set({
       name: input.name.trim(),
       tags: input.tags,
-      // The first consent stays as the proof. It is only added where there is none.
       ...(source
         ? {
             consentSource: sql`case when ${contact.consentAt} is null then ${source} else ${contact.consentSource} end`,
@@ -149,7 +148,6 @@ export async function updateContact(
     );
 }
 
-/** Deletes a contact and stops mail on its way to it. A block on the address stays. */
 export async function removeContact(db: Db, actor: Actor, id: string) {
   const stopped = await db.transaction(async (tx) => {
     const [row] = await tx

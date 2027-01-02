@@ -1,7 +1,6 @@
 import type { CampaignView } from "~/features/campaigns/server/service";
 import { useMoment } from "~/features/clock/use-moment";
 
-/** One line on where the campaign stands. */
 export function StateNote({ campaign }: { campaign: CampaignView }) {
   const moment = useMoment();
   const { status, results, note, holdUntil } = campaign;
@@ -19,5 +18,5 @@ export function StateNote({ campaign }: { campaign: CampaignView }) {
       ? `${moment(campaign.startedAt)}, to ${people}`
       : "",
   };
-  return <p className="text-fg-muted text-sm tabular-nums">{lines[status]}</p>;
+  return lines[status];
 }

@@ -12,10 +12,6 @@ const STOP_TEXT: Record<BlockReason, string> = {
   complained: "Reported spam",
 };
 
-/**
- * Puts an address on the list of the workspace and stops its mail in every campaign, also one
- * that is being sent. Returns the mail that Soroi Send must cancel, for cancelMail.
- */
 export async function blockAddress(
   tx: DbOrTx,
   workspaceId: string,
@@ -29,7 +25,6 @@ export async function blockAddress(
   return stopMail(tx, workspaceId, address, STOP_TEXT[reason]);
 }
 
-/** The person behind an unsubscribe link. The link needs no login: its id cannot be guessed. */
 export async function findUnsubscribe(db: DbOrTx, recipientId: string) {
   const [row] = await db
     .select({

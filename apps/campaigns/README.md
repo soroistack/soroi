@@ -1,10 +1,10 @@
 # Soroi Campaigns
 
-Newsletters for marketing teams: contacts with consent and tags, CSV import, a simple e-mail editor with a phone and desktop preview, test mails, send now or later, and results. Sends through Soroi Send. Runs at campaigns.soroi.dev.
+Newsletters for marketing teams: the person's own agent designs the mail over MCP, people change its words in the app, and then send a test, send now or send later. Contacts have consent and tags and come in from CSV. Sends through Soroi Send. Runs at campaigns.soroi.dev.
 
 ## Local
 
-Start Soroi Send first (`apps/send`), with a mail catcher. In development nothing leaves your machine.
+Start Soroi Send first (`apps/send`), with a mail catcher, the same `AUTH_SECRET` and a confirmed domain in your workspace (its seed makes one). In development nothing leaves your machine.
 
 ```sh
 cp .env.example .env   # set AUTH_SECRET to the suite's local secret
@@ -14,7 +14,7 @@ SEED_WORKSPACE="My workspace" pnpm seed
 pnpm dev               # http://campaigns.soroi.localhost:3295
 ```
 
-Connect it in Settings with a full-access key of Send and a webhook for the events delivered, bounced, complained, suppressed and failed. The seed does it for you with `SEED_SEND_KEY` and `SEED_SEND_SECRET`, which Send's seed prints. Start Send's seed with `SEED_WEBHOOK_URL=http://campaigns.soroi.localhost:3295/api/send/events/<workspace id>`.
+Saving the sender in Settings connects the app to Send. The seed does the same, so Send must be running.
 
 Tests need a database `soroi_campaigns_test`: `createdb soroi_campaigns_test && pnpm db:migrate:test && pnpm test`. One of them kills the sending process four times in the middle of a campaign and checks that nobody gets a mail twice.
 

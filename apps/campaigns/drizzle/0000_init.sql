@@ -14,7 +14,8 @@ CREATE TABLE "campaigns"."campaign" (
 	"workspace_id" uuid NOT NULL,
 	"subject" text DEFAULT '' NOT NULL,
 	"preview_text" text DEFAULT '' NOT NULL,
-	"parts" jsonb NOT NULL,
+	"html" text NOT NULL,
+	"revision" integer DEFAULT 1 NOT NULL,
 	"tags" text[] DEFAULT '{}' NOT NULL,
 	"status" text DEFAULT 'draft' NOT NULL,
 	"scheduled_at" timestamp with time zone,
@@ -59,8 +60,7 @@ CREATE TABLE "campaigns"."sender" (
 	"from_name" text DEFAULT '' NOT NULL,
 	"from_address" text DEFAULT '' NOT NULL,
 	"reply_to" text DEFAULT '' NOT NULL,
-	"postal_address" text DEFAULT '' NOT NULL,
-	"accent" text DEFAULT '#1f6f54' NOT NULL
+	"postal_address" text DEFAULT '' NOT NULL
 );
 --> statement-breakpoint
 ALTER TABLE "campaigns"."recipient" ADD CONSTRAINT "recipient_campaign_id_campaign_id_fk" FOREIGN KEY ("campaign_id") REFERENCES "campaigns"."campaign"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

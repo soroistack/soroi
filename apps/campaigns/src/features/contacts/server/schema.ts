@@ -6,13 +6,10 @@ export const contact = campaignsSchema.table(
   {
     id: uuid().primaryKey().defaultRandom(),
     workspaceId: uuid().notNull(),
-    // Lower case.
     address: text().notNull(),
     name: text().notNull().default(""),
     tags: text().array().notNull().default([]),
-    // Without a date the person never agreed, and gets no mail.
     consentAt: timestamp({ withTimezone: true }),
-    // Where they agreed, like "Sign-up form in the shop".
     consentSource: text().notNull().default(""),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

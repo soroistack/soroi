@@ -1,5 +1,5 @@
 {
-  "id": "a9f886ab-9918-463b-bc31-d34097c0486e",
+  "id": "47f967b6-ef0b-4515-bde7-028fddc7e349",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -89,11 +89,18 @@
           "notNull": true,
           "default": "''"
         },
-        "parts": {
-          "name": "parts",
-          "type": "jsonb",
+        "html": {
+          "name": "html",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
         },
         "tags": {
           "name": "tags",
@@ -489,13 +496,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "''"
-        },
-        "accent": {
-          "name": "accent",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'#1f6f54'"
         }
       },
       "indexes": {},

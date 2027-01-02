@@ -35,7 +35,6 @@ const t = initTRPC.context<TRPCContext>().create({
 export const createTRPCRouter = t.router;
 export const publicProcedure = t.procedure;
 
-// The tRPC route runs inside a TanStack Start request, so the auth adapter reads its cookie.
 export const userProcedure = publicProcedure.use(async ({ next }) => {
   const user = await auth.user();
   if (!user) {

@@ -1,54 +1,44 @@
 import { z } from "zod/v4";
 import { RESULT_GROUP_NAMES } from "~/features/campaigns/campaign-status";
-import { contentPartSchema } from "~/features/campaigns/content";
+import { oneLine } from "~/features/campaigns/one-line";
 import {
-  createCampaign,
+  changeDraft,
   getCampaign,
   listCampaigns,
   listRecipients,
   moveCampaign,
   removeDraft,
-  saveCampaign,
   scheduleCampaign,
   sendTest,
 } from "~/features/campaigns/server/service";
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
 
 const id = z.object({ id: z.uuid() });
-const oneLine = (max: number) =>
-  z
-    .string()
-    .max(max)
-    .refine((value) => !/\p{Cc}/u.test(value), "Line breaks do not fit here.");
+const seen = id.extend({ revision: z.number().int() });
+const tags = z.array(z.string().max(40)).max(50);
 
 export const campaignsRouter = createTRPCRouter({
   list: memberProcedure.query(({ ctx }) => listCampaigns(ctx.db, ctx.actor)),
   get: memberProcedure
     .input(id)
     .query(({ ctx, input }) => getCampaign(ctx.db, ctx.actor, input.id)),
-  create: memberProcedure.mutation(({ ctx }) =>
-    createCampaign(ctx.db, ctx.actor),
-  ),
   save: memberProcedure
     .input(
-      id.extend({
-        subject: oneLine(300),
-        previewText: oneLine(300),
-        parts: z.array(contentPartSchema).max(100),
-        tags: z.array(z.string().max(40)).max(50),
+      seen.extend({
+        subject: oneLine.optional(),
+        previewText: oneLine.optional(),
+        texts: z.record(z.string(), z.string().max(20_000)).optional(),
       }),
     )
-    .mutation(({ ctx, input: { id: campaignId, ...content } }) =>
-      saveCampaign(ctx.db, ctx.actor, campaignId, content),
+    .mutation(({ ctx, input: { id: campaignId, revision, ...change } }) =>
+      changeDraft(ctx.db, ctx.actor, campaignId, revision, change),
     ),
   remove: memberProcedure
     .input(id)
     .mutation(({ ctx, input }) => removeDraft(ctx.db, ctx.actor, input.id)),
   schedule: memberProcedure
-    .input(id.extend({ at: z.date().nullable() }))
-    .mutation(({ ctx, input }) =>
-      scheduleCampaign(ctx.db, ctx.actor, input.id, input.at),
-    ),
+    .input(seen.extend({ tags, at: z.date().nullable() }))
+    .mutation(({ ctx, input }) => scheduleCampaign(ctx.db, ctx.actor, input)),
   move: memberProcedure
     .input(id.extend({ move: z.enum(["unschedule", "pause", "resume"]) }))
     .mutation(({ ctx, input }) =>

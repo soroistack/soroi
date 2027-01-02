@@ -12,9 +12,7 @@ export function CampaignPage() {
   const { data: campaign } = useSuspenseQuery({
     ...trpc.campaigns.get.queryOptions({ id: campaignId }),
     refetchInterval: ({ state: { data } }) =>
-      data && (data.results.underway || data.status === "scheduled")
-        ? 2_000
-        : false,
+      data && (data.status !== "sent" || data.results.underway) ? 3_000 : false,
   });
   return campaign.status === "draft" ? (
     <EditorPage key={campaign.id} campaign={campaign} />

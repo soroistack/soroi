@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 import type { QueryClient } from "@tanstack/react-query";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { AppRouter } from "~/platform/root-router";
@@ -19,7 +18,6 @@ export const Route = createRootRouteWithContext<{
     scripts: [suiteRuntimeScript()],
     links: [
       { rel: "stylesheet", href: appCss },
-      // The Latin fonts load with the page, so text does not reflow when they swap in.
       ...[displayFont, sansFont, monoFont].map((href) => ({
         rel: "preload",
         href,

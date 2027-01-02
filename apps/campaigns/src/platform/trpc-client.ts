@@ -17,7 +17,6 @@ export const trpcClient = createTRPCClient<AppRouter>({
       url: `${getBaseUrl()}/api/trpc`,
       headers() {
         const headers = new Headers();
-        // During SSR the loader calls the API itself, so it passes the visitor's session cookie on.
         const cookie = getIncomingHeaders().get("cookie");
         if (cookie) headers.set("cookie", cookie);
         return headers;

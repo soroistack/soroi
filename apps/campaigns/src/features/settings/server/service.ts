@@ -7,6 +7,10 @@ import { normalizeAddress } from "~/features/contacts/address";
 import { createSendClient } from "~/features/sending/server/send-client";
 import { decrypt, encrypt } from "~/features/settings/server/encryption";
 import { sender } from "~/features/settings/server/schema";
+import {
+  confirmedDomains,
+  connectToSend,
+} from "~/features/settings/server/send-account";
 import { requireAdmin } from "~/platform/actor";
 import { env } from "~/platform/env";
 
@@ -18,17 +22,14 @@ export async function findSender(db: DbOrTx, workspaceId: string) {
   return row ?? null;
 }
 
-/** The sender as the pages see it. The secrets never leave the server. */
 export async function getSettings(db: DbOrTx, actor: Actor) {
   const row = await findSender(db, actor.workspaceId);
   return {
     connected: Boolean(row?.sendKey && row.webhookSecret),
-    eventsUrl: `${env.BASE_URL}/api/send/events/${actor.workspaceId}`,
     fromName: row?.fromName ?? "",
     fromAddress: row?.fromAddress ?? "",
     replyTo: row?.replyTo ?? "",
     postalAddress: row?.postalAddress ?? "",
-    accent: row?.accent ?? "#1f6f54",
   };
 }
 
@@ -42,31 +43,11 @@ export function sendClientOf(row: SenderRow | null) {
   });
 }
 
-export async function connectSend(
-  db: DbOrTx,
-  actor: Actor,
-  input: { apiKey: string; webhookSecret: string },
-) {
-  requireAdmin(actor);
-  const apiKey = input.apiKey.trim();
-  const problem = await createSendClient({
-    apiKey,
-    url: env.SEND_API_URL,
-  }).problem();
-  if (problem) {
-    throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: `Soroi Send says: ${problem}`,
-    });
-  }
-  const secrets = {
-    sendKey: encrypt(apiKey),
-    webhookSecret: encrypt(input.webhookSecret.trim()),
-  };
-  await db
-    .insert(sender)
-    .values({ workspaceId: actor.workspaceId, ...secrets })
-    .onConflictDoUpdate({ target: sender.workspaceId, set: secrets });
+async function connection(actor: Actor, row: SenderRow | null) {
+  const client = sendClientOf(row);
+  if (row?.webhookSecret && client && !(await client.problem())) return {};
+  const { key, webhookSecret } = await connectToSend(actor);
+  return { sendKey: encrypt(key), webhookSecret: encrypt(webhookSecret) };
 }
 
 export async function saveSender(
@@ -77,19 +58,24 @@ export async function saveSender(
     fromAddress: string;
     replyTo: string;
     postalAddress: string;
-    accent: string;
   },
 ) {
   requireAdmin(actor);
+  const refuse = (message: string) =>
+    new TRPCError({ code: "BAD_REQUEST", message });
   const fromAddress = normalizeAddress(input.fromAddress);
   const replyTo = input.replyTo.trim() ? normalizeAddress(input.replyTo) : "";
-  if (!fromAddress || replyTo === null) {
-    throw new TRPCError({
-      code: "BAD_REQUEST",
-      message: "Give an e-mail address, like uudised@example.com.",
-    });
-  }
-  const values = { ...input, fromAddress, replyTo };
+  if (!fromAddress || replyTo === null)
+    throw refuse("Give an e-mail address, like news@example.com.");
+  const domain = fromAddress.split("@")[1]!;
+  if (!(await confirmedDomains(actor)).includes(domain))
+    throw refuse(`Add ${domain} to Soroi Send and confirm it there first.`);
+  const values = {
+    ...input,
+    fromAddress,
+    replyTo,
+    ...(await connection(actor, await findSender(db, actor.workspaceId))),
+  };
   await db
     .insert(sender)
     .values({ workspaceId: actor.workspaceId, ...values })

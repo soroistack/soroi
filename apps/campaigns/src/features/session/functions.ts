@@ -1,5 +1,9 @@
-import { readPinnedApps, viewerColor } from "@soroi/suite";
-// Server functions. Pages import them. In the browser, the TanStack Start compiler turns each body into an RPC call.
+import {
+  markAppOpened,
+  readFirstOpen,
+  readPinnedApps,
+  viewerColor,
+} from "@soroi/suite";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { timeZoneFromCookie } from "~/features/clock/time-zone-cookie";
@@ -16,8 +20,6 @@ function validTimeZone(zone: string | null) {
     return "UTC";
   }
 }
-
-// The guard of every signed-in page. Null means signed out.
 export const getSession = createServerFn().handler(async () => {
   const user = await auth.user();
   if (!user) return null;
@@ -25,9 +27,10 @@ export const getSession = createServerFn().handler(async () => {
     auth.workspaces.current(),
     auth.workspaces.list(),
   ]);
-  const [color, pinnedApps] = await Promise.all([
+  const [color, pinnedApps, firstOpen] = await Promise.all([
     viewerColor(auth.workspaces, current?.workspace.id, user.id),
     readPinnedApps(pool, user.id),
+    readFirstOpen(pool, user.id, "campaigns"),
   ]);
   return {
     user: {
@@ -36,11 +39,11 @@ export const getSession = createServerFn().handler(async () => {
       name: user.name,
       color,
       pinnedApps,
+      firstOpen,
     },
     workspace: current?.workspace ?? null,
     role: current?.role ?? null,
     isAdmin: isAdminRole(current?.role),
-    // Server and browser format times in this zone, so the first page matches after hydration.
     timeZone: validTimeZone(
       timeZoneFromCookie(getRequestHeaders().get("cookie")),
     ),
@@ -54,11 +57,16 @@ export const signOut = createServerFn({ method: "POST" }).handler(() =>
   auth.signOut(),
 );
 
+export const finishIntro = createServerFn({ method: "POST" }).handler(
+  async () => {
+    const user = await auth.user();
+    if (user) await markAppOpened(pool, user.id, "campaigns");
+  },
+);
+
 export const switchWorkspace = createServerFn({ method: "POST" })
   .validator((data: { workspaceId: string }) => data)
   .handler(({ data }) => auth.workspaces.switch(data));
-
-// The switcher opens the home page afterwards: a campaign of the old workspace does not exist in the new one.
 export function openWorkspace(workspaceId: string) {
   return switchWorkspace({ data: { workspaceId } });
 }

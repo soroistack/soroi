@@ -26,7 +26,6 @@ const eventSchema = z.object({
   }),
 });
 
-/** Checks the signature of Standard Webhooks: base64 HMAC-SHA256 of "id.timestamp.body". */
 function isSigned(headers: Headers, body: string, secret: string) {
   const timestamp = headers.get("webhook-timestamp") ?? "";
   if (Math.abs(Date.now() / 1000 - Number(timestamp)) > MAX_AGE_SECONDS)
@@ -44,7 +43,6 @@ function isSigned(headers: Headers, body: string, secret: string) {
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
-// Events come in any order. A later "delivered" never hides a bounce or a spam report.
 const BEFORE: Partial<Record<RecipientStatus, RecipientStatus[]>> = {
   failed: ["posting", "accepted", "canceling"],
   skipped: ["posting", "accepted", "canceling"],
@@ -60,10 +58,6 @@ const BEFORE: Partial<Record<RecipientStatus, RecipientStatus[]>> = {
   ],
 };
 
-/**
- * Counts one event of Soroi Send. A hard bounce or a spam report blocks the address, also when
- * it was about another e-mail of the workspace, like a receipt.
- */
 export async function applySendEvent(
   db: Db,
   workspaceId: string,
@@ -109,7 +103,6 @@ export async function applySendEvent(
   }
 }
 
-/** POST /api/send/events/<workspace id>, the webhook of Soroi Send. */
 export async function handleSendEvent(
   request: Request,
   workspaceId: string,

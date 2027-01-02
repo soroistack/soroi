@@ -1,16 +1,15 @@
 import type { RecipientStatus } from "~/features/campaigns/campaign-status";
-import type { ContentPart } from "~/features/campaigns/content";
 import type { Actor } from "~/platform/actor";
 import { blockAddress } from "~/features/blocks/server/service";
+import { prepareMail } from "~/features/campaigns/server/mail-html";
 import { campaign, recipient } from "~/features/campaigns/server/schema";
 import { contact } from "~/features/contacts/server/schema";
-import { connectSend, saveSender } from "~/features/settings/server/service";
+import { saveSender } from "~/features/settings/server/service";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
-// Demo contacts and campaigns for local work, in the workspace of SEED_WORKSPACE (default "Acme").
-// It deletes that workspace's Campaigns data first. SEED_SEND_KEY and SEED_SEND_SECRET connect
-// it to a running local Soroi Send; Send's own seed prints both.
+import { autumnMail, gujiMail, holidayMail, wholesaleMail } from "./seed-mails";
+
 if (env.APP_ENV === "production") throw new Error("Never seed production.");
 
 const workspaceName = process.env.SEED_WORKSPACE ?? "Acme";
@@ -51,7 +50,6 @@ const plain = (value: string) =>
     .normalize("NFD")
     .replaceAll(/[^a-z]/g, "");
 
-// Every address ends with .test, so no demo mail can reach a person.
 const people = Array.from({ length: 214 }, (_, index) => {
   const given = first[index % first.length]!;
   const family = last[(index * 5 + Math.floor(index / 28)) % last.length]!;
@@ -76,7 +74,6 @@ const people = Array.from({ length: 214 }, (_, index) => {
     createdAt: ago(12 + index * 2.3),
   };
 });
-// Send in development answers these with a made-up bounce or complaint.
 for (const [index, address] of [
   [31, "bounce@endine-too.test"],
   [77, "complaint@kodupost.test"],
@@ -93,29 +90,13 @@ await saveSender(db, owner, {
   fromName: "Kask & Tamm Coffee",
   fromAddress: "uudised@kaskjatamm.test",
   replyTo: "tere@kaskjatamm.test",
-  postalAddress: "Kask & Tamm OÜ\nTelliskivi 60a, 10412 Tallinn",
-  accent: "#1f6f54",
+  postalAddress: "Kask & Tamm OÜ, Telliskivi 60a, 10412 Tallinn",
 });
-const { SEED_SEND_KEY, SEED_SEND_SECRET } = process.env;
-if (SEED_SEND_KEY && SEED_SEND_SECRET)
-  await connectSend(db, owner, {
-    apiKey: SEED_SEND_KEY,
-    webhookSecret: SEED_SEND_SECRET,
-  });
-
-type Part = ContentPart extends infer P
-  ? P extends { id: string }
-    ? Omit<P, "id">
-    : never
-  : never;
-const parts = (...items: Part[]) =>
-  items.map((item) => ({ ...item, id: crypto.randomUUID() }) as ContentPart);
-
 const gone = [people[20]!.address, people[63]!.address, people[142]!.address];
 
 async function past(
   about: { subject: string; previewText: string; tags: string[]; days: number },
-  content: ContentPart[],
+  html: string,
 ) {
   const startedAt = ago(about.days);
   const finishedAt = new Date(startedAt.getTime() + 94_000);
@@ -127,7 +108,7 @@ async function past(
       subject: about.subject,
       previewText: about.previewText,
       tags: about.tags,
-      parts: content,
+      html: prepareMail(html),
       status: "sent",
       startedAt,
       finishedAt,
@@ -169,18 +150,7 @@ await past(
     tags: [],
     days: 58,
   },
-  parts(
-    { kind: "heading", text: "Our autumn roast is here" },
-    {
-      kind: "text",
-      text: "We blended beans from Huila and Sidamo for the dark evenings. It tastes of plum and cocoa.",
-    },
-    {
-      kind: "button",
-      label: "See the autumn roast",
-      url: "https://kaskjatamm.test/sygis",
-    },
-  ),
+  autumnMail,
 );
 await past(
   {
@@ -189,13 +159,7 @@ await past(
     tags: ["cafe"],
     days: 26,
   },
-  parts(
-    { kind: "heading", text: "Wholesale prices from December" },
-    {
-      kind: "text",
-      text: "Green coffee costs more this year. From 1 December a kilo of House espresso is **17.40 €** for cafes, up from 16.20 €.\n\nOrders until 30 November keep the old price.",
-    },
-  ),
+  wholesaleMail,
 );
 for (const address of gone)
   await blockAddress(db, workspaceId, address, "unsubscribed");
@@ -204,18 +168,12 @@ await db.insert(campaign).values([
   {
     workspaceId,
     createdBy: owner.userId,
-    subject: "Closed for the holidays, orders until 22 January",
-    previewText: "",
+    subject: "Closed for a week, orders until 22 January",
+    previewText: "Subscriptions come three days early",
     tags: ["subscription"],
-    parts: parts(
-      { kind: "heading", text: "We rest for a week in January" },
-      {
-        kind: "text",
-        text: "The roastery is closed from 23 to 30 January. Order by the 22nd and your beans leave before the break.",
-      },
-    ),
+    html: prepareMail(holidayMail),
     status: "scheduled",
-    scheduledAt: new Date(Date.now() + 24 * DAY),
+    scheduledAt: new Date(Date.now() + 14 * DAY),
   },
   {
     workspaceId,
@@ -223,24 +181,7 @@ await db.insert(campaign).values([
     subject: "New beans from Guji, and a tasting on Saturday",
     previewText: "Peach, jasmine, and eight free seats",
     tags: [],
-    parts: parts(
-      { kind: "heading", text: "Guji is back on the shelf" },
-      {
-        kind: "text",
-        text: "The new harvest from Guji in Ethiopia arrived on Tuesday. We roast it light, so the peach and jasmine stay. A 250 g bag is **11.90 €**.",
-      },
-      {
-        kind: "button",
-        label: "Order Guji",
-        url: "https://kaskjatamm.test/pood/guji",
-      },
-      { kind: "line" },
-      { kind: "heading", text: "Taste it with us" },
-      {
-        kind: "text",
-        text: "Saturday at 11.00 in the Telliskivi shop. We brew three coffees next to each other. There are eight seats and it costs nothing. [Save your seat](https://kaskjatamm.test/degusteerimine).",
-      },
-    ),
+    html: prepareMail(gujiMail),
   },
 ]);
 

@@ -1,7 +1,5 @@
 import { z } from "zod/v4";
 
-// The env schemas. Pure: `env.ts` is the only module that passes `process.env` in.
-
 const appEnv = z
   .enum(["development", "test", "production"])
   .default("development");
@@ -22,10 +20,8 @@ export const serverEnvSchema = z.object({
   PORT: z.string().optional(),
   POSTGRES_URL: z.string().startsWith("postgres"),
   AUTH_SECRET: z.string().min(32),
-  // Every app runs on a subdomain of this domain and shares the session cookie.
   SOROI_DOMAIN: z.string().default("soroi.localhost"),
   DEV_LOGIN: z.string().optional(),
-  // The API of Soroi Send. Campaigns has no other way to send e-mail.
   SEND_API_URL: z.url().default("https://send.soroi.dev/api"),
 });
 

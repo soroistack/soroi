@@ -1,6 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useIsAdmin } from "~/features/session/use-is-admin";
-import { SendConnection } from "~/features/settings/components/SendConnection";
 import { SenderForm } from "~/features/settings/components/SenderForm";
 import { useTRPC } from "~/platform/trpc-client";
 import { EmptyNote } from "~/ui/EmptyNote";
@@ -11,17 +10,11 @@ export function SettingsPage() {
   const isAdmin = useIsAdmin();
   const { data: settings } = useSuspenseQuery(trpc.settings.get.queryOptions());
   return (
-    <Page title="Settings">
+    <Page title="Who your mail comes from">
       {isAdmin ? (
-        <>
-          <SenderForm settings={settings} />
-          <SendConnection settings={settings} />
-        </>
+        <SenderForm settings={settings} />
       ) : (
-        <EmptyNote>
-          An owner or admin of the workspace sets the sender and the connection
-          to Soroi Send.
-        </EmptyNote>
+        <EmptyNote>Only an owner or admin can change this.</EmptyNote>
       )}
     </Page>
   );

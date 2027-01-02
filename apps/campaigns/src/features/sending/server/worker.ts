@@ -16,10 +16,6 @@ const BATCH = 20;
 const CHUNK = 5_000;
 const RETRY_SECONDS = 10;
 
-/**
- * Starts the campaigns whose time has come: writes down everybody they go to, in one step.
- * A person who unsubscribes afterwards is found in this list, see stopMail.
- */
 async function startDue(db: Db) {
   const due = await db
     .select({ id: campaign.id })
@@ -38,7 +34,6 @@ async function startDue(db: Db) {
         .where(and(eq(campaign.id, id), eq(campaign.status, "scheduled")))
         .returning();
       if (!row) return;
-      // Nobody can unsubscribe between reading the contacts and saving the list.
       await tx.execute(sql`lock table ${block} in share mode`);
       const people = await mailable(tx, row.workspaceId, row.tags);
       for (let at = 0; at < people.length; at += CHUNK) {
@@ -71,13 +66,7 @@ async function retryCancels(db: Db) {
   );
 }
 
-/**
- * Takes people out of the line for one minute. A row that is still "posting" after that was cut
- * off by a restart: nobody knows if Soroi Send got it, so it is posted again with the same
- * idempotency key, and Send answers with the mail it has.
- */
 async function claim(db: Db) {
-  // After a day Send has forgotten the key, and a second call could be a second mail.
   await db
     .update(recipient)
     .set({
@@ -130,8 +119,6 @@ async function claim(db: Db) {
     .returning();
 }
 
-// Every write below holds only while the row is still "posting". A person who left in the
-// meantime is "canceling", and stays that.
 const stillPosting = (row: RecipientRow) =>
   and(eq(recipient.id, row.id), eq(recipient.status, "posting"));
 
@@ -173,7 +160,6 @@ async function postOne(
   mailing: CampaignRow,
   from: SenderRow | null,
 ) {
-  // Send may have the mail. The row stays "posting" and keeps its age, see KEY_HOURS.
   const askAgain = () =>
     db
       .update(recipient)
@@ -181,7 +167,6 @@ async function postOne(
         leaseUntil: sql`now() + ${`${RETRY_SECONDS} seconds`}::interval`,
       })
       .where(stillPosting(row));
-  // Send took nothing now. Only when this was the first call is it sure that Send has nothing.
   const notTaken = () =>
     row.tries > 1
       ? askAgain()
@@ -251,7 +236,6 @@ async function finishDone(db: Db) {
     );
 }
 
-/** One round of the worker. Everything it needs to go on is in the database, so it can die anywhere. */
 export async function runSending(db: Db) {
   let count = 0;
   do {

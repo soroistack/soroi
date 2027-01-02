@@ -5,7 +5,6 @@ import { db } from "~/platform/db";
 
 export const TEST_LINK = "test";
 
-/** What the unsubscribe page shows. No login: people come here from their inbox. */
 export const getUnsubscribe = createServerFn()
   .validator((id: string) => id)
   .handler(async ({ data: id }) => {
@@ -16,7 +15,6 @@ export const getUnsubscribe = createServerFn()
     return {
       state: row.blockId ? ("done" as const) : ("ask" as const),
       fromName: row.fromName,
-      // A forwarded mail must not tell the whole address to somebody else.
       address: row.address.replace(/^(.)[^@]*/, "$1***"),
     };
   });

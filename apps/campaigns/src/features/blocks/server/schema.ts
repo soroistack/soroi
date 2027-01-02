@@ -2,8 +2,6 @@ import { text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { BLOCK_REASONS } from "~/features/blocks/block-reason";
 import { campaignsSchema } from "~/platform/campaigns-schema";
 
-// Addresses that never get marketing mail again. The list is apart from the contacts, so a deleted
-// contact or a new import cannot bring anybody back.
 export const block = campaignsSchema.table(
   "block",
   {

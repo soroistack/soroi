@@ -1,19 +1,13 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
-/**
- * Test-only: Soroi Send as Campaigns sees it, with its rules for idempotency keys. `sent` holds
- * one address per e-mail that went out. An e-mail waits in the queue until `flush`.
- */
 export async function startFakeSend() {
   const calls = new Map<string, { body: string; to: string; state: string }>();
   const fake = {
     sent: [] as string[],
     posts: 0,
-    // Runs after Send took an e-mail and before it answers. False: the answer never comes.
     beforeAnswer: async (_to: string, _isNew: boolean): Promise<boolean> =>
       true,
-    // Answers every post with this instead, like { status: 429, message: "..." }.
     refuse: null as { status: number; message: string } | null,
     holdQueue: false,
     flush() {

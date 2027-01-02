@@ -6,8 +6,6 @@ import {
 } from "node:crypto";
 import { env } from "~/platform/env";
 
-// The Send key can read and cancel every e-mail of the workspace, so a copy of the database must
-// not be enough to use it.
 const key = Buffer.from(
   hkdfSync("sha256", env.AUTH_SECRET, "", "soroi-campaigns-settings", 32),
 );

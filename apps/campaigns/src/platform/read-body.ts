@@ -1,4 +1,3 @@
-/** The body as text, or null once it is over the limit. The rest is never read. */
 export async function readBody(request: Request, maxBytes: number) {
   const chunks: Uint8Array[] = [];
   let size = 0;

@@ -3,13 +3,8 @@ import { and, eq, inArray, lt, sql } from "drizzle-orm";
 import { recipient } from "~/features/campaigns/server/schema";
 import { findSender, sendClientOf } from "~/features/settings/server/service";
 
-// Soroi Send forgets an idempotency key after 24 hours. Before that a second call is harmless.
 export const KEY_HOURS = 23;
 
-/**
- * Stops every mail that did not reach the address yet, in all campaigns. Mail that Soroi Send may
- * have becomes "canceling". Call cancelMail with the result after the transaction.
- */
 export async function stopMail(
   tx: DbOrTx,
   workspaceId: string,
@@ -34,13 +29,8 @@ export async function stopMail(
   return rows.filter((row) => row.status === "canceling").map((row) => row.id);
 }
 
-/**
- * Takes stopped mail out of the queue of Soroi Send. What fails here is tried again by the
- * worker, so nothing depends on this call going through.
- */
 export async function cancelMail(db: Db, ids: string[]) {
   if (!ids.length) return;
-  // Too old to ask for: the mail left Send's queue long ago.
   await db
     .update(recipient)
     .set({ status: "accepted", reason: "" })

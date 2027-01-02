@@ -1,13 +1,16 @@
 import type { ResultGroup } from "~/features/campaigns/campaign-status";
-import type { ContentPart } from "~/features/campaigns/content";
 import type { Actor } from "~/platform/actor";
-import type { DbOrTx } from "~/platform/db";
+import type { Db, DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { block } from "~/features/blocks/server/schema";
 import { RESULT_GROUPS } from "~/features/campaigns/campaign-status";
-import { sendProblems } from "~/features/campaigns/problems";
+import { sendProblem } from "~/features/campaigns/problems";
 import { campaignMail } from "~/features/campaigns/server/mail";
+import {
+  changeTexts,
+  prepareMail,
+} from "~/features/campaigns/server/mail-html";
 import { campaign, recipient } from "~/features/campaigns/server/schema";
 import { normalizeAddress } from "~/features/contacts/address";
 import { countAudience } from "~/features/contacts/server/audience";
@@ -23,6 +26,15 @@ const PEOPLE_LIMIT = 200;
 const refuse = (message: string) =>
   new TRPCError({ code: "BAD_REQUEST", message });
 
+const noSuchCampaign = () =>
+  new TRPCError({ code: "NOT_FOUND", message: "No such campaign." });
+
+const changedMeanwhile = () =>
+  new TRPCError({
+    code: "CONFLICT",
+    message: "The mail has changed since you read it. Read it again first.",
+  });
+
 const countIn = (group: ResultGroup) =>
   sql<number>`count(*) filter (where ${inArray(recipient.status, [...RESULT_GROUPS[group].statuses])})::int`;
 
@@ -32,7 +44,7 @@ const counts = {
   underway: countIn("underway"),
   bounced: countIn("bounced"),
   unsent: countIn("unsent"),
-  complained: sql<number>`count(*) filter (where ${recipient.status} = 'complained')::int`,
+  complained: countIn("complained"),
   unsubscribed: sql<number>`count(${recipient.unsubscribedAt})::int`,
 };
 
@@ -70,9 +82,7 @@ async function findCampaign(db: DbOrTx, actor: Actor, id: string) {
     .where(
       and(eq(campaign.id, id), eq(campaign.workspaceId, actor.workspaceId)),
     );
-  if (!row) {
-    throw new TRPCError({ code: "NOT_FOUND", message: "No such campaign." });
-  }
+  if (!row) throw noSuchCampaign();
   return row;
 }
 
@@ -86,7 +96,8 @@ export async function getCampaign(db: DbOrTx, actor: Actor, id: string) {
     id: row.id,
     subject: row.subject,
     previewText: row.previewText,
-    parts: row.parts,
+    html: row.html,
+    revision: row.revision,
     tags: row.tags,
     status: row.status,
     scheduledAt: row.scheduledAt,
@@ -101,45 +112,70 @@ export async function getCampaign(db: DbOrTx, actor: Actor, id: string) {
 
 export type CampaignView = Awaited<ReturnType<typeof getCampaign>>;
 
-export async function createCampaign(db: DbOrTx, actor: Actor) {
-  const [row] = await db
-    .insert(campaign)
-    .values({
-      workspaceId: actor.workspaceId,
-      createdBy: actor.userId,
-      parts: [
-        { id: "heading", kind: "heading", text: "" },
-        { id: "text", kind: "text", text: "" },
-      ],
-    })
-    .returning({ id: campaign.id });
-  return row!;
-}
-
-/** Changes a draft. Once a campaign is scheduled or sent, everybody gets the same mail. */
-export async function saveCampaign(
+export async function createCampaign(
   db: DbOrTx,
   actor: Actor,
-  id: string,
   input: {
     subject: string;
     previewText: string;
-    parts: ContentPart[];
+    html: string;
     tags: string[];
   },
 ) {
   const [row] = await db
-    .update(campaign)
-    .set({ ...input, updatedAt: new Date() })
-    .where(
-      and(
-        eq(campaign.id, id),
-        eq(campaign.workspaceId, actor.workspaceId),
-        eq(campaign.status, "draft"),
-      ),
-    )
-    .returning({ id: campaign.id });
-  if (!row) throw refuse("Only a draft can be changed.");
+    .insert(campaign)
+    .values({
+      ...input,
+      html: prepareMail(input.html),
+      workspaceId: actor.workspaceId,
+      createdBy: actor.userId,
+    })
+    .returning({ id: campaign.id, revision: campaign.revision });
+  return row!;
+}
+
+export async function changeDraft(
+  db: Db,
+  actor: Actor,
+  id: string,
+  revision: number,
+  change: {
+    subject?: string;
+    previewText?: string;
+    tags?: string[];
+    html?: string;
+    texts?: Record<string, string>;
+  },
+) {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .select()
+      .from(campaign)
+      .where(
+        and(eq(campaign.id, id), eq(campaign.workspaceId, actor.workspaceId)),
+      )
+      .for("update");
+    if (!row) throw noSuchCampaign();
+    if (row.status !== "draft") throw refuse("Only a draft can be changed.");
+    if (row.revision !== revision) throw changedMeanwhile();
+    const { html, texts, ...fields } = change;
+    const [changed] = await tx
+      .update(campaign)
+      .set({
+        ...fields,
+        ...(html ? { html: prepareMail(html) } : {}),
+        ...(texts ? { html: changeTexts(row.html, texts) } : {}),
+        revision: row.revision + 1,
+        updatedAt: new Date(),
+      })
+      .where(eq(campaign.id, row.id))
+      .returning({
+        html: campaign.html,
+        revision: campaign.revision,
+        tags: campaign.tags,
+      });
+    return changed!;
+  });
 }
 
 export async function removeDraft(db: DbOrTx, actor: Actor, id: string) {
@@ -156,33 +192,38 @@ export async function removeDraft(db: DbOrTx, actor: Actor, id: string) {
   if (!row) throw refuse("Only a draft can be deleted.");
 }
 
-/** Hands a draft to the worker, which starts it at that time. Null means now. */
 export async function scheduleCampaign(
   db: DbOrTx,
   actor: Actor,
-  id: string,
-  at: Date | null,
+  input: { id: string; revision: number; tags: string[]; at: Date | null },
 ) {
-  const row = await findCampaign(db, actor, id);
-  const [problem] = sendProblems(row, await getSettings(db, actor));
+  const { revision, tags, at } = input;
+  const row = await findCampaign(db, actor, input.id);
+  const problem = sendProblem(row.subject, await getSettings(db, actor));
   if (problem) throw refuse(problem);
   if (at && at.getTime() < Date.now()) throw refuse("That time has passed.");
-  const { mailable } = await countAudience(db, actor.workspaceId, row.tags);
+  const { mailable } = await countAudience(db, actor.workspaceId, tags);
   if (!mailable) throw refuse("Nobody in this group gets mail.");
   const [changed] = await db
     .update(campaign)
     .set({
       status: "scheduled",
+      tags,
       scheduledAt: at ?? new Date(),
       updatedAt: new Date(),
     })
-    .where(and(eq(campaign.id, row.id), eq(campaign.status, "draft")))
+    .where(
+      and(
+        eq(campaign.id, row.id),
+        eq(campaign.status, "draft"),
+        eq(campaign.revision, revision),
+      ),
+    )
     .returning({ id: campaign.id });
-  if (!changed) throw refuse("It is scheduled or sent already.");
+  if (!changed) throw changedMeanwhile();
 }
 
 const MOVES = {
-  // Back to a draft.
   unschedule: { from: "scheduled", to: "draft" },
   pause: { from: "sending", to: "paused" },
   resume: { from: "paused", to: "sending" },
@@ -215,7 +256,6 @@ export async function moveCampaign(
   if (!row) throw refuse("The campaign has moved on. Reload the page.");
 }
 
-/** Sends the draft to one address, now. It does not count in any result. */
 export async function sendTest(
   db: DbOrTx,
   actor: Actor,
@@ -224,9 +264,8 @@ export async function sendTest(
   const row = await findCampaign(db, actor, input.id);
   const sender = await findSender(db, actor.workspaceId);
   const client = sendClientOf(sender);
-  if (!client || !sender?.fromAddress)
-    throw refuse("Connect Soroi Send and set the sender in Settings first.");
-  if (!row.subject.trim()) throw refuse("Write a subject first.");
+  const problem = sendProblem(row.subject, await getSettings(db, actor));
+  if (!client || !sender || problem) throw refuse(problem ?? "");
   const to = normalizeAddress(input.to);
   if (!to) throw refuse("Give one e-mail address, like mari@example.com.");
   if (to !== input.ownAddress.toLowerCase()) {
@@ -249,37 +288,34 @@ export async function listRecipients(
   input: { id: string; group?: ResultGroup | "unsubscribed"; query?: string },
 ) {
   const text = input.query?.trim().toLowerCase();
-  return (
-    db
-      .select({
-        id: recipient.id,
-        address: recipient.address,
-        status: recipient.status,
-        reason: recipient.reason,
-        unsubscribedAt: recipient.unsubscribedAt,
-      })
-      .from(recipient)
-      .where(
-        and(
-          eq(recipient.campaignId, input.id),
-          eq(recipient.workspaceId, actor.workspaceId),
-          input.group === "unsubscribed"
-            ? sql`${recipient.unsubscribedAt} is not null`
-            : input.group
-              ? inArray(recipient.status, [
-                  ...RESULT_GROUPS[input.group].statuses,
-                ])
-              : undefined,
-          text ? sql`position(${text} in ${recipient.address}) > 0` : undefined,
-        ),
-      )
-      // The people whose mail did not arrive come first.
-      .orderBy(
-        desc(inArray(recipient.status, ["bounced", "complained", "failed"])),
-        asc(recipient.address),
-      )
-      .limit(PEOPLE_LIMIT)
-  );
+  return db
+    .select({
+      id: recipient.id,
+      address: recipient.address,
+      status: recipient.status,
+      reason: recipient.reason,
+      unsubscribedAt: recipient.unsubscribedAt,
+    })
+    .from(recipient)
+    .where(
+      and(
+        eq(recipient.campaignId, input.id),
+        eq(recipient.workspaceId, actor.workspaceId),
+        input.group === "unsubscribed"
+          ? sql`${recipient.unsubscribedAt} is not null`
+          : input.group
+            ? inArray(recipient.status, [
+                ...RESULT_GROUPS[input.group].statuses,
+              ])
+            : undefined,
+        text ? sql`position(${text} in ${recipient.address}) > 0` : undefined,
+      ),
+    )
+    .orderBy(
+      desc(inArray(recipient.status, ["bounced", "complained", "failed"])),
+      asc(recipient.address),
+    )
+    .limit(PEOPLE_LIMIT);
 }
 
 export type RecipientItem = Awaited<ReturnType<typeof listRecipients>>[number];

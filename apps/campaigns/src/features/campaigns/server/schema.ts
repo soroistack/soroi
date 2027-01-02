@@ -1,8 +1,6 @@
-import type { ContentPart } from "~/features/campaigns/content";
 import {
   index,
   integer,
-  jsonb,
   text,
   timestamp,
   unique,
@@ -20,18 +18,15 @@ export const campaign = campaignsSchema.table(
     id: uuid().primaryKey().defaultRandom(),
     workspaceId: uuid().notNull(),
     subject: text().notNull().default(""),
-    // The line that inboxes show after the subject.
     previewText: text().notNull().default(""),
-    parts: jsonb().$type<ContentPart[]>().notNull(),
-    // People with one of these tags. Empty: everybody.
+    html: text().notNull(),
+    revision: integer().notNull().default(1),
     tags: text().array().notNull().default([]),
     status: text({ enum: CAMPAIGN_STATUSES }).notNull().default("draft"),
     scheduledAt: timestamp({ withTimezone: true }),
     startedAt: timestamp({ withTimezone: true }),
     finishedAt: timestamp({ withTimezone: true }),
-    // Soroi Send asked to wait, or does not answer. The campaign goes on by itself.
     holdUntil: timestamp({ withTimezone: true }),
-    // Why it waits or was paused. Empty when a person paused it.
     note: text().notNull().default(""),
     createdBy: uuid().notNull(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -42,8 +37,6 @@ export const campaign = campaignsSchema.table(
   ],
 );
 
-// Everybody a campaign goes to, written once when it starts. The id is the idempotency key at
-// Soroi Send and the unsubscribe link, so it never changes.
 export const recipient = campaignsSchema.table(
   "recipient",
   {
@@ -54,12 +47,9 @@ export const recipient = campaignsSchema.table(
     workspaceId: uuid().notNull(),
     address: text().notNull(),
     status: text({ enum: RECIPIENT_STATUSES }).notNull().default("waiting"),
-    // Why it bounced, failed or was skipped.
     reason: text().notNull().default(""),
-    // Calls to Send since the row last waited. Above 1 an earlier answer got lost.
     tries: integer().notNull().default(0),
     postedAt: timestamp({ withTimezone: true }),
-    // Another worker may take the row after this moment.
     leaseUntil: timestamp({ withTimezone: true }),
     unsubscribedAt: timestamp({ withTimezone: true }),
   },

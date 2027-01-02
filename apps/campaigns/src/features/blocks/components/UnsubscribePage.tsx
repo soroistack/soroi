@@ -1,7 +1,6 @@
 import type { UnsubscribeView } from "~/features/blocks/functions";
 import { Button } from "@soroi/ui";
 
-/** Works without JavaScript: the button posts a plain form to the same address. */
 export function UnsubscribePage({ view }: { view: UnsubscribeView }) {
   const text = {
     ask: {

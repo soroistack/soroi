@@ -2,7 +2,6 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 
-// The release command of the image. It migrates only this app's own schema.
 const pool = new pg.Pool({
   connectionString: process.env.POSTGRES_URL,
   options: "-c timezone=UTC",

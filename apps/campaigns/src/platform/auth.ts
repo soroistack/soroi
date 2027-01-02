@@ -8,18 +8,14 @@ import { env } from "~/platform/env";
 export const ROLES = ["owner", "admin", "member"] as const;
 export type Role = (typeof ROLES)[number];
 
-// Soroi Account signs people in. Campaigns reads the shared session cookie and the same
-// users and workspaces from the suite's identity database.
 export const auth = createAuth({
   url: env.BASE_URL,
   secret: env.AUTH_SECRET,
   db: pg(pool),
   framework: tanstackStart(),
-  // In production this app's database role only reads the tables. Soroi Account migrates them.
   migrate: env.APP_ENV === "production" ? "manual" : "auto",
   appName: "Soroi Campaigns",
   methods: [password({ verifyEmail: true })],
-  // Account sends the auth e-mails.
   email: false,
   cookie: { name: "soroi", domain: env.SOROI_DOMAIN },
   trustedOrigins: suiteOrigins(env.SOROI_DOMAIN),

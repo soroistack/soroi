@@ -1,49 +1,91 @@
 import { useState } from "react";
-import { cn, inputClasses } from "@soroi/ui";
-import { toast } from "sonner";
-import { ImportForm } from "~/features/contacts/components/ImportForm";
-import { decodeCsv, parseCsv } from "~/features/contacts/csv";
+import { buttonVariants, ImportPanel, TextField } from "@soroi/ui";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { decodeCsv, readContacts } from "~/features/contacts/read-contacts";
+import { trpcClient, useTRPC } from "~/platform/trpc-client";
 import { Page } from "~/ui/Page";
 
-const MAX_ROWS = 50_000;
+const BATCH = 2_000;
 
 export function ImportPage() {
-  const [table, setTable] = useState<string[][] | null>(null);
-  const [fileId, setFileId] = useState("");
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [source, setSource] = useState("");
+  const [tags, setTags] = useState("");
 
-  async function read(file: File | undefined) {
-    if (!file) return;
-    const rows = parseCsv(decodeCsv(await file.arrayBuffer()));
-    if (rows.length < 2) {
-      toast.error(
-        "The file has no people in it. The first line must name the columns.",
-      );
-      return;
-    }
-    if (rows.length > MAX_ROWS) {
-      toast.error("One file takes at most 50,000 people. Split it in two.");
-      return;
-    }
-    setTable(rows);
-    setFileId(`${file.name} ${file.lastModified}`);
+  async function read([file]: File[]) {
+    const { people, skipped } = readContacts(
+      decodeCsv(await file!.arrayBuffer()),
+      { agreed: Boolean(source.trim()), tags },
+    );
+    const agreed = people.filter((person) => person.consentAt).length;
+    return {
+      counts: [
+        {
+          count: agreed,
+          one: "person gets your mail",
+          other: "people get your mail",
+        },
+        {
+          count: people.length - agreed,
+          one: "person never agreed, and gets nothing",
+          other: "people never agreed, and get nothing",
+        },
+      ],
+      notes: [],
+      skipped,
+      total: people.length,
+      run: async (onProgress: (done: number) => void) => {
+        try {
+          for (let at = 0; at < people.length; at += BATCH) {
+            const rows = people.slice(at, at + BATCH);
+            await trpcClient.contacts.import.mutate({
+              rows,
+              consentSource: source.trim() || file!.name,
+            });
+            onProgress(at + rows.length);
+          }
+        } finally {
+          await queryClient.invalidateQueries(trpc.contacts.pathFilter());
+        }
+        return [];
+      },
+    };
   }
 
   return (
-    <Page
-      title="Import contacts"
-      description="A CSV file with one person on a line, and the names of the columns on the first line. People you have already are filled in, never doubled."
-    >
-      <input
-        type="file"
+    <Page title="Import contacts">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField
+          label="Where they agreed to get your mail"
+          placeholder="Sign-up form in the shop"
+          value={source}
+          maxLength={300}
+          onChange={(event) => setSource(event.target.value)}
+        />
+        <TextField
+          label="Tags for everybody in the file"
+          placeholder="shop, 2026"
+          value={tags}
+          onChange={(event) => setTags(event.target.value)}
+        />
+      </div>
+      <ImportPanel
+        key={`${source}\n${tags}`}
         accept=".csv,.txt,text/csv"
-        aria-label="CSV file"
-        onChange={(event) => void read(event.target.files?.[0])}
-        className={cn(
-          inputClasses,
-          "file:bg-accent file:text-accent-ink file:rounded-chip h-auto cursor-pointer p-2 file:mr-3 file:cursor-pointer file:px-3 file:py-1.5 file:text-sm file:font-medium",
-        )}
+        hint="A CSV file with the columns E-mail, Name, Tags and Consent date. Only E-mail is a must."
+        read={read}
+        finished={
+          <Link
+            to="/contacts"
+            search={{ offset: 0 }}
+            className={buttonVariants({ variant: "primary" })}
+          >
+            See the contacts
+          </Link>
+        }
       />
-      {table ? <ImportForm key={fileId} table={table} /> : null}
     </Page>
   );
 }

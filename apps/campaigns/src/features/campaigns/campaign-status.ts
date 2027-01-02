@@ -15,9 +15,6 @@ export const CAMPAIGN_LABELS: Record<CampaignStatus, string> = {
   sent: "Sent",
 };
 
-// One person of one campaign.
-// waiting: not given to Soroi Send yet. posting: the call to Send is open, or its answer got lost.
-// accepted: Send has the mail. canceling: the person left, and Send must drop the mail.
 export const RECIPIENT_STATUSES = [
   "waiting",
   "posting",
@@ -31,7 +28,6 @@ export const RECIPIENT_STATUSES = [
 ] as const;
 export type RecipientStatus = (typeof RECIPIENT_STATUSES)[number];
 
-// What the results page shows. Several states mean the same to a reader.
 export const RESULT_GROUPS = {
   delivered: { label: "Delivered", statuses: ["delivered", "complained"] },
   underway: {
@@ -39,6 +35,7 @@ export const RESULT_GROUPS = {
     statuses: ["waiting", "posting", "accepted", "canceling"],
   },
   bounced: { label: "Bounced", statuses: ["bounced"] },
+  complained: { label: "Reported spam", statuses: ["complained"] },
   unsent: { label: "Not sent", statuses: ["skipped", "failed"] },
 } as const satisfies Record<
   string,

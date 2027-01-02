@@ -41,17 +41,13 @@ export function TestDialog({
           value={to}
           onChange={(event) => setTo(event.target.value)}
         />
-        <p className="text-fg-muted text-sm">
-          The subject starts with "Test:". The unsubscribe link in it does
-          nothing.
-        </p>
         <Button
           type="submit"
           variant="primary"
           className="self-end"
           loading={send.isPending}
         >
-          Send the test
+          Send test
         </Button>
       </form>
     </Modal>

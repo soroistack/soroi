@@ -3,7 +3,6 @@ import pg from "pg";
 import { env } from "~/platform/env";
 import { schema } from "~/platform/schema";
 
-// UTC sessions make Postgres now() defaults agree with the timestamps set in JavaScript.
 export const pool = new pg.Pool({
   connectionString: env.POSTGRES_URL,
   options: "-c timezone=UTC",

@@ -15,7 +15,6 @@ function inTags(workspaceId: string, tags: string[]) {
   );
 }
 
-/** The people with these tags who agreed to get mail and are not blocked. */
 export function mailable(tx: DbOrTx, workspaceId: string, tags: string[]) {
   return tx
     .select({ address: contact.address })

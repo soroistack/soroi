@@ -32,7 +32,6 @@ export function ContactsPage() {
   const { data } = useSuspenseQuery(trpc.contacts.list.queryOptions(search));
   const { data: tags } = useSuspenseQuery(trpc.contacts.tags.queryOptions());
   const filtered = Boolean(search.query || search.tag || search.status);
-  // A new filter starts at the first page.
   const filter = (patch: Omit<Partial<typeof search>, "offset">) =>
     void navigate({
       search: (prev) => ({ ...prev, ...patch, offset: 0 }),
@@ -48,12 +47,14 @@ export function ContactsPage() {
       title="Contacts"
       actions={
         <>
-          <Button onClick={() => setOpen("new")}>Add one</Button>
+          <Button variant="ghost" onClick={() => setOpen("new")}>
+            Add one
+          </Button>
           <Link
             to="/contacts/import"
             className={buttonVariants({ variant: "primary" })}
           >
-            Import CSV
+            Import
           </Link>
         </>
       }
