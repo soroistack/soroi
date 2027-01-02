@@ -9,6 +9,7 @@ import { useTRPC } from "~/platform/trpc-client";
 export function NewCalendarDialog({ onClose }: { onClose: () => void }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const [id] = useState(() => crypto.randomUUID());
   const [name, setName] = useState("");
   const [color, setColor] = useState<MemberColorId>("sky");
   const [link, setLink] = useState("");
@@ -35,7 +36,7 @@ export function NewCalendarDialog({ onClose }: { onClose: () => void }) {
         onSubmit={(event) => {
           event.preventDefault();
           if (fromLink) subscribe.mutate({ url: link, name, color });
-          else create.mutate({ name, color });
+          else create.mutate({ id, name, color });
         }}
       >
         <TextField

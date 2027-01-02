@@ -41,7 +41,7 @@ export function domainRecords(row: DomainRow): DnsRecord[] {
       state: found(row.proofFound),
     },
     ...row.dkimTokens.map((token) => ({
-      purpose: "Signature (DKIM)",
+      purpose: "Signature",
       type: "CNAME" as const,
       name: `${token}._domainkey.${row.name}`,
       value: `${token}.${row.dkimZone}`,
@@ -58,15 +58,15 @@ export function domainRecords(row: DomainRow): DnsRecord[] {
       state: row.mailFromState,
     },
     {
-      purpose: "Sender (SPF)",
+      purpose: "Sender",
       type: "TXT",
       name: returnPath,
       value: "v=spf1 include:amazonses.com ~all",
       required: false,
-      state: row.mailFromState,
+      state: found(row.spfFound),
     },
     {
-      purpose: "Policy (DMARC)",
+      purpose: "Policy",
       type: "TXT",
       name: `_dmarc.${row.name}`,
       value: "v=DMARC1; p=none;",
@@ -225,6 +225,7 @@ async function refreshDomain(db: Db, row: DomainRow) {
       .set({
         proofFound,
         dmarcFound: own.dmarcFound ?? row.dmarcFound,
+        spfFound: own.spfFound ?? row.spfFound,
         dkimState: identity?.dkimState ?? "failed",
         mailFromState: identity?.mailFromState ?? "failed",
         confirmedAt: confirmed ? (row.confirmedAt ?? new Date()) : null,

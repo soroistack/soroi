@@ -19,6 +19,12 @@ export function inboxAddressParts(address: string, domain: string) {
     : { emailName: local.slice(0, plus), replyKey: local.slice(plus + 1) };
 }
 
+export function answerSignature(author: string | null, inboxName: string) {
+  return [...new Set([author?.trim(), inboxName.trim()])]
+    .filter(Boolean)
+    .join(", ");
+}
+
 const ENTITIES: Record<string, string> = {
   amp: "&",
   lt: "<",

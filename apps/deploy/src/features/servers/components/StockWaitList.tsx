@@ -15,6 +15,7 @@ import {
   STOCK_CHECK_MINUTES,
   STOCK_WAIT_STATUS_LABELS,
 } from "~/features/servers/stock-wait";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
@@ -37,6 +38,7 @@ const REFRESH_MS = 30_000;
 
 export function StockWaitList() {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const queryClient = useQueryClient();
   const [historyFor, setHistoryFor] = useState<string | null>(null);
   const { data: waits } = useSuspenseQuery({
@@ -135,7 +137,7 @@ export function StockWaitList() {
                     )}
                   />
                 </Button>
-                {wait.status === "waiting" ? (
+                {canManage && wait.status === "waiting" ? (
                   <Button
                     size="sm"
                     variant="ghost"

@@ -3,6 +3,7 @@ import { recheckDomains } from "~/features/domains/server/service";
 import { sendDueEmails } from "~/features/emails/server/sender";
 import { dropOldContent } from "~/features/emails/server/service";
 import { dropOldWindows } from "~/features/limits/server/quota";
+import { dropOldReceived } from "~/features/received/server/service";
 import {
   dropOldDeliveries,
   runDueDeliveries,
@@ -32,6 +33,7 @@ export default definePlugin(() => {
   every(MINUTE, "Domain checks", () => recheckDomains(db));
   every(60 * MINUTE, "Cleaning", async () => {
     await dropOldContent(db);
+    await dropOldReceived(db);
     await dropOldDeliveries(db);
     await dropOldWindows(db);
   });

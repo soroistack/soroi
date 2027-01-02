@@ -1,6 +1,11 @@
 import { AppHeader } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
-import { openWorkspace, signOut } from "~/features/accounts/session-guards";
+import {
+  finishIntro,
+  openWorkspace,
+  signOut,
+} from "~/features/accounts/session-guards";
+import { landingShots } from "~/features/landing/landing-shots";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 export function AppShell() {
@@ -19,6 +24,11 @@ export function AppShell() {
         }}
         user={user}
         onSignOut={signOut}
+        intro={{
+          firstOpen: user.firstOpen,
+          shot: landingShots.main,
+          onDone: finishIntro,
+        }}
       />
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <Outlet />

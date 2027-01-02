@@ -11,10 +11,10 @@ cp .env.example .env   # set AUTH_SECRET to the suite's local secret
 pnpm install
 pnpm db:migrate
 SEED_WORKSPACE="My workspace" pnpm seed
-pnpm dev               # http://campaigns.soroi.localhost:3265
+pnpm dev               # http://campaigns.soroi.localhost:3295
 ```
 
-Connect it in Settings with a full-access key of Send and a webhook for the events delivered, bounced, complained, suppressed and failed. The seed does it for you with `SEED_SEND_KEY` and `SEED_SEND_SECRET`, which Send's seed prints. Start Send's seed with `SEED_WEBHOOK_URL=http://campaigns.soroi.localhost:3265/api/send/events/<workspace id>`.
+Connect it in Settings with a full-access key of Send and a webhook for the events delivered, bounced, complained, suppressed and failed. The seed does it for you with `SEED_SEND_KEY` and `SEED_SEND_SECRET`, which Send's seed prints. Start Send's seed with `SEED_WEBHOOK_URL=http://campaigns.soroi.localhost:3295/api/send/events/<workspace id>`.
 
 Tests need a database `soroi_campaigns_test`: `createdb soroi_campaigns_test && pnpm db:migrate:test && pnpm test`. One of them kills the sending process four times in the middle of a campaign and checks that nobody gets a mail twice.
 

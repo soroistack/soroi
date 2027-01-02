@@ -13,7 +13,7 @@ function pushCI(user: User, name: string, namespace?: string) {
 }
 
 describe("runner scopes", () => {
-  test("a runner builds what its owner can push to: own repos and write collaborations", async () => {
+  test("a runner builds its owner's repos, and a write collaboration only once it is picked", async () => {
     const alice = await server.newUser("alice");
     const bob = await server.newUser("bob");
     const reader = await server.newUser("reader");
@@ -27,15 +27,18 @@ describe("runner scopes", () => {
     await readerRunner.none();
     await bobRunner.none();
 
-    // A push to the shared repo makes a job that bob may build, but reader may not.
+    // A push to the shared repo makes a job that bob may pick, but reader may not.
     await commit(shared.dir, { ".plaingit-ci.yml": oneJob }, "ci");
     await git(shared.dir, "push", "-q", shared.remote, "main");
     await readerRunner.none();
+    await bobRunner.none();
+    expectStatus(await bob.api.put(`/api/v1/runners/${bobRunner.id}/projects`, { scope: "selected", repos: [shared.repo.fullName] }), 200);
     const job = await bobRunner.next();
     expect(job.repo.fullName).toBe(shared.repo.fullName);
     expectStatus(await bobRunner.finish(job, "success"), 200);
 
     // "all" includes repos made after the runner registered.
+    expectStatus(await bob.api.put(`/api/v1/runners/${bobRunner.id}/projects`, { scope: "all" }), 200);
     await pushCI(bob, "made-later");
     expect((await bobRunner.next()).repo.fullName).toBe(`${bob.username}/made-later`);
   });

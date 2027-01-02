@@ -38,6 +38,7 @@ export const serverEnvSchema = z.object({
   S3_URI_STYLE: z.enum(["host", "path"]).default("host"),
   FILES_MAX_FILE_MB: z.coerce.number().int().positive().default(2048),
   FILES_WORKSPACE_QUOTA_GB: z.coerce.number().positive().default(20),
+  FILES_TOTAL_QUOTA_GB: z.coerce.number().positive().optional(),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;

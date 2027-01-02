@@ -40,7 +40,13 @@ export function rememberForReauth(action: string, input?: unknown) {
   }
 }
 
+function cameWithBackButton() {
+  const [navigation] = performance.getEntriesByType("navigation");
+  return (navigation as PerformanceNavigationTiming | undefined)?.type === "back_forward";
+}
+
 // Returns the input of `action` and forgets it, when the person came back to the same page.
+// The Back button means they gave up on the check: running the action would send them there again.
 // `matches` picks one of several components that run the same action, e.g. one row of a list.
 export function takeAfterReauth<T = unknown>(
   action: string,
@@ -56,7 +62,7 @@ export function takeAfterReauth<T = unknown>(
     store.removeItem(KEY);
     return null;
   }
-  if (Date.now() - entry.at > MAX_AGE_MS) {
+  if (Date.now() - entry.at > MAX_AGE_MS || cameWithBackButton()) {
     store.removeItem(KEY);
     return null;
   }

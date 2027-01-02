@@ -63,9 +63,9 @@ export const apps: SuiteApp[] = [
     id: "secrets",
     status: statusOf("secrets"),
     name: "Secrets",
-    job: "Passwords and secrets",
+    job: "Passwords",
     summary:
-      "Shared secrets per project. Each person has their own access, and one click takes it away.",
+      "A password manager for you, your family and your team. Logins, 2FA codes, keys and notes, encrypted in your browser.",
     logo: appLogos.secrets,
     accent: "oklch(0.66 0.13 274)",
   },
@@ -75,7 +75,7 @@ export const apps: SuiteApp[] = [
     name: "Calendar",
     job: "Calendars",
     summary:
-      "Several calendars, shared on your terms. Add your team's calendars, and dated Notes pages show on their day.",
+      "Work, home and trips in one calendar. Add the calendars of your family and your team next to yours.",
     logo: appLogos.calendar,
     accent: "oklch(0.7 0.15 320)",
   },
@@ -108,16 +108,6 @@ export const apps: SuiteApp[] = [
       "Read, highlight and fill in PDFs in the browser. Rotate, reorder, merge and split pages.",
     logo: appLogos.pdf,
     accent: "oklch(0.7 0.16 22)",
-  },
-  {
-    id: "slides",
-    status: statusOf("slides"),
-    name: "Slides",
-    job: "Slide decks",
-    summary:
-      "Decks that look made by a designer. Write the words and numbers, Slides does the layout, charts and motion.",
-    logo: appLogos.slides,
-    accent: "oklch(0.87 0.14 95)",
   },
   {
     id: "chat",
@@ -184,18 +174,18 @@ export const apps: SuiteApp[] = [
     name: "Deploy",
     job: "Servers and deploys",
     summary:
-      "Push a repo and it runs on your server, with a database, a domain and backups.",
+      "Buy a server, push a repo and it runs there, with a database, a domain and security fixes.",
     logo: appLogos.deploy,
     accent: "oklch(0.72 0.14 180)",
   },
   {
-    id: "errors",
-    status: statusOf("errors"),
+    id: "monitor",
+    status: statusOf("monitor"),
     name: "Monitor",
     job: "Errors, uptime and status pages",
     summary:
       "Errors from all your apps in one inbox, uptime checks for your sites, and public status pages for your customers.",
-    logo: appLogos.errors,
+    logo: appLogos.monitor,
     accent: "oklch(0.72 0.13 75)",
   },
   {
@@ -214,7 +204,7 @@ export const apps: SuiteApp[] = [
     name: "Translate",
     job: "Translations",
     summary:
-      "Your app's texts in every language, with the reason for every change.",
+      "Translate the texts of your app in one sheet, then pull them into your code.",
     logo: appLogos.translate,
     accent: "oklch(0.68 0.12 232)",
   },
@@ -259,14 +249,34 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.76 0.11 35)",
   },
   {
+    id: "mail",
+    status: statusOf("mail"),
+    name: "Mail",
+    job: "Your Gmail, in Soroi",
+    summary:
+      "Keep your Gmail address, read and answer your mail here. Threads, labels, search and old mail from Google Takeout, encrypted at rest.",
+    logo: appLogos.mail,
+    accent: "oklch(0.74 0.12 85)",
+  },
+  {
     id: "send",
     status: statusOf("send"),
     name: "Send",
-    job: "E-mail from your apps",
+    job: "E-mail from your code",
     summary:
-      "Send e-mail from your apps and your own domain, and see what happened to each one. Takes the same API requests as Resend.",
+      "Send receipts, password links and invites from your code and your own domain. Use the Soroi SDK or plain HTTP, and see what happened to each e-mail.",
     logo: appLogos.send,
     accent: "oklch(0.72 0.1 180)",
+  },
+  {
+    id: "apis",
+    status: statusOf("apis"),
+    name: "APIs",
+    job: "API docs",
+    summary:
+      "API docs that your own agent writes from your code. Your team reads all of it, and a public page shows the endpoints you pick. Or put the docs on your own site with one package.",
+    logo: appLogos.apis,
+    accent: "oklch(0.78 0.12 95)",
   },
 ];
 

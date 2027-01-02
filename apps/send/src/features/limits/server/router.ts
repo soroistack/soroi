@@ -1,3 +1,4 @@
+import { z } from "zod/v4";
 import { resumeSending, sendingHealth } from "~/features/limits/server/pause";
 import {
   adminProcedure,
@@ -9,7 +10,9 @@ export const healthRouter = createTRPCRouter({
   get: memberProcedure.query(({ ctx }) =>
     sendingHealth(ctx.db, ctx.actor.workspaceId),
   ),
-  resume: adminProcedure.mutation(({ ctx }) =>
-    resumeSending(ctx.db, ctx.actor),
-  ),
+  resume: adminProcedure
+    .input(z.object({ domain: z.string().max(253) }))
+    .mutation(({ ctx, input }) =>
+      resumeSending(ctx.db, ctx.actor, input.domain),
+    ),
 });

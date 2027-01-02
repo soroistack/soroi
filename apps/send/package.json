@@ -41,6 +41,7 @@
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.64.0",
+    "mailparser": "^3.15.17",
     "nitro": "npm:nitro-nightly@3.0.1-20260622-083727-6de81eef",
     "nodemailer": "10.6.7",
     "pg": "^8.23.1",

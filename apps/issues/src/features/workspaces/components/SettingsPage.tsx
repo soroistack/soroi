@@ -7,7 +7,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { shellQuery } from "~/features/accounts/session";
 import { FeedbackSettings } from "~/features/feedback/components/FeedbackSettings";
 import { GitSettings } from "~/features/git/components/GitSettings";
@@ -81,6 +81,20 @@ export function SettingsPage({ workspace }: { workspace: WorkspaceRef }) {
           Manage in Soroi Account
         </a>
       </SettingsSection>
+
+      {manage && (
+        <SettingsSection
+          title="Import"
+          description="Bring issues from Linear or Jira with a CSV file."
+        >
+          <Link
+            to="/import"
+            className={`${buttonClasses("secondary", "md")} self-start`}
+          >
+            Import issues
+          </Link>
+        </SettingsSection>
+      )}
 
       <SettingsSection
         title="Teams"

@@ -1,5 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
+import { ConfirmSignIn } from "~/features/accounts/components/ConfirmSignIn";
 import { accountHref } from "~/features/accounts/suite-links";
+import { useRecentSignIn } from "~/features/accounts/use-recent-sign-in";
 import { useSuite } from "~/features/accounts/use-suite";
 import { CopyBlock } from "~/features/settings/components/CopyBlock";
 import { useTRPC } from "~/platform/trpc-client";
@@ -34,6 +36,7 @@ export function CliSection({
 }) {
   const trpc = useTRPC();
   const suite = useSuite();
+  const recentSignIn = useRecentSignIn();
   const create = useMutation(trpc.accessTokens.create.mutationOptions());
   const token = create.data?.token ?? "";
   const t = token || "pgt_YOUR_TOKEN";
@@ -50,30 +53,34 @@ export function CliSection({
           title="Access token"
           description="The CLI uses an access token. Make one here; it is shown once and fills in the commands below."
         />
-        <div
-          className={`${panel} flex flex-wrap items-center gap-3 p-4 sm:p-5`}
-        >
-          {token ? (
-            <>
-              <code className="min-w-0 flex-1 truncate font-mono text-xs">
-                {token}
-              </code>
-              <CopyButton text={token} label="Copy token" />
-              <span className="text-caption text-fg-subtle w-full">
-                Copy it now. You can remove it later in Access tokens.
-              </span>
-            </>
-          ) : (
-            <Button
-              variant="primary"
-              onClick={() => create.mutate({ name: "CLI" })}
-              disabled={create.isPending}
-            >
-              Create a token for the CLI
-            </Button>
-          )}
-          <FormError message={create.error?.message ?? ""} />
-        </div>
+        {token || recentSignIn ? (
+          <div
+            className={`${panel} flex flex-wrap items-center gap-3 p-4 sm:p-5`}
+          >
+            {token ? (
+              <>
+                <code className="min-w-0 flex-1 truncate font-mono text-xs">
+                  {token}
+                </code>
+                <CopyButton text={token} label="Copy token" />
+                <span className="text-caption text-fg-subtle w-full">
+                  Copy it now. You can remove it later in Access tokens.
+                </span>
+              </>
+            ) : (
+              <Button
+                variant="primary"
+                onClick={() => create.mutate({ name: "CLI" })}
+                disabled={create.isPending}
+              >
+                Create a token for the CLI
+              </Button>
+            )}
+            <FormError message={create.error?.message ?? ""} />
+          </div>
+        ) : (
+          <ConfirmSignIn />
+        )}
       </section>
 
       <section className="space-y-4">

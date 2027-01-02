@@ -10,6 +10,8 @@ import { StockWaitList } from "~/features/servers/components/StockWaitList";
 import { RecentVulnerabilities } from "~/features/vulnerabilities/components/RecentVulnerabilities";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
+import landingCss from "~/features/landing/landing.css?url";
+
 export const Route = createFileRoute("/_app/")({
   loader: async ({ context }) => {
     if (!context.user) return { landing: true };
@@ -35,10 +37,14 @@ export const Route = createFileRoute("/_app/")({
     ]);
     return { landing: false };
   },
-  head: ({ loaderData }) =>
-    loaderData?.landing
-      ? landingHead("deploy", SOROI_DOMAIN, landingShots)
-      : {},
+  head: ({ loaderData }) => {
+    if (!loaderData?.landing) return {};
+    const { meta, links } = landingHead("deploy", SOROI_DOMAIN, landingShots);
+    return {
+      meta: [...meta, { name: "color-scheme", content: "light dark" }],
+      links: [...links, { rel: "stylesheet", href: landingCss }],
+    };
+  },
   component: RouteComponent,
 });
 

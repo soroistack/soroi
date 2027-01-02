@@ -2,30 +2,28 @@ import type { LngLat } from "@soroi/map-nav";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapMarker } from "~/features/map/map-controller";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AppHeader } from "@soroi/ui";
 import { useQuery } from "@tanstack/react-query";
-import { getRouteApi } from "@tanstack/react-router";
 import { ContextMenu } from "~/features/map/components/ContextMenu";
 import { MapButtons } from "~/features/map/components/MapButtons";
 import { MapCanvas } from "~/features/map/components/MapCanvas";
 import { MapPanel } from "~/features/map/components/MapPanel";
 import { locate } from "~/features/map/locate";
 import { fitLine } from "~/features/map/map-controller";
+import { parsePointRef, pointRef } from "~/features/map/map-url";
 import { placeQuery } from "~/features/map/queries";
 import { useColorScheme } from "~/features/map/use-color-scheme";
 import { useDirections } from "~/features/map/use-directions";
+import { useLiveLayers } from "~/features/map/use-live-layers";
 import { useMapOverlays } from "~/features/map/use-map-overlays";
 import { useMapSearch } from "~/features/map/use-map-search";
-import { signOut } from "~/features/session/functions";
-import { accountLoginUrl } from "~/platform/account-links";
-import { SOROI_DOMAIN } from "~/platform/suite-domain";
+import { useLayers } from "~/features/settings/settings";
+import { MapHeader } from "~/features/shell/components/MapHeader";
 
-const route = getRouteApi("/");
+const HOUSES_FROM_ZOOM = 14;
 
 export function MapScreen() {
-  const { session } = route.useRouteContext();
   const theme = useColorScheme();
-  const { search } = useMapSearch();
+  const { search, setSearch } = useMapSearch();
   const [map, setMap] = useState<MapLibreMap | null>(null);
   const [styleVersion, setStyleVersion] = useState(0);
   const [menu, setMenu] = useState<{
@@ -74,16 +72,23 @@ export function MapScreen() {
     place.data,
   ]);
 
+  const live = useLiveLayers(useLayers());
   useMapOverlays(map, styleVersion, {
     routes: directions.active ? directions.list : [],
     selected: directions.selected,
     walk: directions.active ? (directions.walk?.coordinates ?? null) : null,
+    trip: directions.active ? directions.trip : null,
     markers,
     puck: me,
+    ...live,
   });
 
   // A new route list or another choice moves the map to the chosen route.
-  const routeLine = directions.route?.coordinates;
+  const { route, trip } = directions;
+  const routeLine = useMemo(
+    () => route?.coordinates ?? trip?.legs.flatMap((leg) => leg.line),
+    [route, trip],
+  );
   useEffect(() => {
     if (!map || !routeLine) return;
     const wide = window.innerWidth >= 640;
@@ -97,14 +102,29 @@ export function MapScreen() {
   }, [map, routeLine]);
 
   const placePosition = place.data?.position;
+  const pickedOnMap = Boolean(search.place && parsePointRef(search.place));
   useEffect(() => {
-    if (map && placePosition)
-      map.flyTo({
-        center: placePosition,
-        zoom: Math.max(map.getZoom(), 15),
-        duration: 800,
-      });
-  }, [map, placePosition]);
+    if (!map || !placePosition) return;
+    const inView =
+      pickedOnMap &&
+      window.innerWidth >= 640 &&
+      map.getZoom() >= HOUSES_FROM_ZOOM &&
+      map.getBounds().contains(placePosition);
+    if (inView) return;
+    map.flyTo({
+      center: placePosition,
+      zoom: Math.max(map.getZoom(), 15),
+      duration: 800,
+    });
+  }, [map, placePosition, pickedOnMap]);
+
+  const pick = (position: LngLat) => {
+    if (!map || map.getZoom() < HOUSES_FROM_ZOOM) return;
+    setSearch(
+      { place: pointRef(position) },
+      { replace: Boolean(search.place) },
+    );
+  };
 
   const locateMe = useCallback(async () => {
     const here = await locate();
@@ -121,30 +141,7 @@ export function MapScreen() {
 
   return (
     <div className="flex h-dvh flex-col">
-      <AppHeader
-        app="map"
-        domain={SOROI_DOMAIN}
-        actions={
-          <nav className="text-fg-muted flex text-sm font-medium">
-            <a
-              href="/about"
-              className="hover:text-fg rounded-lg px-3 py-1.5 transition-colors duration-150"
-            >
-              About
-            </a>
-            {session ? null : (
-              <a
-                href={accountLoginUrl("/")}
-                className="hover:text-fg rounded-lg px-3 py-1.5 transition-colors duration-150"
-              >
-                Sign in
-              </a>
-            )}
-          </nav>
-        }
-        user={session?.user}
-        onSignOut={session ? signOut : undefined}
-      />
+      <MapHeader />
       <main className="relative min-h-0 flex-1 overflow-hidden">
         <MapCanvas
           theme={theme}
@@ -155,6 +152,7 @@ export function MapScreen() {
             },
             onContextMenu: (position, point) => setMenu({ position, point }),
             onMapClick: () => setMenu(null),
+            onPick: menu || directions.active ? undefined : pick,
           }}
         />
         <MapPanel near={near} locate={locateMe} />

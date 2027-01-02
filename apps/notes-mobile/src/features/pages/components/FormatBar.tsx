@@ -11,6 +11,10 @@ import { useColors } from "~/features/theme/theme";
 type Props = {
   editor: RefObject<EnrichedTextInputInstance | null>;
   state: OnChangeStateEvent | null;
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
   onImage: () => void;
   /** Missing when the phone has no speech recognizer. */
   onDictate?: () => void;
@@ -31,6 +35,10 @@ function cycleHeading(
 export function FormatBar({
   editor,
   state,
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
   onImage,
   onDictate,
   onDone,
@@ -54,6 +62,24 @@ export function FormatBar({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.row}
       >
+        <FormatButton
+          icon="undo"
+          label="Undo"
+          disabled={!canUndo}
+          onPress={onUndo}
+        />
+        <FormatButton
+          icon="redo"
+          label="Redo"
+          disabled={!canRedo}
+          onPress={onRedo}
+        />
+        <FormatButton
+          icon="checks"
+          label="Checkbox"
+          active={state?.checkboxList.isActive}
+          onPress={run((e) => e.toggleCheckboxList(false))}
+        />
         <FormatButton
           icon="heading"
           label="Heading"

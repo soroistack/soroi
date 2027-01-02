@@ -3,6 +3,7 @@ import { appRedirect, isChallenge } from "~/features/mobile/challenge";
 import { MobileConnectPage } from "~/features/mobile/components/MobileConnectPage";
 import { getSession } from "~/features/session/functions";
 import { accountLoginUrl, accountUrl } from "~/platform/account-links";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 type Search = { challenge: string; state: string; redirect: string };
 
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/mobile")({
     return {
       challenge: isChallenge(challenge) ? challenge : "",
       state: /^[\w-]{16,64}$/.test(state) ? state : "",
-      redirect: appRedirect(redirect),
+      redirect: appRedirect(redirect, SOROI_DOMAIN),
     };
   },
   beforeLoad: async ({ location }) => {

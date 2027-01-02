@@ -92,7 +92,7 @@ Library: `motion` (`import { motion } from "motion/react"`). Presets: `src/ui/mo
 What animates:
 
 - Route change: content fades + rises 8px (enter 320ms; exit 120ms fade only).
-- Lists/tables: staggered enter on first render, `layout` + `AnimatePresence` on add/remove.
+- Lists/tables: staggered enter on first render, `layout` + `AnimatePresence` on add/remove. A list with content below it uses `Collapse` in `AnimatePresence initial={false}` instead: the row's height opens and closes, so the panel and everything under it move with it.
 - Metrics: `NumberTicker` springs to new values. `LiveChart` slides as points stream.
 - Status: dots pulse by status (table above). Action progress: `ProgressBar` springs to `progress`; indeterminate shows a sweeping beam.
 - Popups (menus, select, tooltip, dialog): scale 0.96→1 + fade from `--transform-origin`.
@@ -100,7 +100,7 @@ What animates:
 
 What never animates:
 
-- Width/height/top/left (use transform/opacity only; `layout` is the exception and stays on small lists).
+- Width/height/top/left (use transform/opacity only; `layout` and `Collapse` are the exceptions and stay on small lists).
 - Page data loading. Page data is in the loader; no skeletons. `Skeleton` is only for client-only live data (metrics streams, action progress).
 - Text content of errors, prices on a confirm dialog, anything the user must read before approving.
 - Anything longer than 400ms except ambient loops (globe rotation, status pulse, chart beam).
@@ -126,7 +126,7 @@ Short, plain, active. The theme shows in a few words, not in every label: "3 ser
 
 ## Component inventory (`src/ui/`)
 
-Button, IconButton, Input, Textarea, Label, Field, Select, Checkbox, Switch, Dialog, ConfirmDialog, DropdownMenu, Tooltip, Badge, StatusDot, GlassPanel, Card, PageHeader, EmptyState, Skeleton, NumberTicker, ProgressBar, Meter (static fill level: disk, slots), DataTable, Tabs, Kbd, CopyButton, Toaster, LiveChart.
+Button, Collapse, IconButton, Input, Textarea, Label, Field, Select, Checkbox, Switch, Dialog, ConfirmDialog, DropdownMenu, Tooltip, Badge, StatusDot, GlassPanel, Card, PageHeader, EmptyState, Skeleton, NumberTicker, ProgressBar, Meter (static fill level: disk, slots), DataTable, Tabs, Kbd, CopyButton, Toaster, LiveChart.
 
 Helpers: `cn` (`class-names.ts`), `buttonVariants` (`button-variants.ts`, for links styled as buttons), motion presets (`motion-presets.ts`), status map (`resource-status.ts`), table features (`data-table-features.ts`).
 

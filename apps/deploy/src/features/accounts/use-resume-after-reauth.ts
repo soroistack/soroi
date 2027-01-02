@@ -1,5 +1,19 @@
 import { useEffect, useRef } from "react";
 import { takeAfterReauth } from "@soroi/suite/reauth-resume";
+import { TRPCClientError } from "@trpc/client";
+
+export function needsReauth(error: unknown) {
+  return (
+    error instanceof TRPCClientError &&
+    (error.data as { stepUp?: boolean } | undefined)?.stepUp === true
+  );
+}
+
+export function backFromReauth() {
+  return new Promise<void>((resolve) => {
+    window.addEventListener("pageshow", () => resolve(), { once: true });
+  });
+}
 
 // The router remembers a mutation that needed Account's /reauth (router.tsx), by its tRPC key
 // and the `reauthOwner` in its meta, when several components run the same mutation.

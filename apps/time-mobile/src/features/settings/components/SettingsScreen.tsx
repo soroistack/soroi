@@ -1,7 +1,9 @@
 import Constants from "expo-constants";
-import { Alert, ScrollView, StyleSheet, Text } from "react-native";
+import { Alert, StyleSheet, Text } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { signOut, useSession } from "~/features/account/session";
 import { useConnect } from "~/features/account/use-connect";
+import { FeedbackForm } from "~/features/feedback/components/FeedbackForm";
 import { inExpoGo } from "~/features/live/expo-go";
 import { getValue } from "~/features/store/db";
 import { request } from "~/features/sync/api";
@@ -44,7 +46,11 @@ export function SettingsScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <KeyboardAwareScrollView
+      bottomOffset={24}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.content}
+    >
       <Text style={[styles.heading, { color: colors.fg }]}>Settings</Text>
       <Card title="Soroi account">
         <Text style={[styles.body, { color: colors.fgMuted }]}>
@@ -79,10 +85,13 @@ export function SettingsScreen() {
             : "Add the Timer widget from your home screen. On iPhone the running timer also shows on the Lock Screen and in the Dynamic Island. On Android it stays in the notifications, with Stop."}
         </Text>
       </Card>
+      <Card title="Feedback">
+        <FeedbackForm />
+      </Card>
       <Text style={[styles.footer, { color: colors.fgSubtle }]}>
         Soroi Time {Constants.expoConfig?.version ?? ""}
       </Text>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

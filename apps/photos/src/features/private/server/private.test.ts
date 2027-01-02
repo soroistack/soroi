@@ -111,6 +111,18 @@ describe("Private", () => {
     expect(await checkPassword(db, jaan, "kitten-42")).toBe(false);
   });
 
+  it("stops guessing after ten wrong passwords", async () => {
+    await createPassword(db, jaan, "puppy-77");
+    const attempts = await Promise.allSettled(
+      Array.from({ length: 12 }, () => checkPassword(db, jaan, "puppy-78")),
+    );
+    expect(attempts.filter((a) => a.status === "rejected").length).toBe(3);
+    await expect(checkPassword(db, jaan, "puppy-77")).rejects.toThrow(
+      "Too many wrong passwords",
+    );
+    expect(await checkPassword(db, mari, "kitten-42")).toBe(true);
+  });
+
   it("hides a private photo from the timeline, search, map, albums and agents", async () => {
     const id = await upload("#1a1");
     const { id: albumId } = await createAlbum(db, mari, "Beach", [id]);

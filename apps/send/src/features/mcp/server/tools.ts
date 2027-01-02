@@ -90,7 +90,7 @@ export const tools: McpTool[] = [
     name: "list_emails",
     title: "List e-mails",
     description:
-      "Lists the e-mails the workspace's apps sent, newest first, with their status. For one person, pass their address as query. Also says how many e-mails bounced or were reported in the last 30 days, and whether sending is paused.",
+      "Lists the e-mails the workspace's apps sent, newest first, with their status. For one person, pass their address as query. Also says how many e-mails bounced or were reported in the last 30 days, and which domains are paused.",
     write: false,
     input: z.object({
       query: z

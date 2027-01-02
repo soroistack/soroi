@@ -53,7 +53,12 @@ export function MeetingsPage() {
               variant="primary"
               loading={start.isPending}
               onClick={() =>
-                start.mutate({ title: "", startsAt: null, endsAt: null })
+                start.mutate({
+                  id: crypto.randomUUID(),
+                  title: "",
+                  startsAt: null,
+                  endsAt: null,
+                })
               }
             >
               <Video />

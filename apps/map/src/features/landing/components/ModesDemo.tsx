@@ -41,6 +41,7 @@ export function ModesDemo() {
       </DemoMap>
       <div className="map-card map-demo-card">
         <ModeTabs
+          modes={["car", "bike", "foot"]}
           value={mode}
           onChange={(next) => {
             setMode(next);

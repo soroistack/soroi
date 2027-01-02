@@ -34,7 +34,13 @@ export const calendarsRouter = createTRPCRouter({
   list: personProcedure.query(({ ctx }) => listCalendars(ctx.db, ctx.actor)),
 
   create: personProcedure
-    .input(z.object({ name: nameSchema, color: colorSchema }))
+    .input(
+      z.object({
+        id: z.uuid().optional(),
+        name: nameSchema,
+        color: colorSchema,
+      }),
+    )
     .mutation(({ ctx, input }) => createCalendar(ctx.db, ctx.actor, input)),
 
   // A calendar from an iCal link. Its events come from the link and refresh on the server.

@@ -561,7 +561,7 @@ export async function failStaleDataCopies(db: DbOrTx, now: Date) {
 // Failures older than this are not news. It keeps rows from before alerts out of the first one.
 const ALERT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
-// One audit event, and so one alert, per job run that finds failed copies not alerted yet.
+// One audit event, and so one alert, per job run that finds failed or skipped copies not alerted yet.
 export async function reportFailedCopies(db: DbOrTx, now: Date) {
   const since = new Date(now.getTime() - ALERT_WINDOW_MS);
   const databases = await db
@@ -574,21 +574,21 @@ export async function reportFailedCopies(db: DbOrTx, now: Date) {
         gte(OffsiteCopy.createdAt, since),
       ),
     )
-    .returning({ name: OffsiteCopy.databaseName });
+    .returning({ name: OffsiteCopy.databaseName, error: OffsiteCopy.error });
   const folders = await db
     .update(OffsiteDataCopy)
     .set({ alertedAt: now })
     .where(
       and(
-        eq(OffsiteDataCopy.status, "failed"),
+        inArray(OffsiteDataCopy.status, ["failed", "skipped"]),
         isNull(OffsiteDataCopy.alertedAt),
         gte(OffsiteDataCopy.createdAt, since),
       ),
     )
-    .returning({ name: OffsiteDataCopy.appSlug });
+    .returning({ name: OffsiteDataCopy.appSlug, error: OffsiteDataCopy.error });
   const failed = [
-    ...databases.map((row) => `database ${row.name}`),
-    ...folders.map((row) => `folder of ${row.name}`),
+    ...databases.map((row) => `database ${row.name}: ${row.error}`),
+    ...folders.map((row) => `folder of ${row.name}: ${row.error}`),
   ];
   if (failed.length === 0) return 0;
   await recordEvent(db, {

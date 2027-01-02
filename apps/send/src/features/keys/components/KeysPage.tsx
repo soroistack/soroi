@@ -39,8 +39,8 @@ export function KeysPage() {
         <EmptyNote>No keys yet.</EmptyNote>
       )}
       <Section
-        title="Switch an app from Resend"
-        text="The API takes the same requests as Resend, so only the address and the key change."
+        title="Send from an app"
+        text="Use the Soroi SDK, or send an HTTP request from any language."
       >
         <SetupCode />
       </Section>

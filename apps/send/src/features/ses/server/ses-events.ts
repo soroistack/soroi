@@ -156,7 +156,7 @@ async function applyOne(db: Db, row: EmailRow, item: Happening) {
         reason: item.type === "complained" ? "complained" : "bounced",
         emailId: row.id,
       });
-      await pauseIfRisky(tx, row.workspaceId);
+      await pauseIfRisky(tx, row.workspaceId, row.fromDomain);
     }
     return true;
   });

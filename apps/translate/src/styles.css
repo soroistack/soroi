@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@soroi/ui/select.css";
 @source "../../../packages/suite/src";
 @source "../../../packages/ui/src";
 @import "@fontsource-variable/unbounded";

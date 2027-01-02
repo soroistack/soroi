@@ -31,6 +31,7 @@ export const resolvePlaceFn = createServerFn()
       kind: "point",
       address: near?.address ?? "",
       area: near?.area ?? "",
+      postal: near?.postal,
       position: point,
     };
   });

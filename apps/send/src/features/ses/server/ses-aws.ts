@@ -5,7 +5,7 @@ import {
   returnPathDomain,
 } from "~/features/ses/server/ses-contract";
 import { sesError } from "~/features/ses/server/ses-error";
-import { signRequest } from "~/features/ses/server/sigv4";
+import { sha256, signRequest } from "~/features/ses/server/sigv4";
 import { env } from "~/platform/env";
 
 const TIMEOUT_MS = 20_000;
@@ -141,5 +141,29 @@ export const awsSes: Ses = {
 
   async removeDomain(name) {
     await call("DELETE", `/v2/email/identities/${name}`);
+  },
+
+  async readReceived(objectKey) {
+    if (!awsSesReady || !env.SES_INBOUND_BUCKET)
+      throw sesError("Receiving e-mail is not set up.", true);
+    const url = `https://${env.SES_INBOUND_BUCKET}.s3.${env.SES_REGION}.amazonaws.com/${objectKey}`;
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: signRequest({
+        method: "GET",
+        url,
+        body: "",
+        service: "s3",
+        region: env.SES_REGION,
+        accessKeyId: env.SES_ACCESS_KEY_ID!,
+        secretAccessKey: env.SES_SECRET_ACCESS_KEY!,
+        headers: { "x-amz-content-sha256": sha256("") },
+      }),
+    });
+    if (!response.ok)
+      throw new Error(
+        `S3 answered ${response.status}: ${(await response.text()).slice(0, 300)}`,
+      );
+    return Buffer.from(await response.arrayBuffer());
   },
 };

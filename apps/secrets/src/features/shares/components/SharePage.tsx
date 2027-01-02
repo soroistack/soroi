@@ -49,7 +49,10 @@ export function SharePage() {
           <h1 className="font-display text-title font-medium tracking-tight">
             {secret.name}
           </h1>
-          <dl className="rounded-panel bg-surface flex flex-col gap-3 p-4">
+          <dl
+            data-private
+            className="rounded-panel bg-surface flex flex-col gap-3 p-4"
+          >
             {[
               {
                 key: "url",

@@ -29,7 +29,10 @@ export function ImportFileButton() {
         : await import("~/features/documents/docx-import").then((m) =>
             m.importDocx(file),
           );
-      const created = await trpcClient.documents.create.mutate(imported);
+      const created = await trpcClient.documents.create.mutate({
+        id: crypto.randomUUID(),
+        ...imported,
+      });
       putInList(queryClient, trpc, created);
       void navigate({
         to: "/d/$documentId",

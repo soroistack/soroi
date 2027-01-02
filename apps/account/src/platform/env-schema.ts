@@ -26,13 +26,18 @@ export const serverEnvSchema = z.object({
   // otherwise act on servers as the person. It also ties a login to its browser (browser-lock.ts).
   // Without it, agents cannot reach Deploy and the browser lock is off.
   DEPLOY_RELAY_SECRET: z.string().min(32).optional(),
+  MAIL_RELAY_SECRET: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(32).optional(),
+  ),
   // Every app runs on a subdomain of this domain and shares the session cookie.
   SOROI_DOMAIN: z.string().default("soroi.localhost"),
   DEV_LOGIN: z.string().optional(),
   // Google sign-in turns on only when both are set.
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
-  // Turns on the auth e-mails, and with them public sign-up and password reset.
+  // Either key turns on the auth e-mails, and with them public sign-up and password reset.
+  SOROI_SEND_KEY: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default("Soroi <no-reply@soroi.dev>"),
 });

@@ -42,7 +42,7 @@ export const userProcedure = publicProcedure.use(async ({ next }) => {
 });
 
 // Posts belong to the workspace. Every member reads and edits all of them.
-export const memberProcedure = userProcedure.use(async ({ next }) => {
+export const memberProcedure = userProcedure.use(async ({ ctx, next }) => {
   const current = await auth.workspaces.current();
   if (!current) {
     throw new TRPCError({
@@ -50,5 +50,11 @@ export const memberProcedure = userProcedure.use(async ({ next }) => {
       message: "Pick a workspace first.",
     });
   }
-  return next({ ctx: { workspace: current.workspace, role: current.role } });
+  return next({
+    ctx: {
+      workspace: current.workspace,
+      role: current.role,
+      actor: { workspaceId: current.workspace.id, userId: ctx.user.id },
+    },
+  });
 });

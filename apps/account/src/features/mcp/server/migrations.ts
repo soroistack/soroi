@@ -91,6 +91,55 @@ const migrations: Migration[] = [
       `alter table auth.users add column if not exists signup_uses text[]`,
     ],
   },
+  {
+    id: 7,
+    statements: [
+      // Monitor's app id was "errors". Without a row an agent gets the default access, so an agent
+      // that is off or read-only would gain rights. The old rows stay for a rollback of Account.
+      `insert into mcp.connection_access (connection_id, workspace_id, app, level, updated_at)
+       select connection_id, workspace_id, 'monitor', level, updated_at
+       from mcp.connection_access where app = 'errors'
+       on conflict do nothing`,
+      // Both ids stay next to each other: apps from before the rename know only "errors", and each app skips ids it does not know.
+      `update auth.users set pinned_apps = (
+         select array_agg(id order by position, id = 'errors')
+         from unnest(pinned_apps) with ordinality as pins(app, position),
+           unnest(case when app = 'errors' then array['monitor', 'errors'] else array[app] end) as id
+       )
+       where 'errors' = any(pinned_apps) and not 'monitor' = any(pinned_apps)`,
+    ],
+  },
+  {
+    id: 8,
+    statements: [
+      `alter table auth.users add column if not exists opened_apps text[]`,
+    ],
+  },
+  {
+    id: 9,
+    statements: [
+      `create table mcp.access_notices (
+        id uuid primary key default gen_random_uuid(),
+        user_id uuid not null references auth.users(id) on delete cascade,
+        kind text not null check (kind in ('agent', 'app', 'git_token', 'ssh_key', 'runner')),
+        name text not null,
+        created_at timestamptz not null default now()
+      )`,
+      `create function auth.queue_access_notice(user_id uuid, kind text, name text) returns void
+       language sql security definer set search_path = pg_catalog, pg_temp as
+       'insert into mcp.access_notices (user_id, kind, name) values ($1, $2, left($3, 80))'`,
+      `revoke all on function auth.queue_access_notice(uuid, text, text) from public`,
+      `create function mcp.notice_api_token() returns trigger
+       language plpgsql security definer set search_path = pg_catalog, pg_temp as
+       'begin
+          insert into mcp.access_notices (user_id, kind, name) values (new.user_id, ''app'', left(new.name, 80));
+          return null;
+        end'`,
+      `revoke all on function mcp.notice_api_token() from public`,
+      `create trigger notice_api_token after insert on auth.api_tokens
+       for each row execute function mcp.notice_api_token()`,
+    ],
+  },
 ];
 
 export function migrateMcp(pool: pg.Pool) {

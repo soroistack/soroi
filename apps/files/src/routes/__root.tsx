@@ -39,7 +39,7 @@ export const Route = createRootRouteWithContext<{
       {
         name: "description",
         content:
-          "Documents on real pages: write, import and download Word files, print to PDF.",
+          "Files and folders for your workspace: upload, preview and share them with a link.",
       },
     ],
   }),

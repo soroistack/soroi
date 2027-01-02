@@ -6,7 +6,7 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
     // Vite sets BASE_URL to "/" for its own use, which hides the app's BASE_URL from .env.test.
-    env: { BASE_URL: "http://campaigns.soroi.localhost:3265" },
+    env: { BASE_URL: "http://campaigns.soroi.localhost:3295" },
     fileParallelism: false,
   },
 });

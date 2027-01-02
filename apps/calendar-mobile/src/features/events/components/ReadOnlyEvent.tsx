@@ -21,7 +21,8 @@ function whenLabel(occurrence: Occurrence, timeZone: string) {
       ),
     );
   }
-  if (occurrence.repeat !== "none") return ruleLabel(occurrence, timeZone);
+  if (occurrence.repeat !== "none")
+    return ruleLabel(occurrence, timeZone, false);
   if (occurrence.allDay) {
     const first = keyOfUtc(occurrence.start);
     const last = addDays(keyOfUtc(occurrence.end), -1);

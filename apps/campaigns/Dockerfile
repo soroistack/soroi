@@ -1,6 +1,3 @@
-# Builds Soroi Campaigns. The context is the repository root:
-# docker build -f apps/campaigns/Dockerfile .
-# Release command: node .output/release.cjs
 FROM oven/bun:1.4.4 AS auth
 WORKDIR /repo/packages/auth
 COPY packages/auth ./
@@ -12,7 +9,9 @@ ENV CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
 WORKDIR /repo
 COPY packages/suite packages/suite
+COPY packages/sdk/src packages/sdk/src
 COPY packages/ui packages/ui
+COPY packages/mcp packages/mcp
 COPY --from=auth /repo/packages/auth/packages/auth packages/auth/packages/auth
 RUN cd packages/suite && pnpm install --frozen-lockfile
 RUN cd packages/ui && pnpm install --frozen-lockfile

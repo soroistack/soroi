@@ -285,6 +285,11 @@ describe("limits", () => {
     expect((await usage(db, workspaceId)).usedBytes).toBeGreaterThan(
       1.75 * 1024 * 1024,
     );
+    const other = await makeWorkspace(["cat"]);
+    await expect(
+      upload(other.people[0]!, null, "four.bin", big),
+    ).rejects.toThrow(/no room for new files/);
+    await dropWorkspace(other.workspaceId);
   });
 
   it("keeps nothing when the body is shorter than its length", async () => {

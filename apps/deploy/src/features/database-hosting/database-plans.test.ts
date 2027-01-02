@@ -33,14 +33,6 @@ vi.mock("~/platform/env", () => ({
   },
 }));
 
-const storage = {
-  accessKey: "AKTEST",
-  secretKey: "s3-secret-key-value",
-  buckets: { hel1: "backups-hel1", fsn1: "backups-fsn1" },
-  endpointTemplate: "https://{location}.your-objectstorage.com",
-  uriStyle: "host" as const,
-};
-
 function fakeDeps() {
   return {
     pricing: createPricingCache({
@@ -67,7 +59,7 @@ describe("SIZE_SPECS", () => {
 
 describe("getDatabasePlanPrices", () => {
   it("quotes every preset like billing does, in the default location", async () => {
-    const prices = await getDatabasePlanPrices(fakeDeps(), storage);
+    const prices = await getDatabasePlanPrices(fakeDeps());
     const catalog = {
       pricing: toPricing(fakePricing()),
       markupBasisPoints: 2000,
@@ -91,14 +83,6 @@ describe("getDatabasePlanPrices", () => {
         server.monthlyCents + volume.monthlyCents,
       );
     }
-  });
-
-  it("uses a location with backup storage when the default has none", async () => {
-    const prices = await getDatabasePlanPrices(fakeDeps(), {
-      ...storage,
-      buckets: { hel1: "backups-hel1" },
-    });
-    expect(prices.location).toBe("hel1");
   });
 });
 

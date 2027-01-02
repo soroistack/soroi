@@ -65,19 +65,15 @@ export async function touchGroup(db: DbOrTx, groupId: string) {
     .where(eq(group.id, groupId));
 }
 
-// A linked account must be someone the actor knows, or one found by its e-mail, and only once per group.
+// A linked account must be someone the actor knows, and only once per group.
 async function checkUser(
   db: DbOrTx,
   actor: Actor,
   groupId: string,
   userId: string,
-  options: { exceptPersonId?: string; byEmail?: boolean } = {},
+  options: { exceptPersonId?: string } = {},
 ) {
-  if (
-    !options.byEmail &&
-    userId !== actor.userId &&
-    !(await knowsPerson(db, actor.userId, userId))
-  )
+  if (userId !== actor.userId && !(await knowsPerson(db, actor.userId, userId)))
     throw badRequest("Add that person by e-mail.");
   const [taken] = await db
     .select({ id: person.id })
@@ -97,16 +93,12 @@ export async function memberName(db: DbOrTx, userId: string) {
     : "a member";
 }
 
-async function checkFreeId(
-  db: DbOrTx,
-  table: typeof group | typeof person,
-  id?: string,
-) {
+async function checkFreePersonId(db: DbOrTx, id?: string) {
   if (!id) return;
   const [taken] = await db
-    .select({ id: table.id })
-    .from(table)
-    .where(eq(table.id, id));
+    .select({ id: person.id })
+    .from(person)
+    .where(eq(person.id, id));
   if (taken) throw badRequest("That id is taken.");
 }
 
@@ -184,8 +176,17 @@ export async function createGroup(
   const name = input.name.trim() || "New group";
   if (input.people.length > MAX_PEOPLE)
     throw badRequest(`A group has at most ${MAX_PEOPLE} people.`);
-  await checkFreeId(db, group, input.id);
-  for (const item of input.people) await checkFreeId(db, person, item.id);
+  if (input.id) {
+    const [earlier] = await db
+      .select({ id: group.id })
+      .from(group)
+      .where(eq(group.id, input.id));
+    if (earlier) {
+      await requireGroup(db, actor, earlier.id);
+      return earlier;
+    }
+  }
+  for (const item of input.people) await checkFreePersonId(db, item.id);
   return db.transaction(async (tx) => {
     const [made] = await tx
       .insert(group)
@@ -313,12 +314,18 @@ export async function addPerson(
   actor: Actor,
   groupId: string,
   input: PersonInput,
-  options: { byEmail?: boolean } = {},
 ) {
   await requireGroup(db, actor, groupId);
+  if (input.id) {
+    const [earlier] = await db
+      .select({ id: person.id })
+      .from(person)
+      .where(and(eq(person.id, input.id), eq(person.groupId, groupId)));
+    if (earlier) return earlier;
+  }
   const count = await checkRoom(db, groupId);
-  if (input.userId) await checkUser(db, actor, groupId, input.userId, options);
-  await checkFreeId(db, person, input.id);
+  if (input.userId) await checkUser(db, actor, groupId, input.userId);
+  await checkFreePersonId(db, input.id);
   const name = cleanName(input.name);
   const made = await db.transaction(async (tx) => {
     const [row] = await tx
@@ -359,10 +366,11 @@ export async function updatePerson(
       exceptPersonId: personId,
     });
   const name = input.name === undefined ? current.name : cleanName(input.name);
-  const userId = input.userId === undefined ? current.userId : input.userId;
+  const linkedId = current.email ? null : current.userId;
+  const userId = input.userId === undefined ? linkedId : input.userId;
   const changes: string[] = [];
   if (name !== current.name) changes.push(`renamed ${current.name} to ${name}`);
-  if (userId !== current.userId)
+  if (userId !== linkedId)
     changes.push(
       userId
         ? `linked ${name} to ${await memberName(db, userId)}`
@@ -372,7 +380,7 @@ export async function updatePerson(
   await db.transaction(async (tx) => {
     await tx
       .update(person)
-      .set(userId ? { name, userId, email: null } : { name, userId })
+      .set(userId === linkedId ? { name } : { name, userId, email: null })
       .where(eq(person.id, personId));
     await logActivity(tx, actor, {
       groupId: current.groupId,

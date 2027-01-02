@@ -1,7 +1,10 @@
 import { createHmac } from "node:crypto";
+import { guestOf } from "~/features/room/participant";
 import { env } from "~/platform/env";
 
 export type ParticipantInfo = { guest: boolean };
+
+export type PersonInCall = { userId: string | null; name: string };
 
 // LiveKit's grants, as in its access tokens. Only the ones Meet uses.
 type VideoGrant = {
@@ -90,6 +93,7 @@ type ListedRoom = {
   num_participants?: number;
 };
 
+// LiveKit's RoomService: Twirp with JSON.
 async function roomService(method: string, video: VideoGrant, body: unknown) {
   const token = signLiveKitToken(keys(), { ttlSeconds: 60, video });
   const response = await fetch(
@@ -124,7 +128,7 @@ async function countPeople(meetingIds: string[]) {
   );
 }
 
-// How many people are in each meeting now, from LiveKit's RoomService (Twirp with JSON).
+// How many people are in each meeting now, from LiveKit.
 // The list still shows when LiveKit is down.
 export async function peopleInRooms(meetingIds: string[]) {
   if (meetingIds.length === 0) return new Map<string, number>();
@@ -146,14 +150,41 @@ export async function peopleInRoom(meetingId: string) {
   }
 }
 
+type ListedParticipant = {
+  identity?: string;
+  name?: string;
+  metadata?: string;
+};
+
+async function listParticipants(room: string) {
+  const { participants = [] } = (await roomService(
+    "ListParticipants",
+    { roomAdmin: true, room },
+    { room },
+  )) as { participants?: ListedParticipant[] };
+  return participants;
+}
+
+/** Who is in one room now, each person once. Throws when LiveKit does not answer. */
+export async function participantsInRoom(
+  room: string,
+): Promise<PersonInCall[]> {
+  const people = new Map<string, PersonInCall>();
+  for (const item of await listParticipants(room)) {
+    if (!item.identity) continue;
+    // The identity is "<user id>-<random>", see room/server/router.ts.
+    const userId = guestOf(item.metadata)
+      ? null
+      : item.identity.slice(0, item.identity.lastIndexOf("-"));
+    people.set(userId ?? item.identity, { userId, name: item.name ?? "" });
+  }
+  return [...people.values()];
+}
+
 // Null when LiveKit does not answer.
 export async function isInRoom(meetingId: string, identity: string) {
   try {
-    const { participants = [] } = (await roomService(
-      "ListParticipants",
-      { roomAdmin: true, room: meetingId },
-      { room: meetingId },
-    )) as { participants?: { identity?: string }[] };
+    const participants = await listParticipants(meetingId);
     return participants.some((person) => person.identity === identity);
   } catch (error) {
     console.warn("Could not read the people in the LiveKit room", error);

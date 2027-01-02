@@ -44,10 +44,6 @@ pdf.{$SOROI_DOMAIN} {
 	reverse_proxy pdf:3000
 }
 
-slides.{$SOROI_DOMAIN} {
-	reverse_proxy slides:3000
-}
-
 sheets.{$SOROI_DOMAIN} {
 	reverse_proxy sheets:3000
 }
@@ -86,8 +82,16 @@ support.{$SOROI_DOMAIN} {
 	reverse_proxy support:3000
 }
 
+mail.{$SOROI_DOMAIN} {
+	reverse_proxy mail:3000
+}
+
 send.{$SOROI_DOMAIN} {
 	reverse_proxy send:3000
+}
+
+apis.{$SOROI_DOMAIN} {
+	reverse_proxy apis:3000
 }
 
 analytics.{$SOROI_DOMAIN} {
@@ -95,6 +99,6 @@ analytics.{$SOROI_DOMAIN} {
 }
 
 # Soroi Monitor serves its public status pages on status.<domain> too.
-errors.{$SOROI_DOMAIN}, status.{$SOROI_DOMAIN} {
-	reverse_proxy errors:3000
+monitor.{$SOROI_DOMAIN}, status.{$SOROI_DOMAIN} {
+	reverse_proxy monitor:3000
 }

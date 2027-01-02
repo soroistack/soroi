@@ -4,7 +4,8 @@ const MAX_SIDE = 4096;
 
 /** Reads the first QR code in an image file or a pasted screenshot. */
 export async function decodeQrImage(image: Blob) {
-  const bitmap = await createImageBitmap(image);
+  const bitmap = await createImageBitmap(image).catch(() => null);
+  if (!bitmap) return null;
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const width = Math.round(bitmap.width * scale);
   const height = Math.round(bitmap.height * scale);

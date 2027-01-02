@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 import { setEnvRequest } from "~/features/apps/apps";
 import {
   dropEnvValues,
+  dropEnvValuesAfter,
   stashEnvValues,
 } from "~/features/apps/server/env-stash";
 import {
@@ -13,6 +14,7 @@ import {
 } from "~/features/apps/server/service";
 import { defineMcpTool } from "~/features/mcp/server/define-mcp-tool";
 import { operationToolOutput } from "~/features/mcp/server/tool-results";
+import { PLAN_TTL_MS } from "~/features/operations/operations";
 import { runOperation } from "~/features/operations/server/service";
 
 const appIdInput = z.object({
@@ -97,37 +99,38 @@ export const getDeploymentLogsTool = defineMcpTool({
   },
 });
 
-// Values pass only through the in-request stash. The operation input and the plan hold the keys.
+// Values pass only through the in-memory stash. The operation input and the plan hold the keys.
 export const setAppEnvTool = defineMcpTool({
   name: "set_app_env",
   title: "Set app env vars",
   description:
-    "Sets environment variables of an app, e.g. API keys or DATABASE_URL. Soroi Deploy stores the values encrypted and never shows them again, not even to you. Free. They take effect with the next deploy; call deploy_app to apply them now.",
+    "Sets environment variables of an app, e.g. API keys or DATABASE_URL. Soroi Deploy stores the values encrypted and never shows them again, not even to you. New plain variables are set at once. Replacing a variable, or setting a secret (a name with KEY, SECRET, TOKEN or PASSWORD, or a database URL), needs approval. Free. They take effect with the next deploy; call deploy_app to apply them now.",
   access: "write",
   input: setEnvRequest,
   run: async (ctx, input) => {
     const valuesRef = randomUUID();
     stashEnvValues(valuesRef, input.vars);
+    let waiting = false;
     try {
-      return operationToolOutput(
-        await runOperation(
-          ctx.db,
-          {
-            workspace: ctx.workspace,
-            actor: ctx.actor,
-            operation: "app.set_env",
-            input: {
-              appId: input.appId,
-              keys: Object.keys(input.vars),
-              valuesRef,
-            },
+      const outcome = await runOperation(
+        ctx.db,
+        {
+          workspace: ctx.workspace,
+          actor: ctx.actor,
+          operation: "app.set_env",
+          input: {
+            appId: input.appId,
+            keys: Object.keys(input.vars),
+            valuesRef,
           },
-          ctx.operations,
-        ),
-        ctx.baseUrl,
+        },
+        ctx.operations,
       );
+      waiting = outcome.ok && outcome.decision.outcome === "await_approval";
+      return operationToolOutput(outcome, ctx.baseUrl);
     } finally {
-      dropEnvValues(valuesRef);
+      if (waiting) dropEnvValuesAfter(valuesRef, PLAN_TTL_MS);
+      else dropEnvValues(valuesRef);
     }
   },
 });

@@ -59,14 +59,8 @@ async function claimKey(
   return earlier.emailIds;
 }
 
-/**
- * Stops the e-mails of an idempotency key that still wait. A call with the key that comes later
- * sends nothing, so the caller can cancel a send whose answer it never got. `canceled` is false
- * when an e-mail is on its way already.
- */
 export async function cancelByKey(db: Db, workspaceId: string, key: string) {
   return db.transaction(async (tx) => {
-    // Waits for a running call with the same key.
     const [unused] = await tx
       .insert(idempotencyKey)
       .values({ workspaceId, key, bodyHash: "canceled", emailIds: [] })
@@ -116,13 +110,6 @@ export async function acceptEmails(
         "Sending is not open for this workspace yet.",
       );
     }
-    if (await isPaused(tx, workspaceId)) {
-      throw apiError(
-        403,
-        "sending_paused",
-        "Sending is paused because too many e-mails bounced or were reported. An admin can resume it in Soroi Send.",
-      );
-    }
     const domainOf = (input: EmailInput) =>
       parseMailbox(input.from)!.address.split("@")[1]!;
     for (const name of new Set(inputs.map(domainOf))) {
@@ -131,6 +118,13 @@ export async function acceptEmails(
           403,
           "validation_error",
           `The ${name} domain is not confirmed in this workspace. Add it in Soroi Send and set its DNS records.`,
+        );
+      }
+      if (await isPaused(tx, workspaceId, name)) {
+        throw apiError(
+          403,
+          "sending_paused",
+          `Sending from ${name} is paused because too many e-mails bounced or were reported. An admin can resume it in Soroi Send.`,
         );
       }
     }

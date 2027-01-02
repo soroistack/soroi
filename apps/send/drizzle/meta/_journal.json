@@ -12,8 +12,22 @@
     {
       "idx": 1,
       "version": "7",
-      "when": 1798045956922,
-      "tag": "0001_send_once",
+      "when": 1798853978250,
+      "tag": "0001_spf_found",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798855957671,
+      "tag": "0002_received_emails",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798859892627,
+      "tag": "0003_send_once",
       "breakpoints": true
     }
   ]

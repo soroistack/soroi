@@ -1,7 +1,7 @@
 import {
-  isDeployTicket,
+  isUnlockTicket,
   lockProof,
-  signDeployTicket,
+  signUnlockTicket,
 } from "@soroi/suite/browser-lock";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -60,7 +60,8 @@ describe("browser lock", () => {
     const state = "state-1";
     const [pair = ""] = unlockStateCookie(state, "/servers?v=1.5").split(";");
     const headers = new Headers({ cookie: `${SESSION}=session-1; ${pair}` });
-    const ticket = signDeployTicket(SECRET, {
+    const ticket = signUnlockTicket(SECRET, {
+      app: "deploy",
       state,
       sessionToken: "session-1",
     });
@@ -69,7 +70,18 @@ describe("browser lock", () => {
       pathOfTicket(withCookies({ [SESSION]: "session-1" }), ticket),
     ).toBeNull();
     expect(
-      isDeployTicket(SECRET, ticket, { state, sessionToken: "session-2" }),
+      isUnlockTicket(SECRET, ticket, {
+        app: "deploy",
+        state,
+        sessionToken: "session-2",
+      }),
+    ).toBe(false);
+    expect(
+      isUnlockTicket(SECRET, ticket, {
+        app: "mail",
+        state,
+        sessionToken: "session-1",
+      }),
     ).toBe(false);
     vi.setSystemTime(new Date("2026-12-21T10:01:01Z"));
     expect(pathOfTicket(headers, ticket)).toBeNull();

@@ -7,6 +7,7 @@ import { acceptEmails } from "~/features/emails/server/accept";
 import { cancelQueued } from "~/features/emails/server/cancel";
 import { emailInputSchema } from "~/features/emails/server/email-input";
 import { getEmail, listEmails } from "~/features/emails/server/service";
+import { memberEmail } from "~/features/members/server/members";
 import {
   adminProcedure,
   createTRPCRouter,
@@ -65,7 +66,11 @@ export const emailsRouter = createTRPCRouter({
           [
             emailInputSchema.parse({
               from: `Soroi Send <hello@${from.name}>`,
-              to: ctx.user.email,
+              to: await memberEmail(
+                ctx.db,
+                ctx.actor.workspaceId,
+                ctx.actor.userId,
+              ),
               subject: `Test e-mail from ${from.name}`,
               html: `<p>Hi!</p><p>This e-mail came from <b>${from.name}</b> through Soroi Send. The domain works.</p>`,
             }),

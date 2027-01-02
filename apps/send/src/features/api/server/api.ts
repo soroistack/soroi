@@ -8,6 +8,7 @@ import { cancelQueued } from "~/features/emails/server/cancel";
 import { emailInputSchema } from "~/features/emails/server/email-input";
 import { findEmail, messageIdOf } from "~/features/emails/server/service";
 import { findKey } from "~/features/keys/server/service";
+import { findReceived } from "~/features/received/server/service";
 import { sesReady } from "~/features/ses/server/ses";
 import { db as defaultDb } from "~/platform/db";
 import { readBody } from "~/platform/read-body";
@@ -200,10 +201,6 @@ export function handleGet(request: Request, id: string, db: Db = defaultDb) {
   );
 }
 
-/**
- * POST /api/emails/cancel with an Idempotency-Key. Not in Resend's API. It also works when the
- * caller never got the answer of its send, and a later send with the key goes nowhere.
- */
 export function handleCancelByKey(request: Request, db: Db = defaultDb) {
   return answer(
     request,
@@ -218,6 +215,37 @@ export function handleCancelByKey(request: Request, db: Db = defaultDb) {
         );
       }
       return cancelByKey(db, key.workspaceId, repeat.key);
+    },
+    db,
+  );
+}
+
+/** GET /api/emails/receiving/<id> */
+export function handleGetReceived(
+  request: Request,
+  id: string,
+  db: Db = defaultDb,
+) {
+  return answer(
+    request,
+    "full",
+    async (key) => {
+      const row = z.uuid().safeParse(id).success
+        ? await findReceived(db, key.workspaceId, id)
+        : null;
+      if (!row) throw notFound();
+      return {
+        object: "email",
+        id: row.id,
+        message_id: row.messageId,
+        from: row.fromHeader,
+        to: row.to,
+        received_for: row.receivedFor,
+        subject: row.subject,
+        html: row.html,
+        text: row.text,
+        created_at: row.createdAt,
+      };
     },
     db,
   );

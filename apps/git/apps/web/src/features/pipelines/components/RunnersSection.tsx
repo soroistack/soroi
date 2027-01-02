@@ -3,6 +3,7 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
+import { ConfirmSignIn } from "~/features/accounts/components/ConfirmSignIn";
 import { RunnerRow } from "~/features/pipelines/components/RunnerRow";
 import { RunnerSetup } from "~/features/pipelines/components/RunnerSetup";
 import { UsageSummary } from "~/features/pipelines/components/UsageSummary";
@@ -56,7 +57,11 @@ export function RunnersSection() {
       )}
       <FormError message={remove.error?.message ?? ""} />
       <h3 className="pt-4 text-base font-semibold">Add a runner</h3>
-      <RunnerSetup token={view.token} baseUrl={view.baseUrl} />
+      {view.token ? (
+        <RunnerSetup token={view.token} baseUrl={view.baseUrl} />
+      ) : (
+        <ConfirmSignIn />
+      )}
     </section>
   );
 }

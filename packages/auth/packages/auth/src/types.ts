@@ -86,6 +86,24 @@ export type TemplateData = {
 
 export type InviteTemplateData = TemplateData & { workspace: string; invitedBy: string | null; role: string };
 
+export type SecurityEvent =
+  | "new_sign_in"
+  | "wrong_codes"
+  | "two_factor_on"
+  | "two_factor_moved"
+  | "two_factor_off"
+  | "recovery_code_used"
+  | "recovery_codes_changed"
+  | "account_unlinked"
+  | "account_deleted";
+
+export type SecurityAlertData = Omit<TemplateData, "url"> & {
+  event: SecurityEvent;
+  ip: string | null;
+  userAgent: string | null;
+  at: Date;
+};
+
 export type Templates = {
   verifyEmail(data: TemplateData): EmailContent;
   resetPassword(data: TemplateData): EmailContent;
@@ -98,6 +116,7 @@ export type Templates = {
   accountLinked(data: Omit<TemplateData, "url"> & { provider: string }): EmailContent;
   tokenCreated(data: Omit<TemplateData, "url"> & { tokenName: string }): EmailContent;
   invite(data: InviteTemplateData): EmailContent;
+  securityAlert(data: SecurityAlertData): EmailContent;
 };
 
 export type EmailConfig = {
@@ -119,6 +138,7 @@ export type Pages = {
   resetPassword: string;
   /** The app's code form for two-factor sign-in. */
   twoFactor: string;
+  twoFactorSetup: string;
   /** The app's invite page. The invite e-mail links here with `?token=`. */
   acceptInvite: string;
 };
@@ -168,7 +188,7 @@ export type AuthConfig = {
   migrate?: "auto" | "manual";
   /** Dev only: `/auth/dev` signs in as this e-mail. Ignored in production and on public hosts. */
   devLogin?: string;
-  twoFactor?: boolean | { issuer?: string };
+  twoFactor?: boolean | { issuer?: string; required?: boolean };
   workspaces?: WorkspacesConfig<readonly [string, ...string[]]>;
   tokens?: boolean | { prefix?: string };
   /** Runs in the same transaction as the user insert. Throw to cancel the sign-up. */

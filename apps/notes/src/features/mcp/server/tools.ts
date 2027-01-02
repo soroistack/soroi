@@ -104,7 +104,7 @@ const markdownInput = z
   .string()
   .max(500_000)
   .describe(
-    "Markdown: headings (#, ##, ###), lists, quotes, code, links, images. Link another page with [[Page title]].",
+    "Markdown: headings (#, ##, ###), lists, checklists (- [ ] and - [x]), quotes, code, links, images. Link another page with [[Page title]].",
   );
 
 const whenInput = z

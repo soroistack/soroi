@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import type { Occurrence, VisibleCalendar } from "~/features/api/types";
 import type { EventForm as Form } from "~/features/events/event-form";
-import type { Repeat } from "~/features/events/repeat";
 import { useState } from "react";
 import { router, Stack } from "expo-router";
 import { Alert, StyleSheet, Text, View } from "react-native";
@@ -15,7 +14,12 @@ import {
   moveStartDate,
   newEventForm,
 } from "~/features/events/event-form";
-import { REPEATS, repeatLabels } from "~/features/events/repeat";
+import {
+  presetFields,
+  presetOf,
+  REPEAT_PRESETS,
+  ruleOfForm,
+} from "~/features/events/repeat-presets";
 import { useConfirmDelete } from "~/features/events/use-delete-event";
 import {
   defaultCalendarId,
@@ -28,6 +32,15 @@ import { Field } from "~/features/ui/components/Field";
 import { SwitchRow } from "~/features/ui/components/SwitchRow";
 import { TextHeaderButton } from "~/features/ui/components/TextHeaderButton";
 import { addMonths } from "~/features/views/days";
+
+const repeatLabels = {
+  none: "Once",
+  daily: "Every day",
+  weekly: "Every week",
+  weekdays: "Weekdays",
+  monthly: "Every month",
+  yearly: "Every year",
+};
 
 /** Makes or changes a timed or whole-day event. A change applies to the whole series. */
 export function EventForm({
@@ -59,6 +72,8 @@ export function EventForm({
   const change = (changes: Partial<Form>) =>
     setForm((current) => ({ ...current, ...changes }));
 
+  const preset = presetOf(form, form.startDate);
+
   function submit() {
     if (!form.title.trim()) {
       Alert.alert("Not saved yet", "Give the event a title.");
@@ -68,13 +83,6 @@ export function EventForm({
       ...fieldsOfForm(form, timeZone),
       kind: "event",
       birthYearKnown: false,
-    });
-  }
-
-  function pickRepeat(repeat: Repeat) {
-    change({
-      repeat,
-      repeatUntil: repeat === "none" ? "" : form.repeatUntil,
     });
   }
 
@@ -177,45 +185,60 @@ export function EventForm({
         <View style={styles.group}>
           <Text style={[styles.label, { color: colors.fgMuted }]}>Repeat</Text>
           <View style={styles.choices}>
-            {REPEATS.map((repeat) => (
+            {REPEAT_PRESETS.map((row) =>
+              row === "custom" ? null : (
+                <Choice
+                  key={row}
+                  label={repeatLabels[row]}
+                  selected={preset === row}
+                  onPress={() => change(presetFields(row))}
+                />
+              ),
+            )}
+            {preset === "custom" ? (
               <Choice
-                key={repeat}
-                label={repeat === "none" ? "Once" : repeatLabels[repeat]}
-                selected={form.repeat === repeat}
-                onPress={() => pickRepeat(repeat)}
+                label={ruleOfForm(form, form.startDate)}
+                selected
+                onPress={() => {}}
               />
-            ))}
+            ) : null}
           </View>
           {form.repeat === "none" ? null : (
             <View style={styles.line}>
               <Text style={[styles.rowLabel, { color: colors.fgMuted }]}>
                 Until
               </Text>
-              {form.repeatUntil ? (
-                <>
-                  <PickerField
-                    mode="date"
-                    label="Repeat until"
-                    value={form.repeatUntil}
-                    onChange={(repeatUntil) => change({ repeatUntil })}
-                  />
-                  <Choice
-                    label="Forever"
-                    selected={false}
-                    onPress={() => change({ repeatUntil: "" })}
-                  />
-                </>
+              <Choice
+                label="Forever"
+                selected={form.repeatEnds === "never"}
+                onPress={() => change({ repeatEnds: "never" })}
+              />
+              {form.repeatEnds === "after" ? (
+                <Choice
+                  label={`${form.repeatCount} times`}
+                  selected
+                  onPress={() => {}}
+                />
+              ) : null}
+              {form.repeatEnds === "on" ? (
+                <PickerField
+                  mode="date"
+                  label="Repeat until"
+                  value={form.repeatUntil}
+                  onChange={(repeatUntil) => change({ repeatUntil })}
+                />
               ) : (
-                <>
-                  <Choice label="Forever" selected onPress={() => {}} />
-                  <Choice
-                    label="Pick a day"
-                    selected={false}
-                    onPress={() =>
-                      change({ repeatUntil: addMonths(form.startDate, 3) })
-                    }
-                  />
-                </>
+                <Choice
+                  label="Pick a day"
+                  selected={false}
+                  onPress={() =>
+                    change({
+                      repeatEnds: "on",
+                      repeatUntil:
+                        form.repeatUntil || addMonths(form.startDate, 3),
+                    })
+                  }
+                />
               )}
             </View>
           )}

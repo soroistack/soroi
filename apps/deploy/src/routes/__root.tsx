@@ -15,21 +15,19 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { MotionConfig } from "motion/react";
+import { earlyClickScript } from "~/features/approvals/components/use-early-click";
 import { CommandPalette } from "~/features/command-palette/components/CommandPalette";
 import { AppShell } from "~/features/shell/components/AppShell";
-import { initClientSentry } from "~/platform/sentry-client";
 import { Toaster } from "~/ui/Toaster";
 
 import appCss from "~/styles.css?url";
-
-initClientSentry();
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
   trpc: TRPCOptionsProxy<AppRouter>;
 }>()({
   head: () => ({
-    scripts: [suiteRuntimeScript()],
+    scripts: [suiteRuntimeScript(), earlyClickScript()],
     links: [
       { rel: "stylesheet", href: appCss },
       // The Latin fonts load with the page, so text does not reflow when they swap in.

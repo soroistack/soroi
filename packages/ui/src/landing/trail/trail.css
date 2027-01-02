@@ -108,6 +108,35 @@
     transition: scale 300ms cubic-bezier(0.2, 1.6, 0.4, 1) 850ms;
   }
 
+  .trail-agent {
+    background: light-dark(oklch(0.24 0.03 262), oklch(0.15 0.02 262));
+    color: oklch(0.95 0.008 262);
+  }
+
+  .trail-agent-mark {
+    color: oklch(from var(--accent) 0.8 c h);
+  }
+
+  .trail-agent-tool {
+    color: oklch(0.74 0.02 262);
+  }
+
+  .trail-agent-line {
+    transition: opacity 250ms ease-out;
+  }
+
+  .trail-agent-line:not([data-out]) {
+    opacity: 0;
+  }
+
+  .trail-agent-apps li {
+    transition: opacity 400ms ease-out;
+  }
+
+  .trail-agent-apps li:not([data-on]) {
+    opacity: 0.35;
+  }
+
   .trail-page {
     display: grid;
     gap: 1.5rem;

@@ -1,4 +1,4 @@
-import { readPinnedApps } from "@soroi/suite";
+import { markAppOpened, readFirstOpen, readPinnedApps } from "@soroi/suite";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod/v4";
 import { auth } from "~/features/accounts/server/auth";
@@ -24,10 +24,11 @@ export const getShell = createServerFn({ method: "GET" }).handler(async () => {
     auth.workspaces.current(),
     auth.workspaces.list(),
   ]);
-  const [members, openIssues, pinnedApps] = await Promise.all([
+  const [members, openIssues, pinnedApps, firstOpen] = await Promise.all([
     current ? workspaceMembers(current.workspace.id) : [],
     openIssueCounts(all.map((w) => w.workspace.id)),
     readPinnedApps(pool, user.id),
+    readFirstOpen(pool, user.id, "issues"),
   ]);
   return {
     viewer: {
@@ -37,6 +38,7 @@ export const getShell = createServerFn({ method: "GET" }).handler(async () => {
       image: user.image,
       color: members.find((member) => member.id === user.id)?.color ?? null,
       pinnedApps,
+      firstOpen,
     },
     workspace: current
       ? {
@@ -86,4 +88,11 @@ export function openWorkspace(workspaceId: string) {
 
 export const signOut = createServerFn({ method: "POST" }).handler(() =>
   auth.signOut(),
+);
+
+export const finishIntro = createServerFn({ method: "POST" }).handler(
+  async () => {
+    const user = await auth.user();
+    if (user) await markAppOpened(pool, user.id, "issues");
+  },
 );

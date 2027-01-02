@@ -26,7 +26,7 @@ export const serverEnvSchema = z.object({
   SOROI_DOMAIN: z.string().default("soroi.localhost"),
   DEV_LOGIN: z.string().optional(),
   // Page invites by e-mail. Without a key, production sends no invites; development prints them.
-  RESEND_API_KEY: z.string().optional(),
+  SOROI_SEND_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default("Soroi <no-reply@soroi.dev>"),
 });
 

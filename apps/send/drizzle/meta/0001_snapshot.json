@@ -1,5 +1,5 @@
 {
-  "id": "57af5d5c-cebf-4917-af72-d96255e78e6b",
+  "id": "60bca5ad-469f-4ba5-90b9-c1606ba33b7b",
   "prevId": "77a1ab7e-7fca-4cc5-bf49-d9e198b8ea8c",
   "version": "7",
   "dialect": "postgresql",
@@ -68,6 +68,13 @@
         },
         "dmarc_found": {
           "name": "dmarc_found",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "spf_found": {
+          "name": "spf_found",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
@@ -236,13 +243,6 @@
           "type": "jsonb",
           "primaryKey": false,
           "notNull": true
-        },
-        "send_once": {
-          "name": "send_once",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         },
         "status": {
           "name": "status",

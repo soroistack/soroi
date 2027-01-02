@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { useCalendarList } from "~/features/calendars/components/use-calendar-list";
 import { NotesView } from "~/features/events/components/NotesView";
 import { RepeatFields } from "~/features/events/components/RepeatFields";
+import { useCreateEvent } from "~/features/events/components/use-create-event";
 import {
   fieldsOfForm,
   moveStartDate,
@@ -100,7 +101,7 @@ export function EventDialog({
       done.onSuccess();
     },
   };
-  const create = useMutation(trpc.events.create.mutationOptions(saved));
+  const create = useCreateEvent(saved);
   const update = useMutation(trpc.events.update.mutationOptions(saved));
   const remove = useMutation(trpc.events.remove.mutationOptions(done));
   const toTask = useMutation(

@@ -35,6 +35,7 @@ export const serverEnvSchema = z.object({
   SES_CONFIGURATION_SET: z.string().optional(),
   // Events from any other SNS topic are refused.
   SES_SNS_TOPIC_ARN: z.string().optional(),
+  SES_INBOUND_BUCKET: z.string().optional(),
   // The send rate of the SES account. A sandbox account has 1.
   SES_MAX_PER_SECOND: z.coerce.number().int().positive().default(10),
   // The local mail catcher (Mailroom or Mailpit). Development sends every e-mail here.

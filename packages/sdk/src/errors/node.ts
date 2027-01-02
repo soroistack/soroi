@@ -4,7 +4,12 @@ import { fileURLToPath } from "node:url";
 
 import type { Options, Platform } from "./core.js";
 import type { Frame } from "./stack.js";
-import { addBreadcrumb, captureException, flush, setupClient } from "./core.js";
+import {
+  captureConsoleError,
+  captureException,
+  flush,
+  setupClient,
+} from "./core.js";
 import { errorsProduct } from "./product.js";
 import { contextFromLines } from "./stack.js";
 
@@ -17,7 +22,6 @@ export {
   flush,
   isEnabled,
   lastEventId,
-  sendReport,
   setTag,
   setUser,
   wrapHandler,
@@ -28,7 +32,6 @@ export type {
   HibiEvent,
   Level,
   Options,
-  Report,
   SoroiEvent,
   Target,
   User,
@@ -77,7 +80,7 @@ async function addSourceContext(frames: Frame[]) {
 }
 
 // Node keeps running after an uncaught error only when some listener says so.
-// When Soroi Errors is the only listener, it sends the error and then exits like Node would.
+// When Soroi Monitor is the only listener, it sends the error and then exits like Node would.
 async function exitAfterSend(error: unknown) {
   captureException(error, { level: "fatal" });
   await flush(2000);
@@ -102,11 +105,7 @@ function install() {
   });
   const originalError = console.error.bind(console);
   console.error = (...args: unknown[]) => {
-    addBreadcrumb({
-      category: "console",
-      message: args.map(String).join(" ").slice(0, 300),
-      level: "error",
-    });
+    captureConsoleError(args);
     originalError(...args);
   };
 }

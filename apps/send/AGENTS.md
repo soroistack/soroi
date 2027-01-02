@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Send is our own Resend on Amazon SES (KAA-19): apps send e-mail over an API, and people see what happened to it. Phase 1 is e-mail. SMS is phase 2. It has no AI of its own: the user's agent reads the log over MCP. Do not add broadcasts, templates, audiences or received e-mail without a decision in KAA-19.
+Send is our own Resend on Amazon SES (KAA-19): apps send e-mail over an API, and people see what happened to it. Phase 1 is e-mail. SMS is phase 2. It has no AI of its own: the user's agent reads the log over MCP. It also receives e-mail for other apps (Support). Do not add broadcasts, templates or audiences without a decision in KAA-19.
 
 ## Structure
 
@@ -25,7 +25,7 @@ Send is our own Resend on Amazon SES (KAA-19): apps send e-mail over an API, and
 
 ## Who may send what
 
-- All workspaces share one AWS account, and AWS pauses the account, not the workspace. So production sends only for `SEND_WORKSPACES`, and `pauseIfRisky` stops a workspace before AWS would act.
+- All workspaces share one AWS account, and AWS pauses the account, not the workspace. So production sends only for `SEND_WORKSPACES`, and `pauseIfRisky` stops a domain before AWS would act. The workspace's other domains go on.
 - SES verifies a domain per AWS account, so its answer never proves which workspace owns the domain. The `_soroi-send` TXT record does. Only one workspace holds a domain confirmed.
 - The from address must be on exactly a confirmed domain. A subdomain needs its own.
 - `sender.ts` checks domain, pause and suppression again right before SES: an e-mail can wait in the queue.
@@ -34,12 +34,20 @@ Send is our own Resend on Amazon SES (KAA-19): apps send e-mail over an API, and
 ## Data rules
 
 - Tables live in the Postgres schema `send` of the shared `soroi` database. Migrations go to `drizzle.__send_migrations`.
-- API keys: only the sha256 is stored. Nothing logs or returns the key after it is made. Revoking a key cancels its waiting e-mails.
+- API keys: only the sha256 is stored. Nothing logs or returns the key after it is made. Revoking a key cancels its waiting e-mails. Deleting the workspace stops its keys and waiting e-mails too.
 - Bodies can hold password reset links. They are deleted after 30 days, MCP tools never return them, and attachments go once SES has the e-mail.
 - `email.status` follows `EVENT_RANK`: a late "delivered" never hides a bounce or complaint.
 - An e-mail goes out at least once. A restart in the middle can send it twice. With `send_once` it goes out at most once: after a cut-off attempt it fails instead (`failCutOff`). Newsletters use it.
 - `POST /api/emails/cancel` cancels by idempotency key. It also uses the key up, so an e-mail that arrives later with that key never goes out.
 
+## Received e-mail
+
+- SES saves each e-mail in the S3 bucket `SES_INBOUND_BUCKET` and tells the same SNS topic. `features/received` reads it, keeps the text for 30 days and posts `email.received`. Attachments are not kept.
+- It belongs to the workspace that holds the domain of the recipient or its nearest parent domain. E-mail with a virus, or for a domain nobody holds, is dropped.
+- The app has no page for received e-mail. An app reads it with `GET /api/emails/receiving/:id` and a key with full access.
+
 ## The API
 
-Paths, bodies, answers and webhook payloads follow Resend's, so its SDK works with `RESEND_BASE_URL`. Check a change with the real `resend` package.
+Apps send with our own SDK: `@soroi/sdk/email` (`packages/sdk`) with a `snd_` key. The app and the landing page show only that and plain HTTP.
+
+Paths, bodies, answers and webhook payloads follow Resend's, so an app can move here with `RESEND_BASE_URL` and change its code later. Check a change with the SDK and with the real `resend` package.

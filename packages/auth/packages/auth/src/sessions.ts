@@ -1,12 +1,15 @@
-import { type Core, type RequestContext, type SessionWithUser, hit, safeNext } from "./core.js";
+import { type Core, type RequestContext, type SessionWithUser, alertUser, hit, safeNext } from "./core.js";
 import { verifyPassword } from "./password-hash.js";
-import { randomToken, sha256 } from "./crypto.js";
+import { hmac, randomToken, safeEqual, sha256 } from "./crypto.js";
 import type { Db, Row } from "./db.js";
 import { AuthException } from "./errors.js";
 import type { Session, SignInMethod, User } from "./types.js";
 
 const DAY = 86_400;
 const CHALLENGE_SECONDS = 600;
+const SETUP_SECONDS = 1800;
+const KNOWN_BROWSER_SECONDS = 400 * DAY;
+const NEW_ACCOUNT_MS = 3600_000;
 
 export const userColumns = (a: string) =>
   `${a}.id::text as u_id, ${a}.email as u_email, ${a}.email_verified_at is not null as u_verified,
@@ -109,7 +112,17 @@ export async function createSession(
   );
   ctx.setCookie(core.cookies.session, token, core.sessionDays * DAY);
   ctx.cache.session = undefined;
+  await noticeNewBrowser(core, ctx, userId);
   return token;
+}
+
+async function noticeNewBrowser(core: Core, ctx: RequestContext, userId: string): Promise<void> {
+  const proof = hmac(core.keys.browser, `known:${userId}`);
+  const known = safeEqual(ctx.cookie(core.cookies.known) ?? "", proof);
+  ctx.setCookie(core.cookies.known, proof, KNOWN_BROWSER_SECONDS);
+  if (known) return;
+  const user = await getUser(core, core.db, "id", userId);
+  if (user && Date.now() - user.createdAt.getTime() > NEW_ACCOUNT_MS) alertUser(core, ctx, user, "new_sign_in");
 }
 
 async function loadCookieSession(core: Core, ctx: RequestContext): Promise<SessionWithUser | null> {
@@ -234,9 +247,9 @@ export async function twoFactorEnabled(core: Core, userId: string): Promise<bool
   return !!row;
 }
 
-export type SignInStep = { next: "signed_in"; redirectTo: string } | { next: "two_factor"; redirectTo: string };
+export type SignInStep = { next: "signed_in" | "two_factor" | "two_factor_setup"; redirectTo: string };
 
-/** Creates the session, or a two-factor challenge when the user has 2FA on. */
+/** Creates the session, or a two-factor challenge when the user has 2FA on or must turn it on first. */
 export async function finishSignIn(
   core: Core,
   ctx: RequestContext,
@@ -246,15 +259,19 @@ export async function finishSignIn(
   providerEmail: string | null = null,
 ): Promise<SignInStep> {
   const target = safeNext(core, next, core.pages.afterSignIn);
-  if (await twoFactorEnabled(core, userId)) {
+  const enabled = await twoFactorEnabled(core, userId);
+  if (enabled || core.twoFactorRequired) {
     const challenge = randomToken();
+    const seconds = enabled ? CHALLENGE_SECONDS : SETUP_SECONDS;
     await core.db.query(
       `insert into ${core.s}.challenges (id, user_id, method, next, expires_at, provider_email)
        values ($1, $2::uuid, $3, $4, now() + make_interval(secs => $5::int), $6)`,
-      [sha256(challenge), userId, method, target, CHALLENGE_SECONDS, providerEmail],
+      [sha256(challenge), userId, method, target, seconds, providerEmail],
     );
-    ctx.setCookie(core.cookies.challenge, challenge, CHALLENGE_SECONDS);
-    return { next: "two_factor", redirectTo: core.pages.twoFactor };
+    ctx.setCookie(core.cookies.challenge, challenge, seconds);
+    return enabled
+      ? { next: "two_factor", redirectTo: core.pages.twoFactor }
+      : { next: "two_factor_setup", redirectTo: core.pages.twoFactorSetup };
   }
   await createSession(core, ctx, userId, method, providerEmail);
   return { next: "signed_in", redirectTo: target };

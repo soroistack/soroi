@@ -1,4 +1,5 @@
 import type { PlaceResult } from "~/features/places/place-result";
+import { addressAt } from "~/features/places/server/address-register";
 import {
   localPlaceById,
   reverseLocalPlace,
@@ -46,10 +47,16 @@ export async function searchPlaces(
   return results;
 }
 
-/** The best named thing at a point. Estonia from the local import, elsewhere from Photon. */
+/**
+ * The best named thing at a point. Estonia from the address register, then the local
+ * import, elsewhere from Photon.
+ */
 export async function reversePlace(
   position: [number, number],
 ): Promise<PlaceResult | null> {
+  const official = await addressAt(position);
+  if (official)
+    return { id: position.join(","), kind: "address", position, ...official };
   const local = await reverseLocalPlace(position);
   if (local) return local;
   try {
@@ -60,7 +67,32 @@ export async function reversePlace(
   }
 }
 
+const WITHOUT_ADDRESS = new Set([
+  "country",
+  "state",
+  "county",
+  "district",
+  "locality",
+  "city",
+  "town",
+  "village",
+  "suburb",
+  "quarter",
+  "neighbourhood",
+  "hamlet",
+  "island",
+  "isolated_dwelling",
+  "street",
+]);
+
 export async function placeById(id: string): Promise<PlaceResult | null> {
+  const place = await findPlace(id);
+  if (!place || WITHOUT_ADDRESS.has(place.kind)) return place;
+  const official = await addressAt(place.position);
+  return official ? { ...place, postal: official.postal } : place;
+}
+
+async function findPlace(id: string): Promise<PlaceResult | null> {
   if (!PLACE_ID.test(id)) return null;
   const known = (await localPlaceById(id)) ?? places.get(id);
   if (known) return known;

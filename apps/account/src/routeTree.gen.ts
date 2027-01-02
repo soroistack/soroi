@@ -27,12 +27,14 @@ import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as LoginTwoFactorRouteImport } from './routes/login_.two-factor'
+import { Route as LoginTwoFactorSetupRouteImport } from './routes/login_.two-factor-setup'
 import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
 import { Route as OauthRegisterRouteImport } from './routes/oauth.register'
 import { Route as OauthRevokeRouteImport } from './routes/oauth.revoke'
 import { Route as OauthTokenRouteImport } from './routes/oauth.token'
 import { Route as WelcomeAppsRouteImport } from './routes/welcome_.apps'
 import { Route as AppAgentsIndexRouteImport } from './routes/_app.agents.index'
+import { Route as AppImportIndexRouteImport } from './routes/_app.import.index'
 import { Route as AppPeopleIndexRouteImport } from './routes/_app.people.index'
 import { Route as AppProfileIndexRouteImport } from './routes/_app.profile.index'
 import { Route as AppSecurityIndexRouteImport } from './routes/_app.security.index'
@@ -131,6 +133,11 @@ const LoginTwoFactorRoute = LoginTwoFactorRouteImport.update({
   path: '/login/two-factor',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginTwoFactorSetupRoute = LoginTwoFactorSetupRouteImport.update({
+  id: '/login_/two-factor-setup',
+  path: '/login/two-factor-setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OauthAuthorizeRoute = OauthAuthorizeRouteImport.update({
   id: '/oauth/authorize',
   path: '/oauth/authorize',
@@ -159,6 +166,11 @@ const WelcomeAppsRoute = WelcomeAppsRouteImport.update({
 const AppAgentsIndexRoute = AppAgentsIndexRouteImport.update({
   id: '/agents/',
   path: '/agents/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppImportIndexRoute = AppImportIndexRouteImport.update({
+  id: '/import/',
+  path: '/import/',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPeopleIndexRoute = AppPeopleIndexRouteImport.update({
@@ -210,6 +222,7 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/login/two-factor': typeof LoginTwoFactorRoute
+  '/login/two-factor-setup': typeof LoginTwoFactorSetupRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/revoke': typeof OauthRevokeRoute
@@ -218,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents/': typeof AppAgentsIndexRoute
+  '/import/': typeof AppImportIndexRoute
   '/people/': typeof AppPeopleIndexRoute
   '/profile/': typeof AppProfileIndexRoute
   '/security/': typeof AppSecurityIndexRoute
@@ -240,6 +254,7 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/login/two-factor': typeof LoginTwoFactorRoute
+  '/login/two-factor-setup': typeof LoginTwoFactorSetupRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/revoke': typeof OauthRevokeRoute
@@ -249,6 +264,7 @@ export interface FileRoutesByTo {
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents': typeof AppAgentsIndexRoute
+  '/import': typeof AppImportIndexRoute
   '/people': typeof AppPeopleIndexRoute
   '/profile': typeof AppProfileIndexRoute
   '/security': typeof AppSecurityIndexRoute
@@ -273,6 +289,7 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/login_/two-factor': typeof LoginTwoFactorRoute
+  '/login_/two-factor-setup': typeof LoginTwoFactorSetupRoute
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/oauth/register': typeof OauthRegisterRoute
   '/oauth/revoke': typeof OauthRevokeRoute
@@ -282,6 +299,7 @@ export interface FileRoutesById {
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/agents/': typeof AppAgentsIndexRoute
+  '/_app/import/': typeof AppImportIndexRoute
   '/_app/people/': typeof AppPeopleIndexRoute
   '/_app/profile/': typeof AppProfileIndexRoute
   '/_app/security/': typeof AppSecurityIndexRoute
@@ -307,6 +325,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/login/two-factor'
+    | '/login/two-factor-setup'
     | '/oauth/authorize'
     | '/oauth/register'
     | '/oauth/revoke'
@@ -315,6 +334,7 @@ export interface FileRouteTypes {
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents/'
+    | '/import/'
     | '/people/'
     | '/profile/'
     | '/security/'
@@ -337,6 +357,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/login/two-factor'
+    | '/login/two-factor-setup'
     | '/oauth/authorize'
     | '/oauth/register'
     | '/oauth/revoke'
@@ -346,6 +367,7 @@ export interface FileRouteTypes {
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents'
+    | '/import'
     | '/people'
     | '/profile'
     | '/security'
@@ -369,6 +391,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/login_/two-factor'
+    | '/login_/two-factor-setup'
     | '/oauth/authorize'
     | '/oauth/register'
     | '/oauth/revoke'
@@ -378,6 +401,7 @@ export interface FileRouteTypes {
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/_app/agents/'
+    | '/_app/import/'
     | '/_app/people/'
     | '/_app/profile/'
     | '/_app/security/'
@@ -402,6 +426,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
   LoginTwoFactorRoute: typeof LoginTwoFactorRoute
+  LoginTwoFactorSetupRoute: typeof LoginTwoFactorSetupRoute
   OauthAuthorizeRoute: typeof OauthAuthorizeRoute
   OauthRegisterRoute: typeof OauthRegisterRoute
   OauthRevokeRoute: typeof OauthRevokeRoute
@@ -539,6 +564,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginTwoFactorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login_/two-factor-setup': {
+      id: '/login_/two-factor-setup'
+      path: '/login/two-factor-setup'
+      fullPath: '/login/two-factor-setup'
+      preLoaderRoute: typeof LoginTwoFactorSetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/oauth/authorize': {
       id: '/oauth/authorize'
       path: '/oauth/authorize'
@@ -579,6 +611,13 @@ declare module '@tanstack/react-router' {
       path: '/agents'
       fullPath: '/agents/'
       preLoaderRoute: typeof AppAgentsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/import/': {
+      id: '/_app/import/'
+      path: '/import'
+      fullPath: '/import/'
+      preLoaderRoute: typeof AppImportIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/people/': {
@@ -629,6 +668,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppAgentsIndexRoute: typeof AppAgentsIndexRoute
+  AppImportIndexRoute: typeof AppImportIndexRoute
   AppPeopleIndexRoute: typeof AppPeopleIndexRoute
   AppProfileIndexRoute: typeof AppProfileIndexRoute
   AppSecurityIndexRoute: typeof AppSecurityIndexRoute
@@ -638,6 +678,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppAgentsIndexRoute: AppAgentsIndexRoute,
+  AppImportIndexRoute: AppImportIndexRoute,
   AppPeopleIndexRoute: AppPeopleIndexRoute,
   AppProfileIndexRoute: AppProfileIndexRoute,
   AppSecurityIndexRoute: AppSecurityIndexRoute,
@@ -666,6 +707,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
   LoginTwoFactorRoute: LoginTwoFactorRoute,
+  LoginTwoFactorSetupRoute: LoginTwoFactorSetupRoute,
   OauthAuthorizeRoute: OauthAuthorizeRoute,
   OauthRegisterRoute: OauthRegisterRoute,
   OauthRevokeRoute: OauthRevokeRoute,

@@ -1,16 +1,16 @@
 import { useRef } from "react";
 import { TrailHero, TrailReplay, TrailWord, useFrames } from "@soroi/ui";
-import { FileArchive } from "lucide-react";
-import { ExportStage } from "~/features/export/components/ExportStage";
-import { HeroCanvas } from "~/features/landing/components/HeroCanvas";
+import { HeroAgent } from "~/features/landing/components/HeroAgent";
+import { HeroDesign } from "~/features/landing/components/HeroDesign";
+import { HeroLook } from "~/features/landing/components/HeroLook";
 import { HeroSizes } from "~/features/landing/components/HeroSizes";
-import { BRAND, pagarTamm } from "~/features/landing/demo-posts";
+import { bunRound } from "~/features/landing/demo-posts";
 import { heroFrames } from "~/features/landing/hero-script";
-import { useBunZip, ZIP_NAME } from "~/features/landing/use-bun-zip";
+
+const designs = [bunRound[0]!, bunRound[2]!, bunRound[1]!];
 
 export function HeroDemo({ signInHref }: { signInHref: string }) {
   const stage = useRef<HTMLDivElement>(null);
-  const zip = useBunZip();
   const film = useFrames({
     frames: heroFrames,
     still: heroFrames.length - 1,
@@ -18,76 +18,41 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
     stage,
   });
   const { scene } = heroFrames[film.index]!;
-  const out = scene.sizes > 0;
   return (
     <TrailHero
       title={
         <>
-          Get every size from <TrailWord>one post</TrailWord>
+          Make posts in your <TrailWord>brand's look</TrailWord>
         </>
       }
-      lead="Put it together on an open canvas, in the look of your brand. Then download it for Instagram, Facebook and Google Ads in one zip."
+      lead="Ask your own AI agent for a few designs, pick one and change it by hand. Then download it in every size for Instagram, Facebook and Google Ads."
       signInHref={signInHref}
-      shown={["hub", out && "sizes", scene.zipped && "zip"].filter(
-        (id) => id !== false,
-      )}
+      shown={[
+        scene.designs > 0 && "hub",
+        scene.designs > 0 && "round",
+        scene.sizes > 0 && "sizes",
+      ].filter((id) => id !== false)}
     >
-      <div ref={stage} className="posts-desk">
-        <div
-          id="hub"
-          data-sheet="hub"
-          role="img"
-          aria-label="A post for a bakery is made on the canvas: a headline, a cream bun of boxes and circles, and a button. Each part snaps into place, in every size at once."
-          className="posts-hub"
-        >
-          <div inert>
-            <HeroCanvas scene={scene} />
-          </div>
+      <div
+        ref={stage}
+        role="img"
+        aria-label="Mari asks her own AI agent for a post about cream buns. Three designs in the colours and the font of her bakery come in. She picks one, writes a new headline on the canvas and gets the post in ten sizes, in one zip."
+        className="posts-desk"
+      >
+        <div className="posts-ask">
+          <HeroAgent scene={scene} />
+          <HeroLook />
+        </div>
+        <div data-sheet="round" className="posts-round">
+          <span data-sheet="hub" className="posts-hub" />
+          {designs.map((spec, i) => (
+            <HeroDesign key={spec.name} spec={spec} index={i} scene={scene} />
+          ))}
           <span data-link="sizes" className="posts-exit" />
-        </div>
-        <div
-          data-sheet="sizes"
-          data-out={out || undefined}
-          inert={!out}
-          className="trail-sheet"
-        >
-          <HeroSizes
-            count={scene.sizes}
-            placed={scene.placed}
-            pressed={scene.pressed}
-            busy={zip.busy}
-            onDownload={() => void zip.save()}
-          />
-        </div>
-        <div
-          data-sheet="zip"
-          data-out={scene.zipped || undefined}
-          inert={!scene.zipped}
-          className="trail-sheet posts-zip"
-        >
-          <button
-            type="button"
-            disabled={zip.busy}
-            onClick={() => void zip.save()}
-            className="design-card bg-surface hover:bg-raised flex w-full cursor-pointer items-center gap-4 p-4 text-left transition-colors duration-150"
-          >
-            <FileArchive className="text-accent size-8 shrink-0" />
-            <span className="flex flex-col">
-              <span className="font-medium">{ZIP_NAME}</span>
-              <span className="text-fg-muted text-sm">
-                A folder for each channel
-              </span>
-            </span>
-          </button>
+          <HeroSizes scene={scene} />
         </div>
       </div>
-      <TrailReplay film={film} again="Bake it again" />
-      <ExportStage
-        items={zip.items}
-        brand={BRAND}
-        language={pagarTamm}
-        nodes={zip.nodes.current}
-      />
+      <TrailReplay film={film} again="Ask again" />
     </TrailHero>
   );
 }

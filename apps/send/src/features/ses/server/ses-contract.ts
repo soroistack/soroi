@@ -25,6 +25,7 @@ export type Ses = {
   addDomain: (name: string) => Promise<SesIdentity>;
   readDomain: (name: string) => Promise<SesIdentity | null>;
   removeDomain: (name: string) => Promise<void>;
+  readReceived: (objectKey: string) => Promise<Buffer>;
 };
 
 export const EMAIL_ID_TAG = "soroi_email";

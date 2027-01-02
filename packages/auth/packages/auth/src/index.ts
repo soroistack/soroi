@@ -29,7 +29,7 @@ import type { AuthConfig, Session, User } from "./types.js";
 
 export { allowlist, github, google, password } from "./methods.js";
 export { bunSql, pg, postgresJs, type Db, type Row } from "./db.js";
-export { consoleEmail, defaultTemplates, resend } from "./email.js";
+export { consoleEmail, defaultTemplates, resend, securityTexts } from "./email.js";
 export { RECENT_MS } from "./sessions.js";
 export { AuthConfigError, AuthException, authErrors, isAuthError, messages, type AuthError, type Fail, type Ok, type Result } from "./errors.js";
 export type * from "./types.js";
@@ -136,6 +136,10 @@ type ModuleApis<C> = (C extends { twoFactor: true | object }
         disable: Change<typeof twoFactor.disable>;
         regenerateRecoveryCodes: Change<typeof twoFactor.regenerateRecoveryCodes>;
         /** The second sign-in step. */
+        startMove: Change<typeof twoFactor.startMove>;
+        finishMove: Change<typeof twoFactor.finishMove>;
+        startEnrolment: Change<typeof twoFactor.startEnrolment>;
+        finishEnrolment: Change<typeof twoFactor.finishEnrolment>;
         verify: Change<typeof twoFactor.verify>;
       };
     }
@@ -274,6 +278,10 @@ function buildApi(core: Core, getCtx: GetCtx, redirect: (to: string) => never): 
       enable: change(core, getCtx, twoFactor.enable),
       disable: change(core, getCtx, twoFactor.disable),
       regenerateRecoveryCodes: change(core, getCtx, twoFactor.regenerateRecoveryCodes),
+      startMove: change(core, getCtx, twoFactor.startMove),
+      finishMove: change(core, getCtx, twoFactor.finishMove),
+      startEnrolment: change(core, getCtx, twoFactor.startEnrolment),
+      finishEnrolment: change(core, getCtx, twoFactor.finishEnrolment),
       verify: change(core, getCtx, twoFactor.verify),
     };
   }

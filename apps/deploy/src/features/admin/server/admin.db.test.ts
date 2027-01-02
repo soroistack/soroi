@@ -344,10 +344,6 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
           port: 5432,
           adminRole: "dokkr_admin",
           defaultDatabase: "app",
-          encryptedBackupCipherPass: CIPHER_MARKER,
-          backupBucket: "dokkr-backups",
-          backupRepoPath: "/repo",
-          backupRetentionDays: 7,
           lastHeartbeatAt: new Date(now.getTime() - HOUR_MS),
         })
         .returning({ id: m.ManagedDatabase.id });

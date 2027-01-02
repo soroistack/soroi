@@ -102,8 +102,8 @@ export async function signUp(core: Core, ctx: RequestContext, input: SignUpInput
     await sendVerification(core, user, pendingBrowser(core, ctx), next);
     return { ok: true as const, next: "verify_email" as const };
   }
-  await finishSignIn(core, ctx, user.id, "password");
-  return { ok: true as const, next: "signed_in" as const };
+  const step = await finishSignIn(core, ctx, user.id, "password");
+  return { ok: true as const, next: step.next };
 }
 
 export type SignInInput = { email: string; password: string; next?: string };
@@ -184,19 +184,21 @@ export async function resetPassword(core: Core, ctx: RequestContext, input: { to
   const password = checkPassword(core, input?.password);
   await limitIp(core, ctx, "reset-use", 20, 3600);
   const hash = await hashPassword(password);
-  await core.db.transaction(async (tx) => {
+  const changed = await core.db.transaction(async (tx) => {
     const token = await consumeEmailToken(core, tx, ["reset_password"], String(input?.token ?? ""));
     if (typeof token === "string") throw new AuthException(token);
     // The link reached this inbox, so the e-mail is proven too. A link to a former main e-mail no longer works.
-    const [user] = await tx.query(
+    const [user] = await tx.query<{ email: string; name: string | null }>(
       `update ${core.s}.users set password_hash = $2, email_verified_at = coalesce(email_verified_at, now()), updated_at = now()
-       where id = $1::uuid and email = $3 returning id`,
+       where id = $1::uuid and email = $3 returning email, name`,
       [token.userId, hash, token.email],
     );
     if (!user) throw new AuthException("invalid_token");
     await tx.query(`delete from ${core.s}.email_tokens where user_id = $1::uuid and kind = 'reset_password'`, [token.userId]);
     await revokeAccess(core, tx, token.userId);
+    return user;
   });
+  core.background(() => core.sendEmail("passwordChanged", changed.email, { appName: core.appName, email: changed.email, name: changed.name }));
   return { ok: true as const };
 }
 

@@ -1,5 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { credentialUser } from "~/features/accounts/server/service";
+import { queueAccessNotice } from "~/features/accounts/server/soroi";
 import { parsePublicKey } from "~/features/ssh-keys/public-key";
 import { sshKeys } from "~/features/ssh-keys/server/schema";
 import { db } from "~/platform/db";
@@ -40,6 +41,7 @@ export async function addKey(
     })
     .returning();
   if (!row) throw new Error("The new key is missing.");
+  await queueAccessNotice(userId, "ssh_key", name);
   return {
     ok: true,
     key: {

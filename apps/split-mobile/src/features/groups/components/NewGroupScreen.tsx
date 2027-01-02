@@ -7,6 +7,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSession } from "~/features/account/session";
 import { useCreateGroup, useMembers } from "~/features/api/queries";
+import { useRetryId } from "~/features/api/use-retry-id";
 import { TextHeaderButton } from "~/features/expense/components/TextHeaderButton";
 import { CURRENCIES } from "~/features/money/amount";
 import { fonts, useColors } from "~/features/theme/theme";
@@ -24,6 +25,7 @@ export function NewGroupScreen() {
   const { account } = useSession();
   const members = useMembers();
   const create = useCreateGroup();
+  const retry = useRetryId();
   const [name, setName] = useState("");
   const [currency, setCurrency] = useState<string>("EUR");
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -53,8 +55,9 @@ export function NewGroupScreen() {
         })),
       ...guests.map((item) => ({ name: item })),
     ];
+    const input = { name: name.trim() || "New group", currency, people };
     create.mutate(
-      { name: name.trim() || "New group", currency, people },
+      { id: retry.idFor(input), ...input },
       {
         onSuccess: ({ id }) => {
           void notificationAsync(NotificationFeedbackType.Success);

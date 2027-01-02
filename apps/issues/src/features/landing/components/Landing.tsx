@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -92,17 +93,22 @@ export function Landing() {
               </h2>
               <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
                 See the whole workspace, one team, or only your own issues.
-                Press / to search. What is done clears away after two weeks.
-                Your own AI agent can work on the same board over MCP. What is
-                new is under <TrailLink to="changes">Changes</TrailLink>
+                Press / to search. What is done clears away after two weeks. Not
+                every card needs a person. Some go to{" "}
+                <TrailLink to="mcp">your AI agent</TrailLink>
               </p>
             </div>
           </section>
+          <TrailAgent
+            back="Moved from Your board"
+            side="left"
+            sheet={IssueSheet}
+          />
           <TrailPage
             id="changes"
             title="Changes"
             sheet={IssueSheet}
-            back={{ id: "app", label: "Moved from Your board" }}
+            back={{ id: "mcp", label: "Moved from Your AI agent" }}
             side="right"
             text="What is new in Issues, latest first."
             next={

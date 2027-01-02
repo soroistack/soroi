@@ -1,4 +1,5 @@
 import type { EmailEventRow, EmailRow } from "~/features/emails/server/schema";
+import type { WebhookEvent } from "~/features/webhooks/webhook-events";
 import type { DbOrTx } from "~/platform/db";
 import { and, arrayContains, eq } from "drizzle-orm";
 import { webhook, webhookDelivery } from "~/features/webhooks/server/schema";
@@ -31,27 +32,36 @@ export function webhookPayload(row: EmailRow, event: EmailEventRow) {
 }
 
 /** Adds the event to the outbox of every webhook that asked for it. */
-export async function queueWebhooks(
+export async function queuePayload(
   tx: DbOrTx,
-  row: EmailRow,
-  event: EmailEventRow,
+  workspaceId: string,
+  event: WebhookEvent,
+  payload: { type: string } & Record<string, unknown>,
 ) {
   const hooks = await tx
     .select({ id: webhook.id })
     .from(webhook)
     .where(
       and(
-        eq(webhook.workspaceId, row.workspaceId),
-        arrayContains(webhook.events, [event.type]),
+        eq(webhook.workspaceId, workspaceId),
+        arrayContains(webhook.events, [event]),
       ),
     );
   if (!hooks.length) return;
-  const payload = webhookPayload(row, event);
   await tx.insert(webhookDelivery).values(
     hooks.map((hook) => ({
       webhookId: hook.id,
       eventType: payload.type,
       payload,
     })),
+  );
+}
+
+export function queueWebhooks(tx: DbOrTx, row: EmailRow, event: EmailEventRow) {
+  return queuePayload(
+    tx,
+    row.workspaceId,
+    event.type,
+    webhookPayload(row, event),
   );
 }

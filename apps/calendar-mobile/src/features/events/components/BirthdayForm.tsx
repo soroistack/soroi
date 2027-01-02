@@ -72,6 +72,9 @@ export function BirthdayForm({
       allDay: true,
       repeat: "yearly",
       repeatUntil: null,
+      repeatEvery: 1,
+      repeatWeekdays: [],
+      repeatCount: null,
       location: "",
       notes: "",
     });

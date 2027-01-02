@@ -66,7 +66,7 @@ export const message = supportSchema.table(
     via: text(),
     source: text().$type<"chat" | "email" | "app">().notNull(),
     body: text().notNull(),
-    // Message-ID of an e-mail that came in. Resend may post the same e-mail twice.
+    // Message-ID of an e-mail that came in. The same e-mail may be posted twice.
     emailMessageId: text(),
     // When a team reply went out by e-mail.
     emailedAt: timestamp({ withTimezone: true }),

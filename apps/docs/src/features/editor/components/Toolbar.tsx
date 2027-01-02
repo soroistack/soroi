@@ -120,7 +120,7 @@ export function Toolbar({ editor }: { editor: Editor | null }) {
       <ToolbarDivider />
       <ToolbarSelect
         label="Font"
-        className="w-36"
+        className="w-40"
         disabled={!ready}
         value={state?.font ?? DEFAULT_FONT.name}
         options={FONTS.map((font) => ({
@@ -136,7 +136,7 @@ export function Toolbar({ editor }: { editor: Editor | null }) {
       />
       <ToolbarSelect
         label="Font size"
-        className="w-16 tabular-nums"
+        className="w-18 tabular-nums"
         disabled={!ready}
         value={String(state?.size ?? DEFAULT_FONT_SIZE)}
         options={[

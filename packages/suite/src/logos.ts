@@ -1,6 +1,7 @@
 import type { SuiteAppId } from "./apps";
 import account from "./logos/account.svg?url";
 import analytics from "./logos/analytics.svg?url";
+import apis from "./logos/apis.svg?url";
 import calendar from "./logos/calendar.svg?url";
 import campaigns from "./logos/campaigns.svg?url";
 import chat from "./logos/chat.svg?url";
@@ -9,17 +10,17 @@ import design from "./logos/design.svg?url";
 import docs from "./logos/docs.svg?url";
 import files from "./logos/files.svg?url";
 import pdf from "./logos/pdf.svg?url";
-import errors from "./logos/errors.svg?url";
+import monitor from "./logos/monitor.svg?url";
 import git from "./logos/git.svg?url";
 import issues from "./logos/issues.svg?url";
 import posts from "./logos/posts.svg?url";
+import mail from "./logos/mail.svg?url";
 import map from "./logos/map.svg?url";
 import meet from "./logos/meet.svg?url";
 import notes from "./logos/notes.svg?url";
 import photos from "./logos/photos.svg?url";
 import secrets from "./logos/secrets.svg?url";
 import sheets from "./logos/sheets.svg?url";
-import slides from "./logos/slides.svg?url";
 import send from "./logos/send.svg?url";
 import split from "./logos/split.svg?url";
 import support from "./logos/support.svg?url";
@@ -30,6 +31,7 @@ import translate from "./logos/translate.svg?url";
 export const appLogos: Record<SuiteAppId, string> = {
   account,
   analytics,
+  apis,
   calendar,
   campaigns,
   chat,
@@ -38,10 +40,11 @@ export const appLogos: Record<SuiteAppId, string> = {
   docs,
   files,
   pdf,
-  errors,
+  monitor,
   git,
   issues,
   posts,
+  mail,
   map,
   meet,
   notes,
@@ -49,7 +52,6 @@ export const appLogos: Record<SuiteAppId, string> = {
   secrets,
   send,
   sheets,
-  slides,
   split,
   support,
   time,

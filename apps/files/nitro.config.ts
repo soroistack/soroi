@@ -8,6 +8,7 @@ export default defineConfig({
     "./server-plugins/security-headers.ts",
     "./server-plugins/errors.ts",
     "./server-plugins/purge-trash.ts",
+    "./server-plugins/slow-uploads.ts",
   ],
   routeRules: {
     "/**": { headers: SECURITY_HEADERS },
@@ -18,6 +19,12 @@ export default defineConfig({
         "x-frame-options": "SAMEORIGIN",
         "content-security-policy":
           "frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+      },
+    },
+    "/dav/**": {
+      headers: {
+        ...SECURITY_HEADERS,
+        "content-security-policy": "sandbox; default-src 'none'",
       },
     },
   },

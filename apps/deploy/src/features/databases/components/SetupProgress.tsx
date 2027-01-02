@@ -50,7 +50,7 @@ export function SetupProgress({
             showValue
             label={
               restoring
-                ? "Copying data from the backups"
+                ? "Copying data from the backup"
                 : "Installing Postgres and the Soroi Deploy agent"
             }
           />

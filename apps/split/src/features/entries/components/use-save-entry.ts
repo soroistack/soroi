@@ -15,6 +15,7 @@ export function useSaveEntry(
   const trpc = useTRPC();
   const refresh = useRefresh(groupId);
   const [baseRevision, setBaseRevision] = useState(entry?.revision);
+  const [newId] = useState(() => (entry ? undefined : crypto.randomUUID()));
   const save = useMutation(
     trpc.entries.save.mutationOptions({
       onSuccess: async () => {
@@ -31,5 +32,5 @@ export function useSaveEntry(
       },
     }),
   );
-  return { save, baseRevision };
+  return { save, baseRevision, newId };
 }

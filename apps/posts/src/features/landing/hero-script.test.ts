@@ -1,15 +1,14 @@
 import { expect, test } from "vitest";
-import { bunOnCanvas } from "~/features/landing/demo-posts";
+import { FORMATS } from "~/features/export/formats";
+import { bunCopies } from "~/features/landing/demo-posts";
 import { heroFrames } from "~/features/landing/hero-script";
 
-test("the editor's snapping puts every element of the film where the design has it", () => {
-  const { at, placed } = heroFrames.at(-1)!.scene;
-  expect([...placed].sort()).toEqual(
-    bunOnCanvas.nodes.map((node) => node.id).sort(),
-  );
-  for (const [id, point] of Object.entries(at)) {
-    expect(bunOnCanvas.nodes.find((node) => node.id === id)).toMatchObject(
-      point,
-    );
-  }
+test("the film ends with Mari's headline on the picked design, in every size", () => {
+  expect(heroFrames.at(-1)!.scene).toMatchObject({
+    designs: 3,
+    picked: true,
+    headline: bunCopies[0]!.headline,
+    sizes: FORMATS.length,
+    zipped: true,
+  });
 });

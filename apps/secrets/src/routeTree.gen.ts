@@ -16,6 +16,7 @@ import { Route as MobileRouteImport } from './routes/mobile'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppActivityRouteImport } from './routes/_app.activity'
 import { Route as AppDevicesRouteImport } from './routes/_app.devices'
+import { Route as AppImportRouteImport } from './routes/_app.import'
 import { Route as AppPersonalRouteImport } from './routes/_app.personal'
 import { Route as AppRotateRouteImport } from './routes/_app.rotate'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
@@ -24,6 +25,7 @@ import { Route as SShareIdRouteImport } from './routes/s.$shareId'
 import { Route as AppPProjectIdRouteImport } from './routes/_app.p.$projectId'
 import { Route as AppPeopleIndexRouteImport } from './routes/_app.people.index'
 import { Route as AppPeopleUserIdRouteImport } from './routes/_app.people.$userId'
+import { Route as ApiConnectSignOutRouteImport } from './routes/api.connect.sign-out'
 import { Route as ApiConnectTokenRouteImport } from './routes/api.connect.token'
 import { Route as ApiRelayListenRouteImport } from './routes/api.relay.listen'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
@@ -63,6 +65,11 @@ const AppActivityRoute = AppActivityRouteImport.update({
 const AppDevicesRoute = AppDevicesRouteImport.update({
   id: '/devices',
   path: '/devices',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppImportRoute = AppImportRouteImport.update({
+  id: '/import',
+  path: '/import',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPersonalRoute = AppPersonalRouteImport.update({
@@ -105,6 +112,11 @@ const AppPeopleUserIdRoute = AppPeopleUserIdRouteImport.update({
   path: '/people/$userId',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiConnectSignOutRoute = ApiConnectSignOutRouteImport.update({
+  id: '/api/connect/sign-out',
+  path: '/api/connect/sign-out',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiConnectTokenRoute = ApiConnectTokenRouteImport.update({
   id: '/api/connect/token',
   path: '/api/connect/token',
@@ -143,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/mobile': typeof MobileRoute
   '/activity': typeof AppActivityRoute
   '/devices': typeof AppDevicesRoute
+  '/import': typeof AppImportRoute
   '/personal': typeof AppPersonalRoute
   '/rotate': typeof AppRotateRoute
   '/api/health': typeof ApiHealthRoute
@@ -150,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/s/$shareId': typeof SShareIdRoute
   '/p/$projectId': typeof AppPProjectIdRouteWithChildren
   '/people/$userId': typeof AppPeopleUserIdRoute
+  '/api/connect/sign-out': typeof ApiConnectSignOutRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/relay/listen': typeof ApiRelayListenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -164,6 +178,7 @@ export interface FileRoutesByTo {
   '/mobile': typeof MobileRoute
   '/activity': typeof AppActivityRoute
   '/devices': typeof AppDevicesRoute
+  '/import': typeof AppImportRoute
   '/personal': typeof AppPersonalRoute
   '/rotate': typeof AppRotateRoute
   '/api/health': typeof ApiHealthRoute
@@ -171,6 +186,7 @@ export interface FileRoutesByTo {
   '/s/$shareId': typeof SShareIdRoute
   '/': typeof AppIndexRoute
   '/people/$userId': typeof AppPeopleUserIdRoute
+  '/api/connect/sign-out': typeof ApiConnectSignOutRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/relay/listen': typeof ApiRelayListenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -187,6 +203,7 @@ export interface FileRoutesById {
   '/mobile': typeof MobileRoute
   '/_app/activity': typeof AppActivityRoute
   '/_app/devices': typeof AppDevicesRoute
+  '/_app/import': typeof AppImportRoute
   '/_app/personal': typeof AppPersonalRoute
   '/_app/rotate': typeof AppRotateRoute
   '/api/health': typeof ApiHealthRoute
@@ -195,6 +212,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/p/$projectId': typeof AppPProjectIdRouteWithChildren
   '/_app/people/$userId': typeof AppPeopleUserIdRoute
+  '/api/connect/sign-out': typeof ApiConnectSignOutRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/relay/listen': typeof ApiRelayListenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
@@ -212,6 +230,7 @@ export interface FileRouteTypes {
     | '/mobile'
     | '/activity'
     | '/devices'
+    | '/import'
     | '/personal'
     | '/rotate'
     | '/api/health'
@@ -219,6 +238,7 @@ export interface FileRouteTypes {
     | '/s/$shareId'
     | '/p/$projectId'
     | '/people/$userId'
+    | '/api/connect/sign-out'
     | '/api/connect/token'
     | '/api/relay/listen'
     | '/api/trpc/$'
@@ -233,6 +253,7 @@ export interface FileRouteTypes {
     | '/mobile'
     | '/activity'
     | '/devices'
+    | '/import'
     | '/personal'
     | '/rotate'
     | '/api/health'
@@ -240,6 +261,7 @@ export interface FileRouteTypes {
     | '/s/$shareId'
     | '/'
     | '/people/$userId'
+    | '/api/connect/sign-out'
     | '/api/connect/token'
     | '/api/relay/listen'
     | '/api/trpc/$'
@@ -255,6 +277,7 @@ export interface FileRouteTypes {
     | '/mobile'
     | '/_app/activity'
     | '/_app/devices'
+    | '/_app/import'
     | '/_app/personal'
     | '/_app/rotate'
     | '/api/health'
@@ -263,6 +286,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/p/$projectId'
     | '/_app/people/$userId'
+    | '/api/connect/sign-out'
     | '/api/connect/token'
     | '/api/relay/listen'
     | '/api/trpc/$'
@@ -280,6 +304,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
   SShareIdRoute: typeof SShareIdRoute
+  ApiConnectSignOutRoute: typeof ApiConnectSignOutRoute
   ApiConnectTokenRoute: typeof ApiConnectTokenRoute
   ApiRelayListenRoute: typeof ApiRelayListenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
@@ -334,6 +359,13 @@ declare module '@tanstack/react-router' {
       path: '/devices'
       fullPath: '/devices'
       preLoaderRoute: typeof AppDevicesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/import': {
+      id: '/_app/import'
+      path: '/import'
+      fullPath: '/import'
+      preLoaderRoute: typeof AppImportRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/personal': {
@@ -391,6 +423,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/people/$userId'
       preLoaderRoute: typeof AppPeopleUserIdRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/connect/sign-out': {
+      id: '/api/connect/sign-out'
+      path: '/api/connect/sign-out'
+      fullPath: '/api/connect/sign-out'
+      preLoaderRoute: typeof ApiConnectSignOutRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/connect/token': {
       id: '/api/connect/token'
@@ -456,6 +495,7 @@ const AppPProjectIdRouteWithChildren = AppPProjectIdRoute._addFileChildren(
 interface AppRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
   AppDevicesRoute: typeof AppDevicesRoute
+  AppImportRoute: typeof AppImportRoute
   AppPersonalRoute: typeof AppPersonalRoute
   AppRotateRoute: typeof AppRotateRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -467,6 +507,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppActivityRoute: AppActivityRoute,
   AppDevicesRoute: AppDevicesRoute,
+  AppImportRoute: AppImportRoute,
   AppPersonalRoute: AppPersonalRoute,
   AppRotateRoute: AppRotateRoute,
   AppIndexRoute: AppIndexRoute,
@@ -485,6 +526,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
   SShareIdRoute: SShareIdRoute,
+  ApiConnectSignOutRoute: ApiConnectSignOutRoute,
   ApiConnectTokenRoute: ApiConnectTokenRoute,
   ApiRelayListenRoute: ApiRelayListenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,

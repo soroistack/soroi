@@ -39,6 +39,7 @@ export function planEvent(
       ...(row.plan.cost.oneOffCents
         ? { oneOffCents: row.plan.cost.oneOffCents }
         : {}),
+      ...(row.plan.sensitive ? { sensitive: row.plan.sensitive } : {}),
       ...details,
     },
   };

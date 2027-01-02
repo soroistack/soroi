@@ -20,6 +20,7 @@ describe("photon", () => {
           type: "house",
           housenumber: "20",
           street: "Rue Neuve",
+          postcode: "1000",
           ...BRUSSELS,
         },
       },
@@ -31,6 +32,7 @@ describe("photon", () => {
       kind: "address",
       address: "Rue Neuve 20",
       area: "Brussels, Belgium",
+      postal: "Rue Neuve 20, 1000 Brussels, Belgium",
       position: [4.3541, 50.851],
     });
     expect(place.distance).toBeCloseTo(111, -1);

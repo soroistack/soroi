@@ -2,6 +2,10 @@ import { createVerify } from "node:crypto";
 import type { Db } from "~/platform/db";
 import { z } from "zod/v4";
 import {
+  receivedNotificationSchema,
+  receiveEmail,
+} from "~/features/received/server/service";
+import {
   applySesEvent,
   sesEventSchema,
 } from "~/features/ses/server/ses-events";
@@ -145,6 +149,11 @@ export async function handleSnsRequest(
     // SES posts one plain text message when the event destination is made.
     return Response.json({ ignored: true });
   }
+  const received = receivedNotificationSchema.safeParse(content);
+  if (received.success)
+    return Response.json({
+      outcome: await receiveEmail(deps.db, received.data),
+    });
   const event = sesEventSchema.safeParse(content);
   if (!event.success) {
     console.error("Unreadable SES event", z.prettifyError(event.error));

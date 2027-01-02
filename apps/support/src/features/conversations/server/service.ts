@@ -185,6 +185,7 @@ export async function getConversation(
 }
 
 export type TeamReply = {
+  id?: string;
   number: number;
   body: string;
   close?: boolean;
@@ -200,12 +201,13 @@ export async function replyToConversation(
   input: TeamReply,
 ) {
   const body = cleanBody(input.body);
-  const { row, saved } = await db.transaction(async (tx) => {
+  const sent = await db.transaction(async (tx) => {
     const current = await conversationByNumber(tx, actor, input.number, true);
     const now = new Date();
     const [saved] = await tx
       .insert(message)
       .values({
+        id: input.id,
         conversationId: current.id,
         workspaceId: actor.workspaceId,
         author: "team",
@@ -215,7 +217,9 @@ export async function replyToConversation(
         body,
         createdAt: now,
       })
+      .onConflictDoNothing({ target: message.id })
       .returning();
+    if (!saved) return null;
     const [row] = await tx
       .update(conversation)
       .set({
@@ -230,8 +234,10 @@ export async function replyToConversation(
       })
       .where(eq(conversation.id, current.id))
       .returning();
-    return { row: row!, saved: saved! };
+    return { row: row!, saved };
   });
+  if (!sent) return replySentEarlier(db, actor, input);
+  const { row, saved } = sent;
   notify(row, "message");
 
   let emailed = false;
@@ -258,6 +264,28 @@ export async function replyToConversation(
     conversation: conversationView(row),
     message: { ...messageView(saved), emailedAt: emailed ? new Date() : null },
     emailed,
+  };
+}
+
+async function replySentEarlier(db: Db, actor: Actor, input: TeamReply) {
+  const current = await conversationByNumber(db, actor, input.number);
+  const [saved] = await db
+    .select()
+    .from(message)
+    .where(
+      and(eq(message.id, input.id!), eq(message.conversationId, current.id)),
+    );
+  if (!saved)
+    throw new TRPCError({ code: "NOT_FOUND", message: "No such message." });
+  return {
+    conversation: input.close
+      ? await updateConversation(db, actor, {
+          number: input.number,
+          status: "closed",
+        })
+      : conversationView(current),
+    message: messageView(saved),
+    emailed: saved.emailedAt !== null,
   };
 }
 

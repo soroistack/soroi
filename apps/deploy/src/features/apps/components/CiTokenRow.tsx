@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
 import { CiTokenAppPicker } from "~/features/apps/components/CiTokenAppPicker";
 import { TimeAgo } from "~/features/databases/components/TimeAgo";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
@@ -64,56 +65,58 @@ export function CiTokenRow({
           )}
         </span>
       </div>
-      <div className="flex gap-2">
-        <Dialog
-          open={editing}
-          onOpenChange={(open) => {
-            setEditing(open);
-            if (open) setAppIds(token.appIds);
-          }}
-          trigger={
-            <Button variant="secondary" size="sm">
-              Apps
-            </Button>
-          }
-          title={`Apps for "${token.name}"`}
-          description="The token deploys only these apps. Changes apply to the next CI call."
-          footer={
-            <Button
-              variant="primary"
-              loading={setApps.isPending}
-              disabled={appIds.length === 0}
-              onClick={() => setApps.mutate({ tokenId: token.id, appIds })}
-            >
-              Save apps
-            </Button>
-          }
-        >
-          <CiTokenAppPicker apps={apps} value={appIds} onChange={setAppIds} />
-        </Dialog>
-        <ConfirmDialog
-          trigger={
-            <Button variant="ghost" size="sm">
-              Revoke
-            </Button>
-          }
-          title={`Revoke "${token.name}"?`}
-          description="CI calls with this token stop working at once. Apps keep running."
-          confirmLabel="Revoke token"
-          tone="danger"
-          onConfirm={async () => {
-            try {
-              await revoke.mutateAsync({ tokenId: token.id });
-              toast.success("Token revoked.");
-            } catch (error) {
-              toast.error(
-                error instanceof Error ? error.message : "Revoke failed.",
-              );
+      <ManagersOnly>
+        <div className="flex gap-2">
+          <Dialog
+            open={editing}
+            onOpenChange={(open) => {
+              setEditing(open);
+              if (open) setAppIds(token.appIds);
+            }}
+            trigger={
+              <Button variant="secondary" size="sm">
+                Apps
+              </Button>
             }
-            await refresh();
-          }}
-        />
-      </div>
+            title={`Apps for "${token.name}"`}
+            description="The token deploys only these apps. Changes apply to the next CI call."
+            footer={
+              <Button
+                variant="primary"
+                loading={setApps.isPending}
+                disabled={appIds.length === 0}
+                onClick={() => setApps.mutate({ tokenId: token.id, appIds })}
+              >
+                Save apps
+              </Button>
+            }
+          >
+            <CiTokenAppPicker apps={apps} value={appIds} onChange={setAppIds} />
+          </Dialog>
+          <ConfirmDialog
+            trigger={
+              <Button variant="ghost" size="sm">
+                Revoke
+              </Button>
+            }
+            title={`Revoke "${token.name}"?`}
+            description="CI calls with this token stop working at once. Apps keep running."
+            confirmLabel="Revoke token"
+            tone="danger"
+            onConfirm={async () => {
+              try {
+                await revoke.mutateAsync({ tokenId: token.id });
+                toast.success("Token revoked.");
+              } catch (error) {
+                toast.error(
+                  error instanceof Error ? error.message : "Revoke failed.",
+                );
+              }
+              await refresh();
+            }}
+          />
+        </div>
+      </ManagersOnly>
     </li>
   );
 }

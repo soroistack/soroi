@@ -1,16 +1,19 @@
-import type { EventType } from "~/features/emails/email-status";
+import type { WebhookEvent } from "~/features/webhooks/webhook-events";
 import { useState } from "react";
 import { Button, Modal, TextField } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { EVENT_TYPES, STATUS_LABELS } from "~/features/emails/email-status";
+import {
+  WEBHOOK_EVENT_LABELS,
+  WEBHOOK_EVENTS,
+} from "~/features/webhooks/webhook-events";
 import { useTRPC } from "~/platform/trpc-client";
 
 export function NewWebhookDialog({ onClose }: { onClose: () => void }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [url, setUrl] = useState("");
-  const [events, setEvents] = useState<EventType[]>([
+  const [events, setEvents] = useState<WebhookEvent[]>([
     "delivered",
     "bounced",
     "complained",
@@ -24,7 +27,7 @@ export function NewWebhookDialog({ onClose }: { onClose: () => void }) {
       onError: (error) => toast.error(error.message),
     }),
   );
-  const toggle = (type: EventType) =>
+  const toggle = (type: WebhookEvent) =>
     setEvents((prev) =>
       prev.includes(type)
         ? prev.filter((item) => item !== type)
@@ -52,7 +55,7 @@ export function NewWebhookDialog({ onClose }: { onClose: () => void }) {
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-medium">Events</legend>
           <div className="grid grid-cols-2 gap-2">
-            {EVENT_TYPES.map((type) => (
+            {WEBHOOK_EVENTS.map((type) => (
               <label
                 key={type}
                 className="flex cursor-pointer items-center gap-2 text-sm"
@@ -63,7 +66,7 @@ export function NewWebhookDialog({ onClose }: { onClose: () => void }) {
                   checked={events.includes(type)}
                   onChange={() => toggle(type)}
                 />
-                {STATUS_LABELS[type]}
+                {WEBHOOK_EVENT_LABELS[type]}
               </label>
             ))}
           </div>

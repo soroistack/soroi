@@ -6,6 +6,7 @@ import {
 import { GitBranch, Unplug } from "lucide-react";
 import { toast } from "sonner";
 import { GitConnectButtons } from "~/features/apps/components/GitConnectButtons";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { useTRPC } from "~/platform/trpc-client";
 import { buttonVariants } from "~/ui/button-variants";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
@@ -51,7 +52,9 @@ export function GitConnections() {
               : "Soroi Deploy deploys every push to your branch. Connect GitHub or GitLab once and pick repos when you add apps. Nothing changes in your repo."}
           </p>
         </div>
-        <GitConnectButtons variant="primary" />
+        <ManagersOnly note="An owner or admin can connect them.">
+          <GitConnectButtons variant="primary" />
+        </ManagersOnly>
       </GlassPanel>
     );
   }
@@ -72,39 +75,43 @@ export function GitConnections() {
           <span className="text-fg-muted font-mono text-xs">
             {connection.accountLogin}
           </span>
-          <ConfirmDialog
-            trigger={
-              <button
-                type="button"
-                aria-label={`Disconnect ${NAMES[connection.provider]} ${connection.accountLogin}`}
-                className="rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-6 cursor-pointer place-items-center"
-              >
-                <Unplug className="size-3.5" />
-              </button>
-            }
-            title={`Disconnect ${NAMES[connection.provider]} ${connection.accountLogin}?`}
-            description="Soroi Deploy stops seeing these repos. Apps that deploy from them must be deleted first."
-            confirmLabel="Disconnect"
-            tone="danger"
-            onConfirm={() =>
-              disconnect
-                .mutateAsync({ connectionId: connection.id })
-                .then(() => undefined)
-            }
-          />
+          <ManagersOnly>
+            <ConfirmDialog
+              trigger={
+                <button
+                  type="button"
+                  aria-label={`Disconnect ${NAMES[connection.provider]} ${connection.accountLogin}`}
+                  className="rounded-chip text-fg-subtle hover:bg-raised hover:text-fg grid size-6 cursor-pointer place-items-center"
+                >
+                  <Unplug className="size-3.5" />
+                </button>
+              }
+              title={`Disconnect ${NAMES[connection.provider]} ${connection.accountLogin}?`}
+              description="Soroi Deploy stops seeing these repos. Apps that deploy from them must be deleted first."
+              confirmLabel="Disconnect"
+              tone="danger"
+              onConfirm={() =>
+                disconnect
+                  .mutateAsync({ connectionId: connection.id })
+                  .then(() => undefined)
+              }
+            />
+          </ManagersOnly>
         </span>
       ))}
-      {missing.length > 0 ? (
-        <GitConnectButtons providers={missing} size="sm" />
-      ) : null}
-      {missing.length === 0 && providers.github.installUrl ? (
-        <a
-          href={providers.github.installUrl}
-          className={buttonVariants({ variant: "ghost", size: "sm" })}
-        >
-          Choose GitHub repos
-        </a>
-      ) : null}
+      <ManagersOnly>
+        {missing.length > 0 ? (
+          <GitConnectButtons providers={missing} size="sm" />
+        ) : null}
+        {missing.length === 0 && providers.github.installUrl ? (
+          <a
+            href={providers.github.installUrl}
+            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          >
+            Choose GitHub repos
+          </a>
+        ) : null}
+      </ManagersOnly>
     </section>
   );
 }

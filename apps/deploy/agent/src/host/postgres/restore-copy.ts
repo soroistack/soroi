@@ -23,7 +23,6 @@ import { restoreArgs } from "~/features/databases/engines/postgres/pgbackrest";
 import { databaseExistsQuery } from "~/features/databases/engines/postgres/sql";
 
 import type { PgCtx } from "./postgres-exec";
-import { restoredBackupLabel } from "../../restore";
 import { runChecked } from "../../run-process";
 import { hasBackupConfig } from "./postgres-backups";
 import {
@@ -39,6 +38,13 @@ type Command<T extends HostCommand["type"]> = Extract<HostCommand, { type: T }>;
 
 const RESTORE_TIMEOUT_MS = 12 * 60 * 60 * 1000;
 const COPY_TIMEOUT_MS = 6 * 60 * 60 * 1000;
+
+// pgBackRest logs "restore backup set <label>" at info level.
+function restoredBackupLabel(output: string) {
+  return (
+    /restore backup set (\S+)/.exec(output)?.[1]?.replace(/,$/, "") ?? null
+  );
+}
 
 async function removeRestore(ctx: PgCtx) {
   await ctx.run("docker", ["rm", "--force", RESTORE_CONTAINER]);

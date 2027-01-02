@@ -16,7 +16,7 @@ export default defineConfig({
     ],
   },
   server: {
-    port: 3265,
+    port: 3295,
     strictPort: true,
     fs: { allow: [".", "../../packages"] },
   },

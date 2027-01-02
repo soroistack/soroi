@@ -3,7 +3,7 @@ import { argon2idAsync } from "@noble/hashes/argon2.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { randomBytes } from "@noble/hashes/utils.js";
-import { newKeypair, openSym, sealSym } from "./box";
+import { kemPublicOf, newKeypair, openSym, sealSym } from "./box";
 import {
   concat,
   fromB64url,
@@ -13,6 +13,7 @@ import {
   toCrockford,
   utf8,
 } from "./encoding";
+import type { Keypair, Recipient } from "./types";
 
 export const KDF_PARAMS = { m: 65536, t: 3, p: 1, dkLen: 32 } as const;
 
@@ -159,6 +160,74 @@ export const verifyKeyBundle = (
     bundleMessage(accountId, bundle.encPublic),
     bundle.sigPublic,
   );
+
+// The ML-KEM key comes from the signing seed, so every device and the recovery kit already have it.
+// A quantum computer gets the signing scalar from sigPublic, not the seed it was hashed from.
+export const accountKemSeed = (keys: AccountKeys) =>
+  hkdf(
+    sha256,
+    keys.sigPrivate,
+    undefined,
+    utf8("soroi-secrets/v2/account-kem"),
+    64,
+  );
+
+export const accountKeypair = (keys: AccountKeys): Keypair => ({
+  privateKey: keys.encPrivate,
+  publicKey: keys.encPublic,
+  kemSeed: accountKemSeed(keys),
+});
+
+export const accountRecipient = (keys: AccountKeys) => ({
+  publicKey: keys.encPublic,
+  kemPublic: kemPublicOf(accountKemSeed(keys)),
+});
+
+const kemBundleMessage = (
+  accountId: string,
+  encPublic: Uint8Array,
+  kemPublic: Uint8Array,
+) =>
+  utf8(
+    `soroi-secrets/v2/key-bundle:${accountId}:${toB64url(encPublic)}:${toB64url(kemPublic)}`,
+  );
+
+export const signKemBundle = (keys: AccountKeys, accountId: string) => {
+  const { publicKey, kemPublic } = accountRecipient(keys);
+  return toB64url(
+    ed25519.sign(
+      kemBundleMessage(accountId, publicKey, kemPublic),
+      keys.sigPrivate,
+    ),
+  );
+};
+
+export interface PublishedKeys {
+  encPublic: string;
+  sigPublic: string;
+  keyBundleSig: string;
+  kemPublic: string | null;
+  kemSig: string | null;
+}
+
+// Null: the person did not sign these keys. Never seal a vault key to them.
+export function verifiedRecipient(
+  row: PublishedKeys,
+  accountId: string,
+): Recipient | null {
+  const encPublic = fromB64url(row.encPublic);
+  const sigPublic = fromB64url(row.sigPublic);
+  const bundle = { encPublic, sigPublic, signature: row.keyBundleSig };
+  if (!verifyKeyBundle(bundle, accountId)) return null;
+  if (!row.kemPublic || !row.kemSig) return { publicKey: encPublic };
+  const kemPublic = fromB64url(row.kemPublic);
+  const signed = ed25519.verify(
+    fromB64url(row.kemSig),
+    kemBundleMessage(accountId, encPublic, kemPublic),
+    sigPublic,
+  );
+  return signed ? { publicKey: encPublic, kemPublic } : null;
+}
 
 export const fingerprint = (sigPublic: Uint8Array) =>
   toCrockford(sha256(sigPublic).subarray(0, 8));

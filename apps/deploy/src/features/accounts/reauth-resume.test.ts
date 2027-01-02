@@ -59,6 +59,16 @@ describe("resume after reauth", () => {
     expect(takeAfterReauth(reauthAction(key, "r1"))).not.toBeNull();
   });
 
+  it("forgets the entry when the person presses Back on the Account page", () => {
+    rememberForReauth(action, { level: "all" });
+    const entries = vi
+      .spyOn(performance, "getEntriesByType")
+      .mockReturnValue([{ type: "back_forward" } as never]);
+    expect(takeAfterReauth(action)).toBeNull();
+    entries.mockRestore();
+    expect(takeAfterReauth(action)).toBeNull();
+  });
+
   it("forgets an entry older than 15 minutes", () => {
     vi.useFakeTimers({ now: new Date("2026-12-13T10:00:00Z") });
     rememberForReauth(action, { level: "all" });

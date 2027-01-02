@@ -21,7 +21,11 @@ export function HeroPanel({ scene }: { scene: HeroScene }) {
   return (
     <div className="flex flex-col gap-3 p-4">
       <p className="text-fg text-base leading-8 font-semibold">Directions</p>
-      <ModeTabs value="car" onChange={nothing} />
+      <ModeTabs
+        modes={["car", "bike", "foot"]}
+        value="car"
+        onChange={nothing}
+      />
       <div className="relative flex flex-col gap-2">
         <p className={field}>
           <span className="border-accent size-3 shrink-0 rounded-full border-2" />

@@ -142,6 +142,10 @@ const migrations: Migration[] = [
       `alter table ${s}.members add column email text`,
     ],
   },
+  {
+    id: 6,
+    statements: (s) => [`alter table ${s}.two_factor add column next_secret text`],
+  },
 ];
 
 export const latestMigration = migrations.at(-1)!.id;

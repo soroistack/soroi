@@ -1,4 +1,5 @@
 import type { CloudDeps } from "~/features/cloud-resources/server/service";
+import type { DnsRecordType } from "~/features/dns/dns";
 import type { DbOrTx } from "~/platform/db";
 import type { Clock } from "~/providers/hetzner/clock";
 import { TRPCError } from "@trpc/server";
@@ -38,6 +39,8 @@ export type DnsDeps = CloudDeps & { clock?: Clock };
 function recordLabel(name: string, type: string, zone: string) {
   return `${type} record ${fullRecordName(name, zone)}`;
 }
+
+const APPROVAL_TYPES: DnsRecordType[] = ["MX", "NS", "CAA", "TXT"];
 
 function valuesOrThrow(
   type: Parameters<typeof normalizeRecordValues>[0],
@@ -157,7 +160,7 @@ export function createDnsOperations(deps: DnsDeps = defaultCloudDeps) {
   const setRecord = defineOperation({
     name: "dns_record.set",
     description:
-      'Creates or replaces one record set of a zone: all values of one name and type, e.g. name "www", type A, values ["192.0.2.1"]. Use "@" for the domain itself. Free.',
+      'Creates or replaces one record set of a zone: all values of one name and type, e.g. name "www", type A, values ["192.0.2.1"]. Use "@" for the domain itself. Replacing a record, or adding an MX, NS, CAA or TXT record, needs approval. Free.',
     input: setRecordInput,
     plan: async ({ db, workspace }, input) => {
       const zone = await getOwnedZone(db, workspace.id, input.zoneId);
@@ -191,7 +194,11 @@ export function createDnsOperations(deps: DnsDeps = defaultCloudDeps) {
               ]
             : []),
         ],
-        destructive: false,
+        destructive: existing !== undefined,
+        sensitive:
+          existing || APPROVAL_TYPES.includes(input.type)
+            ? "Replacing a DNS record, or adding an MX, NS, CAA or TXT record, needs approval in Soroi Deploy."
+            : undefined,
         paid: false,
         cost: FREE,
         subject: { type: "zone", id: zone.id, label: zone.data.name },

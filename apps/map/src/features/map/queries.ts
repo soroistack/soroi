@@ -2,6 +2,7 @@ import type { LngLat, TravelMode } from "@soroi/map-nav";
 import { queryOptions } from "@tanstack/react-query";
 import { resolvePlaceFn, routeFn, searchFn } from "~/features/map/functions";
 import { parkingNearFn } from "~/features/parking/functions";
+import { transitFn } from "~/features/transit/functions";
 
 export const placeQuery = (ref: string) =>
   queryOptions({
@@ -34,6 +35,14 @@ export const routeQuery = (
       time.arriveBy ?? "",
     ],
     queryFn: () => routeFn({ data: { points, mode, alternatives, ...time } }),
+    staleTime: 60_000,
+  });
+
+export const transitQuery = (points: LngLat[], time: RouteTime) =>
+  queryOptions({
+    queryKey: ["transit", points, time.departAt ?? "", time.arriveBy ?? ""],
+    queryFn: () =>
+      transitFn({ data: { from: points[0]!, to: points.at(-1)!, ...time } }),
     staleTime: 60_000,
   });
 

@@ -28,15 +28,22 @@ async function makeToken(name: string) {
   };
 }
 
-export const connectDesktop = createServerFn({ method: "POST" }).handler(
-  async () => {
+// An app gets a one-time code. Only the app with the PKCE verifier turns it into the token.
+// An old version of the desktop app sends no challenge and still gets the token itself.
+export const connectDesktop = createServerFn({ method: "POST" })
+  .validator((data: { challenge?: string }) => data)
+  .handler(async ({ data: { challenge } }) => {
+    if (challenge !== undefined && !isChallenge(challenge)) {
+      return { ok: false as const, error: "forbidden" as const };
+    }
     const result = await makeToken("Soroi Secrets desktop");
     if (!result.ok) return result;
-    return { ...result, code: null };
-  },
-);
+    const { token, workspace, email } = result;
+    if (!challenge) return { ...result, code: null };
+    const code = putGrant({ token, workspace, email }, challenge);
+    return { ...result, token: null, code };
+  });
 
-// The phone gets a one-time code. Only the app with the PKCE verifier turns it into the token.
 export const connectMobile = createServerFn({ method: "POST" })
   .validator((data: { challenge: string }) => data)
   .handler(async ({ data }) => {

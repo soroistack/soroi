@@ -13,6 +13,7 @@ export const groupRef = z.object({ groupId: z.uuid() });
 export const personRef = z.object({ personId: z.uuid() });
 
 export const groupCreateInput = z.object({
+  id: z.uuid().optional(),
   name: z.string().max(120),
   currency,
   people: z.array(personInput).max(MAX_PEOPLE),
@@ -23,7 +24,10 @@ export const groupUpdateInput = groupRef.extend({
   currency: currency.optional(),
 });
 
-export const personAddInput = groupRef.extend(personInput.shape);
+export const personAddInput = groupRef.extend({
+  ...personInput.shape,
+  id: z.uuid().optional(),
+});
 
 export const personUpdateInput = personRef.extend({
   name: personInput.shape.name.optional(),

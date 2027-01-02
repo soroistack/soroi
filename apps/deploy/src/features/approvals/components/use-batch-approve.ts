@@ -1,5 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import {
+  backFromReauth,
+  needsReauth,
+} from "~/features/accounts/use-resume-after-reauth";
+import { useApprovalRun } from "~/features/approvals/components/use-approval-run";
 import { useTRPC } from "~/platform/trpc-client";
 
 function message(error: unknown, fallback: string) {
@@ -10,8 +15,9 @@ function plural(count: number, word: string) {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
-// Approves the plans, then runs them one at a time, in list order, like approving each plan
-// on its own page. Rejects when the approval fails, so the confirm dialog stays open.
+// Approves the plans, then runs them one at a time, like approving each plan on its own page.
+// They run oldest first, like the list, because a delete often follows the change that replaces
+// what it deletes.
 export function useBatchApprove() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -23,14 +29,16 @@ export function useBatchApprove() {
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: trpc.operations.pathKey() });
 
-  return async function approveAndRun(planIds: string[]) {
+  const { mutateAsync } = useApprovalRun(async (plans) => {
+    const planIds = plans.map((plan) => plan.id);
     let results;
     try {
       results = await approveMany.mutateAsync({ planIds });
     } catch (error) {
-      toast.error(message(error, "Approval failed. Try again."));
+      if (needsReauth(error)) await backFromReauth();
+      else toast.error(message(error, "Approval failed. Try again."));
       await refresh();
-      throw error;
+      return;
     }
     const failed: string[] = results
       .filter((result) => !result.ok)
@@ -54,5 +62,7 @@ export function useBatchApprove() {
       );
     }
     await refresh();
-  };
+  });
+
+  return mutateAsync;
 }

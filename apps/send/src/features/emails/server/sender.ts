@@ -13,6 +13,7 @@ import { email, emailAttachment } from "~/features/emails/server/schema";
 import { isRevoked } from "~/features/keys/server/service";
 import { mayUseSend } from "~/features/limits/server/allowed-workspaces";
 import { isPaused } from "~/features/limits/server/pause";
+import { workspaceExists } from "~/features/members/server/members";
 import { ses } from "~/features/ses/server/ses";
 import { canRetry, surelyNotSent } from "~/features/ses/server/ses-error";
 import { suppressedAmong } from "~/features/suppressions/server/service";
@@ -30,7 +31,6 @@ const RETRY_DELAYS_MS = [
 
 const cutOff = and(eq(email.status, "sending"), eq(email.sendOnce, true));
 
-/** Ends the send-once e-mails that a restart cut off. SES may have them already. */
 async function failCutOff(db: Db) {
   const rows = await db
     .select()
@@ -48,7 +48,6 @@ async function failCutOff(db: Db) {
 
 // Takes due e-mails and hides them for 10 minutes. An e-mail that is still "sending" after that
 // was cut off by a restart and goes again: twice is better than never for a password reset.
-// A send-once e-mail does not.
 async function claimDue(db: Db) {
   const due = db
     .select({ id: email.id })
@@ -94,10 +93,12 @@ async function fail(db: Db, row: EmailRow, message: string) {
 async function refusal(db: Db, row: EmailRow) {
   if (!mayUseSend(row.workspaceId))
     return "Sending is not open for this workspace.";
+  if (!(await workspaceExists(db, row.workspaceId)))
+    return "The workspace was deleted.";
   if (!(await isConfirmedDomain(db, row.workspaceId, row.fromDomain)))
     return `${row.fromDomain} is not a confirmed domain of this workspace.`;
-  if (await isPaused(db, row.workspaceId))
-    return "Sending is paused for this workspace.";
+  if (await isPaused(db, row.workspaceId, row.fromDomain))
+    return `Sending from ${row.fromDomain} is paused.`;
   if (row.keyId && (await isRevoked(db, row.keyId)))
     return "The API key was revoked.";
   return null;

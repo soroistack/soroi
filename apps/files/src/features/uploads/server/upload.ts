@@ -54,6 +54,18 @@ async function checkRoom(
       `The workspace has no room for this file: ${formatBytes(used)} of ${formatBytes(quotaBytes)} used. Empty the trash or delete files.`,
       new NoRoomError(),
     );
+  if (env.FILES_TOTAL_QUOTA_GB === undefined) return;
+  const [all] = await db
+    .select({ used: sql<string>`coalesce(sum(${node.size}), 0)` })
+    .from(node);
+  const total = Number(all?.used ?? 0) - freed + size;
+  if (total > env.FILES_TOTAL_QUOTA_GB * 1024 ** 3) {
+    console.error("Files is full: FILES_TOTAL_QUOTA_GB is reached.");
+    tooBig(
+      "Soroi Files has no room for new files right now. Try again later.",
+      new NoRoomError(),
+    );
+  }
 }
 
 export type UploadInput = {

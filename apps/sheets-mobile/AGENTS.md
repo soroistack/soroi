@@ -23,13 +23,18 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 - The formula engine, cell formats, geometry and formula picking are copies of the web app's files. `features/shared.test.ts` fails when they drift. Change both together; `formulas/cases.json` is also the contract with the desktop engine.
 - Values are never stored. The grid computes them with `features/formulas` and draws only the rows and columns in view (`features/grid/viewport.ts`).
 - The server is `EXPO_PUBLIC_SHEETS_URL`, else `https://sheets.soroi.dev`.
-- Sign-in uses PKCE: the app opens `/mobile` in the system browser, the person picks a workspace, the app gets a one-time code back on `soroisheets://connect` (Expo Go: `exp://…/--/connect`) and swaps it with the verifier at `POST /api/mobile/token`. The token (`ss_…`, scope `sheets`, the desktop app's kind) is bound to that workspace, lives only in SecureStore and never goes in a URL. A 401 or 403 signs the phone out, deletes its copy and the welcome screen says the access ended.
+- Sign-in uses PKCE: the app opens `/mobile` in the system browser, the person picks a workspace, the app gets a one-time code back on `soroisheets://connect` (Expo Go, only with a local server: `exp://…/--/connect`) and swaps it with the verifier at `POST /api/mobile/token`. The token (`ss_…`, scope `sheets`, the desktop app's kind) is bound to that workspace, lives only in SecureStore and never goes in a URL. A 401 or 403 signs the phone out, deletes its copy and the welcome screen says the access ended.
 
 ## Editing
 
 - A tap picks a cell. A second tap on it, or a tap on the cell bar, starts the edit, so a stray tap never changes a cell.
 - While a formula is typed, a tap puts the cell's address in and a drag from it makes a range (`pickCell` from the web). A drag that starts on the active cell grows the selection; any other drag scrolls. Two fingers zoom.
 - Next saves and goes down the column. A cell with a number, or an empty one under a number, opens with the number pad.
+
+## Reports
+
+- `@soroi/phone-report` (`packages/phone-report`) sends errors to Soroi Monitor and the feedback form in Settings to Soroi Issues, with the public key in `src/app/_layout.tsx`. It sends no errors in development. Native crashes are not covered.
+- `features/feedback/components` is the same in every phone app. Change all six together.
 
 ## Expo
 

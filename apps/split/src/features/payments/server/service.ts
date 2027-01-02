@@ -6,6 +6,7 @@ import { and, asc, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
 import { getGroup } from "~/features/entries/server/service";
 import { group, person } from "~/features/groups/server/schema";
 import { memberName, requireGroup } from "~/features/groups/server/service";
+import { joinGroup } from "~/features/invites/server/service";
 import { authUser } from "~/features/members/server/auth-tables";
 import { formatMoney } from "~/features/money/amount";
 import {
@@ -287,6 +288,7 @@ export async function setGroupMethod(
   methodId: string | null,
 ) {
   const row = await requireGroup(db, actor, groupId);
+  await joinGroup(db, actor, groupId);
   if (methodId === null) {
     await db
       .delete(groupMethod)
@@ -417,7 +419,7 @@ export async function detailsFor(
   personId: string,
 ) {
   const row = await personInGroup(db, actor, groupId, personId);
-  if (!row.userId)
+  if (!row.userId || (row.email && row.userId !== actor.userId))
     return {
       personId: row.id,
       name: row.name,
@@ -442,6 +444,8 @@ export async function requestDetails(
   personId: string,
 ): Promise<{ sent: boolean }> {
   const row = await personInGroup(db, actor, groupId, personId);
+  if (row.email && row.userId !== actor.userId)
+    throw badRequest(`${row.name} has not joined the group yet.`);
   if (!row.userId)
     throw badRequest(`${row.name} has no Soroi account to add details to.`);
   if (row.userId === actor.userId)

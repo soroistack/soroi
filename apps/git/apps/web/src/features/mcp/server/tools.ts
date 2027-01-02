@@ -18,7 +18,7 @@ export interface Tool {
     properties: Record<string, unknown>;
     required: string[];
   };
-  call: (args: Args) => ApiCall | { error: string };
+  call: (args: Args, workspace: string) => ApiCall | { error: string };
 }
 
 const schema = (required: string[], properties: Record<string, unknown>) => ({
@@ -49,12 +49,25 @@ const num = (args: Args, key: string) => {
 
 const bool = (args: Args, key: string) => args[key] === true;
 
-function withRepo(fn: (base: string, args: Args) => ApiCall) {
-  return (args: Args) => {
-    const repo = str(args, "repo").replace(/^\/+|\/+$/g, "");
-    if (repo.split("/").length !== 2)
+function encodePath(path: string) {
+  const segments = path.split("/").filter((s) => s !== "" && s !== ".");
+  if (segments.includes("..")) return null;
+  return segments.map(encodeURIComponent).join("/");
+}
+
+function withRepo(
+  fn: (base: string, args: Args) => ApiCall | { error: string },
+) {
+  return (args: Args, workspace: string) => {
+    const repo = encodePath(str(args, "repo"));
+    const [owner = "", name, extra] = repo?.split("/") ?? [];
+    if (!name || extra !== undefined)
       return { error: "repo must look like owner/name" };
-    return fn(`/api/v1/repos/${repo}`, args);
+    if (owner.toLowerCase() !== workspace)
+      return {
+        error: `This connection works only in ${workspace}. The person can change its workspace in Soroi Account.`,
+      };
+    return fn(`/api/v1/repos/${owner}/${name}`, args);
   };
 }
 
@@ -69,9 +82,11 @@ export const tools: Tool[] = [
   {
     name: "list_repos",
     method: "GET",
-    description: "List the repositories you own or work on.",
+    description: "List the repositories of the workspace.",
     inputSchema: schema([], {}),
-    call: () => ({ path: "/api/v1/repos" }),
+    call: (_, workspace) => ({
+      path: `/api/v1/repos?workspace=${encodeURIComponent(workspace)}`,
+    }),
   },
   {
     name: "get_repo",
@@ -97,7 +112,9 @@ export const tools: Tool[] = [
     }),
     call: withRepo((base, a) => {
       const ref = str(a, "ref");
-      const path = `${base}/contents/${str(a, "path").replace(/^\/+/, "")}`;
+      const filePath = encodePath(str(a, "path"));
+      if (filePath === null) return { error: "path cannot contain .." };
+      const path = `${base}/contents/${filePath}`;
       return {
         path: ref ? `${path}?ref=${encodeURIComponent(ref)}` : path,
       };
@@ -264,10 +281,11 @@ export const tools: Tool[] = [
   {
     name: "list_workspaces",
     method: "GET",
-    description:
-      "List your workspaces: your personal one and the team workspaces you belong to.",
+    description: "Show the workspace this connection works in.",
     inputSchema: schema([], {}),
-    call: () => ({ path: "/api/v1/workspaces" }),
+    call: (_, workspace) => ({
+      path: `/api/v1/workspaces?workspace=${encodeURIComponent(workspace)}`,
+    }),
   },
 ];
 
