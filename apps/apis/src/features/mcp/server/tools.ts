@@ -2,7 +2,7 @@ import type { ProjectRow } from "~/features/projects/server/service";
 import type { Actor } from "~/platform/actor";
 import type { Db } from "~/platform/db";
 import { z } from "zod/v4";
-import { endpointKey } from "~/features/api-doc/api-doc";
+import { endpointKey } from "~/features/api-doc/keys";
 import { outlineOf } from "~/features/api-doc/outline";
 import { FORMAT } from "~/features/mcp/server/format";
 import {

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { endpointKey } from "~/features/api-doc/api-doc";
+import { endpointKey } from "~/features/api-doc/keys";
 import { ProjectEndpoint } from "~/features/projects/components/ProjectEndpoint";
 import { notFoundOnMissing } from "~/platform/not-found-on-missing";
 

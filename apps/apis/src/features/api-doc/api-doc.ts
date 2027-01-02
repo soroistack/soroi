@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { endpointKey, flowKey } from "~/features/api-doc/keys";
 
 // One API description: the JSON that Soroi Roundtrip, agents and this app share. The field names are
 // a contract with the desktop app (apps/roundtrip/src/guide.md in the soroi-desktop repo).
@@ -61,6 +62,7 @@ const bodySchema = z.object({
 const responseSchema = z.object({
   status: z.number().int().min(100).max(599),
   about,
+  fields: opt(z.array(fieldSchema).max(1_000)),
   example: opt(z.unknown()),
 });
 
@@ -147,15 +149,6 @@ export type ResponseInfo = z.output<typeof responseSchema>;
 export type Case = z.output<typeof caseSchema>;
 export type Flow = z.output<typeof flowSchema>;
 export type Step = z.output<typeof stepSchema>;
-
-/** The name of an endpoint everywhere: "POST /orders". */
-export function endpointKey(endpoint: { method: string; path: string }) {
-  return `${endpoint.method} ${endpoint.path}`;
-}
-
-export function flowKey(flow: { id: string }) {
-  return `flow:${flow.id}`;
-}
 
 /** The keys of everything an owner can leave out of the public page. */
 export function partKeys(doc: Pick<ApiDoc, "endpoints" | "flows">) {

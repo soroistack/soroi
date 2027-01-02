@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
-import type { ReferenceTarget } from "~/features/reference/components/ReferenceLink";
-import type { ReferenceBase } from "~/features/reference/reference-base";
+import type {
+  ReferenceBase,
+  ReferenceTarget,
+} from "~/features/reference/reference-base";
 import { MethodTag } from "~/features/reference/components/MethodTag";
 import { ReferenceLink } from "~/features/reference/components/ReferenceLink";
 

@@ -1,5 +1,5 @@
 import type { ApiDoc } from "~/features/api-doc/api-doc";
-import { endpointKey } from "~/features/api-doc/api-doc";
+import { endpointKey } from "~/features/api-doc/keys";
 
 // Tokens and keys with a known shape. An example answer may hold a made-up token, so it only counts
 // when it looks complete.

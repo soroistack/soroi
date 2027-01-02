@@ -1,4 +1,4 @@
-import { endpointKey } from "~/features/api-doc/api-doc";
+import { endpointKey } from "~/features/api-doc/keys";
 
 interface Listed {
   method: string;

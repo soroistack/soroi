@@ -4,7 +4,8 @@ import type {
   FlowView,
   ReferenceBase,
 } from "~/features/reference/reference-base";
-import { endpointKey } from "~/features/api-doc/api-doc";
+import { endpointKey } from "~/features/api-doc/keys";
+import { AboutText } from "~/features/reference/components/AboutText";
 import { GuideStep } from "~/features/reference/components/GuideStep";
 
 export function GuideArticle({
@@ -26,7 +27,7 @@ export function GuideArticle({
         </h1>
         {flow.about ? (
           <p className="text-fg-muted max-w-prose whitespace-pre-line">
-            {flow.about}
+            <AboutText text={flow.about} />
           </p>
         ) : null}
       </header>

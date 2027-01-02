@@ -6,7 +6,7 @@ import type {
   ResponseInfo,
   Step,
 } from "~/features/api-doc/api-doc";
-import { endpointKey, flowKey } from "~/features/api-doc/api-doc";
+import { endpointKey, flowKey } from "~/features/api-doc/keys";
 
 // What the owner decided for the public page.
 export interface PublicChoices {
@@ -66,6 +66,17 @@ function withoutFolders(body: Step["body"]): Step["body"] {
   return body;
 }
 
+function publicField(field: BodyField): BodyField {
+  return {
+    name: field.name,
+    type: field.type,
+    required: field.required,
+    about: field.about,
+    example: field.example,
+    options: field.options,
+  };
+}
+
 function publicEndpoint(endpoint: Endpoint): PublicEndpoint {
   const { body } = endpoint;
   return {
@@ -86,20 +97,14 @@ function publicEndpoint(endpoint: Endpoint): PublicEndpoint {
     })),
     body: body && {
       type: body.type ?? "json",
-      fields: (body.fields ?? []).map((field) => ({
-        name: field.name,
-        type: field.type,
-        required: field.required,
-        about: field.about,
-        example: field.example,
-        options: field.options,
-      })),
+      fields: (body.fields ?? []).map(publicField),
       example:
         body.type === "multipart" ? withoutFolders(body.example) : body.example,
     },
     responses: (endpoint.responses ?? []).map((response) => ({
       status: response.status,
       about: response.about,
+      fields: response.fields?.map(publicField),
       example: response.example,
     })),
   };

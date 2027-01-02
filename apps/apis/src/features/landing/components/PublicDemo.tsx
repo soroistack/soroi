@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { endpointKey } from "~/features/api-doc/api-doc";
+import { endpointKey } from "~/features/api-doc/keys";
 import { demoApi, demoEndpoints } from "~/features/landing/demo-api";
 import { ChoiceRow } from "~/features/publishing/components/ChoiceRow";
 import { keptPrivate, publicApi } from "~/features/publishing/public-doc";

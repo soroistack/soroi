@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Outline } from "~/features/api-doc/outline";
 import type { ReferenceBase } from "~/features/reference/reference-base";
+import { AboutText } from "~/features/reference/components/AboutText";
 import { CallLine } from "~/features/reference/components/CallLine";
 import { ReferenceLink } from "~/features/reference/components/ReferenceLink";
 import { SignInNote } from "~/features/reference/components/SignInNote";
@@ -26,7 +27,7 @@ export function Overview({
         </h1>
         {outline.about ? (
           <p className="text-fg-muted max-w-prose whitespace-pre-line">
-            {outline.about}
+            <AboutText text={outline.about} />
           </p>
         ) : null}
         {outline.servers.map((server) => (

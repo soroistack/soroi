@@ -1,9 +1,23 @@
 import type { BodyField, Param } from "~/features/api-doc/api-doc";
+import { AboutText } from "~/features/reference/components/AboutText";
 
 // One parameter or body field. "items[].count" shows where the field sits, with the last name strong.
-export function InputRow({ input }: { input: Param | BodyField }) {
+export function InputRow({
+  input,
+  answered = false,
+}: {
+  input: Param | BodyField;
+  answered?: boolean;
+}) {
   const cut = "in" in input ? 0 : input.name.lastIndexOf(".") + 1;
   const { example } = input;
+  const presence = answered
+    ? input.required
+      ? null
+      : "not always there"
+    : input.required
+      ? "required"
+      : "optional";
   return (
     <li className="flex flex-col gap-1 py-3">
       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
@@ -14,13 +28,13 @@ export function InputRow({ input }: { input: Param | BodyField }) {
         {input.type ? (
           <span className="text-fg-muted text-caption">{input.type}</span>
         ) : null}
-        <span className="text-fg-subtle text-caption">
-          {input.required ? "required" : "optional"}
-        </span>
+        {presence ? (
+          <span className="text-fg-subtle text-caption">{presence}</span>
+        ) : null}
       </p>
       {input.about ? (
         <p className="text-fg-muted text-sm whitespace-pre-line">
-          {input.about}
+          <AboutText text={input.about} />
         </p>
       ) : null}
       {input.options?.length ? (

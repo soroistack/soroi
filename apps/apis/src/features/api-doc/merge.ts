@@ -1,5 +1,5 @@
 import type { ApiDoc, ApiPatch } from "~/features/api-doc/api-doc";
-import { endpointKey } from "~/features/api-doc/api-doc";
+import { endpointKey } from "~/features/api-doc/keys";
 
 // A part that comes twice keeps its first place and its last text.
 function mergeParts<T>(

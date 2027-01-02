@@ -1,3 +1,4 @@
+import { AboutText } from "~/features/reference/components/AboutText";
 import { variableName } from "~/features/reference/curl";
 import { CodeBlock } from "~/ui/CodeBlock";
 
@@ -26,16 +27,16 @@ export function SignInNote({
           )
           .join("\n")}
       />
-      {used
-        .filter((value) => value.about)
-        .map((value) => (
+      {used.map((value) =>
+        value.about ? (
           <p key={value.name} className="text-fg-muted text-sm">
             <code className="text-fg font-mono text-xs">
               {`$${variableName(value.name)}`}
             </code>{" "}
-            {value.about}
+            <AboutText text={value.about} />
           </p>
-        ))}
+        ) : null,
+      )}
     </section>
   );
 }

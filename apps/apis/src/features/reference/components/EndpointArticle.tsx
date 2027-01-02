@@ -3,14 +3,16 @@ import type {
   EndpointView,
   ReferenceBase,
 } from "~/features/reference/reference-base";
-import { endpointKey } from "~/features/api-doc/api-doc";
+import { endpointKey } from "~/features/api-doc/keys";
+import { AboutText } from "~/features/reference/components/AboutText";
 import { AnswerExample } from "~/features/reference/components/AnswerExample";
+import { AnswerItem } from "~/features/reference/components/AnswerItem";
 import { CallLine } from "~/features/reference/components/CallLine";
 import { CaseItem } from "~/features/reference/components/CaseItem";
 import { InputSection } from "~/features/reference/components/InputSection";
 import { NextEndpoint } from "~/features/reference/components/NextEndpoint";
 import { RequestCode } from "~/features/reference/components/RequestCode";
-import { StatusLine } from "~/features/reference/components/StatusLine";
+import { statusWithSameFields } from "~/features/reference/same-fields";
 
 const PARAM_TITLES = [
   ["path", "In the path"],
@@ -47,7 +49,7 @@ export function EndpointArticle({
         <CallLine method={endpoint.method} path={endpoint.path} />
         {endpoint.about ? (
           <p className="text-fg-muted max-w-prose whitespace-pre-line">
-            {endpoint.about}
+            <AboutText text={endpoint.about} />
           </p>
         ) : null}
         {endpoint.auth ? (
@@ -98,14 +100,11 @@ export function EndpointArticle({
             <h2 className="text-base font-semibold">Answers</h2>
             <ul>
               {responses.map((item, index) => (
-                <li key={index} className="flex flex-col gap-1 py-3">
-                  <StatusLine status={item.status} />
-                  {item.about ? (
-                    <p className="text-fg-muted text-sm whitespace-pre-line">
-                      {item.about}
-                    </p>
-                  ) : null}
-                </li>
+                <AnswerItem
+                  key={index}
+                  answer={item}
+                  sameAs={statusWithSameFields(responses, index)}
+                />
               ))}
             </ul>
           </section>

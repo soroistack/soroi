@@ -39,7 +39,13 @@ const doc: ApiDocInput = {
       auth: true,
       source: "src/PRIVATE-source.ts:42",
       body: { example: { count: 2 } },
-      responses: [{ status: 201, example: { id: 118 } }],
+      responses: [
+        {
+          status: 201,
+          fields: [{ name: "id", type: "integer", about: "The order number" }],
+          example: { id: 118 },
+        },
+      ],
       cases: [{ name: "PRIVATE case", body: "PRIVATE", expect: 422 }],
     },
     {

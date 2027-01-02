@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { endpointKey } from "~/features/api-doc/api-doc";
+import { endpointKey } from "~/features/api-doc/keys";
 import { PickButton } from "~/features/landing/components/PickButton";
 import {
   demoEndpoints,
