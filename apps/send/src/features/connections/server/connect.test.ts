@@ -23,14 +23,14 @@ afterAll(async () => {
   await pool.end();
 });
 
-function request(app: "send" | "campaigns", body?: unknown) {
+function request(app: "send" | "newsletters", body?: unknown) {
   const token = signRelayToken(env.AUTH_SECRET, {
     app,
     userId: shop.owner.userId,
     workspaceId: shop.workspaceId,
     access: "write",
-    connectionId: "soroi-campaigns",
-    clientName: "Soroi Campaigns",
+    connectionId: "soroi-newsletters",
+    clientName: "Soroi Newsletters",
   });
   return new Request("http://send.soroi.localhost/api/connect", {
     method: body ? "POST" : "GET",
@@ -59,7 +59,7 @@ it("connects an app for an admin, again and again with one webhook", async () =>
 });
 
 it("refuses a member and a token for another app", async () => {
-  expect((await handleConnect(request("campaigns", hook))).status).toBe(401);
+  expect((await handleConnect(request("newsletters", hook))).status).toBe(401);
   await db.execute(
     sql`update auth.members set role = 'member' where user_id = ${shop.owner.userId}`,
   );

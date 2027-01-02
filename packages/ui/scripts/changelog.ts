@@ -12,7 +12,7 @@ type Change = { kind: "new" | "fix"; text: string };
 type Day = { date: string; changes: Change[] };
 
 // Folders of renamed apps. Their old commits count for the new name.
-const FORMER: Record<string, string> = { errors: "monitor" };
+const FORMER: Record<string, string> = { errors: "monitor", campaigns: "newsletters" };
 
 const root = join(import.meta.dirname, "..", "..", "..");
 const MAX_DAYS = 40;
@@ -40,7 +40,7 @@ const WORDS: Record<string, string> = {
 function properCase(text: string) {
   const result = text
     // "soroi notes" names an app. Host names, paths and package names keep their case.
-    .replace(new RegExp(`\\bsoroi (${[...apps, ...Object.keys(FORMER)].join("|")})\\b`, "g"), (_, app: string) => `soroi ${WORDS[app] ?? capitalize(app)}`)
+    .replace(new RegExp(`\\bsoroi (${[...apps, ...Object.keys(FORMER)].join("|")})\\b`, "g"), (_, app: string) => `soroi ${WORDS[app] ?? capitalize(FORMER[app] ?? app)}`)
     .replace(/[\w.@/:-]+/g, (token) => {
       if (/\w\.\w|[@/:]/.test(token)) return token;
       const word = token.replace(/\.$/, "");

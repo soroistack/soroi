@@ -23,7 +23,7 @@ const targets = {
   support: "apps/support/public/favicon.svg",
   mail: "apps/mail/public/favicon.svg",
   send: "apps/send/public/favicon.svg",
-  campaigns: "apps/campaigns/public/favicon.svg",
+  newsletters: "apps/newsletters/public/favicon.svg",
   apis: "apps/apis/public/favicon.svg",
   files: "apps/files/public/favicon.svg",
   pdf: "apps/pdf/public/favicon.svg",

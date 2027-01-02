@@ -1,0 +1,61 @@
+import type { BlockReason } from "~/features/blocks/block-reason";
+import type { Db, DbOrTx } from "~/platform/db";
+import { eq, sql } from "drizzle-orm";
+import { block } from "~/features/blocks/server/schema";
+import { recipient } from "~/features/newsletters/server/schema";
+import { cancelMail, stopMail } from "~/features/sending/server/stop-mail";
+import { findSender } from "~/features/settings/server/service";
+
+const STOP_TEXT: Record<BlockReason, string> = {
+  unsubscribed: "Unsubscribed",
+  bounced: "The address does not work",
+  complained: "Reported spam",
+};
+
+export async function blockAddress(
+  tx: DbOrTx,
+  workspaceId: string,
+  address: string,
+  reason: BlockReason,
+) {
+  await tx
+    .insert(block)
+    .values({ workspaceId, address, reason })
+    .onConflictDoNothing();
+  return stopMail(tx, workspaceId, address, STOP_TEXT[reason]);
+}
+
+export async function findUnsubscribe(db: DbOrTx, recipientId: string) {
+  const [row] = await db
+    .select({
+      id: recipient.id,
+      workspaceId: recipient.workspaceId,
+      address: recipient.address,
+      blockId: block.id,
+    })
+    .from(recipient)
+    .leftJoin(
+      block,
+      sql`${block.workspaceId} = ${recipient.workspaceId} and ${block.address} = ${recipient.address}`,
+    )
+    .where(eq(recipient.id, recipientId));
+  if (!row) return null;
+  const sender = await findSender(db, row.workspaceId);
+  return { ...row, fromName: sender?.fromName ?? "" };
+}
+
+export async function unsubscribe(db: Db, recipientId: string) {
+  const row = await findUnsubscribe(db, recipientId);
+  if (!row) return false;
+  const stopped = await db.transaction(async (tx) => {
+    await tx
+      .update(recipient)
+      .set({
+        unsubscribedAt: sql`coalesce(${recipient.unsubscribedAt}, now())`,
+      })
+      .where(eq(recipient.id, row.id));
+    return blockAddress(tx, row.workspaceId, row.address, "unsubscribed");
+  });
+  await cancelMail(db, stopped);
+  return true;
+}

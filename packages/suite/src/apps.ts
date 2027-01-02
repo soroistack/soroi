@@ -24,7 +24,7 @@ export type SuiteAppId =
   | "support"
   | "mail"
   | "send"
-  | "campaigns"
+  | "newsletters"
   | "apis"
   | "meet";
 
@@ -122,7 +122,7 @@ export const suiteApps: SuiteApp[] = [
   { id: "support", name: "Support", job: "Customer questions", subdomain: "support", devPort: 3220, accountDatabase: "tenant" },
   { id: "mail", name: "Mail", job: "Your Gmail, in Soroi", subdomain: "mail", devPort: 3285, accountDatabase: "tenant" },
   { id: "send", name: "Send", job: "E-mail from your apps", subdomain: "send", devPort: 3255, accountDatabase: "tenant" },
-  { id: "campaigns", name: "Campaigns", job: "Newsletters", subdomain: "newsletters", devPort: 3295, accountDatabase: "tenant" },
+  { id: "newsletters", name: "Newsletters", job: "Mail to your customers", subdomain: "newsletters", devPort: 3295, accountDatabase: "tenant" },
   { id: "apis", name: "APIs", job: "API docs for your team and the public", subdomain: "apis", devPort: 3265, accountDatabase: "tenant" },
   { id: "meet", name: "Meet", job: "Video meetings", subdomain: "meet", devPort: 3235, accountDatabase: "tenant" },
   { id: "account", name: "Account", job: "Profile, workspaces and sessions", subdomain: "account", devPort: 3075 },

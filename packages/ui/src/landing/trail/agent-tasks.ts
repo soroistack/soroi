@@ -50,12 +50,12 @@ export const agentTasks: Record<LandingAppId, AgentTask> = {
     ],
     answer: "Friday at 18:00. What to bring is on a page in Notes.",
   },
-  campaigns: {
+  newsletters: {
     can: "it can design a newsletter and read how it went. Only you can send it.",
     ask: "The Guji beans are back. Make a newsletter about them.",
     calls: [
       { app: "notes", tool: "get_page", did: "Read the tasting notes" },
-      { app: "campaigns", tool: "create_campaign", did: "New beans from Guji" },
+      { app: "newsletters", tool: "create_newsletter", did: "New beans from Guji" },
       { app: "calendar", tool: "create_event", did: "Tasting, Saturday 11:00" },
     ],
     answer: "The newsletter is ready for you to read and send.",

@@ -358,10 +358,10 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       ["Your agent", "Your own agent can sort, search and draft over MCP. Only you press Send."],
     ],
   },
-  campaigns: {
+  newsletters: {
     title: "Ask for a newsletter and send it",
     description:
-      "Soroi Campaigns sends your newsletter. Your own agent designs the mail, you change the words and send it.",
+      "Your own agent designs the newsletter. You change the words and send it to the customers who said yes.",
     features: [
       ["Your agent designs it", "Say what the mail is about. Your agent writes and designs it over MCP."],
       ["You change the words", "Click a text in the mail and type."],

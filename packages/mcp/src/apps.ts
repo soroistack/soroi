@@ -19,7 +19,7 @@ export const MCP_APPS = [
   "support",
   "mail",
   "send",
-  "campaigns",
+  "newsletters",
   "apis",
   "meet",
   "design",
