@@ -20,7 +20,7 @@ const LIVE_PLAN_STATUSES = new Set(["pending", "approved", "executing"]);
 
 // The browser pays a plan's invoice before confirm. When the plan then never runs (closed,
 // rejected, expired, or failed before the domain step), this refunds the paid invoice and voids
-// an open one that waits for 3-D Secure. Runs from the hourly domain job.
+// an open one that waits for 3-D Secure. It also finds payments whose answer got lost. Runs from the hourly domain job.
 export async function settleAbandonedOrders(db: DbOrTx, deps: DomainDeps) {
   const before = new Date(deps.now().getTime() - GRACE_MS);
   const candidates = await db
@@ -30,13 +30,7 @@ export async function settleAbandonedOrders(db: DbOrTx, deps: DomainDeps) {
       and(
         isNotNull(DomainOrder.planId),
         lt(DomainOrder.updatedAt, before),
-        or(
-          eq(DomainOrder.status, "charged"),
-          and(
-            eq(DomainOrder.status, "quoted"),
-            isNotNull(DomainOrder.invoiceId),
-          ),
-        ),
+        or(eq(DomainOrder.status, "charged"), eq(DomainOrder.status, "quoted")),
       ),
     );
   if (candidates.length === 0) return [];
@@ -67,7 +61,7 @@ export async function settleAbandonedOrders(db: DbOrTx, deps: DomainDeps) {
               { reason, actor: SYSTEM_AUDIT_ACTOR },
               deps,
             );
-      // Stripe did not answer: the next run tries again.
+      // Soroi Account did not answer: the next run tries again.
       if (!result || result.status === order.status) continue;
       await recordEvent(db, {
         workspaceId: order.workspaceId,

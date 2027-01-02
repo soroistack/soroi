@@ -193,7 +193,6 @@ export function createDomainOperations(deps: DomainDeps = defaultDomainDeps) {
           orderKey: manualRenewOrderKey(ctx.planId, registration.id),
           planId: ctx.planId,
           approvedCents: approved,
-          attempt: 0,
           actor: auditActorFor(ctx.actor),
         },
         deps,

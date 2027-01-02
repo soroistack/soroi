@@ -15,21 +15,17 @@ import type { CheckResult, QuotaDelta } from "~/features/operations/operations";
 import type { DbOrTx } from "~/platform/db";
 import { eq } from "drizzle-orm";
 import { recordEvent } from "~/features/audit/server/service";
-import { monthStartOfKey } from "~/features/billing/server/accrual";
-import { cardMode } from "~/features/billing/server/cards";
-import { buildCostOverview } from "~/features/billing/server/cost-overview";
 import {
-  listBillingPeriods,
   hasPaidInvoice,
-} from "~/features/billing/server/invoicing";
+  readAccountBilling,
+} from "~/features/billing/server/account-billing";
+import { buildCostOverview } from "~/features/billing/server/cost-overview";
 import {
   changeUsage as changeLedgerUsage,
   listOpenUsage,
-  monthToDate,
   openUsage as openLedgerUsage,
   projectedMonth,
 } from "~/features/billing/server/ledger";
-import { listOneOffInvoices } from "~/features/billing/server/one-off-charges";
 import {
   platformBillingOverview,
   workspaceBillingSummaries,
@@ -87,18 +83,8 @@ export {
   workspacesDueForPowerOff,
 } from "~/features/billing/server/unpaid-policy";
 export { getWorkspaceBilling } from "~/features/billing/server/workspace-billing";
-export { setBusinessDetails } from "~/features/billing/server/business-details";
-// One-off invoices, e.g. domain purchases. The domains feature calls these.
-export {
-  chargeOneOffInvoice,
-  refundOneOffInvoice,
-  voidOneOffInvoice,
-} from "~/features/billing/server/one-off-charges";
-export type { OneOffChargeOutcome } from "~/features/billing/server/one-off-charges";
-export type {
-  ChargeGateway,
-  OneOffInvoice,
-} from "~/features/billing/server/stripe";
+export { accountBillingUrl } from "~/features/billing/server/account-client";
+export type { ChargeGateway } from "~/features/billing/server/account-client";
 
 interface WorkspaceRef {
   id: string;
@@ -139,16 +125,6 @@ export function getWorkspaceBillingSummaries(
   now = new Date(),
 ) {
   return workspaceBillingSummaries(db, workspaceIds, now);
-}
-
-// Whether Dokkr charges real cards. Never returns a key.
-export function stripeStatus() {
-  const mode = cardMode();
-  return {
-    mode,
-    live: /^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY),
-    webhook: env.STRIPE_WEBHOOK_SECRET !== "",
-  };
 }
 
 function workspaceSubject(workspace: WorkspaceRef) {
@@ -311,7 +287,7 @@ async function getQuotaOverride(
 
 export async function getQuotaStatus(db: DbOrTx, workspaceId: string) {
   const [paid, override, open] = await Promise.all([
-    hasPaidInvoice(db, workspaceId),
+    hasPaidInvoice(workspaceId),
     getQuotaOverride(db, workspaceId),
     listOpenUsage(db, workspaceId),
   ]);
@@ -343,16 +319,17 @@ export async function checkPlanSpendCap(
   now = new Date(),
 ): Promise<CheckResult> {
   if (!plan.paid) return { ok: true };
-  const [billing, projected] = await Promise.all([
+  const [accounts, billing, projected] = await Promise.all([
+    readAccountBilling([workspaceId]),
     getWorkspaceBilling(db, workspaceId),
     projectedMonth(db, workspaceId, now),
   ]);
+  const account = accounts.get(workspaceId);
   return decideSpendCap({
     paid: plan.paid,
     planMonthlyCents: plan.cost.monthlyCents,
-    cardStatus: billing.cardStatus,
-    paymentState: billing.paymentState,
-    unpaidStage: unpaidStage(billing.pastDueSince, now),
+    cardStatus: account?.cardStatus ?? "none",
+    unpaidStage: unpaidStage(account?.pastDueSince ?? null, now),
     projectedMonthCents: projected.totalCents,
     spendCapCents: billing.spendCapCents,
   });
@@ -453,111 +430,22 @@ export async function setQuotaOverride(
   return getQuotaStatus(db, input.workspace.id);
 }
 
-// Monthly invoices and one-off invoices (domains), newest first. One-off invoices that were
-// never paid (void, or waiting for 3-D Secure) are left out.
-function invoiceRows(
-  periods: Awaited<ReturnType<typeof listBillingPeriods>>,
-  oneOff: Awaited<ReturnType<typeof listOneOffInvoices>>,
-) {
-  const monthly = periods
-    .filter((period) => period.status !== "empty")
-    .map((period) => ({
-      id: period.id,
-      kind: "monthly" as const,
-      month: period.month,
-      description: null,
-      date: monthStartOfKey(period.month),
-      status: period.status,
-      totalCents: period.totalCents,
-      taxCents: null,
-      hostedInvoiceUrl: period.hostedInvoiceUrl,
-      hasDocument: period.stripeInvoiceId !== null,
-    }));
-  const once = oneOff
-    .filter((row) => row.status === "paid" || row.status === "refunded")
-    .map((row) => ({
-      id: row.id,
-      kind: "one_off" as const,
-      month: null,
-      description: row.description,
-      date: row.createdAt,
-      status: row.status,
-      totalCents: row.amountCents,
-      taxCents: row.taxCents,
-      hostedInvoiceUrl: row.hostedInvoiceUrl,
-      hasDocument: true,
-    }));
-  return [...monthly, ...once].sort(
-    (a, b) => b.date.getTime() - a.date.getTime(),
-  );
-}
-
-// Everything the billing page shows, for one workspace.
-export async function getBillingOverview(
-  db: DbOrTx,
-  workspaceId: string,
-  now = new Date(),
-) {
-  const [billing, mtd, projected, quotas, periods, oneOff] = await Promise.all([
-    getWorkspaceBilling(db, workspaceId),
-    monthToDate(db, workspaceId, now),
-    projectedMonth(db, workspaceId, now),
-    getQuotaStatus(db, workspaceId),
-    listBillingPeriods(db, workspaceId),
-    listOneOffInvoices(db, workspaceId),
-  ]);
-  const projectedByRef = new Map(
-    projected.lines.map((line) => [line.resourceRef, line.cents]),
-  );
-  return {
-    card: {
-      status: billing.cardStatus,
-      brand: billing.cardBrand,
-      last4: billing.cardLast4,
-    },
-    spendCapCents: billing.spendCapCents,
-    capCeilingCents: billing.capCeilingCents,
-    paymentState: billing.paymentState,
-    pastDueSince: billing.pastDueSince,
-    unpaidStage: unpaidStage(billing.pastDueSince, now),
-    monthToDateCents: mtd.totalCents,
-    projectedMonthCents: projected.totalCents,
-    usage: mtd.lines.map((line) => ({
-      resourceRef: line.resourceRef,
-      kind: line.kind,
-      label: line.label,
-      running: line.running,
-      monthToDateCents: line.cents,
-      projectedCents: projectedByRef.get(line.resourceRef) ?? line.cents,
-      monthlyCents: line.monthlyCents,
-    })),
-    quotas,
-    invoices: invoiceRows(periods, oneOff),
-    businessDetails: {
-      companyName: billing.companyName,
-      vatId: billing.vatId,
-      vatIdStatus: billing.vatIdStatus,
-    },
-  };
-}
-
 // Operator view of one workspace's billing.
 export async function getOperatorBillingView(
   db: DbOrTx,
   workspaceId: string,
   now = new Date(),
 ) {
-  const [billing, quotas, projected] = await Promise.all([
+  const [accounts, billing, quotas, projected] = await Promise.all([
+    readAccountBilling([workspaceId]),
     getWorkspaceBilling(db, workspaceId),
     getQuotaStatus(db, workspaceId),
     projectedMonth(db, workspaceId, now),
   ]);
   return {
-    cardStatus: billing.cardStatus,
+    cardStatus: accounts.get(workspaceId)?.cardStatus ?? "none",
     spendCapCents: billing.spendCapCents,
     capCeilingCents: billing.capCeilingCents,
-    paymentState: billing.paymentState,
-    pastDueSince: billing.pastDueSince,
     unpaidStage: billing.unpaidStage,
     projectedMonthCents: projected.totalCents,
     quotas,

@@ -45,5 +45,8 @@ export async function readManagerRequest(
     return refuse(access.reason === "not_enabled" ? 404 : 403, access.reason);
   }
   if (!canManageWorkspace(access.role)) return refuse(403, "not_manager");
-  return { ok: true as const, workspaceId, data: message.data };
+  return {
+    ok: true as const,
+    workspaceId,
+  };
 }

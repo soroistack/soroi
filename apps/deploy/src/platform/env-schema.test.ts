@@ -16,9 +16,6 @@ function productionEnv(overrides: Record<string, string | undefined> = {}) {
     DEPLOY_RELAY_SECRET: "r".repeat(44),
     ENCRYPTION_KEYS: `v2:${key(2)},v1:${key(1)}`,
     OPERATOR_EMAILS: "ops@dokkr.test",
-    STRIPE_SECRET_KEY: "sk_live_abc",
-    STRIPE_WEBHOOK_SECRET: "whsec_abc",
-    VITE_STRIPE_PUBLISHABLE_KEY: "pk_live_abc",
     RESEND_API_KEY: "re_abc",
     IDENTITY_DATABASE_URL: "postgres://deploy:pw@localhost:5432/soroi",
     SOROI_DOMAIN: "soroi.dev",
@@ -67,17 +64,6 @@ describe("parseServerEnv in production", () => {
     ],
   ])("refuses a half-set locked backup bucket %o", (overrides, pattern) => {
     expect(() => parseServerEnv(productionEnv(overrides))).toThrow(pattern);
-  });
-
-  it("starts without Stripe", () => {
-    const env = parseServerEnv(
-      productionEnv({
-        STRIPE_SECRET_KEY: "",
-        STRIPE_WEBHOOK_SECRET: "",
-        VITE_STRIPE_PUBLISHABLE_KEY: "",
-      }),
-    );
-    expect(env.APP_ENV).toBe("production");
   });
 
   it.each([

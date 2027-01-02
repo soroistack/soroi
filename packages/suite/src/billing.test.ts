@@ -14,7 +14,7 @@ test("a signed message gives its data back for 60 seconds", () => {
 });
 
 test("a message works only for its purpose, its app and its secret", () => {
-  assert.equal(readBillingMessage(secret, "summary", "deploy", message, now), null);
+  assert.equal(readBillingMessage(secret, "usage", "deploy", message, now), null);
   assert.equal(readBillingMessage(secret, "charge", "files", message, now), null);
   assert.equal(readBillingMessage(`${secret}x`, "charge", "deploy", message, now), null);
 });

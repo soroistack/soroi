@@ -10,9 +10,6 @@ const PRODUCTION_ENV = {
   DEPLOY_RELAY_SECRET: "r".repeat(44),
   ENCRYPTION_KEYS: `v1:${Buffer.alloc(32, 3).toString("base64")}`,
   OPERATOR_EMAILS: "ops@dokkr.test",
-  STRIPE_SECRET_KEY: "sk_live_not_a_real_key",
-  STRIPE_WEBHOOK_SECRET: "whsec_not_real",
-  VITE_STRIPE_PUBLISHABLE_KEY: "pk_live_not_real",
   RESEND_API_KEY: "re_not_real",
   IDENTITY_DATABASE_URL: "postgres://deploy:pw@localhost:5432/soroi_never_used",
   SOROI_DOMAIN: "soroi.dev",
@@ -40,18 +37,6 @@ describe("production has no reachable fake", () => {
     const { registrarsFromEnv } =
       await import("~/features/domains/server/registrars-from-env");
     expect(registrarsFromEnv()).toEqual({ porkbun: null, inwx: null });
-  });
-
-  it("offers no test card and charges through Stripe only", async () => {
-    const { cardMode, testCardAllowed } =
-      await import("~/features/billing/server/cards");
-    const { chargeGatewayFromEnv } =
-      await import("~/features/billing/server/charge-gateway-from-env");
-    const { stripeGatewayFromEnv } =
-      await import("~/features/billing/server/stripe-gateway-from-env");
-    expect(testCardAllowed()).toBe(false);
-    expect(cardMode()).toBe("stripe");
-    expect(chargeGatewayFromEnv()).toBe(stripeGatewayFromEnv());
   });
 
   it("talks to the real Hetzner API", async () => {

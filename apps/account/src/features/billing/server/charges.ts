@@ -2,7 +2,8 @@ import type { SuiteAppId } from "@soroi/suite/apps";
 import type pg from "pg";
 import { z } from "zod/v4";
 
-const MAX_CENTS = 10_000_000;
+export const MAX_CHARGE_CENTS = 10_000_000;
+const MAX_LINES = 250;
 
 export const chargeReport = z
   .strictObject({
@@ -13,13 +14,13 @@ export const chargeReport = z
       .array(
         z.strictObject({
           description: z.string().min(1).max(500),
-          netCents: z.int().min(1).max(MAX_CENTS),
+          netCents: z.int().min(1).max(MAX_CHARGE_CENTS),
         }),
       )
       .min(1)
-      .max(1000),
+      .max(MAX_LINES),
   })
-  .refine((report) => totalOf(report.lines) <= MAX_CENTS, {
+  .refine((report) => totalOf(report.lines) <= MAX_CHARGE_CENTS, {
     message: "The charge is over the limit.",
   });
 

@@ -3,12 +3,8 @@ import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
 import {
   BILLING_PERIOD_STATUSES,
-  CARD_STATUSES,
-  ONE_OFF_INVOICE_STATUSES,
-  PAYMENT_STATES,
   UNPAID_STAGES,
   USAGE_KINDS,
-  VAT_ID_STATUSES,
 } from "~/features/billing/billing";
 import { Workspace } from "~/features/workspaces/server/schema";
 
@@ -52,7 +48,7 @@ export const UsageInterval = pgTable(
   ],
 );
 
-// Card, spend cap and payment state of a workspace. Created on first use.
+// Spend cap and unpaid stage of a workspace. Created on first use.
 export const WorkspaceBilling = pgTable("workspace_billing", (t) => ({
   workspaceId: t
     .uuid()
@@ -60,12 +56,12 @@ export const WorkspaceBilling = pgTable("workspace_billing", (t) => ({
     .references(() => Workspace.id, { onDelete: "cascade" }),
   stripeCustomerId: t.text().unique(),
   stripePaymentMethodId: t.text(),
-  cardStatus: t.text({ enum: CARD_STATUSES }).notNull().default("none"),
+  cardStatus: t.text().notNull().default("none"),
   cardBrand: t.text(),
   cardLast4: t.text(),
   spendCapCents: t.integer().notNull(),
   capCeilingCents: t.integer().notNull(),
-  paymentState: t.text({ enum: PAYMENT_STATES }).notNull().default("ok"),
+  paymentState: t.text().notNull().default("ok"),
   pastDueSince: t.timestamp({ withTimezone: true }),
   // The last stage the unpaid policy recorded. The policy job compares it to find stage changes.
   unpaidStage: t.text({ enum: UNPAID_STAGES }).notNull().default("none"),
@@ -73,7 +69,7 @@ export const WorkspaceBilling = pgTable("workspace_billing", (t) => ({
   companyName: t.text(),
   vatId: t.text(),
   // Null while the VAT ID is not on the Stripe customer yet.
-  vatIdStatus: t.text({ enum: VAT_ID_STATUSES }),
+  vatIdStatus: t.text(),
   createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
   updatedAt: t
     .timestamp({ withTimezone: true })
@@ -106,7 +102,7 @@ export const WorkspaceQuotaOverride = pgTable(
   }),
 );
 
-// One invoice per workspace and month. The unique key makes monthly invoicing run once.
+// One finished month per workspace, reported to Soroi Account. The unique key closes a month once.
 export const BillingPeriod = pgTable(
   "billing_period",
   (t) => ({
@@ -141,8 +137,6 @@ export const BillingPeriod = pgTable(
   ],
 );
 
-// Stripe invoices outside the monthly run, e.g. a domain registration. Stripe Tax adds the VAT.
-// The Billing page lists them next to the monthly invoices.
 export const OneOffInvoice = pgTable(
   "one_off_invoice",
   (t) => ({
@@ -157,7 +151,7 @@ export const OneOffInvoice = pgTable(
     amountCents: t.integer().notNull(),
     taxCents: t.integer().notNull().default(0),
     totalCents: t.integer().notNull(),
-    status: t.text({ enum: ONE_OFF_INVOICE_STATUSES }).notNull(),
+    status: t.text().notNull(),
     hostedInvoiceUrl: t.text(),
     creditNoteId: t.text(),
     paidAt: t.timestamp({ withTimezone: true }),

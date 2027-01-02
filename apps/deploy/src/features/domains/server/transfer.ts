@@ -191,7 +191,6 @@ export async function executeTransfer(
       });
       const paid = await payOrder(db, charges, order, {
         session: "off_session",
-        idempotencyKey: `dokkr-domain-${order.id}`,
         actor,
       });
       if (!paid.ok) throw failed(`${paid.message} Nothing was charged.`);

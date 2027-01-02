@@ -7,7 +7,7 @@ export function UnavailableRow() {
   return (
     <SettingRow
       label="Soroi Deploy did not answer"
-      value="Its costs, the card, company details and invoices are missing here until it does."
+      value="Its costs are missing here until it does."
       action={
         <Button size="sm" onClick={() => router.invalidate()}>
           Try again

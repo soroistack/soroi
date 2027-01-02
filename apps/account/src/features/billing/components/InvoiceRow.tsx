@@ -1,4 +1,4 @@
-import type { BillingInvoice } from "@soroi/suite/billing";
+import type { BillingInvoice } from "~/features/billing/billing";
 import { Link } from "@tanstack/react-router";
 import { monthName } from "~/features/billing/month-name";
 import { Badge } from "~/ui/Badge";
@@ -6,7 +6,7 @@ import { formatDate } from "~/ui/format-date";
 import { formatCents } from "~/ui/format-money";
 
 const STATUS = {
-  pending: { tone: "neutral", text: "Being prepared" },
+  draft: { tone: "neutral", text: "Being prepared" },
   open: { tone: "neutral", text: "Not paid yet" },
   paid: { tone: "add", text: "Paid" },
   failed: { tone: "danger", text: "Payment failed" },
@@ -15,14 +15,12 @@ const STATUS = {
 
 export function InvoiceRow({ invoice }: { invoice: BillingInvoice }) {
   const status = STATUS[invoice.status];
-  const title = invoice.month
-    ? `Soroi Deploy, ${monthName(invoice.month)}`
-    : invoice.description;
+  const title = invoice.month ? monthName(invoice.month) : invoice.description;
   return (
     <li className="flex items-start justify-between gap-4 px-4 py-3 sm:px-5">
       <div className="flex min-w-0 flex-col">
         <span className="text-sm font-medium break-words">
-          {invoice.hasDocument ? (
+          {invoice.totalCents !== null ? (
             <Link
               to="/billing/$invoiceId"
               params={{ invoiceId: invoice.id }}
@@ -36,9 +34,9 @@ export function InvoiceRow({ invoice }: { invoice: BillingInvoice }) {
         </span>
         <span className="text-fg-subtle text-caption">
           {invoice.month ? null : `${formatDate(invoice.date)}. `}
-          {invoice.taxCents === null
+          {invoice.totalCents === null
             ? "VAT is on the invoice."
-            : `${formatCents(invoice.netCents + invoice.taxCents)} with VAT.`}
+            : `${formatCents(invoice.totalCents)} with VAT.`}
         </span>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">

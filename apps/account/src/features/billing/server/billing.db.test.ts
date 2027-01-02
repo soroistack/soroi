@@ -3,17 +3,14 @@ import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { after, before, describe, test } from "node:test";
 import type { SuiteAppId } from "@soroi/suite/apps";
-import type { DeployBilling } from "~/features/billing/server/deploy-billing";
+import type { DeployUsage } from "~/features/billing/server/deploy-usage";
 import { createAuth, pg as pgAdapter } from "@soroi/auth";
 import { readBillingMessage, signBillingMessage } from "@soroi/suite/billing";
 import pg from "pg";
 import { loadBillingPage } from "~/features/billing/server/billing-page";
 import { handleChargeReport } from "~/features/billing/server/charge-report";
 import { recordCharge } from "~/features/billing/server/charges";
-import {
-  readDeployBilling,
-  readDeployInvoice,
-} from "~/features/billing/server/deploy-billing";
+import { readDeployUsage } from "~/features/billing/server/deploy-usage";
 import { migrateBilling } from "~/features/billing/server/migrations";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -78,7 +75,7 @@ describe("billing", { skip: !databaseUrl }, () => {
       }),
       {
         pool,
-        reporters: [
+        apps: [
           { app: "deploy", secret },
           { app: "files", secret: filesSecret },
         ],
@@ -189,6 +186,7 @@ describe("billing", { skip: !databaseUrl }, () => {
       { lines: [line], totalCents: 124 },
       { lines: Array.from({ length: 3 }, () => ({ ...line, netCents: 5e6 })) },
       { month: "2026-13" },
+      { lines: Array.from({ length: 251 }, () => line) },
     ];
     for (const changes of wrong) {
       const report = charge(changes);
@@ -199,12 +197,12 @@ describe("billing", { skip: !databaseUrl }, () => {
 
   test("many small lines add up to the exact cent", async () => {
     const report = charge({
-      lines: Array.from({ length: 1000 }, (_, index) => ({
+      lines: Array.from({ length: 250 }, (_, index) => ({
         description: `Line ${index}`,
         netCents: (index % 7) + 1,
       })),
     });
-    assert.equal((await send(report)).body.netCents, 142 * 28 + 21);
+    assert.equal((await send(report)).body.netCents, 995);
   });
 
   test("a report must be signed by the app it comes from", async () => {
@@ -238,16 +236,9 @@ describe("billing", { skip: !databaseUrl }, () => {
   });
 
   const now = new Date("2026-12-23T12:00:00Z");
-  const ready: DeployBilling = {
+  const ready: DeployUsage = {
     state: "ready",
-    summary: {
-      card: { status: "active", brand: "visa", last4: "4242" },
-      company: { name: null, vatId: null, vatIdStatus: null },
-      pastDueSince: null,
-      monthToDateCents: 2312,
-      projectedMonthCents: 4100,
-      invoices: [],
-    },
+    usage: { monthToDateCents: 2312, projectedMonthCents: 4100 },
   };
 
   test("a person without the right gets nothing, and Deploy is not asked", async () => {
@@ -257,6 +248,7 @@ describe("billing", { skip: !databaseUrl }, () => {
         {
           pool,
           readDeploy: () => assert.fail("Deploy was asked."),
+          takesCards: true,
           now,
         },
       );
@@ -276,11 +268,19 @@ describe("billing", { skip: !databaseUrl }, () => {
     );
     await send(charge({ month: "2026-12" }));
 
-    const load = (deploy: DeployBilling) =>
-      loadBillingPage(
+    const load = async (deploy: DeployUsage) => {
+      const page = await loadBillingPage(
         { userId: randomUUID(), workspaceId, role: "admin" },
-        { pool, readDeploy: () => Promise.resolve(deploy), now },
+        {
+          pool,
+          readDeploy: () => Promise.resolve(deploy),
+          takesCards: true,
+          now,
+        },
       );
+      assert.ok(page.allowed);
+      return page;
+    };
     const filesCost = { app: "Files", soFarCents: 480, fullMonthCents: 480 };
     assert.deepEqual((await load(ready)).costs, [
       { app: "Deploy", soFarCents: 2312, fullMonthCents: 4100 },
@@ -297,7 +297,7 @@ describe("billing", { skip: !databaseUrl }, () => {
       let message = "";
       request.on("data", (chunk) => (message += chunk));
       request.on("end", () => {
-        asked = readBillingMessage(secret, "summary", "deploy", message)?.data;
+        asked = readBillingMessage(secret, "usage", "deploy", message)?.data;
         response.writeHead(answer.status).end(answer.body);
       });
     });
@@ -315,7 +315,7 @@ describe("billing", { skip: !databaseUrl }, () => {
         status,
         body: typeof body === "string" ? body : JSON.stringify(body),
       };
-      return readDeployBilling(person, {
+      return readDeployUsage(person, {
         url: `http://127.0.0.1:${port}/`,
         secret: key,
       });
@@ -323,7 +323,7 @@ describe("billing", { skip: !databaseUrl }, () => {
     const silenced = console.error;
     console.error = () => {};
     try {
-      assert.deepEqual(await read(200, ready.summary), ready);
+      assert.deepEqual(await read(200, ready.usage), ready);
       assert.deepEqual(asked, person);
       assert.deepEqual(await read(404, { error: "not_enabled" }), {
         state: "off",
@@ -333,27 +333,16 @@ describe("billing", { skip: !databaseUrl }, () => {
       assert.deepEqual(await read(403, { error: "not_member" }), unavailable);
       assert.deepEqual(await read(500, ""), unavailable);
       assert.deepEqual(
-        await read(200, { ...ready.summary, monthToDateCents: null }),
+        await read(200, { ...ready.usage, monthToDateCents: null }),
         unavailable,
       );
       assert.deepEqual(
-        await readDeployBilling(person, {
+        await readDeployUsage(person, {
           url: `http://127.0.0.1:${port}/`,
           secret: undefined,
         }),
         unavailable,
       );
-      const readInvoice = (status: number, body: unknown) => {
-        answer = { status, body: JSON.stringify(body) };
-        return readDeployInvoice(
-          { ...person, invoiceId: randomUUID() },
-          { url: `http://127.0.0.1:${port}/`, secret },
-        );
-      };
-      assert.deepEqual(await readInvoice(404, { error: "no_invoice" }), {
-        state: "missing",
-      });
-      assert.deepEqual(await readInvoice(200, { number: "1" }), unavailable);
     } finally {
       console.error = silenced;
       server.close();

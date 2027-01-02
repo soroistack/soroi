@@ -1,8 +1,8 @@
 import { getRouteApi, useRouteContext } from "@tanstack/react-router";
-import { CompanyRows } from "~/features/billing/components/CompanyRows";
+import { CardRow } from "~/features/billing/components/CardRow";
+import { CompanyRow } from "~/features/billing/components/CompanyRow";
 import { CostRows } from "~/features/billing/components/CostRows";
 import { InvoiceRow } from "~/features/billing/components/InvoiceRow";
-import { PaymentRow } from "~/features/billing/components/PaymentRow";
 import { UnavailableRow } from "~/features/billing/components/UnavailableRow";
 import { Page } from "~/ui/Page";
 import { PageHeader } from "~/ui/PageHeader";
@@ -27,50 +27,47 @@ export function BillingPage() {
     );
   }
 
-  const { deploy, costs } = billing;
+  const { deployState, costs, invoices } = billing;
   return (
     <Page>
       <PageHeader
         title="Billing"
-        description={`What ${name} pays for Soroi. Prices are without VAT.`}
+        description={`What ${name} pays for all Soroi apps together. Prices are without VAT.`}
       />
       <Section title="This month">
-        {deploy.state === "unavailable" ? <UnavailableRow /> : null}
+        {deployState === "unavailable" ? <UnavailableRow /> : null}
         {costs.length > 0 ? (
-          <CostRows costs={costs} complete={deploy.state !== "unavailable"} />
+          <CostRows costs={costs} complete={deployState !== "unavailable"} />
         ) : null}
-        {costs.length === 0 && deploy.state === "off" ? (
+        {costs.length === 0 && deployState === "off" ? (
           <SettingRow
             label="Nothing to pay"
             value="This workspace uses no app that costs money."
           />
         ) : null}
       </Section>
-      {deploy.state === "ready" ? (
-        <>
-          <Section title="Card and company">
-            <PaymentRow
-              card={deploy.summary.card}
-              pastDueSince={deploy.summary.pastDueSince}
-            />
-            <CompanyRows company={deploy.summary.company} />
-          </Section>
-          <Section title="Invoices">
-            {deploy.summary.invoices.length > 0 ? (
-              <ul className="divide-line flex flex-col divide-y">
-                {deploy.summary.invoices.map((invoice) => (
-                  <InvoiceRow key={invoice.id} invoice={invoice} />
-                ))}
-              </ul>
-            ) : (
-              <SettingRow
-                label="No invoices yet"
-                value="The first one comes after the first month with costs."
-              />
-            )}
-          </Section>
-        </>
-      ) : null}
+      <Section title="Card and company">
+        <CardRow
+          card={billing.card}
+          pastDueSince={billing.pastDueSince}
+          takesCards={billing.takesCards}
+        />
+        <CompanyRow company={billing.company} />
+      </Section>
+      <Section title="Invoices">
+        {invoices.length > 0 ? (
+          <ul className="divide-line flex flex-col divide-y">
+            {invoices.map((invoice) => (
+              <InvoiceRow key={invoice.id} invoice={invoice} />
+            ))}
+          </ul>
+        ) : (
+          <SettingRow
+            label="No invoices yet"
+            value="The first one comes after the first month with costs."
+          />
+        )}
+      </Section>
     </Page>
   );
 }

@@ -1,5 +1,6 @@
-import type { BillingInvoiceDocument } from "@soroi/suite/billing";
+import type { InvoiceView } from "~/features/billing/billing";
 import { soroiLogo } from "@soroi/suite";
+import { InvoiceLines } from "~/features/billing/components/InvoiceLines";
 import { InvoiceParty } from "~/features/billing/components/InvoiceParty";
 import { monthName } from "~/features/billing/month-name";
 import { Badge } from "~/ui/Badge";
@@ -13,8 +14,9 @@ const STATUS = {
   void: { tone: "neutral", text: "Canceled" },
 } as const;
 
-export function InvoicePaper({ invoice }: { invoice: BillingInvoiceDocument }) {
+export function InvoicePaper({ invoice }: { invoice: InvoiceView }) {
   const status = STATUS[invoice.status];
+  const apps = [...new Set(invoice.lines.map((line) => line.app))];
   const facts = [
     { label: "Issued", value: formatDate(invoice.issuedAt) },
     ...(invoice.month
@@ -65,28 +67,13 @@ export function InvoicePaper({ invoice }: { invoice: BillingInvoiceDocument }) {
       </div>
 
       <div className="flex flex-col gap-4">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="bg-raised text-fg-muted">
-              <th className="rounded-l-control px-4 py-2 text-left font-medium">
-                Soroi Deploy
-              </th>
-              <th className="rounded-r-control px-4 py-2 text-right font-medium whitespace-nowrap">
-                Without VAT
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {invoice.lines.map((line, index) => (
-              <tr key={index} className="break-inside-avoid align-top">
-                <td className="px-4 pt-3 break-words">{line.description}</td>
-                <td className="px-4 pt-3 text-right tabular-nums">
-                  {formatCents(line.netCents)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        {apps.map((app) => (
+          <InvoiceLines
+            key={app}
+            app={app}
+            lines={invoice.lines.filter((line) => line.app === app)}
+          />
+        ))}
 
         <dl className="flex w-full break-inside-avoid flex-col gap-2 self-end text-sm sm:max-w-xs">
           <div className="flex justify-between gap-4 px-4 pt-4">

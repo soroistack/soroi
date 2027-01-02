@@ -35,17 +35,17 @@ To move Deploy to another address: add its A record, change `BASE_URL`, add it t
 
 ## What was cut
 
-| Kept                                                                      | Cut                                                                |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Home (server cards, recent deploys), Apps, Servers, Databases, Domains    | Billing, Stripe, spend caps, card checks, the unpaid power-off job |
-| SSH keys, Firewalls (under Advanced), Audit log, Settings, MCP, Approvals | Sign-up, superadmin UI                                             |
-| GitHub App deploys, env vars, release command, rollbacks, deploy logs     | Domain buying (Porkbun, INWX), Hetzner DNS zones UI, GitLab        |
-| Shared Postgres per app server, one database and `DATABASE_URL` per app   | Load balancers, certificates, volumes UI,                          |
-| Persistent folder per app (new)                                           | networks, IPs, placement groups, snapshots, Storage Boxes UI       |
-| Paste a `.env` file into an app (new)                                     |                                                                    |
-| Landing page at `/` for signed-out visitors                               |                                                                    |
-| Managed databases: create, connect, backups, restore (back since KAA-14)  |                                                                    |
-| Database hosting page at `/database-hosting` (KAA-14)                     |                                                                    |
+| Kept                                                                      | Cut                                                              |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Home (server cards, recent deploys), Apps, Servers, Databases, Domains    | Spend caps, card checks, month reports, the unpaid power-off job |
+| SSH keys, Firewalls (under Advanced), Audit log, Settings, MCP, Approvals | Sign-up, superadmin UI                                           |
+| GitHub App deploys, env vars, release command, rollbacks, deploy logs     | Domain buying (Porkbun, INWX), Hetzner DNS zones UI, GitLab      |
+| Shared Postgres per app server, one database and `DATABASE_URL` per app   | Load balancers, certificates, volumes UI,                        |
+| Persistent folder per app (new)                                           | networks, IPs, placement groups, snapshots, Storage Boxes UI     |
+| Paste a `.env` file into an app (new)                                     |                                                                  |
+| Landing page at `/` for signed-out visitors                               |                                                                  |
+| Managed databases: create, connect, backups, restore (back since KAA-14)  |                                                                  |
+| Database hosting page at `/database-hosting` (KAA-14)                     |                                                                  |
 
 The cut features' server code is still in the repository. Only their pages, menu items and background jobs
 are gone, so they are easy to bring back.

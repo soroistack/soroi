@@ -35,18 +35,12 @@ describe("security headers", () => {
     expect(SECURITY_HEADERS["x-frame-options"]).toBe("DENY");
   });
 
-  it("allows Stripe.js, its frames and the report apps, and nothing else from outside", () => {
-    expect(directive("script-src")).toContain("https://js.stripe.com");
-    expect(directive("frame-src")).toEqual(
-      expect.arrayContaining([
-        "https://js.stripe.com",
-        "https://hooks.stripe.com",
-      ]),
-    );
+  it("allows the report apps and nothing else from outside", () => {
+    expect(directive("script-src")).toEqual(["'self'", "'unsafe-inline'"]);
+    expect(directive("frame-src")).toEqual(["'none'"]);
     expect(directive("connect-src")).toEqual(
       expect.arrayContaining([
         "'self'",
-        "https://api.stripe.com",
         "https://monitor.soroi.dev",
         "https://issues.soroi.dev",
         "https://analytics.soroi.dev",

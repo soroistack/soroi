@@ -131,6 +131,13 @@ export function WorkspaceSwitcher({
             </a>
             <a
               role="menuitem"
+              href={appUrl("account", domain, "/billing")}
+              className="text-fg-muted hover:bg-raised hover:text-fg block rounded-lg px-2.5 py-2 text-sm transition-colors"
+            >
+              Billing
+            </a>
+            <a
+              role="menuitem"
               href={appUrl("account", domain, "/welcome")}
               className="text-fg-muted hover:bg-raised hover:text-fg block rounded-lg px-2.5 py-2 text-sm"
             >

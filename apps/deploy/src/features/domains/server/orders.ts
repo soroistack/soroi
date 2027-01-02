@@ -6,7 +6,7 @@ import type { DeployEmail } from "~/features/email/server/send-email";
 import type { DbOrTx } from "~/platform/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { recordEvent } from "~/features/audit/server/service";
-import { canMoveOrder, invoiceLine } from "~/features/domains/domains";
+import { canMoveOrder } from "~/features/domains/domains";
 import { DomainOrder } from "~/features/domains/server/schema";
 
 export type OrderRow = typeof DomainOrder.$inferSelect;
@@ -88,6 +88,10 @@ export async function updateOrder(
   return row;
 }
 
+export function purchaseKey(order: Pick<OrderRow, "id">) {
+  return `domain:${order.id}`;
+}
+
 export function orderSubject(
   order: Pick<OrderRow, "registrationId" | "domain">,
 ) {
@@ -126,13 +130,9 @@ export async function refundOrder(
       ? "transfer_failed_refunded"
       : "failed_refunded";
   try {
-    // Billing reads the env. The operations registry imports this module, so it loads on use.
-    const { refundOneOffInvoice } =
-      await import("~/features/billing/server/service");
-    const credited = await refundOneOffInvoice(db, charges, {
+    const credited = await charges.refund({
+      workspaceId: order.workspaceId,
       invoiceId: order.invoiceId,
-      idempotencyKey: `dokkr-domain-refund-${order.id}`,
-      metadata: { orderId: order.id, workspaceId: order.workspaceId },
     });
     const refunded = await moveOrder(db, order, to, {
       creditNoteId: credited.creditNoteId,
@@ -158,7 +158,7 @@ export async function refundOrder(
       title: `Refund failed for ${order.domain}`,
       mark: order.domain,
       body: [
-        "Create a credit note with a refund for the invoice in Stripe by hand.",
+        "Create a credit note with a refund in Stripe by hand. Soroi Account has the invoice.",
         {
           facts: [
             ["Order", order.id],
@@ -183,30 +183,26 @@ export async function releaseUnpaidOrder(
   deps: Pick<DomainDeps, "config" | "sendEmail">,
 ) {
   if (order?.status !== "quoted") return order;
-  if (order.invoiceId) {
-    const { voidOneOffInvoice } =
-      await import("~/features/billing/server/service");
-    let invoice;
-    try {
-      invoice = await voidOneOffInvoice(db, charges, {
-        workspaceId: order.workspaceId,
-        invoiceId: order.invoiceId,
-        description: invoiceLine(order),
-      });
-    } catch (error) {
-      // The order stays quoted, so settleAbandonedOrders tries again later.
-      console.warn(
-        `Soroi Deploy could not void invoice ${order.invoiceId}`,
-        error,
-      );
-      return order;
-    }
-    if (invoice.status === "succeeded") {
-      const paid = await moveOrder(db, order, "charged", {
-        chargedAt: new Date(),
-      });
-      return refundOrder(db, charges, paid, input, deps);
-    }
+  let invoice;
+  try {
+    invoice = await charges.void({
+      workspaceId: order.workspaceId,
+      key: purchaseKey(order),
+    });
+  } catch (error) {
+    // The order stays quoted, so settleAbandonedOrders tries again later.
+    console.warn(
+      `Soroi Deploy could not void the payment of order ${order.id}`,
+      error,
+    );
+    return order;
+  }
+  if (invoice.status === "paid") {
+    const paid = await moveOrder(db, order, "charged", {
+      invoiceId: invoice.invoiceId,
+      chargedAt: new Date(),
+    });
+    return refundOrder(db, charges, paid, input, deps);
   }
   return moveOrder(db, order, "canceled", { failureReason: input.reason });
 }

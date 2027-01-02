@@ -4,40 +4,29 @@ import { DEFAULT_CAP_CEILING_CENTS } from "~/features/billing/billing";
 import { WorkspaceBilling } from "~/features/billing/server/schema";
 import { env } from "~/platform/env";
 
-export type WorkspaceBillingRow = typeof WorkspaceBilling.$inferSelect;
+const columns = {
+  workspaceId: WorkspaceBilling.workspaceId,
+  spendCapCents: WorkspaceBilling.spendCapCents,
+  capCeilingCents: WorkspaceBilling.capCeilingCents,
+  unpaidStage: WorkspaceBilling.unpaidStage,
+};
 
-function defaultsFor(workspaceId: string): WorkspaceBillingRow {
-  const now = new Date();
+function defaultsFor(workspaceId: string) {
   return {
     workspaceId,
-    stripeCustomerId: null,
-    stripePaymentMethodId: null,
-    cardStatus: "none",
-    cardBrand: null,
-    cardLast4: null,
     spendCapCents: Math.min(
       env.DEFAULT_SPEND_CAP_CENTS,
       DEFAULT_CAP_CEILING_CENTS,
     ),
     capCeilingCents: DEFAULT_CAP_CEILING_CENTS,
-    paymentState: "ok",
-    pastDueSince: null,
-    unpaidStage: "none",
-    companyName: null,
-    vatId: null,
-    vatIdStatus: null,
-    createdAt: now,
-    updatedAt: now,
+    unpaidStage: "none" as const,
   };
 }
 
 // The stored row, or the defaults when the workspace has none yet. Never writes.
-export async function getWorkspaceBilling(
-  db: DbOrTx,
-  workspaceId: string,
-): Promise<WorkspaceBillingRow> {
+export async function getWorkspaceBilling(db: DbOrTx, workspaceId: string) {
   const [row] = await db
-    .select()
+    .select(columns)
     .from(WorkspaceBilling)
     .where(eq(WorkspaceBilling.workspaceId, workspaceId));
   return row ?? defaultsFor(workspaceId);
@@ -46,37 +35,18 @@ export async function getWorkspaceBilling(
 export async function updateWorkspaceBilling(
   db: DbOrTx,
   workspaceId: string,
-  changes: Partial<Omit<WorkspaceBillingRow, "workspaceId" | "createdAt">>,
-): Promise<WorkspaceBillingRow> {
-  const {
-    createdAt: _createdAt,
-    updatedAt: _updatedAt,
-    ...defaults
-  } = defaultsFor(workspaceId);
-  const [row] = await db
-    .insert(WorkspaceBilling)
-    .values({ ...defaults, ...changes })
-    .onConflictDoUpdate({ target: WorkspaceBilling.workspaceId, set: changes })
-    .returning();
-  if (!row) throw new Error("Workspace billing upsert returned no row.");
-  return row;
-}
-
-export async function findBillingByCustomer(db: DbOrTx, customerId: string) {
-  const [row] = await db
-    .select()
-    .from(WorkspaceBilling)
-    .where(eq(WorkspaceBilling.stripeCustomerId, customerId));
-  return row ?? null;
-}
-
-export async function findBillingByPaymentMethod(
-  db: DbOrTx,
-  paymentMethodId: string,
+  changes: Partial<
+    Pick<
+      typeof WorkspaceBilling.$inferSelect,
+      "spendCapCents" | "capCeilingCents" | "unpaidStage"
+    >
+  >,
 ) {
   const [row] = await db
-    .select()
-    .from(WorkspaceBilling)
-    .where(eq(WorkspaceBilling.stripePaymentMethodId, paymentMethodId));
-  return row ?? null;
+    .insert(WorkspaceBilling)
+    .values({ ...defaultsFor(workspaceId), ...changes })
+    .onConflictDoUpdate({ target: WorkspaceBilling.workspaceId, set: changes })
+    .returning(columns);
+  if (!row) throw new Error("Workspace billing upsert returned no row.");
+  return row;
 }

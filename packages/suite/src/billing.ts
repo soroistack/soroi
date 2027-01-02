@@ -4,7 +4,7 @@ import type { SuiteAppId } from "./apps";
 const VERSION = "sb1";
 const MESSAGE_SECONDS = 60;
 
-export type BillingPurpose = "summary" | "invoice" | "charge";
+export type BillingPurpose = "usage" | "charge" | "purchase";
 
 function signature(secret: string, purpose: BillingPurpose, app: SuiteAppId, body: string) {
   const key = Buffer.from(hkdfSync("sha256", secret, "", `soroi-billing:${purpose}:${app}`, 32));
@@ -42,42 +42,44 @@ export function readBillingMessage(
   return expires * 1000 > now.getTime() ? { data } : null;
 }
 
-export type BillingInvoice = {
-  id: string;
-  month: string | null;
-  description: string | null;
-  date: string;
-  status: "pending" | "open" | "paid" | "failed" | "refunded";
-  netCents: number;
-  taxCents: number | null;
-  hasDocument: boolean;
-};
+export type BillingUsage = { monthToDateCents: number; projectedMonthCents: number };
 
-export type BillingInvoiceDocument = {
-  number: string;
-  month: string | null;
-  issuedAt: string;
-  paidAt: string | null;
-  status: "open" | "paid" | "refunded" | "void";
-  seller: { name: string | null; vatId: string | null };
-  buyer: { name: string | null; address: string[]; vatId: string | null };
+export type BillingCharge = {
+  workspaceId: string;
+  key: string;
+  month: string;
   lines: { description: string; netCents: number }[];
-  netCents: number;
-  taxes: { percent: number; cents: number }[];
-  reverseCharge: boolean;
-  totalCents: number;
-  payUrl: string | null;
 };
 
-export type BillingSummary = {
-  card: { status: "none" | "active" | "failed"; brand: string | null; last4: string | null };
-  company: {
-    name: string | null;
-    vatId: string | null;
-    vatIdStatus: "pending" | "verified" | "unverified" | "unavailable" | null;
-  };
-  pastDueSince: string | null;
-  monthToDateCents: number;
-  projectedMonthCents: number;
-  invoices: BillingInvoice[];
+export type PurchaseRequest =
+  | {
+      type: "pay";
+      workspaceId: string;
+      key: string;
+      description: string;
+      netCents: number;
+      session: "on_session" | "off_session";
+    }
+  | { type: "void"; workspaceId: string; key: string }
+  | { type: "refund"; workspaceId: string; invoiceId: string };
+
+export type PurchaseInvoice = {
+  id: string;
+  netCents: number;
+  taxCents: number;
+  totalCents: number;
+  clientSecret: string | null;
 };
+
+export type PurchaseResult =
+  | { ok: true; invoice: PurchaseInvoice }
+  | {
+      ok: false;
+      reason: "no_card" | "no_billing_address" | "declined" | "needs_authentication";
+      message: string;
+      invoice: PurchaseInvoice | null;
+    };
+
+export type VoidResult = { status: "void" } | { status: "paid"; invoiceId: string };
+
+export type RefundResult = { creditNoteId: string };

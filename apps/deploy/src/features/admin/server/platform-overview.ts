@@ -8,10 +8,7 @@ import {
 } from "~/features/apps/server/service";
 import { listPlatformAuditEvents } from "~/features/audit/server/service";
 import { listBackupBoxes } from "~/features/backup-boxes/server/service";
-import {
-  getPlatformBillingOverview,
-  stripeStatus,
-} from "~/features/billing/server/service";
+import { getPlatformBillingOverview } from "~/features/billing/server/service";
 import { platformResourceStats } from "~/features/cloud-resources/server/service";
 import {
   listFailedTestRestores,
@@ -144,7 +141,7 @@ export async function getPlatformOverview(db: DbOrTx, now = new Date()) {
       cardFailed: cards.failed,
       unpaid,
     },
-    money: { ...moneyView, stripe: stripeStatus() },
+    money: moneyView,
     infrastructure: infra,
     health: healthView,
     activity: {

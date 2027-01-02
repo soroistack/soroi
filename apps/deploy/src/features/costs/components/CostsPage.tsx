@@ -1,11 +1,13 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Receipt, Rocket } from "lucide-react";
+import { accountUrl } from "~/features/accounts/accounts";
 import { formatCents } from "~/features/billing/format-money";
 import { OBJECT_STORAGE_PRICING_URL } from "~/features/buckets/buckets";
 import { OtherCostRow } from "~/features/costs/components/OtherCostRow";
 import { ServerCostRow } from "~/features/costs/components/ServerCostRow";
 import { findLocation } from "~/features/locations/locations";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { buttonVariants } from "~/ui/button-variants";
@@ -19,6 +21,7 @@ const NOTE =
 
 export function CostsPage() {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const { data } = useSuspenseQuery(trpc.costs.overview.queryOptions());
   const { prices, bucketCount, dokkrServer } = data;
   const buckets = bucketCount ?? 0;
@@ -31,6 +34,16 @@ export function CostsPage() {
       <PageHeader
         title="Costs"
         description="What your cloud resources cost per month, excluding VAT."
+        actions={
+          canManage ? (
+            <a
+              href={accountUrl("/billing")}
+              className={buttonVariants({ variant: "secondary" })}
+            >
+              Card and invoices
+            </a>
+          ) : null
+        }
       />
       {prices === null ? (
         <Alert tone="info">

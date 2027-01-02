@@ -1,16 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { billingApps } from "~/features/billing/server/billing-apps";
 import { handleChargeReport } from "~/features/billing/server/charge-report";
 import { pool } from "~/platform/db";
-import { env } from "~/platform/env";
-
-const reporters = env.DEPLOY_RELAY_SECRET
-  ? [{ app: "deploy" as const, secret: env.DEPLOY_RELAY_SECRET }]
-  : [];
 
 export const Route = createFileRoute("/api/billing/charges")({
   server: {
     handlers: {
-      POST: ({ request }) => handleChargeReport(request, { pool, reporters }),
+      POST: ({ request }) =>
+        handleChargeReport(request, { pool, apps: billingApps }),
     },
   },
 });

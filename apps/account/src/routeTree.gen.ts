@@ -42,6 +42,8 @@ import { Route as AppProfileIndexRouteImport } from './routes/_app.profile.index
 import { Route as AppSecurityIndexRouteImport } from './routes/_app.security.index'
 import { Route as AppWorkspaceIndexRouteImport } from './routes/_app.workspace.index'
 import { Route as ApiBillingChargesRouteImport } from './routes/api.billing.charges'
+import { Route as ApiBillingPurchasesRouteImport } from './routes/api.billing.purchases'
+import { Route as ApiBillingStripeRouteImport } from './routes/api.billing.stripe'
 import { Route as ApiSdkEmailRouteImport } from './routes/api.sdk.email'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
@@ -211,6 +213,16 @@ const ApiBillingChargesRoute = ApiBillingChargesRouteImport.update({
   path: '/api/billing/charges',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBillingPurchasesRoute = ApiBillingPurchasesRouteImport.update({
+  id: '/api/billing/purchases',
+  path: '/api/billing/purchases',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBillingStripeRoute = ApiBillingStripeRouteImport.update({
+  id: '/api/billing/stripe',
+  path: '/api/billing/stripe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSdkEmailRoute = ApiSdkEmailRouteImport.update({
   id: '/api/sdk/email',
   path: '/api/sdk/email',
@@ -248,6 +260,8 @@ export interface FileRoutesByFullPath {
   '/welcome/apps': typeof WelcomeAppsRoute
   '/billing/$invoiceId': typeof AppBillingInvoiceIdRoute
   '/api/billing/charges': typeof ApiBillingChargesRoute
+  '/api/billing/purchases': typeof ApiBillingPurchasesRoute
+  '/api/billing/stripe': typeof ApiBillingStripeRoute
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents/': typeof AppAgentsIndexRoute
@@ -284,6 +298,8 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/billing/$invoiceId': typeof AppBillingInvoiceIdRoute
   '/api/billing/charges': typeof ApiBillingChargesRoute
+  '/api/billing/purchases': typeof ApiBillingPurchasesRoute
+  '/api/billing/stripe': typeof ApiBillingStripeRoute
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/agents': typeof AppAgentsIndexRoute
@@ -322,6 +338,8 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/billing/$invoiceId': typeof AppBillingInvoiceIdRoute
   '/api/billing/charges': typeof ApiBillingChargesRoute
+  '/api/billing/purchases': typeof ApiBillingPurchasesRoute
+  '/api/billing/stripe': typeof ApiBillingStripeRoute
   '/api/sdk/email': typeof ApiSdkEmailRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/agents/': typeof AppAgentsIndexRoute
@@ -360,6 +378,8 @@ export interface FileRouteTypes {
     | '/welcome/apps'
     | '/billing/$invoiceId'
     | '/api/billing/charges'
+    | '/api/billing/purchases'
+    | '/api/billing/stripe'
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents/'
@@ -396,6 +416,8 @@ export interface FileRouteTypes {
     | '/'
     | '/billing/$invoiceId'
     | '/api/billing/charges'
+    | '/api/billing/purchases'
+    | '/api/billing/stripe'
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/agents'
@@ -433,6 +455,8 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/billing/$invoiceId'
     | '/api/billing/charges'
+    | '/api/billing/purchases'
+    | '/api/billing/stripe'
     | '/api/sdk/email'
     | '/api/trpc/$'
     | '/_app/agents/'
@@ -469,6 +493,8 @@ export interface RootRouteChildren {
   OauthTokenRoute: typeof OauthTokenRoute
   WelcomeAppsRoute: typeof WelcomeAppsRoute
   ApiBillingChargesRoute: typeof ApiBillingChargesRoute
+  ApiBillingPurchasesRoute: typeof ApiBillingPurchasesRoute
+  ApiBillingStripeRoute: typeof ApiBillingStripeRoute
   ApiSdkEmailRoute: typeof ApiSdkEmailRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
@@ -706,6 +732,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBillingChargesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/billing/purchases': {
+      id: '/api/billing/purchases'
+      path: '/api/billing/purchases'
+      fullPath: '/api/billing/purchases'
+      preLoaderRoute: typeof ApiBillingPurchasesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/billing/stripe': {
+      id: '/api/billing/stripe'
+      path: '/api/billing/stripe'
+      fullPath: '/api/billing/stripe'
+      preLoaderRoute: typeof ApiBillingStripeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/sdk/email': {
       id: '/api/sdk/email'
       path: '/api/sdk/email'
@@ -776,6 +816,8 @@ const rootRouteChildren: RootRouteChildren = {
   OauthTokenRoute: OauthTokenRoute,
   WelcomeAppsRoute: WelcomeAppsRoute,
   ApiBillingChargesRoute: ApiBillingChargesRoute,
+  ApiBillingPurchasesRoute: ApiBillingPurchasesRoute,
+  ApiBillingStripeRoute: ApiBillingStripeRoute,
   ApiSdkEmailRoute: ApiSdkEmailRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }

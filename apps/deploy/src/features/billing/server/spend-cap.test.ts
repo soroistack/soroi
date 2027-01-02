@@ -6,7 +6,6 @@ const base: SpendCapInput = {
   paid: true,
   planMonthlyCents: 707,
   cardStatus: "active",
-  paymentState: "ok",
   unpaidStage: "none",
   projectedMonthCents: 1000,
   spendCapCents: 5000,
@@ -15,11 +14,7 @@ const base: SpendCapInput = {
 describe("spend cap", () => {
   it.each([
     ["free plan without a card", { paid: false, cardStatus: "none" }, true],
-    [
-      "free plan while past due",
-      { paid: false, paymentState: "past_due" },
-      true,
-    ],
+    ["free plan while past due", { paid: false, unpaidStage: "blocked" }, true],
     ["paid plan with a card under the cap", {}, true],
     ["paid plan exactly at the cap", { projectedMonthCents: 4293 }, true],
     ["paid plan one cent over the cap", { projectedMonthCents: 4294 }, false],
@@ -27,15 +22,10 @@ describe("spend cap", () => {
     ["paid plan with a declined card", { cardStatus: "failed" }, false],
     [
       "paid plan in the first 7 days past due",
-      { paymentState: "past_due", unpaidStage: "past_due" },
+      { unpaidStage: "past_due" },
       true,
     ],
-    [
-      "paid plan past due 7 days or more",
-      { paymentState: "past_due", unpaidStage: "blocked" },
-      false,
-    ],
-    ["paid plan while suspended", { paymentState: "suspended" }, false],
+    ["paid plan past due 7 days or more", { unpaidStage: "blocked" }, false],
   ] as const)("%s", (_name, overrides, ok) => {
     expect(decideSpendCap({ ...base, ...overrides }).ok).toBe(ok);
   });
@@ -43,7 +33,8 @@ describe("spend cap", () => {
   it("asks for a card first", () => {
     expect(decideSpendCap({ ...base, cardStatus: "none" })).toEqual({
       ok: false,
-      reason: "Add a card first. Paid resources need a card in Billing.",
+      reason:
+        "Add a card first. Paid resources need a card in Soroi Account, under Billing.",
     });
   });
 

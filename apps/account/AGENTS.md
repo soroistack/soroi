@@ -38,10 +38,13 @@ Run `pnpm typecheck`, `pnpm lint` and `pnpm format`. Ask before every commit.
 
 ## Billing
 
-- `docs/plans/account-billing.md` (repo root) has the design and the steps of the move from Deploy. Account takes no money yet and has no Stripe key.
-- The Billing page (`/billing`) is for owners and admins (`canSeeBilling`). The check is in `loadBillingPage`, before any read. The card, company details and invoices come live from Deploy's `/api/billing/summary`, which checks the role again.
-- An invoice opens at `/billing/$invoiceId` as a Soroi page (`InvoicePaper.tsx`) that also prints to PDF. Its number, lines, VAT and both parties come from Deploy's `/api/billing/invoice`. Never link an invoice to Stripe's own page, except "Pay now" on an unpaid one. `.paper` keeps the light colors in dark mode and in print.
-- `POST /api/billing/charges`: an app reports a charge, signed with a secret that only Account and that app hold (`@soroi/suite/billing`), never `AUTH_SECRET`. `billing.charges` keeps it once per app and key. Amounts are whole cents without VAT.
+- Account is the only place for money in the suite: one Stripe customer, card, company and monthly invoice per workspace, for every app. `docs/plans/account-billing.md` (repo root) has the design and the release steps. Apps keep their prices and usage, and only report.
+- The Billing page (`/billing`) is for owners and admins (`canSeeBilling`). The check runs in every server function, before any read. Every app links to it from the workspace menu.
+- `POST /api/billing/charges`: an app reports a finished month, signed with a secret that only Account and that app hold (`@soroi/suite/billing`, `billing-apps.ts`), never `AUTH_SECRET`. `billing.charges` keeps it once per app and key. Amounts are whole cents without VAT. `monthly-invoices.ts` gathers them from day 2 (UTC) into one invoice per workspace and month.
+- `POST /api/billing/purchases`: pay, void or refund one thing at once, like a domain, on its own invoice. One purchase per app and key; a voided one frees the key.
+- `POST /api/billing/stripe` is the Stripe webhook. Stripe is reached only through `StripeGateway` (`stripe.ts`). Without keys, development uses `fake-stripe.ts` with a test card, and production takes no cards. Tests never call Stripe.
+- A Stripe invoice stays a draft without `auto_advance` until all its lines are in. Retries continue the draft whose id is in `billing.invoices`, because Stripe forgets idempotency keys.
+- An invoice opens at `/billing/$invoiceId` as a Soroi page (`InvoicePaper.tsx`) that also prints to PDF. Its number, lines, VAT and both parties are copied from Stripe once, when the invoice is final. Never link an invoice to Stripe's own page, except "Pay now" on an unpaid one. `.paper` keeps the light colors in dark mode and in print.
 - Database tests need `TEST_DATABASE_URL` and skip without it.
 
 ## Soroi project keys

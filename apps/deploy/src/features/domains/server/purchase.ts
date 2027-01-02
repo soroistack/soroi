@@ -28,6 +28,7 @@ import {
   moveOrder,
   updateOrder,
   orderSubject,
+  purchaseKey,
   refundOrder,
   releaseUnpaidOrder,
 } from "~/features/domains/server/orders";
@@ -104,7 +105,7 @@ export type PayOrderOutcome =
       clientSecret: string | null;
     };
 
-// Pays the order with a one-off Stripe invoice (VAT by Stripe Tax). On session, the person can
+// Pays the order through Soroi Account, which invoices it and adds VAT. On session, the person can
 // still pass 3-D Secure or try another card, so the order stays quoted. Off session (execute,
 // renewals) a failed payment voids the invoice and fails the order: nothing is charged.
 export async function payOrder(
@@ -113,30 +114,23 @@ export async function payOrder(
   order: OrderRow,
   input: {
     session: "on_session" | "off_session";
-    idempotencyKey: string;
     actor: AuditActor;
   },
 ): Promise<PayOrderOutcome> {
   // Billing reads the env. The operations registry imports this module, so it loads on use.
-  const { chargeOneOffInvoice } =
+  const { accountBillingUrl } =
     await import("~/features/billing/server/service");
-  const charged = await chargeOneOffInvoice(db, charges, {
+  const charged = await charges.pay({
     workspaceId: order.workspaceId,
+    key: purchaseKey(order),
     description: invoiceLine(order),
-    amountCents: order.amountCents,
-    metadata: {
-      orderId: order.id,
-      domain: order.domain,
-      ...(order.planId ? { planId: order.planId } : {}),
-    },
-    idempotencyKey: input.idempotencyKey,
-    invoiceId: order.invoiceId,
+    netCents: order.amountCents,
     session: input.session,
   });
   const invoicePatch = charged.invoice
     ? {
         invoiceId: charged.invoice.id,
-        hostedInvoiceUrl: charged.invoice.hostedInvoiceUrl,
+        hostedInvoiceUrl: accountBillingUrl(charged.invoice.id),
       }
     : {};
   const event = {
@@ -308,7 +302,6 @@ export async function executePurchase(
       });
       const paid = await payOrder(db, charges, order, {
         session: "off_session",
-        idempotencyKey: `dokkr-domain-${order.id}`,
         actor,
       });
       if (!paid.ok) throw failed(`${paid.message} Nothing was charged.`);

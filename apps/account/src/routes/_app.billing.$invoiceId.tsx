@@ -7,10 +7,9 @@ export const Route = createFileRoute("/_app/billing/$invoiceId")({
   head: ({ loaderData }) => ({
     meta: [
       {
-        title:
-          loaderData?.state === "ready"
-            ? `Soroi invoice ${loaderData.invoice.number}`
-            : "Invoice · Soroi Account",
+        title: loaderData
+          ? `Soroi invoice ${loaderData.number}`
+          : "Invoice · Soroi Account",
       },
     ],
   }),

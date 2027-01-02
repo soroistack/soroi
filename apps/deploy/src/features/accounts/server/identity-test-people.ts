@@ -12,6 +12,7 @@ import {
   IdentityUser,
   IdentityWorkspace,
 } from "~/features/accounts/server/identity-tables";
+import { identityQuery } from "~/features/accounts/server/service";
 import { enableWorkspace } from "~/features/workspaces/server/service";
 
 // For database tests only. Soroi Account owns the "auth" schema; tests keep it in the test
@@ -35,6 +36,22 @@ function prepareIdentity() {
       workspaces: { roles: ["owner", "admin", "member"] },
       migrate: "manual",
     }).migrate();
+    await pool.query(`
+      create schema if not exists billing;
+      create table if not exists billing.accounts (
+        workspace_id uuid primary key,
+        card_status text not null default 'none',
+        past_due_since timestamptz
+      );
+      create table if not exists billing.invoices (
+        id uuid primary key default gen_random_uuid(),
+        workspace_id uuid not null,
+        month text,
+        app text,
+        status text not null,
+        net_cents integer not null,
+        paid_at timestamptz
+      )`);
   })();
   return ready;
 }
@@ -136,6 +153,44 @@ export async function createTestMember(
   return { user, workspace };
 }
 
+export async function setTestBillingAccount(
+  workspaceId: string,
+  input: {
+    cardStatus?: "none" | "active" | "failed";
+    pastDueSince?: Date | null;
+  },
+) {
+  await prepareIdentity();
+  await identityQuery(
+    `insert into billing.accounts (workspace_id, card_status, past_due_since) values ($1, $2, $3)
+     on conflict (workspace_id) do update set card_status = $2, past_due_since = $3`,
+    [workspaceId, input.cardStatus ?? "active", input.pastDueSince ?? null],
+  );
+}
+
+export async function addTestInvoice(input: {
+  workspaceId: string;
+  month?: string;
+  app?: string;
+  status: "open" | "paid" | "failed" | "refunded";
+  netCents: number;
+  paidAt?: Date;
+}) {
+  await prepareIdentity();
+  await identityQuery(
+    `insert into billing.invoices (workspace_id, month, app, status, net_cents, paid_at)
+     values ($1, $2, $3, $4, $5, $6)`,
+    [
+      input.workspaceId,
+      input.month ?? null,
+      input.app ?? null,
+      input.status,
+      input.netCents,
+      input.paidAt ?? null,
+    ],
+  );
+}
+
 // Removes the people and Soroi workspaces. Deploy's own rows are each test's to delete.
 export async function deleteTestIdentity(args: {
   userIds?: string[];
@@ -144,6 +199,12 @@ export async function deleteTestIdentity(args: {
   await prepareIdentity();
   const db = await identityDb();
   if (args.workspaceIds?.length) {
+    for (const table of ["accounts", "invoices"]) {
+      await identityQuery(
+        `delete from billing.${table} where workspace_id = any($1::uuid[])`,
+        [args.workspaceIds],
+      );
+    }
     await db
       .delete(IdentityWorkspace)
       .where(inArray(IdentityWorkspace.id, args.workspaceIds));

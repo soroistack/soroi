@@ -21,6 +21,7 @@ export interface DomainConfig {
   porkbunWebhookSecret: string;
   // Dokkr's public URL, for links in emails.
   baseUrl: string;
+  cardPageUrl: string;
 }
 
 export type DomainEmail = DeployEmail & { to: string };
@@ -29,7 +30,7 @@ export type DomainEmail = DeployEmail & { to: string };
 export interface DomainDeps {
   cloud: CloudDeps & { clock?: Clock };
   registrars: () => Promise<Registrars>;
-  // Null when Dokkr cannot take card payments.
+  // Null when Dokkr cannot reach Soroi Account's billing.
   charges: () => Promise<ChargeGateway | null>;
   config: () => Promise<DomainConfig>;
   sendEmail: (email: DomainEmail) => Promise<void>;
@@ -44,11 +45,11 @@ export const defaultDomainDeps: DomainDeps = {
       await import("~/features/domains/server/registrars-from-env")
     ).registrarsFromEnv(),
   charges: async () =>
-    (
-      await import("~/features/billing/server/charge-gateway-from-env")
-    ).chargeGatewayFromEnv(),
+    (await import("~/features/billing/server/account-client")).accountCharges(),
   config: async () => {
     const { env } = await import("~/platform/env");
+    const { accountBillingUrl } =
+      await import("~/features/billing/server/service");
     return {
       pricing: {
         usdEurRate: env.USD_EUR_RATE,
@@ -60,6 +61,7 @@ export const defaultDomainDeps: DomainDeps = {
       operatorEmails: env.OPERATOR_EMAILS,
       porkbunWebhookSecret: env.PORKBUN_WEBHOOK_SECRET,
       baseUrl: env.BASE_URL,
+      cardPageUrl: accountBillingUrl(),
     };
   },
   sendEmail: async (email) =>

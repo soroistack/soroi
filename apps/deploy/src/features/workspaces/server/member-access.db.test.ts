@@ -153,11 +153,7 @@ const MANAGER_MUTATIONS = [
   "apps.setCiTokenApps",
   "apps.revokeCiToken",
   "apps.setRegistryCredentials",
-  "billing.startCardSetup",
-  "billing.refreshCard",
-  "billing.addTestCard",
   "billing.setSpendCap",
-  "billing.setBusinessDetails",
   "certificates.upload",
   "domains.saveContact",
   "domains.payForPlan",
@@ -561,13 +557,7 @@ describe.skipIf(!databaseUrl)("workspace roles (database)", () => {
     for (const path of forManagers) {
       expect.soft(await asMember(path), path).toBe(MANAGERS_ONLY);
     }
-    const withoutInput = [
-      "billing.startCardSetup",
-      "billing.refreshCard",
-      "billing.addTestCard",
-    ];
     for (const path of forManagers) {
-      if (withoutInput.includes(path)) continue;
       expect.soft(await asAdmin(path), path).toContain("invalid_type");
     }
     for (const path of [

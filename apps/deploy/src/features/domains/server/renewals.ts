@@ -98,7 +98,6 @@ export async function renewRegistration(
     planId: string | null;
     // The amount the person approved (renew now). The job charges today's price.
     approvedCents: number | null;
-    attempt: number;
     actor: AuditActor;
   },
   deps: DomainDeps,
@@ -167,11 +166,10 @@ export async function renewRegistration(
         registrarCost: quote.registrarCost,
         registrationId: registration.id,
       });
-      // Off session: nobody is there for 3-D Secure. A declined try voids its invoice, and the
-      // next try gets a new invoice under a new key.
+      // Off session: nobody is there for 3-D Secure. A declined try voids its invoice, so the
+      // next try gets a new one.
       const paid = await payOrder(db, charges, order, {
         session: "off_session",
-        idempotencyKey: `dokkr-domain-${order.id}-attempt-${options.attempt}`,
         actor: options.actor,
       });
       if (!paid.ok)
@@ -307,7 +305,7 @@ function domainPageUrl(baseUrl: string, registration: RegistrationRow) {
 // another try the next day.
 export async function runDueRenewals(db: DbOrTx, deps: DomainDeps) {
   const now = deps.now();
-  const { baseUrl } = await deps.config();
+  const { baseUrl, cardPageUrl } = await deps.config();
   const due = await db
     .select()
     .from(DomainRegistration)
@@ -337,7 +335,6 @@ export async function runDueRenewals(db: DbOrTx, deps: DomainDeps) {
           orderKey: autoRenewOrderKey(registration),
           planId: null,
           approvedCents: null,
-          attempt: registration.renewalAttempts,
           actor: SYSTEM_AUDIT_ACTOR,
         },
         deps,
@@ -369,7 +366,7 @@ export async function runDueRenewals(db: DbOrTx, deps: DomainDeps) {
           body: [
             `Soroi Deploy could not renew ${registration.name}: ${outcome.message}`,
             `It expires on ${day(registration.expiresAt)}. Soroi Deploy tries again tomorrow.`,
-            { button: "Update your card", url: `${baseUrl}/billing` },
+            { button: "Update your card", url: cardPageUrl },
             {
               link: "Or renew it yourself",
               url: domainPageUrl(baseUrl, registration),

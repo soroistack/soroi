@@ -81,6 +81,7 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
           operatorEmails: ["ops@dokkr.test"],
           porkbunWebhookSecret: "whsec_test",
           baseUrl: "http://dokkr.test",
+          cardPageUrl: "http://account.test/billing",
         }),
       sendEmail: (email) => {
         emails.push(email);
@@ -139,9 +140,6 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     const member = await t.createMember();
     await db.insert(billingSchema.WorkspaceBilling).values({
       workspaceId: member.workspace.id,
-      stripeCustomerId: `cus_${member.workspace.id}`,
-      stripePaymentMethodId: "pm_test",
-      cardStatus: "active",
       spendCapCents: 50_000,
       capCeilingCents: 50_000,
     });
@@ -194,13 +192,16 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
       .where(drizzle.eq(schema.DomainOrder.workspaceId, workspaceId));
   }
 
-  async function oneOffInvoicesOf(workspaceId: string) {
-    const { db, drizzle } = t.get();
-    const { billingSchema } = need(modules);
-    return db
-      .select()
-      .from(billingSchema.OneOffInvoice)
-      .where(drizzle.eq(billingSchema.OneOffInvoice.workspaceId, workspaceId));
+  function purchaseOf(order: { invoiceId: string | null } | undefined) {
+    return charges.purchases.find(
+      (purchase) => purchase.id === order?.invoiceId,
+    );
+  }
+
+  function purchasesOf(domain: string) {
+    return charges.purchases.filter((purchase) =>
+      purchase.request.description.startsWith(domain),
+    );
   }
 
   async function registrationOf(name: string) {
@@ -275,24 +276,17 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
       amountCents: 1386,
       kind: "register",
     });
-    const invoice = charges.invoices.get(order?.invoiceId ?? "");
-    expect(invoice?.status).toBe("succeeded");
-    // The invoice is net of VAT; the fake Stripe Tax adds 24 %.
-    expect(invoice?.request).toMatchObject({
-      amountCents: 1386,
-      description: `${domain} — registration, 1 year`,
+    expect(purchaseOf(order)).toMatchObject({
+      status: "paid",
+      request: {
+        workspaceId: member.workspace.id,
+        netCents: 1386,
+        description: `${domain} — registration, 1 year`,
+      },
     });
-    expect(invoice?.taxCents).toBe(333);
-    const billingRows = await oneOffInvoicesOf(member.workspace.id);
-    expect(billingRows).toEqual([
-      expect.objectContaining({
-        stripeInvoiceId: order?.invoiceId,
-        status: "paid",
-        amountCents: 1386,
-        taxCents: 333,
-        totalCents: 1719,
-      }),
-    ]);
+    expect(order?.hostedInvoiceUrl).toMatch(
+      new RegExp(`/billing/${order?.invoiceId}$`),
+    );
 
     const registration = await registrationOf(domain);
     expect(registration).toMatchObject({
@@ -333,24 +327,13 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     const domain = `${label()}.dev`;
     const { plan: planned } = await plan(member, "domain.purchase", { domain });
     porkbun.failNext("register", "insufficient_funds");
-    const refundsBefore = charges.creditNotes.length;
     const executed = await execute(member, planned.id);
     expect(executed.ok).toBe(false);
     expect(executed.ok ? "" : executed.message).toMatch(/card was refunded/);
     const [order] = await ordersOf(member.workspace.id);
     expect(order?.status).toBe("failed_refunded");
-    // A credit note refunds the whole invoice, VAT included.
-    const net = order?.amountCents ?? 0;
-    expect(charges.creditNotes.slice(refundsBefore)).toEqual([
-      {
-        invoiceId: order?.invoiceId,
-        refundedCents: net + Math.round(net * 0.24),
-      },
-    ]);
     expect(order?.creditNoteId).toBe(`cn_${order?.invoiceId}`);
-    expect((await oneOffInvoicesOf(member.workspace.id))[0]?.status).toBe(
-      "refunded",
-    );
+    expect(purchaseOf(order)?.creditNoteId).toBe(order?.creditNoteId);
     expect(
       emails.some((email) => email.subject.includes("balance too low")),
     ).toBe(true);
@@ -396,10 +379,7 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     const second = await purchase.execute(ctx, input);
     expect(second).toEqual(first);
     expect((await ordersOf(member.workspace.id)).length).toBe(1);
-    const charged = [...charges.invoices.values()].filter(
-      (invoice) => invoice.request.metadata.domain === domain,
-    );
-    expect(charged).toHaveLength(1);
+    expect(purchasesOf(domain)).toHaveLength(1);
     expect(
       porkbun.calls.filter(
         (call) => call.method === "register" && call.domain === domain,
@@ -447,11 +427,7 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     if (!executed.ok) throw new Error(executed.message);
     const [order] = await ordersOf(member.workspace.id);
     expect(order).toMatchObject({ status: "active", invoiceId });
-    expect(
-      [...charges.invoices.values()].filter(
-        (invoice) => invoice.request.metadata.domain === domain,
-      ),
-    ).toHaveLength(1);
+    expect(purchasesOf(domain)).toHaveLength(1);
   });
 
   it("refunds a browser payment whose plan never ran, and voids an invoice left at 3-D Secure", async () => {
@@ -513,11 +489,29 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     const paid = orders.find((order) => order.domain === paidDomain);
     const waiting = orders.find((order) => order.domain === waitingDomain);
     expect(paid?.status).toBe("failed_refunded");
-    expect(charges.creditNotes.map((note) => note.invoiceId)).toContain(
-      paid?.invoiceId,
-    );
+    expect(purchaseOf(paid)?.creditNoteId).toBe(paid?.creditNoteId);
     expect(waiting?.status).toBe("canceled");
-    expect(charges.invoices.get(waiting?.invoiceId ?? "")?.status).toBe("void");
+    expect(purchaseOf(waiting)?.status).toBe("void");
+  });
+
+  it("gives the money back when the answer to a payment got lost and the plan failed", async () => {
+    const { db } = t.get();
+    const member = await buyer();
+    const { plan: planned } = await plan(member, "domain.purchase", {
+      domain: `${label()}.com`,
+    });
+    charges.loseNextAnswer();
+    expect((await execute(member, planned.id)).ok).toBe(false);
+    const saved = clock.now;
+    try {
+      clock.now = new Date(Date.now() + 2 * 60 * 60 * 1000);
+      await need(modules).abandoned.settleAbandonedOrders(db, need(deps));
+    } finally {
+      clock.now = saved;
+    }
+    const [order] = await ordersOf(member.workspace.id);
+    expect(order?.status).toBe("failed_refunded");
+    expect(purchaseOf(order)?.creditNoteId).toBe(order?.creditNoteId);
   });
 
   it("fails without charging when the bank wants 3-D Secure and nobody is there", async () => {
@@ -536,7 +530,7 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     const [order] = await ordersOf(member.workspace.id);
     expect(order?.status).toBe("payment_failed");
     // The invoice that waited for 3-D Secure is void, so nothing can charge it later.
-    expect(charges.invoices.get(order?.invoiceId ?? "")?.status).toBe("void");
+    expect(purchaseOf(order)?.status).toBe("void");
     expect(porkbun.registrations.has(domain)).toBe(false);
   });
 
@@ -667,15 +661,13 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
         true,
       );
       expect((await registrationOf(domain)).renewalAttempts).toBe(0);
-      const renewalInvoices = [...charges.invoices.values()].filter(
-        (invoice) =>
-          invoice.request.metadata.domain === domain &&
-          invoice.request.description.includes("renewal"),
-      );
-      expect(renewalInvoices.map((invoice) => invoice.status)).toEqual([
-        "void",
-        "succeeded",
-      ]);
+      expect(
+        purchasesOf(domain)
+          .filter((purchase) =>
+            purchase.request.description.includes("renewal"),
+          )
+          .map((purchase) => purchase.status),
+      ).toEqual(["void", "paid"]);
     } finally {
       clock.now = saved;
     }
@@ -830,8 +822,8 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
       status: "transfer_pending",
       amountCents: 1386,
     });
-    const invoice = charges.invoices.get(order?.invoiceId ?? "");
-    expect(invoice?.status).toBe("succeeded");
+    const invoice = purchaseOf(order);
+    expect(invoice?.status).toBe("paid");
     expect(invoice?.request.description).toBe(
       `${domain} — transfer to Soroi Deploy, incl. 1 more year`,
     );
@@ -914,13 +906,10 @@ describe.skipIf(!databaseUrl)("domain buying (database)", () => {
     const { executed } = await startTransfer(member, domain);
     if (!executed.ok) throw new Error(executed.message);
     porkbun.failTransfer(domain);
-    const notesBefore = charges.creditNotes.length;
     await need(modules).transfer.pollTransfers(t.get().db, need(deps));
     const [order] = await ordersOf(member.workspace.id);
     expect(order?.status).toBe("transfer_failed_refunded");
-    expect(charges.creditNotes.slice(notesBefore)).toEqual([
-      { invoiceId: order?.invoiceId, refundedCents: 1386 + 333 },
-    ]);
+    expect(purchaseOf(order)?.creditNoteId).toBe(order?.creditNoteId);
     expect(
       await need(modules).service.findRegistrationByName(t.get().db, domain),
     ).toBeNull();

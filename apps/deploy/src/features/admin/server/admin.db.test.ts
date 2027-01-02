@@ -247,7 +247,6 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
 
       await db.insert(m.billing.WorkspaceBilling).values({
         workspaceId: paying.id,
-        cardStatus: "active",
         spendCapCents: 5000,
         capCeilingCents: 50_000,
         unpaidStage: "past_due",
@@ -289,30 +288,24 @@ describe.skipIf(!databaseUrl)("superadmin panel (database)", () => {
           startedAt: monthStart,
         },
       ]);
-      await db.insert(m.billing.BillingPeriod).values([
-        {
-          workspaceId: paying.id,
-          month: previousMonth,
-          status: "paid",
-          totalCents: 1234,
-          lines: [],
-        },
-        {
-          workspaceId: suspended.id,
-          month: previousMonth,
-          status: "failed",
-          totalCents: 999,
-          lines: [],
-        },
-      ]);
-      await db.insert(m.billing.OneOffInvoice).values({
+      await identityPeople.setTestBillingAccount(paying.id, {});
+      await identityPeople.addTestInvoice({
         workspaceId: paying.id,
-        stripeInvoiceId: `in_${tag}`,
-        description: "example.com",
-        amountCents: 1500,
-        taxCents: 330,
-        totalCents: 1830,
+        month: previousMonth,
         status: "paid",
+        netCents: 1234,
+      });
+      await identityPeople.addTestInvoice({
+        workspaceId: suspended.id,
+        month: previousMonth,
+        status: "failed",
+        netCents: 999,
+      });
+      await identityPeople.addTestInvoice({
+        workspaceId: paying.id,
+        app: "deploy",
+        status: "paid",
+        netCents: 1500,
         paidAt: new Date(monthStart.getTime() + HOUR_MS),
       });
       const [server] = await db

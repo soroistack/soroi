@@ -1,10 +1,12 @@
 import type { UnpaidStage } from "~/features/billing/billing";
 import type { DbOrTx } from "~/platform/db";
-import { and, eq, inArray, isNotNull, ne } from "drizzle-orm";
+import { inArray, ne } from "drizzle-orm";
 import { recordEvent } from "~/features/audit/server/service";
+import { listUnpaidWorkspaces } from "~/features/billing/server/account-billing";
 import { WorkspaceBilling } from "~/features/billing/server/schema";
+import { updateWorkspaceBilling } from "~/features/billing/server/workspace-billing";
 import { unpaidStage } from "~/features/billing/unpaid-stage";
-import { getWorkspace } from "~/features/workspaces/server/service";
+import { Workspace } from "~/features/workspaces/server/schema";
 
 const POLICY_ACTOR = {
   type: "system" as const,
@@ -12,64 +14,37 @@ const POLICY_ACTOR = {
   label: "Unpaid invoice policy",
 };
 
-export async function recordStageChange(
-  db: DbOrTx,
-  input: { workspaceId: string; from: UnpaidStage; to: UnpaidStage },
-) {
-  const workspace = await getWorkspace(db, input.workspaceId);
-  await recordEvent(db, {
-    workspaceId: input.workspaceId,
-    actor: POLICY_ACTOR,
-    type: "billing.unpaid_stage_changed",
-    subject: {
-      type: "workspace",
-      id: input.workspaceId,
-      label: workspace?.name ?? input.workspaceId,
-    },
-    changes: { unpaidStage: { from: input.from, to: input.to } },
-  });
-}
-
-// Moves every unpaid workspace to its current stage and records each change.
-// From the power-off stage on, the workspace's payment state is "suspended".
 export async function applyUnpaidPolicy(db: DbOrTx, now = new Date()) {
-  const rows = await db
+  const unpaid = await listUnpaidWorkspaces();
+  const staged = await db
     .select({
       workspaceId: WorkspaceBilling.workspaceId,
-      pastDueSince: WorkspaceBilling.pastDueSince,
       unpaidStage: WorkspaceBilling.unpaidStage,
-      paymentState: WorkspaceBilling.paymentState,
     })
     .from(WorkspaceBilling)
-    .where(
-      and(
-        ne(WorkspaceBilling.paymentState, "ok"),
-        isNotNull(WorkspaceBilling.pastDueSince),
-      ),
-    );
+    .where(ne(WorkspaceBilling.unpaidStage, "none"));
+  const stageBefore = new Map(
+    staged.map((row) => [row.workspaceId, row.unpaidStage]),
+  );
+  const workspaces = await db
+    .select({ id: Workspace.id, name: Workspace.name })
+    .from(Workspace)
+    .where(inArray(Workspace.id, [...unpaid.keys(), ...stageBefore.keys()]));
   const changes: { workspaceId: string; from: UnpaidStage; to: UnpaidStage }[] =
     [];
-  for (const row of rows) {
-    const stage = unpaidStage(row.pastDueSince, now);
-    if (stage === row.unpaidStage) continue;
-    const suspended = stage === "power_off" || stage === "delete";
-    await db
-      .update(WorkspaceBilling)
-      .set({
-        unpaidStage: stage,
-        paymentState: suspended ? "suspended" : row.paymentState,
-      })
-      .where(eq(WorkspaceBilling.workspaceId, row.workspaceId));
-    await recordStageChange(db, {
-      workspaceId: row.workspaceId,
-      from: row.unpaidStage,
-      to: stage,
+  for (const workspace of workspaces) {
+    const from = stageBefore.get(workspace.id) ?? "none";
+    const to = unpaidStage(unpaid.get(workspace.id) ?? null, now);
+    if (from === to) continue;
+    await updateWorkspaceBilling(db, workspace.id, { unpaidStage: to });
+    await recordEvent(db, {
+      workspaceId: workspace.id,
+      actor: POLICY_ACTOR,
+      type: "billing.unpaid_stage_changed",
+      subject: { type: "workspace", id: workspace.id, label: workspace.name },
+      changes: { unpaidStage: { from, to } },
     });
-    changes.push({
-      workspaceId: row.workspaceId,
-      from: row.unpaidStage,
-      to: stage,
-    });
+    changes.push({ workspaceId: workspace.id, from, to });
   }
   return changes;
 }

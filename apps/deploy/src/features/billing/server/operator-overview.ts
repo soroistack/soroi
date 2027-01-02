@@ -1,18 +1,13 @@
 import type { CardStatus, UnpaidStage } from "~/features/billing/billing";
 import type { MarginInterval } from "~/features/billing/server/margin";
 import type { DbOrTx } from "~/platform/db";
+import { and, count, gt, inArray, isNull, lt, or } from "drizzle-orm";
 import {
-  and,
-  count,
-  eq,
-  gt,
-  gte,
-  inArray,
-  isNull,
-  lt,
-  or,
-  sum,
-} from "drizzle-orm";
+  countCards,
+  monthlyInvoiceTotals,
+  paidPurchases,
+  readAccountBilling,
+} from "~/features/billing/server/account-billing";
 import {
   accrueMonth,
   monthKey,
@@ -22,8 +17,6 @@ import {
 } from "~/features/billing/server/accrual";
 import { marginByKind } from "~/features/billing/server/margin";
 import {
-  BillingPeriod,
-  OneOffInvoice,
   UsageInterval,
   WorkspaceBilling,
 } from "~/features/billing/server/schema";
@@ -78,20 +71,6 @@ function projectedByWorkspace(
   );
 }
 
-async function oneOffRevenue(db: DbOrTx, from: Date, until: Date) {
-  const [row] = await db
-    .select({ cents: sum(OneOffInvoice.amountCents), total: count() })
-    .from(OneOffInvoice)
-    .where(
-      and(
-        eq(OneOffInvoice.status, "paid"),
-        gte(OneOffInvoice.paidAt, from),
-        lt(OneOffInvoice.paidAt, until),
-      ),
-    );
-  return { cents: Number(row?.cents ?? 0), invoices: row?.total ?? 0 };
-}
-
 // Platform money for the superadmin: ledger revenue, margin, invoices, cards and unpaid stages.
 // Net costs and the markup stay on the server: only operator procedures return this.
 export async function platformBillingOverview(
@@ -103,35 +82,21 @@ export async function platformBillingOverview(
   const previousMonth = startOfPreviousMonthUtc(now);
   const intervals = await platformMonthUsage(db, now);
 
-  const [periods, cards, stages, domainThisMonth, domainLastMonth] =
+  const [invoices, cards, stages, domainThisMonth, domainLastMonth] =
     await Promise.all([
-      db
-        .select({
-          status: BillingPeriod.status,
-          total: count(),
-          cents: sum(BillingPeriod.totalCents),
-        })
-        .from(BillingPeriod)
-        .where(eq(BillingPeriod.month, monthKey(previousMonth)))
-        .groupBy(BillingPeriod.status),
-      db
-        .select({ status: WorkspaceBilling.cardStatus, total: count() })
-        .from(WorkspaceBilling)
-        .groupBy(WorkspaceBilling.cardStatus),
+      monthlyInvoiceTotals(monthKey(previousMonth)),
+      countCards(),
       db
         .select({ stage: WorkspaceBilling.unpaidStage, total: count() })
         .from(WorkspaceBilling)
         .groupBy(WorkspaceBilling.unpaidStage),
-      oneOffRevenue(db, monthStart, startOfNextMonthUtc(now)),
-      oneOffRevenue(db, previousMonth, monthStart),
+      paidPurchases(monthStart, startOfNextMonthUtc(now)),
+      paidPurchases(previousMonth, monthStart),
     ]);
 
-  const invoice = (status: string) => {
-    const row = periods.find((entry) => entry.status === status);
-    return { count: row?.total ?? 0, cents: Number(row?.cents ?? 0) };
-  };
-  const cardCount = (status: CardStatus) =>
-    cards.find((entry) => entry.status === status)?.total ?? 0;
+  const invoice = (status: string) =>
+    invoices.get(status) ?? { count: 0, cents: 0 };
+  const cardCount = (status: CardStatus) => cards.get(status) ?? 0;
   const stageCount = (stage: UnpaidStage) =>
     stages.find((entry) => entry.stage === stage)?.total ?? 0;
 
@@ -174,11 +139,11 @@ export async function workspaceBillingSummaries(
     { cardStatus: CardStatus; unpaidStage: UnpaidStage; projectedCents: number }
   >();
   if (workspaceIds.length === 0) return result;
-  const [billingRows, intervals] = await Promise.all([
+  const [accounts, billingRows, intervals] = await Promise.all([
+    readAccountBilling(workspaceIds),
     db
       .select({
         workspaceId: WorkspaceBilling.workspaceId,
-        cardStatus: WorkspaceBilling.cardStatus,
         unpaidStage: WorkspaceBilling.unpaidStage,
       })
       .from(WorkspaceBilling)
@@ -190,7 +155,7 @@ export async function workspaceBillingSummaries(
   for (const workspaceId of workspaceIds) {
     const row = billing.get(workspaceId);
     result.set(workspaceId, {
-      cardStatus: row?.cardStatus ?? "none",
+      cardStatus: accounts.get(workspaceId)?.cardStatus ?? "none",
       unpaidStage: row?.unpaidStage ?? "none",
       projectedCents: projected.get(workspaceId) ?? 0,
     });

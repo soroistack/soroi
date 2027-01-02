@@ -55,9 +55,6 @@ export const serverEnvSchema = z.object({
   RESOURCE_SYNC_INTERVAL_MS: optionalNumber.pipe(
     z.number().int().min(10_000).default(120_000),
   ),
-  // Empty disables Stripe. In development the billing page then offers a test card.
-  STRIPE_SECRET_KEY: z.string().default(""),
-  STRIPE_WEBHOOK_SECRET: z.string().default(""),
   // The server type and location Dokkr itself runs on, e.g. cx23 and hel1. The superadmin's
   // costs page then adds it. Empty leaves it out.
   DOKKR_SERVER_TYPE: z

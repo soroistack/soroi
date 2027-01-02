@@ -713,9 +713,7 @@ describe.skipIf(!databaseUrl)("server operations (database)", () => {
     const dueServer = await launch(due, { name: "unpaid" });
     const paidServer = await launch(paid, { name: "paid" });
     await modules.updateWorkspaceBilling(db, due.workspace.id, {
-      paymentState: "suspended",
       unpaidStage: "power_off",
-      pastDueSince: new Date(Date.now() - 20 * 86_400_000),
     });
     const jobDeps = { cloud: modules.serverDeps, operations: modules.deps };
 
