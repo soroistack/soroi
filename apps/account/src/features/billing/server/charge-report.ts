@@ -7,8 +7,6 @@ export type Reporter = { app: SuiteAppId; secret: string };
 
 const REFUSED = { unknown_workspace: 404, different_charge: 409 } as const;
 
-// An app reports a charge with a message signed with its own secret. The app repeats the same report until
-// it gets a 200. A 4xx answer means the report is wrong, and repeating it does not help.
 export async function handleChargeReport(
   request: Request,
   deps: { pool: pg.Pool; reporters: Reporter[]; now?: Date },

@@ -1,4 +1,6 @@
 import type { BillingInvoice } from "@soroi/suite/billing";
+import { Link } from "@tanstack/react-router";
+import { monthName } from "~/features/billing/month-name";
 import { Badge } from "~/ui/Badge";
 import { formatDate } from "~/ui/format-date";
 import { formatCents } from "~/ui/format-money";
@@ -11,30 +13,23 @@ const STATUS = {
   refunded: { tone: "neutral", text: "Refunded" },
 } as const;
 
-const monthName = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  month: "long",
-  year: "numeric",
-});
-
 export function InvoiceRow({ invoice }: { invoice: BillingInvoice }) {
   const status = STATUS[invoice.status];
   const title = invoice.month
-    ? `Soroi Deploy, ${monthName.format(new Date(invoice.date))}`
+    ? `Soroi Deploy, ${monthName(invoice.month)}`
     : invoice.description;
   return (
     <li className="flex items-start justify-between gap-4 px-4 py-3 sm:px-5">
       <div className="flex min-w-0 flex-col">
         <span className="text-sm font-medium break-words">
-          {invoice.hostedInvoiceUrl ? (
-            <a
-              href={invoice.hostedInvoiceUrl}
-              target="_blank"
-              rel="noreferrer"
+          {invoice.hasDocument ? (
+            <Link
+              to="/billing/$invoiceId"
+              params={{ invoiceId: invoice.id }}
               className="hover:text-fg-muted underline underline-offset-4 transition-colors"
             >
               {title}
-            </a>
+            </Link>
           ) : (
             title
           )}

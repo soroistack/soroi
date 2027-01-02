@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { BillingInvoice } from "@soroi/suite/billing";
-import type { StripeGateway } from "~/features/billing/server/stripe";
+import type {
+  ChargeGateway,
+  StripeGateway,
+} from "~/features/billing/server/stripe";
 import type { Actor } from "~/features/operations/operations";
 import type { Db } from "~/platform/db";
 import type { TRPCContext } from "~/platform/trpc";
@@ -53,6 +56,7 @@ async function loadModules() {
     registry: await import("~/features/operations/server/registry"),
     workspaces: await import("~/features/workspaces/server/service"),
     cards: await import("~/features/billing/server/cards"),
+    accountInvoice: await import("~/features/billing/server/account-invoice"),
     accountSummary: await import("~/features/billing/server/account-summary"),
     router: await import("~/features/billing/server/router"),
     trpc: await import("~/platform/trpc"),
@@ -951,7 +955,6 @@ describe.skipIf(!databaseUrl)("billing (database)", () => {
         body: { error: "not_enabled" },
       });
 
-      // Reading never makes a billing row, so it cannot change what the billing job sees.
       expect(
         await db
           .select()
@@ -1009,13 +1012,10 @@ describe.skipIf(!databaseUrl)("billing (database)", () => {
           vatIdStatus: "verified",
         },
         pastDueSince: null,
-        // 24 h * 744 millicents = 17.856 cents.
         monthToDateCents: 18,
-        // 528 h * 744 = 392.832 cents.
         projectedMonthCents: 393,
       });
       expect(body.invoices).toHaveLength(2);
-      // 24 % of 1249 is 299.76 cents.
       expect(body.invoices).toContainEqual(
         expect.objectContaining({
           description: "pohjala.ee, 1 year",
@@ -1034,6 +1034,86 @@ describe.skipIf(!databaseUrl)("billing (database)", () => {
         }),
       );
       expect(JSON.stringify(body)).not.toMatch(/cus_|pm_|in_fake/);
+    });
+
+    it("opens an invoice with its lines and VAT, only for managers of its workspace", async () => {
+      const { userId, workspace } = await createMember();
+      const outsider = await createMember();
+      const memberId = randomUUID();
+      await identityPeople.createTestPerson({ id: memberId });
+      userIds.push(memberId);
+      await identityPeople.addTestMember(workspace.id, memberId, "member");
+      await m.workspaceBilling.updateWorkspaceBilling(db, workspace.id, {
+        stripeCustomerId: `cus_${workspace.id}`,
+        stripePaymentMethodId: "pm_1",
+        cardStatus: "active",
+      });
+      const { gateway } = createFakeChargeGateway();
+      await m.service.chargeOneOffInvoice(db, gateway, {
+        workspaceId: workspace.id,
+        description: "pohjala.ee, 1 year",
+        amountCents: 1249,
+        metadata: {},
+        idempotencyKey: `order-${workspace.id}`,
+        invoiceId: null,
+        session: "off_session",
+      });
+      const [notSent] = await db
+        .insert(BillingPeriod)
+        .values({
+          workspaceId: workspace.id,
+          month: "2026-09",
+          status: "pending",
+          totalCents: 612,
+          lines: [],
+        })
+        .returning({ id: BillingPeriod.id });
+      const { body } = await ask({ userId, workspaceId: workspace.id });
+      const paid = body.invoices?.find((invoice) => invoice.hasDocument);
+      expect(body.invoices).toHaveLength(2);
+
+      async function open(
+        id: string,
+        workspaceId: string,
+        invoiceId: string | undefined,
+        invoices: ChargeGateway = gateway,
+      ) {
+        const response = await m.accountInvoice.handleBillingInvoice(
+          new Request("http://deploy.test/api/billing/invoice", {
+            method: "POST",
+            body: signBillingMessage(
+              secret,
+              "invoice",
+              "deploy",
+              { userId: id, workspaceId, invoiceId },
+              now,
+            ),
+          }),
+          { db, secret, now, invoices },
+        );
+        return {
+          status: response.status,
+          body: (await response.json()) as unknown,
+        };
+      }
+
+      expect(await open(userId, workspace.id, paid?.id)).toMatchObject({
+        status: 200,
+        body: {
+          status: "paid",
+          month: null,
+          lines: [{ description: "pohjala.ee, 1 year", netCents: 1249 }],
+          netCents: 1249,
+          taxes: [{ percent: 24, cents: 300 }],
+          totalCents: 1549,
+        },
+      });
+      expect((await open(memberId, workspace.id, paid?.id)).status).toBe(403);
+      const missing = { status: 404, body: { error: "no_invoice" } };
+      expect(
+        await open(outsider.userId, outsider.workspace.id, paid?.id),
+      ).toEqual(missing);
+      expect(await open(userId, workspace.id, notSent?.id)).toEqual(missing);
     });
   });
 });

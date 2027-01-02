@@ -471,6 +471,7 @@ function invoiceRows(
       totalCents: period.totalCents,
       taxCents: null,
       hostedInvoiceUrl: period.hostedInvoiceUrl,
+      hasDocument: period.stripeInvoiceId !== null,
     }));
   const once = oneOff
     .filter((row) => row.status === "paid" || row.status === "refunded")
@@ -484,6 +485,7 @@ function invoiceRows(
       totalCents: row.amountCents,
       taxCents: row.taxCents,
       hostedInvoiceUrl: row.hostedInvoiceUrl,
+      hasDocument: true,
     }));
   return [...monthly, ...once].sort(
     (a, b) => b.date.getTime() - a.date.getTime(),

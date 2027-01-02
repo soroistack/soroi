@@ -1,12 +1,11 @@
 import type pg from "pg";
-import type { DeployBilling } from "~/features/billing/server/deploy-summary";
+import type { DeployBilling } from "~/features/billing/server/deploy-billing";
 import { suiteApp } from "@soroi/suite/apps";
 import { canSeeBilling } from "~/features/billing/billing";
 import { chargedPerApp } from "~/features/billing/server/charges";
 
 type Person = { userId: string; workspaceId: string; role: string };
 
-// Everything the Billing page shows. A person without the right gets no numbers, not even hidden ones.
 export async function loadBillingPage(
   person: Person,
   deps: {
@@ -31,7 +30,6 @@ export async function loadBillingPage(
           },
         ]
       : []),
-    // Deploy's own numbers above are live. Its reported charges are the same money, so they do not count again.
     ...charged
       .filter((row) => row.app !== "deploy")
       .map((row) => ({

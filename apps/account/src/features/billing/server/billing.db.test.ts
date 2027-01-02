@@ -3,14 +3,17 @@ import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import { after, before, describe, test } from "node:test";
 import type { SuiteAppId } from "@soroi/suite/apps";
-import type { DeployBilling } from "~/features/billing/server/deploy-summary";
+import type { DeployBilling } from "~/features/billing/server/deploy-billing";
 import { createAuth, pg as pgAdapter } from "@soroi/auth";
 import { readBillingMessage, signBillingMessage } from "@soroi/suite/billing";
 import pg from "pg";
 import { loadBillingPage } from "~/features/billing/server/billing-page";
 import { handleChargeReport } from "~/features/billing/server/charge-report";
 import { recordCharge } from "~/features/billing/server/charges";
-import { readDeployBilling } from "~/features/billing/server/deploy-summary";
+import {
+  readDeployBilling,
+  readDeployInvoice,
+} from "~/features/billing/server/deploy-billing";
 import { migrateBilling } from "~/features/billing/server/migrations";
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -184,7 +187,6 @@ describe("billing", { skip: !databaseUrl }, () => {
       { lines: [{ ...line, vatCents: 24 }] },
       { lines: [] },
       { lines: [line], totalCents: 124 },
-      // Each line is under the limit, the sum is not.
       { lines: Array.from({ length: 3 }, () => ({ ...line, netCents: 5e6 })) },
       { month: "2026-13" },
     ];
@@ -202,7 +204,6 @@ describe("billing", { skip: !databaseUrl }, () => {
         netCents: (index % 7) + 1,
       })),
     });
-    // 142 full rounds of 1 to 7 (28 cents) and then 1 to 6 (21 cents).
     assert.equal((await send(report)).body.netCents, 142 * 28 + 21);
   });
 
@@ -273,7 +274,6 @@ describe("billing", { skip: !databaseUrl }, () => {
       charge({ month: "2026-12", lines, workspaceId: otherWorkspaceId }),
       files,
     );
-    // Deploy's live number already holds this one.
     await send(charge({ month: "2026-12" }));
 
     const load = (deploy: DeployBilling) =>
@@ -343,6 +343,17 @@ describe("billing", { skip: !databaseUrl }, () => {
         }),
         unavailable,
       );
+      const readInvoice = (status: number, body: unknown) => {
+        answer = { status, body: JSON.stringify(body) };
+        return readDeployInvoice(
+          { ...person, invoiceId: randomUUID() },
+          { url: `http://127.0.0.1:${port}/`, secret },
+        );
+      };
+      assert.deepEqual(await readInvoice(404, { error: "no_invoice" }), {
+        state: "missing",
+      });
+      assert.deepEqual(await readInvoice(200, { number: "1" }), unavailable);
     } finally {
       console.error = silenced;
       server.close();

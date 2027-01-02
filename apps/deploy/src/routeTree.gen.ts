@@ -45,6 +45,7 @@ import { Route as ApiAgentBootstrapRouteImport } from './routes/api.agent.bootst
 import { Route as ApiAgentDeploymentLogRouteImport } from './routes/api.agent.deployment-log'
 import { Route as ApiAgentPollRouteImport } from './routes/api.agent.poll'
 import { Route as ApiAgentResultRouteImport } from './routes/api.agent.result'
+import { Route as ApiBillingInvoiceRouteImport } from './routes/api.billing.invoice'
 import { Route as ApiBillingSummaryRouteImport } from './routes/api.billing.summary'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as ApiWebhooksGithubRouteImport } from './routes/api.webhooks.github'
@@ -231,6 +232,11 @@ const ApiAgentResultRoute = ApiAgentResultRouteImport.update({
   path: '/api/agent/result',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBillingInvoiceRoute = ApiBillingInvoiceRouteImport.update({
+  id: '/api/billing/invoice',
+  path: '/api/billing/invoice',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBillingSummaryRoute = ApiBillingSummaryRouteImport.update({
   id: '/api/billing/summary',
   path: '/api/billing/summary',
@@ -294,6 +300,7 @@ export interface FileRoutesByFullPath {
   '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
   '/api/agent/poll': typeof ApiAgentPollRoute
   '/api/agent/result': typeof ApiAgentResultRoute
+  '/api/billing/invoice': typeof ApiBillingInvoiceRoute
   '/api/billing/summary': typeof ApiBillingSummaryRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/webhooks/github': typeof ApiWebhooksGithubRoute
@@ -337,6 +344,7 @@ export interface FileRoutesByTo {
   '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
   '/api/agent/poll': typeof ApiAgentPollRoute
   '/api/agent/result': typeof ApiAgentResultRoute
+  '/api/billing/invoice': typeof ApiBillingInvoiceRoute
   '/api/billing/summary': typeof ApiBillingSummaryRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/webhooks/github': typeof ApiWebhooksGithubRoute
@@ -382,6 +390,7 @@ export interface FileRoutesById {
   '/api/agent/deployment-log': typeof ApiAgentDeploymentLogRoute
   '/api/agent/poll': typeof ApiAgentPollRoute
   '/api/agent/result': typeof ApiAgentResultRoute
+  '/api/billing/invoice': typeof ApiBillingInvoiceRoute
   '/api/billing/summary': typeof ApiBillingSummaryRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/webhooks/github': typeof ApiWebhooksGithubRoute
@@ -427,6 +436,7 @@ export interface FileRouteTypes {
     | '/api/agent/deployment-log'
     | '/api/agent/poll'
     | '/api/agent/result'
+    | '/api/billing/invoice'
     | '/api/billing/summary'
     | '/api/trpc/$'
     | '/api/webhooks/github'
@@ -470,6 +480,7 @@ export interface FileRouteTypes {
     | '/api/agent/deployment-log'
     | '/api/agent/poll'
     | '/api/agent/result'
+    | '/api/billing/invoice'
     | '/api/billing/summary'
     | '/api/trpc/$'
     | '/api/webhooks/github'
@@ -514,6 +525,7 @@ export interface FileRouteTypes {
     | '/api/agent/deployment-log'
     | '/api/agent/poll'
     | '/api/agent/result'
+    | '/api/billing/invoice'
     | '/api/billing/summary'
     | '/api/trpc/$'
     | '/api/webhooks/github'
@@ -543,6 +555,7 @@ export interface RootRouteChildren {
   ApiAgentDeploymentLogRoute: typeof ApiAgentDeploymentLogRoute
   ApiAgentPollRoute: typeof ApiAgentPollRoute
   ApiAgentResultRoute: typeof ApiAgentResultRoute
+  ApiBillingInvoiceRoute: typeof ApiBillingInvoiceRoute
   ApiBillingSummaryRoute: typeof ApiBillingSummaryRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   ApiWebhooksGithubRoute: typeof ApiWebhooksGithubRoute
@@ -804,6 +817,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAgentResultRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/billing/invoice': {
+      id: '/api/billing/invoice'
+      path: '/api/billing/invoice'
+      fullPath: '/api/billing/invoice'
+      preLoaderRoute: typeof ApiBillingInvoiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/billing/summary': {
       id: '/api/billing/summary'
       path: '/api/billing/summary'
@@ -918,6 +938,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAgentDeploymentLogRoute: ApiAgentDeploymentLogRoute,
   ApiAgentPollRoute: ApiAgentPollRoute,
   ApiAgentResultRoute: ApiAgentResultRoute,
+  ApiBillingInvoiceRoute: ApiBillingInvoiceRoute,
   ApiBillingSummaryRoute: ApiBillingSummaryRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   ApiWebhooksGithubRoute: ApiWebhooksGithubRoute,

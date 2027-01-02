@@ -17,6 +17,7 @@ export function AppShell() {
         app="account"
         domain={SOROI_DOMAIN}
         sticky
+        className="print:hidden"
         workspaces={{
           workspaces: session.workspaces,
           currentId: session.workspace?.id ?? null,
@@ -31,14 +32,14 @@ export function AppShell() {
         onSignOut={signOut}
       />
       <div className="flex flex-1">
-        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-60 shrink-0 flex-col overflow-y-auto px-3 py-6 md:flex">
+        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-60 shrink-0 flex-col overflow-y-auto px-3 py-6 md:flex print:hidden">
           <nav aria-label="Account" className="flex flex-col gap-0.5">
             {navItems.map((item) => (
               <NavItem key={item.to} {...item} />
             ))}
           </nav>
         </aside>
-        <div className="border-line flex min-w-0 flex-1 flex-col md:border-l">
+        <div className="border-line flex min-w-0 flex-1 flex-col md:border-l print:border-0">
           <Outlet />
         </div>
       </div>

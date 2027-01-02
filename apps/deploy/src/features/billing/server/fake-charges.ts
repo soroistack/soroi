@@ -113,6 +113,26 @@ export function createFakeChargeGateway() {
       return Promise.resolve(result(invoice));
     },
     getInvoice: (id) => Promise.resolve(result(find(id))),
+    invoiceDocument: (id) => {
+      const invoice = find(id);
+      const { amountCents, description } = invoice.request;
+      const paid = invoice.status === "succeeded";
+      const today = new Date().toISOString();
+      return Promise.resolve({
+        number: `TEST-${id.slice("in_fake_".length)}`,
+        issuedAt: today,
+        paidAt: paid ? today : null,
+        status: paid ? "paid" : invoice.status === "void" ? "void" : "open",
+        seller: { name: "Test seller", vatId: null },
+        buyer: { name: "Test customer", address: [], vatId: null },
+        lines: [{ description, netCents: amountCents }],
+        netCents: amountCents,
+        taxes: [{ percent: FAKE_VAT_PCT, cents: invoice.taxCents }],
+        reverseCharge: false,
+        totalCents: amountCents + invoice.taxCents,
+        payUrl: null,
+      });
+    },
     voidInvoice: (id) => {
       const invoice = find(id);
       if (invoice.status !== "succeeded") invoice.status = "void";

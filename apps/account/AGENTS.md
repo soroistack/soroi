@@ -40,6 +40,7 @@ Run `pnpm typecheck`, `pnpm lint` and `pnpm format`. Ask before every commit.
 
 - `docs/plans/account-billing.md` (repo root) has the design and the steps of the move from Deploy. Account takes no money yet and has no Stripe key.
 - The Billing page (`/billing`) is for owners and admins (`canSeeBilling`). The check is in `loadBillingPage`, before any read. The card, company details and invoices come live from Deploy's `/api/billing/summary`, which checks the role again.
+- An invoice opens at `/billing/$invoiceId` as a Soroi page (`InvoicePaper.tsx`) that also prints to PDF. Its number, lines, VAT and both parties come from Deploy's `/api/billing/invoice`. Never link an invoice to Stripe's own page, except "Pay now" on an unpaid one. `.paper` keeps the light colors in dark mode and in print.
 - `POST /api/billing/charges`: an app reports a charge, signed with a secret that only Account and that app hold (`@soroi/suite/billing`), never `AUTH_SECRET`. `billing.charges` keeps it once per app and key. Amounts are whole cents without VAT.
 - Database tests need `TEST_DATABASE_URL` and skip without it.
 

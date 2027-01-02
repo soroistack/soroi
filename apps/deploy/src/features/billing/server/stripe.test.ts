@@ -214,6 +214,106 @@ describe("one-off invoices", () => {
   });
 });
 
+describe("invoice document", () => {
+  const invoice = {
+    number: "SOROI-0012",
+    created: 1764547200,
+    effective_at: null,
+    status: "open",
+    status_transitions: { finalized_at: 1764633600, paid_at: null },
+    account_name: "Seller OÜ",
+    account_tax_ids: [{ id: "txi_1", object: "tax_id", value: "EE100000000" }],
+    customer_name: "Nordwind GmbH",
+    customer_address: {
+      line1: "Torstraße 14",
+      line2: null,
+      postal_code: "10119",
+      city: "Berlin",
+      state: null,
+      country: "DE",
+    },
+    customer_tax_ids: [{ type: "eu_vat", value: "DE123456789" }],
+    subtotal: 1382,
+    total: 1714,
+    hosted_invoice_url: "https://invoice.stripe.com/i/1",
+  };
+
+  function read(changes: object) {
+    const stripe = {
+      invoices: {
+        retrieve: () => Promise.resolve({ ...invoice, ...changes }),
+        listLineItems: () => ({
+          autoPagingToArray: () =>
+            Promise.resolve([
+              { description: "CX33 server in Falkenstein", amount: 899 },
+              { description: "Volume, 80 GB", amount: 483 },
+            ]),
+        }),
+      },
+      taxRates: { retrieve: () => Promise.resolve({ percentage: 24 }) },
+    };
+    return createStripeGateway(stripe as unknown as Stripe).invoiceDocument(
+      "in_1",
+    );
+  }
+
+  it("has the lines, both parties, the VAT and a way to pay", async () => {
+    expect(
+      await read({
+        total_taxes: [
+          {
+            amount: 332,
+            taxability_reason: "standard_rated",
+            tax_rate_details: { tax_rate: "txr_1" },
+          },
+        ],
+      }),
+    ).toEqual({
+      number: "SOROI-0012",
+      issuedAt: "2025-12-02T00:00:00.000Z",
+      paidAt: null,
+      status: "open",
+      seller: { name: "Seller OÜ", vatId: "EE100000000" },
+      buyer: {
+        name: "Nordwind GmbH",
+        address: ["Torstraße 14", "10119 Berlin", "Germany"],
+        vatId: "DE123456789",
+      },
+      lines: [
+        { description: "CX33 server in Falkenstein", netCents: 899 },
+        { description: "Volume, 80 GB", netCents: 483 },
+      ],
+      netCents: 1382,
+      taxes: [{ percent: 24, cents: 332 }],
+      reverseCharge: false,
+      totalCents: 1714,
+      payUrl: "https://invoice.stripe.com/i/1",
+    });
+  });
+
+  it("says reverse charge without VAT, and a paid invoice has no pay link", async () => {
+    expect(
+      await read({
+        status: "paid",
+        total: 1382,
+        total_taxes: [
+          {
+            amount: 0,
+            taxability_reason: "reverse_charge",
+            tax_rate_details: { tax_rate: "txr_1" },
+          },
+        ],
+      }),
+    ).toMatchObject({
+      status: "paid",
+      taxes: [],
+      reverseCharge: true,
+      totalCents: 1382,
+      payUrl: null,
+    });
+  });
+});
+
 describe("business details", () => {
   function fakeStripe(
     existing: {

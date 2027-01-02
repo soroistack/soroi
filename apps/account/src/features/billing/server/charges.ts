@@ -4,15 +4,11 @@ import { z } from "zod/v4";
 
 const MAX_CENTS = 10_000_000;
 
-// Unknown fields are refused, so an app that sends VAT or a total with VAT gets an error, not a wrong charge.
 export const chargeReport = z
   .strictObject({
     workspaceId: z.uuid(),
-    // The app's own id of the charge, saved there before the first report. Every retry sends the same one.
     key: z.string().min(1).max(200),
-    // The UTC month the charge belongs to, e.g. "2026-12".
     month: z.string().regex(/^20\d\d-(0[1-9]|1[0-2])$/),
-    // Whole euro cents, excl. VAT. The app rounds each line; Account only adds them up.
     lines: z
       .array(
         z.strictObject({
@@ -37,8 +33,6 @@ export type RecordedCharge =
   | { ok: true; repeated: boolean; netCents: number }
   | { ok: false; reason: "unknown_workspace" | "different_charge" };
 
-// Saves a charge once. The same report again, also at the same moment, changes nothing and is ok.
-// The same key with other content is a bug in the app: the first report stays.
 export async function recordCharge(
   pool: pg.Pool,
   app: SuiteAppId,
@@ -69,7 +63,6 @@ export async function recordCharge(
   return { ok: true, repeated: true, netCents };
 }
 
-// What each app charged the workspace in one month, excl. VAT.
 export async function chargedPerApp(
   pool: pg.Pool,
   workspaceId: string,

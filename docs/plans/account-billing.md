@@ -2,7 +2,7 @@
 
 One place per workspace for the card, company details, VAT ID, invoices and what each app costs. Written 2026-12-23.
 
-**Built now:** the Billing page (reads Deploy) and the charge interface (apps report, Account saves). Account takes no money yet, and Deploy charges as before.
+**Built now:** the Billing page (reads Deploy), Soroi's own invoice page and the charge interface (apps report, Account saves). Account takes no money yet, and Deploy charges as before.
 
 ## Where things live
 
@@ -38,6 +38,13 @@ Account's tables are in schema `billing` of the identity database. Other apps ge
 - **Who may report:** the message is signed with a secret that only Account and that app hold. Today that is Deploy with `DEPLOY_RELAY_SECRET`. `AUTH_SECRET` does not work, because every app has it.
 
 Collecting, in the next part: a `billing.invoices` row, unique per workspace and month, takes the charges that have no invoice. Stripe may forget an idempotency key once it is 24 hours old, so the row stores the Stripe invoice id right after the draft is made, and every retry continues that draft. The draft has `auto_advance: false` until all its lines are in.
+
+## The invoice page
+
+Customers see a Soroi invoice in Account, not Stripe's page. Stripe stays the source of the number, lines, VAT, seller and buyer, so there is one legal invoice and the two can never differ. The page is read live through Deploy and prints to PDF. Only "Pay now" on an unpaid invoice opens Stripe.
+
+- **Still missing:** the seller's registry code and address. Stripe does not give them on the invoice.
+- **E-mails:** Stripe sends its own invoice e-mails when its settings say so. Turn them off when Account sends Soroi ones.
 
 ## Open questions, answered
 

@@ -9,7 +9,8 @@
 
 /* Token names and values follow the other Soroi apps. The account app has no color of its own:
    its accent is ink, so the app logos stay the only color on the apps page. */
-:root {
+:root,
+.paper {
   --canvas: oklch(0.975 0.008 240);
   --surface: oklch(1 0 0);
   --raised: oklch(0.95 0.011 245);
@@ -54,6 +55,32 @@
     --menu-shadow: oklch(0.05 0.03 262 / 0.7);
     --scrim: oklch(0.08 0.03 262 / 0.6);
     color-scheme: dark;
+  }
+}
+
+@page {
+  margin: 16mm;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+
+  .paper {
+    print-color-adjust: exact;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  body::before {
+    display: none;
+  }
+
+  main {
+    padding: 0 !important;
   }
 }
 

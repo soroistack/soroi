@@ -1,3 +1,4 @@
+import type { BillingInvoiceDocument } from "@soroi/suite/billing";
 import type { VatIdStatus } from "~/features/billing/billing";
 import Stripe from "stripe";
 import { VAT_ID_STATUSES } from "~/features/billing/billing";
@@ -81,8 +82,17 @@ export interface PayInvoiceRequest {
   idempotencyKey: string;
 }
 
+export type StripeInvoiceDocument = Omit<
+  BillingInvoiceDocument,
+  "month" | "status"
+> & { status: "open" | "paid" | "void" };
+
+export interface InvoiceReader {
+  invoiceDocument: (invoiceId: string) => Promise<StripeInvoiceDocument>;
+}
+
 // One-off invoices outside the monthly invoice, e.g. domain registrations and renewals.
-export interface ChargeGateway {
+export interface ChargeGateway extends InvoiceReader {
   // Creates and finalizes the invoice. Stripe never charges it by itself: payInvoice does.
   createOneOffInvoice: (
     request: OneOffInvoiceRequest,
@@ -152,6 +162,23 @@ function toCard(method: Stripe.PaymentMethod): CardDetails | null {
     brand: method.card.brand,
     last4: method.card.last4,
   };
+}
+
+const countryNames = new Intl.DisplayNames("en", { type: "region" });
+
+function addressLines(address: Stripe.Address | null) {
+  if (!address) return [];
+  return [
+    address.line1,
+    address.line2,
+    [address.postal_code, address.city].filter(Boolean).join(" "),
+    address.state,
+    address.country ? countryNames.of(address.country) : null,
+  ].filter((line): line is string => Boolean(line));
+}
+
+function isoFromSeconds(seconds: number) {
+  return new Date(seconds * 1000).toISOString();
 }
 
 const INVOICE_EXPAND = [
@@ -322,6 +349,78 @@ export function createStripeGateway(stripe: Stripe): StripeGateway {
         }
         return invoice;
       }
+    },
+    invoiceDocument: async (invoiceId) => {
+      const [invoice, lines] = await Promise.all([
+        stripe.invoices.retrieve(invoiceId, { expand: ["account_tax_ids"] }),
+        stripe.invoices
+          .listLineItems(invoiceId, { limit: 100 })
+          .autoPagingToArray({ limit: 1000 }),
+      ]);
+      if (!invoice.number) {
+        throw new Error(`Stripe invoice ${invoiceId} has no number yet.`);
+      }
+      const totalTaxes = invoice.total_taxes ?? [];
+      const taxes = await Promise.all(
+        totalTaxes.flatMap((tax) =>
+          tax.amount !== 0 && tax.tax_rate_details
+            ? [
+                stripe.taxRates
+                  .retrieve(tax.tax_rate_details.tax_rate)
+                  .then((rate) => ({
+                    percent: rate.percentage,
+                    cents: tax.amount,
+                  })),
+              ]
+            : [],
+        ),
+      );
+      const sellerVatId = (invoice.account_tax_ids ?? []).find(
+        (taxId): taxId is Stripe.TaxId =>
+          typeof taxId !== "string" && "value" in taxId,
+      );
+      return {
+        number: invoice.number,
+        issuedAt: isoFromSeconds(
+          invoice.effective_at ??
+            invoice.status_transitions.finalized_at ??
+            invoice.created,
+        ),
+        paidAt: invoice.status_transitions.paid_at
+          ? isoFromSeconds(invoice.status_transitions.paid_at)
+          : null,
+        status:
+          invoice.status === "paid"
+            ? "paid"
+            : invoice.status === "void"
+              ? "void"
+              : "open",
+        seller: {
+          name: invoice.account_name,
+          vatId: sellerVatId?.value ?? null,
+        },
+        buyer: {
+          name: invoice.customer_name,
+          address: addressLines(invoice.customer_address),
+          vatId:
+            invoice.customer_tax_ids?.find((taxId) => taxId.type === "eu_vat")
+              ?.value ?? null,
+        },
+        lines: lines.map((line) => ({
+          description: line.description ?? "",
+          netCents: line.amount,
+        })),
+        netCents: invoice.subtotal,
+        taxes,
+        reverseCharge: totalTaxes.some(
+          (tax) => tax.taxability_reason === "reverse_charge",
+        ),
+        totalCents: invoice.total,
+        payUrl:
+          invoice.status === "open"
+            ? (invoice.hosted_invoice_url ?? null)
+            : null,
+      };
     },
     getInvoice: async (invoiceId) =>
       toOneOffInvoice(
