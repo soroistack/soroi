@@ -17,7 +17,7 @@ export const games: Game[] = [
     line: "A fast 2D shooter on a map you can break.",
     about:
       "Two teams fight over five outposts, on eight maps from old trenches to a dam. Take them, hold them, and blow holes through walls and hills on the way. Bots fill the empty places, so there is always a round to join.",
-    play: "https://kickback.kaarel.dev/play/",
+    play: "https://kickback.soroi.dev/play/",
     release: "latest/download",
     controls: [
       ["Move", "A D"],
