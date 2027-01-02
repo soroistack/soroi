@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -92,17 +93,18 @@ export function Landing() {
               </h2>
               <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
                 You see your own hours. Owners and admins also see the team and
-                the prices. Start the timer here, in the desktop app, or let
-                your own AI agent do it over MCP. What is new is under{" "}
-                <TrailLink to="changes">Changes</TrailLink>
+                the prices. Start the timer here or in the desktop app. If you
+                forget to press Start, ask{" "}
+                <TrailLink to="mcp">your AI agent</TrailLink>
               </p>
             </div>
           </section>
+          <TrailAgent back="Again: Your week" side="left" sheet={DaySheet} />
           <TrailPage
             id="changes"
             title="Changes"
             sheet={DaySheet}
-            back={{ id: "app", label: "Again: Your week" }}
+            back={{ id: "mcp", label: "Again: Your AI agent" }}
             side="right"
             text="What is new in Time, latest first."
             next={

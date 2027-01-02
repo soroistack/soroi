@@ -1,5 +1,6 @@
 import type { IssueDetail, Lookups } from "~/features/issues/use-board-data";
 import { useState } from "react";
+import { useRetryId } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { RichTextEditor } from "~/features/editor/components/RichTextEditor";
 import { timeline } from "~/features/issues/activity";
@@ -23,6 +24,7 @@ export function IssueActivity({
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const retry = useRetryId();
   const [body, setBody] = useState("");
   const [uploading, setUploading] = useState(false);
   const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
@@ -37,6 +39,7 @@ export function IssueActivity({
     trpc.issues.comment.mutationOptions({
       onSuccess: async () => {
         setBody("");
+        retry.saved();
         await refresh();
       },
     }),
@@ -46,7 +49,8 @@ export function IssueActivity({
   );
   const canSubmit = body.trim() !== "" && !add.isPending && !uploading;
   const submit = () => {
-    if (canSubmit) add.mutate({ issueId: issue.id, body });
+    if (canSubmit)
+      add.mutate({ id: retry.idFor(body), issueId: issue.id, body });
   };
 
   return (

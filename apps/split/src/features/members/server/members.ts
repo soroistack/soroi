@@ -7,7 +7,7 @@ import { pool } from "~/platform/db";
 export type Member = { userId: string; name: string; email: string };
 
 // Read from the tables, not from the session API, so MCP and phone calls without a session can use it too.
-// People the person knows: everyone in one of their workspaces or in one of their groups here.
+// People the person knows: everyone in one of their workspaces, or who joined one of their groups here.
 function knownIds(userId: string) {
   return sql`(
     select m.user_id from auth.members m
@@ -15,6 +15,7 @@ function knownIds(userId: string) {
     union
     select p.user_id from split.person p
     where p.user_id is not null
+      and (p.email is null or p.user_id = ${userId})
       and p.group_id in (select group_id from split.person where user_id = ${userId})
   )`;
 }

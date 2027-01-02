@@ -14,6 +14,7 @@ import type {
 } from "~/features/operations/server/define-operation";
 import type { Guards } from "~/features/operations/server/guards";
 import type { OperationRegistry } from "~/features/operations/server/registry";
+import type { MemberAccess } from "~/features/workspaces/member-access";
 import type { DbOrTx } from "~/platform/db";
 import {
   and,
@@ -34,7 +35,11 @@ import {
   recordEvents,
   redactSecrets,
 } from "~/features/audit/server/service";
-import { PLAN_TTL_MS } from "~/features/operations/operations";
+import {
+  MAX_BATCH_PLANS,
+  MEMBER_PLAN_TTL_MS,
+  PLAN_TTL_MS,
+} from "~/features/operations/operations";
 import { recordActions } from "~/features/operations/server/action-tracker";
 import { decideApproval } from "~/features/operations/server/approval-policy";
 import {
@@ -50,7 +55,12 @@ import {
 } from "~/features/operations/server/plan-audit";
 import { operationRegistry } from "~/features/operations/server/registry";
 import { OperationPlan } from "~/features/operations/server/schema";
+import {
+  MANAGERS_ONLY,
+  memberAccess,
+} from "~/features/workspaces/member-access";
 import { resolveWorkspace } from "~/features/workspaces/server/service";
+import { canManageWorkspace } from "~/features/workspaces/workspaces";
 
 export interface OperationsDeps {
   registry: OperationRegistry;
@@ -73,7 +83,6 @@ export type RefusalReason =
   | "expired"
   | "input_mismatch"
   | "blocked"
-  | "destructive"
   | "failed";
 
 export interface Refusal {
@@ -89,6 +98,7 @@ function refuse(reason: RefusalReason, message: string): Refusal {
 }
 
 const NOT_FOUND = refuse("not_found", "Plan not found.");
+const NOT_ALLOWED = refuse("forbidden", MANAGERS_ONLY);
 
 function isExpired(row: PlanRow, now: Date) {
   return (
@@ -133,6 +143,7 @@ function toPlan(row: PlanRow, now = new Date()): Plan {
     effects: row.plan.effects,
     destructive: row.plan.destructive,
     paid: row.plan.paid,
+    sensitive: row.plan.sensitive !== undefined,
     cost: row.plan.cost,
     checks: row.plan.checks,
     status: isExpired(row, now) ? "expired" : row.status,
@@ -160,8 +171,27 @@ async function loadPlan(db: DbOrTx, planId: string, workspaceId: string) {
   return row ?? null;
 }
 
-async function isMember(db: DbOrTx, userId: string, workspaceId: string) {
-  return (await resolveWorkspace(db, userId, workspaceId)) !== null;
+async function roleOf(db: DbOrTx, userId: string, workspaceId: string) {
+  return (await resolveWorkspace(db, userId, workspaceId))?.role ?? null;
+}
+
+// What the actor may do with this plan. An agent has the role of the person who connected it.
+// Null when that person is not in the workspace.
+async function actorAccess(
+  db: DbOrTx,
+  args: {
+    actor: Actor;
+    workspaceId: string;
+    operation: string;
+    plan: { paid: boolean; destructive: boolean; sensitive?: string };
+  },
+): Promise<MemberAccess | null> {
+  if (args.actor.type === "system") return "run";
+  const role = await roleOf(db, args.actor.userId, args.workspaceId);
+  if (!role) return null;
+  return canManageWorkspace(role)
+    ? "run"
+    : memberAccess(args.operation, args.plan);
 }
 
 function startOfMonthUtc(now: Date) {
@@ -221,6 +251,13 @@ export async function planOperation(
     registry: deps.registry,
   };
   const draft = await operation.plan(ctx, parsed.data);
+  const access = await actorAccess(db, {
+    actor,
+    workspaceId: workspace.id,
+    operation: operation.name,
+    plan: draft,
+  });
+  if (!access || access === "refuse") return NOT_ALLOWED;
   const checks = await runGuards(deps.guards, ctx, draft);
   const now = new Date();
 
@@ -240,6 +277,7 @@ export async function planOperation(
     const decision = decideApproval({
       actor,
       plan: { ...draft, checks },
+      needsManager: access === "ask",
       autoApprovedThisMonthCents,
     });
     const auto = decision.outcome === "auto";
@@ -260,7 +298,9 @@ export async function planOperation(
         autoApproved: auto,
         approvedAt: auto ? now : null,
         rejectedAt: decision.outcome === "reject" ? now : null,
-        expiresAt: new Date(now.getTime() + PLAN_TTL_MS),
+        expiresAt: new Date(
+          now.getTime() + (access === "ask" ? MEMBER_PLAN_TTL_MS : PLAN_TTL_MS),
+        ),
       })
       .returning();
     if (!row) throw new Error("Operation plan insert returned no row.");
@@ -342,7 +382,8 @@ function batchDetails(batch: PlanBatch | undefined) {
   return batch ? { batchId: batch.id, batchSize: batch.size } : {};
 }
 
-// A person approves a pending plan. The approval binds to the stored input.
+// An owner or admin approves a pending plan, or a member a plan they could run themselves.
+// The approval binds to the stored input.
 export async function approvePlan(
   db: DbOrTx,
   args: {
@@ -353,9 +394,16 @@ export async function approvePlan(
   },
 ): Promise<{ ok: true; plan: Plan } | Refusal> {
   const { workspace, user } = args;
-  if (!(await isMember(db, user.id, workspace.id))) return NOT_FOUND;
+  const role = await roleOf(db, user.id, workspace.id);
+  if (!role) return NOT_FOUND;
   const row = await loadPlan(db, args.planId, workspace.id);
   if (!row) return NOT_FOUND;
+  if (
+    !canManageWorkspace(role) &&
+    memberAccess(row.operation, row.plan) !== "run"
+  ) {
+    return NOT_ALLOWED;
+  }
   const now = new Date();
   if (isExpired(row, now)) return markExpired(db, row);
   if (row.status !== "pending") {
@@ -390,7 +438,7 @@ export async function approvePlan(
   });
 }
 
-// A person rejects a plan that has not run yet.
+// Rejects a plan that has not run yet. A member may only take back a plan that they or their agent made.
 export async function rejectPlan(
   db: DbOrTx,
   args: {
@@ -401,9 +449,12 @@ export async function rejectPlan(
   },
 ): Promise<{ ok: true; plan: Plan } | Refusal> {
   const { workspace, user } = args;
-  if (!(await isMember(db, user.id, workspace.id))) return NOT_FOUND;
+  const role = await roleOf(db, user.id, workspace.id);
+  if (!role) return NOT_FOUND;
   const row = await loadPlan(db, args.planId, workspace.id);
   if (!row) return NOT_FOUND;
+  const own = row.actor.type !== "system" && row.actor.userId === user.id;
+  if (!own && !canManageWorkspace(role)) return NOT_ALLOWED;
   const now = new Date();
 
   return db.transaction(async (tx) => {
@@ -438,8 +489,6 @@ export type BatchOutcome =
 
 // A person approves or rejects several plans with one confirmation. Each plan goes through
 // approvePlan or rejectPlan on its own, so one stale plan does not stop the others.
-// Approve refuses the whole batch when it holds a destructive plan: those are read and
-// approved one at a time on their own page.
 export async function decidePlans(
   db: DbOrTx,
   args: {
@@ -451,25 +500,9 @@ export async function decidePlans(
 ): Promise<{ ok: true; results: BatchOutcome[] } | Refusal> {
   const { workspace, user } = args;
   const planIds = [...new Set(args.planIds)];
-  if (!(await isMember(db, user.id, workspace.id))) return NOT_FOUND;
-  if (args.decision === "approve") {
-    const destructive = await db
-      .select({ summary: sql<string>`${OperationPlan.plan}->>'summary'` })
-      .from(OperationPlan)
-      .where(
-        and(
-          eq(OperationPlan.workspaceId, workspace.id),
-          inArray(OperationPlan.id, planIds),
-          sql`(${OperationPlan.plan}->>'destructive')::boolean`,
-        ),
-      );
-    if (destructive.length > 0) {
-      return refuse(
-        "destructive",
-        `Approve destructive plans one at a time: ${destructive.map((row) => row.summary).join("; ")}.`,
-      );
-    }
-  }
+  const role = await roleOf(db, user.id, workspace.id);
+  if (!role) return NOT_FOUND;
+  if (!canManageWorkspace(role)) return NOT_ALLOWED;
   const batch = { id: randomUUID(), size: planIds.length };
   const decide = args.decision === "approve" ? approvePlan : rejectPlan;
   const results: BatchOutcome[] = [];
@@ -493,16 +526,20 @@ export async function executePlan(
   if (actor.type === "mcp" && actor.scope === "read") {
     return refuse("forbidden", "This token is read-only.");
   }
-  if (
-    actor.type !== "system" &&
-    !(await isMember(db, actor.userId, workspace.id))
-  ) {
-    return NOT_FOUND;
-  }
+  const requested = await loadPlan(db, args.planId, workspace.id);
+  if (!requested) return NOT_FOUND;
+  // Asked again here, because the person's role may have changed since the approval.
+  const access = await actorAccess(db, {
+    actor,
+    workspaceId: workspace.id,
+    operation: requested.operation,
+    plan: requested.plan,
+  });
+  if (!access) return NOT_FOUND;
+  if (access !== "run") return NOT_ALLOWED;
   if (workspace.status === "suspended" && actor.type !== "system") {
     return refuse("workspace_suspended", "This workspace is suspended.");
   }
-  if (!z.uuid().safeParse(args.planId).success) return NOT_FOUND;
   const now = new Date();
 
   // The only gate against double execution: one caller moves the plan from approved to executing.
@@ -637,17 +674,24 @@ export async function listPendingPlans(db: DbOrTx, workspaceId: string) {
       ),
     )
     .orderBy(desc(OperationPlan.createdAt))
-    .limit(100);
+    .limit(MAX_BATCH_PLANS);
   return rows.map((row) => toPlan(row, now));
 }
 
 // Names come from Soroi Account, so a renamed person shows their current name.
-export async function withReviewerNames<T extends Plan>(plans: T[]) {
+export async function withPersonNames<T extends Plan>(plans: T[]) {
   const people = await getUsers(
-    plans.flatMap((plan) => (plan.review?.userId ? [plan.review.userId] : [])),
+    plans.flatMap((plan) => [
+      ...(plan.review?.userId ? [plan.review.userId] : []),
+      ...(plan.actor.type === "user" ? [plan.actor.userId] : []),
+    ]),
   );
   return plans.map((plan) => ({
     ...plan,
+    actorName:
+      plan.actor.type === "user"
+        ? (people.get(plan.actor.userId)?.name ?? null)
+        : null,
     reviewerName: plan.review?.userId
       ? (people.get(plan.review.userId)?.name ?? null)
       : null,
@@ -685,7 +729,7 @@ export async function listReviewedPlans(
     )
     .orderBy(desc(OperationPlan.createdAt), desc(OperationPlan.id))
     .limit(limit + 1);
-  const items = await withReviewerNames(
+  const items = await withPersonNames(
     rows.slice(0, limit).map((row) => toPlan(row, now)),
   );
   return {

@@ -61,23 +61,25 @@
   }
 
   .deploy-stage {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    gap: 1.5rem;
   }
 
-  /* Full width sends the thread around the log, where the versions stand under it. */
   .deploy-commit {
-    width: 100%;
-    padding-bottom: 0.375rem;
+    height: 3.25rem;
+    padding-top: 0.25rem;
+  }
+
+  .deploy-land[data-new] {
+    animation: trail-land 380ms cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+
+  .deploy-next {
     transition: opacity 200ms ease-out;
   }
 
-  .deploy-commit:not([data-out]) {
+  .deploy-next:not([data-out]) {
     opacity: 0;
-  }
-
-  .deploy-commit[data-out] {
-    animation: trail-land 380ms cubic-bezier(0.2, 1.6, 0.4, 1);
   }
 
   /* Keeps the newest line in view, like the app's log. */
@@ -89,72 +91,13 @@
     overflow: hidden;
   }
 
-  .deploy-versions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-    height: 9.5rem;
-    margin-top: 2rem;
+  .deploy-second {
+    margin-top: -1rem;
+    padding-top: 1rem;
   }
 
-  .deploy-old {
-    order: -1;
-  }
-
-  .deploy-version {
-    position: absolute;
-    inset: 0;
-  }
-
-  .deploy-route {
-    position: relative;
-    z-index: 6;
-    height: 2.5rem;
-  }
-
-  .deploy-route svg {
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-
-  .deploy-route :is(path, line) {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 2;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    opacity: 0;
-    transition:
-      stroke-dashoffset 500ms cubic-bezier(0.5, 0, 0.2, 1),
-      opacity 200ms ease-out 300ms;
-  }
-
-  .deploy-route circle {
-    fill: var(--accent);
-    transition: opacity 200ms ease-out 300ms;
-  }
-
-  .deploy-route g:not([data-drawn]) circle {
-    opacity: 0;
-  }
-
-  .deploy-route [data-drawn] :is(path, line) {
-    stroke-dashoffset: 0;
-    opacity: 1;
-    transition: stroke-dashoffset 700ms cubic-bezier(0.5, 0, 0.2, 1);
-  }
-
-  .deploy-route path.deploy-request {
-    visibility: hidden;
-    stroke-width: 7;
-    stroke-linecap: round;
-    stroke-dasharray: 0 2;
-  }
-
-  .deploy-route[data-busy] [data-drawn] path.deploy-request {
-    visibility: visible;
-    animation: deploy-request 1.5s ease-in-out infinite;
+  .server-apps > li {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 6rem;
   }
 
   .deploy-list {
@@ -165,17 +108,19 @@
     margin-left: 0.12em;
   }
 
+  .site-window {
+    background: var(--site-bar);
+    color: var(--site-ink);
+  }
+
+  .site-page {
+    background: var(--site-page);
+  }
+
   .farm-shop {
-    background: light-dark(oklch(0.93 0.018 80), oklch(0.27 0.018 60));
-    color: light-dark(oklch(0.27 0.03 50), oklch(0.93 0.02 80));
-  }
-
-  .farm-address {
-    background: light-dark(oklch(0.985 0.006 80), oklch(0.215 0.015 60));
-  }
-
-  .farm-page {
-    background: light-dark(oklch(0.985 0.006 80), oklch(0.215 0.015 60));
+    --site-bar: light-dark(oklch(0.9 0.03 80), oklch(0.31 0.025 60));
+    --site-page: light-dark(oklch(0.985 0.006 80), oklch(0.215 0.015 60));
+    --site-ink: light-dark(oklch(0.27 0.03 50), oklch(0.93 0.02 80));
   }
 
   .farm-page[data-fresh] {
@@ -186,11 +131,12 @@
     font-family: ui-serif, Georgia, "Noto Serif", "DejaVu Serif", serif;
   }
 
-  .farm-count {
-    animation: farm-count 300ms cubic-bezier(0.2, 1.6, 0.4, 1);
+  .farm-products {
+    min-height: 13.5rem;
   }
 
   .farm-product {
+    height: 3.25rem;
     margin-inline: -0.75rem;
     padding-inline: 0.75rem;
     border-radius: 0.5rem;
@@ -203,44 +149,58 @@
   .farm-add {
     background: light-dark(oklch(0.45 0.13 32), oklch(0.72 0.12 40));
     color: light-dark(oklch(0.99 0.01 80), oklch(0.2 0.03 50));
-    transition: scale 150ms ease-out;
   }
 
-  .farm-add[data-pressed] {
-    scale: 0.8;
+  .farm-sauna {
+    --site-bar: oklch(0.42 0.045 155);
+    --site-page: oklch(0.3 0.035 155);
+    --site-ink: oklch(0.95 0.02 90);
+  }
+
+  .sauna-hour {
+    opacity: 0.55;
+    text-decoration: line-through;
+  }
+
+  .sauna-hour[data-free] {
+    background: oklch(0.83 0.11 75);
+    color: oklch(0.25 0.04 60);
+    opacity: 1;
+    text-decoration: none;
   }
 
   @media (width >= 48rem) {
     .deploy-log {
-      flex-basis: 13.75rem;
+      flex-basis: 11.25rem;
+    }
+
+    .farm-products {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 3rem;
+      align-content: start;
+      min-height: 7rem;
     }
   }
 
-  @media (width >= 80rem) {
+  @media (64rem <= width < 80rem) {
+    .farm-products {
+      column-gap: 2rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    h1.trail-title + div {
+      padding-left: calc(3.7 * clamp(2.25rem, 5vw, 5.25rem));
+    }
+
+    .farm-product {
+      height: 4.25rem;
+    }
+
     .deploy-stage {
-      display: grid;
-      grid-template-columns: 5fr 5rem 3.2fr 6rem 4.4fr;
-    }
-
-    .deploy-commit {
-      width: fit-content;
-    }
-
-    .deploy-versions {
-      grid-column: 3;
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: repeat(2, 10rem);
-      gap: 2rem;
-      height: auto;
-      margin-top: 0;
-    }
-
-    .deploy-old {
-      order: 0;
-    }
-
-    .deploy-route {
-      height: 22rem;
+      grid-template-columns: 5fr 7.4fr;
+      gap: clamp(3rem, 6vw, 6rem);
     }
   }
 }
@@ -248,13 +208,6 @@
 /* Outside the layer, because these beat the utilities of the app's own components. */
 h1.trail-title + div p {
   text-wrap: balance;
-}
-
-/* Keeps the text clear of the thread from the title. */
-@media (64rem <= width < 88rem) {
-  h1.trail-title + div p {
-    max-width: 22rem;
-  }
 }
 
 .trail .shadow-menu {
@@ -300,24 +253,8 @@ h1.trail-title + div p {
   }
 }
 
-@keyframes deploy-request {
-  from {
-    stroke-dashoffset: -1;
-  }
-
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 @keyframes farm-load {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes farm-count {
-  from {
-    scale: 1.5;
   }
 }

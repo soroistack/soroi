@@ -3,6 +3,7 @@ import type { DocNode } from "~/features/pages/doc";
 import { useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Image } from "@tiptap/extension-image";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Placeholder } from "@tiptap/extensions";
 import { useEditor } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
@@ -63,6 +64,8 @@ export function usePageEditor(
           heading: { levels: [1, 2, 3] },
           link: { openOnClick: false, autolink: true },
         }),
+        TaskList,
+        TaskItem.configure({ nested: true }),
         Image,
         SlashCommand,
         Placeholder.configure({

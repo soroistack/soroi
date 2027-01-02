@@ -84,7 +84,7 @@ async function addInvites(
 export async function createGroup(
   db: Db,
   actor: Actor,
-  input: { name: string; userIds: string[] },
+  input: { id?: string; name: string; userIds: string[] },
 ) {
   const name = cleanName(input.name);
   if (!input.userIds.length) throw badRequest("Pick at least one person.");
@@ -92,17 +92,23 @@ export async function createGroup(
     const [row] = await tx
       .insert(channel)
       .values({
+        id: input.id,
         workspaceId: actor.workspaceId,
         kind: "group",
         name,
         createdBy: actor.userId,
       })
+      .onConflictDoNothing({ target: channel.id })
       .returning();
+    if (!row) {
+      const earlier = await lockGroup(tx, actor, input.id!);
+      return { id: earlier.id, invited: [] };
+    }
     await tx
       .insert(channelMember)
-      .values({ channelId: row!.id, userId: actor.userId });
-    const invited = await addInvites(tx, actor, row!.id, input.userIds);
-    return { id: row!.id, invited };
+      .values({ channelId: row.id, userId: actor.userId });
+    const invited = await addInvites(tx, actor, row.id, input.userIds);
+    return { id: row.id, invited };
   });
 }
 

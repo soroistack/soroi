@@ -11,7 +11,8 @@ export type JoinedCall = {
   serverUrl: string;
   token: string;
   // Shows who this browser is in this call. See features/summary/server/ticket.ts.
-  ticket: string;
+  // A call from Soroi Chat has none, because it has no AI summary.
+  ticket: string | null;
   camera: boolean;
   microphone: boolean;
 };

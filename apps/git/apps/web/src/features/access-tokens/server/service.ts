@@ -2,6 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { TOKEN_PREFIX } from "~/features/access-tokens/access-tokens";
 import { accessTokens } from "~/features/access-tokens/server/schema";
 import { credentialUser } from "~/features/accounts/server/service";
+import { queueAccessNotice } from "~/features/accounts/server/soroi";
 import { db } from "~/platform/db";
 import { hashSecret, newSecret } from "~/platform/secret-token";
 
@@ -20,6 +21,7 @@ export async function createToken(
   await db
     .insert(accessTokens)
     .values({ userId, name, tokenHash: hashSecret(token) });
+  await queueAccessNotice(userId, "git_token", name);
   return { ok: true, token };
 }
 

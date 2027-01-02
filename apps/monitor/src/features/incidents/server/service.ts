@@ -189,12 +189,13 @@ export async function createIncident(
     throw bad("The end must be after the start.");
   }
   const monitorIds = await ownMonitorIds(db, actor, values.monitorIds);
-  return db.transaction(async (tx) => {
+  const status = values.kind === "incident" ? values.status : "scheduled";
+  const made = await db.transaction(async (tx) => {
     const now = new Date();
-    const status = values.kind === "incident" ? values.status : "scheduled";
     const [row] = await tx
       .insert(incident)
       .values({
+        id: values.id,
         workspaceId: actor.workspaceId,
         kind: values.kind,
         title: values.title,
@@ -205,23 +206,41 @@ export async function createIncident(
         resolvedAt: isFinal(status) ? now : null,
         createdBy: actor.userId,
       })
+      .onConflictDoNothing({ target: incident.id })
       .returning();
-    await linkMonitors(tx, row!.id, monitorIds);
+    if (!row) return null;
+    await linkMonitors(tx, row.id, monitorIds);
     await tx.insert(incidentUpdate).values({
-      incidentId: row!.id,
+      id: values.id,
+      incidentId: row.id,
       status,
       body: values.body,
       createdBy: actor.userId,
     });
-    return row!;
+    return row;
   });
+  return made ?? saveIncidentAgain(db, actor, values.id!, values);
+}
+
+async function saveIncidentAgain(
+  db: StatusDbOrTx,
+  actor: Actor,
+  id: string,
+  values: NewIncidentInput,
+) {
+  const row = await editIncident(db, actor, id, values);
+  await db
+    .update(incidentUpdate)
+    .set({ body: values.body })
+    .where(and(eq(incidentUpdate.id, id), eq(incidentUpdate.incidentId, id)));
+  return row;
 }
 
 export async function postUpdate(
   db: StatusDbOrTx,
   actor: Actor,
   id: string,
-  input: { status: string; body: string },
+  input: { updateId?: string; status: string; body: string },
 ) {
   const row = await requireIncident(db, actor, id);
   const values = updateInput.parse(input);
@@ -232,13 +251,19 @@ export async function postUpdate(
   }
   const now = new Date();
   return db.transaction(async (tx) => {
-    await tx.insert(incidentUpdate).values({
-      incidentId: row.id,
-      status: values.status,
-      body: values.body,
-      createdBy: actor.userId,
-      createdAt: now,
-    });
+    const [posted] = await tx
+      .insert(incidentUpdate)
+      .values({
+        id: values.updateId,
+        incidentId: row.id,
+        status: values.status,
+        body: values.body,
+        createdBy: actor.userId,
+        createdAt: now,
+      })
+      .onConflictDoNothing({ target: incidentUpdate.id })
+      .returning({ id: incidentUpdate.id });
+    if (!posted) return row;
     const [updated] = await tx
       .update(incident)
       .set({

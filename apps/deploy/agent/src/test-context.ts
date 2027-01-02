@@ -30,6 +30,10 @@ export function createTestContext(
       const response = options.respond?.(call);
       return Promise.resolve({ code: 0, stdout: "", stderr: "", ...response });
     },
+    runPipe: () => Promise.reject(new Error("No pipes in this test.")),
+    putFile: () => Promise.reject(new Error("No uploads in this test.")),
+    appendFromUrl: () =>
+      Promise.reject(new Error("No downloads in this test.")),
     files: {
       read: (path) => Promise.resolve(files.get(path) ?? null),
       write: (path, content, mode) => {
@@ -49,7 +53,6 @@ export function createTestContext(
       bootstrapToken: "odb_bootstrap-token-0123456789",
       mode: "database",
       pgVersion: "17",
-      stanza: "main",
       privateNetworkCidr: "10.0.0.0/16",
       volumeDevice: "/dev/disk/by-id/scsi-0HC_Volume_7",
       ...options.config,

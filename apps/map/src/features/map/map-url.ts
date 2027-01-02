@@ -7,7 +7,7 @@ export const mapSearchSchema = z.object({
   q: z.string().optional(),
   place: z.string().optional(),
   dir: z.string().optional(),
-  mode: z.enum(["car", "bike", "foot"]).optional(),
+  mode: z.enum(["car", "transit", "bike", "foot"]).optional(),
   r: z.coerce.number().int().min(0).max(5).optional(),
   // Trip time: leave at or arrive by `at`, a local "2026-12-05T08:30". Without it, now.
   when: z.enum(["depart", "arrive"]).optional(),
@@ -21,6 +21,7 @@ export const mapSearchSchema = z.object({
 });
 
 export type MapSearch = z.infer<typeof mapSearchSchema>;
+export type DirectionsMode = NonNullable<MapSearch["mode"]>;
 
 export type SearchState = {
   search: MapSearch;

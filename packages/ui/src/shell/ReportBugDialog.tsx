@@ -79,7 +79,7 @@ export function ReportBugDialog({
           event.preventDefault();
           if (!message.trim()) return;
           setStatus("sending");
-          const sent = await sendFeedback(app, domain, {
+          const sent = await sendFeedback({
             kind,
             message: message.trim(),
             email: email.trim() || undefined,

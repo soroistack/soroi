@@ -42,7 +42,7 @@ describe("postgresql.conf", () => {
     );
   });
 
-  it("never archives on test-restore copies", () => {
+  it("never archives on managed databases", () => {
     const conf = renderPostgresConf({
       memoryGb: 4,
       cores: 2,

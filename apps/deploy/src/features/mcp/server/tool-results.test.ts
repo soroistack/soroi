@@ -11,6 +11,7 @@ const plan: Plan = {
   effects: ["Create server web-1 (CX23, fsn1)"],
   destructive: false,
   paid: true,
+  sensitive: false,
   cost: {
     lines: [{ label: "Server CX23", monthlyCents: 499 }],
     monthlyCents: 499,

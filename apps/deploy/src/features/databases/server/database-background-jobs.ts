@@ -3,7 +3,7 @@ import {
   databaseJobDeps,
   deleteReplacedDatabases,
   detectStaleAgents,
-  purgeExpiredBackups,
+  runNightlyBackups,
   runTestRestores,
 } from "~/features/databases/server/database-jobs";
 import { db } from "~/platform/db";
@@ -25,12 +25,18 @@ export const databaseTestRestoreJob: BackgroundJob = {
   },
 };
 
+export const databaseBackupJob: BackgroundJob = {
+  name: "databases.nightly-backups",
+  intervalMs: 15 * 60 * 1000,
+  run: async () => {
+    await runNightlyBackups(db, databaseJobDeps, new Date());
+  },
+};
+
 export const databaseReaperJob: BackgroundJob = {
   name: "databases.reaper",
   intervalMs: 60 * 60 * 1000,
   run: async () => {
-    const now = new Date();
-    await deleteReplacedDatabases(db, now);
-    await purgeExpiredBackups(db, now);
+    await deleteReplacedDatabases(db, new Date());
   },
 };

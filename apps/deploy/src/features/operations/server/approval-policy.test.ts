@@ -128,6 +128,7 @@ describe("decideApproval", () => {
   it.each(cases)("%s", (_name, actor, planShape, spent, expected) => {
     expect(
       decideApproval({
+        needsManager: false,
         actor,
         plan: planShape,
         autoApprovedThisMonthCents: spent,
@@ -138,6 +139,7 @@ describe("decideApproval", () => {
   it("gives the guard's reason when a check blocks", () => {
     expect(
       decideApproval({
+        needsManager: false,
         actor: user,
         plan: plan("paid", 100, QUOTA_BLOCKED),
         autoApprovedThisMonthCents: 0,
@@ -147,6 +149,7 @@ describe("decideApproval", () => {
 
   it("rejects a read-only token before it looks at the checks", () => {
     const decision = decideApproval({
+      needsManager: false,
       actor: mcpRead,
       plan: plan("free", 0, QUOTA_BLOCKED),
       autoApprovedThisMonthCents: 0,
@@ -168,6 +171,7 @@ describe("one-off charges and the MCP auto-approve cap", () => {
   it("counts a domain's one-off price against the token's remaining cap", () => {
     expect(
       decideApproval({
+        needsManager: false,
         actor: mcpWrite(2000),
         plan: domain(1386),
         autoApprovedThisMonthCents: 0,
@@ -175,6 +179,7 @@ describe("one-off charges and the MCP auto-approve cap", () => {
     ).toBe("auto");
     expect(
       decideApproval({
+        needsManager: false,
         actor: mcpWrite(2000),
         plan: domain(1386),
         autoApprovedThisMonthCents: 700,
@@ -182,6 +187,7 @@ describe("one-off charges and the MCP auto-approve cap", () => {
     ).toBe("await_approval");
     expect(
       decideApproval({
+        needsManager: false,
         actor: mcpWrite(2000),
         plan: domain(1386, 700),
         autoApprovedThisMonthCents: 0,
@@ -192,6 +198,7 @@ describe("one-off charges and the MCP auto-approve cap", () => {
   it("asks the UI user to confirm", () => {
     expect(
       decideApproval({
+        needsManager: false,
         actor: user,
         plan: domain(1386),
         autoApprovedThisMonthCents: 0,
@@ -200,10 +207,31 @@ describe("one-off charges and the MCP auto-approve cap", () => {
   });
 });
 
+describe("a member who needs a manager", () => {
+  const decide = (actor: Actor, checks = OK) =>
+    decideApproval({
+      actor,
+      plan: plan("paid", 500, checks),
+      autoApprovedThisMonthCents: 0,
+      needsManager: true,
+    }).outcome;
+
+  it("waits for approval in the UI and over MCP", () => {
+    expect(decide(user)).toBe("await_approval");
+    expect(decide(mcpWrite(10_000))).toBe("await_approval");
+  });
+
+  it("is still refused when the plan is blocked or the agent only reads", () => {
+    expect(decide(user, QUOTA_BLOCKED)).toBe("reject");
+    expect(decide(mcpRead)).toBe("reject");
+  });
+});
+
 describe("sensitive free plans", () => {
   const sensitive = { ...plan("free"), sensitive: "Needs a person." };
   const decide = (actor: Actor) =>
     decideApproval({
+      needsManager: false,
       actor,
       plan: sensitive,
       autoApprovedThisMonthCents: 0,

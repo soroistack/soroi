@@ -1,9 +1,19 @@
-import type { Plan } from "~/features/operations/operations";
+import type { WaitingPlan } from "~/features/approvals/approvals";
 import type { ButtonProps } from "~/ui/Button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useIsPresent } from "motion/react";
 import { toast } from "sonner";
-import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
+import {
+  backFromReauth,
+  needsReauth,
+  useResumeAfterReauth,
+} from "~/features/accounts/use-resume-after-reauth";
 import { formatPlanCost } from "~/features/approvals/approvals";
+import {
+  useApprovalRun,
+  useRunningPlans,
+} from "~/features/approvals/components/use-approval-run";
+import { useEarlyClick } from "~/features/approvals/components/use-early-click";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
@@ -13,7 +23,7 @@ function message(error: unknown, fallback: string) {
 }
 
 interface ApproveButtonProps {
-  plan: Plan;
+  plan: WaitingPlan;
   // Approves on the first click. Destructive plans always ask first.
   instant?: boolean;
   size?: ButtonProps["size"];
@@ -37,23 +47,38 @@ export function ApproveButton({
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: trpc.operations.pathKey() });
 
-  async function approveAndRun() {
+  const { mutateAsync: start, data: approved } = useApprovalRun(async () => {
     try {
       await approve.mutateAsync({ planId: plan.id });
     } catch (error) {
-      toast.error(message(error, "Approval failed. Try again."));
+      if (needsReauth(error)) await backFromReauth();
+      else toast.error(message(error, "Approval failed. Try again."));
       await refresh();
-      return;
+      return false;
     }
     try {
       await execute.mutateAsync({ planId: plan.id });
       toast.success("Plan approved and done.");
     } catch (error) {
+      if (needsReauth(error)) {
+        await backFromReauth();
+        await refresh();
+        return false;
+      }
       toast.error(message(error, "The plan did not run."));
     }
+    if (!onDone) await refresh();
+    return true;
+  });
+  async function approveAndRun() {
+    if (!(await start([plan])) || !onDone) return;
+    await onDone();
     await refresh();
-    await onDone?.();
   }
+  const running = useRunningPlans().some((other) => other.id === plan.id);
+  const present = useIsPresent();
+  const earlyClick = useEarlyClick();
+  const loading = running || approved === true || !present;
 
   useResumeAfterReauth<{ planId: string }>(
     trpc.operations.approve.mutationKey(),
@@ -64,10 +89,12 @@ export function ApproveButton({
   if (instant && !plan.destructive) {
     return (
       <Button
+        {...earlyClick}
         variant="primary"
         size={size}
         disabled={disabled}
-        loading={approve.isPending || execute.isPending}
+        loading={loading}
+        className="min-w-26"
         aria-label={`Approve "${plan.summary}"`}
         onClick={() => void approveAndRun()}
       >
@@ -80,9 +107,12 @@ export function ApproveButton({
     <ConfirmDialog
       trigger={
         <Button
+          {...earlyClick}
           variant={plan.destructive ? "danger" : "primary"}
           size={size}
           disabled={disabled}
+          loading={loading}
+          className="min-w-26"
         >
           Approve
         </Button>
@@ -95,7 +125,7 @@ export function ApproveButton({
       description={plan.summary}
       tone={plan.destructive ? "danger" : "primary"}
       confirmLabel="Approve and run"
-      onConfirm={approveAndRun}
+      onConfirm={() => void approveAndRun()}
     >
       {plan.paid ? (
         <p className="text-fg-muted text-sm">
@@ -105,7 +135,7 @@ export function ApproveButton({
           </span>
         </p>
       ) : null}
-      <details className="group text-sm">
+      <details className="smooth-details text-sm">
         <summary className="text-fg-muted hover:text-fg cursor-pointer">
           Show details
         </summary>

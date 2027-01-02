@@ -46,7 +46,7 @@ export function HeroTools({ scene }: { scene: HeroScene }) {
           options={STYLES}
           onChange={nothing}
           className={cn(
-            "mr-auto w-28 min-w-0 transition-colors duration-200",
+            "mr-auto w-30 min-w-0 transition-colors duration-200",
             scene.block !== "paragraph" && "bg-accent/12 text-accent",
           )}
         />

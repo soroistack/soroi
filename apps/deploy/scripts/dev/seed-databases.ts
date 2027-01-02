@@ -1,7 +1,7 @@
 // Seeds managed databases for the dev user, so the Databases pages have data in development.
 // No agent ever connects in dev, so these rows stand in for what heartbeats would write.
 // Run: node_modules/.bin/dotenv -- node_modules/.bin/tsx scripts/dev/seed-databases.ts [email]
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
 
 import type { AgentMetrics } from "../../src/features/databases/agent-protocol";
@@ -14,6 +14,7 @@ import {
   DatabaseTestRestore,
   ManagedDatabase,
 } from "../../src/features/databases/server/schema";
+import { managedCopyKey } from "../../src/features/offsite-backups/offsite-backups";
 import { findDeployWorkspaceForEmail } from "../../src/features/workspaces/server/service";
 import { db, pool } from "../../src/platform/db";
 import { env } from "../../src/platform/env";
@@ -34,15 +35,6 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const GB = 1e9;
-
-function stamp(date: Date) {
-  return date
-    .toISOString()
-    .slice(0, 19)
-    .replaceAll("-", "")
-    .replace("T", "-")
-    .replaceAll(":", "");
-}
 
 function metrics(
   now: Date,
@@ -71,43 +63,26 @@ function metrics(
       totalBytes: input.totalGb * GB,
       usedBytes: input.usedGb * GB,
     },
-    backup: {
-      info: null,
-      lastArchivedAt: new Date(now.getTime() - 2 * MINUTE).toISOString(),
-      lastFailedArchiveAt: null,
-      failedArchiveCount: 0,
-    },
-    sentinel: {
-      seq: 4210,
-      writtenAt: new Date(now.getTime() - MINUTE).toISOString(),
-    },
   };
 }
 
-// Weekly full backups at 02:00 UTC and daily differentials in between, over the last 14 days.
 function backupsFor(databaseId: string, now: Date) {
   const rows: (typeof DatabaseBackup.$inferInsert)[] = [];
-  let full: string | null = null;
-  for (let daysAgo = 13; daysAgo >= 0; daysAgo -= 1) {
-    const start = new Date(now.getTime() - daysAgo * DAY);
-    start.setUTCHours(2, 0, 0, 0);
-    if (start > now) continue;
-    const isFull = full === null || daysAgo % 7 === 6;
-    const label: string = isFull
-      ? `${stamp(start)}F`
-      : `${full}_${stamp(start)}D`;
-    if (isFull) full = label;
+  for (let daysAgo = 0; daysAgo < 14; daysAgo += 1) {
+    const createdAt = new Date(now.getTime() - daysAgo * DAY);
+    createdAt.setUTCHours(1, 4, 0, 0);
+    if (createdAt > now) continue;
+    const failed = daysAgo === 6;
     rows.push({
       databaseId,
-      label,
-      type: isFull ? "full" : "diff",
-      startedAt: start,
-      stoppedAt: new Date(start.getTime() + (isFull ? 9 : 2) * MINUTE),
-      sizeBytes: isFull ? 520_000_000 : 38_000_000,
-      repoSizeBytes: isFull ? 140_000_000 : 9_000_000,
-      walStart: "000000010000000000000010",
-      walStop: "000000010000000000000011",
-      error: false,
+      commandId: randomUUID(),
+      objectKey: managedCopyKey(databaseId, createdAt),
+      status: failed ? "failed" : "uploaded",
+      parts: failed ? null : 1,
+      sizeBytes: failed ? null : 143_208_117 - daysAgo * 1_310_442,
+      error: failed ? "The upload answered 503." : null,
+      createdAt,
+      finishedAt: new Date(createdAt.getTime() + 2 * MINUTE),
     });
   }
   return rows;
@@ -154,11 +129,6 @@ async function main() {
     port: 5432,
     adminRole: "app_admin",
     defaultDatabase: "app",
-    encryptedBackupCipherPass: secrets.encrypt(
-      randomBytes(32).toString("base64url"),
-    ),
-    backupBucket: "dokkr-dev-fsn1",
-    backupRetentionDays: 14,
     // Null keeps the stale-agent job from marking these rows degraded. Metrics carry the times.
     lastHeartbeatAt: null,
   };
@@ -169,7 +139,6 @@ async function main() {
       name: "main",
       status: "available",
       host: "10.0.1.5",
-      backupRepoPath: `/${MAIN_ID}`,
       latestMetrics: metrics(now, {
         connections: 12,
         usedGb: 6.4,
@@ -189,7 +158,6 @@ async function main() {
       name: "main-restore",
       status: "available",
       host: "10.0.1.6",
-      backupRepoPath: `/${COPY_ID}`,
       restoredFromId: MAIN_ID,
       latestMetrics: metrics(now, {
         connections: 1,
@@ -204,43 +172,30 @@ async function main() {
       createdAt: new Date(now.getTime() - 3 * HOUR),
     },
   ]);
-  await db.insert(DatabaseBackup).values(backupsFor(MAIN_ID, now));
+  const backups = await db
+    .insert(DatabaseBackup)
+    .values(backupsFor(MAIN_ID, now))
+    .returning({ id: DatabaseBackup.id });
+  const backupId = backups[0]?.id ?? "";
   await db.insert(DatabaseRestore).values({
     id: RESTORE_ID,
     workspaceId,
     sourceDatabaseId: MAIN_ID,
     targetDatabaseId: COPY_ID,
-    targetType: "time",
-    targetTime: new Date(now.getTime() - 2 * DAY),
+    backupId,
     status: "done",
     createdAt: new Date(now.getTime() - 3 * HOUR),
     finishedAt: new Date(now.getTime() - 2 * HOUR),
   });
   const passed = (index: number, daysAgo: number) => {
     const finishedAt = new Date(now.getTime() - daysAgo * DAY);
-    const targetTime = new Date(finishedAt.getTime() - 2 * DAY - 5 * HOUR);
     return {
       id: TEST_RESTORE_IDS[index],
       databaseId: MAIN_ID,
       status: "passed" as const,
-      targetTime,
+      backupId,
       checkedTables: 23,
       checkedRows: 184_302,
-      checks: (["latest", "point-in-time"] as const).map((name) => ({
-        name,
-        target:
-          name === "latest"
-            ? { type: "latest" as const }
-            : { type: "time" as const, time: targetTime.toISOString() },
-        ok: true,
-        error: null,
-        restoredBackup: null,
-        amcheckOk: true,
-        amcheckOutput: "",
-        sentinel: null,
-        tableCounts: [],
-        durationMs: 412_000,
-      })),
       scheduledAt: new Date(finishedAt.getTime() - 40 * MINUTE),
       startedAt: new Date(finishedAt.getTime() - 35 * MINUTE),
       finishedAt,

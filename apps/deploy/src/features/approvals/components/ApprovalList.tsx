@@ -1,27 +1,32 @@
 import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
 import {
   describePlanActor,
   groupPendingPlans,
   PENDING_REFETCH_MS,
+  withRunningPlans,
 } from "~/features/approvals/approvals";
 import { ApprovalBatchBar } from "~/features/approvals/components/ApprovalBatchBar";
 import { ApprovalHistory } from "~/features/approvals/components/ApprovalHistory";
 import { ApprovalRow } from "~/features/approvals/components/ApprovalRow";
+import { useRunningPlans } from "~/features/approvals/components/use-approval-run";
 import { useBatchApprove } from "~/features/approvals/components/use-batch-approve";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Checkbox } from "~/ui/Checkbox";
+import { cn } from "~/ui/class-names";
+import { Collapse } from "~/ui/Collapse";
 import { EmptyState } from "~/ui/EmptyState";
 import { GlassPanel } from "~/ui/GlassPanel";
-import { listItem, staggerDelay } from "~/ui/motion-presets";
 import { PageHeader } from "~/ui/PageHeader";
 
 export function ApprovalList() {
   const trpc = useTRPC();
-  const { data: plans } = useSuspenseQuery(
+  const canManage = useCanManage();
+  const { data: pending } = useSuspenseQuery(
     trpc.operations.listPending.queryOptions(undefined, {
       refetchInterval: PENDING_REFETCH_MS,
     }),
@@ -29,14 +34,18 @@ export function ApprovalList() {
   const { data: agentNames } = useSuspenseQuery(
     trpc.mcp.agentNames.queryOptions(),
   );
+  const running = useRunningPlans();
+  const runningIds = new Set(running.map((plan) => plan.id));
+  const plans = withRunningPlans(pending, running);
+  const waiting = plans.filter((plan) => !runningIds.has(plan.id));
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   // Plans that left the list (approved elsewhere, expired) drop out of the selection.
-  const selected = plans.filter((plan) => checked.has(plan.id));
-  const groups = groupPendingPlans(plans);
+  const selected = waiting.filter((plan) => checked.has(plan.id));
   const approve = useBatchApprove();
   useResumeAfterReauth<{ planIds: string[] }>(
     trpc.operations.approveMany.mutationKey(),
-    (input) => void approve(input.planIds).catch(() => undefined),
+    (input) =>
+      void approve(plans.filter((plan) => input.planIds.includes(plan.id))),
   );
 
   function toggle(ids: string[], on: boolean) {
@@ -55,83 +64,110 @@ export function ApprovalList() {
       <PageHeader
         title="Approvals"
         meta={
-          plans.length === 1
+          waiting.length === 1
             ? "1 plan waiting"
-            : `${plans.length} plans waiting`
+            : `${waiting.length} plans waiting`
         }
       />
       <GlassPanel brackets={plans.length > 0} className="overflow-hidden">
-        {plans.length === 0 ? (
-          <EmptyState
-            icon={ShieldCheck}
-            title="Nothing waits for you"
-            description="When an agent plans a paid or destructive change, it shows up here."
-          />
-        ) : (
-          <>
-            {selected.length > 0 ? (
+        <AnimatePresence initial={false}>
+          {canManage && plans.length > 1 ? (
+            <Collapse>
               <ApprovalBatchBar
                 plans={selected}
+                waiting={waiting.length}
+                onSelectAll={(on) =>
+                  toggle(
+                    waiting.map((plan) => plan.id),
+                    on,
+                  )
+                }
                 approve={approve}
-                onDone={() => setChecked(new Set())}
+                onRejected={() => setChecked(new Set())}
               />
-            ) : null}
-            <ul className="divide-line divide-y">
-              <AnimatePresence initial>
-                {groups.map((group, index) => {
-                  const ids = group.plans.map((plan) => plan.id);
-                  const first = group.plans[0];
-                  return (
-                    <motion.li
-                      key={group.key}
-                      layout
-                      variants={listItem}
-                      initial="hidden"
-                      animate="visible"
-                      exit="exit"
-                      transition={{ delay: staggerDelay(index) }}
+            </Collapse>
+          ) : null}
+        </AnimatePresence>
+        <ul className="-mt-px">
+          <AnimatePresence initial={false}>
+            {groupPendingPlans(plans).flatMap((group) => {
+              const first = group.plans[0];
+              const headed =
+                canManage && first !== undefined && group.plans.length > 1;
+              const ids = group.plans
+                .filter((plan) => !runningIds.has(plan.id))
+                .map((plan) => plan.id);
+              const all = ids.length > 0 && ids.every((id) => checked.has(id));
+              return [
+                headed ? (
+                  <Collapse as="li" key={group.key}>
+                    <div className="border-line bg-raised/30 flex items-center gap-3 border-t px-4 py-2 sm:px-5">
+                      <Checkbox
+                        checked={all}
+                        disabled={ids.length === 0}
+                        indeterminate={
+                          !all && ids.some((id) => checked.has(id))
+                        }
+                        onCheckedChange={(on) => toggle(ids, on)}
+                        label={
+                          <span className="text-fg-muted text-sm">
+                            {group.plans.length} plans from{" "}
+                            {describePlanActor(
+                              first.actor,
+                              agentNames,
+                              first.actorName,
+                            )}
+                            {" · "}
+                            <code className="font-mono text-xs">
+                              {first.operation}
+                            </code>
+                          </span>
+                        }
+                      />
+                    </div>
+                  </Collapse>
+                ) : null,
+                ...group.plans.map((plan) => (
+                  <Collapse as="li" key={plan.id}>
+                    <div
+                      className={cn(
+                        "border-t",
+                        headed && plan === first
+                          ? "border-transparent"
+                          : "border-line",
+                      )}
                     >
-                      {first && group.plans.length > 1 ? (
-                        <div className="bg-raised/30 flex items-center gap-3 px-4 py-2 sm:px-5">
-                          <Checkbox
-                            checked={ids.every((id) => checked.has(id))}
-                            indeterminate={
-                              ids.some((id) => checked.has(id)) &&
-                              !ids.every((id) => checked.has(id))
-                            }
-                            onCheckedChange={(on) => toggle(ids, on)}
-                            label={
-                              <span className="text-fg-muted text-sm">
-                                {group.plans.length} plans from{" "}
-                                {describePlanActor(first.actor, agentNames)}
-                                {" · "}
-                                <code className="font-mono text-xs">
-                                  {first.operation}
-                                </code>
-                              </span>
-                            }
-                          />
-                        </div>
-                      ) : null}
-                      <ul className="divide-line divide-y">
-                        {group.plans.map((plan) => (
-                          <li key={plan.id}>
-                            <ApprovalRow
-                              plan={plan}
-                              agentNames={agentNames}
-                              selected={checked.has(plan.id)}
-                              onSelectedChange={(on) => toggle([plan.id], on)}
-                            />
-                          </li>
-                        ))}
-                      </ul>
-                    </motion.li>
-                  );
-                })}
-              </AnimatePresence>
-            </ul>
-          </>
-        )}
+                      <ApprovalRow
+                        plan={plan}
+                        agentNames={agentNames}
+                        running={runningIds.has(plan.id)}
+                        selected={checked.has(plan.id)}
+                        onSelectedChange={
+                          canManage ? (on) => toggle([plan.id], on) : undefined
+                        }
+                      />
+                    </div>
+                  </Collapse>
+                )),
+              ];
+            })}
+          </AnimatePresence>
+        </ul>
+        <AnimatePresence initial={false}>
+          {plans.length === 0 ? (
+            <Collapse>
+              <EmptyState
+                icon={ShieldCheck}
+                title={canManage ? "Nothing waits for you" : "Nothing waits"}
+                description={
+                  canManage
+                    ? "When a member or an agent plans a paid or destructive change, it shows up here."
+                    : "Paid and destructive changes you ask for wait here until an owner or admin approves them."
+                }
+              />
+            </Collapse>
+          ) : null}
+        </AnimatePresence>
       </GlassPanel>
       <ApprovalHistory />
     </div>

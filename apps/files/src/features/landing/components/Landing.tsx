@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -23,33 +24,32 @@ export function Landing() {
       <HeroDemo signInHref={signInHref} />
       <TrailSections>
         <p id="why" className="trail-statement font-display font-medium">
-          The carpenter needs your floor plan, the measurements and the wish
-          list. Put them in a folder and send{" "}
-          <TrailLink to="link">one link</TrailLink>
+          One file is on your laptop, another is in an old e-mail. Put them all
+          here and <TrailLink to="open">open them</TrailLink> anywhere
         </p>
+        <TrailPage
+          id="open"
+          title="Open them"
+          sheet={FolderSheet}
+          back={{ id: "why", label: "Up to In one place" }}
+          side="left"
+          text="Images, PDFs, video, audio and text open in the browser, on a phone too. There is nothing to download first. Try it with a file of your own. It stays in this tab."
+          next={
+            <>
+              The carpenter needs the plan and the measurements too. Send the
+              folder with <TrailLink to="link">one link</TrailLink>
+            </>
+          }
+        >
+          <OpenDemo />
+        </TrailPage>
         <TrailPage
           id="link"
           title="One link"
           sheet={FolderSheet}
-          back={{ id: "why", label: "Up to The carpenter" }}
-          side="left"
-          text="It opens this folder and none of your other files. You choose if the carpenter can only look, or add files too. When the kitchen is done, turn the link off and it stops working. Change the setting here and see what the carpenter gets."
-          next={
-            <>
-              What is inside opens right there, with{" "}
-              <TrailLink to="open">nothing to download</TrailLink>
-            </>
-          }
-        >
-          <LinkDemo />
-        </TrailPage>
-        <TrailPage
-          id="open"
-          title="Nothing to download"
-          sheet={FolderSheet}
-          back={{ id: "link", label: "Up to One link" }}
+          back={{ id: "open", label: "Up to Open them" }}
           side="right"
-          text="Images, PDFs, video, audio and text open in the browser, for you and for whoever has the link. Try it with a file of your own. It stays in this tab."
+          text="It opens this folder and none of your other files, without an account. You choose if the carpenter can only look, or add files too. When the kitchen is done, turn the link off and it stops working. Change the setting here and see what the carpenter gets."
           next={
             <>
               And when a file changes, there is{" "}
@@ -57,13 +57,13 @@ export function Landing() {
             </>
           }
         >
-          <OpenDemo />
+          <LinkDemo />
         </TrailPage>
         <TrailPage
           id="version"
           title="Nothing to resend"
           sheet={FolderSheet}
-          back={{ id: "open", label: "Up to Nothing to download" }}
+          back={{ id: "link", label: "Up to One link" }}
           side="left"
           text="Put a new version in the place of the old one. The name, the link and the people stay, so nobody builds from last week's plan."
           next={
@@ -92,17 +92,18 @@ export function Landing() {
             <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
               Private until you share them, with a link or with people in your
               workspace. ⌘K finds any of them by name. A whole folder comes out
-              as one zip, and what you delete waits 30 days in the trash. Your
-              own AI agent can work with them over MCP. What is new is in{" "}
-              <TrailLink to="changes">Changes</TrailLink>
+              as one zip, and what you delete waits 30 days in the trash. The
+              sorting you can leave to{" "}
+              <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent back="Up to Your files" side="left" sheet={FolderSheet} />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={FolderSheet}
-          back={{ id: "app", label: "Up to Your files" }}
+          back={{ id: "mcp", label: "Up to Your AI agent" }}
           side="right"
           text="What is new in Files, latest first."
           next={

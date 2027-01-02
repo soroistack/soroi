@@ -106,7 +106,7 @@ export function Toolbar({
             numberFormat: (value || null) as NumberFormat | null,
           })
         }
-        className="w-28"
+        className="w-32"
       />
       <FillPicker
         value={format.fill}

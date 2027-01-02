@@ -1,51 +1,50 @@
 import type { Picked, Pos } from "~/features/grid/selection";
-import type { DemoCell } from "~/features/landing/demo-trip";
+import type { DemoCell } from "~/features/landing/demo-budget";
 import { cellKey, cellName } from "~/features/formulas/address";
 import { pickCell } from "~/features/grid/selection";
 import {
+  BUDGET,
   COSTS,
   costCells,
   headCells,
-  NEW_CABIN_PRICE,
-} from "~/features/landing/demo-trip";
+  NEW_STOVE_PRICE,
+} from "~/features/landing/demo-budget";
 import { PLAIN } from "~/features/workbooks/format";
 
 const LAST_COST = COSTS.length;
-export const CABIN: Pos = { row: 2, col: 2 };
+export const STOVE: Pos = { row: 2, col: 1 };
 
-// Wide screens have the total beside the costs, narrow ones below them.
 export type HeroLayout = {
   widths: Record<string, number>;
   cols: number;
   rows: number;
   total: Pos;
-  each: Pos;
-  labels: { total: Pos; each: Pos };
+  budget: Pos;
+  left: Pos;
 };
 
 export const wideLayout: HeroLayout = {
-  widths: { "0": 200, "1": 96, "2": 104, "3": 76, "4": 160, "5": 76, "6": 160 },
+  widths: { "0": 230, "1": 130, "2": 110, "3": 130, "4": 140 },
   cols: 13,
-  rows: 9,
+  rows: 8,
   total: { row: 1, col: 4 },
-  each: { row: 1, col: 6 },
-  labels: { total: { row: 0, col: 4 }, each: { row: 0, col: 6 } },
+  budget: { row: 2, col: 4 },
+  left: { row: 3, col: 4 },
 };
 
 export const tallLayout: HeroLayout = {
-  widths: { "0": 132, "1": 68, "2": 80, "3": 44 },
+  widths: { "0": 150, "1": 116, "2": 44 },
   cols: 9,
   rows: 10,
-  total: { row: 7, col: 2 },
-  each: { row: 8, col: 2 },
-  labels: { total: { row: 7, col: 0 }, each: { row: 8, col: 0 } },
+  total: { row: 7, col: 1 },
+  budget: { row: 8, col: 1 },
+  left: { row: 9, col: 1 },
 };
 
 export type HeroScene = {
   cells: DemoCell[];
   active: Pos;
   edit: { text: string; picked?: Picked } | null;
-  // How many of the threads are drawn: costs to total, total to each family.
   threads: number;
   // The new price runs along the threads.
   pulse: boolean;
@@ -61,12 +60,19 @@ function put(cells: DemoCell[], cell: DemoCell) {
 function buildFrames(layout: HeroLayout) {
   const typed = costCells(COSTS[LAST_COST - 1]!, LAST_COST + 1);
   const euro = { numberFormat: "euro" } as const;
+  const leftFormat = { ...PLAIN, bold: true, fill: "green" } as const;
+  function label(pos: Pos) {
+    return { row: pos.row, col: pos.col - 1 };
+  }
   let scene: HeroScene = {
     cells: [
       ...headCells,
       ...COSTS.slice(0, -1).flatMap((cost, i) => costCells(cost, i + 2)),
-      { ...layout.labels.total, input: "Total", ...PLAIN, bold: true },
-      { ...layout.labels.each, input: "Each family", ...PLAIN, bold: true },
+      { ...label(layout.total), input: "Total", ...PLAIN, bold: true },
+      { ...label(layout.budget), input: "Budget", ...PLAIN },
+      { ...layout.budget, input: BUDGET, ...PLAIN, ...euro },
+      { ...label(layout.left), input: "Left", ...leftFormat },
+      { ...layout.left, input: "", ...leftFormat },
     ],
     active: { row: LAST_COST, col: 0 },
     edit: null,
@@ -95,7 +101,7 @@ function buildFrames(layout: HeroLayout) {
     show({ cells: put(scene.cells, cell), edit: null, ...next }, ms);
   }
 
-  show({}, 900);
+  show({}, 800);
   typed.forEach((cell, i) => {
     type(cell.input, 60);
     show({}, 160);
@@ -103,52 +109,52 @@ function buildFrames(layout: HeroLayout) {
       cell,
       {
         active:
-          i < 2
-            ? { row: cell.row, col: i + 1 }
-            : { row: LAST_COST + 1, col: 2 },
+          i === 0 ? { row: LAST_COST, col: 1 } : { row: LAST_COST + 1, col: 1 },
       },
       180,
     );
   });
 
-  show({ pointer: { row: LAST_COST + 1, col: 3 } }, 300);
-  show({ pointer: layout.total }, 550);
+  show({ pointer: { row: LAST_COST + 1, col: 2 } }, 200);
+  show({ pointer: layout.total }, 450);
   show({ active: layout.total }, 350);
   type("=SUM(", 110);
-  show({ pointer: { row: 1, col: 2 } }, 550);
+  show({ pointer: { row: 1, col: 1 } }, 550);
   for (let row = 1; row <= LAST_COST; row++)
-    pick({ row, col: 2 }, row > 1, row === LAST_COST ? 450 : 110);
+    pick({ row, col: 1 }, row > 1, row === LAST_COST ? 450 : 110);
   type(")", 350);
   enter(
-    { ...layout.total, input: scene.edit!.text, ...PLAIN, ...euro },
+    { ...layout.total, input: scene.edit!.text, ...PLAIN, ...euro, bold: true },
     { threads: 1 },
+    1200,
+  );
+
+  show({ pointer: layout.left }, 450);
+  show({ active: layout.left }, 300);
+  type("=", 200);
+  show({ pointer: layout.budget }, 350);
+  pick(layout.budget, false, 400);
+  type("-", 200);
+  show({ pointer: layout.total }, 350);
+  pick(layout.total, false, 450);
+  enter(
+    { ...layout.left, input: scene.edit!.text, ...leftFormat, ...euro },
+    { threads: 2 },
     1300,
   );
 
-  show({ pointer: layout.each }, 500);
-  show({ active: layout.each }, 300);
-  type("=", 200);
-  show({ pointer: layout.total }, 500);
-  pick(layout.total, false, 450);
-  type("/2", 180);
-  show({}, 200);
-  enter(
-    { ...layout.each, input: scene.edit!.text, ...PLAIN, ...euro },
-    { threads: 2 },
-    1500,
-  );
-
-  show({ pointer: CABIN }, 650);
-  show({ active: CABIN }, 450);
+  show({ pointer: STOVE }, 650);
+  show({ active: STOVE }, 450);
   show({ pointer: null }, 100);
-  type(NEW_CABIN_PRICE, 220);
+  type(NEW_STOVE_PRICE, 220);
   show({}, 350);
   enter(
-    { ...CABIN, input: NEW_CABIN_PRICE, ...PLAIN, ...euro },
+    { ...STOVE, input: NEW_STOVE_PRICE, ...PLAIN, ...euro },
     { pulse: true },
-    1800,
+    1700,
   );
-  show({}, 0);
+  show({ pointer: layout.total }, 450);
+  show({ active: layout.total, pointer: null }, 0);
   return frames;
 }
 
@@ -158,4 +164,4 @@ export const heroFrames = {
 };
 
 /** What the film does, for people who do not see it. */
-export const heroLabel = `A sheet with the costs of a trip. SUM adds up ${cellName(1, 2)} to ${cellName(LAST_COST, 2)}, half of it is the share of each family, and both change when the price of the cabin does`;
+export const heroLabel = `A sheet with the costs of a new sauna. SUM adds up ${cellName(1, 1)} to ${cellName(LAST_COST, 1)}, the budget minus the total is what is left, and both change when the stove costs more`;

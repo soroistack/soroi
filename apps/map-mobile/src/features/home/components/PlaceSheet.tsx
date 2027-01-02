@@ -15,9 +15,11 @@ export function PlaceSheet({
   onClose: () => void;
 }) {
   const colors = useColors();
-  const detail = [place.kind === "address" ? "" : place.address, place.area]
-    .filter(Boolean)
-    .join(", ");
+  const detail =
+    place.postal ??
+    [place.kind === "address" ? "" : place.address, place.area]
+      .filter(Boolean)
+      .join(", ");
   return (
     <Sheet>
       <View>
@@ -25,7 +27,7 @@ export function PlaceSheet({
           {place.name}
         </Text>
         {detail ? (
-          <Text style={[styles.detail, { color: colors.fgMuted }]}>
+          <Text selectable style={[styles.detail, { color: colors.fgMuted }]}>
             {detail}
           </Text>
         ) : null}

@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { Send } from "lucide-react";
+import { EmailAlertsSetting } from "~/features/alerts/components/EmailAlertsSetting";
 import { GuideSteps } from "~/features/docs/components/GuideSteps";
 import { LocalInstallNote } from "~/features/docs/components/LocalInstallNote";
 import { findGuide, GUIDE_GROUPS, GUIDES } from "~/features/docs/guides";
@@ -58,6 +59,8 @@ export function SetupPage() {
         </div>
         <CodeBlock label="DSN" code={project.dsn} />
       </section>
+
+      <EmailAlertsSetting project={slug} />
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

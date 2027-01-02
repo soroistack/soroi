@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -37,44 +38,44 @@ export function Landing() {
             text="Headings, tables, lists, images and page breaks come along. Open the lease that Rasmus sent, or drop in a .docx of your own. It stays in your browser."
             next={
               <>
-                Once it is on real pages, you can make it{" "}
-                <TrailLink to="fit">fit on one</TrailLink>
+                Change what you need, then{" "}
+                <TrailLink to="send">send it</TrailLink>
               </>
             }
           >
             <ImportDemo />
           </TrailPage>
           <TrailPage
-            id="fit"
-            title="Fit on one"
-            sheet={PaperSheet}
-            back={{ id: "open", label: "Continued from Open it" }}
-            side="right"
-            text="This notice is too long for the wall. Pick a smaller size, or click into it and cut a rule. The pages follow every letter."
-            next={
-              <>
-                When it looks right here, it looks right on paper. Then{" "}
-                <TrailLink to="send">send it</TrailLink>
-              </>
-            }
-          >
-            <FitDemo />
-          </TrailPage>
-          <TrailPage
             id="send"
             title="Send it"
             sheet={PaperSheet}
-            back={{ id: "fit", label: "Continued from Fit on one" }}
-            side="left"
+            back={{ id: "open", label: "Continued from Open it" }}
+            side="right"
             text="Take the offer from the top of this page as a Word file or a PDF. Or send a link that opens without an account. Turn the link off and see what Kertu gets."
             next={
               <>
-                What you send stays with{" "}
-                <TrailLink to="app">your documents</TrailLink>
+                Some things go on a wall. A notice has to{" "}
+                <TrailLink to="fit">fit on one</TrailLink> page
               </>
             }
           >
             <SendDemo />
+          </TrailPage>
+          <TrailPage
+            id="fit"
+            title="Fit on one"
+            sheet={PaperSheet}
+            back={{ id: "send", label: "Continued from Send it" }}
+            side="left"
+            text="This notice is too long for the wall. Pick a smaller size, or click into it and cut a rule. The pages follow every letter."
+            next={
+              <>
+                When it looks right here, it looks right on paper. It stays with{" "}
+                <TrailLink to="app">your documents</TrailLink>
+              </>
+            }
+          >
+            <FitDemo />
           </TrailPage>
           <section
             id="app"
@@ -93,18 +94,22 @@ export function Landing() {
               <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
                 Everyone in your workspace can open and edit them, and every
                 change saves itself. On a phone the pages turn into one long
-                sheet. Your own AI agent can read and write them over MCP. The
-                app for Linux and macOS keeps them on your computer and needs no
-                account. What is new is under{" "}
-                <TrailLink to="changes">Changes</TrailLink>
+                sheet. The app for Linux and macOS keeps them on your computer
+                and needs no account. The next one can come from{" "}
+                <TrailLink to="mcp">your AI agent</TrailLink>
               </p>
             </div>
           </section>
+          <TrailAgent
+            back="Continued from Your documents"
+            side="left"
+            sheet={PaperSheet}
+          />
           <TrailPage
             id="changes"
             title="Changes"
             sheet={PaperSheet}
-            back={{ id: "app", label: "Continued from Your documents" }}
+            back={{ id: "mcp", label: "Continued from Your AI agent" }}
             side="right"
             text="What is new in Docs, latest first."
             next={

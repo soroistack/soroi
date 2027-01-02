@@ -16,6 +16,7 @@ const BLOCKS = new Set([
   "paragraph",
   "heading",
   "listItem",
+  "taskItem",
   "blockquote",
   "codeBlock",
 ]);

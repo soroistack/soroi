@@ -1,0 +1,1 @@
+ALTER TABLE "send"."domain" ADD COLUMN "spf_found" boolean DEFAULT false NOT NULL;

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Field } from "~/ui/Field";
@@ -87,58 +88,63 @@ export function RegistryLoginForm({
           </>
         ) : null}
       </p>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {registry.hostEditable ? (
-          <Field label="Registry host" hint="Your own GitLab has its own host.">
+      <ManagersOnly note="Only owners and admins can change this login.">
+        <div className="grid gap-4 sm:grid-cols-3">
+          {registry.hostEditable ? (
+            <Field
+              label="Registry host"
+              hint="Your own GitLab has its own host."
+            >
+              <Input
+                mono
+                autoComplete="off"
+                value={host}
+                onChange={(event) => setHost(event.target.value)}
+              />
+            </Field>
+          ) : null}
+          <Field label={registry.userLabel}>
             <Input
               mono
               autoComplete="off"
-              value={host}
-              onChange={(event) => setHost(event.target.value)}
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
             />
           </Field>
-        ) : null}
-        <Field label={registry.userLabel}>
-          <Input
-            mono
-            autoComplete="off"
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-          />
-        </Field>
-        <Field label={registry.passwordLabel}>
-          <Input
-            mono
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </Field>
-      </div>
-      <p className="text-fg-subtle text-caption">
-        Soroi Deploy stores it encrypted, never shows it again and sends it only
-        to {registry.hostEditable ? "this host" : registry.host}.
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="submit"
-          variant="secondary"
-          loading={save.isPending}
-          disabled={!ready}
-        >
-          Save login
-        </Button>
-        {saved ? (
+          <Field label={registry.passwordLabel}>
+            <Input
+              mono
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </Field>
+        </div>
+        <p className="text-fg-subtle text-caption">
+          Soroi Deploy stores it encrypted, never shows it again and sends it
+          only to {registry.hostEditable ? "this host" : registry.host}.
+        </p>
+        <div className="flex flex-wrap gap-2">
           <Button
-            type="button"
-            variant="ghost"
-            onClick={() => save.mutate({ action: "clear", appId: app.id })}
+            type="submit"
+            variant="secondary"
+            loading={save.isPending}
+            disabled={!ready}
           >
-            Remove login
+            Save login
           </Button>
-        ) : null}
-      </div>
+          {saved ? (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => save.mutate({ action: "clear", appId: app.id })}
+            >
+              Remove login
+            </Button>
+          ) : null}
+        </div>
+      </ManagersOnly>
     </form>
   );
 }

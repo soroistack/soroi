@@ -1,0 +1,85 @@
+@import "@soroi/ui/trail.css";
+
+@layer components {
+  .git-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .git-step {
+    transition:
+      opacity 250ms ease-out,
+      translate 350ms cubic-bezier(0.2, 1, 0.3, 1);
+  }
+
+  .git-step:not([data-on]) {
+    translate: 0 0.5rem;
+    opacity: 0;
+  }
+
+  .git-merge:not([data-ready]) {
+    opacity: 0.45;
+  }
+
+  .git-lane {
+    position: relative;
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+
+  .git-lane::before,
+  .git-lane::after {
+    position: absolute;
+    content: "";
+    background: var(--accent);
+  }
+
+  .git-lane::before {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    border-radius: 1px;
+    opacity: 0.35;
+    margin-block: var(--radius-panel);
+  }
+
+  .git-lane::after {
+    top: 3.25rem;
+    left: -5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .git-history {
+    min-height: 13rem;
+  }
+
+  .git-found {
+    min-height: 18rem;
+  }
+
+  @media (width >= 64rem) {
+    .git-stage {
+      grid-template-columns: minmax(0, 11fr) minmax(0, 8fr);
+      grid-template-rows: auto 1fr;
+      column-gap: 5rem;
+      row-gap: 3rem;
+      align-items: start;
+    }
+
+    .git-stage [data-sheet="hub"] {
+      grid-row: 1 / -1;
+    }
+
+    .git-main {
+      align-self: end;
+    }
+
+    .git-lane::after {
+      top: 4.25rem;
+    }
+  }
+}

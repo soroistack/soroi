@@ -9,6 +9,23 @@ import { env } from "~/platform/env";
 
 export const EMAIL_NAME_PATTERN = /^[a-z0-9][a-z0-9-]{1,39}$/;
 
+const RESERVED_EMAIL_NAMES = new Set([
+  "admin",
+  "administrator",
+  "postmaster",
+  "hostmaster",
+  "webmaster",
+  "abuse",
+  "security",
+  "root",
+  "noc",
+  "ssl-admin",
+  "no-reply",
+  "noreply",
+  "soroi",
+  "mailer-daemon",
+]);
+
 const DEFAULT_GREETING = "Hi! Ask us anything. We usually answer within a day.";
 
 function randomKey(bytes: number) {
@@ -75,7 +92,7 @@ export async function ensureInbox(
   const base = slug(name);
   for (let attempt = 0; attempt < 5; attempt++) {
     const emailName =
-      attempt === 0
+      attempt === 0 && !RESERVED_EMAIL_NAMES.has(base)
         ? base
         : `${base}-${randomKey(3)
             .toLowerCase()
@@ -127,6 +144,12 @@ export async function updateInbox(
         code: "BAD_REQUEST",
         message:
           "The e-mail name takes 2 to 40 small letters, digits and dashes.",
+      });
+    }
+    if (RESERVED_EMAIL_NAMES.has(emailName)) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: `${emailName}@${env.INBOUND_EMAIL_DOMAIN} is reserved. Pick another name.`,
       });
     }
     const [taken] = await db

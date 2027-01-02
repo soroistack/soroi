@@ -2,6 +2,8 @@ import type { ChannelData } from "~/features/channels/components/use-channel";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Info } from "lucide-react";
+import { CallButton } from "~/features/calls/components/CallButton";
+import { meetRuns } from "~/features/calls/meet-runs";
 import { useMembers } from "~/features/members/components/use-members";
 import { ChatAvatar } from "~/features/personal/components/ChatAvatar";
 import { GroupDialog } from "~/features/personal/components/GroupDialog";
@@ -45,6 +47,9 @@ export function ChatHeader({ chat }: { chat: ChannelData }) {
         </span>
       </button>
       <span className="flex-1" />
+      {meetRuns && !alone && !chat.blocked ? (
+        <CallButton channelId={chat.id} />
+      ) : null}
       <button
         type="button"
         onClick={() => setOpen(true)}

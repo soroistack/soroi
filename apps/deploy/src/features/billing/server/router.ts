@@ -23,16 +23,6 @@ import { canManageWorkspace } from "~/features/workspaces/workspaces";
 import { env } from "~/platform/env";
 import { createTRPCRouter, workspaceProcedure } from "~/platform/trpc";
 
-const managerProcedure = activeWorkspaceProcedure.use(({ ctx, next }) => {
-  if (!canManageWorkspace(ctx.workspaceRole)) {
-    throw new TRPCError({
-      code: "FORBIDDEN",
-      message: "Only owners and admins can change billing.",
-    });
-  }
-  return next();
-});
-
 function userActor(user: { id: string }) {
   return { type: "user" as const, id: user.id, label: null };
 }
@@ -74,14 +64,14 @@ export function createBillingRouter(deps: {
       }
     }),
 
-    startCardSetup: managerProcedure.mutation(({ ctx }) =>
+    startCardSetup: activeWorkspaceProcedure.mutation(({ ctx }) =>
       startCardSetup(ctx.db, requireGateway(deps.getGateway()), {
         workspace: ctx.workspace,
         email: ctx.user.email,
       }),
     ),
 
-    refreshCard: managerProcedure.mutation(async ({ ctx }) => {
+    refreshCard: activeWorkspaceProcedure.mutation(async ({ ctx }) => {
       const billing = await refreshCard(
         ctx.db,
         requireGateway(deps.getGateway()),
@@ -90,7 +80,7 @@ export function createBillingRouter(deps: {
       return { cardStatus: billing.cardStatus };
     }),
 
-    addTestCard: managerProcedure.mutation(async ({ ctx }) => {
+    addTestCard: activeWorkspaceProcedure.mutation(async ({ ctx }) => {
       const result = await activateTestCard(ctx.db, {
         workspace: ctx.workspace,
         actor: userActor(ctx.user),
@@ -99,7 +89,7 @@ export function createBillingRouter(deps: {
       return { cardStatus: result.billing.cardStatus };
     }),
 
-    setSpendCap: managerProcedure
+    setSpendCap: activeWorkspaceProcedure
       .input(setSpendCapInput)
       .mutation(async ({ ctx, input }) => {
         const result = await setSpendCap(ctx.db, {
@@ -116,7 +106,7 @@ export function createBillingRouter(deps: {
         return { spendCapCents: result.billing.spendCapCents };
       }),
 
-    setBusinessDetails: managerProcedure
+    setBusinessDetails: activeWorkspaceProcedure
       .input(setBusinessDetailsInput)
       .mutation(async ({ ctx, input }) => {
         const result = await setBusinessDetails(ctx.db, deps.getGateway(), {

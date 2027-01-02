@@ -17,7 +17,7 @@ import {
 } from "~/features/grid/geometry";
 import { HeroPointer } from "~/features/landing/components/HeroPointer";
 import { HeroThreads } from "~/features/landing/components/HeroThreads";
-import { TRIP_TITLE } from "~/features/landing/demo-trip";
+import { BUDGET_TITLE } from "~/features/landing/demo-budget";
 import { bookOf } from "~/features/workbooks/book";
 
 const nothing = () => undefined;
@@ -52,7 +52,7 @@ export function HeroGrid({
   };
   return (
     <div className="sheets-hero-grid bg-surface">
-      <p className="flex h-11 items-center px-4 font-medium">{TRIP_TITLE}</p>
+      <p className="flex h-11 items-center px-4 font-medium">{BUDGET_TITLE}</p>
       <FormulaBar
         sheet={{
           active,
@@ -95,7 +95,7 @@ export function HeroGrid({
           />
         ))}
         {scene.pulse
-          ? [layout.total, layout.each].map((pos, i) => (
+          ? [layout.total, layout.left].map((pos, i) => (
               <div
                 key={i}
                 className="sheets-count bg-accent/30"

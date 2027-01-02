@@ -1,9 +1,9 @@
 import type { TestRestoreRow } from "~/features/databases/database-types";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { CircleCheck, CircleX, Clock } from "lucide-react";
-import { formatMoment } from "~/features/databases/backup-timeline";
 import { useNow } from "~/features/databases/components/use-now";
 import { timeAgo } from "~/features/databases/database-status";
+import { formatMoment } from "~/features/databases/restores";
 import { useTRPC } from "~/platform/trpc-client";
 import { Card } from "~/ui/Card";
 
@@ -43,7 +43,7 @@ export function TestRestoreHistory({ databaseId }: { databaseId: string }) {
   return (
     <Card
       title="Restore tests"
-      description="Each week Soroi Deploy restores your backups on a separate server and checks the data. You do not need to do anything."
+      description="Each week Soroi Deploy restores the newest backup on a separate server and reads every table. You do not need to do anything."
     >
       <p className="text-fg flex items-center gap-2 text-sm font-medium">
         {latest ? <StatusIcon status={latest.status} /> : null}
@@ -64,14 +64,10 @@ export function TestRestoreHistory({ databaseId }: { databaseId: string }) {
                   </span>
                 </summary>
                 <dl className="text-fg-muted mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 pl-6 text-[0.8125rem]">
-                  {test.targetTime ? (
-                    <>
-                      <dt>Point in time checked</dt>
-                      <dd className="text-fg font-mono">
-                        {formatMoment(test.targetTime)}
-                      </dd>
-                    </>
-                  ) : null}
+                  <dt>Backup of</dt>
+                  <dd className="text-fg font-mono">
+                    {formatMoment(test.backupAt)}
+                  </dd>
                   {test.checkedTables !== null ? (
                     <>
                       <dt>Tables checked</dt>
@@ -88,20 +84,6 @@ export function TestRestoreHistory({ databaseId }: { databaseId: string }) {
                       </dd>
                     </>
                   ) : null}
-                  {(test.checks ?? []).map((check) => (
-                    <div key={check.name} className="contents">
-                      <dt>
-                        {check.name === "latest"
-                          ? "Latest state"
-                          : "Point in time"}
-                      </dt>
-                      <dd className={check.ok ? "text-ion" : "text-danger"}>
-                        {check.ok
-                          ? `Restored, data checks passed${check.amcheckOk ? ", index check passed" : ""}`
-                          : (check.error ?? "Failed")}
-                      </dd>
-                    </div>
-                  ))}
                   {test.error ? (
                     <>
                       <dt>Error</dt>

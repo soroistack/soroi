@@ -1,9 +1,6 @@
-import { createHash } from "node:crypto";
-import { createReadStream, openAsBlob } from "node:fs";
 import { mkdir, mkdtemp, open, opendir, stat } from "node:fs/promises";
 import { cpus, totalmem } from "node:os";
 import { join } from "node:path";
-import { pipeline } from "node:stream/promises";
 import type {
   DeploymentLogRequest,
   MoveFileKind,
@@ -15,6 +12,7 @@ import type { RunPipe, RunProcess } from "../run-process";
 import type { AppLogShipper } from "./app-log-shipper";
 import type { Lock } from "./host-state";
 import { nodeFiles } from "../agent-context";
+import { putFile } from "../presigned-files";
 import { runPipe, runProcess } from "../run-process";
 
 // Everything a host command touches outside the process. Tests pass fakes.
@@ -86,28 +84,6 @@ async function httpStatus(url: string, timeoutMs: number) {
     return response.status;
   } catch {
     return null;
-  }
-}
-
-// Object-locked buckets require Content-MD5 on every upload. The file is read twice, as a stream:
-// once for the hash, once for the body. A multi-GB archive never sits in memory.
-async function putFile(url: string, path: string) {
-  const sizeBytes = (await stat(path)).size;
-  const hash = createHash("md5");
-  await pipeline(createReadStream(path), hash);
-  const md5 = hash.digest("base64");
-  try {
-    const response = await fetch(url, {
-      method: "PUT",
-      // A file-backed Blob: Bun streams it from disk.
-      body: await openAsBlob(path),
-      headers: { "Content-MD5": md5, "Content-Length": String(sizeBytes) },
-      signal: AbortSignal.timeout(2 * 60 * 60_000),
-    });
-    await response.body?.cancel();
-    return { status: response.status, sizeBytes };
-  } catch {
-    return { status: null, sizeBytes };
   }
 }
 

@@ -11,6 +11,7 @@ const monitorIds = z.array(z.uuid()).max(100).default([]);
 
 export const newIncidentInput = z.discriminatedUnion("kind", [
   z.object({
+    id: z.uuid().optional(),
     kind: z.literal("incident"),
     title,
     impact: z.enum(INCIDENT_IMPACTS),
@@ -19,6 +20,7 @@ export const newIncidentInput = z.discriminatedUnion("kind", [
     monitorIds,
   }),
   z.object({
+    id: z.uuid().optional(),
     kind: z.literal("maintenance"),
     title,
     body,
@@ -31,6 +33,7 @@ export const newIncidentInput = z.discriminatedUnion("kind", [
 export type NewIncidentInput = z.input<typeof newIncidentInput>;
 
 export const updateInput = z.object({
+  updateId: z.uuid().optional(),
   status: z.enum([...INCIDENT_STATUSES, ...MAINTENANCE_STATUSES]),
   body,
 });

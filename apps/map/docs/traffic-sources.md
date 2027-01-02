@@ -20,7 +20,6 @@ Open data that Soroi Map uses or can use for live traffic. "Checked" means we ca
 | Tark Tee `detectors/MapServer/0`                                                                  | Same counters as ArcGIS                               | Newest reading was 2026-06-04: stale.                                                                               |
 | Tark Tee `emergency_events`, `operative_info`, `detours`                                          | Accidents, operative notices, detours                 | Not yet read. Next candidates for road events.                                                                      |
 | Tark Tee `waze` layer                                                                             | Waze reports                                          | Waze data under Waze terms. Never use it.                                                                           |
-| Tram and trolley GPS in `gps.txt`                                                                 | Tram and trolley positions                            | Trams run on own tracks and say nothing about car traffic.                                                          |
 
 ## Other countries
 

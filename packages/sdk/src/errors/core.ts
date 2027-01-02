@@ -22,10 +22,10 @@ export type Target =
 export type Options = Target & {
   release?: string;
   environment?: string;
-  // Set false to turn automatic error reports off, e.g. in tests or by user choice. sendReport still works.
+  // Set false to turn automatic error reports off, e.g. in tests or by user choice.
   enabled?: boolean;
   // Change or drop (return null) an event before it is sent.
-  beforeSend?: (event: SoroiEvent) => SoroiEvent | null;
+  beforeSend?: (event: SoroiEvent, error?: unknown) => SoroiEvent | null;
   // Logs what the SDK does to the console.
   debug?: boolean;
 };
@@ -48,13 +48,6 @@ export type Breadcrumb = {
   message: string;
   level?: Level;
   timestamp?: string;
-};
-
-// A bug report that a person writes, e.g. from a "Report a bug" form.
-export type Report = {
-  message: string;
-  email?: string;
-  tags?: Record<string, string>;
 };
 
 export type SoroiEvent = {
@@ -87,12 +80,12 @@ export type Platform = {
   install: () => void;
 };
 
-const SDK = { name: "soroi.js", version: "0.2.0" };
+const SDK = { name: "soroi.js", version: "0.3.0" };
 const DEFAULT_URL = "https://monitor.soroi.dev";
 const MAX_EVENTS_PER_MINUTE = 30;
 // Headers that can hold secrets never leave the app.
 const SECRET_HEADERS =
-  /^(authorization|cookie|set-cookie|x-api-key|x-hibi-key|x-monitor-key|x-soroi-key|proxy-authorization)$/i;
+  /^(authorization|cookie|set-cookie|x-api-key|x-hibi-key|x-monitor-key|x-soroi-key|proxy-authorization)$|token|secret|signature/i;
 
 // The key goes in the URL for DSN keys and public keys, so browsers send no CORS preflight.
 // A secret key goes in a header, so it stays out of URL logs.
@@ -115,18 +108,6 @@ type State = {
 
 let state: State | null = null;
 
-// Where sendReport posts. It is set even when automatic reports are off.
-type ReportTarget = {
-  endpoint: string;
-  auth: Auth;
-  options: Options;
-  platform: Platform;
-};
-
-let reportTarget: ReportTarget | null = null;
-let reportsThisMinute = 0;
-let reportMinuteStartedAt = 0;
-
 function log(...args: unknown[]) {
   if (state?.options.debug) console.info("[soroi errors]", ...args);
 }
@@ -138,11 +119,10 @@ export function parseDsn(dsn: string) {
   return {
     key: key ?? "",
     endpoint: `${scheme}://${host}/api/${project}/events`,
-    reportsEndpoint: `${scheme}://${host}/api/${project}/reports`,
   };
 }
 
-type Resolved = { events: string; reports: string; auth: Auth };
+type Resolved = { events: string; auth: Auth };
 
 function withQuery(url: string, query: Record<string, string | undefined>) {
   const params = Object.entries(query).filter(
@@ -164,7 +144,6 @@ export function resolveTarget(
     }
     return {
       events: parsed.endpoint,
-      reports: parsed.reportsEndpoint,
       auth: { key: parsed.key, inHeader: false },
     };
   }
@@ -181,7 +160,6 @@ export function resolveTarget(
   const query = { project: options.project };
   return {
     events: withQuery(`${base}/api/sdk/events`, query),
-    reports: withQuery(`${base}/api/sdk/reports`, query),
     auth: { key, inHeader: secret },
   };
 }
@@ -202,12 +180,6 @@ export function setupClient(options: Options, platform: Platform) {
     console.warn(`[soroi errors] ${resolved}`);
     return;
   }
-  reportTarget = {
-    endpoint: resolved.reports,
-    auth: resolved.auth,
-    options,
-    platform,
-  };
   if (options.enabled === false) {
     state = null;
     return;
@@ -316,9 +288,9 @@ function rateLimited(current: State) {
 // The fields of an event that can hold an address. The source lines around an error stay as they are.
 const ADDRESS_FIELDS = new Set(["url", "referer", "message", "file"]);
 
-async function send(current: State, event: SoroiEvent) {
+async function send(current: State, event: SoroiEvent, error?: unknown) {
   const final = current.options.beforeSend
-    ? current.options.beforeSend(event)
+    ? current.options.beforeSend(event, error)
     : event;
   if (!final) return;
   const body = JSON.stringify(final, (key, value: unknown) =>
@@ -409,7 +381,7 @@ export function captureException(
       },
       context,
     );
-    await send(current, event);
+    await send(current, event, value);
   })();
   track(work);
   return id;
@@ -432,52 +404,29 @@ export function captureMessage(
   return id;
 }
 
-// The id of the last error event, or null. Bug reports link to it.
+export function captureConsoleError(args: unknown[]) {
+  const text = args.map(String).join(" ").slice(0, 300);
+  addBreadcrumb({ category: "console", message: text, level: "error" });
+  queueMicrotask(() => {
+    const error = args.find((arg) => arg instanceof Error);
+    if (!error) {
+      captureMessage(text, "error");
+      return;
+    }
+    const causeIsSent =
+      error.cause instanceof Error && state?.captured.has(error.cause);
+    if (!causeIsSent) captureException(error);
+  });
+}
+
+// The id of the last error event, or null. Feedback links to it.
 export function lastEventId() {
   return state?.lastEventId ?? null;
 }
 
-// Sends a bug report that a person wrote. It works even when automatic reports are off.
-// Resolves true when Soroi Monitor stored it. It never throws.
-export async function sendReport(report: Report): Promise<boolean> {
-  const target = reportTarget;
-  const message = report.message?.trim();
-  if (!target || !message) return false;
-  const now = Date.now();
-  if (now - reportMinuteStartedAt > 60_000) {
-    reportMinuteStartedAt = now;
-    reportsThisMinute = 0;
-  }
-  if (++reportsThisMinute > 5) return false;
-  const body = JSON.stringify({
-    message,
-    email: report.email?.trim() || undefined,
-    release: target.options.release,
-    environment: target.options.environment,
-    platform: target.platform.name,
-    sdk: SDK,
-    tags: {
-      ...target.platform.defaultTags(),
-      ...state?.tags,
-      ...report.tags,
-    },
-    breadcrumbs: state?.breadcrumbs.slice() ?? [],
-    lastEventId: state?.lastEventId ?? undefined,
-  });
-  try {
-    // Pending error events go first, so the report can link to the last one.
-    await flush(2000);
-    const response = await post(target.endpoint, target.auth, body);
-    log("sent report", response.status);
-    return response.ok;
-  } catch (error) {
-    log("could not send the report", error);
-    return false;
-  }
-}
-
 // Waits until queued events are sent. Call it before a serverless function or a script ends.
 export async function flush(timeoutMs = 2000): Promise<boolean> {
+  await Promise.resolve();
   if (!state || state.pending.size === 0) return true;
   const all = Promise.allSettled(state.pending).then(() => true);
   const timeout = new Promise<boolean>((resolve) =>

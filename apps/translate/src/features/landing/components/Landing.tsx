@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -31,35 +32,30 @@ export function Landing() {
         <HeroDemo signInHref={signInHref} />
         <TrailSections>
           <p
-            id="every_change"
+            id="where_it_shows"
             className="trail-statement font-display font-medium"
           >
-            Every change starts in one language. The others are{" "}
-            <TrailLink to="behind">behind</TrailLink>
+            Not sure where a text shows? Change it{" "}
+            <TrailLink to="on_the_page">on the page</TrailLink>
           </p>
           <LanguageSection
-            id="behind"
-            back="every_change"
-            next="on_the_page"
-            side="left"
-          >
-            <BehindDemo />
-          </LanguageSection>
-          <LanguageSection
             id="on_the_page"
-            back="behind"
+            back="where_it_shows"
             next="your_files"
-            side="right"
+            side="left"
           >
             <SiteDemo />
           </LanguageSection>
           <LanguageSection
             id="your_files"
             back="on_the_page"
-            next="app"
-            side="left"
+            next="behind"
+            side="right"
           >
             <FilesDemo />
+          </LanguageSection>
+          <LanguageSection id="behind" back="your_files" next="app" side="left">
+            <BehindDemo />
           </LanguageSection>
           <section
             id="app"
@@ -76,13 +72,27 @@ export function Landing() {
                 Your sheet
               </h2>
               <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
-                Search by key or by text, or show only what is missing or out of
-                sync. Paste rows from a spreadsheet. Texts for the next release
-                wait on a branch, and your own AI agent can write here over MCP.
-                What is new is under <TrailLink to="changes">Changes</TrailLink>
+                Click a row to see every change of that text, word by word. Show
+                only what is missing or out of sync, or paste rows from a
+                spreadsheet. Texts for the next release wait on a branch. The
+                empty cells you can leave to{" "}
+                <TrailLink to="mcp">your AI agent</TrailLink>
               </p>
             </div>
           </section>
+          <SectionLanguage.Provider
+            value={{
+              sheetKey: "landing.your_ai_agent",
+              locale: "en",
+              onPick: null,
+            }}
+          >
+            <TrailAgent
+              back="Row above: Your sheet"
+              side="left"
+              sheet={KeySheet}
+            />
+          </SectionLanguage.Provider>
           <SectionLanguage.Provider
             value={{ sheetKey: "landing.changes", locale: "en", onPick: null }}
           >
@@ -90,7 +100,7 @@ export function Landing() {
               id="changes"
               title="Changes"
               sheet={KeySheet}
-              back={{ id: "app", label: "Row above: Your sheet" }}
+              back={{ id: "mcp", label: "Row above: Your AI agent" }}
               side="right"
               text="What is new in Translate, latest first."
               next={

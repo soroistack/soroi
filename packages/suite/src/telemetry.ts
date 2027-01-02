@@ -2,7 +2,7 @@ import type { SuiteAppId } from "./apps";
 import { appUrl } from "./urls";
 
 // Soroi Analytics and Soroi Monitor for Soroi's own apps.
-export type TelemetryAppId = SuiteAppId | "site";
+export type TelemetryAppId = SuiteAppId | "site" | "games";
 
 const PRODUCTION_DOMAIN = "soroi.dev";
 
@@ -61,6 +61,15 @@ const projectKeys: Partial<Record<TelemetryAppId, string>> = {
   photos: "pk_f8b87ae8b08117ec112b69f2ee177a30",
   map: "pk_6114364ea143201d50ff4d6a2ab8b6ca",
   time: "pk_650d353610c0e45acd1c9d55b5fc3f0d",
+  chat: "pk_9aecca98e2a85eb066441ae5997505be",
+  files: "pk_f822b53bc27a9349127a59e1c0cfde23",
+  support: "pk_77ea300859149a680e1e28e6bb2d4ce4",
+  meet: "pk_9e7e615e4634ff7ec1eacadd9084cb73",
+  pdf: "pk_988f89c6288036cbe66221505c9f99db",
+  apis: "pk_1723623edbb2b54fcb378d19023f3036",
+  send: "pk_f554214e54eb32a961f9c7cf2977d577",
+  games: "pk_262d910151f6adc6c035d09f6d2f16d0",
+  deploy: "pk_1ba815e51d75f1c2efef7eca533f412c",
 };
 
 export type TelemetryConfig = {
@@ -129,10 +138,17 @@ export function telemetryScripts(app: TelemetryAppId, domain: string) {
   return scripts;
 }
 
+export function isRefusedRequest(error: unknown) {
+  if (!(error instanceof Error)) return false;
+  const { code, data } = error as { code?: unknown; data?: { code?: unknown } };
+  const reason =
+    error.name === "TRPCError" ? code : error.name === "TRPCClientError" ? data?.code : undefined;
+  return reason !== undefined && reason !== "INTERNAL_SERVER_ERROR";
+}
+
 export type FeedbackKind = "bug" | "idea";
 export type Feedback = { kind: FeedbackKind; message: string; email?: string };
 
-type MonitorGlobal = { sendReport?: (report: { message: string; email?: string }) => Promise<boolean> };
 type FeedbackSender = (feedback: Feedback) => Promise<boolean>;
 
 const FEEDBACK_SENDER = Symbol.for("soroi.feedbackSender");
@@ -143,44 +159,12 @@ export function registerFeedbackSender(sender: FeedbackSender) {
 }
 
 // Sends the "Send feedback" form to Soroi Issues. Returns false when it fails.
-// Apps with only a DSN have no key for Issues, so their bug reports still go to Soroi Monitor.
-export async function sendFeedback(
-  app: TelemetryAppId,
-  domain: string,
-  feedback: Feedback,
-): Promise<boolean> {
-  const registered = (globalThis as { [FEEDBACK_SENDER]?: FeedbackSender })[FEEDBACK_SENDER];
-  if (registered) return registered(feedback);
-  const report = { message: feedback.message, email: feedback.email };
-  // The script-tag SDK adds breadcrumbs and the last error event, so the report links to it.
-  const monitor = (globalThis as { SoroiMonitor?: MonitorGlobal }).SoroiMonitor;
-  if (monitor?.sendReport) return monitor.sendReport(report);
-  // Without the script (blocked or not loaded yet), post the report alone.
-  const dsn = telemetryConfig(app, domain)?.errorsDsn;
-  const match = dsn ? /^(https?):\/\/([^@/]+)@([^/]+)\/([\w-]+)\/?$/.exec(dsn) : null;
-  if (!match) return false;
-  const [, scheme, key, host, project] = match;
-  try {
-    const response = await fetch(`${scheme}://${host}/api/${project}/reports?key=${key}`, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({
-        message: report.message,
-        email: report.email || undefined,
-        environment: telemetryConfig(app, domain)?.environment,
-        platform: "javascript",
-        tags: { app, url: location.pathname },
-      }),
-    });
-    return response.ok;
-  } catch {
-    return false;
-  }
+export async function sendFeedback(feedback: Feedback): Promise<boolean> {
+  const sender = (globalThis as { [FEEDBACK_SENDER]?: FeedbackSender })[FEEDBACK_SENDER];
+  return sender ? sender(feedback) : false;
 }
 
-// What people can send from the app's menu. Ideas need a project key: only Soroi Issues takes them.
+// What people can send from the app's menu. It needs a project key: Soroi Issues takes no DSN.
 export function feedbackKinds(app: TelemetryAppId, domain: string): FeedbackKind[] {
-  const config = telemetryConfig(app, domain);
-  if (config?.publicKey) return ["bug", "idea"];
-  return config?.errorsDsn ? ["bug"] : [];
+  return telemetryConfig(app, domain)?.publicKey ? ["bug", "idea"] : [];
 }

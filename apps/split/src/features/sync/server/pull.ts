@@ -98,6 +98,7 @@ export async function pull(db: Db, actor: Actor, cursor?: string | null) {
           groupId: person.groupId,
           name: person.name,
           userId: person.userId,
+          email: person.email,
           position: person.position,
         })
         .from(person)
@@ -185,10 +186,14 @@ export async function pull(db: Db, actor: Actor, cursor?: string | null) {
         full: since === null,
         groupIds,
         groups,
-        people: people.map((item) => ({
-          ...item,
-          isYou: item.userId === actor.userId,
-        })),
+        people: people.map(({ email, ...item }) => {
+          const isYou = item.userId === actor.userId;
+          return {
+            ...item,
+            userId: email && !isYou ? null : item.userId,
+            isYou,
+          };
+        }),
         entries: entries.map((item) => ({
           ...item,
           shares: shares.get(item.id) ?? [],

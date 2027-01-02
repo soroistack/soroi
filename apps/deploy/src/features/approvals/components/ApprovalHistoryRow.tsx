@@ -1,4 +1,4 @@
-import type { Plan } from "~/features/operations/operations";
+import type { WaitingPlan } from "~/features/approvals/approvals";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { formatPlanCost } from "~/features/approvals/approvals";
@@ -10,7 +10,7 @@ export function ApprovalHistoryRow({
   plan,
   agentNames,
 }: {
-  plan: Plan & { reviewerName: string | null };
+  plan: WaitingPlan & { reviewerName: string | null };
   agentNames: Record<string, string>;
 }) {
   const unfinished =
@@ -31,7 +31,11 @@ export function ApprovalHistoryRow({
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <PlanReviewLabel plan={plan} />
           {unfinished ? <PlanStatusBadge status={plan.status} /> : null}
-          <PlanActorBadge actor={plan.actor} agentNames={agentNames} />
+          <PlanActorBadge
+            actor={plan.actor}
+            agentNames={agentNames}
+            personName={plan.actorName}
+          />
         </div>
       </div>
       <span className="text-fg-muted shrink-0 text-right font-mono text-sm tabular-nums">

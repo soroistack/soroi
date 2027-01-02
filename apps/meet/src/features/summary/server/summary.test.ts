@@ -108,7 +108,7 @@ async function ask(meeting: Meeting, name: string, user: User | null = null) {
   const room = rooms.get(meeting.id) ?? new Set();
   rooms.set(meeting.id, room);
   return {
-    ticket: joined.ticket,
+    ticket: joined.ticket ?? "",
     connect: () => room.add(joined.identity),
     leave: () => room.delete(joined.identity),
   };
@@ -321,4 +321,15 @@ it("forgets what people said after a day, and keeps the summary", async () => {
   const read = await tool("follow_call", { meeting: meeting.code });
   expect(read).not.toContain("Old words.");
   expect(read).toContain("Kept.");
+});
+
+it("keeps one meeting and one link when a save is sent again", async () => {
+  const id = randomUUID();
+  const first = await as(mari).meetings.create({ id, title: "Retro" });
+  const again = await as(mari).meetings.create({ id, title: "Retrospective" });
+  expect(again).toEqual(first);
+  const { recent } = await as(mari).meetings.list();
+  expect(recent.filter((row) => row.title.startsWith("Retro"))).toMatchObject([
+    { id, title: "Retrospective" },
+  ]);
 });

@@ -9,6 +9,7 @@ export type Place = {
   kind: string;
   address: string;
   area: string;
+  postal?: string;
   position: LngLat;
   distance?: number;
 };

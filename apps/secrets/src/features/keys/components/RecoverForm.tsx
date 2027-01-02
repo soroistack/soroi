@@ -6,11 +6,13 @@ import type {
 import { useState } from "react";
 import { Button, TextField } from "@soroi/ui";
 import { useQueryClient } from "@tanstack/react-query";
+import { TRPCClientError } from "@trpc/client";
 import { recoverAccount } from "~/features/keys/account-client";
 import { MasterPasswordField } from "~/features/keys/components/MasterPasswordField";
 import { RecoveryKit } from "~/features/keys/components/RecoveryKit";
 import { forgetSecretKey } from "~/features/keys/device-secret-key";
 import { setUnlocked } from "~/features/keys/keys-store";
+import { accountUrl } from "~/platform/account-links";
 
 export function RecoverForm({
   account,
@@ -23,6 +25,7 @@ export function RecoverForm({
 }) {
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [done, setDone] = useState<{ kit: Kit; keys: AccountKeys } | null>(
     null,
@@ -48,6 +51,7 @@ export function RecoverForm({
       return;
     }
     setError(null);
+    setNeedsSignIn(false);
     setProgress(0);
     try {
       const result = await recoverAccount({
@@ -59,6 +63,13 @@ export function RecoverForm({
       forgetSecretKey(account.accountId);
       setDone(result);
     } catch (cause) {
+      if (
+        cause instanceof TRPCClientError &&
+        cause.data?.code === "UNAUTHORIZED"
+      ) {
+        setNeedsSignIn(true);
+        return;
+      }
       setError(cause instanceof Error ? cause.message : "Recovery failed.");
     } finally {
       setProgress(null);
@@ -99,6 +110,21 @@ export function RecoverForm({
       />
       <MasterPasswordField label="Repeat it" name="repeat" newPassword />
       {error ? <p className="text-danger text-sm">{error}</p> : null}
+      {needsSignIn ? (
+        <p className="text-danger text-sm">
+          <a
+            href={accountUrl(
+              `/reauth?next=${encodeURIComponent(window.location.href)}`,
+            )}
+            target="_blank"
+            rel="noreferrer"
+            className="text-fg underline underline-offset-2"
+          >
+            Confirm that it is you
+          </a>{" "}
+          in a new tab, then press Set new password again.
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button type="submit" variant="primary" loading={progress !== null}>
           {progress === null

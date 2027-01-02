@@ -16,6 +16,8 @@ import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as AppMMeetingIdRouteImport } from './routes/_app.m.$meetingId'
+import { Route as ApiCallsIndexRouteImport } from './routes/api.calls.index'
+import { Route as ApiCallsIdRouteImport } from './routes/api.calls.$id'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const CodeRoute = CodeRouteImport.update({
@@ -52,6 +54,16 @@ const AppMMeetingIdRoute = AppMMeetingIdRouteImport.update({
   path: '/m/$meetingId',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiCallsIndexRoute = ApiCallsIndexRouteImport.update({
+  id: '/api/calls/',
+  path: '/api/calls/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCallsIdRoute = ApiCallsIdRouteImport.update({
+  id: '/api/calls/$id',
+  path: '/api/calls/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -65,7 +77,9 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/m/$meetingId': typeof AppMMeetingIdRoute
+  '/api/calls/$id': typeof ApiCallsIdRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/calls/': typeof ApiCallsIndexRoute
 }
 export interface FileRoutesByTo {
   '/$code': typeof CodeRoute
@@ -74,7 +88,9 @@ export interface FileRoutesByTo {
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
   '/m/$meetingId': typeof AppMMeetingIdRoute
+  '/api/calls/$id': typeof ApiCallsIdRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/calls': typeof ApiCallsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -85,7 +101,9 @@ export interface FileRoutesById {
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
   '/_app/m/$meetingId': typeof AppMMeetingIdRoute
+  '/api/calls/$id': typeof ApiCallsIdRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/calls/': typeof ApiCallsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -96,7 +114,9 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/m/$meetingId'
+    | '/api/calls/$id'
     | '/api/trpc/$'
+    | '/api/calls/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/$code'
@@ -105,7 +125,9 @@ export interface FileRouteTypes {
     | '/auth/$'
     | '/'
     | '/m/$meetingId'
+    | '/api/calls/$id'
     | '/api/trpc/$'
+    | '/api/calls'
   id:
     | '__root__'
     | '/$code'
@@ -115,7 +137,9 @@ export interface FileRouteTypes {
     | '/auth/$'
     | '/_app/'
     | '/_app/m/$meetingId'
+    | '/api/calls/$id'
     | '/api/trpc/$'
+    | '/api/calls/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -124,7 +148,9 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
+  ApiCallsIdRoute: typeof ApiCallsIdRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
+  ApiCallsIndexRoute: typeof ApiCallsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -178,6 +204,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMMeetingIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/calls/': {
+      id: '/api/calls/'
+      path: '/api/calls'
+      fullPath: '/api/calls/'
+      preLoaderRoute: typeof ApiCallsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/calls/$id': {
+      id: '/api/calls/$id'
+      path: '/api/calls/$id'
+      fullPath: '/api/calls/$id'
+      preLoaderRoute: typeof ApiCallsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -206,7 +246,9 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
+  ApiCallsIdRoute: ApiCallsIdRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
+  ApiCallsIndexRoute: ApiCallsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

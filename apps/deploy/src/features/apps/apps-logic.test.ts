@@ -282,7 +282,9 @@ describe("public ports", () => {
     ).toBe(false);
   });
 
-  it("refuses ports the server uses", () => {
+  it("refuses ports the server uses, but lets an app receive mail", () => {
+    expect(parse([{ port: 25, protocol: "tcp" }])).toBe(true);
+    expect(parse([{ port: 22, protocol: "tcp" }])).toBe(false);
     expect(parse([{ port: 443, protocol: "tcp" }])).toBe(false);
     expect(parse([{ port: 15432, protocol: "tcp" }])).toBe(false);
   });

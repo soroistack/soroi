@@ -157,7 +157,13 @@ export const personalRouter = {
       contactIds(ctx.db, ctx.actor),
     ),
     create: personalProcedure
-      .input(z.object({ name: z.string().max(MAX_GROUP_NAME), userIds }))
+      .input(
+        z.object({
+          id: z.uuid().optional(),
+          name: z.string().max(MAX_GROUP_NAME),
+          userIds,
+        }),
+      )
       .mutation(async ({ ctx, input }) => {
         const { id, invited } = await createGroup(ctx.db, ctx.actor, input);
         changed([ctx.actor.userId, ...invited]);

@@ -16,6 +16,9 @@ export const MCP_APPS = [
   "time",
   "chat",
   "support",
+  "mail",
+  "send",
+  "apis",
   "meet",
   "design",
   "translate",
@@ -34,8 +37,9 @@ export type AccessLevel = (typeof ACCESS_LEVELS)[number];
 // What an app may do for an agent that has some access. "off" never reaches an app.
 export type RelayAccess = Exclude<AccessLevel, "off">;
 
-// Access before the person changes anything.
-export const DEFAULT_ACCESS: AccessLevel = "write";
+export function defaultAccess(app: McpAppId): AccessLevel {
+  return app === "mail" ? "off" : "write";
+}
 
 export function isMcpApp(id: string): id is McpAppId {
   return (MCP_APPS as readonly string[]).includes(id);

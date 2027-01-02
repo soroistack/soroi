@@ -62,7 +62,7 @@ export function BubbleActions({
         >
           <SmilePlus className="size-4" />
         </EmojiPopover>
-        {mine ? (
+        {mine && !message.call ? (
           <button
             type="button"
             aria-label="Edit"

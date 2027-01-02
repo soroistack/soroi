@@ -18,6 +18,7 @@ export const Route = createFileRoute("/personal")({
       ),
       queryClient.ensureQueryData(trpc.personal.members.list.queryOptions()),
       queryClient.ensureQueryData(trpc.personal.emojis.list.queryOptions()),
+      queryClient.ensureQueryData(trpc.personal.calls.open.queryOptions()),
       queryClient.ensureQueryData(trpc.personal.waiting.queryOptions()),
       queryClient.ensureQueryData(trpc.personal.requests.list.queryOptions()),
       queryClient.ensureQueryData(trpc.personal.link.mine.queryOptions()),

@@ -17,6 +17,7 @@ All your apps, one login: the same people and workspaces in every app, and ⌘K 
 | `apps/notes` | Soroi Notes | MVP |
 | `apps/issues` | Soroi Issues (was Kanbanana) | first pass |
 | `apps/meet` | Soroi Meet | first pass |
+| `apps/apis` | Soroi APIs | first pass |
 
 ## Packages
 
@@ -25,6 +26,9 @@ All your apps, one login: the same people and workspaces in every app, and ⌘K 
 | `packages/auth` | `@soroi/auth`, login and sign-up for all apps |
 | `packages/suite` | `@soroi/suite`, the app list, URLs and logos |
 | `packages/ui` | `@soroi/ui`, the shared theme, primitives and app header |
+| `packages/laravel-apis` | `soroi/laravel-apis` on Packagist, API docs inside a Laravel or Nova app |
+| `packages/node-apis` | `@soroi/apis` on npm, API docs inside a Node app |
+| `packages/python-apis` | `soroi-apis` on PyPI, API docs inside a Python app |
 
 Each app keeps its own `package.json`, lockfile and README for now. Run commands inside the app folder, for example `cd apps/deploy && pnpm dev`. The old names still appear inside the apps until the rebrand.
 
@@ -50,6 +54,7 @@ Every app runs on `<app>.soroi.localhost:<port>` and shares one session cookie o
 | Notes | http://notes.soroi.localhost:3070 |
 | Issues | http://issues.soroi.localhost:3017 |
 | Meet | http://meet.soroi.localhost:3235 |
+| APIs | http://apis.soroi.localhost:3265 |
 
 Production still runs the old repos (Dokkr, Glance, PlainGit). Nothing here deploys yet.
 
@@ -58,4 +63,6 @@ Production still runs the old repos (Dokkr, Glance, PlainGit). Nothing here depl
 [AGPL-3.0](LICENSE), except the code you put into your own projects, which is MIT:
 
 - `packages/auth`
+- `packages/sdk`
+- `packages/laravel-apis`, `packages/node-apis` and `packages/python-apis`
 - `apps/monitor/sdk` (JavaScript, PHP, Python)

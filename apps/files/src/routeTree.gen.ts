@@ -24,6 +24,8 @@ import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as AppFileFileIdRouteImport } from './routes/_app.file.$fileId'
 import { Route as AppFolderFolderIdRouteImport } from './routes/_app.folder.$folderId'
 import { Route as ApiAttachIdRouteImport } from './routes/api.attach_.$id'
+import { Route as ApiMobileSignOutRouteImport } from './routes/api.mobile.sign-out'
+import { Route as ApiMobileTokenRouteImport } from './routes/api.mobile.token'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const AppRoute = AppRouteImport.update({
@@ -100,6 +102,16 @@ const ApiAttachIdRoute = ApiAttachIdRouteImport.update({
   path: '/api/attach/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMobileSignOutRoute = ApiMobileSignOutRouteImport.update({
+  id: '/api/mobile/sign-out',
+  path: '/api/mobile/sign-out',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileTokenRoute = ApiMobileTokenRouteImport.update({
+  id: '/api/mobile/token',
+  path: '/api/mobile/token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -121,6 +133,8 @@ export interface FileRoutesByFullPath {
   '/file/$fileId': typeof AppFileFileIdRoute
   '/folder/$folderId': typeof AppFolderFolderIdRoute
   '/api/attach/$id': typeof ApiAttachIdRoute
+  '/api/mobile/sign-out': typeof ApiMobileSignOutRoute
+  '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesByTo {
@@ -138,6 +152,8 @@ export interface FileRoutesByTo {
   '/file/$fileId': typeof AppFileFileIdRoute
   '/folder/$folderId': typeof AppFolderFolderIdRoute
   '/api/attach/$id': typeof ApiAttachIdRoute
+  '/api/mobile/sign-out': typeof ApiMobileSignOutRoute
+  '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesById {
@@ -157,6 +173,8 @@ export interface FileRoutesById {
   '/_app/file/$fileId': typeof AppFileFileIdRoute
   '/_app/folder/$folderId': typeof AppFolderFolderIdRoute
   '/api/attach_/$id': typeof ApiAttachIdRoute
+  '/api/mobile/sign-out': typeof ApiMobileSignOutRoute
+  '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRouteTypes {
@@ -176,6 +194,8 @@ export interface FileRouteTypes {
     | '/file/$fileId'
     | '/folder/$folderId'
     | '/api/attach/$id'
+    | '/api/mobile/sign-out'
+    | '/api/mobile/token'
     | '/api/trpc/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -193,6 +213,8 @@ export interface FileRouteTypes {
     | '/file/$fileId'
     | '/folder/$folderId'
     | '/api/attach/$id'
+    | '/api/mobile/sign-out'
+    | '/api/mobile/token'
     | '/api/trpc/$'
   id:
     | '__root__'
@@ -211,6 +233,8 @@ export interface FileRouteTypes {
     | '/_app/file/$fileId'
     | '/_app/folder/$folderId'
     | '/api/attach_/$id'
+    | '/api/mobile/sign-out'
+    | '/api/mobile/token'
     | '/api/trpc/$'
   fileRoutesById: FileRoutesById
 }
@@ -224,6 +248,8 @@ export interface RootRouteChildren {
   AuthSplatRoute: typeof AuthSplatRoute
   STokenRoute: typeof STokenRoute
   ApiAttachIdRoute: typeof ApiAttachIdRoute
+  ApiMobileSignOutRoute: typeof ApiMobileSignOutRoute
+  ApiMobileTokenRoute: typeof ApiMobileTokenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -334,6 +360,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAttachIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mobile/sign-out': {
+      id: '/api/mobile/sign-out'
+      path: '/api/mobile/sign-out'
+      fullPath: '/api/mobile/sign-out'
+      preLoaderRoute: typeof ApiMobileSignOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/token': {
+      id: '/api/mobile/token'
+      path: '/api/mobile/token'
+      fullPath: '/api/mobile/token'
+      preLoaderRoute: typeof ApiMobileTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -374,6 +414,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthSplatRoute: AuthSplatRoute,
   STokenRoute: STokenRoute,
   ApiAttachIdRoute: ApiAttachIdRoute,
+  ApiMobileSignOutRoute: ApiMobileSignOutRoute,
+  ApiMobileTokenRoute: ApiMobileTokenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

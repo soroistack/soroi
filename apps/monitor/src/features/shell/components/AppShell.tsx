@@ -1,5 +1,7 @@
 import { AppHeader, NavLink, NavTab } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
+import { landingShots } from "~/features/landing/landing-shots";
+import { finishIntro } from "~/features/session/finish-intro";
 import { signOut } from "~/features/session/sign-out";
 import { openWorkspace } from "~/features/session/switch-workspace";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
@@ -66,6 +68,11 @@ export function AppShell() {
             : null
         }
         onSignOut={signOut}
+        intro={{
+          firstOpen: viewer?.firstOpen ?? false,
+          shot: landingShots.main,
+          onDone: finishIntro,
+        }}
       />
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <Outlet />

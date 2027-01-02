@@ -240,6 +240,8 @@ function roadLayers(p: Palette): LayerSpecification[] {
   ];
 }
 
+export const FIRST_LABEL_LAYER = "water-name";
+
 function labelLayers(p: Palette): LayerSpecification[] {
   const halo = {
     "text-halo-color": p.halo,
@@ -248,7 +250,7 @@ function labelLayers(p: Palette): LayerSpecification[] {
   };
   return [
     {
-      id: "water-name",
+      id: FIRST_LABEL_LAYER,
       type: "symbol",
       source: "osm",
       "source-layer": "water_name",

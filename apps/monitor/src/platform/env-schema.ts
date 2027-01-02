@@ -27,6 +27,8 @@ export const serverEnvSchema = z.object({
   // Every app runs on a subdomain of this domain and shares the session cookie.
   SOROI_DOMAIN: z.string().default("soroi.localhost"),
   DEV_LOGIN: z.string().optional(),
+  SOROI_SEND_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().default("Soroi Monitor <no-reply@soroi.dev>"),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;

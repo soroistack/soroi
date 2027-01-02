@@ -8,6 +8,7 @@ import { DeployFlow } from "~/features/apps/components/DeployFlow";
 import { DeployTokenReveal } from "~/features/apps/components/DeployTokenReveal";
 import { SourceSwitch } from "~/features/apps/components/SourceSwitch";
 import { OptionTile } from "~/features/servers/components/OptionTile";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
 import { Card } from "~/ui/Card";
@@ -91,7 +92,9 @@ export function DeployMethodTab({ app }: { app: AppDetailData }) {
           title={`Switch to "${method?.title}"`}
           description="Env vars, databases, domains and deploy history stay. Nothing restarts now: the running version serves until the next deploy."
         >
-          <SourceSwitch app={app} onToken={setToken} />
+          <ManagersOnly note="Only owners and admins can switch the deploy method.">
+            <SourceSwitch app={app} onToken={setToken} />
+          </ManagersOnly>
         </Card>
       )}
 

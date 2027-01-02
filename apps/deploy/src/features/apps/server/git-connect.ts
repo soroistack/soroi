@@ -6,6 +6,9 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod/v4";
 import { App, GitConnection } from "~/features/apps/server/schema";
 import { recordEvent } from "~/features/audit/server/service";
+import { MANAGERS_ONLY } from "~/features/workspaces/member-access";
+import { resolveWorkspace } from "~/features/workspaces/server/service";
+import { canManageWorkspace } from "~/features/workspaces/workspaces";
 
 // The connect flows leave Dokkr and come back. The state ties the return to the workspace and
 // person who started it, and expires.
@@ -89,6 +92,11 @@ export type ConnectResult =
     }
   | { ok: false; reason: string };
 
+async function mayConnect(db: DbOrTx, state: ConnectState) {
+  const access = await resolveWorkspace(db, state.u, state.w);
+  return access !== null && canManageWorkspace(access.role);
+}
+
 async function audit(
   db: DbOrTx,
   input: {
@@ -144,6 +152,9 @@ export async function completeGithubInstall(
       reason:
         "The link expired or belongs to another person. Start again from Soroi Deploy.",
     };
+  }
+  if (!(await mayConnect(db, state))) {
+    return { ok: false, reason: MANAGERS_ONLY };
   }
   if (!input.installationId || !/^\d{1,20}$/.test(input.installationId)) {
     return { ok: false, reason: "GitHub sent no installation." };
@@ -265,6 +276,9 @@ export async function completeGitlabOauth(
       reason:
         "The link expired or belongs to another person. Start again from Soroi Deploy.",
     };
+  }
+  if (!(await mayConnect(db, state))) {
+    return { ok: false, reason: MANAGERS_ONLY };
   }
   if (!input.code) return { ok: false, reason: "GitLab did not grant access." };
   let tokens;

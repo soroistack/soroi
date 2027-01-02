@@ -51,6 +51,14 @@ export const verifyTwoFactor = createServerFn({ method: "POST" })
   .validator((data: { code: string }) => data)
   .handler(({ data }) => auth.twoFactor.verify({ code: data.code }));
 
+export const startEnrolment = createServerFn({ method: "POST" }).handler(() =>
+  auth.twoFactor.startEnrolment(),
+);
+
+export const finishEnrolment = createServerFn({ method: "POST" })
+  .validator((data: { code: string }) => data)
+  .handler(({ data }) => auth.twoFactor.finishEnrolment({ code: data.code }));
+
 export const signUp = createServerFn({ method: "POST" })
   .validator((data: Credentials & { name?: string }) => data)
   .handler(({ data }) => auth.password.signUp(data));

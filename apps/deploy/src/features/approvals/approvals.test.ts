@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   describePlanActor,
   describeReview,
+  formatCountdown,
   formatPlanCost,
   groupPendingPlans,
   isAgentActor,
-  splitForBatchApprove,
+  withRunningPlans,
 } from "~/features/approvals/approvals";
 
 const agent: Actor = {
@@ -19,13 +20,8 @@ const agent: Actor = {
 const otherAgent: Actor = { ...agent, tokenId: "grant-2" };
 const person: Actor = { type: "user", userId: "u1" };
 
-function plan(
-  id: string,
-  operation: string,
-  actor: StoredActor,
-  destructive = false,
-) {
-  return { id, operation, actor, destructive };
+function plan(id: string, operation: string, actor: StoredActor) {
+  return { id, operation, actor };
 }
 
 describe("batch approvals", () => {
@@ -46,13 +42,15 @@ describe("batch approvals", () => {
     ]);
   });
 
-  it("leaves destructive plans out of a batch approve", () => {
-    const { approvable, destructive } = splitForBatchApprove([
-      plan("1", "app.deploy", agent),
-      plan("2", "app.delete", agent, true),
-    ]);
-    expect(approvable.map((p) => p.id)).toEqual(["1"]);
-    expect(destructive.map((p) => p.id)).toEqual(["2"]);
+  it("keeps a plan that still runs in its place after it left the waiting list", () => {
+    const at = (id: string, minute: number) => ({
+      id,
+      createdAt: new Date(Date.UTC(2026, 11, 29, 12, minute)),
+    });
+    const running = [at("2", 2), at("1", 1)];
+    expect(
+      withRunningPlans([at("3", 3), at("1", 1)], running).map((p) => p.id),
+    ).toEqual(["1", "2", "3"]);
   });
 });
 
@@ -65,6 +63,10 @@ describe("describePlanActor", () => {
       "Cursor via MCP",
     );
     expect(describePlanActor(otherAgent, {})).toBe("An agent via MCP");
+  });
+
+  it("names the person who asked", () => {
+    expect(describePlanActor(person, {}, "Jaan Kask")).toBe("Jaan Kask");
   });
 });
 
@@ -119,5 +121,12 @@ describe("formatPlanCost", () => {
     expect(
       formatPlanCost({ monthlyCents: 500, billedSeparately: true }),
     ).toMatch(/\/month \+ billed separately$/);
+  });
+});
+
+describe("formatCountdown", () => {
+  it("shows hours for a request that waits a day", () => {
+    expect(formatCountdown(24 * 60 * 60 * 1000 - 1)).toBe("23 h 59 min");
+    expect(formatCountdown(12 * 60 * 1000 + 4000)).toBe("12:04");
   });
 });

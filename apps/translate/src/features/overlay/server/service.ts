@@ -4,7 +4,8 @@ import { and, eq, gt } from "drizzle-orm";
 import { hashToken } from "~/features/api-tokens/server/service";
 import { OVERLAY_GRANT_HOURS } from "~/features/overlay/overlay";
 import { overlayGrant } from "~/features/overlay/server/schema";
-import { authUser as user } from "~/platform/auth-tables";
+import { project } from "~/features/projects/server/schema";
+import { authMember, authUser as user } from "~/platform/auth-tables";
 
 const TOKEN_PREFIX = "cdo_";
 
@@ -52,6 +53,14 @@ export async function authenticateOverlay(
     })
     .from(overlayGrant)
     .innerJoin(user, eq(user.id, overlayGrant.userId))
+    .innerJoin(project, eq(project.id, overlayGrant.projectId))
+    .innerJoin(
+      authMember,
+      and(
+        eq(authMember.workspaceId, project.workspaceId),
+        eq(authMember.userId, overlayGrant.userId),
+      ),
+    )
     .where(
       and(
         eq(overlayGrant.tokenHash, hashToken(token)),

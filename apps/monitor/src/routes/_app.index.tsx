@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_app/")({
   head: ({ match }) => {
     if (match.context.viewer)
       return {
-        meta: [{ title: "Latest errors and bug reports · Soroi Monitor" }],
+        meta: [{ title: "Latest errors · Soroi Monitor" }],
       };
     const { meta, links } = landingHead("monitor", SOROI_DOMAIN, landingShots);
     return { meta, links: [...links, { rel: "stylesheet", href: landingCss }] };

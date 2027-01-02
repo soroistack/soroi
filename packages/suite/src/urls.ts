@@ -1,5 +1,5 @@
 import type { SuiteAppId } from "./apps";
-import { suiteApp } from "./apps";
+import { desktopId, suiteApp } from "./apps";
 
 export const SITE_DEV_PORT = 3080;
 
@@ -9,9 +9,12 @@ export const DESKTOP_URL = "https://desktop.soroi.dev";
 // Soroi's own public status page in Soroi Monitor.
 export const STATUS_URL = "https://status.soroi.dev/soroi";
 
+// The one MCP server of every Soroi app.
+export const MCP_URL = "https://account.soroi.dev/mcp";
+
 /** The page of an app's desktop version on the Soroi Desktop site. */
-export function desktopAppUrl(id: SuiteAppId): string {
-  return `${DESKTOP_URL}/${id}`;
+export function desktopPackageUrl(desktopPackage: string): string {
+  return `${DESKTOP_URL}/${desktopId(desktopPackage)}`;
 }
 
 export function isLocal(domain: string) {
@@ -35,7 +38,7 @@ export function siteUrl(domain: string, path = "/"): string {
 export function suiteOrigins(domain: string): string[] {
   return [
     new URL(siteUrl(domain)).origin,
-    ...(["account", "git", "deploy", "monitor", "analytics", "translate", "secrets", "design", "notes", "issues", "posts", "calendar", "docs", "files", "pdf", "sheets", "photos", "split", "map", "time", "chat", "support", "meet"] as const).map(
+    ...(["account", "git", "deploy", "monitor", "analytics", "translate", "secrets", "design", "notes", "issues", "posts", "calendar", "docs", "files", "pdf", "sheets", "photos", "split", "map", "time", "chat", "support", "mail", "send", "apis", "meet"] as const).map(
       (id) => new URL(appUrl(id, domain)).origin,
     ),
   ];

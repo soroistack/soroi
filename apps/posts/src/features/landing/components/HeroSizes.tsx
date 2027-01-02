@@ -1,85 +1,55 @@
-import type { Channel } from "~/features/export/formats";
-import { Button, cn } from "@soroi/ui";
-import { Download } from "lucide-react";
+import type { HeroScene } from "~/features/landing/hero-script";
+import { FileArchive } from "lucide-react";
 import { PostCanvas } from "~/features/designs/components/PostCanvas";
-import { CHANNELS, FORMATS } from "~/features/export/formats";
+import { FORMATS } from "~/features/export/formats";
 import {
   BRAND,
   bunCopies,
   bunDesign,
   pagarTamm,
 } from "~/features/landing/demo-posts";
+import { ZIP_NAME } from "~/features/landing/use-bun-zip";
 
-const channels = Object.keys(CHANNELS) as Channel[];
+const rows = [FORMATS.slice(0, 5), FORMATS.slice(5, 9), FORMATS.slice(9)];
 
-// Every export size of the bun post, by channel. The first `count` of them are out, and they
-// show the elements that are in place on the canvas.
-export function HeroSizes({
-  count,
-  placed,
-  pressed,
-  busy,
-  onDownload,
-}: {
-  count: number;
-  placed: string[];
-  pressed: boolean;
-  busy: boolean;
-  onDownload: () => void;
-}) {
-  const spec = {
-    ...bunDesign,
-    nodes: bunDesign.nodes.map((node) => ({
-      ...node,
-      hidden: !placed.includes(node.id),
-    })),
-  };
+export function HeroSizes({ scene }: { scene: HeroScene }) {
   return (
-    <div className="design-card bg-surface flex flex-col gap-6 p-4 sm:p-6">
-      <div className="posts-channels">
-        {channels.map((channel) => (
-          <section key={channel} className="flex min-w-0 flex-col gap-3">
-            <h2 className="text-sm font-semibold">{CHANNELS[channel]}</h2>
-            <ul className="posts-sizes">
-              {FORMATS.filter((format) => format.channel === channel).map(
-                (format) => (
-                  <li
-                    key={format.id}
-                    data-out={FORMATS.indexOf(format) < count || undefined}
-                    data-long={format.width / format.height > 3 || undefined}
-                    className="posts-size flex flex-col gap-1.5"
-                    style={{ flexGrow: format.width / format.height }}
-                  >
-                    <PostCanvas
-                      spec={spec}
-                      copy={bunCopies[0]!}
-                      brand={BRAND}
-                      language={pagarTamm}
-                      width={format.width}
-                      height={format.height}
-                      formatId={format.id}
-                    />
-                    <span className="text-fg-subtle text-2xs whitespace-nowrap tabular-nums max-sm:hidden">
-                      {format.width}×{format.height}
-                    </span>
-                  </li>
-                ),
-              )}
-            </ul>
-          </section>
-        ))}
-      </div>
-      <span data-link="zip" data-exit="down" className="self-end">
-        <Button
-          variant="primary"
-          loading={busy}
-          onClick={onDownload}
-          className={cn("posts-download", pressed && "posts-pressed")}
-        >
-          <Download />
-          Download all ({FORMATS.length} PNG, zip)
-        </Button>
-      </span>
+    <div
+      data-sheet="sizes"
+      data-out={scene.sizes > 0 || undefined}
+      className="posts-all design-card bg-surface"
+    >
+      {rows.map((row) => (
+        <div key={row[0]!.id} className="flex items-center gap-2">
+          {row.map((format) => (
+            <span
+              key={format.id}
+              data-out={FORMATS.indexOf(format) < scene.sizes || undefined}
+              className="posts-size"
+              style={{ flexGrow: format.width / format.height }}
+            >
+              <PostCanvas
+                spec={bunDesign}
+                copy={bunCopies[0]!}
+                brand={BRAND}
+                language={pagarTamm}
+                width={format.width}
+                height={format.height}
+                formatId={format.id}
+              />
+            </span>
+          ))}
+          {row === rows.at(-1) ? (
+            <span
+              data-out={scene.zipped || undefined}
+              className="posts-size posts-zip bg-accent text-accent-ink rounded-control text-caption font-medium"
+            >
+              <FileArchive className="size-4 shrink-0" />
+              {ZIP_NAME}
+            </span>
+          ) : null}
+        </div>
+      ))}
     </div>
   );
 }

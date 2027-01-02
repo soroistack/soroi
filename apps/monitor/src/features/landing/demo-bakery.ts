@@ -1,7 +1,5 @@
 import type { ExceptionInfo } from "~/features/events/event-types";
 import type { DayBar } from "~/features/history/days";
-import type { IncidentStatus } from "~/features/incidents/statuses";
-import type { PublicIncident } from "~/features/public/server/service";
 import { addDays } from "~/features/history/days";
 import { fromLocalInput } from "~/features/time/format";
 
@@ -25,32 +23,6 @@ export function onTheDay(clock: string, zone: string, seconds = 0) {
   return new Date(start.getTime() + (minutes(clock) * 60 + seconds) * 1000);
 }
 
-type Answer = { ms: number; ok: boolean; seconds: number };
-
-const FAST = [214, 198, 221, 207, 203, 211];
-
-// Every minute while the page answers, every 30 seconds while it fails.
-function answers(): Answer[] {
-  const list: Answer[] = [];
-  let at = minutes("13:54") * 60;
-  while (at <= minutes("14:22") * 60) {
-    const ok = at < minutes("14:02") * 60 || at >= minutes("14:21") * 60;
-    list.push({
-      seconds: at,
-      ok,
-      ms: ok ? FAST[list.length % FAST.length]! : 38,
-    });
-    at += ok ? 60 : 30;
-  }
-  return list;
-}
-
-const dayAnswers = answers();
-
-export const checksUntil = (clock: string, seconds = 0) =>
-  dayAnswers.filter((item) => item.seconds <= minutes(clock) * 60 + seconds)
-    .length;
-
 export function checkRow(
   id: number,
   checkedAt: Date,
@@ -66,17 +38,6 @@ export function checkRow(
     responseMs,
     error: null,
   };
-}
-
-// The newest checks first, like in the app.
-export function lastChecks(count: number, zone: string, shown: number) {
-  return dayAnswers
-    .slice(0, count)
-    .map(({ seconds, ok, ms }, id) =>
-      checkRow(id, onTheDay("00:00", zone, seconds), ok ? "up" : "fail", ms),
-    )
-    .slice(-shown)
-    .reverse();
 }
 
 export const issue = {
@@ -164,51 +125,16 @@ export const exception: ExceptionInfo = {
 
 export const incidentTitle = "The order page does not open";
 
-const UPDATES: { status: IncidentStatus; clock: string; body: string }[] = [
-  {
-    status: "investigating",
-    clock: "14:05",
-    body: "You cannot order cakes right now. We are looking for the reason.",
-  },
-  {
-    status: "identified",
-    clock: "14:12",
-    body: "The rhubarb cake left the menu, and the order page still looks for it. We are taking it off.",
-  },
-  {
-    status: "resolved",
-    clock: "14:21",
-    body: "You can order again. Sorry about the wait.",
-  },
-];
-
-// The incident of the status page after its first updates.
-export function incidentAfter(count: number, zone: string): PublicIncident {
-  const updates = UPDATES.slice(0, count).map((update) => ({
-    id: update.status,
-    status: update.status,
-    body: update.body,
-    createdAt: onTheDay(update.clock, zone),
-  }));
-  const status = UPDATES[count - 1]?.status ?? "investigating";
-  return {
-    id: "order-page",
-    kind: "incident",
-    title: incidentTitle,
-    impact: "down",
-    status,
-    startsAt: onTheDay("14:05", zone),
-    endsAt: null,
-    resolvedAt: status === "resolved" ? onTheDay("14:21", zone) : null,
-    hasPostmortem: false,
-    affected: [ORDER_PAGE],
-    updates: updates.reverse(),
-  };
-}
+export const firstUpdate = (zone: string) => ({
+  id: "first",
+  status: "investigating" as const,
+  body: "You cannot order cakes right now. We are looking for the reason.",
+  createdAt: onTheDay("14:05", zone),
+});
 
 const BAD_DAY = "2026-06-27";
 const CHECKS_PER_DAY = 1440;
-const FAILED = dayAnswers.filter((item) => !item.ok).length;
+const FAILED = 38;
 // 19 minutes of checks every 30 seconds instead of every minute.
 const BAD_DAY_CHECKS = CHECKS_PER_DAY + FAILED / 2;
 

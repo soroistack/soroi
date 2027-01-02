@@ -12,6 +12,7 @@ import {
 import { backupAccountPurgeJob } from "~/features/backup-boxes/server/backup-box-jobs";
 import { mirrorSyncJob } from "~/features/cloud-resources/server/mirror-sync-job";
 import {
+  databaseBackupJob,
   databaseHealthJob,
   databaseReaperJob,
   databaseTestRestoreJob,
@@ -35,6 +36,7 @@ export const backgroundJobs: BackgroundJob[] = [
   appMovesJob,
   appUptimeCheckJob,
   backupAccountPurgeJob,
+  databaseBackupJob,
   databaseHealthJob,
   databaseReaperJob,
   databaseTestRestoreJob,

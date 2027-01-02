@@ -7,6 +7,7 @@ import { DOMAIN_STATUS_VIEW } from "~/features/apps/components/app-status";
 import { DnsInstructions } from "~/features/apps/components/DnsInstructions";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Card } from "~/ui/Card";
@@ -118,36 +119,38 @@ export function DomainsTab({ app }: { app: AppDetailData }) {
         )}
       </Card>
 
-      <Card title="Add a domain">
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setShowErrors(true);
-            if (!parsed.success) return;
-            void add.start({
-              operation: "app.add_domain",
-              input: { appId: app.id, domain: parsed.data, dns: "external" },
-            });
-          }}
-        >
-          <Field label="Domain" error={showErrors ? error : undefined}>
-            <Input
-              mono
-              placeholder="shop.example.com"
-              value={domain}
-              onChange={(event) => setDomain(event.target.value)}
-            />
-          </Field>
-          <p className="text-fg-subtle text-[0.8125rem]">
-            Your DNS stays where it is. After you add the domain, Soroi Deploy
-            shows the A record to set at your DNS host and checks it.
-          </p>
-          <Button type="submit" variant="primary" loading={add.planning}>
-            Add domain
-          </Button>
-        </form>
-      </Card>
+      <ManagersOnly note="Only owners and admins can add domains.">
+        <Card title="Add a domain">
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setShowErrors(true);
+              if (!parsed.success) return;
+              void add.start({
+                operation: "app.add_domain",
+                input: { appId: app.id, domain: parsed.data, dns: "external" },
+              });
+            }}
+          >
+            <Field label="Domain" error={showErrors ? error : undefined}>
+              <Input
+                mono
+                placeholder="shop.example.com"
+                value={domain}
+                onChange={(event) => setDomain(event.target.value)}
+              />
+            </Field>
+            <p className="text-fg-subtle text-[0.8125rem]">
+              Your DNS stays where it is. After you add the domain, Soroi Deploy
+              shows the A record to set at your DNS host and checks it.
+            </p>
+            <Button type="submit" variant="primary" loading={add.planning}>
+              Add domain
+            </Button>
+          </form>
+        </Card>
+      </ManagersOnly>
       <PlanConfirmDialog change={add} confirmLabel="Add domain" />
       <PlanConfirmDialog change={remove} confirmLabel="Remove domain" />
     </div>

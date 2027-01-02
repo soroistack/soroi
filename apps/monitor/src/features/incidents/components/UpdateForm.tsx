@@ -1,7 +1,7 @@
 import type { FormEvent } from "react";
 import type { AnyStatus, IncidentKind } from "~/features/incidents/statuses";
 import { useState } from "react";
-import { Button, inputClasses } from "@soroi/ui";
+import { Button, inputClasses, useRetryId } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { STATUS_LABELS, statusesOf } from "~/features/incidents/statuses";
@@ -18,6 +18,7 @@ export function UpdateForm({
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const retry = useRetryId();
   const [next, setNext] = useState<AnyStatus>(status);
   const [body, setBody] = useState("");
   const post = useMutation(
@@ -25,6 +26,7 @@ export function UpdateForm({
       onError: (error) => toast.error(error.message),
       onSuccess: async () => {
         setBody("");
+        retry.saved();
         await queryClient.invalidateQueries({
           queryKey: trpc.incidents.pathKey(),
         });
@@ -37,7 +39,12 @@ export function UpdateForm({
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    post.mutate({ id: incidentId, status: next, body });
+    post.mutate({
+      id: incidentId,
+      updateId: retry.idFor([next, body]),
+      status: next,
+      body,
+    });
   }
 
   return (

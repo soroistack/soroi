@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { MessageCircle, X } from "lucide-react";
 import { ChatWindow } from "~/features/landing/components/ChatWindow";
-import { SaunaNight } from "~/features/landing/components/SaunaNight";
+import { SaunaShore } from "~/features/landing/components/SaunaShore";
 import { useDemo } from "~/features/landing/use-demo";
 import { useMembers } from "~/features/members/components/use-members";
 import { useTRPC } from "~/platform/trpc-client";
@@ -46,7 +46,7 @@ export function ChatDemo() {
 
   return (
     <div className="rounded-panel relative h-140 overflow-hidden">
-      <SaunaNight />
+      <SaunaShore />
       {open ? (
         <div className="support-pop absolute inset-x-3 top-32 bottom-22 ml-auto max-w-95 sm:right-5">
           <ChatWindow

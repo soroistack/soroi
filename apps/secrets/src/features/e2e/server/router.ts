@@ -1,3 +1,4 @@
+import { RECENT_MS } from "@soroi/auth";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod/v4";
@@ -12,6 +13,7 @@ import {
   accessibleVaults,
   vaultAccess,
 } from "~/features/e2e/server/vault-access";
+import { auth } from "~/platform/auth";
 import {
   device,
   e2eAccount,
@@ -118,6 +120,14 @@ export const e2eRouter = createTRPCRouter({
     updateKeyset: e2eProcedure
       .input(z.object({ keyset: symBox, recoveryKeyset: symBox.optional() }))
       .mutation(async ({ ctx, input }) => {
+        const current = await auth.session();
+        const signedInAt = current?.reauthAt ?? current?.session.createdAt;
+        if (!signedInAt || Date.now() - signedInAt.getTime() > RECENT_MS) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "Sign in again to change your master password.",
+          });
+        }
         await ctx.db
           .update(e2eAccount)
           .set({ ...input, updatedAt: new Date() })

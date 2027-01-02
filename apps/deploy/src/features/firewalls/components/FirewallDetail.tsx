@@ -17,6 +17,7 @@ import { RenameDialog } from "~/features/networks/components/RenameDialog";
 import { serverDotStatus } from "~/features/networks/server-status";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
 import { Button } from "~/ui/Button";
@@ -41,6 +42,7 @@ function sameRules(a: RuleDraft[], b: RuleDraft[]) {
 export function FirewallDetail({ firewallId }: { firewallId: string }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const canManage = useCanManage();
   const navigate = useNavigate();
   const { data: firewall } = useSuspenseQuery(
     trpc.firewalls.get.queryOptions({ firewallId }),
@@ -68,6 +70,8 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
     },
   });
 
+  // New rules on a server are a destructive change, so a member can ask for them.
+  const mayEditRules = canManage || firewall.servers.length > 0;
   const dirty = !sameRules(drafts, saved);
   const draftError = firstDraftError(drafts);
 
@@ -79,16 +83,18 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
         meta={`Protects ${firewall.servers.length} ${firewall.servers.length === 1 ? "server" : "servers"}`}
         actions={
           <>
-            <RenameDialog
-              noun="firewall"
-              currentName={firewall.name}
-              onRename={(name) =>
-                change.start({
-                  operation: "firewall.rename",
-                  input: { firewallId, name },
-                })
-              }
-            />
+            {canManage ? (
+              <RenameDialog
+                noun="firewall"
+                currentName={firewall.name}
+                onRename={(name) =>
+                  change.start({
+                    operation: "firewall.rename",
+                    input: { firewallId, name },
+                  })
+                }
+              />
+            ) : null}
             <Button
               variant="danger"
               disabled={change.planning}
@@ -124,32 +130,36 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
                 Discard changes
               </Button>
             ) : null}
-            <Button
-              size="sm"
-              variant="primary"
-              disabled={!dirty}
-              loading={change.planning}
-              onClick={() => {
-                setTouched(true);
-                if (draftError) return;
-                void change.start({
-                  operation: "firewall.setRules",
-                  input: { firewallId, rules: drafts.map(draftToRule) },
-                });
-              }}
-            >
-              Save rules
-            </Button>
+            {mayEditRules ? (
+              <Button
+                size="sm"
+                variant="primary"
+                disabled={!dirty}
+                loading={change.planning}
+                onClick={() => {
+                  setTouched(true);
+                  if (draftError) return;
+                  void change.start({
+                    operation: "firewall.setRules",
+                    input: { firewallId, rules: drafts.map(draftToRule) },
+                  });
+                }}
+              >
+                Save rules
+              </Button>
+            ) : null}
           </div>
         </div>
-        <RuleEditor
-          rules={drafts}
-          onChange={(next) => {
-            setDrafts(next);
-            setTouched(true);
-          }}
-          showErrors={touched}
-        />
+        <fieldset disabled={!mayEditRules}>
+          <RuleEditor
+            rules={drafts}
+            onChange={(next) => {
+              setDrafts(next);
+              setTouched(true);
+            }}
+            showErrors={touched}
+          />
+        </fieldset>
       </GlassPanel>
 
       <section
@@ -163,15 +173,17 @@ export function FirewallDetail({ firewallId }: { firewallId: string }) {
           >
             Applied to
           </h2>
-          <ApplyFirewallDialog
-            candidates={firewall.candidates}
-            onApply={(serverIds) =>
-              change.start({
-                operation: "firewall.apply",
-                input: { firewallId, serverIds },
-              })
-            }
-          />
+          {canManage ? (
+            <ApplyFirewallDialog
+              candidates={firewall.candidates}
+              onApply={(serverIds) =>
+                change.start({
+                  operation: "firewall.apply",
+                  input: { firewallId, serverIds },
+                })
+              }
+            />
+          ) : null}
         </div>
         <GlassPanel>
           <ul className="divide-line divide-y">

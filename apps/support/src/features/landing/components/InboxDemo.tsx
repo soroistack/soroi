@@ -23,7 +23,7 @@ export function InboxDemo() {
   );
   return (
     <div className="bg-surface rounded-panel overflow-hidden">
-      <ul className="bg-raised/50 flex h-68 flex-col gap-0.5 overflow-y-auto p-2">
+      <ul className="bg-raised/50 flex h-72 flex-col gap-0.5 overflow-y-auto p-2">
         {rows.map((item) => (
           <li key={item.id}>
             <button

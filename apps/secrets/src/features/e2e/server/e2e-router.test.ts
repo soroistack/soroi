@@ -36,6 +36,8 @@ const signedIn = vi.hoisted(() => ({
   workspaceId: "",
   // The public id of the API token, when a device calls. Null for a browser session.
   tokenId: null as null | string,
+  reauthAt: new Date(),
+  tokenCreatedAt: new Date(),
 }));
 
 vi.mock("~/platform/auth", () => ({
@@ -45,8 +47,13 @@ vi.mock("~/platform/auth", () => ({
       signedIn.user && {
         user: signedIn.user,
         session: signedIn.tokenId
-          ? { id: signedIn.tokenId, method: "token" }
-          : { id: "browser", method: "cookie" },
+          ? {
+              id: signedIn.tokenId,
+              method: "token",
+              createdAt: signedIn.tokenCreatedAt,
+            }
+          : { id: "browser", method: "cookie", createdAt: new Date() },
+        ...(signedIn.tokenId ? {} : { reauthAt: signedIn.reauthAt }),
       },
     tokens: { revoke: vi.fn(async () => ({ ok: true })) },
     workspaces: {
@@ -386,11 +393,34 @@ test("a new device gets the secret key from a trusted one, and a removed device 
   await expect(
     as(ann, "bbbbbbbbbbbbbbbb").e2e.sync.pull({}),
   ).rejects.toThrow("This device was removed");
+  await expect(as(ann, "bbbbbbbbbbbbbbbb").projects.list()).rejects.toThrow(
+    "This device was removed",
+  );
   expect(
     (await as(ann, "aaaaaaaaaaaaaaaa").e2e.devices.list()).devices.map(
       (row) => row.name,
     ),
   ).toEqual(["Ann's phone"]);
+});
+
+test("a new keyset needs a recent sign-in, from a browser or a new token", async () => {
+  const keyset = sealKeyset(newKey(), keys[ben]!, ben);
+  const old = new Date(Date.now() - 16 * 60_000);
+  signedIn.reauthAt = old;
+  signedIn.tokenCreatedAt = old;
+  await expect(as(ben).e2e.account.updateKeyset({ keyset })).rejects.toThrow(
+    "Sign in again",
+  );
+  await expect(
+    as(ben, "dddddddddddddddd").e2e.account.updateKeyset({ keyset }),
+  ).rejects.toThrow("Sign in again");
+  expect((await as(ben).e2e.account.get())?.keyset).not.toBe(keyset);
+
+  signedIn.tokenCreatedAt = new Date();
+  await as(ben, "dddddddddddddddd").e2e.account.updateKeyset({ keyset });
+  expect((await as(ben).e2e.account.get())?.keyset).toBe(keyset);
+  signedIn.reauthAt = new Date();
+  await as(ben).e2e.account.updateKeyset({ keyset });
 });
 
 test("a vault from before ML-KEM gets a hybrid key copy, only for the person who asks", async () => {

@@ -9,6 +9,7 @@ import {
   DATA_COPY_MAX_BYTES,
   dataCopyKey,
   dokkrCopyKey,
+  managedCopyKey,
   nightStart,
 } from "~/features/offsite-backups/offsite-backups";
 
@@ -31,6 +32,9 @@ describe("locked copy schedule", () => {
       "postgres/s1/shop/2030-01-15T0130.dump.gpg",
     );
     expect(dokkrCopyKey(now)).toBe("dokkr/2030-01-15T0130.dump.gpg");
+    expect(managedCopyKey("d1", now)).toBe(
+      "databases/d1/2030-01-15T0130.sql.gpg",
+    );
     expect(dataCopyKey("s1", "errors", now)).toBe(
       "data/s1/errors/2030-01-15T0130.tar.gpg",
     );

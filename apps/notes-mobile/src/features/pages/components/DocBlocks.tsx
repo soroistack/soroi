@@ -5,6 +5,7 @@ import { DocInline } from "~/features/pages/components/DocInline";
 import { imageUri } from "~/features/store/images";
 import { currentAccount } from "~/features/sync/sync-state";
 import { fonts, radius, useColors } from "~/features/theme/theme";
+import { Icon } from "~/features/ui/components/Icon";
 
 type Props = { blocks: DocNode[] | undefined; titles: Map<string, string> };
 
@@ -60,6 +61,33 @@ export function DocBlocks({ blocks, titles }: Props) {
                     </View>
                   </View>
                 ))}
+              </View>
+            );
+          case "taskList":
+            return (
+              <View key={i} style={styles.list}>
+                {(block.content ?? []).map((item, n) => {
+                  const checked = item.attrs?.checked === true;
+                  return (
+                    <View
+                      key={n}
+                      style={styles.item}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked, disabled: true }}
+                    >
+                      <View style={styles.box}>
+                        <Icon
+                          name={checked ? "boxTicked" : "box"}
+                          color={checked ? colors.accent : colors.fgSubtle}
+                          size={20}
+                        />
+                      </View>
+                      <View style={styles.itemBody}>
+                        <DocBlocks blocks={item.content} titles={titles} />
+                      </View>
+                    </View>
+                  );
+                })}
               </View>
             );
           case "blockquote":
@@ -124,6 +152,7 @@ const styles = StyleSheet.create({
   list: { gap: 4 },
   item: { flexDirection: "row", gap: 8 },
   marker: { minWidth: 18 },
+  box: { height: 26, justifyContent: "center" },
   itemBody: { flex: 1, gap: 4 },
   quote: { borderLeftWidth: 3, paddingLeft: 12, gap: 6 },
   code: {

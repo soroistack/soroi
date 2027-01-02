@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -22,33 +23,33 @@ export function Landing() {
     <TrailLanding app="monitor" domain={SOROI_DOMAIN} signInHref={signInHref}>
       <HeroDemo signInHref={signInHref} />
       <TrailSections>
-        <p id="phone" className="trail-statement font-display font-medium">
-          A customer calls and says that the page does not open. Monitor knows{" "}
-          <TrailLink to="since">since when</TrailLink>
+        <p id="inbox" className="trail-statement font-display font-medium">
+          One mistake breaks the page for everybody. In your inbox it is one
+          error, and it opens on <TrailLink to="line">one line</TrailLink>
         </p>
-        <TrailPage
-          id="since"
-          title="Since 14:02"
-          sheet={MonitorSheet}
-          back={{ id: "phone", label: "Last check: the phone call" }}
-          side="left"
-          text="Monitor opens your address as often as every minute and writes down the answer. Here you decide how the page answers."
-          next={
-            <>
-              From outside it only says 500. Inside, it is{" "}
-              <TrailLink to="line">one line</TrailLink>
-            </>
-          }
-        >
-          <ChecksDemo />
-        </TrailPage>
         <TrailPage
           id="line"
           title="One line"
           sheet={MonitorSheet}
-          back={{ id: "since", label: "Last check: Since 14:02" }}
-          side="right"
+          back={{ id: "inbox", label: "Last check: the inbox" }}
+          side="left"
           text="A small SDK in your app sends every error with its code. Your own lines come first, the library calls fold away. Copy it all as a prompt for your AI agent, or fix it yourself."
+          next={
+            <>
+              The error came from a visitor. Monitor saw the page fail too,{" "}
+              <TrailLink to="since">since 14:02</TrailLink>
+            </>
+          }
+        >
+          <IssueDemo />
+        </TrailPage>
+        <TrailPage
+          id="since"
+          title="Since 14:02"
+          sheet={MonitorSheet}
+          back={{ id: "line", label: "Last check: One line" }}
+          side="right"
+          text="Give Monitor an address. It opens it as often as every minute and writes down the answer. Here you decide how the page answers."
           next={
             <>
               While you fix it, your customers want{" "}
@@ -56,18 +57,18 @@ export function Landing() {
             </>
           }
         >
-          <IssueDemo />
+          <ChecksDemo />
         </TrailPage>
         <TrailPage
           id="word"
           title="A word from you"
           sheet={MonitorSheet}
-          back={{ id: "line", label: "Last check: One line" }}
+          back={{ id: "since", label: "Last check: Since 14:02" }}
           side="left"
           text="Open an incident and write what you know. It shows on your public status page, and everyone who asks gets the same link. Post one here."
           next={
             <>
-              That was one page on one day. The rest is on{" "}
+              That was one error on one page. The rest is on{" "}
               <TrailLink to="app">one screen</TrailLink>
             </>
           }
@@ -89,19 +90,23 @@ export function Landing() {
               One screen
             </h2>
             <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
-              Every site with 90 days of history, next to the errors of every
-              app. SDKs for JavaScript, PHP, Python and Rust, and one JSON
-              request from anything else. Your own AI agent can read it all,
-              post the updates and draft the postmortem over MCP. What is new is
-              under <TrailLink to="changes">Changes</TrailLink>
+              Every site with 90 days of history, and the errors of every app
+              one tab away. SDKs for JavaScript, PHP, Python and Rust, and one
+              JSON request from anything else. The fix can come from{" "}
+              <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent
+          back="Last check: One screen"
+          side="left"
+          sheet={MonitorSheet}
+        />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={MonitorSheet}
-          back={{ id: "app", label: "Last check: One screen" }}
+          back={{ id: "mcp", label: "Last check: Your AI agent" }}
           side="right"
           text="What is new in Monitor, latest first."
           next={

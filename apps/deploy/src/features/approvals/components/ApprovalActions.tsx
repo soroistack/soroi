@@ -1,9 +1,21 @@
-import type { Plan } from "~/features/operations/operations";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import type { WaitingPlan } from "~/features/approvals/approvals";
+import { useState } from "react";
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
+import {
+  backFromReauth,
+  needsReauth,
+} from "~/features/accounts/use-resume-after-reauth";
+import { approvalPath } from "~/features/approvals/approvals";
 import { ApproveButton } from "~/features/approvals/components/ApproveButton";
-import { PlanReviewLabel } from "~/features/approvals/components/PlanReviewLabel";
+import { useRunningPlans } from "~/features/approvals/components/use-approval-run";
+import { memberAccess } from "~/features/workspaces/member-access";
+import { canManageWorkspace } from "~/features/workspaces/workspaces";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 
@@ -11,16 +23,22 @@ function message(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
 }
 
-export function ApprovalActions({
-  plan,
-}: {
-  plan: Plan & { reviewerName: string | null };
-}) {
+export function ApprovalActions({ plan }: { plan: WaitingPlan }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const [leaving, setLeaving] = useState(false);
+  const { data: me } = useSuspenseQuery(trpc.workspaces.me.queryOptions());
+  const mayApprove =
+    canManageWorkspace(me.current.role) ||
+    memberAccess(plan.operation, plan) === "run";
+  const own = plan.actor.type !== "system" && plan.actor.userId === me.userId;
   const execute = useMutation(trpc.operations.execute.mutationOptions());
   const reject = useMutation(trpc.operations.reject.mutationOptions());
+
+  const running =
+    useRunningPlans().some((other) => other.id === plan.id) || leaving;
+  const rejecting = reject.isPending || reject.isSuccess;
 
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: trpc.operations.pathKey() });
@@ -30,52 +48,77 @@ export function ApprovalActions({
       await execute.mutateAsync({ planId: plan.id });
       toast.success("Plan approved and done.");
     } catch (error) {
-      toast.error(message(error, "The plan did not run."));
+      if (needsReauth(error)) await backFromReauth();
+      else toast.error(message(error, "The plan did not run."));
     }
     await refresh();
+  }
+
+  async function backToList() {
+    setLeaving(true);
+    if (router.state.location.pathname === approvalPath(plan.id)) {
+      await router.navigate({ to: "/approvals" });
+    }
   }
 
   async function rejectPlan() {
     try {
       await reject.mutateAsync({ planId: plan.id });
-      toast.success("Plan rejected. Nothing changed.");
+      toast.success(
+        mayApprove
+          ? "Plan rejected. Nothing changed."
+          : "Request withdrawn. Nothing changed.",
+      );
     } catch (error) {
       toast.error(message(error, "Reject failed. Try again."));
     }
     await refresh();
   }
 
-  if (plan.status !== "pending") {
+  if (!mayApprove) {
+    if (plan.status !== "pending" && plan.status !== "approved") return null;
     return (
-      <>
-        <PlanReviewLabel plan={plan} className="text-sm" />
-        {plan.status === "approved" ? (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <p className="text-fg-muted">
+          {plan.status === "pending"
+            ? "Waits for an owner or admin. Send them this link."
+            : "An owner or admin can run it."}
+        </p>
+        {own ? (
           <Button
-            variant="primary"
-            loading={execute.isPending}
-            onClick={() => void run()}
+            variant="ghost"
+            loading={reject.isPending}
+            onClick={() => void rejectPlan()}
           >
-            Run approved plan
+            Withdraw request
           </Button>
         ) : null}
-      </>
+      </div>
     );
+  }
+  if (plan.status !== "pending" && !running) {
+    return plan.status === "approved" ? (
+      <Button
+        variant="primary"
+        loading={execute.isPending}
+        onClick={() => void run()}
+      >
+        Run approved plan
+      </Button>
+    ) : null;
   }
 
   return (
-    <div className="flex flex-col-reverse gap-2 sm:flex-row">
+    <div className="flex gap-2">
       <Button
         variant="ghost"
-        loading={reject.isPending}
+        loading={rejecting}
+        disabled={running}
         onClick={() => void rejectPlan()}
       >
         Reject
       </Button>
-      <ApproveButton
-        plan={plan}
-        disabled={reject.isPending}
-        onDone={() => navigate({ to: "/approvals" })}
-      />
+      <ApproveButton plan={plan} disabled={rejecting} onDone={backToList} />
     </div>
   );
 }

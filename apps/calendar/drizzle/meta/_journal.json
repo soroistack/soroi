@@ -50,6 +50,13 @@
       "when": 1796890282490,
       "tag": "0006_custom_repeat",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797905299923,
+      "tag": "0007_event_import",
+      "breakpoints": true
     }
   ]
 }

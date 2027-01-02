@@ -3,7 +3,6 @@
 pub(crate) struct Dsn {
     pub key: String,
     pub events_url: String,
-    pub reports_url: String,
 }
 
 /// Parses a DSN the same way as `parseDsn` in the JS SDK.
@@ -26,11 +25,9 @@ pub(crate) fn parse_dsn(dsn: &str) -> Option<Dsn> {
     if host.is_empty() || !valid_project {
         return None;
     }
-    let base = format!("{scheme}://{host}/api/{project}");
     Some(Dsn {
         key: key.to_string(),
-        events_url: format!("{base}/events"),
-        reports_url: format!("{base}/reports"),
+        events_url: format!("{scheme}://{host}/api/{project}/events"),
     })
 }
 
@@ -45,10 +42,6 @@ mod tests {
         assert_eq!(
             dsn.events_url,
             "https://monitor.soroi.dev/api/soroi-notes/events"
-        );
-        assert_eq!(
-            dsn.reports_url,
-            "https://monitor.soroi.dev/api/soroi-notes/reports"
         );
     }
 

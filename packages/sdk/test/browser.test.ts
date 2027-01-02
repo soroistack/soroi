@@ -99,10 +99,9 @@ test("a token in an address never leaves the page", async () => {
   const error = new Error("No answer from https://shop.example.com/invite?token=reset-token. Is /cart open?");
   error.stack = "Error: x\n    at https://cdn.example.com/invite?token=reset-token:12:3";
   soroi.errors.captureException(error);
-  await soroi.errors.sendReport({ message: "I opened /orders?id=5" });
-  await soroi.feedback.send({ kind: "bug", message: "It broke" });
+  await soroi.feedback.send({ kind: "bug", message: "I opened /orders?id=5" });
   const calls = http.take();
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 2);
   for (const call of calls) assert.doesNotMatch(call.body, /reset-token|Zx8/);
   const event = JSON.parse(calls[0]?.body ?? "{}");
   assert.equal(event.request.url, "https://shop.example.com/s/***");
@@ -112,11 +111,11 @@ test("a token in an address never leaves the page", async () => {
   http.take();
 });
 
-test("bug reports go to the reports endpoint", async () => {
-  http.answer(Response.json({ id: 1 }));
-  assert.equal(await soroi.errors.sendReport({ message: "The button does nothing" }), true);
-  const [call] = http.take();
-  assert.equal(call?.url, "https://monitor.soroi.dev/api/sdk/reports?project=web&key=pk_public");
+test("the code of a Meet call never leaves the page", async () => {
+  soroi.errors.captureException(new Error("No answer from https://meet.soroi.dev/abc-defg-hij at /the-best-car"));
+  await soroi.errors.flush();
+  const { message } = JSON.parse(http.take()[0]?.body ?? "{}").exception;
+  assert.equal(message, "No answer from https://meet.soroi.dev/*** at /the-best-car");
 });
 
 test("feedback goes to Issues, and a bug report names the last error", async () => {

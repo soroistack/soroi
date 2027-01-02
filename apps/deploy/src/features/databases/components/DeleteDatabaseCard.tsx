@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { OFFSITE_RETENTION_DAYS } from "~/features/offsite-backups/offsite-backups";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -23,7 +24,7 @@ export function DeleteDatabaseCard({
         queryKey: trpc.databases.list.queryKey(),
       });
       toast.success(
-        `Database "${database.name}" deleted. Its backups stay for ${database.backupRetentionDays} days.`,
+        `Database "${database.name}" deleted. Its backups stay for ${OFFSITE_RETENTION_DAYS} days.`,
       );
       await navigate({ to: "/databases" });
     },
@@ -37,8 +38,8 @@ export function DeleteDatabaseCard({
             <span className="text-fg text-sm font-medium">Delete database</span>
             <span className="text-fg-muted text-sm">
               Deletes the server and its data. Backups stay for{" "}
-              {database.backupRetentionDays} days, so you can still restore them
-              into a new database.
+              {OFFSITE_RETENTION_DAYS} days, so you can still restore them into
+              a new database.
             </span>
           </div>
           <Button

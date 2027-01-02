@@ -13,6 +13,7 @@ import {
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { POWER_COMMAND_LABELS } from "~/features/servers/servers";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { DropdownMenu } from "~/ui/DropdownMenu";
@@ -24,6 +25,7 @@ interface PowerMenuProps {
 
 export function PowerMenu({ server, onPlanStarted }: PowerMenuProps) {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const flow = usePlannedChange(trpc.servers, {
     onExecuted: ({ plan }) => onPlanStarted(plan.id),
   });
@@ -59,9 +61,9 @@ export function PowerMenu({ server, onPlanStarted }: PowerMenuProps) {
           </Button>
         }
         items={[
-          item("poweron", Power, off),
-          item("shutdown", PowerOff, running),
-          item("reboot", RefreshCw, running),
+          item("poweron", Power, canManage && off),
+          item("shutdown", PowerOff, canManage && running),
+          item("reboot", RefreshCw, canManage && running),
           { kind: "separator" },
           { kind: "label", label: "Cuts the power at once" },
           item("reset", RotateCcw, running, "danger"),

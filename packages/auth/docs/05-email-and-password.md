@@ -34,6 +34,7 @@ if (result.ok) navigate({ href: result.redirectTo });
 | --- | --- |
 | `{ ok: true, next: "signed_in", redirectTo }` | Signed in. `redirectTo` is `next` when it is a path on this site, else `pages.afterSignIn`. |
 | `{ ok: true, next: "two_factor", redirectTo }` | The user has 2FA on. `redirectTo` is `pages.twoFactor`. See [Two-factor](/docs/two-factor). |
+| `{ ok: true, next: "two_factor_setup", redirectTo }` | 2FA is required and the user has none yet. `redirectTo` is `pages.twoFactorSetup`. |
 | `{ ok: false, error }` | `invalid_credentials`, `email_not_verified`, `access_denied`, `rate_limited`, `forbidden_origin` |
 
 - A wrong password and an unknown e-mail both give `invalid_credentials`. Both take the same time.

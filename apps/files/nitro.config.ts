@@ -21,6 +21,12 @@ export default defineConfig({
           "frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
       },
     },
+    "/dav/**": {
+      headers: {
+        ...SECURITY_HEADERS,
+        "content-security-policy": "sandbox; default-src 'none'",
+      },
+    },
   },
   handlers: [
     {

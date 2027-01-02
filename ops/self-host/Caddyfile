@@ -82,6 +82,18 @@ support.{$SOROI_DOMAIN} {
 	reverse_proxy support:3000
 }
 
+mail.{$SOROI_DOMAIN} {
+	reverse_proxy mail:3000
+}
+
+send.{$SOROI_DOMAIN} {
+	reverse_proxy send:3000
+}
+
+apis.{$SOROI_DOMAIN} {
+	reverse_proxy apis:3000
+}
+
 analytics.{$SOROI_DOMAIN} {
 	reverse_proxy analytics:3000
 }

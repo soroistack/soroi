@@ -1,15 +1,16 @@
+import type { CopyInput } from "~/features/copies/copy";
 import type { ExportItem } from "~/features/export/export-item";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { toast } from "sonner";
 import { exportItems } from "~/features/export/export-item";
 import { FORMATS } from "~/features/export/formats";
-import { bunCopies, bunDesign } from "~/features/landing/demo-posts";
+import { bunDesign } from "~/features/landing/demo-posts";
 
 export const ZIP_NAME = "cream-buns.zip";
 
 // The app's export, for the bun post: every size as a PNG file, in one zip.
-export function useBunZip() {
+export function useBunZip(copy: CopyInput) {
   const [items, setItems] = useState<ExportItem[]>([]);
   const nodes = useRef(new Map<string, HTMLDivElement>());
 
@@ -17,7 +18,7 @@ export function useBunZip() {
     const next = exportItems({
       slug: "cream-buns",
       spec: bunDesign,
-      copies: bunCopies.slice(0, 1),
+      copies: [copy],
       formats: FORMATS,
       folders: true,
     });

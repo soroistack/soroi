@@ -4,15 +4,14 @@ import { Check, Copy, Upload } from "lucide-react";
 import { FileRow } from "~/features/landing/components/FileRow";
 import { HeroPapers } from "~/features/landing/components/HeroPapers";
 import {
-  addedFiles,
   DEMO_TOKEN,
+  kitchenFiles,
   linkUrl,
-  sentFiles,
+  plan,
 } from "~/features/landing/demo-files";
 
 const nothing = () => undefined;
 
-// Mari's folder: it drops into the drawer, gets a link, and fills up with the carpenter's files.
 export function HeroFolder({ scene }: { scene: HeroScene }) {
   return (
     <div className="files-drawer">
@@ -28,22 +27,19 @@ export function HeroFolder({ scene }: { scene: HeroScene }) {
             Kitchen
           </span>
         </div>
-        <HeroPapers returned={scene.returned} />
+        <HeroPapers uploaded={scene.uploaded} />
         <div className="files-front rounded-panel relative flex flex-col gap-4 p-3 sm:p-5">
           <ul className="flex flex-col">
-            {sentFiles.map((file, i) => (
-              <li key={file.name}>
+            {kitchenFiles.map((file, i) => (
+              <li
+                key={file.name}
+                data-link={file === plan ? "preview" : undefined}
+                data-open={(file === plan && scene.opened) || undefined}
+                className="files-item"
+              >
                 <FileRow
                   file={file}
                   state={scene.uploaded > i ? "done" : "waiting"}
-                />
-              </li>
-            ))}
-            {addedFiles.map((file, i) => (
-              <li key={file.name}>
-                <FileRow
-                  file={file}
-                  state={scene.returned > i ? "done" : "hidden"}
                 />
               </li>
             ))}
@@ -54,7 +50,7 @@ export function HeroFolder({ scene }: { scene: HeroScene }) {
           >
             <select
               aria-label="Link access"
-              value={scene.link === "edit" ? "edit" : "off"}
+              value={scene.link === "view" ? "view" : "off"}
               onChange={nothing}
               className={cn(
                 inputClasses,
@@ -62,13 +58,10 @@ export function HeroFolder({ scene }: { scene: HeroScene }) {
               )}
             >
               <option value="off">Off: only you</option>
-              <option value="edit">
-                Anyone with the link can view and add files
-              </option>
+              <option value="view">Anyone with the link can view</option>
             </select>
             <div
-              data-link="visitor"
-              data-on={scene.link === "edit" || undefined}
+              data-on={scene.link === "view" || undefined}
               className="files-url flex gap-2"
             >
               <span

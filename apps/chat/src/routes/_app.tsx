@@ -1,6 +1,6 @@
-import type { SessionData } from "~/features/session/functions";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Landing } from "~/features/landing/components/Landing";
+import { demoSession } from "~/features/landing/demo-messages";
 import { getSession } from "~/features/session/functions";
 import { AppShell } from "~/features/shell/components/AppShell";
 import { accountLoginUrl } from "~/platform/account-links";
@@ -10,8 +10,8 @@ import { accountLoginUrl } from "~/platform/account-links";
 export const Route = createFileRoute("/_app")({
   beforeLoad: async ({ location }) => {
     const session = await getSession();
-    if (!session && location.pathname === "/")
-      return { session: null as unknown as SessionData, landing: true };
+    if (location.pathname === "/" && (!session || "about" in location.search))
+      return { session: demoSession, landing: true };
     if (!session) throw redirect({ href: accountLoginUrl(location.href) });
     if (
       !session.workspace ||
@@ -34,6 +34,9 @@ export const Route = createFileRoute("/_app")({
       ),
       context.queryClient.ensureQueryData(
         context.trpc.emojis.list.queryOptions(),
+      ),
+      context.queryClient.ensureQueryData(
+        context.trpc.calls.open.queryOptions(),
       ),
       context.queryClient.ensureQueryData(
         context.trpc.personal.waiting.queryOptions(),

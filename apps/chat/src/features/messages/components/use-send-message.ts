@@ -60,6 +60,7 @@ export function useSendMessage(channelId: string, parentId: string | null) {
       botIconUrl: null,
       reactions: [],
       attachments: args.attachments,
+      call: null,
       replyTo: args.replyTo ?? null,
     };
     if (threadKey) {

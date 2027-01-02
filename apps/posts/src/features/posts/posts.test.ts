@@ -47,6 +47,18 @@ afterAll(async () => {
   await pool.end();
 });
 
+it("keeps one post when a save is sent again", async () => {
+  const input = { ...fields, id: randomUUID(), workspaceId, userId };
+  await createPost(db, input);
+  await createPost(db, { ...input, title: "Summer sale" });
+  expect((await listPosts(db, workspaceId)).posts).toMatchObject([
+    { id: input.id, title: "Summer sale" },
+  ]);
+  await expect(
+    createPost(db, { ...input, workspaceId: otherWorkspace }),
+  ).rejects.toThrow("No such post.");
+});
+
 describe("designs", () => {
   it("changes a design in place, with a size laid out by hand", async () => {
     const id = await newPost();

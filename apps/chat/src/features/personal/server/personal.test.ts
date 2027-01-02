@@ -5,6 +5,7 @@ import type { Actor } from "~/platform/actor";
 import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
 import { eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { startCall } from "~/features/calls/server/service";
 import { channel } from "~/features/channels/server/schema";
 import {
   browseChannels,
@@ -204,7 +205,9 @@ describe("work and private", () => {
       "general",
     ]);
     expect((await activity(db, boss, {})).items).toEqual([]);
-    expect(await unreadChannelCounts(db, boss.userId)).toEqual({});
+    expect(
+      await unreadChannelCounts(db, boss.userId, [boss.workspaceId]),
+    ).toEqual({});
     const synced = await pull(db, boss);
     expect(synced.messages).toEqual([]);
     expect(synced.channels.map((item) => item.name)).toEqual(["general"]);
@@ -217,6 +220,7 @@ describe("work and private", () => {
       () => sendMessage(db, boss, { channelId: chat, body: "Hi" }),
       // The person's own message id does not open it either.
       () => sendMessage(db, boss, { id: reply.id, channelId: chat, body: "x" }),
+      () => startCall(db, boss, { channelId: chat }),
     ])
       await expect(attempt()).rejects.toThrow("No such channel");
     for (const attempt of [
@@ -289,7 +293,7 @@ describe("work and private", () => {
     expect(await fileStatus(await browser(liis), file)).toBe(200);
     expect(await fileStatus(await browser(jaan), file)).toBe(404);
     expect(await fileStatus(await browser(siim), file)).toBe(404);
-    expect(await fileStatus(await phone(mari), file)).toBe(401);
+    expect(await fileStatus(await phone(mari), file)).toBe(404);
     expect(await fileStatus({}, file)).toBe(401);
 
     const { directs } = await personalChats(db, mari.me);
@@ -508,6 +512,9 @@ describe("blocking", () => {
       await expect(
         setReaction(db, who.me, { messageId: old.id, emoji: "👍", on: true }),
       ).rejects.toThrow("cannot write");
+      await expect(startCall(db, who.me, { channelId: chat })).rejects.toThrow(
+        "cannot write",
+      );
     }
     await expect(
       editMessage(db, liis.me, { id: old.id, body: "Changed" }),
@@ -599,10 +606,13 @@ describe("groups", () => {
     ).rejects.toThrow("only people you have a chat with");
     expect((await personalChats(db, mari.me)).directs).toHaveLength(1);
 
-    const { id } = await createGroup(db, mari.me, {
+    const input = {
+      id: randomUUID(),
       name: "Trip",
       userIds: [liis.me.userId],
-    });
+    };
+    const { id } = await createGroup(db, mari.me, input);
+    expect(await createGroup(db, mari.me, input)).toEqual({ id, invited: [] });
     await say(mari, id, "Tallinn first");
     await expect(getChannel(db, liis.me, id)).rejects.toThrow(
       "No such channel",

@@ -6,7 +6,11 @@ import { FolderToolbar } from "~/features/browser/components/FolderToolbar";
 import { NameDialog } from "~/features/browser/components/NameDialog";
 import { FileRow } from "~/features/landing/components/FileRow";
 import { LinkHeader } from "~/features/landing/components/LinkHeader";
-import { DEMO_TOKEN, linkUrl, sentFiles } from "~/features/landing/demo-files";
+import {
+  DEMO_TOKEN,
+  kitchenFiles,
+  linkUrl,
+} from "~/features/landing/demo-files";
 import { mimeFor } from "~/features/nodes/file-types";
 import { DropZone } from "~/features/uploads/components/DropZone";
 
@@ -119,7 +123,7 @@ export function LinkDemo() {
                     <span className="truncate">{name}</span>
                   </li>
                 ))}
-                {[...added, ...sentFiles].map((file, i) => (
+                {[...added, ...kitchenFiles].map((file, i) => (
                   <li key={`${file.name}-${i}`}>
                     <FileRow file={file} />
                   </li>

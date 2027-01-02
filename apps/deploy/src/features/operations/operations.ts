@@ -16,6 +16,7 @@ export const MCP_SCOPES = ["read", "write"] as const;
 export const ACTION_STATUSES = ["running", "success", "error"] as const;
 
 export const PLAN_TTL_MS = 15 * 60 * 1000;
+export const MEMBER_PLAN_TTL_MS = 24 * 60 * 60 * 1000;
 
 export type PlanStatus = (typeof PLAN_STATUSES)[number];
 export type McpScope = (typeof MCP_SCOPES)[number];
@@ -97,6 +98,7 @@ export interface Plan {
   effects: string[];
   destructive: boolean;
   paid: boolean;
+  sensitive: boolean;
   cost: PlanCost;
   checks: PlanChecks;
   status: PlanStatus;
@@ -122,8 +124,8 @@ export type ApprovalDecision =
 
 export const planIdInput = z.object({ planId: z.uuid() });
 
-// How many plans a person may approve or reject with one confirmation.
-export const MAX_BATCH_PLANS = 50;
+// How many plans the Approvals page lists, and how many a person may approve or reject with one confirmation.
+export const MAX_BATCH_PLANS = 100;
 
 export const planHistoryInput = z.object({
   cursor: z.uuid().nullish(),

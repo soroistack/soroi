@@ -18,6 +18,7 @@ export function AddToAlbumDialog({
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const albums = useQuery(trpc.albums.list.queryOptions());
+  const [newId] = useState(() => crypto.randomUUID());
   const [title, setTitle] = useState("");
   const finish = async (text: string) => {
     await queryClient.invalidateQueries();
@@ -57,7 +58,7 @@ export function AddToAlbumDialog({
         className="flex gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          create.mutate({ title, mediaIds });
+          create.mutate({ id: newId, title, mediaIds });
         }}
       >
         <input

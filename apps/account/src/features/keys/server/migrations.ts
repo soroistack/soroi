@@ -33,6 +33,12 @@ const migrations: Migration[] = [
       `create index email_sends_key_idx on keys.email_sends(key_id, sent_at)`,
     ],
   },
+  {
+    id: 2,
+    statements: [
+      `alter table keys.email_sends add column id uuid not null default gen_random_uuid()`,
+    ],
+  },
 ];
 
 export function migrateKeys(pool: pg.Pool) {

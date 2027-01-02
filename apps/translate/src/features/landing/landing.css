@@ -10,9 +10,8 @@
   }
 
   .tr-desk {
-    display: flex;
-    flex-direction: column;
-    gap: 3rem;
+    display: grid;
+    gap: 2rem;
   }
 
   .tr-panel {
@@ -20,72 +19,57 @@
     z-index: 3;
   }
 
-  .tr-active {
-    position: relative;
-    background: color-mix(in oklab, var(--raised) 60%, transparent);
-    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-    padding-top: 1.25rem;
-  }
-
-  .tr-active > .trail-threads {
-    z-index: 4;
-  }
-
-  .tr-active > p {
-    padding-inline: 1.25rem;
-  }
-
-  .tr-cell {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 1rem 1.25rem;
-  }
-
-  .tr-landing {
-    position: absolute;
-    top: 0;
-    left: calc(50% - 44px);
-    width: 134px;
-  }
-
-  .tr-hours {
-    position: relative;
-    display: inline-block;
-    min-width: 1.45em;
-    padding-inline: 0.12em;
-    border-radius: 0.2em 0.2em 0 0;
-    text-align: center;
-    white-space: nowrap;
+  .tr-new {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    row-gap: 0.5rem;
+    min-height: 8.5rem;
+    padding-block: 1rem;
+    background: color-mix(in oklch, var(--accent) 7%, transparent);
     transition:
-      background-color 200ms ease-out,
-      box-shadow 200ms ease-out,
-      color 200ms ease-out;
+      opacity 250ms ease-out,
+      translate 450ms cubic-bezier(0.2, 1, 0.3, 1);
   }
 
-  .tr-hours[data-stale] {
-    background: color-mix(in oklch, var(--warn) 18%, transparent);
-    box-shadow: inset 0 -2px 0 var(--warn);
+  .tr-new:not([data-on]) {
+    opacity: 0;
+    translate: 0 -1rem;
   }
 
-  .tr-hours[data-editing],
-  .tr-hours[data-new] {
-    background: color-mix(in oklch, var(--accent) 13%, transparent);
-    box-shadow: inset 0 -2px 0 var(--accent);
-    color: var(--accent);
+  .tr-new > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .tr-arrive {
+    animation: trail-land 380ms cubic-bezier(0.2, 1.6, 0.4, 1);
+    display: inline-block;
+  }
+
+  .tr-pull {
+    background: color-mix(in oklab, var(--raised) 60%, transparent);
+    border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  }
+
+  .tr-output-line {
+    transition: opacity 200ms ease-out;
+  }
+
+  .tr-output-line:not([data-on]) {
+    opacity: 0;
   }
 
   .tr-save {
     background: light-dark(var(--surface), var(--raised));
     position: absolute;
-    top: calc(100% - 0.75rem);
-    left: 0.75rem;
+    top: 2.25rem;
+    left: 50%;
     z-index: 6;
-    width: min(23rem, calc(100vw - 3.5rem));
+    width: 17rem;
     opacity: 0;
+    translate: -50% 0;
     scale: 0.94;
-    transform-origin: 20% 0;
+    transform-origin: 50% 0;
     transition:
       scale 220ms cubic-bezier(0.2, 1.2, 0.4, 1),
       opacity 160ms ease-out;
@@ -96,27 +80,43 @@
     scale: 1;
   }
 
-  .tr-saved {
-    display: flex;
-    justify-content: space-between;
-    padding: 0.875rem 1.25rem;
+  .tr-site {
+    background: var(--sand);
+    color: var(--ink);
+    font-family: var(--site-font);
   }
 
-  .tr-saved > p {
-    opacity: 0;
-    transition: opacity 200ms ease-out;
+  .tr-language {
+    opacity: 0.65;
   }
 
-  .tr-saved > p[data-on] {
+  .tr-language[data-on] {
+    background: var(--ink);
+    color: var(--sand);
     opacity: 1;
   }
 
-  .tr-desk .trail-sheet:nth-child(2) {
-    margin-right: 6rem;
+  .tr-bay svg {
+    display: block;
+    width: 100%;
+    height: 8.5rem;
   }
 
-  .tr-desk .trail-sheet:nth-child(3) {
-    margin-left: 1.75rem;
+  .tr-site-page[data-fresh] {
+    animation: tr-load 400ms ease-out;
+  }
+
+  .tr-button {
+    border-radius: 0.25rem;
+    background: var(--ink);
+    color: var(--sand);
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .tr-button-end {
+    position: absolute;
+    inset: -1.25rem -5px 0;
   }
 
   .tr-sheet[data-reading="et"] {
@@ -150,63 +150,46 @@
     }
   }
 
+  @media (width < 64rem) {
+    .trail-threads [data-thread="pull"] {
+      display: none;
+    }
+  }
+
   @media (width >= 64rem) {
-    .tr-row {
-      display: grid;
-      grid-template-columns: 13rem repeat(3, minmax(0, 1fr));
-    }
-
-    .tr-active {
-      border-radius: 0;
-      padding-block: 3.5rem 0.25rem;
-    }
-
-    .tr-active > p {
-      padding: 0.375rem 2rem;
-    }
-
-    .tr-cell {
-      padding: 0 0.75rem 1rem;
-    }
-
-    .tr-saved {
-      padding: 0.75rem 0;
-    }
-
-    .tr-saved > p {
-      grid-column: 2;
-      padding-inline: 0.75rem;
-    }
-
-    .tr-saved > p + p {
-      grid-column: 4;
-    }
-
     .tr-desk {
-      display: grid;
-      grid-template-columns: 13rem repeat(3, minmax(0, 1fr));
-      gap: 3.5rem 0;
-      align-items: start;
+      grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+      gap: clamp(2.5rem, 5vw, 5rem);
     }
 
-    .tr-panel {
-      grid-column: 1 / -1;
+    .tr-key {
+      width: 11rem;
     }
 
-    .tr-desk .trail-sheet:nth-child(2) {
-      grid-column: 2;
-      margin-right: -3rem;
+    .tr-new {
+      grid-template-columns: 11rem repeat(3, minmax(0, 1fr));
+      min-height: 7.25rem;
+      padding-block: 1.25rem;
     }
 
-    .tr-desk .trail-sheet:nth-child(3) {
-      grid-column: 3 / -1;
-      margin-left: 6rem;
+    .tr-new > :first-child {
+      grid-column: 1;
     }
   }
 }
 
-@media (width >= 64rem) {
-  h1.trail-title + div > p {
-    max-width: min(26.5vw, 24rem);
+h1.trail-title + div > p {
+  text-wrap: balance;
+}
+
+@media (width < 40rem) {
+  .tr-rows :is(th, td) {
+    padding-inline: 0.5rem;
+  }
+}
+
+@keyframes tr-load {
+  from {
+    opacity: 0;
   }
 }

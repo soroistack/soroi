@@ -8,6 +8,7 @@ export default defineConfig({
     "./server-plugins/security-headers.ts",
     "./server-plugins/errors.ts",
     "./server-plugins/checks.ts",
+    "./server-plugins/alerts.ts",
   ],
   routeRules: { "/**": { headers: SECURITY_HEADERS } },
   handlers: [

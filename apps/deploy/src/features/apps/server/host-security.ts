@@ -114,7 +114,11 @@ export async function watchHostAgent(
     patch.agentSilentAt = null;
     events.push({
       type: "agent.reconnected",
-      details: { silentSince: server.agentSilentAt.toISOString() },
+      details: {
+        silentSince: (
+          server.lastHeartbeatAt ?? server.agentSilentAt
+        ).toISOString(),
+      },
     });
   }
 
@@ -186,6 +190,7 @@ export async function alertSilentAgents(db: DbOrTx, now: Date) {
     )
     .returning({ id: AppServer.id });
   const markedIds = new Set(marked.map((row) => row.id));
+  const deployStartedAt = new Date(Date.now() - process.uptime() * 1000);
   await recordEvents(
     db,
     silent
@@ -201,6 +206,10 @@ export async function alertSilentAgents(db: DbOrTx, now: Date) {
         },
         details: {
           lastHeartbeatAt: row.lastHeartbeatAt?.toISOString() ?? null,
+          // No server could report while Soroi Deploy itself was down.
+          ...(row.lastHeartbeatAt && row.lastHeartbeatAt < deployStartedAt
+            ? { deployStartedAt: deployStartedAt.toISOString() }
+            : {}),
         },
       })),
   );

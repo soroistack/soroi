@@ -109,6 +109,37 @@ const migrations: Migration[] = [
        where 'errors' = any(pinned_apps) and not 'monitor' = any(pinned_apps)`,
     ],
   },
+  {
+    id: 8,
+    statements: [
+      `alter table auth.users add column if not exists opened_apps text[]`,
+    ],
+  },
+  {
+    id: 9,
+    statements: [
+      `create table mcp.access_notices (
+        id uuid primary key default gen_random_uuid(),
+        user_id uuid not null references auth.users(id) on delete cascade,
+        kind text not null check (kind in ('agent', 'app', 'git_token', 'ssh_key', 'runner')),
+        name text not null,
+        created_at timestamptz not null default now()
+      )`,
+      `create function auth.queue_access_notice(user_id uuid, kind text, name text) returns void
+       language sql security definer set search_path = pg_catalog, pg_temp as
+       'insert into mcp.access_notices (user_id, kind, name) values ($1, $2, left($3, 80))'`,
+      `revoke all on function auth.queue_access_notice(uuid, text, text) from public`,
+      `create function mcp.notice_api_token() returns trigger
+       language plpgsql security definer set search_path = pg_catalog, pg_temp as
+       'begin
+          insert into mcp.access_notices (user_id, kind, name) values (new.user_id, ''app'', left(new.name, 80));
+          return null;
+        end'`,
+      `revoke all on function mcp.notice_api_token() from public`,
+      `create trigger notice_api_token after insert on auth.api_tokens
+       for each row execute function mcp.notice_api_token()`,
+    ],
+  },
 ];
 
 export function migrateMcp(pool: pg.Pool) {

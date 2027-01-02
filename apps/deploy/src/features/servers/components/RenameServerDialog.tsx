@@ -5,6 +5,7 @@ import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { serverNameSchema } from "~/features/servers/servers";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { Dialog } from "~/ui/Dialog";
@@ -13,6 +14,7 @@ import { Input } from "~/ui/Input";
 
 export function RenameServerDialog({ server }: { server: ServerDetailData }) {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(server.name);
@@ -29,6 +31,8 @@ export function RenameServerDialog({ server }: { server: ServerDetailData }) {
       setOpen(false);
     },
   });
+
+  if (!canManage) return null;
 
   return (
     <Dialog

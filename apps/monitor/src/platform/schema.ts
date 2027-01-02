@@ -25,6 +25,8 @@ export const project = sqliteTable("project", {
   // The Soroi project key (keys.project_keys in the identity database) whose events land here
   // when the SDK names no project. The first event with a new key makes the project.
   soroiKeyId: text().unique(),
+  emailAlerts: integer({ mode: "boolean" }).notNull().default(true),
+  alertedAt: integer({ mode: "timestamp_ms" }),
   createdAt: integer({ mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -52,6 +54,7 @@ export const issue = sqliteTable(
     lastRelease: text(),
     regressedAt: integer({ mode: "timestamp_ms" }),
     resolvedAt: integer({ mode: "timestamp_ms" }),
+    alertPending: integer({ mode: "boolean" }).notNull().default(false),
   },
   (table) => [
     uniqueIndex("issue_project_fingerprint").on(

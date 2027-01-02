@@ -15,6 +15,8 @@ export interface ApprovalRequest {
     cost: { monthlyCents: number; oneOffCents?: number };
     checks: PlanChecks;
   };
+  // A workspace member planned it, or their agent. Only an owner or admin may approve it.
+  needsManager: boolean;
   // Monthly and one-off cost of the paid plans this MCP token auto-approved in the current month.
   autoApprovedThisMonthCents: number;
 }
@@ -34,6 +36,14 @@ export function decideApproval(request: ApprovalRequest): ApprovalDecision {
 
   const blocked = blockedReason(plan.checks);
   if (blocked) return { outcome: "reject", reason: blocked };
+
+  if (request.needsManager) {
+    return {
+      outcome: "await_approval",
+      reason:
+        "Only an owner or admin of the workspace can approve and run this change. Send them the link.",
+    };
+  }
 
   switch (actor.type) {
     case "system":

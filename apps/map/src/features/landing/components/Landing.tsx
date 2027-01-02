@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -95,16 +96,17 @@ export function Landing() {
               No account needed. Sign in only to keep your home and work.
               Right-click a spot for its address. Every place and route has its
               own link to send. Search and routes work abroad too, without the
-              jams. What is new is under{" "}
-              <TrailLink to="changes">Changes</TrailLink>
+              jams. You can also ask the way from{" "}
+              <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent back="Came via The map" side="left" sheet={MapSheet} />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={MapSheet}
-          back={{ id: "app", label: "Came via The map" }}
+          back={{ id: "mcp", label: "Came via Your AI agent" }}
           side="right"
           text="What is new in Map, latest first."
           next={

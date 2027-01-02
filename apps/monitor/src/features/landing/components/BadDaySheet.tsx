@@ -22,7 +22,7 @@ export function BadDaySheet({ signInHref }: { signInHref: string }) {
         <div className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-fg-muted max-w-xl text-lg leading-8">
             {BAKERY} was up {formatUptime(uptimeAfter(90))} of the time, and
-            everyone can see when it was not. Add an address and your own 90
+            everyone can see when it was not. Add your site, and your own 90
             days start.
           </p>
           <a

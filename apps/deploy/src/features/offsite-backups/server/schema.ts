@@ -52,6 +52,6 @@ export const OffsiteDataCopy = pgTable("offsite_data_copy", (t) => ({
   error: t.text(),
   createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
   finishedAt: t.timestamp({ withTimezone: true }),
-  // Set when a failed copy was in an alert, so each failure alerts once.
+  // Set when a failed or skipped copy was in an alert, so each one alerts once.
   alertedAt: t.timestamp({ withTimezone: true }),
 }));
