@@ -51,6 +51,7 @@ export function useCreatePage() {
         backlinks: [],
         now,
       });
+      queryClient.setQueryData(trpc.access.list.queryKey({ pageId: id }), []);
       void navigate({ to: "/p/$pageId", params: { pageId: id } });
     }
     void shown.then(() => putInList(queryClient, trpc, row));
@@ -63,6 +64,9 @@ export function useCreatePage() {
         dropFromList(queryClient, trpc, id);
         queryClient.removeQueries({
           queryKey: trpc.pages.get.queryKey({ pageId: id }),
+        });
+        queryClient.removeQueries({
+          queryKey: trpc.access.list.queryKey({ pageId: id }),
         });
         toast.error(`Not created: ${error.message}`);
         if (router.state.location.pathname === `/p/${id}`) {
