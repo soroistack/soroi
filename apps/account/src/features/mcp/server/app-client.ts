@@ -56,7 +56,10 @@ export async function callApp(
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) {
-      console.error(`MCP relay to ${claims.app} answered ${response.status}`);
+      const restarting = [502, 503, 504].includes(response.status);
+      console[restarting ? "warn" : "error"](
+        `MCP relay to ${claims.app} answered ${response.status}`,
+      );
       return { ok: false, message: "did not answer" };
     }
     const answer = await readAnswer(response);

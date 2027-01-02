@@ -1,5 +1,7 @@
 // The Node build: what `import "@soroi/sdk/..."` gives a server.
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { connect } from "node:net";
 import { test } from "node:test";
 import { mockFetch } from "./fetch-mock.ts";
 
@@ -71,6 +73,42 @@ test("console.error sends the logged error, or its text, once", async () => {
   );
   assert.ok(events.every((event) => event.level === "error"));
   assert.equal(events.find((event) => event.exception?.message === "query failed").request.method, "GET");
+});
+
+test("console.error finds the error inside a logged object and never sends the object", async () => {
+  setup();
+  console.error("<< query #1 shop", { result: new Error("Shop is away"), elapsedMs: 3 });
+  console.error("Saving failed", { token: "secret" });
+  await Errors.flush();
+  const calls = http.take();
+  assert.deepEqual(
+    calls.map((call) => JSON.parse(call.body)).map((event) => event.exception?.message ?? event.message).sort(),
+    ["Saving failed", "Shop is away"],
+  );
+  for (const call of calls) assert.doesNotMatch(call.body, /secret"|\[object/);
+});
+
+test("a visitor who closes the page is no error, a dropped answer from another server is", async () => {
+  setup();
+  const server = createServer((request, response) => {
+    request.on("error", (error) => Errors.captureException(new Error("aborted", { cause: error })));
+    request.resume();
+    response.on("close", () => server.emit("visitor-left"));
+  });
+  await new Promise<void>((resolve) => server.listen(0, resolve));
+  const { port } = server.address() as { port: number };
+  const left = new Promise((resolve) => server.once("visitor-left", resolve));
+  const socket = connect(port, "127.0.0.1", () =>
+    socket.write("POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 10\r\n\r\nabc", () => socket.destroy()),
+  );
+  await left;
+  Errors.captureException(new DOMException("This operation was aborted", "AbortError"));
+  await Errors.flush();
+  server.close();
+  assert.deepEqual(
+    http.take().map((call) => JSON.parse(call.body).exception.message),
+    ["This operation was aborted"],
+  );
 });
 
 test("server errors send addresses without the query", async () => {

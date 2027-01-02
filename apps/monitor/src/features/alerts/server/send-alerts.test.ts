@@ -34,18 +34,23 @@ const round = async (now: Date) => {
 const newProject = () =>
   createProject(db, { workspaceId, name: "Shop", platform: "javascript" }).id;
 
-const report = (projectId: string, type: string) =>
+const report = (
+  projectId: string,
+  type: string,
+  page?: { message: string; url: string },
+) =>
   ingestEvent(
     db,
     projectId,
     toNormalizedEvent(
       {
         id: randomUUID().replaceAll("-", ""),
-        platform: "node",
+        platform: page ? "javascript" : "node",
         level: "error",
         tags: {},
         breadcrumbs: [],
-        exception: { type, message: "broke", frames: [] },
+        exception: { type, message: page?.message ?? "broke", frames: [] },
+        request: page && { method: "GET", url: page.url },
       },
       new Date(),
       null,
@@ -76,7 +81,7 @@ it("e-mails a new error once, groups the next ones, and tells when one comes bac
   const projectId = newProject();
   const first = report(projectId, "TypeError");
   expect(await round(minutes(0))).toEqual([
-    { to: email, subject: "Shop: TypeError: broke" },
+    { to: email, subject: "Shop: something went wrong on the server" },
   ]);
   report(projectId, "TypeError");
   expect(await round(minutes(20))).toEqual([]);
@@ -89,6 +94,27 @@ it("e-mails a new error once, groups the next ones, and tells when one comes bac
   expect(await round(minutes(30))).toEqual([]);
   expect(await round(minutes(40))).toEqual([
     { to: email, subject: "Shop: 2 new errors" },
+  ]);
+});
+
+it("says in plain words what broke and on which page", async () => {
+  const projectId = newProject();
+  const url = "https://shop.test/en/cart?code=1";
+  report(projectId, "TypeError", {
+    message: "Failed to fetch dynamically imported module: /assets/a.js",
+    url,
+  });
+  expect(await round(minutes(0))).toEqual([
+    { to: email, subject: "Shop: part of a page did not load (/en/cart)" },
+  ]);
+  const id = report(projectId, "Error", { message: "x is undefined", url });
+  db.update(issue).set({ status: "regressed" }).where(eq(issue.id, id)).run();
+  expect(await round(minutes(20))).toEqual([
+    {
+      to: email,
+      subject:
+        "Shop: an old error is back, something broke on a page (/en/cart)",
+    },
   ]);
 });
 

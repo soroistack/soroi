@@ -349,12 +349,21 @@ function clientErrorStatus(value: unknown) {
   return typeof status === "number" && status >= 400 && status < 500;
 }
 
+function visitorLeft(value: unknown): boolean {
+  if (!(value instanceof Error)) return false;
+  const aborted = value.name === "AbortError" || value.message === "aborted";
+  return (
+    (aborted && /abortIncoming|ServerResponse/.test(value.stack ?? "")) ||
+    visitorLeft(value.cause)
+  );
+}
+
 export function captureException(
   value: unknown,
   context?: CaptureContext,
 ): string | null {
   const current = state;
-  if (!current) return null;
+  if (!current || visitorLeft(value)) return null;
   // A server answered a bad request with a 4xx, like h3 does for a malformed URL. That is not a bug.
   if (context?.request && clientErrorStatus(value)) return null;
   const error = toError(value);
@@ -404,11 +413,21 @@ export function captureMessage(
   return id;
 }
 
+const isObject = (value: unknown) =>
+  typeof value === "object" && value !== null && !(value instanceof Error);
+
 export function captureConsoleError(args: unknown[]) {
-  const text = args.map(String).join(" ").slice(0, 300);
+  const text =
+    args
+      .filter((arg) => !isObject(arg))
+      .map(String)
+      .join(" ")
+      .slice(0, 300) || "An object was logged";
   addBreadcrumb({ category: "console", message: text, level: "error" });
   queueMicrotask(() => {
-    const error = args.find((arg) => arg instanceof Error);
+    const error = args
+      .flatMap((arg) => (isObject(arg) ? Object.values(arg as object) : [arg]))
+      .find((value) => value instanceof Error);
     if (!error) {
       captureMessage(text, "error");
       return;

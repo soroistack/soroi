@@ -70,6 +70,15 @@ export function hasHetznerCode(error: unknown, code: HetznerErrorCode) {
   );
 }
 
+export function isHetznerOutage(error: unknown) {
+  if (!isHetznerError(error)) return false;
+  const failure = error.cause;
+  return (
+    failure.kind === "network" ||
+    (failure.kind === "api" && failure.status >= 500)
+  );
+}
+
 // A missing resource is an expected result for get calls, so it becomes null. Other errors still throw.
 export async function catchNotFound<T>(load: () => Promise<T>) {
   try {

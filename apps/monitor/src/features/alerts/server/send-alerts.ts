@@ -5,7 +5,7 @@ import { and, desc, eq, inArray, isNull, lte, or } from "drizzle-orm";
 import { alertEmail } from "~/features/alerts/server/alert-email";
 import { workspaceMembers } from "~/features/members/server/members";
 import { env } from "~/platform/env";
-import { issue, project } from "~/platform/schema";
+import { event, issue, project } from "~/platform/schema";
 
 const PROJECT_PAUSE_MS = 15 * 60_000;
 
@@ -67,7 +67,21 @@ async function alertProject(
       .set({ alertedAt: now })
       .where(eq(project.id, target.id))
       .run();
-    const email = alertEmail(target, [first, ...rest], env.BASE_URL);
+    const withLatest = (item: Row["issue"]) => ({
+      issue: item,
+      latest: db
+        .select()
+        .from(event)
+        .where(eq(event.issueId, item.id))
+        .orderBy(desc(event.timestamp))
+        .limit(1)
+        .get(),
+    });
+    const email = alertEmail(
+      target,
+      [withLatest(first), ...rest.map(withLatest)],
+      env.BASE_URL,
+    );
     const members = await workspaceMembers(statusDb, target.workspaceId);
     const failures: unknown[] = [];
     for (const member of members) {
