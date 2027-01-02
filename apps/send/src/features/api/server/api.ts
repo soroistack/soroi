@@ -8,8 +8,11 @@ import { cancelQueued } from "~/features/emails/server/cancel";
 import { emailInputSchema } from "~/features/emails/server/email-input";
 import { findEmail, messageIdOf } from "~/features/emails/server/service";
 import { findKey } from "~/features/keys/server/service";
-import { findReceived } from "~/features/received/server/service";
-import { sesReady } from "~/features/ses/server/ses";
+import {
+  findReceived,
+  readAttachments,
+} from "~/features/received/server/service";
+import { ses, sesReady } from "~/features/ses/server/ses";
 import { db as defaultDb } from "~/platform/db";
 import { readBody } from "~/platform/read-body";
 
@@ -245,6 +248,36 @@ export function handleGetReceived(
         html: row.html,
         text: row.text,
         created_at: row.createdAt,
+      };
+    },
+    db,
+  );
+}
+
+export function handleGetReceivedAttachments(
+  request: Request,
+  id: string,
+  db: Db = defaultDb,
+  readRaw = ses.readReceived,
+) {
+  return answer(
+    request,
+    "full",
+    async (key) => {
+      const row = z.uuid().safeParse(id).success
+        ? await findReceived(db, key.workspaceId, id)
+        : null;
+      if (!row) throw notFound();
+      const attachments = await readAttachments(row, readRaw);
+      return {
+        object: "list",
+        data: attachments.map((file) => ({
+          filename: file.filename,
+          content_type: file.contentType,
+          size: file.size,
+          inline: file.inline,
+          content: file.content.toString("base64"),
+        })),
       };
     },
     db,
