@@ -1,0 +1,1 @@
+ALTER TABLE "send"."email" ADD COLUMN "send_once" boolean DEFAULT false NOT NULL;

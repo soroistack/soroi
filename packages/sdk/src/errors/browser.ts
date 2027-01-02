@@ -76,9 +76,12 @@ function describeTarget(target: EventTarget | null) {
   );
 }
 
+const BROWSER_NOISE = /^(Script error|ResizeObserver loop)/;
+
 function install() {
   if (!hasWindow) return;
   window.addEventListener("error", (event) => {
+    if (!event.error && BROWSER_NOISE.test(event.message)) return;
     captureException(event.error ?? new Error(event.message));
   });
   window.addEventListener("unhandledrejection", (event) => {

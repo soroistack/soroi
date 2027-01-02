@@ -174,10 +174,10 @@ async function browser(who: Person) {
   return { cookie: `soroi_session=${token}` };
 }
 
-async function phone(who: Person) {
+async function app(who: Person, workspace: string | null) {
   const token = `ch_${randomUUID()}${randomUUID()}`;
   await db.execute(
-    sql`insert into auth.api_tokens (id, user_id, workspace_id, name, prefix, scopes) values (${sha256(token)}, ${who.me.userId}, ${workspaceId}, 'Phone', 'ch_phone', 'chat')`,
+    sql`insert into auth.api_tokens (id, user_id, workspace_id, name, prefix, scopes) values (${sha256(token)}, ${who.me.userId}, ${workspace}, 'Phone', 'ch_phone', 'chat')`,
   );
   return { authorization: `Bearer ${token}` };
 }
@@ -276,12 +276,13 @@ describe("work and private", () => {
     ).rejects.toThrow("No such message");
   });
 
-  it("opens only for a browser, not for an API token of a workspace", async () => {
+  it("opens for a browser and an app signed in to everything, not for an API token of a workspace", async () => {
     const user = { id: mari.me.userId };
-    expect(personalActor({ user, session: { method: "token" } })).toBeNull();
-    expect(personalActor({ user, session: { method: "password" } })).toEqual(
-      mari.me,
-    );
+    const as = (method: string, workspace: string | null) =>
+      personalActor({ user, session: { method, workspaceId: workspace } });
+    expect(as("token", workspaceId)).toBeNull();
+    expect(as("token", null)).toEqual(mari.me);
+    expect(as("password", workspaceId)).toEqual(mari.me);
     expect(personalActor(null)).toBeNull();
   });
 
@@ -293,7 +294,9 @@ describe("work and private", () => {
     expect(await fileStatus(await browser(liis), file)).toBe(200);
     expect(await fileStatus(await browser(jaan), file)).toBe(404);
     expect(await fileStatus(await browser(siim), file)).toBe(404);
-    expect(await fileStatus(await phone(mari), file)).toBe(404);
+    expect(await fileStatus(await app(mari, workspaceId), file)).toBe(404);
+    expect(await fileStatus(await app(mari, null), file)).toBe(200);
+    expect(await fileStatus(await app(jaan, null), file)).toBe(404);
     expect(await fileStatus({}, file)).toBe(401);
 
     const { directs } = await personalChats(db, mari.me);

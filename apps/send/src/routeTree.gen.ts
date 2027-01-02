@@ -15,6 +15,7 @@ import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppKeysRouteImport } from './routes/_app.keys'
 import { Route as AppSuppressionRouteImport } from './routes/_app.suppression'
 import { Route as AppWebhooksRouteImport } from './routes/_app.webhooks'
+import { Route as ApiConnectRouteImport } from './routes/api.connect'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as AppDomainsIndexRouteImport } from './routes/_app.domains.index'
@@ -23,6 +24,7 @@ import { Route as AppEmailsIndexRouteImport } from './routes/_app.emails.index'
 import { Route as AppEmailsEmailIdRouteImport } from './routes/_app.emails.$emailId'
 import { Route as ApiEmailsIndexRouteImport } from './routes/api.emails.index'
 import { Route as ApiEmailsBatchRouteImport } from './routes/api.emails.batch'
+import { Route as ApiEmailsCancelRouteImport } from './routes/api.emails.cancel'
 import { Route as ApiSesEventsRouteImport } from './routes/api.ses.events'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as ApiEmailsIdIndexRouteImport } from './routes/api.emails.$id.index'
@@ -57,6 +59,11 @@ const AppWebhooksRoute = AppWebhooksRouteImport.update({
   id: '/webhooks',
   path: '/webhooks',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiConnectRoute = ApiConnectRouteImport.update({
+  id: '/api/connect',
+  path: '/api/connect',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
@@ -98,6 +105,11 @@ const ApiEmailsBatchRoute = ApiEmailsBatchRouteImport.update({
   path: '/api/emails/batch',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiEmailsCancelRoute = ApiEmailsCancelRouteImport.update({
+  id: '/api/emails/cancel',
+  path: '/api/emails/cancel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSesEventsRoute = ApiSesEventsRouteImport.update({
   id: '/api/ses/events',
   path: '/api/ses/events',
@@ -130,11 +142,13 @@ export interface FileRoutesByFullPath {
   '/keys': typeof AppKeysRoute
   '/suppression': typeof AppSuppressionRoute
   '/webhooks': typeof AppWebhooksRoute
+  '/api/connect': typeof ApiConnectRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/domains/$domainId': typeof AppDomainsDomainIdRoute
   '/emails/$emailId': typeof AppEmailsEmailIdRoute
   '/api/emails/batch': typeof ApiEmailsBatchRoute
+  '/api/emails/cancel': typeof ApiEmailsCancelRoute
   '/api/ses/events': typeof ApiSesEventsRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/domains/': typeof AppDomainsIndexRoute
@@ -149,12 +163,14 @@ export interface FileRoutesByTo {
   '/keys': typeof AppKeysRoute
   '/suppression': typeof AppSuppressionRoute
   '/webhooks': typeof AppWebhooksRoute
+  '/api/connect': typeof ApiConnectRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
   '/domains/$domainId': typeof AppDomainsDomainIdRoute
   '/emails/$emailId': typeof AppEmailsEmailIdRoute
   '/api/emails/batch': typeof ApiEmailsBatchRoute
+  '/api/emails/cancel': typeof ApiEmailsCancelRoute
   '/api/ses/events': typeof ApiSesEventsRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/domains': typeof AppDomainsIndexRoute
@@ -171,12 +187,14 @@ export interface FileRoutesById {
   '/_app/keys': typeof AppKeysRoute
   '/_app/suppression': typeof AppSuppressionRoute
   '/_app/webhooks': typeof AppWebhooksRoute
+  '/api/connect': typeof ApiConnectRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
   '/_app/domains/$domainId': typeof AppDomainsDomainIdRoute
   '/_app/emails/$emailId': typeof AppEmailsEmailIdRoute
   '/api/emails/batch': typeof ApiEmailsBatchRoute
+  '/api/emails/cancel': typeof ApiEmailsCancelRoute
   '/api/ses/events': typeof ApiSesEventsRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/domains/': typeof AppDomainsIndexRoute
@@ -194,11 +212,13 @@ export interface FileRouteTypes {
     | '/keys'
     | '/suppression'
     | '/webhooks'
+    | '/api/connect'
     | '/api/health'
     | '/auth/$'
     | '/domains/$domainId'
     | '/emails/$emailId'
     | '/api/emails/batch'
+    | '/api/emails/cancel'
     | '/api/ses/events'
     | '/api/trpc/$'
     | '/domains/'
@@ -213,12 +233,14 @@ export interface FileRouteTypes {
     | '/keys'
     | '/suppression'
     | '/webhooks'
+    | '/api/connect'
     | '/api/health'
     | '/auth/$'
     | '/'
     | '/domains/$domainId'
     | '/emails/$emailId'
     | '/api/emails/batch'
+    | '/api/emails/cancel'
     | '/api/ses/events'
     | '/api/trpc/$'
     | '/domains'
@@ -234,12 +256,14 @@ export interface FileRouteTypes {
     | '/_app/keys'
     | '/_app/suppression'
     | '/_app/webhooks'
+    | '/api/connect'
     | '/api/health'
     | '/auth/$'
     | '/_app/'
     | '/_app/domains/$domainId'
     | '/_app/emails/$emailId'
     | '/api/emails/batch'
+    | '/api/emails/cancel'
     | '/api/ses/events'
     | '/api/trpc/$'
     | '/_app/domains/'
@@ -253,9 +277,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   McpRoute: typeof McpRoute
+  ApiConnectRoute: typeof ApiConnectRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
   ApiEmailsBatchRoute: typeof ApiEmailsBatchRoute
+  ApiEmailsCancelRoute: typeof ApiEmailsCancelRoute
   ApiSesEventsRoute: typeof ApiSesEventsRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   ApiEmailsIndexRoute: typeof ApiEmailsIndexRoute
@@ -307,6 +333,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/webhooks'
       preLoaderRoute: typeof AppWebhooksRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/connect': {
+      id: '/api/connect'
+      path: '/api/connect'
+      fullPath: '/api/connect'
+      preLoaderRoute: typeof ApiConnectRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/health': {
       id: '/api/health'
@@ -362,6 +395,13 @@ declare module '@tanstack/react-router' {
       path: '/api/emails/batch'
       fullPath: '/api/emails/batch'
       preLoaderRoute: typeof ApiEmailsBatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/emails/cancel': {
+      id: '/api/emails/cancel'
+      path: '/api/emails/cancel'
+      fullPath: '/api/emails/cancel'
+      preLoaderRoute: typeof ApiEmailsCancelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/ses/events': {
@@ -429,9 +469,11 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   McpRoute: McpRoute,
+  ApiConnectRoute: ApiConnectRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
   ApiEmailsBatchRoute: ApiEmailsBatchRoute,
+  ApiEmailsCancelRoute: ApiEmailsCancelRoute,
   ApiSesEventsRoute: ApiSesEventsRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   ApiEmailsIndexRoute: ApiEmailsIndexRoute,

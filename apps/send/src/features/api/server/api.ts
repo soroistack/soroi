@@ -3,7 +3,7 @@ import type { ApiKeyRow } from "~/features/keys/server/schema";
 import type { Db } from "~/platform/db";
 import { z } from "zod/v4";
 import { apiError, isApiError } from "~/features/api/server/api-error";
-import { acceptEmails } from "~/features/emails/server/accept";
+import { acceptEmails, cancelByKey } from "~/features/emails/server/accept";
 import { cancelQueued } from "~/features/emails/server/cancel";
 import { emailInputSchema } from "~/features/emails/server/email-input";
 import { findEmail, messageIdOf } from "~/features/emails/server/service";
@@ -196,6 +196,25 @@ export function handleGet(request: Request, id: string, db: Db = defaultDb) {
         last_event:
           row.status === "queued" && row.scheduledAt ? "scheduled" : row.status,
       };
+    },
+    db,
+  );
+}
+
+export function handleCancelByKey(request: Request, db: Db = defaultDb) {
+  return answer(
+    request,
+    "full",
+    async (key) => {
+      const repeat = repeatOf(request, "");
+      if (!repeat) {
+        throw apiError(
+          400,
+          "invalid_idempotency_key",
+          "Give the Idempotency-Key of the send.",
+        );
+      }
+      return cancelByKey(db, key.workspaceId, repeat.key);
     },
     db,
   );

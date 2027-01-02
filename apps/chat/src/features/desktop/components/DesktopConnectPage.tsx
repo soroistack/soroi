@@ -15,7 +15,7 @@ type Step = "ask" | "busy" | "done";
 // The app listens on the port of this computer. The address gets only a one-time code, because it
 // stays in the browser history. The app swaps the code and its own verifier for the token.
 export function DesktopConnectPage() {
-  const { port, state, challenge } = route.useSearch();
+  const { port, state, challenge, spaces } = route.useSearch();
   const { email, workspace } = route.useRouteContext();
   const [step, setStep] = useState<Step>("ask");
   const [error, setError] = useState<string | null>(null);
@@ -24,7 +24,11 @@ export function DesktopConnectPage() {
     setStep("busy");
     setError(null);
     const result = await connectApp({
-      data: { app: "desktop", challenge, workspaceId: workspace.id },
+      data: {
+        app: "desktop",
+        challenge,
+        workspaceId: spaces ? null : workspace!.id,
+      },
     }).catch(() => null);
     if (!result) {
       setError("Could not connect. Try again.");
@@ -84,8 +88,12 @@ export function DesktopConnectPage() {
         ) : (
           <p className="text-fg-muted">
             The Chat app on this computer can read and send messages in{" "}
-            <strong className="text-fg">{workspace.name}</strong> as {email}.
-            Connect only if you just started sign-in in the app.
+            <strong className="text-fg">
+              {spaces
+                ? "your personal chats and all your workspaces"
+                : workspace!.name}
+            </strong>{" "}
+            as {email}. Connect only if you just started sign-in in the app.
           </p>
         )}
       </div>

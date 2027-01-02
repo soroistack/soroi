@@ -42,7 +42,9 @@ jobs:
           - { image: chat, dockerfile: apps/chat/Dockerfile, context: . }
           - { image: support, dockerfile: apps/support/Dockerfile, context: . }
           - { image: mail, dockerfile: apps/mail/Dockerfile, context: . }
+          - { image: ads, dockerfile: apps/ads/Dockerfile, context: . }
           - { image: send, dockerfile: apps/send/Dockerfile, context: . }
+          - { image: campaigns, dockerfile: apps/campaigns/Dockerfile, context: . }
           - { image: apis, dockerfile: apps/apis/Dockerfile, context: . }
           - { image: meet, dockerfile: apps/meet/Dockerfile, context: . }
           - { image: secrets, dockerfile: apps/secrets/Dockerfile, context: . }

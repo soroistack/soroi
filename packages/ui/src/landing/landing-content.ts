@@ -293,6 +293,19 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     desktop:
       "The same channels and direct messages in a window of their own, with a notification for every mention and direct message.",
   },
+  ads: {
+    title: "Google and Meta ads on one page",
+    description:
+      "Soroi Ads shows Google and Meta campaigns in one table with the month's budget, and asks before any change your agent makes. For now it runs on demo accounts.",
+    features: [
+      ["Results first", "Bookings, leads or sales, and what each one costs, against the period before."],
+      ["Month budget", "One budget per platform, with the spend of every day so far."],
+      ["Boosts", "Boost a Facebook or Instagram post for a few days. It stops by itself."],
+      ["Calendar", "When each campaign ran, when posts went out and when something changed."],
+      ["Ads from Posts", "Pick a Soroi Posts post and a copy, and it becomes an ad."],
+      ["Approvals", "Your agent proposes changes over MCP. Nothing that spends money runs without your yes."],
+    ],
+  },
   support: {
     title: "Answer customers from one inbox",
     description:
@@ -343,6 +356,18 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       ["Safe HTML", "Mails are cleaned and shown in a closed frame. Images from the web stay blocked until you ask."],
       ["Private", "Only you see your mail. The text is encrypted at rest."],
       ["Your agent", "Your own agent can sort, search and draft over MCP. Only you press Send."],
+    ],
+  },
+  campaigns: {
+    title: "Newsletters your agent designs",
+    description:
+      "Soroi Campaigns sends your newsletter. Your own agent designs the mail, you change the words and send it.",
+    features: [
+      ["Your agent designs it", "Say what the mail is about. Your agent writes and designs it over MCP."],
+      ["You change the words", "Click a text in the mail and type."],
+      ["Only people who agreed", "Every contact keeps when and where they said yes."],
+      ["Leaving takes one click", "Every mail has an unsubscribe link, and it works at once."],
+      ["Results", "See who got it, whose address bounced and who left."],
     ],
   },
   send: {

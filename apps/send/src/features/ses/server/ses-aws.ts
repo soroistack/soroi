@@ -57,6 +57,7 @@ async function call<T>(method: string, path: string, body?: unknown) {
       response.status >= 500 ||
         response.status === 429 ||
         RETRY_NAMES.has(name),
+      response.status >= 500,
     ),
     { sesName: name },
   );

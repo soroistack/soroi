@@ -10,6 +10,16 @@ export type AgentTask = {
 };
 
 export const agentTasks: Record<LandingAppId, AgentTask> = {
+  ads: {
+    can: "it can read every campaign and propose a change, and nothing runs until you approve it.",
+    ask: "Which ads bring the most bookings? Give them more money.",
+    calls: [
+      { app: "ads", tool: "list_campaigns", did: "Spring service, €7.77 a booking" },
+      { app: "ads", tool: "propose_budget", did: "€24 a day, waits for you" },
+      { app: "chat", tool: "post_message", did: "Told the shop" },
+    ],
+    answer: "Spring service does best. Approve the new budget in Ads.",
+  },
   analytics: {
     can: "it can add a site to Analytics and tell you who sent the visitors.",
     ask: "The sauna site got busy this week. Find out why and do more of it.",
@@ -39,6 +49,16 @@ export const agentTasks: Record<LandingAppId, AgentTask> = {
       { app: "notes", tool: "create_page", did: "What to bring" },
     ],
     answer: "Friday at 18:00. What to bring is on a page in Notes.",
+  },
+  campaigns: {
+    can: "it can design a newsletter and read how it went. Only you can send it.",
+    ask: "The Guji beans are back. Make a newsletter about them.",
+    calls: [
+      { app: "notes", tool: "get_page", did: "Read the tasting notes" },
+      { app: "campaigns", tool: "create_campaign", did: "New beans from Guji" },
+      { app: "calendar", tool: "create_event", did: "Tasting, Saturday 11:00" },
+    ],
+    answer: "The newsletter is ready for you to read and send.",
   },
   chat: {
     can: "it can read and post in your workspace, and its messages say that an agent wrote them.",

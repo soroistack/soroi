@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@import "@soroi/ui/theme.css";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+:root {
+  --grid-line: transparent;
+}
+
+select option,
+select optgroup {
+  background-color: var(--surface);
+  color: var(--fg);
+}

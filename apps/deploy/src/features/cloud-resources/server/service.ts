@@ -35,7 +35,7 @@ import {
   workspaceLabels,
 } from "~/features/cloud-resources/server/resource-naming";
 import { CloudResource } from "~/features/cloud-resources/server/schema";
-import { hasHetznerCode } from "~/providers/hetzner/errors";
+import { hasHetznerCode, isHetznerOutage } from "~/providers/hetzner/errors";
 
 export {
   defaultCloudDeps,
@@ -498,7 +498,7 @@ export async function syncProjectMirror(
         data,
       }));
     } catch (error) {
-      console.error(
+      console[isHetznerOutage(error) ? "warn" : "error"](
         `Mirror sync could not list ${kind} in project ${input.projectId}`,
         error,
       );

@@ -1,0 +1,11 @@
+import * as blocks from "~/features/blocks/server/schema";
+import * as campaigns from "~/features/campaigns/server/schema";
+import * as contacts from "~/features/contacts/server/schema";
+import * as settings from "~/features/settings/server/schema";
+
+export const schema = {
+  ...contacts,
+  ...blocks,
+  ...campaigns,
+  ...settings,
+};

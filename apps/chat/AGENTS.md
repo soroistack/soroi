@@ -108,10 +108,10 @@ KAA-79. A call runs on Soroi Meet. Chat starts it, posts its card and follows wh
 
 ## Personal chats
 
-KAA-89, web only. `features/personal`. Chats with people outside any workspace, one to one or in a group.
+KAA-89, in the browser and the desktop app. `features/personal`. Chats with people outside any workspace, one to one or in a group.
 
 - They use the tables of the workspace chats with `workspace_id` = `PERSONAL_SPACE` (`@soroi/suite/personal-space`), an id that no workspace has. Every query filters on the actor's workspace, so neither side reads the other. A database check keeps kind `group` in this space and kind `channel` out of it. A new query without that filter breaks the wall: `personal.test.ts` tests it.
-- The browser uses the `personal.*` branch of the tRPC router. `personalProcedure` takes only a browser session. API tokens (phone, desktop), sync, push, MCP, webhooks, bridges, workspace emojis and Soroi Files do not reach personal chats.
+- The browser and the desktop app use the `personal.*` branch of the tRPC router. `personalProcedure` takes a browser session or the token of an app that signed in to everything. API tokens of one workspace (the phone app), sync, push, MCP, webhooks, bridges, workspace emojis and Soroi Files do not reach personal chats.
 - It looks like a messenger, not like a workspace: a list of chats with the last message, and bubbles (`PersonalShell`, `ChatList`, `PersonalChat`). A phone shows the list or the chat. Do not put channel parts (sidebar sections, threads, Activity) into it.
 - The header's workspace switcher picks the space, "Personal" first (`useHeaderWorkspaces`). The cookie `soroi_chat_space` keeps the last one, and `/` opens it.
 - An answer quotes one message of the same chat (`message.reply_to_id`). There are no threads: the server refuses `parentId` here and `replyToId` in a workspace.
@@ -131,8 +131,9 @@ For the desktop and phone apps. `channel`, `channel_member`, `message` and `atta
 - `sync.pull({ cursor })` returns, in one repeatable-read transaction, the workspace's channels and the person's direct messages, their own memberships with `lastReadSeq`, and messages and files of the channels they are in, changed from the cursor on. The next cursor is the oldest transaction still open, so a row can come twice but never gets lost.
 - No cursor, a broken one, or one of another person or workspace gives `full: true` with the newest 200 messages per joined channel.
 - Writes go through the normal mutations. Apps send `messages.send` with their own id, so a retried send is stored once.
-- The apps call the same tRPC API with an API token (`ch_…`, scope `chat`, bound to one workspace). Account's database grant for `chat` includes `API_TOKENS`, so release Account before Chat.
+- The apps call the same tRPC API with an API token (`ch_…`, scope `chat`). The phone app's token is bound to one workspace. Account's database grant for `chat` includes `API_TOKENS`, so release Account before Chat.
 - The desktop app (KAA-59, soroi-desktop `apps/soroi-chat`) opens `/desktop` with its loopback port and a PKCE challenge. The page sends back a one-time code, and `POST /api/mobile/token` swaps it for the token. The token never goes into an address.
+- With `spaces=all` in the address the desktop app's token has no workspace: it opens all of the person's workspaces and their personal chats (`opensAllSpaces`). The app names the workspace of each call in `x-workspace-id`, `spaces.list` gives the switcher, and `/api/events` sends the events of every space with their `workspaceId`. Desktop apps before 0.2.0 leave `spaces` out and get a token of one workspace.
 - `POST /api/mobile/sign-out` with the token deletes it, so signing out in an app also ends its access here.
 - The phone app opens `/mobile`, which works the same way and redirects to `soroichat://connect` (Expo Go and Expo web addresses work only on a local domain).
 
