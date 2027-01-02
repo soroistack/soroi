@@ -15,6 +15,7 @@ import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppKeysRouteImport } from './routes/_app.keys'
 import { Route as AppSuppressionRouteImport } from './routes/_app.suppression'
 import { Route as AppWebhooksRouteImport } from './routes/_app.webhooks'
+import { Route as ApiConnectRouteImport } from './routes/api.connect'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as AppDomainsIndexRouteImport } from './routes/_app.domains.index'
@@ -58,6 +59,11 @@ const AppWebhooksRoute = AppWebhooksRouteImport.update({
   id: '/webhooks',
   path: '/webhooks',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiConnectRoute = ApiConnectRouteImport.update({
+  id: '/api/connect',
+  path: '/api/connect',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/keys': typeof AppKeysRoute
   '/suppression': typeof AppSuppressionRoute
   '/webhooks': typeof AppWebhooksRoute
+  '/api/connect': typeof ApiConnectRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/domains/$domainId': typeof AppDomainsDomainIdRoute
@@ -156,6 +163,7 @@ export interface FileRoutesByTo {
   '/keys': typeof AppKeysRoute
   '/suppression': typeof AppSuppressionRoute
   '/webhooks': typeof AppWebhooksRoute
+  '/api/connect': typeof ApiConnectRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
@@ -179,6 +187,7 @@ export interface FileRoutesById {
   '/_app/keys': typeof AppKeysRoute
   '/_app/suppression': typeof AppSuppressionRoute
   '/_app/webhooks': typeof AppWebhooksRoute
+  '/api/connect': typeof ApiConnectRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
@@ -203,6 +212,7 @@ export interface FileRouteTypes {
     | '/keys'
     | '/suppression'
     | '/webhooks'
+    | '/api/connect'
     | '/api/health'
     | '/auth/$'
     | '/domains/$domainId'
@@ -223,6 +233,7 @@ export interface FileRouteTypes {
     | '/keys'
     | '/suppression'
     | '/webhooks'
+    | '/api/connect'
     | '/api/health'
     | '/auth/$'
     | '/'
@@ -245,6 +256,7 @@ export interface FileRouteTypes {
     | '/_app/keys'
     | '/_app/suppression'
     | '/_app/webhooks'
+    | '/api/connect'
     | '/api/health'
     | '/auth/$'
     | '/_app/'
@@ -265,6 +277,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   McpRoute: typeof McpRoute
+  ApiConnectRoute: typeof ApiConnectRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
   ApiEmailsBatchRoute: typeof ApiEmailsBatchRoute
@@ -320,6 +333,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/webhooks'
       preLoaderRoute: typeof AppWebhooksRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/connect': {
+      id: '/api/connect'
+      path: '/api/connect'
+      fullPath: '/api/connect'
+      preLoaderRoute: typeof ApiConnectRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/health': {
       id: '/api/health'
@@ -449,6 +469,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   McpRoute: McpRoute,
+  ApiConnectRoute: ApiConnectRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
   ApiEmailsBatchRoute: ApiEmailsBatchRoute,

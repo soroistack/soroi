@@ -39,6 +39,7 @@ Send is our own Resend on Amazon SES (KAA-19): apps send e-mail over an API, and
 - `email.status` follows `EVENT_RANK`: a late "delivered" never hides a bounce or complaint.
 - An e-mail goes out at least once. A restart in the middle can send it twice. With `send_once` it goes out at most once: after a cut-off attempt it fails instead (`failCutOff`). Newsletters use it.
 - `POST /api/emails/cancel` cancels by idempotency key. It also uses the key up, so an e-mail that arrives later with that key never goes out.
+- `/api/connect` is for other Soroi apps, with the relay token of an owner or admin. It makes a key and a webhook for them, so nobody copies secrets by hand. Campaigns uses it.
 
 ## Received e-mail
 
