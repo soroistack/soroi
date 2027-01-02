@@ -1,7 +1,12 @@
 import { AppHeader, NavLink, NavTab } from "@soroi/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
-import { openWorkspace, signOut } from "~/features/session/functions";
+import { landingShots } from "~/features/landing/landing-shots";
+import {
+  finishIntro,
+  openWorkspace,
+  signOut,
+} from "~/features/session/functions";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
@@ -52,9 +57,18 @@ export function AppShell() {
         actions={<CommandPalette pinnedApps={session.user.pinnedApps} />}
         user={session.user}
         onSignOut={signOut}
+        intro={{
+          firstOpen: session.user.firstOpen,
+          home: "/",
+          shot: landingShots.main,
+          onDone: finishIntro,
+        }}
         sticky
       />
-      <main className="mx-auto flex w-full max-w-5xl min-w-0 flex-1 flex-col gap-10 px-4 py-8 sm:px-6">
+      <main
+        data-private
+        className="mx-auto flex w-full max-w-5xl min-w-0 flex-1 flex-col gap-10 px-4 py-8 sm:px-6"
+      >
         <Outlet />
       </main>
     </div>

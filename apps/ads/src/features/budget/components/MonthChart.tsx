@@ -5,7 +5,13 @@ import { formatMoney } from "~/features/money/money";
 
 // Spend per day of this month, Google and Meta stacked. The line is the budget split evenly
 // over the days: bars above it spend faster than the budget allows. Days to come stay empty.
-export function MonthChart({ month }: { month: MonthData }) {
+export function MonthChart({
+  month,
+}: {
+  month: Pick<MonthData, "days" | "today" | "currency"> & {
+    total: Pick<MonthData["total"], "budget">;
+  };
+}) {
   const daily = month.total.budget / month.days.length;
   const top = Math.max(
     ...month.days.map((day) => day.google + day.meta),
@@ -65,9 +71,9 @@ export function MonthChart({ month }: { month: MonthData }) {
           />
         ) : null}
       </div>
-      <figcaption className="text-fg-subtle text-caption flex items-center justify-between gap-3">
+      <figcaption className="text-fg-subtle text-caption flex flex-wrap items-center justify-between gap-x-3 whitespace-nowrap">
         <span>{shortDay(first)}</span>
-        <span className="flex items-center gap-3">
+        <span className="flex items-center gap-3 max-sm:order-last max-sm:w-full">
           <span className="flex items-center gap-1.5">
             <span className="bg-google size-2 rounded-full" />
             Google

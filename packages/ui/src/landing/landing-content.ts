@@ -294,11 +294,9 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       "The same channels and direct messages in a window of their own, with a notification for every mention and direct message.",
   },
   ads: {
-    title: "Google and Meta ads on one calm page",
-    lead: "See what every campaign costs and brings, set budgets, and turn Soroi Posts designs into ads. Your agent proposes changes, and you approve them.",
+    title: "Google and Meta ads on one page",
     description:
-      "Soroi Ads shows your Google and Meta campaigns in one table, keeps the month's budget in view, and asks before any change that spends money.",
-    mainAlt: "Campaigns from Google and Meta in one table, with the month's budget above it",
+      "Soroi Ads shows Google and Meta campaigns in one table with the month's budget, and asks before any change your agent makes. For now it runs on demo accounts.",
     features: [
       ["Results first", "Bookings, leads or sales, and what each one costs, against the period before."],
       ["Month budget", "One budget per platform, with the spend of every day so far."],
@@ -307,11 +305,6 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
       ["Ads from Posts", "Pick a Soroi Posts post and a copy, and it becomes an ad."],
       ["Approvals", "Your agent proposes changes over MCP. Nothing that spends money runs without your yes."],
     ],
-    detail: {
-      title: "One campaign, one page",
-      text: "Daily spend, results and the ads of a campaign, with its daily budget and a pause button next to them.",
-      alt: "A campaign in Soroi Ads with its daily spend, its ads and a budget change",
-    },
   },
   support: {
     title: "Answer customers from one inbox",

@@ -4,6 +4,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { relayClaimsFromRequest, relayRefused } from "@soroi/mcp";
 import { TRPCError } from "@trpc/server";
 import { tools } from "~/features/mcp/server/tools";
+import { isMember } from "~/features/people/server/members";
 import { db } from "~/platform/db";
 import { env } from "~/platform/env";
 
@@ -69,6 +70,9 @@ export async function handleMcpRequest(request: Request) {
   if (!claims) return relayRefused();
   if (request.method !== "POST") {
     return new Response(null, { status: 405, headers: { Allow: "POST" } });
+  }
+  if (!(await isMember(db, claims.workspaceId, claims.userId))) {
+    return relayRefused();
   }
   const server = createServer({
     db,

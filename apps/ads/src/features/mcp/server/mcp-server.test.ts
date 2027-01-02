@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { RelayClaims } from "@soroi/mcp";
 import { signRelayToken } from "@soroi/mcp";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { adAccount } from "~/features/accounts/server/schema";
 import { connectDemoAccount } from "~/features/accounts/server/service";
@@ -63,6 +63,15 @@ async function call(name: string, args: Record<string, unknown>) {
 }
 
 beforeAll(async () => {
+  await db.execute(
+    sql`insert into auth.workspaces (id, name) values (${workspaceId}, 'Test')`,
+  );
+  await db.execute(
+    sql`insert into auth.users (id, email, name) values (${userId}, ${`${userId}@soroi.test`}, 'Mari')`,
+  );
+  await db.execute(
+    sql`insert into auth.members (workspace_id, user_id, role) values (${workspaceId}, ${userId}, 'owner')`,
+  );
   await connectDemoAccount(db, {
     workspaceId,
     userId,
@@ -74,6 +83,8 @@ beforeAll(async () => {
 afterAll(async () => {
   await db.delete(adAccount).where(eq(adAccount.workspaceId, workspaceId));
   await db.delete(monthBudget).where(eq(monthBudget.workspaceId, workspaceId));
+  await db.execute(sql`delete from auth.users where id = ${userId}`);
+  await db.execute(sql`delete from auth.workspaces where id = ${workspaceId}`);
   await pool.end();
 });
 
@@ -94,6 +105,14 @@ describe("MCP over the Soroi relay", () => {
     expect((await rpc("tools/list", {})).status).toBe(401);
     const notes = signRelayToken(env.AUTH_SECRET, claims("write", "notes"));
     expect((await rpc("tools/list", {}, notes)).status).toBe(401);
+  });
+
+  it("refuses a person who is no longer in the workspace", async () => {
+    const token = signRelayToken(env.AUTH_SECRET, {
+      ...claims("write"),
+      userId: randomUUID(),
+    });
+    expect((await rpc("tools/list", {}, token)).status).toBe(401);
   });
 
   it("reads campaigns and the month", async () => {

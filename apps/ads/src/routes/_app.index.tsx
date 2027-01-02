@@ -5,6 +5,8 @@ import { DEFAULT_RANGE, parseRange } from "~/features/clock/range-search";
 import { landingShots } from "~/features/landing/landing-shots";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
+import landingCss from "~/features/landing/landing.css?url";
+
 export const Route = createFileRoute("/_app/")({
   validateSearch: parseRange,
   loaderDeps: ({ search }) => ({ range: search.range ?? DEFAULT_RANGE }),
@@ -25,9 +27,11 @@ export const Route = createFileRoute("/_app/")({
             context.trpc.changes.waiting.queryOptions(),
           ),
         ]),
-  head: ({ match }) =>
-    match.context.landing
-      ? landingHead("ads", SOROI_DOMAIN, landingShots)
-      : { meta: [{ title: "Campaigns · Soroi Ads" }] },
+  head: ({ match }) => {
+    if (!match.context.landing)
+      return { meta: [{ title: "Campaigns · Soroi Ads" }] };
+    const { meta, links } = landingHead("ads", SOROI_DOMAIN, landingShots);
+    return { meta, links: [...links, { rel: "stylesheet", href: landingCss }] };
+  },
   component: CampaignsPage,
 });
