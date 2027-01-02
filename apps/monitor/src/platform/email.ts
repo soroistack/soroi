@@ -1,10 +1,12 @@
 import type { SoroiEmail } from "@soroi/suite/email";
-import { consoleEmail, resend } from "@soroi/auth";
+import { consoleEmail } from "@soroi/auth";
 import { renderEmail } from "@soroi/suite/email";
 import { env } from "~/platform/env";
 
-const send = env.RESEND_API_KEY
-  ? resend(env.RESEND_API_KEY)
+import { createEmail } from "../../../../packages/sdk/src/email/index";
+
+const send = env.SOROI_SEND_KEY
+  ? createEmail({ key: env.SOROI_SEND_KEY, domain: env.SOROI_DOMAIN }).send
   : env.APP_ENV === "production"
     ? null
     : consoleEmail();
