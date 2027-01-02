@@ -13,12 +13,10 @@ export function RecordItem({ record }: { record: DnsRecord }) {
   return (
     <li className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between gap-4">
-        <p className="text-sm font-medium">
-          {record.type}
-          <span className="text-fg-muted font-normal"> {record.purpose}</span>
-        </p>
+        <p className="text-sm font-medium">{record.purpose}</p>
         <span className={cn("text-caption font-medium", tone)}>{label}</span>
       </div>
+      <RecordValue label="Type" value={record.type} />
       <RecordValue label="Name" value={record.name} />
       <RecordValue label="Value" value={record.value} />
       {record.priority ? (

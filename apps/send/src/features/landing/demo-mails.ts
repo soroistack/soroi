@@ -142,7 +142,7 @@ export const demoRecords: Omit<DnsRecord, "state">[] = [
     required: true,
   },
   {
-    purpose: "Signature (DKIM)",
+    purpose: "Signature",
     type: "CNAME",
     name: "q7vhk2m4xw9t._domainkey.kaskjatamm.ee",
     value: "q7vhk2m4xw9t.dkim.amazonses.com",

@@ -31,6 +31,7 @@ export const domain = sendSchema.table(
     dkimState: text({ enum: RECORD_STATES }).notNull().default("pending"),
     mailFromState: text({ enum: RECORD_STATES }).notNull().default("pending"),
     dmarcFound: boolean().notNull().default(false),
+    spfFound: boolean().notNull().default(false),
     // Set while the workspace may send from the domain.
     confirmedAt: timestamp({ withTimezone: true }),
     checkedAt: timestamp({ withTimezone: true }),
