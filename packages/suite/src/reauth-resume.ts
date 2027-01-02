@@ -26,11 +26,15 @@ function storage() {
   }
 }
 
-export function rememberForReauth(action: string, input?: unknown) {
+export function rememberForReauth(
+  action: string,
+  input?: unknown,
+  backTo = window.location.href,
+) {
   const entry: Entry = {
     action,
     input: input ?? null,
-    page: pageOf(window.location.href),
+    page: pageOf(backTo),
     at: Date.now(),
   };
   try {

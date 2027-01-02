@@ -5,8 +5,10 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import { formatPlanCost } from "~/features/approvals/approvals";
 import { ApproveButton } from "~/features/approvals/components/ApproveButton";
+import { ExpiredButton } from "~/features/approvals/components/ExpiredButton";
 import { ExpiryCountdown } from "~/features/approvals/components/ExpiryCountdown";
 import { PlanActorBadge } from "~/features/approvals/components/PlanActorBadge";
+import { usePlanExpired } from "~/features/approvals/components/use-plan-expired";
 import { Badge } from "~/ui/Badge";
 import { Checkbox } from "~/ui/Checkbox";
 import { cn } from "~/ui/class-names";
@@ -29,6 +31,7 @@ export function ApprovalRow({
 }) {
   const [open, setOpen] = useState(false);
   const detailsId = useId();
+  const expired = usePlanExpired(plan);
   const effects = plan.effects.filter((effect) => effect !== plan.summary);
 
   return (
@@ -101,7 +104,11 @@ export function ApprovalRow({
           />
         </div>
         {onSelectedChange ? (
-          <ApproveButton plan={plan} instant size="sm" />
+          expired && !running ? (
+            <ExpiredButton size="sm" />
+          ) : (
+            <ApproveButton plan={plan} instant size="sm" />
+          )
         ) : null}
       </div>
       <AnimatePresence initial={false}>

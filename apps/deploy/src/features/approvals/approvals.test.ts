@@ -1,6 +1,7 @@
 import type { Actor, StoredActor } from "~/features/operations/operations";
 import { describe, expect, it } from "vitest";
 import {
+  approvingHref,
   describePlanActor,
   describeReview,
   formatCountdown,
@@ -86,29 +87,30 @@ describe("old assistant plans", () => {
 });
 
 describe("describeReview", () => {
-  it("says who decided and when, and names an unanswered plan expired", () => {
+  it("says who decided and when", () => {
     const at = new Date("2026-12-24T18:02:00Z");
     expect(
-      describeReview({
-        review: { approved: true, at, userId: "u1" },
-        reviewerName: "Kaarel",
-      }),
+      describeReview({ approved: true, at, userId: "u1" }, "Kaarel"),
     ).toEqual({
       label: "Approved",
       detail: "by Kaarel, 24 Dec 2026, 18:02 UTC",
     });
-    expect(
-      describeReview({
-        review: { approved: false, at, userId: null },
-        reviewerName: null,
-      }),
-    ).toEqual({
-      label: "Rejected",
-      detail: "automatically, 24 Dec 2026, 18:02 UTC",
-    });
-    expect(describeReview({ review: null, reviewerName: null }).label).toBe(
-      "Expired",
+    expect(describeReview({ approved: false, at, userId: null }, null)).toEqual(
+      {
+        label: "Rejected",
+        detail: "automatically, 24 Dec 2026, 18:02 UTC",
+      },
     );
+  });
+});
+
+describe("approvingHref", () => {
+  it("names the plans in the address and replaces the ones of an earlier check", () => {
+    const list = "https://deploy.soroi.dev/approvals";
+    const one = approvingHref(list, { planId: "a" });
+    expect(one).toBe(`${list}?approving=a`);
+    const many = approvingHref(one, { planIds: ["b", "c"] });
+    expect(new URL(many).searchParams.get("approving")).toBe("b,c");
   });
 });
 

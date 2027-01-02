@@ -1,4 +1,5 @@
 import type { Plan, StoredActor } from "~/features/operations/operations";
+import { z } from "zod/v4";
 
 export type WaitingPlan = Plan & { actorName: string | null };
 
@@ -36,6 +37,22 @@ export function formatPlanCost(cost: {
     ? `${once} + ${formatMonthlyCents(cost.monthlyCents)}`
     : `${once}, once`;
 }
+
+// Where a person comes back to from Account's check. The address names the plans they approved, so
+// the server renders them as running and the page shows no Approve button in between.
+export function approvingHref(href: string, variables: unknown) {
+  const { planId, planIds } = variables as {
+    planId?: string;
+    planIds?: string[];
+  };
+  const url = new URL(href);
+  url.searchParams.set("approving", (planIds ?? [planId]).join(","));
+  return url.toString();
+}
+
+export const approvalSearch = z.object({
+  approving: z.string().optional().catch(undefined),
+});
 
 export function approvalPath(planId: string) {
   return `/approvals/${planId}`;
@@ -76,12 +93,9 @@ export function formatUtc(date: Date) {
 
 // What became of a plan's approval, e.g. "Approved" and "by Kaarel, 24 Dec 2026, 18:02 UTC".
 export function describeReview(
-  plan: Pick<Plan, "review"> & { reviewerName: string | null },
+  review: NonNullable<Plan["review"]>,
+  reviewerName: string | null,
 ) {
-  const { review, reviewerName } = plan;
-  if (!review) {
-    return { label: "Expired", detail: "nobody answered in time" };
-  }
   const by = review.userId
     ? `by ${reviewerName ?? "a former member"}`
     : "automatically";

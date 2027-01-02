@@ -12,7 +12,11 @@ import {
 import { ApprovalBatchBar } from "~/features/approvals/components/ApprovalBatchBar";
 import { ApprovalHistory } from "~/features/approvals/components/ApprovalHistory";
 import { ApprovalRow } from "~/features/approvals/components/ApprovalRow";
-import { useRunningPlans } from "~/features/approvals/components/use-approval-run";
+import {
+  useClearApproving,
+  useRunningPlanIds,
+  useRunningPlans,
+} from "~/features/approvals/components/use-approval-run";
 import { useBatchApprove } from "~/features/approvals/components/use-batch-approve";
 import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
@@ -34,9 +38,8 @@ export function ApprovalList() {
   const { data: agentNames } = useSuspenseQuery(
     trpc.mcp.agentNames.queryOptions(),
   );
-  const running = useRunningPlans();
-  const runningIds = new Set(running.map((plan) => plan.id));
-  const plans = withRunningPlans(pending, running);
+  const runningIds = useRunningPlanIds();
+  const plans = withRunningPlans(pending, useRunningPlans());
   const waiting = plans.filter((plan) => !runningIds.has(plan.id));
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   // Plans that left the list (approved elsewhere, expired) drop out of the selection.
@@ -47,6 +50,7 @@ export function ApprovalList() {
     (input) =>
       void approve(plans.filter((plan) => input.planIds.includes(plan.id))),
   );
+  useClearApproving();
 
   function toggle(ids: string[], on: boolean) {
     setChecked((current) => {

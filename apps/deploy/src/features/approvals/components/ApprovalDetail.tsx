@@ -11,6 +11,7 @@ import { ExpiryCountdown } from "~/features/approvals/components/ExpiryCountdown
 import { PlanActorBadge } from "~/features/approvals/components/PlanActorBadge";
 import { PlanReviewLabel } from "~/features/approvals/components/PlanReviewLabel";
 import { PlanStatusBadge } from "~/features/approvals/components/PlanStatusBadge";
+import { usePlanExpired } from "~/features/approvals/components/use-plan-expired";
 import { ActionProgress } from "~/features/operations/components/ActionProgress";
 import { PlanEffects } from "~/features/operations/components/PlanEffects";
 import { useTRPC } from "~/platform/trpc-client";
@@ -28,6 +29,7 @@ export function ApprovalDetail({ planId }: { planId: string }) {
     trpc.mcp.agentNames.queryOptions(),
   );
   const open = plan.status === "pending" || plan.status === "approved";
+  const expired = usePlanExpired(plan);
   const started =
     plan.status === "executing" ||
     plan.status === "executed" ||
@@ -58,7 +60,7 @@ export function ApprovalDetail({ planId }: { planId: string }) {
         </div>
         <div className="flex min-h-11 items-center justify-between gap-4 sm:min-h-10">
           <div className="flex flex-col gap-x-3 sm:flex-row sm:items-center">
-            {plan.status === "pending" ? (
+            {expired ? null : plan.status === "pending" ? (
               <PlanStatusBadge status={plan.status} />
             ) : (
               <PlanReviewLabel plan={plan} />

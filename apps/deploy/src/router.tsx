@@ -9,6 +9,7 @@ import {
   needsReauth,
   reauthAction,
 } from "~/features/accounts/use-resume-after-reauth";
+import { approvingHref } from "~/features/approvals/approvals";
 import { ErrorPage } from "~/features/shell/components/ErrorPage";
 import { NotFound } from "~/features/shell/components/NotFound";
 import { trpcClient, TRPCProvider } from "~/platform/trpc-client";
@@ -20,14 +21,18 @@ export function getRouter() {
     mutationCache: new MutationCache({
       onError: (error, variables, _result, mutation) => {
         if (needsReauth(error)) {
+          const backTo = mutation.options.meta?.approval
+            ? approvingHref(window.location.href, variables)
+            : window.location.href;
           rememberForReauth(
             reauthAction(
               mutation.options.mutationKey,
               mutation.options.meta?.reauthOwner,
             ),
             variables,
+            backTo,
           );
-          window.location.assign(accountReauthUrl(window.location.href));
+          window.location.assign(accountReauthUrl(backTo));
         }
       },
     }),

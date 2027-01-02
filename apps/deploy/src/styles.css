@@ -339,3 +339,22 @@
     scroll-behavior: auto !important;
   }
 }
+
+[data-early-click="held"] {
+  -webkit-text-fill-color: transparent;
+  cursor: progress;
+  opacity: 0.5;
+}
+
+[data-early-click="held"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid color-mix(in oklch, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  border-radius: 9999px;
+  animation: spin 1s linear infinite;
+}

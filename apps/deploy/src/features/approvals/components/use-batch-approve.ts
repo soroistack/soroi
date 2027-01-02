@@ -22,7 +22,7 @@ export function useBatchApprove() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const approveMany = useMutation(
-    trpc.operations.approveMany.mutationOptions(),
+    trpc.operations.approveMany.mutationOptions({ meta: { approval: true } }),
   );
   const execute = useMutation(trpc.operations.execute.mutationOptions());
 

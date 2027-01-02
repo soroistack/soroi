@@ -11,7 +11,7 @@ import {
 import { formatPlanCost } from "~/features/approvals/approvals";
 import {
   useApprovalRun,
-  useRunningPlans,
+  useRunningPlanIds,
 } from "~/features/approvals/components/use-approval-run";
 import { useEarlyClick } from "~/features/approvals/components/use-early-click";
 import { useTRPC } from "~/platform/trpc-client";
@@ -41,7 +41,9 @@ export function ApproveButton({
 }: ApproveButtonProps) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const approve = useMutation(trpc.operations.approve.mutationOptions());
+  const approve = useMutation(
+    trpc.operations.approve.mutationOptions({ meta: { approval: true } }),
+  );
   const execute = useMutation(trpc.operations.execute.mutationOptions());
 
   const refresh = () =>
@@ -75,7 +77,7 @@ export function ApproveButton({
     await onDone();
     await refresh();
   }
-  const running = useRunningPlans().some((other) => other.id === plan.id);
+  const running = useRunningPlanIds().has(plan.id);
   const present = useIsPresent();
   const earlyClick = useEarlyClick();
   const loading = running || approved === true || !present;

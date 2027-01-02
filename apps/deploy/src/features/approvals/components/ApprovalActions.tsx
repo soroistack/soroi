@@ -13,7 +13,13 @@ import {
 } from "~/features/accounts/use-resume-after-reauth";
 import { approvalPath } from "~/features/approvals/approvals";
 import { ApproveButton } from "~/features/approvals/components/ApproveButton";
-import { useRunningPlans } from "~/features/approvals/components/use-approval-run";
+import { ExpiredButton } from "~/features/approvals/components/ExpiredButton";
+import {
+  useClearApproving,
+  useRunningPlanIds,
+  useRunningPlans,
+} from "~/features/approvals/components/use-approval-run";
+import { usePlanExpired } from "~/features/approvals/components/use-plan-expired";
 import { memberAccess } from "~/features/workspaces/member-access";
 import { canManageWorkspace } from "~/features/workspaces/workspaces";
 import { useTRPC } from "~/platform/trpc-client";
@@ -36,8 +42,13 @@ export function ApprovalActions({ plan }: { plan: WaitingPlan }) {
   const execute = useMutation(trpc.operations.execute.mutationOptions());
   const reject = useMutation(trpc.operations.reject.mutationOptions());
 
+  const returning = useRunningPlanIds().has(plan.id);
   const running =
-    useRunningPlans().some((other) => other.id === plan.id) || leaving;
+    useRunningPlans().some((other) => other.id === plan.id) ||
+    (returning && plan.status === "pending") ||
+    leaving;
+  const expired = usePlanExpired(plan);
+  useClearApproving(leaving);
   const rejecting = reject.isPending || reject.isSuccess;
 
   const refresh = () =>
@@ -75,6 +86,7 @@ export function ApprovalActions({ plan }: { plan: WaitingPlan }) {
     await refresh();
   }
 
+  if (expired && !running) return <ExpiredButton />;
   if (!mayApprove) {
     if (plan.status !== "pending" && plan.status !== "approved") return null;
     return (

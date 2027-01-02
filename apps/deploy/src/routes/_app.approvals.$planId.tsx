@@ -1,9 +1,11 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { TRPCClientError } from "@trpc/client";
+import { approvalSearch } from "~/features/approvals/approvals";
 import { ApprovalDetail } from "~/features/approvals/components/ApprovalDetail";
 
 export const Route = createFileRoute("/_app/approvals/$planId")({
   head: () => ({ meta: [{ title: "Approval · Soroi Deploy" }] }),
+  validateSearch: approvalSearch,
   loader: async ({ context, params }) => {
     const plan = context.queryClient
       .fetchQuery(
