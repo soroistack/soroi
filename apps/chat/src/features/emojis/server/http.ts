@@ -6,6 +6,7 @@ import { emoji } from "~/features/emojis/server/schema";
 import { addEmoji } from "~/features/emojis/server/service";
 import { filePath } from "~/features/files/server/storage";
 import { isAdminRole } from "~/features/members/roles";
+import { spaceActor } from "~/features/personal/server/space-actor";
 import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
 
@@ -73,13 +74,12 @@ const notFound = () => new Response("Not found.", { status: 404 });
 export async function serveEmoji(request: Request, id: string) {
   if (!/^[0-9a-f-]{36}$/.test(id)) return notFound();
   const api = auth.withRequest(request);
-  const user = await api.user();
-  const current = user ? await api.workspaces.current() : null;
-  const cookies = api.headers.getSetCookie();
-  if (!user) return new Response("Sign in first.", { status: 401 });
-  if (!current) return notFound();
+  if (!(await api.user()))
+    return new Response("Sign in first.", { status: 401 });
   const [row] = await db.select().from(emoji).where(eq(emoji.id, id));
-  if (!row || row.workspaceId !== current.workspace.id) return notFound();
+  const actor = row ? await spaceActor(api, row.workspaceId) : null;
+  const cookies = api.headers.getSetCookie();
+  if (!row || !actor) return notFound();
   const bytes = await readFile(filePath(row.id)).catch(() => null);
   if (!bytes) return notFound();
   const headers = new Headers({
