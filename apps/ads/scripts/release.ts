@@ -1,6 +1,7 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
+import { checkKeys } from "~/platform/encryption";
 
 // The release command of the image. It migrates only this app's own schema.
 const pool = new pg.Pool({
@@ -14,6 +15,7 @@ async function release() {
     migrationsSchema: "drizzle",
     migrationsTable: "__ads_migrations",
   });
+  await checkKeys(pool);
   await pool.end();
   console.info("Migrated.");
 }

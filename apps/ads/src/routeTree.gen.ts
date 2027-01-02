@@ -18,6 +18,8 @@ import { Route as AppChangesRouteImport } from './routes/_app.changes'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
+import { Route as ApiGoogleCallbackRouteImport } from './routes/api.google.callback'
+import { Route as ApiGoogleConnectRouteImport } from './routes/api.google.connect'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 import { Route as AppCAccountIdCampaignIdRouteImport } from './routes/_app.c.$accountId.$campaignId'
 
@@ -65,6 +67,16 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
   path: '/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiGoogleCallbackRoute = ApiGoogleCallbackRouteImport.update({
+  id: '/api/google/callback',
+  path: '/api/google/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGoogleConnectRoute = ApiGoogleConnectRouteImport.update({
+  id: '/api/google/connect',
+  path: '/api/google/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -85,6 +97,8 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/api/google/callback': typeof ApiGoogleCallbackRoute
+  '/api/google/connect': typeof ApiGoogleConnectRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/c/$accountId/$campaignId': typeof AppCAccountIdCampaignIdRoute
 }
@@ -97,6 +111,8 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
+  '/api/google/callback': typeof ApiGoogleCallbackRoute
+  '/api/google/connect': typeof ApiGoogleConnectRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/c/$accountId/$campaignId': typeof AppCAccountIdCampaignIdRoute
 }
@@ -111,6 +127,8 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
+  '/api/google/callback': typeof ApiGoogleCallbackRoute
+  '/api/google/connect': typeof ApiGoogleConnectRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/_app/c/$accountId/$campaignId': typeof AppCAccountIdCampaignIdRoute
 }
@@ -125,6 +143,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/health'
     | '/auth/$'
+    | '/api/google/callback'
+    | '/api/google/connect'
     | '/api/trpc/$'
     | '/c/$accountId/$campaignId'
   fileRoutesByTo: FileRoutesByTo
@@ -137,6 +157,8 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/'
+    | '/api/google/callback'
+    | '/api/google/connect'
     | '/api/trpc/$'
     | '/c/$accountId/$campaignId'
   id:
@@ -150,6 +172,8 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/auth/$'
     | '/_app/'
+    | '/api/google/callback'
+    | '/api/google/connect'
     | '/api/trpc/$'
     | '/_app/c/$accountId/$campaignId'
   fileRoutesById: FileRoutesById
@@ -159,6 +183,8 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
+  ApiGoogleCallbackRoute: typeof ApiGoogleCallbackRoute
+  ApiGoogleConnectRoute: typeof ApiGoogleConnectRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
 
@@ -227,6 +253,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/google/callback': {
+      id: '/api/google/callback'
+      path: '/api/google/callback'
+      fullPath: '/api/google/callback'
+      preLoaderRoute: typeof ApiGoogleCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/google/connect': {
+      id: '/api/google/connect'
+      path: '/api/google/connect'
+      fullPath: '/api/google/connect'
+      preLoaderRoute: typeof ApiGoogleConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -269,6 +309,8 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
+  ApiGoogleCallbackRoute: ApiGoogleCallbackRoute,
+  ApiGoogleConnectRoute: ApiGoogleConnectRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }
 export const routeTree = rootRouteImport

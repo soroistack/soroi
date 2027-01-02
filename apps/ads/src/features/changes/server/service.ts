@@ -7,6 +7,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { adAccount } from "~/features/accounts/server/schema";
 import { findAccount, listAccounts } from "~/features/accounts/server/service";
 import { change } from "~/features/changes/server/schema";
+import { readOnly } from "~/features/google/server/google-api";
 import { authUser } from "~/features/people/server/auth-tables";
 import { boostName } from "~/features/platforms/boost-name";
 import { platformApi } from "~/features/platforms/server/platform-api";
@@ -71,6 +72,7 @@ export type ChangeRow = Awaited<ReturnType<typeof listChanges>>[number];
 // What the change is about and the value it replaces. A boost is about a page post, because
 // its campaign does not exist yet.
 async function target(db: DbOrTx, account: AdAccount, input: ChangeInput) {
+  if (!account.demo) throw readOnly();
   const api = platformApi(db, account);
   if (input.after.kind === "boost") {
     const posts = await api.pagePosts(account);

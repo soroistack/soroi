@@ -1,31 +1,40 @@
 import { z } from "zod/v4";
 import {
-  connectDemoAccount,
+  accountsWithAccess,
   disconnectAccount,
-  listAccounts,
 } from "~/features/accounts/server/service";
-import { PLATFORMS } from "~/features/platforms/platform";
+import {
+  connectGoogleAccount,
+  googleChoices,
+} from "~/features/google/server/accounts";
+import { dropUnusedLogin, findLogin } from "~/features/google/server/logins";
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
+
+const loginInput = z.object({ loginId: z.uuid() });
 
 export const accountsRouter = createTRPCRouter({
   list: memberProcedure.query(({ ctx }) =>
-    listAccounts(ctx.db, ctx.workspace.id),
+    accountsWithAccess(ctx.db, ctx.workspace.id),
   ),
 
-  connectDemo: memberProcedure
-    .input(
-      z.object({
-        platform: z.enum(PLATFORMS),
-        name: z.string().trim().min(1, "Give the account a name.").max(80),
-      }),
-    )
-    .mutation(({ ctx, input }) =>
-      connectDemoAccount(ctx.db, {
-        workspaceId: ctx.workspace.id,
-        userId: ctx.actor.userId,
-        ...input,
-      }),
+  googleChoices: memberProcedure
+    .input(loginInput)
+    .query(({ ctx, input }) =>
+      googleChoices(ctx.db, ctx.workspace.id, input.loginId),
     ),
+
+  connectGoogle: memberProcedure
+    .input(loginInput.extend({ externalId: z.string().max(20) }))
+    .mutation(({ ctx, input }) =>
+      connectGoogleAccount(ctx.db, { ...ctx.actor, ...input }),
+    ),
+
+  leaveGoogle: memberProcedure
+    .input(loginInput)
+    .mutation(async ({ ctx, input }) => {
+      const login = await findLogin(ctx.db, ctx.workspace.id, input.loginId);
+      await dropUnusedLogin(ctx.db, login.id);
+    }),
 
   disconnect: memberProcedure
     .input(z.object({ accountId: z.uuid() }))

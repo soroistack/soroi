@@ -1,6 +1,8 @@
+import { buttonVariants } from "@soroi/ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, getRouteApi } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { managerName, managerUrl } from "~/features/accounts/manager-url";
 import { AdsSection } from "~/features/campaigns/components/AdsSection";
 import { BudgetControl } from "~/features/campaigns/components/BudgetControl";
 import { SpendChart } from "~/features/campaigns/components/SpendChart";
@@ -69,7 +71,19 @@ export function CampaignPage() {
               ) : null}
             </p>
           </div>
-          {campaign.ended ? null : <StatusControl data={data} />}
+          {campaign.ended ? null : data.account.demo ? (
+            <StatusControl data={data} />
+          ) : (
+            <a
+              href={managerUrl(data.account)}
+              target="_blank"
+              rel="noreferrer"
+              className={buttonVariants({ variant: "ghost" })}
+            >
+              Change it in {managerName[data.account.platform]}
+              <ArrowUpRight />
+            </a>
+          )}
         </div>
       </div>
 

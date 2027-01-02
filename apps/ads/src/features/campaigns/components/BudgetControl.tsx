@@ -10,7 +10,7 @@ export function BudgetControl({ data }: { data: CampaignDetailData }) {
   const [text, setText] = useState<string | null>(null);
   const cents = text === null ? null : parseMoney(text);
 
-  if (data.campaign.ended) {
+  if (data.campaign.ended || !data.account.demo) {
     return (
       <div className="flex flex-col gap-1">
         <p className="text-fg-subtle text-sm">Daily budget</p>

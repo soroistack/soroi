@@ -1,4 +1,4 @@
-import { ConnectButtons } from "~/features/accounts/components/ConnectButtons";
+import { ConnectGoogle } from "~/features/accounts/components/ConnectGoogle";
 
 export function NoAccounts() {
   return (
@@ -8,12 +8,12 @@ export function NoAccounts() {
           All your ads on one page
         </h1>
         <p className="text-fg-muted max-w-xl">
-          Connect Google Ads and Meta. You see what every campaign costs and
+          Connect your ad accounts. You see what every campaign costs and
           brings, keep the month in budget, and approve what your agent
           proposes.
         </p>
       </div>
-      <ConnectButtons />
+      <ConnectGoogle />
     </section>
   );
 }

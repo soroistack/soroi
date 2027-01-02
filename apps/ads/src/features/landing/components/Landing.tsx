@@ -94,8 +94,8 @@ export function Landing() {
           text="What is new in Ads, latest first."
           next={
             <>
-              Have a look around with{" "}
-              <TrailLink to="start">a demo account</TrailLink>
+              See your own campaigns here:{" "}
+              <TrailLink to="start">connect Google Ads</TrailLink>
             </>
           }
         >

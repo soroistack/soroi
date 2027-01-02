@@ -30,6 +30,9 @@ export type CampaignRow = RemoteCampaign &
     ended: boolean;
   };
 
+const hasEnded = (campaign: RemoteCampaign, today: string) =>
+  campaign.removed || (campaign.endDay !== null && campaign.endDay < today);
+
 const zero = (): Totals => ({
   spend: 0,
   impressions: 0,
@@ -69,7 +72,7 @@ async function accountRows(
     accountId: account.id,
     accountName: account.name,
     platform: account.platform,
-    ended: campaign.endDay !== null && campaign.endDay < today,
+    ended: hasEnded(campaign, today),
   }));
 }
 
@@ -132,20 +135,20 @@ export async function campaignDetail(
   const api = platformApi(db, account);
   const today = todayIn(account.timeZone);
   const from = addDays(today, -(CHART_DAYS - 1));
-  const [campaigns, stats, ads, changes, budget] = await Promise.all([
+  const [campaigns, stats, changes, budget] = await Promise.all([
     api.campaigns(account),
     api.days(account, from, today),
-    api.ads(account, campaignId).catch(() => null),
     listChanges(db, workspaceId, { accountId, campaignId, limit: 30 }),
     budgetOf(db, workspaceId),
   ]);
   const campaign = campaigns.find((row) => row.id === campaignId);
-  if (!campaign || !ads) {
+  if (!campaign) {
     throw new TRPCError({
       code: "NOT_FOUND",
       message: "No such campaign in this workspace.",
     });
   }
+  const ads = await api.ads(account, campaignId);
   const own = stats.filter((row) => row.campaignId === campaignId);
   const byDay = new Map(own.map((row) => [row.day, row]));
   const days = Array.from({ length: CHART_DAYS }, (_, i) => {
@@ -172,7 +175,7 @@ export async function campaignDetail(
     },
     campaign: {
       ...campaign,
-      ended: campaign.endDay !== null && campaign.endDay < today,
+      ended: hasEnded(campaign, today),
     },
     today,
     totals,

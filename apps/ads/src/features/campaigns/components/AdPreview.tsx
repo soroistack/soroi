@@ -31,9 +31,11 @@ export function AdPreview({
         </p>
         <p className="text-fg-muted text-sm">
           {ad.body}{" "}
-          <span className="text-fg font-medium">
-            {/[.!?]$/.test(ad.cta) ? ad.cta : `${ad.cta}.`}
-          </span>
+          {ad.cta ? (
+            <span className="text-fg font-medium">
+              {/[.!?]$/.test(ad.cta) ? ad.cta : `${ad.cta}.`}
+            </span>
+          ) : null}
         </p>
       </div>
     );

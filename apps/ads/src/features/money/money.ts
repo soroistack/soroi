@@ -34,5 +34,7 @@ export function parseMoney(text: string): number | null {
 }
 
 export function formatCount(value: number) {
-  return new Intl.NumberFormat("en-IE").format(value);
+  return new Intl.NumberFormat("en-IE", { maximumFractionDigits: 1 }).format(
+    value,
+  );
 }

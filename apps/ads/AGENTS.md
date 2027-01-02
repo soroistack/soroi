@@ -12,9 +12,14 @@ Ads is one calm place for Google Ads and Meta: results and spend per campaign, a
 
 The app's id is `ads`, but its host is `campaigns.`: ad blockers stop everything from `ads.` hosts.
 
-## Mock platform
+## Platforms
 
-- Every call to Google or Meta goes through `PlatformApi` (`features/platforms/server/platform-api.ts`). Today the only implementation is the mock (`mock-api.ts`), used for accounts with `demo` true. Real accounts need a Google Ads developer token and Meta app review first.
+- Every call to Google or Meta goes through `PlatformApi` (`features/platforms/server/platform-api.ts`). Google Ads accounts use `features/google/server/google-api.ts`. Accounts with `demo` true use the mock (`mock-api.ts`); only the seed and the tests make them. Meta has no real implementation yet.
+- A real account is read-only: `target` in `changes/server/service.ts` refuses every change before it is saved, and the UI links to Google Ads instead. Before writes come, `refuseStale` must read past the 60-second cache in `ads-api.ts`, and a budget with `explicitly_shared` needs its own answer, because it changes several campaigns.
+- One Google sign-in (`google_login`) can hold several ad accounts of a workspace. Its refresh token is sealed. Google's revoke ends the access of that person everywhere, so it runs only when no other workspace has the same e-mail.
+- A failed platform call fails the whole page with Google's reason in plain words. Totals without one account would look right and be wrong.
+- A campaign that was deleted in Google Ads counts as ended, so its spend stays in the month.
+- Answers stay in memory for 60 seconds, because Explorer access allows 2,880 requests a day.
 - The mock keeps its own tables (`mock_campaign`, `mock_ad`, `mock_day`, `mock_page`, `mock_page_post`). Only `mock-api.ts` reads or writes them, like a remote API. The demo seed in `accounts/server/service.ts` is the only other writer.
 - A boost is a campaign with an end day and the boosted page post. Days after the end day get no rows.
 - Days fill in on read, up to now, with the campaign's budget and status at that moment. A paused day gets a zero row, so resuming does not fill the pause. Today grows with the clock and never shrinks.

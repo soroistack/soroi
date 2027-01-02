@@ -21,13 +21,18 @@ export function AdsSection({ data }: { data: CampaignDetailData }) {
             </span>
           </h2>
         )}
-        {boost || data.campaign.ended ? null : (
+        {boost || data.campaign.ended || !data.account.demo ? null : (
           <Button size="sm" onClick={() => setAdding(true)}>
             <Plus />
             New ad from Posts
           </Button>
         )}
       </div>
+      {data.ads.length === 0 ? (
+        <p className="text-fg-muted text-sm">
+          This campaign has no text ads to show here.
+        </p>
+      ) : null}
       <ul className="grid gap-3 sm:grid-cols-2">
         {data.ads.map((ad) => (
           <li

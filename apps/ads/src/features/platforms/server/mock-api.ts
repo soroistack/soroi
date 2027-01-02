@@ -109,6 +109,7 @@ export function mockApi(db: DbOrTx): PlatformApi {
         name: row.name,
         kind: row.kind,
         status: row.status,
+        removed: false,
         dailyBudget: row.dailyBudget,
         startDay: row.startDay,
         endDay: row.endDay,
@@ -149,7 +150,6 @@ export function mockApi(db: DbOrTx): PlatformApi {
           link: mockAd.link,
           postId: mockAd.postId,
           postTitle: mockAd.postTitle,
-          createdAt: mockAd.createdAt,
         })
         .from(mockAd)
         .where(eq(mockAd.campaignId, campaignId))

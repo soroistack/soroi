@@ -6,6 +6,7 @@ import type {
 } from "~/features/platforms/platform";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
+import { googleApi } from "~/features/google/server/google-api";
 import { mockApi } from "~/features/platforms/server/mock-api";
 
 export type RemoteCampaign = {
@@ -13,6 +14,7 @@ export type RemoteCampaign = {
   name: string;
   kind: string;
   status: CampaignStatus;
+  removed: boolean;
   dailyBudget: number;
   startDay: string;
   endDay: string | null;
@@ -44,9 +46,9 @@ export type RemoteDay = {
   results: number;
 };
 
-export type RemoteAd = AdDraft & { id: string; createdAt: Date };
+export type RemoteAd = AdDraft & { id: string };
 
-// What Ads needs from Google Ads and Meta. One implementation per platform; today only the mock.
+// What Ads needs from Google Ads and Meta. Google Ads has its own implementation, demo accounts use the mock.
 export type PlatformApi = {
   campaigns(account: AdAccount): Promise<RemoteCampaign[]>;
   days(account: AdAccount, from: string, to: string): Promise<RemoteDay[]>;
@@ -68,9 +70,9 @@ export type PlatformApi = {
   boostPost(account: AdAccount, boost: BoostDraft): Promise<string>;
 };
 
-// Real accounts need a Google Ads developer token and Meta app review first (KAA-85).
 export function platformApi(db: DbOrTx, account: AdAccount): PlatformApi {
   if (account.demo) return mockApi(db);
+  if (account.platform === "google") return googleApi(db);
   throw new TRPCError({
     code: "PRECONDITION_FAILED",
     message: "Soroi Ads cannot reach this platform yet.",

@@ -6,6 +6,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { googleLogin } from "~/features/google/server/schema";
 import { PLATFORMS } from "~/features/platforms/platform";
 import { adsSchema } from "~/platform/ads-schema";
 
@@ -26,8 +27,10 @@ export const adAccount = adsSchema.table(
     currency: text().notNull(),
     // The platforms count days in the account's zone, so Ads does too.
     timeZone: text().notNull(),
-    // A demo account lives in Ads' mock platform. Real accounts need Google and Meta API access (KAA-85).
+    // A demo account lives in Ads' mock platform. Only the seed and the tests make them.
     demo: boolean().notNull().default(true),
+    googleLoginId: uuid().references(() => googleLogin.id),
+    loginCustomerId: text(),
     connectedBy: uuid().notNull(),
     connectedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

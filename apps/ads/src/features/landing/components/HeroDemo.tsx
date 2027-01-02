@@ -30,7 +30,7 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
           Google and Meta ads on <TrailWord>one page</TrailWord>
         </>
       }
-      lead="See what every campaign costs and brings in, change its budget or pause it. For now it runs on demo accounts with made-up numbers."
+      lead="See what every campaign costs and brings in, change its budget or pause it."
       signInHref={signInHref}
       shown={["hub"]}
     >

@@ -4,15 +4,22 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
+import { ClientOnly, getRouteApi } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
-import { ConnectButtons } from "~/features/accounts/components/ConnectButtons";
+import { ConnectGoogle } from "~/features/accounts/components/ConnectGoogle";
+import { GoogleAccountsDialog } from "~/features/accounts/components/GoogleAccountsDialog";
+import { googleResultText } from "~/features/accounts/google-search";
 import { managerName, managerUrl } from "~/features/accounts/manager-url";
 import { PlatformMark } from "~/features/platforms/components/PlatformMark";
-import { PLATFORMS, platformName } from "~/features/platforms/platform";
+import { platformName } from "~/features/platforms/platform";
 import { useTRPC } from "~/platform/trpc-client";
 
+const route = getRouteApi("/_app/accounts");
+
 export function AccountsSection() {
+  const { login, google } = route.useSearch();
+  const navigate = route.useNavigate();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data } = useSuspenseQuery(trpc.accounts.list.queryOptions());
@@ -21,9 +28,6 @@ export function AccountsSection() {
       onSuccess: () => queryClient.invalidateQueries(),
       onError: (error) => toast.error(error.message),
     }),
-  );
-  const missing = PLATFORMS.filter(
-    (platform) => !data.some((account) => account.platform === platform),
   );
   return (
     <section className="flex flex-col gap-3">
@@ -45,6 +49,11 @@ export function AccountsSection() {
                   {account.currency}
                   {account.demo ? " · demo with made-up numbers" : ""}
                 </span>
+                {account.lostAt ? (
+                  <span className="text-danger text-caption">
+                    Google signed Soroi Ads out. Connect Google Ads again.
+                  </span>
+                ) : null}
               </div>
               <a
                 href={managerUrl(account)}
@@ -68,7 +77,20 @@ export function AccountsSection() {
           ))}
         </ul>
       ) : null}
-      {missing.length > 0 ? <ConnectButtons only={missing} /> : null}
+      {google ? (
+        <p role="alert" className="text-danger text-sm">
+          {googleResultText[google]}
+        </p>
+      ) : null}
+      <ConnectGoogle />
+      {login ? (
+        <ClientOnly>
+          <GoogleAccountsDialog
+            loginId={login}
+            onClose={() => navigate({ search: {}, replace: true })}
+          />
+        </ClientOnly>
+      ) : null}
     </section>
   );
 }

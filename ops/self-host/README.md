@@ -49,6 +49,8 @@ Open https://account.example.com, sign in and create a workspace. Change the pas
 | `MAIL_ENCRYPTION_KEYS` | Soroi Mail only. Encrypts the mail in the database and in the `mail` volume. Mail does not start without it. **A lost key means lost mail**: keep a copy outside the server. The mail address and Google steps are in [apps/mail/README.md](../../apps/mail/README.md). |
 | `MAIL_RELAY_SECRET` | Soroi Mail only. Lets Mail trust only Account, and no other app. At least 32 characters, not the same as `AUTH_SECRET`. Mail does not start without it. Make it with `openssl rand -base64 48`. |
 | `MAIL_GOOGLE_CLIENT_ID`, `MAIL_GOOGLE_CLIENT_SECRET` | Soroi Mail only. A Google OAuth client for sending. Redirect URL: `https://mail.<domain>/api/google/callback`. |
+| `ADS_ENCRYPTION_KEYS` | Soroi Ads only. Encrypts the Google sign-ins. Ads does not start without it. Make it with `openssl rand -base64 32`. |
+| `ADS_GOOGLE_CLIENT_ID`, `ADS_GOOGLE_CLIENT_SECRET` | Soroi Ads only. A Google OAuth client for Google Ads. The steps are in [apps/ads/README.md](../../apps/ads/README.md). |
 | `SOROI_VERSION` | Optional. An image tag: a commit of this repository. Default: `main`. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Sign-in with Google. Redirect URL: `https://account.<domain>/auth/google/callback`. |
 | `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Soroi Meet only. The keys of its LiveKit media server. Make the secret with `openssl rand -base64 32`. |

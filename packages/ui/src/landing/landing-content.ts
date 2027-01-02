@@ -296,7 +296,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
   ads: {
     title: "Google and Meta ads on one page",
     description:
-      "Soroi Ads shows Google and Meta campaigns in one table with the month's budget, and asks before any change your agent makes. For now it runs on demo accounts.",
+      "Soroi Ads shows Google and Meta campaigns in one table with the month's budget, and asks before any change your agent makes.",
     features: [
       ["Results first", "Bookings, leads or sales, and what each one costs, against the period before."],
       ["Month budget", "One budget per platform, with the spend of every day so far."],

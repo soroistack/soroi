@@ -296,6 +296,9 @@ services:
       <<: *env
       BASE_URL: https://campaigns.${SOROI_DOMAIN}
       POSTGRES_URL: postgres://soroi_ads:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+      ADS_ENCRYPTION_KEYS: ${ADS_ENCRYPTION_KEYS:-}
+      GOOGLE_CLIENT_ID: ${ADS_GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${ADS_GOOGLE_CLIENT_SECRET:-}
 
   send:
     <<: *app

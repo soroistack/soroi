@@ -1,10 +1,12 @@
 import type { Platform } from "~/features/platforms/platform";
 import type { DbOrTx } from "~/platform/db";
 import { TRPCError } from "@trpc/server";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, getTableColumns } from "drizzle-orm";
 import { adAccount } from "~/features/accounts/server/schema";
 import { monthBudget } from "~/features/budget/server/schema";
 import { addDays, todayIn } from "~/features/clock/days";
+import { dropUnusedLogin } from "~/features/google/server/logins";
+import { googleLogin } from "~/features/google/server/schema";
 import { boostName } from "~/features/platforms/boost-name";
 import { boostAd } from "~/features/platforms/server/boost-ad";
 import { demoCampaigns } from "~/features/platforms/server/demo-campaigns";
@@ -23,6 +25,15 @@ export function listAccounts(db: DbOrTx, workspaceId: string) {
   return db
     .select()
     .from(adAccount)
+    .where(eq(adAccount.workspaceId, workspaceId))
+    .orderBy(asc(adAccount.platform), asc(adAccount.name));
+}
+
+export function accountsWithAccess(db: DbOrTx, workspaceId: string) {
+  return db
+    .select({ ...getTableColumns(adAccount), lostAt: googleLogin.lostAt })
+    .from(adAccount)
+    .leftJoin(googleLogin, eq(googleLogin.id, adAccount.googleLoginId))
     .where(eq(adAccount.workspaceId, workspaceId))
     .orderBy(asc(adAccount.platform), asc(adAccount.name));
 }
@@ -204,10 +215,11 @@ export async function disconnectAccount(
   workspaceId: string,
   accountId: string,
 ) {
-  await findAccount(db, workspaceId, accountId);
+  const account = await findAccount(db, workspaceId, accountId);
   await db
     .delete(adAccount)
     .where(
       and(eq(adAccount.id, accountId), eq(adAccount.workspaceId, workspaceId)),
     );
+  if (account.googleLoginId) await dropUnusedLogin(db, account.googleLoginId);
 }

@@ -63,7 +63,8 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 Second wave, next to `SOROI_DOMAIN` and the shared `AUTH_SECRET`:
 
 - mail: `BASE_URL`, `POSTGRES_URL` with its role and the settings in `apps/mail/README.md`.
-- translate, design, secrets, posts, calendar, docs, sheets, photos, split, time, chat, ads, support, send, apis: `BASE_URL`, `POSTGRES_URL` with their role. Calendar fetches public holidays from https://date.nager.at, so it needs outbound HTTPS.
+- translate, design, secrets, posts, calendar, docs, sheets, photos, split, time, chat, support, send, apis: `BASE_URL`, `POSTGRES_URL` with their role. Calendar fetches public holidays from https://date.nager.at, so it needs outbound HTTPS.
+- ads: `BASE_URL`, `POSTGRES_URL` with its role and the Google settings in `apps/ads/README.md`.
 - analytics: `BASE_URL`, `IDENTITY_DATABASE_URL` with its role. Dokkr sets `DATABASE_URL`.
 - monitor: `BASE_URL`, `POSTGRES_URL` with its role. Persistent folder `/data`.
 - git: `PLAINGIT_URL`, `SOROI_AUTH_DATABASE_URL` with its role, `SOROI_AUTH_SECRET`, `SOROI_GIT_ADMINS`. Dokkr sets `DATABASE_URL`. Persistent folder `/data`. HTTPS only, no SSH.
