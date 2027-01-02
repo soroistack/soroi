@@ -1,4 +1,5 @@
 import type { AddressObject } from "mailparser";
+import type { ReceivedEmailRow } from "~/features/received/server/schema";
 import type { Db, DbOrTx } from "~/platform/db";
 import { and, desc, eq, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import { simpleParser } from "mailparser";
@@ -138,6 +139,24 @@ export async function findReceived(
       and(eq(receivedEmail.id, id), eq(receivedEmail.workspaceId, workspaceId)),
     );
   return row ?? null;
+}
+
+export async function readAttachments(
+  row: ReceivedEmailRow,
+  readRaw = ses.readReceived,
+) {
+  const mail = await simpleParser(await readRaw(row.sesMessageId), {
+    skipHtmlToText: true,
+    skipTextToHtml: true,
+    skipImageLinks: true,
+  });
+  return mail.attachments.map((file) => ({
+    filename: storable(file.filename),
+    contentType: file.contentType,
+    size: file.size,
+    inline: file.related === true || file.contentDisposition === "inline",
+    content: file.content,
+  }));
 }
 
 export async function dropOldReceived(db: DbOrTx) {

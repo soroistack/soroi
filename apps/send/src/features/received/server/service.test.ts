@@ -2,7 +2,10 @@ import type { Sender } from "~/features/members/server/test-people";
 import type { ReceivedNotification } from "~/features/received/server/service";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { handleGetReceived } from "~/features/api/server/api";
+import {
+  handleGetReceived,
+  handleGetReceivedAttachments,
+} from "~/features/api/server/api";
 import { createKey } from "~/features/keys/server/service";
 import { dropSender, makeSender } from "~/features/members/server/test-people";
 import { receivedEmail } from "~/features/received/server/schema";
@@ -110,6 +113,58 @@ it("gives an e-mail once, and only to the workspace that holds the domain", asyn
     access: "send",
   });
   expect((await read(data.email_id, sendOnly.key)).status).toBe(401);
+});
+
+it("gives the attachments to the workspace of the e-mail only", async () => {
+  const withFile = Buffer.from(
+    [
+      "From: billing@example.com",
+      "Subject: Invoice",
+      'Content-Type: multipart/mixed; boundary="b"',
+      "",
+      "--b",
+      "Content-Type: text/plain",
+      "",
+      "See the invoice.",
+      "--b",
+      'Content-Type: application/pdf; name="arve 7.pdf"',
+      'Content-Disposition: attachment; filename="arve 7.pdf"',
+      "Content-Transfer-Encoding: base64",
+      "",
+      Buffer.from("%PDF-1.7").toString("base64"),
+      "--b--",
+    ].join("\r\n"),
+  );
+  const readRaw = vi.fn(async () => withFile);
+  const mail = notification(`bills@${shop.domainName}`, { messageId: "ses-3" });
+  await receiveEmail(db, mail, readRaw);
+  const [row] = await db
+    .select({ id: receivedEmail.id })
+    .from(receivedEmail)
+    .where(eq(receivedEmail.sesMessageId, "ses-3"));
+  const attachments = (key: string) =>
+    handleGetReceivedAttachments(
+      new Request("http://send.soroi.localhost:3255/", {
+        headers: { authorization: `Bearer ${key}` },
+      }),
+      row!.id,
+      db,
+      readRaw,
+    );
+
+  expect((await attachments(other.key)).status).toBe(404);
+  const response = await attachments(shop.key);
+  expect(await response.json()).toMatchObject({
+    data: [
+      {
+        filename: "arve 7.pdf",
+        content_type: "application/pdf",
+        inline: false,
+        content: Buffer.from("%PDF-1.7").toString("base64"),
+      },
+    ],
+  });
+  expect(readRaw).toHaveBeenLastCalledWith("ses-3");
 });
 
 it("keeps no e-mail with a virus or for a domain nobody holds", async () => {

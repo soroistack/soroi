@@ -41,13 +41,13 @@ RESEND_API_KEY=snd_...
 
 An app that calls `https://api.resend.com/emails` itself changes that URL to `https://send.soroi.dev/api/emails`.
 
-| Works                                                                                                           | Does not                                             |
-| --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `POST /emails`, `POST /emails/batch`, `GET /emails/:id`, `POST /emails/:id/cancel`, `GET /emails/receiving/:id` | Domains, keys, audiences and broadcasts over the API |
-| `html`, `text`, `cc`, `bcc`, `reply_to`, `headers`, `tags`, `Idempotency-Key`                                   | Templates and `react` without the SDK                |
-| `attachments` with `content`, up to 15 MB in all                                                                | `attachments` with `path`                            |
-| `scheduled_at` as an ISO time                                                                                   | `scheduled_at` as words ("in 1 hour")                |
-| Webhooks with `svix-*` or `webhook-*` headers                                                                   | Opens and clicks, attachments of received e-mail     |
+| Works                                                                                                                                                                         | Does not                                             |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `POST /emails`, `POST /emails/batch`, `GET /emails/:id`, `POST /emails/:id/cancel`, `GET /emails/receiving/:id`, `GET /emails/receiving/:id/attachments` (base64, for 7 days) | Domains, keys, audiences and broadcasts over the API |
+| `html`, `text`, `cc`, `bcc`, `reply_to`, `headers`, `tags`, `Idempotency-Key`                                                                                                 | Templates and `react` without the SDK                |
+| `attachments` with `content`, up to 15 MB in all                                                                                                                              | `attachments` with `path`                            |
+| `scheduled_at` as an ISO time                                                                                                                                                 | `scheduled_at` as words ("in 1 hour")                |
+| Webhooks with `svix-*` or `webhook-*` headers                                                                                                                                 | Opens and clicks                                     |
 
 Not in Resend: `send_once: true` in the body never repeats an e-mail that a restart of Send cut off, and `POST /emails/cancel` with an `Idempotency-Key` header cancels the e-mail sent with that key, also when it has not arrived yet. Soroi Campaigns uses both.
 
