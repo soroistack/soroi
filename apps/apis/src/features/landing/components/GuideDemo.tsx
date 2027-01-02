@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { endpointKey } from "~/features/api-doc/keys";
-import { PickButton } from "~/features/landing/components/PickButton";
 import {
   demoEndpoints,
   demoFlows,
@@ -8,6 +7,7 @@ import {
 } from "~/features/landing/demo-api";
 import { AnswerExample } from "~/features/reference/components/AnswerExample";
 import { RequestCode } from "~/features/reference/components/RequestCode";
+import { PickButton } from "~/ui/PickButton";
 
 const steps = demoFlows[0]!.steps!;
 

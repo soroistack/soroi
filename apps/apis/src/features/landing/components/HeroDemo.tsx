@@ -20,7 +20,7 @@ export function HeroDemo({ signInHref }: { signInHref: string }) {
           API docs that keep up with your <TrailWord>code</TrailWord>
         </>
       }
-      lead="Your own agent reads the code and writes the docs. Your team opens them in the browser, and your customers get a public page."
+      lead="Your own agent reads the code and writes the docs. Your team opens them in the browser, and your customers get a public page, here or on your site."
       signInHref={signInHref}
       shown={scene.saved ? ["hub", "docs"] : ["hub"]}
     >

@@ -35,6 +35,15 @@ APIs is the web side of Roundtrip, a Soroi Desktop app. A team reads the descrip
 - Before publishing, the same address shows a preview to members of the workspace.
 - `public-page.test.ts` looks for private parts in everything a visitor can load. A new private field goes into its description.
 
+## The packages for other sites
+
+- They work without this app: no account, no sync, no calls to Soroi.
+- `features/own-site/frameworks.ts` has the setup lines for the landing and the "Add an API" page. Keep them the same as the READMEs of the packages.
+- `pnpm build:site-page` must be fresh before a release. Put the new number in `package.json` or `pyproject.toml`. Laravel has only the tag.
+- npm: `pnpm publish` in `packages/node-apis`. The owner signs in. A new version takes a few minutes to show up.
+- PyPI: `uv build && uv publish` in `packages/python-apis`. The owner gives the token.
+- Packagist reads `soroistack/laravel-apis`, a copy of `packages/laravel-apis`. Never commit there. Run `git subtree split --prefix=packages/laravel-apis origin/main`, push the commit it prints to `main` of that repo, then push a tag like `v0.1.1`.
+
 ## Data rules
 
 - Tables live in the Postgres schema `apis` of the shared `soroi` database. Migrations go to `drizzle.__apis_migrations`.

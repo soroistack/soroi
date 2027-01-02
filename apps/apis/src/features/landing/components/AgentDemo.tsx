@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { PickButton } from "~/features/landing/components/PickButton";
 import { CallLine } from "~/features/reference/components/CallLine";
 import { InputRow } from "~/features/reference/components/InputRow";
 import { StatusLine } from "~/features/reference/components/StatusLine";
 import { CodeBlock } from "~/ui/CodeBlock";
+import { PickButton } from "~/ui/PickButton";
 
 const changes = [
   {

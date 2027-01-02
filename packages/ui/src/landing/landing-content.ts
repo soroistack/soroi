@@ -309,12 +309,13 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
   apis: {
     title: "API docs that keep up with your code",
     description:
-      "Soroi APIs keeps the docs of your APIs current: endpoints, example answers, curl and guides, for your team and on a public page with only what you pick.",
+      "Soroi APIs keeps the docs of your APIs current: endpoints, example answers, curl and guides, for your team, on a public page with only what you pick, or on your own site.",
     features: [
       ["From your code", "Your own agent reads the routes and saves what changed over MCP. The app has no AI of its own."],
       ["Every endpoint", "Parameters, body fields, example answers and a curl command to copy."],
       ["Guides", "Flows show which calls to make, in what order, and what to keep from each answer."],
       ["Public page", "Off until you publish. You pick the endpoints, guides and servers it shows."],
+      ["Your own site", "A package for Laravel, Node and Python apps adds the docs page to your own app."],
       ["Private parts", "Source links, test cases and internal steps are for the team. They never reach the public page."],
       ["OpenAPI", "Start from an OpenAPI 3 file in JSON."],
     ],

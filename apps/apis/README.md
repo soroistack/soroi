@@ -1,6 +1,8 @@
 # Soroi APIs
 
-API docs for a team, and public docs pages for everybody else. The descriptions come from an agent over MCP, from the desktop app Roundtrip or from an OpenAPI 3 file in JSON. Will run at apis.soroi.dev.
+API docs for a team, and public docs pages for everybody else. The descriptions come from an agent over MCP, from the desktop app Roundtrip or from an OpenAPI 3 file in JSON. Runs at apis.soroi.dev.
+
+The same docs page also goes inside other people's apps, with `packages/laravel-apis`, `packages/node-apis` and `packages/python-apis`.
 
 ## Local
 

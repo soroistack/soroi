@@ -274,7 +274,7 @@ export const apps: SuiteApp[] = [
     name: "APIs",
     job: "API docs",
     summary:
-      "API docs that your own agent writes from your code. Your team reads all of it, and a public page shows the endpoints you pick.",
+      "API docs that your own agent writes from your code. Your team reads all of it, and a public page shows the endpoints you pick. Or put the docs on your own site with one package.",
     logo: appLogos.apis,
     accent: "oklch(0.78 0.12 95)",
   },

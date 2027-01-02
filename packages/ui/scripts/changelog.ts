@@ -34,12 +34,13 @@ const WORDS: Record<string, string> = {
   "2fa": "2FA", totp: "TOTP", macos: "macOS", ios: "iOS", android: "Android", linux: "Linux", dokkr: "Dokkr",
   hetzner: "Hetzner", resend: "Resend", noto: "Noto", markdown: "Markdown", ci: "CI", cdn: "CDN",
   e2e: "E2E", id: "ID", ids: "IDs", sdk: "SDK", vat: "VAT", eur: "EUR", ctrl: "Ctrl", alt: "Alt",
+  apis: "APIs", laravel: "Laravel", nova: "Nova", node: "Node", python: "Python", django: "Django", flask: "Flask",
 };
 
 function properCase(text: string) {
   const result = text
     // "soroi notes" names an app. Host names, paths and package names keep their case.
-    .replace(new RegExp(`\\bsoroi (${[...apps, ...Object.keys(FORMER)].join("|")})\\b`, "g"), (_, app: string) => `soroi ${capitalize(app)}`)
+    .replace(new RegExp(`\\bsoroi (${[...apps, ...Object.keys(FORMER)].join("|")})\\b`, "g"), (_, app: string) => `soroi ${WORDS[app] ?? capitalize(app)}`)
     .replace(/[\w.@/:-]+/g, (token) => {
       if (/\w\.\w|[@/:]/.test(token)) return token;
       const word = token.replace(/\.$/, "");

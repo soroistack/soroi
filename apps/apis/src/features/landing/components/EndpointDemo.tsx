@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { PickButton } from "~/features/landing/components/PickButton";
 import { demoEndpoints, demoOutline } from "~/features/landing/demo-api";
 import { AnswerExample } from "~/features/reference/components/AnswerExample";
 import { InputRow } from "~/features/reference/components/InputRow";
 import { RequestCode } from "~/features/reference/components/RequestCode";
+import { PickButton } from "~/ui/PickButton";
 
 const endpoints = demoEndpoints.slice(0, 3);
 
