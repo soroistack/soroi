@@ -9,6 +9,7 @@ import {
 import { ApprovalActions } from "~/features/approvals/components/ApprovalActions";
 import { ExpiryCountdown } from "~/features/approvals/components/ExpiryCountdown";
 import { PlanActorBadge } from "~/features/approvals/components/PlanActorBadge";
+import { PlanReviewLabel } from "~/features/approvals/components/PlanReviewLabel";
 import { PlanStatusBadge } from "~/features/approvals/components/PlanStatusBadge";
 import { ActionProgress } from "~/features/operations/components/ActionProgress";
 import { PlanEffects } from "~/features/operations/components/PlanEffects";
@@ -43,27 +44,35 @@ export function ApprovalDetail({ planId }: { planId: string }) {
       </Link>
       <PageHeader
         title={plan.summary}
-        meta={plan.id}
-        actions={<ApprovalActions plan={plan} />}
+        meta={`${plan.id} · Planned ${formatUtc(plan.createdAt)}`}
       />
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        {plan.status === "pending" || plan.review?.approved ? (
-          <PlanStatusBadge status={plan.status} />
-        ) : null}
-        <PlanActorBadge
-          actor={plan.actor}
-          agentNames={agentNames}
-          personName={plan.actorName}
-        />
-        {plan.destructive ? <Badge tone="danger">Destructive</Badge> : null}
-        {plan.paid ? <Badge tone="flare">Paid</Badge> : null}
-        <span className="text-fg-muted">
-          {open ? (
-            <ExpiryCountdown expiresAt={plan.expiresAt} />
-          ) : (
-            `Planned ${formatUtc(plan.createdAt)}`
-          )}
-        </span>
+      <div className="flex flex-col gap-3 text-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <PlanActorBadge
+            actor={plan.actor}
+            agentNames={agentNames}
+            personName={plan.actorName}
+          />
+          {plan.destructive ? <Badge tone="danger">Destructive</Badge> : null}
+          {plan.paid ? <Badge tone="flare">Paid</Badge> : null}
+        </div>
+        <div className="flex min-h-11 items-center justify-between gap-4 sm:min-h-10">
+          <div className="flex flex-col gap-x-3 sm:flex-row sm:items-center">
+            {plan.status === "pending" ? (
+              <PlanStatusBadge status={plan.status} />
+            ) : (
+              <PlanReviewLabel plan={plan} />
+            )}
+            {open ? (
+              <span className="text-fg-muted">
+                <ExpiryCountdown expiresAt={plan.expiresAt} />
+              </span>
+            ) : plan.review?.approved ? (
+              <PlanStatusBadge status={plan.status} />
+            ) : null}
+          </div>
+          <ApprovalActions plan={plan} />
+        </div>
       </div>
       {plan.error ? <Alert>{plan.error}</Alert> : null}
       <Card brackets title="What happens">
@@ -82,11 +91,6 @@ export function ApprovalDetail({ planId }: { planId: string }) {
           </ul>
         )}
       </Card>
-      {plan.steps && started ? (
-        <Card title="Steps">
-          <ActionProgress planId={plan.id} />
-        </Card>
-      ) : null}
       <Card title={plan.cost.oneOffCents ? "Cost" : "Monthly cost"}>
         {plan.cost.lines.length > 0 ? (
           <dl className="flex flex-col gap-2 text-sm">
@@ -117,6 +121,11 @@ export function ApprovalDetail({ planId }: { planId: string }) {
           <Alert>{plan.checks.spendCap.reason}</Alert>
         ) : null}
       </Card>
+      {plan.steps && started ? (
+        <Card title="Steps">
+          <ActionProgress planId={plan.id} />
+        </Card>
+      ) : null}
     </div>
   );
 }

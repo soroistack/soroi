@@ -2,6 +2,7 @@ import type { WaitingPlan } from "~/features/approvals/approvals";
 import { useId, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { AnimatePresence } from "motion/react";
 import { formatPlanCost } from "~/features/approvals/approvals";
 import { ApproveButton } from "~/features/approvals/components/ApproveButton";
 import { ExpiryCountdown } from "~/features/approvals/components/ExpiryCountdown";
@@ -9,16 +10,19 @@ import { PlanActorBadge } from "~/features/approvals/components/PlanActorBadge";
 import { Badge } from "~/ui/Badge";
 import { Checkbox } from "~/ui/Checkbox";
 import { cn } from "~/ui/class-names";
+import { Collapse } from "~/ui/Collapse";
 import { StatusDot } from "~/ui/StatusDot";
 
 export function ApprovalRow({
   plan,
   agentNames,
+  running,
   selected,
   onSelectedChange,
 }: {
   plan: WaitingPlan;
   agentNames: Record<string, string>;
+  running: boolean;
   selected: boolean;
   // Only for a person who may approve.
   onSelectedChange?: (selected: boolean) => void;
@@ -34,6 +38,7 @@ export function ApprovalRow({
           <Checkbox
             aria-label={`Select "${plan.summary}"`}
             checked={selected}
+            disabled={running}
             onCheckedChange={(checked) => onSelectedChange(checked)}
           />
         ) : null}
@@ -99,16 +104,17 @@ export function ApprovalRow({
           <ApproveButton plan={plan} instant size="sm" />
         ) : null}
       </div>
-      {open ? (
-        <ul
-          id={detailsId}
-          className="text-fg-muted flex max-w-prose list-disc flex-col gap-1 pr-4 pb-4 pl-12 text-sm break-words"
-        >
-          {effects.map((effect) => (
-            <li key={effect}>{effect}</li>
-          ))}
-        </ul>
-      ) : null}
+      <AnimatePresence initial={false}>
+        {open ? (
+          <Collapse id={detailsId}>
+            <ul className="text-fg-muted flex max-w-prose list-disc flex-col gap-1 pr-4 pb-4 pl-12 text-sm break-words">
+              {effects.map((effect) => (
+                <li key={effect}>{effect}</li>
+              ))}
+            </ul>
+          </Collapse>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

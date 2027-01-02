@@ -254,6 +254,22 @@
   }
 }
 
+@utility smooth-details {
+  interpolate-size: allow-keywords;
+
+  &::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 200ms var(--ease-out-expo),
+      content-visibility 200ms allow-discrete;
+  }
+
+  &[open]::details-content {
+    block-size: auto;
+  }
+}
+
 @utility status-ping {
   &::after {
     content: "";

@@ -50,7 +50,7 @@ describe("batch approvals", () => {
     const running = [at("2", 2), at("1", 1)];
     expect(
       withRunningPlans([at("3", 3), at("1", 1)], running).map((p) => p.id),
-    ).toEqual(["3", "2", "1"]);
+    ).toEqual(["1", "2", "3"]);
   });
 });
 

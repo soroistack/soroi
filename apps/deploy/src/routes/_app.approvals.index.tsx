@@ -6,13 +6,15 @@ export const Route = createFileRoute("/_app/approvals/")({
   head: () => ({ meta: [{ title: "Approvals · Soroi Deploy" }] }),
   loader: async ({ context }) => {
     await Promise.all([
-      context.queryClient.ensureQueryData(
-        context.trpc.operations.listPending.queryOptions(),
+      context.queryClient.fetchQuery(
+        context.trpc.operations.listPending.queryOptions(undefined, {
+          staleTime: 0,
+        }),
       ),
-      context.queryClient.ensureInfiniteQueryData(
+      context.queryClient.fetchInfiniteQuery(
         context.trpc.operations.history.infiniteQueryOptions(
           { limit: HISTORY_PAGE_SIZE },
-          { getNextPageParam: (page) => page.nextCursor },
+          { getNextPageParam: (page) => page.nextCursor, staleTime: 0 },
         ),
       ),
       context.queryClient.ensureQueryData(

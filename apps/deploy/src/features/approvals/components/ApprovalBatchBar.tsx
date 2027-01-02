@@ -28,13 +28,13 @@ export function ApprovalBatchBar({
   waiting,
   onSelectAll,
   approve,
-  onDone,
+  onRejected,
 }: {
   plans: WaitingPlan[];
   waiting: number;
   onSelectAll: (on: boolean) => void;
   approve: (plans: WaitingPlan[]) => Promise<void>;
-  onDone: () => void;
+  onRejected: () => void;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -51,11 +51,6 @@ export function ApprovalBatchBar({
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: trpc.operations.pathKey() });
 
-  async function approveAndRun() {
-    await approve(asked);
-    onDone();
-  }
-
   async function rejectAll() {
     try {
       const results = await rejectMany.mutateAsync({
@@ -67,7 +62,7 @@ export function ApprovalBatchBar({
       } else {
         toast.error(failed.map((result) => result.message).join(" "));
       }
-      onDone();
+      onRejected();
     } catch (error) {
       toast.error(message(error, "Reject failed. Try again."));
     }
@@ -75,16 +70,19 @@ export function ApprovalBatchBar({
   }
 
   return (
-    <div className="border-line bg-raised/60 flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
+    <div className="bg-raised/60 flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
       <Checkbox
-        checked={plans.length === waiting}
+        checked={waiting > 0 && plans.length === waiting}
+        disabled={waiting === 0}
         indeterminate={plans.length > 0 && plans.length < waiting}
         onCheckedChange={(on) => onSelectAll(on)}
         label={
           <span>
-            {plans.length === 0
-              ? `Select all ${plural(waiting, "plan")}`
-              : `${plans.length} of ${plural(waiting, "plan")} selected`}
+            {waiting === 0
+              ? "All plans are running"
+              : plans.length === 0
+                ? `Select ${waiting > 1 ? "all " : ""}${plural(waiting, "plan")}`
+                : `${plans.length} of ${plural(waiting, "plan")} selected`}
             {selectedDestructive > 0 ? (
               <span className="text-danger">
                 {" "}
@@ -94,14 +92,17 @@ export function ApprovalBatchBar({
           </span>
         }
       />
-      <div
-        className={cn(
-          "flex gap-2",
-          plans.length === 0 && "hidden sm:invisible sm:flex",
-        )}
-      >
+      <div className={cn("flex gap-2", plans.length === 0 && "sm:invisible")}>
         <ConfirmDialog
-          trigger={<Button variant="ghost">Reject {plans.length}</Button>}
+          trigger={
+            <Button
+              variant="ghost"
+              disabled={plans.length === 0}
+              className="min-w-26 tabular-nums"
+            >
+              Reject {plans.length || null}
+            </Button>
+          }
           onOpenChange={(open) => open && setAsked(plans)}
           title={`Reject ${plural(asked.length, "plan")}?`}
           description="Nothing in them runs. Agents must plan the changes again."
@@ -117,7 +118,15 @@ export function ApprovalBatchBar({
           </ul>
         </ConfirmDialog>
         <ConfirmDialog
-          trigger={<Button variant="primary">Approve {plans.length}</Button>}
+          trigger={
+            <Button
+              variant="primary"
+              disabled={plans.length === 0}
+              className="min-w-30 tabular-nums"
+            >
+              Approve {plans.length || null}
+            </Button>
+          }
           onOpenChange={(open) => open && setAsked(plans)}
           title={
             destructive > 0
@@ -128,10 +137,10 @@ export function ApprovalBatchBar({
           tone={destructive > 0 ? "danger" : "primary"}
           confirmLabel={`Approve and run ${asked.length}`}
           size="lg"
-          onConfirm={approveAndRun}
+          onConfirm={() => void approve(asked)}
         >
           <ol className="flex max-h-96 flex-col gap-3 overflow-auto text-sm">
-            {[...asked].reverse().map((plan) => (
+            {asked.map((plan) => (
               <li
                 key={plan.id}
                 className="bg-raised/50 rounded-control flex flex-col gap-1.5 p-3"
@@ -147,7 +156,7 @@ export function ApprovalBatchBar({
                     Destructive
                   </Badge>
                 ) : null}
-                <details className="group">
+                <details className="smooth-details">
                   <summary className="text-fg-muted hover:text-fg cursor-pointer">
                     Show details
                   </summary>

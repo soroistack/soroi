@@ -6,7 +6,9 @@ export const Route = createFileRoute("/_app/approvals/$planId")({
   head: () => ({ meta: [{ title: "Approval · Soroi Deploy" }] }),
   loader: async ({ context, params }) => {
     const plan = context.queryClient
-      .ensureQueryData(context.trpc.operations.get.queryOptions(params))
+      .fetchQuery(
+        context.trpc.operations.get.queryOptions(params, { staleTime: 0 }),
+      )
       .catch((error: unknown) => {
         // A plan of another workspace, or a malformed ID, is a 404 page.
         const code =

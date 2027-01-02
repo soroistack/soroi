@@ -5,8 +5,7 @@ const APPROVAL_RUN_KEY = ["approvals", "run"];
 
 // Wraps approve, run and refresh in one mutation, so the plans count as running for all three.
 export function useApprovalRun<T>(run: (plans: WaitingPlan[]) => Promise<T>) {
-  return useMutation({ mutationKey: APPROVAL_RUN_KEY, mutationFn: run })
-    .mutateAsync;
+  return useMutation({ mutationKey: APPROVAL_RUN_KEY, mutationFn: run });
 }
 
 // The server drops a plan from the waiting list as soon as it is approved. These plans are

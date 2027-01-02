@@ -112,20 +112,21 @@ export function actorKey(actor: StoredActor) {
   }
 }
 
-// The waiting list, newest first, with the plans that this tab approved and still runs. Without
-// them a refresh in the middle of a run takes away the row and its open dialog.
+// The waiting list, oldest first, so a new plan never pushes the others down. It keeps the plans
+// that this tab approved and still runs. Without them a refresh in the middle of a run takes away
+// the row.
 export function withRunningPlans<T extends { id: string; createdAt: Date }>(
   pending: readonly T[],
   running: readonly T[],
 ) {
   const waiting = new Set(pending.map((plan) => plan.id));
   return [...pending, ...running.filter((plan) => !waiting.has(plan.id))].sort(
-    (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+    (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
   );
 }
 
 // Pending plans of the same operation from the same actor, e.g. an agent's 11 "Run images from
-// CI" plans. Groups keep the list's order: a group sits where its newest plan is.
+// CI" plans. Groups keep the list's order: a group sits where its first plan is.
 export function groupPendingPlans<
   T extends { id: string; operation: string; actor: StoredActor },
 >(plans: readonly T[]) {

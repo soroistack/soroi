@@ -1,6 +1,9 @@
-import type { WaitingPlan } from "~/features/approvals/approvals";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import {
+  backFromReauth,
+  needsReauth,
+} from "~/features/accounts/use-resume-after-reauth";
 import { useApprovalRun } from "~/features/approvals/components/use-approval-run";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -13,8 +16,8 @@ function plural(count: number, word: string) {
 }
 
 // Approves the plans, then runs them one at a time, like approving each plan on its own page.
-// The list holds the newest plan first. They run oldest first, because a delete often follows
-// the change that replaces what it deletes. Rejects when the approval fails, so the confirm dialog stays open.
+// They run oldest first, like the list, because a delete often follows the change that replaces
+// what it deletes.
 export function useBatchApprove() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -26,15 +29,16 @@ export function useBatchApprove() {
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: trpc.operations.pathKey() });
 
-  const start = useApprovalRun(async (plans) => {
-    const planIds = plans.map((plan) => plan.id).reverse();
+  const { mutateAsync } = useApprovalRun(async (plans) => {
+    const planIds = plans.map((plan) => plan.id);
     let results;
     try {
       results = await approveMany.mutateAsync({ planIds });
     } catch (error) {
-      toast.error(message(error, "Approval failed. Try again."));
+      if (needsReauth(error)) await backFromReauth();
+      else toast.error(message(error, "Approval failed. Try again."));
       await refresh();
-      return false;
+      return;
     }
     const failed: string[] = results
       .filter((result) => !result.ok)
@@ -58,10 +62,7 @@ export function useBatchApprove() {
       );
     }
     await refresh();
-    return true;
   });
 
-  return async function approveAndRun(plans: WaitingPlan[]) {
-    if (!(await start(plans))) throw new Error("Approval failed.");
-  };
+  return mutateAsync;
 }

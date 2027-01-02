@@ -3,7 +3,11 @@ import type { ButtonProps } from "~/ui/Button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useIsPresent } from "motion/react";
 import { toast } from "sonner";
-import { useResumeAfterReauth } from "~/features/accounts/use-resume-after-reauth";
+import {
+  backFromReauth,
+  needsReauth,
+  useResumeAfterReauth,
+} from "~/features/accounts/use-resume-after-reauth";
 import { formatPlanCost } from "~/features/approvals/approvals";
 import {
   useApprovalRun,
@@ -42,26 +46,37 @@ export function ApproveButton({
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: trpc.operations.pathKey() });
 
-  const start = useApprovalRun(async () => {
+  const { mutateAsync: start, data: approved } = useApprovalRun(async () => {
     try {
       await approve.mutateAsync({ planId: plan.id });
     } catch (error) {
-      toast.error(message(error, "Approval failed. Try again."));
+      if (needsReauth(error)) await backFromReauth();
+      else toast.error(message(error, "Approval failed. Try again."));
       await refresh();
-      return;
+      return false;
     }
     try {
       await execute.mutateAsync({ planId: plan.id });
       toast.success("Plan approved and done.");
     } catch (error) {
+      if (needsReauth(error)) {
+        await backFromReauth();
+        await refresh();
+        return false;
+      }
       toast.error(message(error, "The plan did not run."));
     }
-    await refresh();
-    await onDone?.();
+    if (!onDone) await refresh();
+    return true;
   });
-  const approveAndRun = () => start([plan]);
+  async function approveAndRun() {
+    if (!(await start([plan])) || !onDone) return;
+    await onDone();
+    await refresh();
+  }
   const running = useRunningPlans().some((other) => other.id === plan.id);
-  const leaving = !useIsPresent();
+  const present = useIsPresent();
+  const loading = running || approved === true || !present;
 
   useResumeAfterReauth<{ planId: string }>(
     trpc.operations.approve.mutationKey(),
@@ -75,7 +90,7 @@ export function ApproveButton({
         variant="primary"
         size={size}
         disabled={disabled}
-        loading={running || leaving}
+        loading={loading}
         className="min-w-26"
         aria-label={`Approve "${plan.summary}"`}
         onClick={() => void approveAndRun()}
@@ -92,7 +107,7 @@ export function ApproveButton({
           variant={plan.destructive ? "danger" : "primary"}
           size={size}
           disabled={disabled}
-          loading={running || leaving}
+          loading={loading}
           className="min-w-26"
         >
           Approve
@@ -106,7 +121,7 @@ export function ApproveButton({
       description={plan.summary}
       tone={plan.destructive ? "danger" : "primary"}
       confirmLabel="Approve and run"
-      onConfirm={approveAndRun}
+      onConfirm={() => void approveAndRun()}
     >
       {plan.paid ? (
         <p className="text-fg-muted text-sm">
@@ -116,7 +131,7 @@ export function ApproveButton({
           </span>
         </p>
       ) : null}
-      <details className="group text-sm">
+      <details className="smooth-details text-sm">
         <summary className="text-fg-muted hover:text-fg cursor-pointer">
           Show details
         </summary>
