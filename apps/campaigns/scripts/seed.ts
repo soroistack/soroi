@@ -4,11 +4,15 @@ import { blockAddress } from "~/features/blocks/server/service";
 import { prepareMail } from "~/features/campaigns/server/mail-html";
 import { campaign, recipient } from "~/features/campaigns/server/schema";
 import { contact } from "~/features/contacts/server/schema";
+import {
+  autumnMail,
+  gujiMail,
+  holidayMail,
+  wholesaleMail,
+} from "~/features/landing/demo-mails";
 import { saveSender } from "~/features/settings/server/service";
 import { db, pool } from "~/platform/db";
 import { env } from "~/platform/env";
-
-import { autumnMail, gujiMail, holidayMail, wholesaleMail } from "./seed-mails";
 
 if (env.APP_ENV === "production") throw new Error("Never seed production.");
 

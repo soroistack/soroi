@@ -22,6 +22,10 @@ ${rows}
 </body>
 </html>`;
 
+export const DEMO_ADDRESS = "Kask & Tamm OÜ, Telliskivi 60a, 10412 Tallinn";
+
+const WORDS = 'data-text="0"';
+
 const row = (style: string, content: string) =>
   `<tr><td style="${style}"><div class="pad" style="max-width:504px;margin:0 auto;padding:40px 48px">${content}</div></td></tr>`;
 
@@ -29,10 +33,10 @@ const name = (style: string) =>
   `<p style="margin:0 0 56px;font-size:16px;line-height:24px;font-weight:800;${style}">Kask &amp; Tamm</p>`;
 
 const text = (words: string, style = "") =>
-  `<p style="margin:0 0 20px;font-size:17px;line-height:27px;${style}">${words}</p>`;
+  `<p ${WORDS} style="margin:0 0 20px;font-size:17px;line-height:27px;${style}">${words}</p>`;
 
 const button = (words: string, url: string, style: string) =>
-  `<a href="${url}" style="display:inline-block;padding:15px 28px;border-radius:999px;font-size:16px;line-height:20px;font-weight:700;text-decoration:none;${style}">${words}</a>`;
+  `<a ${WORDS} href="${url}" style="display:inline-block;padding:15px 28px;border-radius:999px;font-size:16px;line-height:20px;font-weight:700;text-decoration:none;${style}">${words}</a>`;
 
 const footer = (style: string) =>
   row(
@@ -102,7 +106,7 @@ export const holidayMail = page(
   "#0f2c44",
   row(
     "background:#b9dcf2",
-    `${name("")}<h1 class="big" style="margin:0;font-size:68px;line-height:1;font-weight:800;letter-spacing:-0.04em">We rest for a week</h1>`,
+    `${name("")}<h1 ${WORDS} class="big" style="margin:0;font-size:68px;line-height:1;font-weight:800;letter-spacing:-0.04em">We rest for a week</h1>`,
   ) +
     row(
       "",

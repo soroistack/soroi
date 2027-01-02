@@ -359,7 +359,7 @@ export const landingContent: Record<LandingAppId, LandingContent> = {
     ],
   },
   campaigns: {
-    title: "Newsletters your agent designs",
+    title: "Ask for a newsletter and send it",
     description:
       "Soroi Campaigns sends your newsletter. Your own agent designs the mail, you change the words and send it.",
     features: [

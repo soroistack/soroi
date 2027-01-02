@@ -1,0 +1,102 @@
+@import "@soroi/ui/trail.css";
+
+:root:has(.trail) {
+  --accent: oklch(0.52 0.14 48);
+  --accent-ink: oklch(0.99 0.01 60);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:has(.trail) {
+    --accent: oklch(0.83 0.13 76);
+    --accent-ink: oklch(0.2 0.05 60);
+  }
+}
+
+.news-mail iframe {
+  border-radius: 0;
+}
+
+@layer components {
+  .news-stage {
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+    max-width: 36rem;
+    margin-inline: auto;
+  }
+
+  .news-mail {
+    display: grid;
+    height: 34rem;
+    overflow: hidden;
+    border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  }
+
+  .news-mail > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+  }
+
+  .news-mail > [data-shown] {
+    opacity: 1;
+  }
+
+  .news-press {
+    transition: scale 150ms ease-out;
+  }
+
+  .news-press[data-pressed] {
+    scale: 0.92;
+  }
+
+  .news-state {
+    transition: opacity 250ms ease-out;
+  }
+
+  .news-state:not([data-shown]) {
+    opacity: 0;
+  }
+
+  .news-threads {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .news-stage {
+      grid-template-columns: 14rem minmax(0, 1fr) 14rem;
+      gap: 3rem;
+      align-items: center;
+      max-width: 84rem;
+    }
+
+    .news-threads {
+      display: block;
+    }
+
+    .news-mail {
+      height: 38rem;
+    }
+  }
+
+  @media (width >= 80rem) {
+    .news-stage {
+      grid-template-columns: 17rem minmax(0, 36rem) 17rem;
+      gap: 5rem;
+      justify-content: space-between;
+    }
+  }
+
+  .news-leaflet {
+    border-radius: 0.25rem;
+    background: var(--surface);
+    box-shadow: 0 24px 48px -28px var(--menu-shadow);
+  }
+
+  .news-start {
+    border-radius: 0.25rem;
+    background: color-mix(in oklab, var(--canvas), var(--accent) 16%);
+    box-shadow: 0 24px 48px -28px var(--menu-shadow);
+  }
+}

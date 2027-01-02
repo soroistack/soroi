@@ -1,6 +1,6 @@
 import { AppHeader, NavLink, NavTab } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
-import { landingShot } from "~/features/landing/landing-shots";
+import { landingShots } from "~/features/landing/landing-shots";
 import {
   finishIntro,
   openWorkspace,
@@ -42,7 +42,7 @@ export function AppShell() {
         intro={{
           firstOpen: session.user.firstOpen,
           home: "/campaigns",
-          shot: landingShot,
+          shot: landingShots.main,
           onDone: finishIntro,
         }}
       />
