@@ -255,6 +255,13 @@ describe("chat widget", () => {
     expect(testOutbox[0]?.headers?.["In-Reply-To"]).toBe("<m1@example.com>");
   });
 
+  it("signs once when the person and the inbox have the same name", async () => {
+    await updateInbox(db, workspaceId, { name: "Mari Tamm" });
+    await replyToConversation(db, mari, { number: 1, body: "Bye." });
+    await updateInbox(db, workspaceId, { name: "Acme Shop" });
+    expect(testOutbox[0]!.text.match(/Mari Tamm/g)).toHaveLength(1);
+  });
+
   it("starts a new conversation after the old one is closed", async () => {
     await updateConversation(db, mari, { number: 1, status: "closed" });
     const { data } = await widget("messages", visitor, {

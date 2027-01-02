@@ -35,9 +35,9 @@ export async function emailReplyToCustomer(
         .from(authUser)
         .where(eq(authUser.id, reply.authorId))
     : [];
-  const signature = author?.name?.trim()
-    ? `${author.name.trim()}, ${inbox.name}`
-    : inbox.name;
+  const signature = [...new Set([author?.name?.trim(), inbox.name.trim()])]
+    .filter(Boolean)
+    .join(", ");
   const subject = /^re:/i.test(row.subject)
     ? row.subject
     : `Re: ${row.subject}`;
