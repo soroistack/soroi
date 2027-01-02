@@ -16,6 +16,7 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CopyField } from "~/features/inbox/components/CopyField";
+import { CustomerPreview } from "~/features/inbox/components/CustomerPreview";
 import { SettingsSection } from "~/features/inbox/components/SettingsSection";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
@@ -87,15 +88,33 @@ export function SettingsPage() {
           }}
         >
           <SettingsSection
+            title="What customers see"
+            text="Use the name of your company or product, not your own. Customers see it in the chat and as the sender of your e-mails."
+          >
+            <TextField
+              {...noAutofill}
+              label="Company or product name"
+              value={form.name}
+              onChange={set("name")}
+              required
+            />
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium">Greeting in the chat</span>
+              <textarea
+                {...noAutofill}
+                rows={2}
+                value={form.greeting}
+                onChange={set("greeting")}
+                required
+                className={cn(inputClasses, "resize-y py-2 leading-6")}
+              />
+            </label>
+            <CustomerPreview name={form.name} greeting={form.greeting} />
+          </SettingsSection>
+
+          <SettingsSection
             title="E-mail"
-            text={
-              <>
-                E-mail to this address starts a conversation. Forward your own
-                support address to it. Answers go out from{" "}
-                <span className="text-fg">{inbox.name}</span>, and the
-                customer&apos;s reply comes back to the same conversation.
-              </>
-            }
+            text="E-mail to this address starts a conversation. Forward your own support address to it. The customer's reply to your answer comes back to the same conversation."
           >
             <CopyField label="Inbox address" value={inbox.address} />
             <label className="flex flex-col gap-1.5">
@@ -127,30 +146,6 @@ export function SettingsPage() {
                   : "E-mail in is not set up on this server yet."}
               </p>
             ) : null}
-          </SettingsSection>
-
-          <SettingsSection
-            title="Look"
-            text="Customers see the name and the greeting at the top of the chat."
-          >
-            <TextField
-              {...noAutofill}
-              label="Name"
-              value={form.name}
-              onChange={set("name")}
-              required
-            />
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Greeting</span>
-              <textarea
-                {...noAutofill}
-                rows={2}
-                value={form.greeting}
-                onChange={set("greeting")}
-                required
-                className={cn(inputClasses, "resize-y py-2 leading-6")}
-              />
-            </label>
           </SettingsSection>
 
           <SettingsSection

@@ -6,7 +6,7 @@ import type { InboxRow } from "~/features/inbox/server/schema";
 import type { DbOrTx } from "~/platform/db";
 import { renderEmail } from "@soroi/suite/email";
 import { eq } from "drizzle-orm";
-import { parseAddress } from "~/features/email/email-text";
+import { answerSignature, parseAddress } from "~/features/email/email-text";
 import { sendEmail } from "~/features/email/server/mailer";
 import { authUser } from "~/features/members/server/auth-tables";
 import { env } from "~/platform/env";
@@ -35,9 +35,6 @@ export async function emailReplyToCustomer(
         .from(authUser)
         .where(eq(authUser.id, reply.authorId))
     : [];
-  const signature = [...new Set([author?.name?.trim(), inbox.name.trim()])]
-    .filter(Boolean)
-    .join(", ");
   const subject = /^re:/i.test(row.subject)
     ? row.subject
     : `Re: ${row.subject}`;
@@ -57,7 +54,7 @@ export async function emailReplyToCustomer(
       title: null,
       body: [
         { text: reply.body },
-        signature,
+        answerSignature(author?.name ?? null, inbox.name),
         "Reply to this e-mail to answer.",
       ],
     }),
