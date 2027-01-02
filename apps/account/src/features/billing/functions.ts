@@ -3,10 +3,14 @@ import { appUrl } from "@soroi/suite/urls";
 import { notFound, redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod/v4";
-import { canSeeBilling } from "~/features/billing/billing";
+import { canSeeBilling, TEST_CARDS } from "~/features/billing/billing";
 import { companyDetails } from "~/features/billing/company-details";
 import { loadBillingPage } from "~/features/billing/server/billing-page";
-import { startCard, saveNewestCard } from "~/features/billing/server/cards";
+import {
+  saveCard,
+  saveNewestCard,
+  startCard,
+} from "~/features/billing/server/cards";
 import { setCompany } from "~/features/billing/server/company";
 import { readDeployUsage } from "~/features/billing/server/deploy-usage";
 import { readInvoice } from "~/features/billing/server/invoices";
@@ -85,11 +89,9 @@ export const openCardForm = createServerFn({ method: "POST" }).handler(
       workspace,
       email: user.email,
     });
-    if (env.STRIPE_PUBLISHABLE_KEY) {
-      return { clientSecret, publishableKey: env.STRIPE_PUBLISHABLE_KEY };
-    }
-    await saveNewestCard(pool, gateway, workspace.id);
-    return null;
+    return env.STRIPE_PUBLISHABLE_KEY
+      ? { clientSecret, publishableKey: env.STRIPE_PUBLISHABLE_KEY }
+      : null;
   },
 );
 
@@ -101,3 +103,17 @@ export const finishCardForm = createServerFn({ method: "POST" }).handler(
     return { saved: await saveNewestCard(pool, gateway, workspace.id) };
   },
 );
+
+export const saveTestCard = createServerFn({ method: "POST" })
+  .validator(z.object({ last4: z.string() }))
+  .handler(async ({ data }) => {
+    const { workspace } = await billingManager();
+    const card = TEST_CARDS.find(({ last4 }) => last4 === data.last4);
+    if (env.APP_ENV !== "development" || env.STRIPE_SECRET_KEY || !card) {
+      throw new Error("forbidden");
+    }
+    await saveCard(pool, workspace.id, {
+      ...card,
+      paymentMethodId: `pm_test_${workspace.id}`,
+    });
+  });

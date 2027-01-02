@@ -53,3 +53,12 @@ export type InvoiceView = InvoiceDocument & {
 };
 
 export type CardFormSecrets = { clientSecret: string; publishableKey: string };
+
+export const TEST_CARDS = [
+  { brand: "visa", last4: "4242" },
+  { brand: "mastercard", last4: "4444" },
+] as const;
+
+export function cardName(brand: string, last4: string) {
+  return `${brand.charAt(0).toUpperCase()}${brand.slice(1)} ending in ${last4}`;
+}

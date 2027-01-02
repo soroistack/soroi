@@ -13,11 +13,11 @@ import { FormError } from "~/ui/FormError";
 import { SettingRow } from "~/ui/SettingRow";
 import { TextField } from "~/ui/TextField";
 
-const VAT_ID_STATUS = {
-  pending: { tone: "neutral", text: "VAT ID is being checked" },
+const VAT_ID_BADGES = {
+  pending: null,
   verified: { tone: "add", text: "VAT ID verified" },
   unverified: { tone: "danger", text: "VAT ID not in the EU register" },
-  unavailable: { tone: "neutral", text: "EU register did not answer" },
+  unavailable: null,
 } as const;
 
 export function CompanyRow({ company }: { company: BillingCompany }) {
@@ -25,7 +25,7 @@ export function CompanyRow({ company }: { company: BillingCompany }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const status = company.vatIdStatus && VAT_ID_STATUS[company.vatIdStatus];
+  const badge = company.vatIdStatus && VAT_ID_BADGES[company.vatIdStatus];
   const details = [
     company.name,
     company.vatId ? `VAT ID ${company.vatId}` : null,
@@ -46,8 +46,8 @@ export function CompanyRow({ company }: { company: BillingCompany }) {
       }
       action={
         <>
-          {company.vatId && status ? (
-            <Badge tone={status.tone}>{status.text}</Badge>
+          {company.vatId && badge ? (
+            <Badge tone={badge.tone}>{badge.text}</Badge>
           ) : null}
           {editing ? null : (
             <Button size="sm" onClick={() => setEditing(true)}>
@@ -99,7 +99,8 @@ export function CompanyRow({ company }: { company: BillingCompany }) {
             className="max-w-sm"
           />
           <p className="text-fg-muted text-sm">
-            New invoices use these. Invoices you already have do not change.
+            Both go on your next invoices. The VAT ID is looked up in the EU's
+            public VAT register.
           </p>
           <FormError message={error} />
           <div className="flex gap-2">

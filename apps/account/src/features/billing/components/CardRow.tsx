@@ -3,7 +3,9 @@ import type { StripeCardForm } from "~/features/billing/stripe-card-form";
 import { useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { cardName } from "~/features/billing/billing";
 import { CardForm } from "~/features/billing/components/CardForm";
+import { TestCardForm } from "~/features/billing/components/TestCardForm";
 import { openCardForm } from "~/features/billing/functions";
 import { openStripeCardForm } from "~/features/billing/stripe-card-form";
 import { Badge } from "~/ui/Badge";
@@ -11,11 +13,6 @@ import { Button } from "~/ui/Button";
 import { formatDate } from "~/ui/format-date";
 import { FormError } from "~/ui/FormError";
 import { SettingRow } from "~/ui/SettingRow";
-
-function cardName({ brand, last4 }: BillingCard) {
-  if (!brand || !last4) return null;
-  return `${brand.charAt(0).toUpperCase()}${brand.slice(1)} ending in ${last4}`;
-}
 
 export function CardRow({
   card,
@@ -27,10 +24,11 @@ export function CardRow({
   takesCards: boolean;
 }) {
   const router = useRouter();
-  const [form, setForm] = useState<StripeCardForm | null>(null);
+  const [form, setForm] = useState<StripeCardForm | "test" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const name = cardName(card);
+  const name =
+    card.brand && card.last4 ? cardName(card.brand, card.last4) : null;
 
   const saved = async () => {
     setForm(null);
@@ -43,8 +41,7 @@ export function CardRow({
     setError(null);
     try {
       const secrets = await openCardForm();
-      if (secrets) setForm(await openStripeCardForm(secrets));
-      else await saved();
+      setForm(secrets ? await openStripeCardForm(secrets) : "test");
     } catch {
       setError("The card form did not open. Try again.");
     }
@@ -75,7 +72,9 @@ export function CardRow({
         </>
       }
     >
-      {form ? (
+      {form === "test" ? (
+        <TestCardForm onSaved={saved} onCancel={() => setForm(null)} />
+      ) : form ? (
         <CardForm form={form} onSaved={saved} onCancel={() => setForm(null)} />
       ) : error ? (
         <FormError message={error} />
