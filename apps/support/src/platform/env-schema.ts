@@ -27,6 +27,7 @@ export const serverEnvSchema = z.object({
   DEV_LOGIN: z.string().optional(),
   // E-mail out: replies to customers and notices of new questions. Without a key,
   // production sends nothing and development prints the e-mails.
+  SOROI_SEND_KEY: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default("Soroi Support <no-reply@soroi.dev>"),
   // E-mail in: an inbox gets <email name>@INBOUND_EMAIL_DOMAIN. Resend receives the mail

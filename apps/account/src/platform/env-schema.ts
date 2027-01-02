@@ -36,7 +36,8 @@ export const serverEnvSchema = z.object({
   // Google sign-in turns on only when both are set.
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
-  // Turns on the auth e-mails, and with them public sign-up and password reset.
+  // Either key turns on the auth e-mails, and with them public sign-up and password reset.
+  SOROI_SEND_KEY: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default("Soroi <no-reply@soroi.dev>"),
 });

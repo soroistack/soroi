@@ -1,14 +1,16 @@
 import type { SoroiEmail } from "@soroi/suite/email";
-import { consoleEmail, resend } from "@soroi/auth";
+import { consoleEmail } from "@soroi/auth";
 import { renderEmail } from "@soroi/suite/email";
 import { env } from "~/platform/env";
+
+import { createEmail } from "../../../../packages/sdk/src/email/index";
 
 type Message = { to: string } & Omit<SoroiEmail, "app">;
 
 // Split sends its own e-mails: invites, requests for payment details and notices of changed details.
-// Production without RESEND_API_KEY sends nothing. Elsewhere the e-mail goes to the console.
-const send = env.RESEND_API_KEY
-  ? resend(env.RESEND_API_KEY)
+// Production without SOROI_SEND_KEY sends nothing. Elsewhere the e-mail goes to the console.
+const send = env.SOROI_SEND_KEY
+  ? createEmail({ key: env.SOROI_SEND_KEY, domain: env.SOROI_DOMAIN }).send
   : env.APP_ENV === "production"
     ? null
     : consoleEmail();

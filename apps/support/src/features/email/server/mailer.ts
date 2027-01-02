@@ -13,8 +13,13 @@ export type OutgoingEmail = {
 // Tests read the e-mails here instead of sending them.
 export const testOutbox: OutgoingEmail[] = [];
 
-const mode = env.RESEND_API_KEY
-  ? "resend"
+const key = env.SOROI_SEND_KEY || env.RESEND_API_KEY;
+const emailApiUrl = env.SOROI_SEND_KEY
+  ? `https://send.${env.SOROI_DOMAIN}/api/emails`
+  : "https://api.resend.com/emails";
+
+const mode = key
+  ? "send"
   : env.APP_ENV === "test"
     ? "test"
     : env.APP_ENV === "production"
@@ -23,7 +28,7 @@ const mode = env.RESEND_API_KEY
 
 export const emailReady = mode !== "off";
 
-/** Sends one e-mail. Returns false when e-mail is off. Throws when Resend refuses it. */
+/** Sends one e-mail. Returns false when e-mail is off. Throws when Soroi Send or Resend refuses it. */
 export async function sendEmail(mail: OutgoingEmail) {
   if (mode === "off") return false;
   if (mode === "test") {
@@ -36,10 +41,10 @@ export async function sendEmail(mail: OutgoingEmail) {
     );
     return true;
   }
-  const response = await fetch("https://api.resend.com/emails", {
+  const response = await fetch(emailApiUrl, {
     method: "POST",
     headers: {
-      authorization: `Bearer ${env.RESEND_API_KEY}`,
+      authorization: `Bearer ${key}`,
       "content-type": "application/json",
     },
     body: JSON.stringify({
@@ -54,7 +59,7 @@ export async function sendEmail(mail: OutgoingEmail) {
   });
   if (!response.ok) {
     throw new Error(
-      `Resend answered ${response.status}: ${await response.text()}`,
+      `${new URL(emailApiUrl).host} answered ${response.status}: ${await response.text()}`,
     );
   }
   return true;

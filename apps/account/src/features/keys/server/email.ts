@@ -8,6 +8,10 @@ import { env } from "~/platform/env";
 const DAILY_LIMIT = 100;
 const MAX_RECIPIENTS = 10;
 
+const emailApiUrl = env.SOROI_SEND_KEY
+  ? `https://send.${env.SOROI_DOMAIN}/api/emails`
+  : "https://api.resend.com/emails";
+
 const message = z
   .object({
     to: z.union([z.email(), z.array(z.email()).min(1).max(MAX_RECIPIENTS)]),
@@ -108,11 +112,12 @@ export async function handleSdkEmail(request: Request) {
   };
 
   let id: string;
-  if (env.RESEND_API_KEY) {
-    const response = await fetch("https://api.resend.com/emails", {
+  const key = env.SOROI_SEND_KEY || env.RESEND_API_KEY;
+  if (key) {
+    const response = await fetch(emailApiUrl, {
       method: "POST",
       headers: {
-        authorization: `Bearer ${env.RESEND_API_KEY}`,
+        authorization: `Bearer ${key}`,
         "content-type": "application/json",
       },
       body: JSON.stringify(payload),
@@ -122,7 +127,7 @@ export async function handleSdkEmail(request: Request) {
       message?: string;
     } | null;
     if (!response.ok || !body?.id) {
-      console.error("[sdk email] Resend refused", response.status, body);
+      console.error("[sdk email] refused", response.status, body);
       await pool.query("delete from keys.email_sends where id = $1", [
         reservation,
       ]);

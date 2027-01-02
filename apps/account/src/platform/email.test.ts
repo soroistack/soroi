@@ -28,6 +28,37 @@ test("a Resend key turns e-mail on", () => {
   assert.equal(email.from, "Soroi <no-reply@soroi.dev>");
 });
 
+test("a Soroi Send key sends through Send, not Resend", async (t) => {
+  const fetchMock = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ id: "1" }),
+  );
+  const email = accountEmail(
+    parseServerEnv({
+      ...base,
+      SOROI_DOMAIN: "soroi.dev",
+      SOROI_SEND_KEY: "snd_test",
+      RESEND_API_KEY: "re_test",
+    }),
+  );
+  assert.ok(email);
+  await email.send({
+    from: email.from,
+    to: "mari@soroi.test",
+    subject: "Hi",
+    html: "<p>Hi</p>",
+    text: "Hi",
+  });
+  const [url, init] = fetchMock.mock.calls[0]!.arguments as unknown as [
+    string,
+    RequestInit,
+  ];
+  assert.equal(url, "https://send.soroi.dev/api/emails");
+  assert.equal(
+    new Headers(init.headers).get("authorization"),
+    "Bearer snd_test",
+  );
+});
+
 test("development prints e-mails", () => {
   assert.ok(accountEmail(parseServerEnv({ ...base, APP_ENV: "development" })));
 });
