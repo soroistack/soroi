@@ -13,6 +13,13 @@
 - After the deploy, check the app's health URL.
 - Never put a secret value in a tool call.
 
+## Every app
+
+Every Soroi app goes live with all three, without asking:
+
+- Error reports (Soroi Monitor) and visitor statistics (Soroi Analytics): `startTelemetry` in `src/client.tsx`, `server-plugins/errors.ts`, `reportServerError` in the tRPC route, and a public key in `projectKeys` of `packages/suite/src/telemetry.ts`. An owner or admin makes the key at `deploy.soroi.dev/sdk-keys`, with the products Errors and Analytics.
+- A landing page at `/` for signed-out people. Only Account has none.
+
 ## AI only through MCP
 
 Soroi apps never call a model with an API key. No `@anthropic-ai/sdk` or other model SDK, no `ANTHROPIC_API_KEY`.

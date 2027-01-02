@@ -129,7 +129,7 @@ A nightly copy is a full dump of Account's database, with all schemas. Roles are
 
 ## Adding an app later
 
-Set `accountDatabase` in `packages/suite/src/apps.ts` (role `soroi_<id>`), add its checks to `test-roles.sh`, and before Soroi Deploy also its role to `roles.sql`. Give it a Dockerfile, `migrate: "manual"` in production and a server-side base URL on its own port, and add its id to `liveApps` in `packages/suite/src/apps.ts`. Deploy every live app again, because the app switcher is built in.
+Set `accountDatabase` in `packages/suite/src/apps.ts` (role `soroi_<id>`), add its checks to `test-roles.sh`, and before Soroi Deploy also its role to `roles.sql`. Give it a Dockerfile, `migrate: "manual"` in production and a server-side base URL on its own port, and add its id to `liveApps` in `packages/suite/src/apps.ts`. Add its public key to `projectKeys` in `packages/suite/src/telemetry.ts` and give it a landing page. Deploy every live app again, because the app switcher is built in.
 
 Deploy still calls its public URL from the server (`platform/base-url.ts`).
 

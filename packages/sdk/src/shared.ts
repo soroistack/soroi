@@ -31,13 +31,13 @@ export function appUrl(app: string, domain: string) {
 }
 
 // Takes what can be a secret out of every address in the text: the query (a reset token), the #fragment (a share key),
-// the id of a share link or webhook, and the code of a Soroi Meet call. The utm_ tags stay, because Analytics counts them.
+// the id of a share link, unsubscribe link or webhook, and the code of a Soroi Meet call. The utm_ tags stay, because Analytics counts them.
 export function cleanAddresses(text: string) {
   return text.replace(
     /((?:https?:\/\/|\/)[^\s"<>?#]*)(\?[^\s"<>#]*)?(#[^\s"<>]*)?/g,
     (_, path: string, query = "") => {
       const tags = query.slice(1).split("&").filter((tag: string) => tag.startsWith("utm_"));
-      const shared = path.replace(/\/(s|v|hooks)\/[\w-]{20,}/g, "/$1/***");
+      const shared = path.replace(/\/(s|v|u|hooks)\/[\w-]{20,}/g, "/$1/***");
       const address = isOnMeet(path)
         ? shared.replace(/\/[a-z]{3}-[a-z]{4}-[a-z]{3}(?![\w-])/g, "/***")
         : shared;

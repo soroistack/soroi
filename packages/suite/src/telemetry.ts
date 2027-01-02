@@ -42,7 +42,7 @@ const errorsDsns: Partial<Record<TelemetryAppId, string>> = {
 // Soroi project keys (public, Errors + Analytics) of the Kaarel workspace. Apps with a key report
 // through @soroi/sdk (telemetry-client in the browser, telemetry-server on the server) instead of the
 // script tags. They keep their DSN project and site id, so the history stays in one place.
-const projectKeys: Partial<Record<TelemetryAppId, string>> = {
+const projectKeys: Record<TelemetryAppId, string> = {
   site: "pk_8b2b61495e0b166bc9eada2a4c9888a0",
   account: "pk_96314fb2c3a14034da5296e3900a7570",
   notes: "pk_95c65e6964caefe0f3716b15c548a8dd",
@@ -71,6 +71,9 @@ const projectKeys: Partial<Record<TelemetryAppId, string>> = {
   send: "pk_f554214e54eb32a961f9c7cf2977d577",
   games: "pk_262d910151f6adc6c035d09f6d2f16d0",
   deploy: "pk_1ba815e51d75f1c2efef7eca533f412c",
+  newsletters: "pk_015dd1634da61ef7745e1826e944011c",
+  mail: "pk_c48c6ce2bcafe7a8ac4571fb792bc5d6",
+  ads: "pk_1cf0624dd1132b4430a2e59373982538",
 };
 
 export type TelemetryConfig = {

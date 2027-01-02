@@ -91,6 +91,7 @@ test("a token in an address never leaves the page", async () => {
   history.pushState({}, "", "/invite?token=reset-token&utm_source=mail");
   await fetch("/_serverFn/abc?payload=%7B%22token%22%3A%22reset-token%22%7D");
   history.pushState({}, "", "/login?next=%2Finvite%3Ftoken%3Dreset-token");
+  history.pushState({}, "", `/u/${share}`);
   history.pushState({}, "", `/s/${share}`);
   http.take().forEach((call) => {
     if (call.url.includes("/api/event")) assert.doesNotMatch(call.body, /reset-token|Zx8/);
