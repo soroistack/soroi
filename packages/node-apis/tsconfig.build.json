@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "src",
+    "outDir": "dist/types"
+  },
+  "files": [
+    "src/express.ts",
+    "src/fastify.ts",
+    "src/hono.ts",
+    "src/nest.ts",
+    "src/next.ts"
+  ]
+}
