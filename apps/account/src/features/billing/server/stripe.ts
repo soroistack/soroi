@@ -2,6 +2,7 @@ import type { SuiteAppId } from "@soroi/suite/apps";
 import type { InvoiceDocument, VatIdStatus } from "~/features/billing/billing";
 import Stripe from "stripe";
 import { VAT_ID_STATUSES } from "~/features/billing/billing";
+import { SELLER } from "~/features/billing/seller";
 
 export type CardDetails = {
   paymentMethodId: string;
@@ -385,7 +386,7 @@ export function createStripeGateway(stripe: Stripe): StripeGateway {
     },
     invoiceDocument: async (id) => {
       const [invoice, lines] = await Promise.all([
-        stripe.invoices.retrieve(id, { expand: ["account_tax_ids"] }),
+        stripe.invoices.retrieve(id),
         stripe.invoices
           .listLineItems(id, { limit: 100 })
           .autoPagingToArray({ limit: 1000 }),
@@ -408,10 +409,6 @@ export function createStripeGateway(stripe: Stripe): StripeGateway {
             : [],
         ),
       );
-      const sellerVatId = (invoice.account_tax_ids ?? []).find(
-        (taxId): taxId is Stripe.TaxId =>
-          typeof taxId !== "string" && "value" in taxId,
-      );
       return {
         number: invoice.number,
         issuedAt: isoFromSeconds(
@@ -419,10 +416,7 @@ export function createStripeGateway(stripe: Stripe): StripeGateway {
             invoice.status_transitions.finalized_at ??
             invoice.created,
         ),
-        seller: {
-          name: invoice.account_name,
-          vatId: sellerVatId?.value ?? null,
-        },
+        seller: SELLER,
         buyer: {
           name: invoice.customer_name,
           address: addressLines(invoice.customer_address),

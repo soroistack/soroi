@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import Stripe from "stripe";
+import { SELLER } from "~/features/billing/seller";
 import {
   createStripeGateway,
   readStripeEvent,
@@ -117,8 +118,6 @@ describe("invoice document", () => {
     effective_at: null,
     status: "open",
     status_transitions: { finalized_at: 1764633600, paid_at: null },
-    account_name: "Seller OÜ",
-    account_tax_ids: [{ id: "txi_1", object: "tax_id", value: "EE100000000" }],
     customer_name: "Nordwind GmbH",
     customer_address: {
       line1: "Torstraße 14",
@@ -175,7 +174,7 @@ describe("invoice document", () => {
       {
         number: "SOROI-0012",
         issuedAt: "2025-12-02T00:00:00.000Z",
-        seller: { name: "Seller OÜ", vatId: "EE100000000" },
+        seller: SELLER,
         buyer: {
           name: "Nordwind GmbH",
           address: ["Torstraße 14", "10119 Berlin", "Germany"],

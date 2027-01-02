@@ -36,7 +36,12 @@ export type BillingInvoice = {
 export type InvoiceDocument = {
   number: string;
   issuedAt: string;
-  seller: { name: string | null; vatId: string | null };
+  seller: {
+    name: string;
+    address: string[];
+    registryCode: string;
+    vatId: string;
+  };
   buyer: { name: string | null; address: string[]; vatId: string | null };
   lines: { app: string | null; description: string; netCents: number }[];
   netCents: number;

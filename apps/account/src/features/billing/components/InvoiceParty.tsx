@@ -2,11 +2,13 @@ export function InvoiceParty({
   role,
   name,
   address,
+  registryCode,
   vatId,
 }: {
   role: string;
   name: string | null;
   address: string[];
+  registryCode?: string;
   vatId: string | null;
 }) {
   return (
@@ -18,6 +20,7 @@ export function InvoiceParty({
           {line}
         </p>
       ))}
+      {registryCode ? <p>Registry code {registryCode}</p> : null}
       {vatId ? <p>VAT ID {vatId}</p> : null}
     </div>
   );

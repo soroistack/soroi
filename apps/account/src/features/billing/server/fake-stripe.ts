@@ -5,6 +5,7 @@ import type {
   StripeGateway,
   StripeInvoice,
 } from "~/features/billing/server/stripe";
+import { SELLER } from "~/features/billing/seller";
 
 const FAKE_VAT_PERCENT = 24;
 
@@ -139,7 +140,7 @@ export function createFakeStripe() {
       return {
         number: `TEST-${id.slice(-6).toUpperCase()}`,
         issuedAt: new Date().toISOString(),
-        seller: { name: "Test seller", vatId: null },
+        seller: SELLER,
         buyer: { name: "Test customer", address: [], vatId: null },
         lines: invoice.lines,
         netCents,

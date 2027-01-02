@@ -49,9 +49,8 @@ Still missing in Deploy's browser: the window for 3-D Secure. Account returns th
 
 ## The invoice page
 
-Customers see a Soroi invoice in Account, not Stripe's page. The number, lines, VAT, seller and buyer come from Stripe once, when the invoice is final, and Account stores that copy. It prints to PDF. Only "Pay now" on an unpaid invoice opens Stripe.
+Customers see a Soroi invoice in Account, not Stripe's page. The number, lines, VAT and buyer come from Stripe once, when the invoice is final. The seller comes from `features/billing/seller.ts`. Account stores that copy, so a later change of the seller's address leaves old invoices as they were. It prints to PDF. Only "Pay now" on an unpaid invoice opens Stripe.
 
-- **Still missing:** the seller's registry code and address. Stripe does not give them on the invoice.
 - **E-mails:** Stripe sends its own invoice e-mails when its settings say so. Turn them off when Account sends Soroi ones.
 
 ## Decisions

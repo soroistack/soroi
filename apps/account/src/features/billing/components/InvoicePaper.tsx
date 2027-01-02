@@ -47,7 +47,8 @@ export function InvoicePaper({ invoice }: { invoice: InvoiceView }) {
         <InvoiceParty
           role="From"
           name={invoice.seller.name}
-          address={[]}
+          address={invoice.seller.address}
+          registryCode={invoice.seller.registryCode}
           vatId={invoice.seller.vatId}
         />
         <InvoiceParty
