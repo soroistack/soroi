@@ -20,11 +20,7 @@ export function GameDoor({ game }: { game: Game }) {
         </h2>
         <p className="max-w-md text-lg">{game.line}</p>
         <div className="relative mt-3 flex min-h-13 items-center">
-          {game.play ? (
-            <PlayButton href={game.play} />
-          ) : (
-            <p className="text-fg-muted">Still being built</p>
-          )}
+          <PlayButton href={game.play} />
         </div>
       </div>
     </section>

@@ -3,14 +3,6 @@ import { PlayButton } from "~/features/games/components/PlayButton";
 import { downloadUrl, systems } from "~/features/games/games";
 
 export function GetGame({ game }: { game: Game }) {
-  if (!game.play) {
-    return (
-      <p className="max-w-lg text-lg">
-        Still being built. It will be a free download for Windows, macOS and
-        Linux.
-      </p>
-    );
-  }
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
       <PlayButton href={game.play} />
