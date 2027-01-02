@@ -13,6 +13,7 @@ import {
   useApprovalRun,
   useRunningPlans,
 } from "~/features/approvals/components/use-approval-run";
+import { useEarlyClick } from "~/features/approvals/components/use-early-click";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
@@ -76,6 +77,7 @@ export function ApproveButton({
   }
   const running = useRunningPlans().some((other) => other.id === plan.id);
   const present = useIsPresent();
+  const earlyClick = useEarlyClick();
   const loading = running || approved === true || !present;
 
   useResumeAfterReauth<{ planId: string }>(
@@ -87,6 +89,7 @@ export function ApproveButton({
   if (instant && !plan.destructive) {
     return (
       <Button
+        {...earlyClick}
         variant="primary"
         size={size}
         disabled={disabled}
@@ -104,6 +107,7 @@ export function ApproveButton({
     <ConfirmDialog
       trigger={
         <Button
+          {...earlyClick}
           variant={plan.destructive ? "danger" : "primary"}
           size={size}
           disabled={disabled}

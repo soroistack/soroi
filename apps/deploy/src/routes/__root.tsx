@@ -15,6 +15,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { MotionConfig } from "motion/react";
+import { earlyClickScript } from "~/features/approvals/components/use-early-click";
 import { CommandPalette } from "~/features/command-palette/components/CommandPalette";
 import { AppShell } from "~/features/shell/components/AppShell";
 import { Toaster } from "~/ui/Toaster";
@@ -26,7 +27,7 @@ export const Route = createRootRouteWithContext<{
   trpc: TRPCOptionsProxy<AppRouter>;
 }>()({
   head: () => ({
-    scripts: [suiteRuntimeScript()],
+    scripts: [suiteRuntimeScript(), earlyClickScript()],
     links: [
       { rel: "stylesheet", href: appCss },
       // The Latin fonts load with the page, so text does not reflow when they swap in.
