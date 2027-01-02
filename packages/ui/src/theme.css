@@ -1,5 +1,6 @@
 /* The Soroi look, shared by every app. An app imports it after Tailwind, then sets its own
    --accent and --accent-ink (light and dark). Token names follow Deploy, Git and Translate. */
+@import "./forms/select.css";
 @source "./";
 @source "../../suite/src";
 

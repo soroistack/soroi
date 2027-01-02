@@ -71,7 +71,7 @@ export function FormField({
               : event.target.value,
           )
         }
-        className={className}
+        className={`${className} appearance-auto`}
         style={style}
       >
         {(annotation.options ?? []).map((option) => (
