@@ -4,6 +4,7 @@ import superjson from "superjson";
 import { z, ZodError } from "zod/v4";
 import { isAdminRole } from "~/features/members/roles";
 import { personalActor } from "~/features/personal/server/actor";
+import { openWorkspace } from "~/features/spaces/server/app-access";
 import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
 
@@ -45,7 +46,10 @@ export const userProcedure = publicProcedure.use(async ({ next }) => {
 });
 
 export const memberProcedure = userProcedure.use(async ({ ctx, next }) => {
-  const current = await auth.workspaces.current();
+  const named = ctx.headers.get("x-workspace-id");
+  const current =
+    (await auth.workspaces.current()) ??
+    (named ? await openWorkspace(auth, named) : null);
   if (!current) {
     throw new TRPCError({
       code: "FORBIDDEN",
@@ -68,7 +72,7 @@ export const personalProcedure: typeof memberProcedure = userProcedure.use(
     if (!actor) {
       throw new TRPCError({
         code: "FORBIDDEN",
-        message: "Personal chats open only in the browser.",
+        message: "Connect the app again to open personal chats.",
       });
     }
     return next({ ctx: { actor } });

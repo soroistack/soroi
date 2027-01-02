@@ -35,6 +35,7 @@ import {
   sentRequests,
   withdrawRequest,
 } from "~/features/personal/server/requests";
+import { personalWaiting } from "~/features/personal/server/waiting";
 import { env } from "~/platform/env";
 import { createTRPCRouter, personalProcedure } from "~/platform/trpc";
 
@@ -67,16 +68,9 @@ export const personalRouter = {
     ),
   }),
   /** What waits for the person, for the count next to the workspace. It names nobody. */
-  waiting: personalProcedure.query(async ({ ctx }) => {
-    const { directs } = await personalChats(ctx.db, ctx.actor);
-    const requests = await receivedRequests(ctx.db, ctx.actor, ctx.user);
-    const invites = await receivedInvites(ctx.db, ctx.actor);
-    const asked = requests.length + invites.length;
-    return {
-      asked,
-      total: asked + directs.filter((chat) => chat.unread).length,
-    };
-  }),
+  waiting: personalProcedure.query(({ ctx }) =>
+    personalWaiting(ctx.db, ctx.actor, ctx.user),
+  ),
   requests: createTRPCRouter({
     list: personalProcedure.query(async ({ ctx }) => ({
       received: await receivedRequests(ctx.db, ctx.actor, ctx.user),

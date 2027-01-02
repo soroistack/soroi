@@ -1,6 +1,7 @@
 import { PERSONAL_SPACE } from "@soroi/suite/personal-space";
 import { subscribe } from "~/features/live/server/live-bus";
 import { personalActor } from "~/features/personal/server/actor";
+import { opensAllSpaces } from "~/features/spaces/server/app-access";
 import { auth } from "~/platform/auth";
 
 // Server-sent events for the person's open pages: one JSON event per change in their workspace,
@@ -11,6 +12,7 @@ export async function handleLiveRequest(request: Request) {
   if (!signedIn) return new Response("Sign in first.", { status: 401 });
   const { user } = signedIn;
   const personal = personalActor(signedIn);
+  const everything = opensAllSpaces(signedIn);
   const [current, workspaces] = await Promise.all([
     auth.workspaces.current(),
     auth.workspaces.list(),
@@ -50,10 +52,11 @@ export async function handleLiveRequest(request: Request) {
               ),
             ]
           : []),
-        // Other workspaces only say that their unread count may have changed, never what.
+        // In a browser, other workspaces only say that their unread count may have changed, never what.
         ...others.map((workspaceId) =>
           subscribe(workspaceId, user.id, (event) => {
-            if (event.kind === "message" || event.kind === "read")
+            if (everything) send(`data: ${JSON.stringify(event)}\n\n`);
+            else if (event.kind === "message" || event.kind === "read")
               send(`data: ${JSON.stringify({ kind: "elsewhere" })}\n\n`);
           }),
         ),

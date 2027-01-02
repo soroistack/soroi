@@ -6,6 +6,7 @@ import { membersRouter } from "~/features/members/server/router";
 import { messagesRouter } from "~/features/messages/server/router";
 import { personalRouter } from "~/features/personal/server/router";
 import { pushRouter } from "~/features/push/server/router";
+import { spacesRouter } from "~/features/spaces/server/router";
 import { syncRouter } from "~/features/sync/server/router";
 import { webhooksRouter } from "~/features/webhooks/server/router";
 import {
@@ -23,6 +24,7 @@ export const appRouter = createTRPCRouter({
   }),
   calls: callsRouter(memberProcedure),
   channels: channelsRouter,
+  spaces: spacesRouter,
   messages: messagesRouter(memberProcedure),
   members: membersRouter,
   emojis: emojisRouter(memberProcedure),
