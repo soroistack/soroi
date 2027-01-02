@@ -22,7 +22,6 @@ import {
 } from "~/features/cloud-resources/server/service";
 import {
   ADMIN_ROLE_NAME,
-  backupNowInput,
   createDatabaseInDatabaseInput,
   createDatabaseInput,
   createUserInput,
@@ -37,37 +36,37 @@ import {
   SWITCH_OVER_KEEP_DAYS,
   switchOverInput,
 } from "~/features/databases/databases";
-import { postgresEngine } from "~/features/databases/engines/postgres/postgres-engine";
 import { generatePassword } from "~/features/databases/engines/postgres/scram";
 import { enqueueCommand } from "~/features/databases/server/agent-commands";
-import { repoPathOf } from "~/features/databases/server/backup-storage";
+import {
+  queueBackup,
+  requireOffsite,
+  restorableBackups,
+  restoreSourceOf,
+} from "~/features/databases/server/database-backups";
 import {
   closeDatabaseUsage,
   databaseUsageRefs,
   quoteDatabase,
 } from "~/features/databases/server/database-quote";
-import {
-  backupTimeline,
-  requireDatabase,
-} from "~/features/databases/server/database-records";
+import { requireDatabase } from "~/features/databases/server/database-records";
 import {
   cityOf,
   createDefaultNetwork,
   deleteDatabaseResources,
   findNetwork,
   firewallRules,
-  generateCipherPass,
   loadDeps,
-  sourceRepoConfig,
   provisionDatabaseServer,
-  requireBucket,
   resolveServerType,
 } from "~/features/databases/server/provisioning";
 import {
+  DatabaseBackup,
   DatabaseCredentialReveal,
   DatabaseRestore,
   ManagedDatabase,
 } from "~/features/databases/server/schema";
+import { OFFSITE_RETENTION_DAYS } from "~/features/offsite-backups/offsite-backups";
 import {
   defineOperation,
   FREE,
@@ -230,9 +229,9 @@ export function createDatabaseOperations(
 ) {
   async function resolveCreate(ctx: OperationContext, input: CreateInput) {
     const loaded = await loadDeps(deps);
+    requireOffsite(loaded.offsite);
     await assertNameFree(ctx.db, ctx.workspace.id, input.name);
     assertPublicCidrs(input);
-    const bucket = requireBucket(loaded.storage, input.location);
     const size = DATABASE_SIZES[input.size];
     const volumeGb = input.volumeGb ?? size.volumeGb;
     const serverType = await resolveServerType(
@@ -250,18 +249,17 @@ export function createDatabaseOperations(
         serverType: serverType.name,
         location: input.location,
         volumeGb,
-        retentionDays: input.backupRetentionDays,
       },
       deps,
     );
-    return { loaded, bucket, serverType, volumeGb, network, zone, quote };
+    return { loaded, serverType, volumeGb, network, zone, quote };
   }
 
   const create = defineOperation({
     name: "database.create",
     toolName: "create_database",
     description:
-      "Creates a managed Postgres database on its own server with a data volume, in the workspace's private network, with continuous backups and point-in-time restore. Paid: the plan shows the monthly price. The admin password is shown once in Soroi Deploy, never through MCP; get_connection_info returns host, port, database and user.",
+      "Creates a managed Postgres database on its own server with a data volume, in the workspace's private network, with an encrypted, locked backup every night. Paid: the plan shows the monthly price. The admin password is shown once in Soroi Deploy, never through MCP; get_connection_info returns host, port, database and user.",
     input: createDatabaseInput,
     plan: async (ctx, input) => {
       const resolved = await resolveCreate(ctx, input);
@@ -276,7 +274,7 @@ export function createDatabaseOperations(
             : `Create private network "default" in ${resolved.zone} and join it`,
           ...publicAccessEffects(input),
           "SSH is off. Soroi Deploy manages the server through its agent.",
-          `Back up continuously to Object Storage, encrypted with a key for this database only. Point-in-time restore covers ${input.backupRetentionDays} days.`,
+          `Back up every night, encrypted and locked for ${OFFSITE_RETENTION_DAYS} days. Nobody can change or delete a backup earlier.`,
           `Create admin role "${ADMIN_ROLE_NAME}" and database "${DEFAULT_DATABASE_NAME}". Soroi Deploy shows the password once.`,
           `Costs ${perMonth(quote.monthlyCents)}`,
         ],
@@ -305,7 +303,7 @@ export function createDatabaseOperations(
           `Network ${network.id} is outside project ${cloud.projectId}.`,
         );
       }
-      const [inserted] = await db
+      const [database] = await db
         .insert(ManagedDatabase)
         .values({
           workspaceId: workspace.id,
@@ -322,20 +320,10 @@ export function createDatabaseOperations(
           port: POSTGRES_PORT,
           adminRole: ADMIN_ROLE_NAME,
           defaultDatabase: DEFAULT_DATABASE_NAME,
-          encryptedBackupCipherPass: loaded.box.encrypt(generateCipherPass()),
-          backupBucket: resolved.bucket,
-          backupRepoPath: "/pending",
-          backupRetentionDays: input.backupRetentionDays,
         })
         .returning();
-      if (!inserted)
+      if (!database)
         throw new Error("Managed database insert returned no row.");
-      const [database] = await db
-        .update(ManagedDatabase)
-        .set({ backupRepoPath: repoPathOf(inserted.id) })
-        .where(eq(ManagedDatabase.id, inserted.id))
-        .returning();
-      if (!database) throw new Error("Managed database disappeared.");
 
       let provisioned;
       try {
@@ -344,7 +332,6 @@ export function createDatabaseOperations(
           cloud,
           {
             database,
-            role: "database",
             network,
             serverType: resolved.serverType,
             quote: resolved.quote,
@@ -391,12 +378,6 @@ export function createDatabaseOperations(
         },
         loaded.box,
       );
-      await queue(
-        ctx,
-        current,
-        { type: "backupNow", backupType: "full" },
-        loaded.box,
-      );
       const revealId = await createReveal(
         db,
         {
@@ -425,7 +406,7 @@ export function createDatabaseOperations(
   const remove = defineOperation({
     name: "database.delete",
     description:
-      "Deletes a managed database: its server, data volume and firewall. The data is gone, but its backups stay for the retention period and can still be restored into a new database until then. Needs approval.",
+      "Deletes a managed database: its server, data volume and firewall. The data is gone, but its backups stay for 30 days and can still be restored into a new database until then. Needs approval.",
     input: databaseIdInput,
     plan: async ({ db, workspace }, input) => {
       const database = await requireDatabase(db, workspace.id, input.id);
@@ -434,7 +415,7 @@ export function createDatabaseOperations(
         summary: `Delete database "${database.name}"`,
         effects: [
           `Delete the server and the ${database.volumeGb} GB data volume of "${database.name}" (${cityOf(database.location)}). Every live connection drops.`,
-          `Keep its backups for ${database.backupRetentionDays} days. Until then you can restore them into a new database. Then Soroi Deploy deletes them for good.`,
+          `Keep each backup until it is ${OFFSITE_RETENTION_DAYS} days old. Until then you can restore it into a new database.`,
           ...(deleteAfter
             ? ["This database was replaced by a switch-over."]
             : []),
@@ -483,12 +464,26 @@ export function createDatabaseOperations(
           ),
         );
       await db
+        .update(DatabaseBackup)
+        .set({
+          status: "failed",
+          error: "The database was deleted.",
+          alertedAt: now,
+          finishedAt: now,
+        })
+        .where(
+          and(
+            eq(DatabaseBackup.databaseId, database.id),
+            eq(DatabaseBackup.status, "queued"),
+          ),
+        );
+      await db
         .update(ManagedDatabase)
         .set({
           status: "deleted",
           deletedAt: now,
           backupsExpireAt: new Date(
-            now.getTime() + database.backupRetentionDays * 86_400_000,
+            now.getTime() + OFFSITE_RETENTION_DAYS * 86_400_000,
           ),
           agentTokenHash: null,
           bootstrapTokenHash: null,
@@ -498,7 +493,7 @@ export function createDatabaseOperations(
       return {
         id: database.id,
         name: database.name,
-        backupsKeptDays: database.backupRetentionDays,
+        backupsKeptDays: OFFSITE_RETENTION_DAYS,
       };
     },
   });
@@ -567,7 +562,6 @@ export function createDatabaseOperations(
         serverType: serverType?.name ?? database.serverType,
         location: database.location,
         volumeGb,
-        retentionDays: database.backupRetentionDays,
       },
       deps,
     );
@@ -962,15 +956,16 @@ export function createDatabaseOperations(
     name: "database.backup_now",
     toolName: "trigger_backup",
     description:
-      "Starts a backup of a managed database now: full, differential or incremental. Continuous WAL archiving runs anyway; this adds a restore point that needs less WAL replay. Free.",
-    input: backupNowInput,
+      "Makes an encrypted, locked backup of a managed database now, next to the one that runs every night. Good before a risky change. Free.",
+    input: databaseIdInput,
     plan: async ({ db, workspace }, input) => {
       const database = await requireDatabase(db, workspace.id, input.id);
       requireReachable(database);
+      await assertNoBackupRunning(db, database);
       return {
-        summary: `Back up database "${database.name}" (${input.type})`,
+        summary: `Back up database "${database.name}"`,
         effects: [
-          `Start a ${input.type} backup of "${database.name}" to its encrypted backup repository`,
+          `Back up "${database.name}" now, encrypted and locked for ${OFFSITE_RETENTION_DAYS} days`,
         ],
         destructive: false,
         paid: false,
@@ -985,14 +980,19 @@ export function createDatabaseOperations(
         input.id,
       );
       requireReachable(database);
-      const { box } = await loadDeps(deps);
-      const command = await queue(
-        ctx,
-        database,
-        { type: "backupNow", backupType: input.type },
+      await assertNoBackupRunning(ctx.db, database);
+      const { box, offsite } = await loadDeps(deps);
+      const command = await queueBackup(
+        ctx.db,
+        {
+          databaseId: database.id,
+          config: requireOffsite(offsite),
+          now: new Date(),
+          planId: ctx.planId,
+        },
         box,
       );
-      return { id: database.id, type: input.type, commandId: command.id };
+      return { id: database.id, commandId: command.id };
     },
   });
 
@@ -1003,37 +1003,20 @@ export function createDatabaseOperations(
     const source = await requireDatabase(ctx.db, ctx.workspace.id, input.id, {
       allowDeleted: true,
     });
-    if (source.backupsPurgedAt)
-      throw refuse(`The backups of "${source.name}" were deleted.`);
     await assertNameFree(ctx.db, ctx.workspace.id, input.name);
-    const timeline = await backupTimeline(ctx.db, source);
-    if (!timeline.window) {
+    const backups = await restorableBackups(ctx.db, source.id, new Date());
+    const backup = input.backupId
+      ? backups.find((entry) => entry.id === input.backupId)
+      : backups[0];
+    if (!backup) {
       throw refuse(
-        `Database "${source.name}" has no finished backup yet. Restore needs one.`,
+        input.backupId
+          ? "This backup does not exist or is too old. Pick one from the list."
+          : `Database "${source.name}" has no finished backup yet. Restore needs one.`,
       );
     }
-    if (input.targetTime) {
-      const time = new Date(input.targetTime).toISOString();
-      if (time < timeline.window.earliest || time > timeline.window.latest) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: `Pick a time between ${timeline.window.earliest} and ${timeline.window.latest}.`,
-        });
-      }
-    }
-    if (
-      input.backupLabel &&
-      !timeline.backups.some(
-        (backup) => backup.label === input.backupLabel && !backup.error,
-      )
-    ) {
-      throw new TRPCError({
-        code: "BAD_REQUEST",
-        message: `Backup ${input.backupLabel} does not exist.`,
-      });
-    }
     const loaded = await loadDeps(deps);
-    requireBucket(loaded.storage, source.location);
+    const offsite = requireOffsite(loaded.offsite);
     const serverType = await resolveServerType(
       ctx,
       { serverType: source.serverType, location: source.location },
@@ -1058,54 +1041,29 @@ export function createDatabaseOperations(
         serverType: serverType.name,
         location: source.location,
         volumeGb: source.volumeGb,
-        retentionDays: source.backupRetentionDays,
       },
       deps,
     );
-    const target = input.targetTime
-      ? {
-          type: "time" as const,
-          time: new Date(input.targetTime).toISOString(),
-        }
-      : input.backupLabel
-        ? { type: "backup" as const, label: input.backupLabel }
-        : { type: "latest" as const };
     return {
       source,
       loaded,
+      offsite,
+      backup,
       serverType,
       network: network ?? fallback?.network ?? null,
       zone: fallback?.zone ?? null,
       quote,
-      target,
-      timeline,
     };
-  }
-
-  function describeTarget(
-    target:
-      | { type: "latest" }
-      | { type: "time"; time: string }
-      | { type: "backup"; label: string },
-  ) {
-    switch (target.type) {
-      case "latest":
-        return "the latest state in its backups";
-      case "time":
-        return `its state at ${target.time}`;
-      case "backup":
-        return `backup ${target.label}`;
-    }
   }
 
   const restore = defineOperation({
     name: "database.restore",
     toolName: "restore_database",
     description:
-      "Restores a managed database's backups into a NEW database server and volume, at a point in time (targetTime) or a backup (backupLabel), or the latest state. The original is never touched. Use list_backups for the recoverable window. Paid like a new database. Use database.switch_over afterwards to make the copy the primary.",
+      "Restores a backup of a managed database into a NEW database server and volume: the newest backup, or the one in backupId from list_backups. The original is never touched. Paid like a new database. Use database.switch_over afterwards to make the copy the primary.",
     input: restoreDatabaseInput,
     plan: async (ctx, input) => {
-      const { source, serverType, quote, target } = await resolveRestore(
+      const { source, serverType, quote, backup } = await resolveRestore(
         ctx,
         input,
       );
@@ -1114,9 +1072,9 @@ export function createDatabaseOperations(
         effects: [
           `Soroi Deploy restores into a NEW database server. "${source.name}" keeps running. Switch over when you have checked the copy.`,
           `Create new database "${input.name}" (${serverType.name.toUpperCase()}, ${source.volumeGb} GB volume) in ${cityOf(source.location)}`,
-          `Restore ${describeTarget(target)} from the backups of "${source.name}". "${source.name}" keeps running unchanged.`,
+          `Restore the backup of ${backup.createdAt.toISOString().slice(0, 16).replace("T", " ")} UTC. Changes after it are not in the copy.`,
           "The copy has the roles and passwords the source had at that time.",
-          `"${input.name}" gets its own backups from the moment the restore finishes.`,
+          `"${input.name}" gets its own backup every night.`,
           `Costs ${perMonth(quote.monthlyCents)}`,
         ],
         destructive: false,
@@ -1139,7 +1097,7 @@ export function createDatabaseOperations(
       const network =
         resolved.network ??
         (await createDefaultNetwork(ctx, cloud, resolved.zone ?? "eu-central"));
-      const [inserted] = await db
+      const [database] = await db
         .insert(ManagedDatabase)
         .values({
           workspaceId: workspace.id,
@@ -1156,34 +1114,18 @@ export function createDatabaseOperations(
           port: source.port,
           adminRole: source.adminRole,
           defaultDatabase: source.defaultDatabase,
-          encryptedBackupCipherPass: loaded.box.encrypt(generateCipherPass()),
-          backupBucket: source.backupBucket,
-          backupRepoPath: "/pending",
-          backupRetentionDays: source.backupRetentionDays,
           restoredFromId: source.id,
         })
         .returning();
-      if (!inserted)
+      if (!database)
         throw new Error("Managed database insert returned no row.");
-      const [database] = await db
-        .update(ManagedDatabase)
-        .set({ backupRepoPath: repoPathOf(inserted.id) })
-        .where(eq(ManagedDatabase.id, inserted.id))
-        .returning();
-      if (!database) throw new Error("Managed database disappeared.");
       const [restoreRow] = await db
         .insert(DatabaseRestore)
         .values({
           workspaceId: workspace.id,
           sourceDatabaseId: source.id,
           targetDatabaseId: database.id,
-          targetType: resolved.target.type,
-          targetTime:
-            resolved.target.type === "time"
-              ? new Date(resolved.target.time)
-              : null,
-          backupLabel:
-            resolved.target.type === "backup" ? resolved.target.label : null,
+          backupId: resolved.backup.id,
           status: "provisioning",
         })
         .returning({ id: DatabaseRestore.id });
@@ -1196,7 +1138,6 @@ export function createDatabaseOperations(
           cloud,
           {
             database,
-            role: "restore",
             network,
             serverType: resolved.serverType,
             quote: resolved.quote,
@@ -1227,9 +1168,7 @@ export function createDatabaseOperations(
         provisioned.database,
         {
           type: "restore",
-          sourceRepoConfig: sourceRepoConfig(loaded, source),
-          sourceStanza: postgresEngine.backupSetName,
-          target: resolved.target,
+          ...restoreSourceOf(resolved.offsite, resolved.backup, new Date()),
         },
         loaded.box,
       );
@@ -1413,6 +1352,21 @@ export function createDatabaseOperations(
     restore,
     switchOver,
   };
+}
+
+async function assertNoBackupRunning(db: DbOrTx, database: DatabaseRow) {
+  const [running] = await db
+    .select({ id: DatabaseBackup.id })
+    .from(DatabaseBackup)
+    .where(
+      and(
+        eq(DatabaseBackup.databaseId, database.id),
+        eq(DatabaseBackup.status, "queued"),
+      ),
+    )
+    .limit(1);
+  if (running)
+    throw refuse(`A backup of "${database.name}" is already running.`);
 }
 
 async function resolveSwitchOver(db: DbOrTx, workspaceId: string, id: string) {

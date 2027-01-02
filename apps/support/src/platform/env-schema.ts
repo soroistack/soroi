@@ -27,11 +27,13 @@ export const serverEnvSchema = z.object({
   DEV_LOGIN: z.string().optional(),
   // E-mail out: replies to customers and notices of new questions. Without a key,
   // production sends nothing and development prints the e-mails.
+  SOROI_SEND_KEY: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default("Soroi Support <no-reply@soroi.dev>"),
-  // E-mail in: an inbox gets <email name>@INBOUND_EMAIL_DOMAIN. Resend receives the mail
-  // and posts it to /api/email/inbound, signed with RESEND_WEBHOOK_SECRET.
+  // E-mail in: an inbox gets <email name>@INBOUND_EMAIL_DOMAIN. Soroi Send or Resend receives
+  // the mail and posts it to /api/email/inbound, signed with its webhook secret.
   INBOUND_EMAIL_DOMAIN: z.string().default("support.soroi.localhost"),
+  SOROI_SEND_WEBHOOK_SECRET: z.string().optional(),
   RESEND_WEBHOOK_SECRET: z.string().optional(),
 });
 

@@ -26,6 +26,10 @@ async function release() {
   await migrateKeys(pool);
   await migrateBilling(pool);
   await grantAppAccess(pool);
+  await pool.query(
+    `delete from auth.sessions s where not exists (
+       select 1 from auth.two_factor t where t.user_id = s.user_id and t.enabled_at is not null)`,
+  );
   await pool.end();
   console.info("Migrated.");
 }

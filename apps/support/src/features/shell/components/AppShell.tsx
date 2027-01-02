@@ -1,8 +1,13 @@
 import { AppHeader, NavLink, NavTab } from "@soroi/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
+import { landingShots } from "~/features/landing/landing-shots";
 import { useLiveUpdates } from "~/features/live/use-live-updates";
-import { openWorkspace, signOut } from "~/features/session/functions";
+import {
+  finishIntro,
+  openWorkspace,
+  signOut,
+} from "~/features/session/functions";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { useTRPC } from "~/platform/trpc-client";
 
@@ -38,8 +43,14 @@ export function AppShell() {
         }
         user={session.user}
         onSignOut={signOut}
+        intro={{
+          firstOpen: session.user.firstOpen,
+          home: "/inbox?status=open&assignee=all",
+          shot: landingShots.main,
+          onDone: finishIntro,
+        }}
       />
-      <main className="flex min-h-0 flex-1">
+      <main data-private className="flex min-h-0 flex-1">
         <Outlet />
       </main>
     </div>

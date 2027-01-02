@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./theme.css": "./src/theme.css",
+    "./select.css": "./src/forms/select.css",
     "./trail.css": "./src/landing/trail/trail.css"
   },
   "scripts": {

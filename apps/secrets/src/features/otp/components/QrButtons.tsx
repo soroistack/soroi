@@ -44,7 +44,7 @@ export function QrButtons({
           const files = [...(event.target.files ?? [])];
           event.target.value = "";
           for (const image of files) {
-            const text = await decodeQrImage(image).catch(() => null);
+            const text = await decodeQrImage(image);
             if (text) onImageText(text);
             else onError(`No QR code found in ${image.name}.`);
           }

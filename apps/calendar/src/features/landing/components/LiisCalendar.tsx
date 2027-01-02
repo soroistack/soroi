@@ -1,3 +1,4 @@
+import type { AccessLevel } from "~/features/calendars/access";
 import { hueStyle } from "~/features/calendars/calendar-colors";
 import { CalendarRow } from "~/features/calendars/components/CalendarRow";
 import { DemoWeek } from "~/features/landing/components/DemoWeek";
@@ -11,18 +12,12 @@ import {
 
 const nothing = () => undefined;
 
-// The weekend as Liis sees it. A shared calendar shows after she adds it to her list.
-export function LiisCalendar({
-  listed,
-  arrived,
-}: {
-  listed: boolean;
-  arrived: number;
-}) {
+export function LiisCalendar({ access }: { access: AccessLevel }) {
+  const shared = access !== "none";
   return (
-    <div className="rounded-panel bg-surface shadow-menu p-4 sm:p-5">
+    <div className="rounded-panel bg-surface p-4 sm:p-5">
       <p className="font-display px-1 text-xl font-medium tracking-tight">
-        Liis has it too
+        What Liis sees
       </p>
       <ul
         inert
@@ -35,26 +30,24 @@ export function LiisCalendar({
           active
           onToggle={nothing}
         />
-        {listed ? (
+        {shared ? (
           <CalendarRow
             name={weekend.name}
-            detail="Mari Tamm"
+            detail={
+              access === "edit" ? "Mari Tamm · you can change it" : "Mari Tamm"
+            }
             hue={hueStyle(weekend.color)}
             active
             onToggle={nothing}
           />
-        ) : (
-          <li className="text-fg-subtle text-caption pl-2">
-            1 more calendar to add
-          </li>
-        )}
+        ) : null}
       </ul>
       <DemoWeek
         days={week.slice(4)}
         hours={[14, 22]}
         anyTime={false}
-        events={[...liisEvents, ...weekendEvents.slice(0, arrived)]}
-        fresh={weekend.id}
+        events={[...liisEvents, ...(shared ? weekendEvents : [])]}
+        fresh={[weekend.id]}
       />
     </div>
   );

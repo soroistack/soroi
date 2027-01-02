@@ -109,7 +109,7 @@ export function TileResult({
           <span className={small}>HTTPS, backups on</span>
         </div>
       );
-    case "errors":
+    case "monitor":
       return (
         <div className="flex flex-col">
           <span className={mono}>TypeError: slot is null</span>
@@ -159,13 +159,13 @@ export function TileResult({
           <span className={`${small} max-sm:hidden`}>3 sizes</span>
         </div>
       );
-    case "mail":
+    case "send":
       return (
         <div className="flex flex-col gap-1">
           <span className="truncate text-xs leading-4 font-medium">
-            Your repair is booked
+            ratas.bike
           </span>
-          <span className={small}>E-mail and SMS</span>
+          <span className={small}>Sends your e-mails</span>
         </div>
       );
     case "time":

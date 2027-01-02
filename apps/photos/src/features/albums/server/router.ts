@@ -27,9 +27,15 @@ export const albumsRouter = createTRPCRouter({
     .input(z.object({ id: z.uuid() }))
     .query(({ ctx, input }) => getAlbum(ctx.db, ctx.actor, input.id)),
   create: personProcedure
-    .input(z.object({ title: z.string().max(120), mediaIds: ids.optional() }))
+    .input(
+      z.object({
+        id: z.uuid().optional(),
+        title: z.string().max(120),
+        mediaIds: ids.optional(),
+      }),
+    )
     .mutation(({ ctx, input }) =>
-      createAlbum(ctx.db, ctx.actor, input.title, input.mediaIds),
+      createAlbum(ctx.db, ctx.actor, input.title, input.mediaIds, input.id),
     ),
   add: personProcedure
     .input(z.object({ id: z.uuid(), mediaIds: ids.min(1) }))

@@ -1,17 +1,28 @@
 import { useEffect } from "react";
+import { startReports } from "@soroi/phone-report";
+import Constants from "expo-constants";
 import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { hideAsync, preventAutoHideAsync } from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { setBackgroundColorAsync } from "expo-system-ui";
+import { Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { startSession, useSession } from "~/features/account/session";
 import { startSyncLoop } from "~/features/sync/engine";
 import { fonts, useColors, useIsDark } from "~/features/theme/theme";
 
+startReports({
+  name: "sheets-mobile",
+  key: "pk_136ad2f1297b3e7c786795c94c208a29",
+  release: Constants.expoConfig?.version,
+  system: `${Platform.OS} ${Platform.Version}`,
+});
 void preventAutoHideAsync();
 void startSession();
+
+export { ErrorScreen as ErrorBoundary } from "~/features/feedback/components/ErrorScreen";
 
 export default function RootLayout() {
   const colors = useColors();

@@ -14,9 +14,11 @@ import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MobileRouteImport } from './routes/mobile'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as AppImportRouteImport } from './routes/_app.import'
 import { Route as AppRepeatingRouteImport } from './routes/_app.repeating'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
+import { Route as ApiConnectSignOutRouteImport } from './routes/api.connect.sign-out'
 import { Route as ApiConnectTokenRouteImport } from './routes/api.connect.token'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
@@ -44,6 +46,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppImportRoute = AppImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppRepeatingRoute = AppRepeatingRouteImport.update({
   id: '/repeating',
   path: '/repeating',
@@ -57,6 +64,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
 const AuthSplatRoute = AuthSplatRouteImport.update({
   id: '/auth/$',
   path: '/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiConnectSignOutRoute = ApiConnectSignOutRouteImport.update({
+  id: '/api/connect/sign-out',
+  path: '/api/connect/sign-out',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiConnectTokenRoute = ApiConnectTokenRouteImport.update({
@@ -75,9 +87,11 @@ export interface FileRoutesByFullPath {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
+  '/import': typeof AppImportRoute
   '/repeating': typeof AppRepeatingRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
+  '/api/connect/sign-out': typeof ApiConnectSignOutRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
@@ -85,10 +99,12 @@ export interface FileRoutesByTo {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
+  '/import': typeof AppImportRoute
   '/repeating': typeof AppRepeatingRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/': typeof AppIndexRoute
+  '/api/connect/sign-out': typeof ApiConnectSignOutRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
@@ -98,10 +114,12 @@ export interface FileRoutesById {
   '/desktop': typeof DesktopRoute
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
+  '/_app/import': typeof AppImportRoute
   '/_app/repeating': typeof AppRepeatingRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/_app/': typeof AppIndexRoute
+  '/api/connect/sign-out': typeof ApiConnectSignOutRoute
   '/api/connect/token': typeof ApiConnectTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
@@ -112,9 +130,11 @@ export interface FileRouteTypes {
     | '/desktop'
     | '/mcp'
     | '/mobile'
+    | '/import'
     | '/repeating'
     | '/api/health'
     | '/auth/$'
+    | '/api/connect/sign-out'
     | '/api/connect/token'
     | '/api/trpc/$'
   fileRoutesByTo: FileRoutesByTo
@@ -122,10 +142,12 @@ export interface FileRouteTypes {
     | '/desktop'
     | '/mcp'
     | '/mobile'
+    | '/import'
     | '/repeating'
     | '/api/health'
     | '/auth/$'
     | '/'
+    | '/api/connect/sign-out'
     | '/api/connect/token'
     | '/api/trpc/$'
   id:
@@ -134,10 +156,12 @@ export interface FileRouteTypes {
     | '/desktop'
     | '/mcp'
     | '/mobile'
+    | '/_app/import'
     | '/_app/repeating'
     | '/api/health'
     | '/auth/$'
     | '/_app/'
+    | '/api/connect/sign-out'
     | '/api/connect/token'
     | '/api/trpc/$'
   fileRoutesById: FileRoutesById
@@ -149,6 +173,7 @@ export interface RootRouteChildren {
   MobileRoute: typeof MobileRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
+  ApiConnectSignOutRoute: typeof ApiConnectSignOutRoute
   ApiConnectTokenRoute: typeof ApiConnectTokenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
@@ -190,6 +215,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/import': {
+      id: '/_app/import'
+      path: '/import'
+      fullPath: '/import'
+      preLoaderRoute: typeof AppImportRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/repeating': {
       id: '/_app/repeating'
       path: '/repeating'
@@ -211,6 +243,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/connect/sign-out': {
+      id: '/api/connect/sign-out'
+      path: '/api/connect/sign-out'
+      fullPath: '/api/connect/sign-out'
+      preLoaderRoute: typeof ApiConnectSignOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/connect/token': {
       id: '/api/connect/token'
       path: '/api/connect/token'
@@ -229,11 +268,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppImportRoute: typeof AppImportRoute
   AppRepeatingRoute: typeof AppRepeatingRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppImportRoute: AppImportRoute,
   AppRepeatingRoute: AppRepeatingRoute,
   AppIndexRoute: AppIndexRoute,
 }
@@ -247,6 +288,7 @@ const rootRouteChildren: RootRouteChildren = {
   MobileRoute: MobileRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
+  ApiConnectSignOutRoute: ApiConnectSignOutRoute,
   ApiConnectTokenRoute: ApiConnectTokenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }

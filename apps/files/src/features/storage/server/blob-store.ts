@@ -78,16 +78,14 @@ function send(
   url: string,
   method: string,
   headers: Record<string, string>,
-  body?: Readable,
+  body: Readable[] = [],
 ) {
   const request = url.startsWith("https:") ? httpsRequest : httpRequest;
   return new Promise<import("node:http").IncomingMessage>((done, fail) => {
     const req = request(url, { method, headers }, done);
     req.on("error", fail);
-    if (body) {
-      body.on("error", (error) => req.destroy(error));
-      body.pipe(req);
-    } else req.end();
+    if (body.length > 0) pipeline([...body, req]).catch(fail);
+    else req.end();
   });
 }
 
@@ -111,8 +109,10 @@ export function s3Store(config: S3Config, prefix: string): BlobStore {
           "content-type": "application/octet-stream",
         },
       });
-      const counted = nodeStream(body).pipe(meter(size));
-      const response = await send(signed.url, "PUT", signed.headers, counted);
+      const response = await send(signed.url, "PUT", signed.headers, [
+        nodeStream(body),
+        meter(size),
+      ]);
       if (response.statusCode !== 200) throw await failure(response);
       response.resume();
     },

@@ -1,0 +1,246 @@
+@import "@soroi/ui/trail.css";
+
+@layer components {
+  .chat-desk {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .chat-hub {
+    position: relative;
+    z-index: 1;
+  }
+
+  .chat-desk .trail-sheet {
+    width: calc(100% - 1.75rem);
+  }
+
+  .chat-line {
+    transition:
+      translate 350ms cubic-bezier(0.2, 1, 0.3, 1),
+      opacity 200ms ease-out;
+  }
+
+  .chat-line:not([data-shown]) {
+    translate: 0 0.75rem;
+    opacity: 0;
+  }
+
+  .chat-replies {
+    margin: 0.25rem 0 0.25rem 3.75rem;
+  }
+
+  .chat-question ul {
+    transition: opacity 200ms ease-out;
+  }
+
+  .chat-question[data-quiet] ul {
+    opacity: 0;
+  }
+
+  .chat-demo {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+    background: var(--canvas);
+  }
+
+  .chat-thread {
+    height: 39rem;
+  }
+
+  .chat-sides,
+  .chat-family {
+    display: flex;
+    flex-direction: column;
+    height: 40rem;
+  }
+
+  .chat-pane {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .chat-hero-list {
+    display: none;
+  }
+
+  .chat-news {
+    transition: opacity 200ms ease-out;
+  }
+
+  .chat-news:not([data-shown]) {
+    opacity: 0;
+  }
+
+  .chat-shot-home {
+    display: none;
+  }
+
+  .chat-orders {
+    height: 17rem;
+  }
+
+  .chat-avatar {
+    position: absolute;
+    top: 2.25rem;
+    left: 1.25rem;
+  }
+
+  .chat-reactions {
+    position: absolute;
+    right: 1.5rem;
+    bottom: -1.125rem;
+    z-index: 6;
+  }
+
+  @media (width >= 40rem) {
+    .chat-avatar {
+      top: 3.625rem;
+      left: 3rem;
+    }
+
+    .chat-sides,
+    .chat-family {
+      height: 36rem;
+    }
+
+    .chat-pane {
+      display: grid;
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+
+    .chat-personal {
+      grid-template-columns: 16rem minmax(0, 1fr);
+    }
+
+    .chat-shots {
+      display: grid;
+      grid-template-columns: 1920fr 616fr;
+      gap: 1.5rem;
+    }
+
+    .chat-shot-home {
+      display: block;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .chat-desk {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 4.5rem;
+      align-items: start;
+    }
+
+    .chat-hub {
+      grid-row: 1;
+    }
+
+    .chat-desk .chat-side > .trail-sheet {
+      width: 100%;
+    }
+  }
+
+  @media (width >= 80rem) {
+    .chat-desk {
+      column-gap: 4rem;
+    }
+
+    .chat-hero-body {
+      display: grid;
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+
+    .chat-hero-personal {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+
+    .chat-hero-list {
+      display: flex;
+    }
+
+    .chat-side {
+      margin-top: 3rem;
+    }
+  }
+}
+
+.chat-sheet > div > h2 {
+  padding-left: 3.25rem;
+}
+
+.chat-reactions > ul {
+  margin-top: 0;
+}
+
+.chat-demo .overscroll-contain {
+  overscroll-behavior: auto;
+}
+
+.chat-demo aside {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  background: var(--canvas);
+}
+
+.chat-demo
+  :is(
+    [aria-label="Add files"],
+    [aria-label="Attach from Files"],
+    [aria-label="Channel settings"],
+    [aria-label="Start a call"],
+    [aria-label^="About "]
+  ),
+.chat-demo a[href="/channels"],
+.chat-family a[href="/personal"],
+.chat-thread [aria-label="Close thread"] {
+  display: none;
+}
+
+.chat-personal-chat > section > :first-child {
+  background: color-mix(in oklab, var(--raised) 40%, var(--canvas));
+}
+
+.chat-demo button:has(h1) {
+  cursor: default;
+  background: none;
+}
+
+@media (width < 40rem) {
+  .chat-personal:not([data-on-list]) > ul,
+  .chat-personal[data-on-list] > .chat-personal-chat {
+    display: none;
+  }
+
+  .chat-personal > ul {
+    flex: 1;
+  }
+}
+
+@media (width >= 40rem) {
+  .chat-demo a[href="/personal"] {
+    display: none;
+  }
+}
+
+@media (width >= 64rem) {
+  .chat-sheet.trail-page {
+    padding-left: 7rem;
+  }
+
+  .chat-sheet > div > h2 {
+    padding-left: 0;
+  }
+}
+
+@media (width >= 64rem) {
+  h1.trail-title + div {
+    justify-content: flex-start;
+    gap: 2.5rem;
+  }
+}

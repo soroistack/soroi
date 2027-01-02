@@ -5,6 +5,7 @@ export type PlaceResult = {
   kind: string;
   address: string;
   area: string;
+  postal?: string;
   position: [lng: number, lat: number];
   // Metres from the point the search was near, when one was given.
   distance?: number;

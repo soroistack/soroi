@@ -2,6 +2,7 @@ import type { QuoteLine } from "~/features/billing/server/service";
 import type { DatabaseDeps } from "~/features/databases/server/provisioning";
 import type { Server } from "~/providers/hetzner/resources/servers";
 import { findLocation } from "~/features/locations/locations";
+import { OFFSITE_RETENTION_DAYS } from "~/features/offsite-backups/offsite-backups";
 
 function cityOf(location: string) {
   return findLocation(location)?.city ?? location;
@@ -25,7 +26,6 @@ export async function quoteDatabase(
     serverType: string;
     location: string;
     volumeGb: number;
-    retentionDays: number;
   },
   deps: DatabaseDeps,
 ): Promise<DatabaseQuote> {
@@ -64,7 +64,7 @@ export async function quoteDatabase(
       monthlyCents: line.monthlyCents,
     })),
     {
-      label: `Backups: continuous WAL archive, weekly full and daily differential, kept ${input.retentionDays} days (included)`,
+      label: `Backups: an encrypted, locked copy every night, kept ${OFFSITE_RETENTION_DAYS} days (included)`,
       monthlyCents: 0,
     },
   ];

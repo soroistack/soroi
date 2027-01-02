@@ -46,6 +46,10 @@ export function dataCopyKey(appServerId: string, appSlug: string, now: Date) {
   return `data/${appServerId}/${appSlug}/${stamp(now)}.tar.gpg`;
 }
 
+export function managedCopyKey(databaseId: string, now: Date) {
+  return `databases/${databaseId}/${stamp(now)}.sql.gpg`;
+}
+
 export function dokkrCopyKey(now: Date) {
   return `dokkr/${stamp(now)}.dump.gpg`;
 }

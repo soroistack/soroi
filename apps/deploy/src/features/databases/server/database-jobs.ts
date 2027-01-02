@@ -4,9 +4,11 @@ import { and, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import { defaultCloudDeps } from "~/features/cloud-resources/server/service";
 import { recordDatabaseEvent } from "~/features/databases/server/agent-api";
 import {
-  backupStorageFromEnv,
-  endpointUrlFor,
-} from "~/features/databases/server/backup-storage";
+  failStaleBackups,
+  queueNightlyBackups,
+  reportFailedBackups,
+} from "~/features/databases/server/database-backups";
+import { loadDeps } from "~/features/databases/server/provisioning";
 import { ManagedDatabase } from "~/features/databases/server/schema";
 import { expireReveals } from "~/features/databases/server/service";
 import {
@@ -136,58 +138,16 @@ export async function deleteReplacedDatabases(db: DbOrTx, now: Date) {
   return deleted;
 }
 
-// After retention, the backups of a deleted database go. Bucket versioning keeps them a while longer.
-export async function purgeExpiredBackups(
+export async function runNightlyBackups(
   db: DbOrTx,
+  deps: DatabaseDeps,
   now: Date,
-  purge?: (input: {
-    location: string;
-    bucket: string;
-    prefix: string;
-  }) => Promise<number>,
 ) {
-  const due = await db
-    .select()
-    .from(ManagedDatabase)
-    .where(
-      and(
-        eq(ManagedDatabase.status, "deleted"),
-        lt(ManagedDatabase.backupsExpireAt, now),
-        isNull(ManagedDatabase.backupsPurgedAt),
-      ),
-    )
-    .limit(20);
-  if (due.length === 0) return 0;
-  const run = purge ?? (await defaultPurge());
-  for (const database of due) {
-    const prefix = `${database.backupRepoPath.replace(/^\//, "")}/`;
-    const removed = await run({
-      location: database.location,
-      bucket: database.backupBucket,
-      prefix,
-    });
-    await db
-      .update(ManagedDatabase)
-      .set({ backupsPurgedAt: now })
-      .where(eq(ManagedDatabase.id, database.id));
-    await recordDatabaseEvent(db, database, "database.backups_purged", {
-      objects: removed,
-    });
-  }
-  return due.length;
-}
-
-async function defaultPurge() {
-  const storage = await backupStorageFromEnv();
-  const { createS3Client } = await import("~/providers/object-storage/s3");
-  return (input: { location: string; bucket: string; prefix: string }) =>
-    createS3Client({
-      endpoint: endpointUrlFor(storage, input.location),
-      region: input.location,
-      accessKey: storage.accessKey,
-      secretKey: storage.secretKey,
-      uriStyle: storage.uriStyle,
-    }).deletePrefix(input.bucket, input.prefix);
+  const { offsite, box } = await loadDeps(deps);
+  if (!offsite) return;
+  await failStaleBackups(db, now);
+  await queueNightlyBackups(db, { config: offsite, now }, box);
+  await reportFailedBackups(db, now);
 }
 
 export const databaseJobDeps: DatabaseDeps = defaultCloudDeps;

@@ -11,7 +11,8 @@ import { OptionTile } from "~/features/servers/components/OptionTile";
 import {
   APPROVAL_LEVEL_TEXT,
   APPROVAL_LEVELS,
-  canSetApprovalLevel,
+  canManageWorkspace,
+  DEFAULT_APPROVAL_LEVEL,
 } from "~/features/workspaces/workspaces";
 import { useTRPC } from "~/platform/trpc-client";
 import { Card } from "~/ui/Card";
@@ -22,7 +23,7 @@ export function ApprovalLevelCard() {
   const { data } = useSuspenseQuery(trpc.workspaces.me.queryOptions());
   const { current } = data;
   const canChange =
-    canSetApprovalLevel(current.role) && current.status !== "suspended";
+    canManageWorkspace(current.role) && current.status !== "suspended";
 
   const save = useMutation(
     trpc.workspaces.setApprovalLevel.mutationOptions({
@@ -58,13 +59,13 @@ export function ApprovalLevelCard() {
             selected={selected === level}
             disabled={!canChange || save.isPending}
             disabledReason={
-              canChange ? undefined : "Only the workspace owner can change it."
+              canChange ? undefined : "Only owners and admins can change it."
             }
             onSelect={() => save.mutate({ level })}
           >
             <span className="text-fg text-sm font-medium">
               {APPROVAL_LEVEL_TEXT[level].label}
-              {level === "all" ? (
+              {level === DEFAULT_APPROVAL_LEVEL ? (
                 <span className="text-fg-muted font-normal"> (default)</span>
               ) : null}
             </span>

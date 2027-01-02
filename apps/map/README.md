@@ -23,7 +23,9 @@ pnpm dev               # http://map.soroi.localhost:3175
 - Search finds places, streets and addresses worldwide, nearest first. Right-click (long press on a phone) gives the address of a point and starts directions from or to it.
 - Directions take up to 10 stops and show up to 3 routes, with the traffic delay. The URL keeps the stops, so a route can be shared.
 - Routes outside Estonia come from OSRM, with alternatives and steps but no traffic.
-- Estonian routes use road closures, speed limits and road works from Tark Tee, and slow roads from Tallinn bus GPS and the phone app. They go around closures and jams. The map does not draw the traffic.
+- Estonian routes use road closures, speed limits and road works from Tark Tee, and slow roads from Tallinn bus GPS and the phone app. They go around closures and jams.
+- The map shows slow roads and jams, and Tallinn buses and trams as they move. Settings has a switch for each.
+- "Transit" plans trips in Estonia by bus, tram, train and ferry from the timetable, with the walks and changes.
 - "Leave at" and "Arrive by" plan a trip for another time. Live jams count only for trips that start within 30 minutes.
 - "Need parking" (car) lists public lots near the destination, nearest first. The car route ends at the chosen lot, and a dashed line shows the walk.
 - Signed-in people save a home and a work place. They belong to the account, not a workspace. The phone app keeps its own on the phone.
@@ -40,6 +42,7 @@ pnpm dev               # http://map.soroi.localhost:3175
 | Fonts                  | Protomaps basemaps-assets (Noto Sans)   | OFL       |
 | Road events, cameras   | Transpordiamet Tark Tee                 | Open data |
 | Bus positions          | Tallinn transport GPS feed              | Open data |
+| Timetables             | Estonian GTFS (Remix)                   | Open data |
 
 Other countries and more Estonian sources: `docs/traffic-sources.md`.
 

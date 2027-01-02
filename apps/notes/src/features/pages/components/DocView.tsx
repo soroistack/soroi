@@ -63,6 +63,23 @@ function renderNode(node: DocNode, key: number, options: Options): ReactNode {
       );
     case "listItem":
       return <li key={key}>{children}</li>;
+    case "taskList":
+      return (
+        <ul key={key} data-type="taskList">
+          {children}
+        </ul>
+      );
+    case "taskItem": {
+      const checked = node.attrs?.checked === true;
+      return (
+        <li key={key} data-checked={checked}>
+          <label>
+            <input type="checkbox" checked={checked} disabled readOnly />
+          </label>
+          <div>{children}</div>
+        </li>
+      );
+    }
     case "blockquote":
       return <blockquote key={key}>{children}</blockquote>;
     case "codeBlock":

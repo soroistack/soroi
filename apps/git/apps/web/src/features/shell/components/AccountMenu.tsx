@@ -1,7 +1,10 @@
 import type { Viewer } from "~/features/accounts/accounts";
 import { useEffect, useRef, useState } from "react";
+import { feedbackKinds } from "@soroi/suite/telemetry";
+import { ReportBugDialog } from "@soroi/ui";
 import { useRouter } from "@tanstack/react-router";
 import { logOut } from "~/features/accounts/auth-actions";
+import { SOROI_DOMAIN } from "~/platform/suite-domain";
 import { Avatar } from "~/ui/Avatar";
 import { Link } from "~/ui/Link";
 
@@ -11,6 +14,7 @@ const separator = "mx-1 my-1 h-px bg-line";
 
 export function AccountMenu({ viewer }: { viewer: Viewer }) {
   const [open, setOpen] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
@@ -75,6 +79,18 @@ export function AccountMenu({ viewer }: { viewer: Viewer }) {
           <Link href="/settings/keys" className={item} onClick={close}>
             Settings
           </Link>
+          {feedbackKinds("git", SOROI_DOMAIN).length > 0 && (
+            <button
+              type="button"
+              className={item}
+              onClick={() => {
+                close();
+                setReporting(true);
+              }}
+            >
+              Send feedback
+            </button>
+          )}
           <div className={separator} />
           <button
             type="button"
@@ -89,6 +105,13 @@ export function AccountMenu({ viewer }: { viewer: Viewer }) {
             Log out
           </button>
         </div>
+      )}
+      {reporting && (
+        <ReportBugDialog
+          app="git"
+          domain={SOROI_DOMAIN}
+          onClose={() => setReporting(false)}
+        />
       )}
     </div>
   );

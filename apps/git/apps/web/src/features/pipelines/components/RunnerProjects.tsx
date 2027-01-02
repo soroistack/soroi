@@ -15,7 +15,7 @@ interface Props {
 
 function summary(r: RunnerView) {
   if (r.scope === "instance") return "Every project on this instance";
-  if (r.scope === "all") return "All your projects, new ones too";
+  if (r.scope === "all") return "All projects you own, new ones too";
   if (r.projects.length === 0) return "No projects yet";
   return r.projects.map((p) => p.fullName).join(", ");
 }
@@ -70,7 +70,7 @@ export function RunnerProjects({ runner, projects, isAdmin }: Props) {
   return (
     <div className="rounded-control border-line bg-raised/40 mt-3 ml-5 space-y-3 border p-3">
       <div className="flex flex-wrap gap-x-5 gap-y-2">
-        {option("all", "All my projects, new ones too")}
+        {option("all", "All projects I own, new ones too")}
         {option("selected", "Selected projects")}
         {isAdmin && option("instance", "Every project on this instance")}
       </div>

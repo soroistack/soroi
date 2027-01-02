@@ -322,7 +322,7 @@ export async function createIssue(
     checkLabels(workspaceId, input.labelIds),
     checkAssignee(workspaceId, input.assigneeId),
   ]);
-  return db.transaction(async (tx) => {
+  const made = await db.transaction(async (tx) => {
     // Taking the number and bumping it in one statement keeps numbers unique under parallel creates.
     const [counter] = await tx
       .update(team)
@@ -336,6 +336,7 @@ export async function createIssue(
     const [created] = await tx
       .insert(issue)
       .values({
+        id: input.id,
         workspaceId,
         teamId: input.teamId,
         number: counter.number,
@@ -348,8 +349,9 @@ export async function createIssue(
         sortOrder: await topOfColumn(tx, workspaceId, state.id),
         completedAt: closedAt(state.kind),
       })
+      .onConflictDoNothing({ target: issue.id })
       .returning({ id: issue.id });
-    if (!created) throw new Error("Insert returned no row");
+    if (!created) return null;
     if (feedback)
       await tx
         .insert(issueFeedback)
@@ -366,6 +368,40 @@ export async function createIssue(
       identifier: identifier(counter.key, counter.number),
     };
   });
+  if (made) return made;
+  if (!input.id) throw new Error("Insert returned no row");
+  return saveIssueAgain(workspaceId, creatorId, input.id, input);
+}
+
+async function saveIssueAgain(
+  workspaceId: string,
+  creatorId: string,
+  id: string,
+  {
+    title,
+    description,
+    stateId,
+    priority,
+    assigneeId,
+    labelIds,
+  }: z.infer<typeof createIssueInput>,
+) {
+  await updateIssue(workspaceId, creatorId, {
+    id,
+    title,
+    description,
+    stateId,
+    priority,
+    assigneeId,
+    labelIds,
+  });
+  const [saved] = await db
+    .select({ key: team.key, number: issue.number })
+    .from(issue)
+    .innerJoin(team, eq(team.id, issue.teamId))
+    .where(eq(issue.id, id));
+  if (!saved) throw notFound("No such issue");
+  return { id, identifier: identifier(saved.key, saved.number) };
 }
 
 async function defaultState(workspaceId: string) {
@@ -536,13 +572,25 @@ export async function deleteIssue(workspaceId: string, id: string) {
 export async function addComment(
   workspaceId: string,
   authorId: string,
-  input: { issueId: string; body: string },
+  input: { id?: string; issueId: string; body: string },
 ) {
   await ownIssue(workspaceId, input.issueId);
   const [created] = await db
     .insert(comment)
-    .values({ issueId: input.issueId, authorId, body: input.body })
+    .values({
+      id: input.id,
+      issueId: input.issueId,
+      authorId,
+      body: input.body,
+    })
+    .onConflictDoNothing({ target: comment.id })
     .returning({ id: comment.id });
+  if (!created) {
+    if (!input.id) throw new Error("Insert returned no row");
+    const earlier = await ownComment(workspaceId, input.id);
+    if (earlier.authorId !== authorId) throw notFound("No such comment");
+    return { id: earlier.id };
+  }
   await db
     .update(issue)
     .set({ updatedAt: new Date() })

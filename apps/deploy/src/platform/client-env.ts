@@ -10,8 +10,6 @@ export const appEnvSchema = z
 export const clientEnvSchema = z.object({
   VITE_APP_ENV: appEnvSchema,
   VITE_STRIPE_PUBLISHABLE_KEY: z.string().default(""),
-  // Browser error reports. Used only when VITE_APP_ENV is production.
-  VITE_SENTRY_DSN: z.string().default(""),
 });
 
 // import.meta.env is missing in plain Node scripts (migrations, seeds), hence the fallback.

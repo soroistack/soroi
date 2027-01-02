@@ -1,17 +1,14 @@
-import type { RestorePoint } from "~/features/databases/backup-timeline";
-import type { DatabaseDetailData } from "~/features/databases/database-types";
+import type {
+  BackupListRow,
+  DatabaseDetailData,
+} from "~/features/databases/database-types";
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { History } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod/v4";
-import {
-  formatMoment,
-  restoreNameFor,
-  restoreTargetOf,
-} from "~/features/databases/backup-timeline";
 import { databaseNameSchema } from "~/features/databases/databases";
+import { formatMoment, restoreNameFor } from "~/features/databases/restores";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
 import { useTRPC } from "~/platform/trpc-client";
@@ -22,20 +19,18 @@ import { Input } from "~/ui/Input";
 
 interface RestoreDialogProps {
   database: DatabaseDetailData;
-  point: RestorePoint;
-  // How the point reads to a person, e.g. "Oct 28, 14:05 UTC".
-  pointLabel: string;
+  backup: BackupListRow;
+  onClose: () => void;
 }
 
 export function RestoreDialog({
   database,
-  point,
-  pointLabel,
+  backup,
+  onClose,
 }: RestoreDialogProps) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
   // Null until the person types. The default is the first free name.
   const [typed, setTyped] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +43,7 @@ export function RestoreDialog({
     );
   const flow = usePlannedChange(trpc.databases, {
     onExecuted: async ({ plan, result }) => {
-      setOpen(false);
+      onClose();
       await queryClient.invalidateQueries({
         queryKey: trpc.databases.pathKey(),
       });
@@ -75,28 +70,18 @@ export function RestoreDialog({
     setError(null);
     await flow.start({
       operation: "database.restore",
-      input: { id: database.id, name: parsed.data, ...restoreTargetOf(point) },
+      input: { id: database.id, name: parsed.data, backupId: backup.id },
     });
   }
 
   return (
     <>
       <Dialog
-        open={open && !flow.planned}
+        open={!flow.planned}
         onOpenChange={(next) => {
-          setOpen(next);
-          if (next) {
-            setTyped(null);
-            setError(null);
-          }
+          if (!next) onClose();
         }}
-        trigger={
-          <Button variant="primary">
-            <History />
-            Restore to this time
-          </Button>
-        }
-        title={`Restore to ${pointLabel}`}
+        title={`Restore the backup of ${formatMoment(backup.createdAt)}`}
         description={`Soroi Deploy restores into a NEW database server. "${database.name}" keeps running. Switch over when you have checked the copy.`}
       >
         <form
@@ -109,11 +94,7 @@ export function RestoreDialog({
         >
           <Field
             label="Name of the new database"
-            hint={
-              point.kind === "time"
-                ? `Holds the data as it was at ${formatMoment(point.time)}.`
-                : "Holds the data as it was when this backup ended."
-            }
+            hint="Holds the data as it was when this backup was made."
             error={error}
           >
             <Input
@@ -123,7 +104,7 @@ export function RestoreDialog({
             />
           </Field>
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button variant="ghost" onClick={() => setOpen(false)}>
+            <Button variant="ghost" onClick={onClose}>
               Cancel
             </Button>
             <Button type="submit" variant="primary" loading={flow.planning}>

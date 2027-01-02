@@ -27,6 +27,12 @@ async function readAnswer(response: Response): Promise<JsonRpcAnswer | null> {
   return null;
 }
 
+function relaySecret(app: RelayClaims["app"]) {
+  if (app === "deploy") return env.DEPLOY_RELAY_SECRET;
+  if (app === "mail") return env.MAIL_RELAY_SECRET;
+  return env.AUTH_SECRET;
+}
+
 // Sends one MCP request to an app's /mcp as the person, with a relay token that only this app accepts.
 // The apps run stateless MCP servers, so no initialize round trip is needed first.
 export async function callApp(
@@ -35,8 +41,7 @@ export async function callApp(
   params: Record<string, unknown>,
   timeoutMs: number,
 ): Promise<{ ok: true; result: unknown } | { ok: false; message: string }> {
-  const secret =
-    claims.app === "deploy" ? env.DEPLOY_RELAY_SECRET : env.AUTH_SECRET;
+  const secret = relaySecret(claims.app);
   if (!secret) return { ok: false, message: "is not set up" };
   try {
     const response = await fetch(appUrl(claims.app, env.SOROI_DOMAIN, "/mcp"), {

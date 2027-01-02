@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -90,17 +91,21 @@ export function Landing() {
             </h2>
             <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
               Sort the sites by visitors, change or name, and group them with
-              tags. Each site needs one script tag of less than 2 KB. Your own
-              AI agent can add a site and answer questions about it over MCP.
-              What is new is under <TrailLink to="changes">Changes</TrailLink>
+              tags. Each site needs one script tag of less than 2 KB. Or just
+              ask <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent
+          back="Source: Your overview"
+          side="left"
+          sheet={AreaSheet}
+        />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={AreaSheet}
-          back={{ id: "app", label: "Source: Your overview" }}
+          back={{ id: "mcp", label: "Source: Your AI agent" }}
           side="right"
           text="What is new in Analytics, latest first."
           next={

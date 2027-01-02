@@ -1,0 +1,195 @@
+@import "@soroi/ui/trail.css";
+
+@layer components {
+  h1.trail-title {
+    font-size: clamp(2.25rem, 4.4vw, 4.75rem);
+  }
+
+  .trail-statement {
+    max-width: 21em;
+  }
+
+  .tr-desk {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .tr-panel {
+    position: relative;
+    z-index: 3;
+  }
+
+  .tr-new {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    row-gap: 0.5rem;
+    min-height: 8.5rem;
+    padding-block: 1rem;
+    background: color-mix(in oklch, var(--accent) 7%, transparent);
+    transition:
+      opacity 250ms ease-out,
+      translate 450ms cubic-bezier(0.2, 1, 0.3, 1);
+  }
+
+  .tr-new:not([data-on]) {
+    opacity: 0;
+    translate: 0 -1rem;
+  }
+
+  .tr-new > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .tr-arrive {
+    animation: trail-land 380ms cubic-bezier(0.2, 1.6, 0.4, 1);
+    display: inline-block;
+  }
+
+  .tr-pull {
+    background: color-mix(in oklab, var(--raised) 60%, transparent);
+    border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  }
+
+  .tr-output-line {
+    transition: opacity 200ms ease-out;
+  }
+
+  .tr-output-line:not([data-on]) {
+    opacity: 0;
+  }
+
+  .tr-save {
+    background: light-dark(var(--surface), var(--raised));
+    position: absolute;
+    top: 2.25rem;
+    left: 50%;
+    z-index: 6;
+    width: 17rem;
+    opacity: 0;
+    translate: -50% 0;
+    scale: 0.94;
+    transform-origin: 50% 0;
+    transition:
+      scale 220ms cubic-bezier(0.2, 1.2, 0.4, 1),
+      opacity 160ms ease-out;
+  }
+
+  .tr-save[data-open] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .tr-site {
+    background: var(--sand);
+    color: var(--ink);
+    font-family: var(--site-font);
+  }
+
+  .tr-language {
+    opacity: 0.65;
+  }
+
+  .tr-language[data-on] {
+    background: var(--ink);
+    color: var(--sand);
+    opacity: 1;
+  }
+
+  .tr-bay svg {
+    display: block;
+    width: 100%;
+    height: 8.5rem;
+  }
+
+  .tr-site-page[data-fresh] {
+    animation: tr-load 400ms ease-out;
+  }
+
+  .tr-button {
+    border-radius: 0.25rem;
+    background: var(--ink);
+    color: var(--sand);
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .tr-button-end {
+    position: absolute;
+    inset: -1.25rem -5px 0;
+  }
+
+  .tr-sheet[data-reading="et"] {
+    padding-bottom: 1px;
+  }
+
+  .tr-sheet[data-reading="fi"] {
+    padding-bottom: 2px;
+  }
+
+  .tr-strip {
+    background: color-mix(in oklab, var(--raised) 70%, transparent);
+  }
+
+  .tr-editor {
+    min-height: 23rem;
+  }
+
+  .tr-line {
+    padding-inline: 3rem 1rem;
+    text-indent: -2rem;
+  }
+
+  .tr-output {
+    min-height: 7.5rem;
+  }
+
+  @media (width < 40rem) {
+    h1.trail-title {
+      font-size: min(2.25rem, 9.2vw);
+    }
+  }
+
+  @media (width < 64rem) {
+    .trail-threads [data-thread="pull"] {
+      display: none;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .tr-desk {
+      grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+      gap: clamp(2.5rem, 5vw, 5rem);
+    }
+
+    .tr-key {
+      width: 11rem;
+    }
+
+    .tr-new {
+      grid-template-columns: 11rem repeat(3, minmax(0, 1fr));
+      min-height: 7.25rem;
+      padding-block: 1.25rem;
+    }
+
+    .tr-new > :first-child {
+      grid-column: 1;
+    }
+  }
+}
+
+h1.trail-title + div > p {
+  text-wrap: balance;
+}
+
+@media (width < 40rem) {
+  .tr-rows :is(th, td) {
+    padding-inline: 0.5rem;
+  }
+}
+
+@keyframes tr-load {
+  from {
+    opacity: 0;
+  }
+}

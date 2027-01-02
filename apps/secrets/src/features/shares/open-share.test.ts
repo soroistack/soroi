@@ -7,13 +7,21 @@ const item: ItemData = {
   name: "Stripe",
   urls: [],
   username: "ops",
-  fields: [{ id: "password", label: "Password", type: "secret", value: "pä$$" }],
+  fields: [
+    { id: "password", label: "Password", type: "secret", value: "pä$$" },
+  ],
   notes: "",
   tags: [],
 };
 
 test("a share link opens with its key", () => {
   const { shareId, key, sealed } = sealShare(item);
+  expect(openShare(sealed, key, shareId)).toEqual(item);
+});
+
+test("a share leaves out where the item was imported from", () => {
+  const imported = { id: "ops", hash: "of the older password" };
+  const { shareId, key, sealed } = sealShare({ ...item, imported });
   expect(openShare(sealed, key, shareId)).toEqual(item);
 });
 

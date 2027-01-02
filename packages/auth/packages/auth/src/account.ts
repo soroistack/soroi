@@ -1,6 +1,7 @@
 import {
   type Core,
   type RequestContext,
+  alertUser,
   assertSameOrigin,
   consumeEmailToken,
   issueEmailToken,
@@ -43,7 +44,7 @@ export async function reauthenticate(core: Core, ctx: RequestContext, input: { p
   assertSameOrigin(core, ctx);
   const current = await requireSession(core, ctx, { browser: true });
   if (await twoFactorEnabled(core, current.user.id)) {
-    await twoFactor.confirm(core, current.user.id, input?.code);
+    await twoFactor.confirm(core, ctx, current.user.id, input?.code);
     await renewRecent(core, current);
     return { ok: true as const };
   }
@@ -312,6 +313,7 @@ export async function unlink(core: Core, ctx: RequestContext, input: { provider:
   const others = linked.accounts.filter((account) => account.provider !== input?.provider).length;
   if (!current.user.hasPassword && others === 0) throw new AuthException("last_sign_in_method");
   await core.db.query(`delete from ${core.s}.accounts where user_id = $1::uuid and provider = $2`, [current.user.id, input?.provider]);
+  alertUser(core, ctx, current.user, "account_unlinked");
   return { ok: true as const };
 }
 
@@ -338,5 +340,6 @@ export async function deleteAccount(core: Core, ctx: RequestContext, input: { pa
     await tx.query(`delete from ${core.s}.users where id = $1::uuid`, [user.id]);
   });
   await signOut(core, ctx);
+  alertUser(core, ctx, user, "account_deleted");
   return { ok: true as const };
 }

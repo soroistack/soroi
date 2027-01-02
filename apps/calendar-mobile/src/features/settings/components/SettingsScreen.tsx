@@ -1,6 +1,8 @@
 import Constants from "expo-constants";
-import { Alert, ScrollView, StyleSheet, Text } from "react-native";
+import { Alert, StyleSheet, Text } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { signOut, useSession } from "~/features/account/session";
+import { FeedbackForm } from "~/features/feedback/components/FeedbackForm";
 import { fonts, useColors } from "~/features/theme/theme";
 import { Button } from "~/features/ui/components/Button";
 import { Card } from "~/features/ui/components/Card";
@@ -25,7 +27,11 @@ export function SettingsScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <KeyboardAwareScrollView
+      bottomOffset={24}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.content}
+    >
       <Text style={[styles.heading, { color: colors.fg }]}>Settings</Text>
       <Card title="Soroi account">
         <Text style={[styles.body, { color: colors.fgMuted }]}>
@@ -40,10 +46,13 @@ export function SettingsScreen() {
         </Text>
         <Button label="Sign out" kind="danger" onPress={confirmSignOut} />
       </Card>
+      <Card title="Feedback">
+        <FeedbackForm />
+      </Card>
       <Text style={[styles.footer, { color: colors.fgSubtle }]}>
         Soroi Calendar {Constants.expoConfig?.version ?? ""}
       </Text>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

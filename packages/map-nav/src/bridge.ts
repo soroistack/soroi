@@ -9,6 +9,8 @@ export type EmbedMarker = {
   selected?: boolean;
 };
 
+export type MapLayers = { traffic: boolean; buses: boolean };
+
 export type ToEmbed =
   | { type: "routes"; routes: NavRoute[]; selected: number }
   | { type: "markers"; markers: EmbedMarker[] }
@@ -22,7 +24,8 @@ export type ToEmbed =
     }
   // The dashed walk from a parking lot to the destination.
   | { type: "walk"; line: LngLat[] | null }
-  | { type: "fly"; center: LngLat; zoom: number };
+  | { type: "fly"; center: LngLat; zoom: number }
+  | { type: "layers"; layers: MapLayers };
 
 export type FromEmbed =
   | { type: "ready" }

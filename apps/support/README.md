@@ -17,4 +17,4 @@ Tests need a database `soroi_support_test`: `createdb soroi_support_test && pnpm
 
 ## Production
 
-Image: `apps/support/Dockerfile` (context = repo root), release command `node .output/release.cjs`, health `/api/health`. Env: `BASE_URL`, `POSTGRES_URL` (role `soroi_support`), `AUTH_SECRET`, `SOROI_DOMAIN`, `RESEND_API_KEY`, `EMAIL_FROM`, `INBOUND_EMAIL_DOMAIN`, `RESEND_WEBHOOK_SECRET`.
+Image: `apps/support/Dockerfile` (context = repo root), release command `node .output/release.cjs`, health `/api/health`. Env: `BASE_URL`, `POSTGRES_URL` (role `soroi_support`), `AUTH_SECRET`, `SOROI_DOMAIN`, `SOROI_SEND_KEY` (full access, or `RESEND_API_KEY`), `EMAIL_FROM`, `INBOUND_EMAIL_DOMAIN`, `SOROI_SEND_WEBHOOK_SECRET` (or `RESEND_WEBHOOK_SECRET`).

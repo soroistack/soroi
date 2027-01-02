@@ -48,8 +48,9 @@ async function repoJson(repo: Repo) {
   };
 }
 
-export async function listRepos(viewer: Viewer) {
-  const repos = await listForViewer(viewer);
+export async function listRepos(request: Request, viewer: Viewer) {
+  const workspace = new URL(request.url).searchParams.get("workspace");
+  const repos = await listForViewer(viewer, workspace);
   return json(200, await Promise.all(repos.map(repoJson)));
 }
 

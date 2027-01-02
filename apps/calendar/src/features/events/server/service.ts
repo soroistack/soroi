@@ -173,7 +173,7 @@ export async function getEvent(db: DbOrTx, actor: Actor, eventId: string) {
 export async function createEvent(
   db: DbOrTx,
   actor: Actor,
-  fields: EventInput,
+  { id, ...fields }: EventInput & { id?: string },
 ) {
   const checked = checkFields({
     ...fields,
@@ -184,9 +184,17 @@ export async function createEvent(
   await requireCalendar(db, actor, checked.calendarId, "edit");
   const [created] = await db
     .insert(event)
-    .values({ ...checked, createdBy: actor.userId, updatedBy: actor.userId })
+    .values({
+      ...checked,
+      id,
+      createdBy: actor.userId,
+      updatedBy: actor.userId,
+    })
+    .onConflictDoNothing({ target: event.id })
     .returning({ id: event.id });
-  return created!;
+  if (created) return created;
+  await updateEvent(db, actor, id!, checked);
+  return { id: id! };
 }
 
 export async function updateEvent(

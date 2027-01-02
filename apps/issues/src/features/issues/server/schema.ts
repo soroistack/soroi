@@ -8,6 +8,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { importSources } from "~/features/import/imported-issue";
 import { eventKinds } from "~/features/issues/activity";
 import {
   label,
@@ -39,9 +40,14 @@ export const issue = issuesSchema.table(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     completedAt: timestamp({ withTimezone: true }),
+    // Where an imported issue comes from: "linear" or "jira" and its id there. A second import finds it by these.
+    importSource: text({ enum: importSources }),
+    importId: text(),
+    importedAt: timestamp({ withTimezone: true }),
   },
   (t) => [
     uniqueIndex("issue_team_number").on(t.teamId, t.number),
+    uniqueIndex("issue_import").on(t.workspaceId, t.importSource, t.importId),
     index("issue_workspace_state").on(t.workspaceId, t.stateId),
   ],
 );

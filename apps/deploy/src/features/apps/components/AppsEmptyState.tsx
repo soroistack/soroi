@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { buttonVariants } from "~/ui/button-variants";
 import { GlassPanel } from "~/ui/GlassPanel";
 
@@ -33,13 +34,15 @@ export function AppsEmptyState() {
           with the price of the server and nothing per app.
         </p>
         <div>
-          <Link
-            to="/apps/new"
-            className={buttonVariants({ variant: "primary", size: "lg" })}
-          >
-            <Plus />
-            New app
-          </Link>
+          <ManagersOnly note="An owner or admin of the workspace adds the first app.">
+            <Link
+              to="/apps/new"
+              className={buttonVariants({ variant: "primary", size: "lg" })}
+            >
+              <Plus />
+              New app
+            </Link>
+          </ManagersOnly>
         </div>
       </div>
       <ol className="flex max-w-lg flex-col gap-5">

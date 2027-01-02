@@ -1,4 +1,5 @@
 import {
+  TrailAgent,
   TrailChanges,
   TrailLanding,
   TrailLink,
@@ -90,16 +91,21 @@ export function Landing() {
             <p className="text-fg-muted text-lg leading-8 lg:col-span-3">
               Pages on the left, the one you write on the right. In the browser,
               or as an app for Linux and macOS that keeps every page on your
-              computer and needs no account. What is new in it is under{" "}
-              <TrailLink to="changes">Changes</TrailLink>
+              computer and needs no account. Some of the pages can come from{" "}
+              <TrailLink to="mcp">your AI agent</TrailLink>
             </p>
           </div>
         </section>
+        <TrailAgent
+          back="Linked from Your notebook"
+          side="left"
+          sheet={Sheet}
+        />
         <TrailPage
           id="changes"
           title="Changes"
           sheet={Sheet}
-          back={{ id: "app", label: "Linked from Your notebook" }}
+          back={{ id: "mcp", label: "Linked from Your AI agent" }}
           side="right"
           text="What is new in Notes, latest first."
           next={

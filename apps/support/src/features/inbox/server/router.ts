@@ -1,12 +1,11 @@
 import { z } from "zod/v4";
-import { emailReady } from "~/features/email/server/mailer";
+import { emailReady, receiving } from "~/features/email/server/mailer";
 import {
   ensureInbox,
   inboxView,
   updateInbox,
 } from "~/features/inbox/server/service";
 import { publish } from "~/features/live/server/live-bus";
-import { env } from "~/platform/env";
 import { createTRPCRouter, memberProcedure } from "~/platform/trpc";
 
 export const inboxRouter = createTRPCRouter({
@@ -19,7 +18,7 @@ export const inboxRouter = createTRPCRouter({
     return {
       ...inboxView(row),
       emailOut: emailReady,
-      emailIn: Boolean(env.RESEND_WEBHOOK_SECRET && env.RESEND_API_KEY),
+      emailIn: Boolean(receiving),
     };
   }),
   update: memberProcedure

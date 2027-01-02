@@ -33,6 +33,10 @@ export const entryInput = z.object({
   }),
 });
 
+export const entrySaveInput = entryInput.extend({
+  id: z.uuid().optional(),
+});
+
 export const entryRef = z.object({
   entryId: z.uuid(),
   baseRevision: revision,

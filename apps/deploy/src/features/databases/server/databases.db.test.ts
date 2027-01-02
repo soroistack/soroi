@@ -6,6 +6,8 @@ import type { FakeHetzner } from "~/providers/hetzner/fake/fake-hetzner";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as identityPeople from "~/features/accounts/server/identity-test-people";
 import { fakeProjectProviders } from "~/features/cloud-resources/server/fake-project-providers";
+import { MAX_BACKUP_PARTS } from "~/features/databases/agent-protocol";
+import { createDatabaseInput } from "~/features/databases/databases";
 import { createEncryption } from "~/platform/encryption";
 import { createFakeHetzner } from "~/providers/hetzner/fake/fake-hetzner";
 import { createManualClock } from "~/providers/hetzner/fake/manual-clock";
@@ -14,12 +16,16 @@ const databaseUrl = process.env.TEST_DATABASE_URL;
 
 const AGENT_SHA = "c".repeat(64);
 const box = createEncryption([`v1:${Buffer.alloc(32, 9).toString("base64")}`]);
-const storage = {
-  accessKey: "AKTEST",
-  secretKey: "s3-secret-key-value",
-  buckets: { fsn1: "dokkr-backups-fsn1" },
-  endpointTemplate: "https://{location}.your-objectstorage.com",
-  uriStyle: "host" as const,
+const offsite = {
+  s3: {
+    endpoint: "https://fsn1.your-objectstorage.com",
+    region: "fsn1",
+    accessKey: "AKTEST",
+    secretKey: "s3-secret-key-value",
+    uriStyle: "host" as const,
+  },
+  bucket: "locked-backups",
+  passphrase: "offsite-passphrase-value",
 };
 
 function metrics(overrides: Partial<AgentMetrics> = {}): AgentMetrics {
@@ -34,51 +40,8 @@ function metrics(overrides: Partial<AgentMetrics> = {}): AgentMetrics {
       databases: [{ name: "app", sizeBytes: 9_000_000 }],
     },
     disk: { path: "/var/lib/postgresql", totalBytes: 20e9, usedBytes: 1e9 },
-    backup: {
-      info: null,
-      lastArchivedAt: null,
-      lastFailedArchiveAt: null,
-      failedArchiveCount: 0,
-    },
-    sentinel: { seq: 40, writtenAt: new Date().toISOString() },
     ...overrides,
   };
-}
-
-function infoWithBackups(stops: number[]) {
-  return [
-    {
-      name: "main",
-      status: { code: 0, message: "ok" },
-      cipher: "aes-256-cbc",
-      db: [{ id: 1, version: "17" }],
-      archive: [
-        {
-          id: "17-1",
-          min: "000000010000000000000001",
-          max: "000000010000000000000020",
-        },
-      ],
-      backup: stops.map((stop, index) => ({
-        label:
-          index === 0
-            ? "20261020-010000F"
-            : `20261020-010000F_2026102${index}-010000D`,
-        type: index === 0 ? "full" : "diff",
-        error: false,
-        timestamp: { start: stop - 60, stop },
-        archive: {
-          start: "000000010000000000000003",
-          stop: "000000010000000000000003",
-        },
-        info: {
-          size: 9_000_000,
-          delta: 9_000_000,
-          repository: { size: 2_000_000, delta: 2_000_000 },
-        },
-      })),
-    },
-  ];
 }
 
 describe.skipIf(!databaseUrl)("managed databases (database)", () => {
@@ -155,7 +118,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
         now: () => clock.now(),
       }),
       catalog: createServerCatalog({ providers }),
-      backupStorage: () => Promise.resolve(storage),
+      offsite: () => Promise.resolve(offsite),
       secretBox: () => Promise.resolve(box),
       agentBinary: () => Promise.resolve({ sha256: AGENT_SHA }),
       baseUrl: () => Promise.resolve("https://dokkr.test"),
@@ -205,6 +168,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       db,
       pool,
       operations,
+      createDatabaseOperations: ops.createDatabaseOperations,
       service,
       testRestore,
       jobs,
@@ -443,7 +407,7 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       labels.some((label) => label.startsWith("20 GB database volume")),
     ).toBe(true);
     expect(planned.plan.cost.lines.at(-1)).toMatchObject({ monthlyCents: 0 });
-    expect(planned.plan.cost.lines.at(-1)?.label).toContain("kept 14 days");
+    expect(planned.plan.cost.lines.at(-1)?.label).toContain("kept 30 days");
     expect(planned.plan.cost.monthlyCents).toBeGreaterThan(0);
     expect(planned.plan.paid).toBe(true);
     expect(quotas.at(-1)).toEqual({
@@ -457,32 +421,42 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
     );
   });
 
-  it("offers priced sizes for the create form, only where backups can go", async () => {
+  it("offers priced sizes for the create form, in every location that has one", async () => {
     const { db, service, deps } = get();
     const member = await createMember();
     const options = await service.getCreateDatabaseOptions(
       db,
       member.workspace,
       deps,
-      storage,
     );
-    expect(options.locations).toEqual([{ code: "fsn1", city: "Falkenstein" }]);
+    expect(options.locations).toContainEqual({
+      code: "fsn1",
+      city: "Falkenstein",
+    });
     // No servers yet, so no location is preferred.
     expect(options.defaultLocation).toBe(null);
     const small = options.sizes.find((size) => size.name === "small");
     expect(small).toMatchObject({ serverType: "cx23", volumeGb: 20 });
     expect(small?.cores).toBeGreaterThan(0);
-    expect(small?.prices.map((price) => price.location)).toEqual(["fsn1"]);
     const planned = await plan(member, "database.create", createInput);
     if (!planned.ok) throw new Error(planned.message);
-    expect(small?.prices[0]?.monthlyCents).toBe(planned.plan.cost.monthlyCents);
+    expect(
+      small?.prices.find((price) => price.location === "fsn1")?.monthlyCents,
+    ).toBe(planned.plan.cost.monthlyCents);
   });
 
-  it("refuses locations without a backup bucket and public access without CIDRs", async () => {
+  it("refuses a database without the locked bucket and public access without CIDRs", async () => {
     const member = await createMember();
+    const unset = get().createDatabaseOperations({
+      ...get().deps,
+      offsite: () => Promise.resolve(null),
+    });
     await expect(
-      plan(member, "database.create", { ...createInput, location: "hel1" }),
-    ).rejects.toThrow(/not available in Helsinki/);
+      unset.create.plan(
+        { db: get().db, workspace: member.workspace, actor: member.actor },
+        createDatabaseInput.parse(createInput),
+      ),
+    ).rejects.toThrow(/not available yet/);
     await expect(
       plan(member, "database.create", { ...createInput, publicAccess: true }),
     ).rejects.toThrow(/at least one allowed CIDR/);
@@ -506,8 +480,6 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
         status: "provisioning",
         serverType: "cx23",
         volumeGb: 20,
-        backupRepoPath: `/${databaseId}`,
-        backupBucket: "dokkr-backups-fsn1",
       });
       expect(
         row.serverResourceId &&
@@ -516,7 +488,6 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
           row.networkResourceId,
       ).toBeTruthy();
       expect(row.bootstrapTokenHash).toMatch(/^[0-9a-f]{64}$/);
-      expect(box.decrypt(row.encryptedBackupCipherPass)).toHaveLength(64);
 
       const { db, CloudResource, UsageInterval, drizzle } = get();
       const resources = await db
@@ -552,7 +523,6 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
         "applyAccessConfig",
         "createUser",
         "createDatabase",
-        "backupNow",
       ]);
       expect(commands[1]?.payload).not.toHaveProperty("password");
       expect(typeof commands[1]?.payload.encryptedPassword).toBe("string");
@@ -780,7 +750,6 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
         "applyAccessConfig",
         "createUser",
         "createDatabase",
-        "backupNow",
       ]);
       const password = commands[1]?.command.password ?? "";
       expect(password).toHaveLength(43);
@@ -795,13 +764,14 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       });
 
       for (const entry of commands) {
-        const output =
-          entry.command.type === "backupNow"
-            ? { kind: "backup", label: "20261029-010000F" }
-            : { kind: "none" };
         const reported = await agentApi.result(db, {
           authorization: auth,
-          body: { commandId: entry.id, ok: true, error: null, output },
+          body: {
+            commandId: entry.id,
+            ok: true,
+            error: null,
+            output: { kind: "none" },
+          },
         });
         expect(reported.status).toBe(200);
       }
@@ -862,65 +832,92 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       ).rejects.toThrow(/not found/i);
     });
 
-    it("syncs backups from heartbeats and restores only into a new database", async () => {
-      const { db, agentApi, service, schema, drizzle, deps } = get();
-      const now = Math.floor(Date.now() / 1000);
-      const firstStop = now - 3 * 86_400;
-      const stops = [firstStop, now - 86_400];
-      await agentApi.poll(db, {
-        authorization: `Bearer ${agentToken}`,
+    it("backs up once a night, records the result and restores only into a new database", async () => {
+      const { db, agentApi, service, schema, drizzle, deps, jobs } = get();
+      await expect(
+        plan(member, "database.restore", { id: databaseId, name: "main-copy" }),
+      ).rejects.toThrow(/no finished backup yet/);
+
+      const now = new Date();
+      await jobs.runNightlyBackups(db, deps, now);
+      await jobs.runNightlyBackups(db, deps, now);
+      const queued = (await commandsOf(databaseId)).filter(
+        (command) => command.type === "backupNow",
+      );
+      expect(queued).toHaveLength(1);
+      expect(JSON.stringify(queued[0]?.payload)).not.toMatch(
+        /offsite-passphrase|X-Amz-Signature/,
+      );
+      await expect(
+        plan(member, "database.backup_now", { id: databaseId }),
+      ).rejects.toThrow(/already running/);
+
+      const auth = `Bearer ${agentToken}`;
+      const polled = await agentApi.poll(db, {
+        authorization: auth,
         body: {
           agentVersion: "0.1.0",
           binarySha256: AGENT_SHA,
           running: [],
           setup: { state: "done", step: "done" },
-          metrics: metrics({
-            backup: {
-              info: infoWithBackups(stops),
-              lastArchivedAt: new Date((now - 600) * 1000).toISOString(),
-              lastFailedArchiveAt: null,
-              failedArchiveCount: 0,
-            },
-          }),
+          metrics: metrics(),
         },
       });
-      const timeline = await service.getBackupTimeline(
+      const [envelope] = (
+        polled.body as {
+          commands: {
+            id: string;
+            command: { type: string; urls: string; passphrase: string };
+          }[];
+        }
+      ).commands;
+      expect(envelope?.command.passphrase).toBe(offsite.passphrase);
+      const uploads = envelope?.command.urls.split("\n") ?? [];
+      expect(uploads).toHaveLength(MAX_BACKUP_PARTS);
+      expect(uploads[1]).toMatch(
+        new RegExp(
+          `^https://locked-backups\\.fsn1\\.your-objectstorage\\.com/databases/${databaseId}/.+\\.sql\\.gpg\\.part01\\?`,
+        ),
+      );
+      await agentApi.result(db, {
+        authorization: auth,
+        body: {
+          commandId: envelope?.id,
+          ok: true,
+          error: null,
+          output: { kind: "backup", sizeBytes: 5_000_000_000, parts: 2 },
+        },
+      });
+      const { backups } = await service.getBackups(
         db,
         member.workspace.id,
         databaseId,
       );
-      expect(timeline.backups.map((backup) => backup.type)).toEqual([
-        "full",
-        "diff",
-      ]);
-      expect(timeline.recoverableWindow).toEqual({
-        earliest: new Date(firstStop * 1000).toISOString(),
-        latest: new Date((now - 600) * 1000).toISOString(),
+      expect(backups).toHaveLength(1);
+      expect(backups[0]).toMatchObject({
+        status: "uploaded",
+        sizeBytes: 5_000_000_000,
       });
       const [listed] = (
         await service.listDatabaseRows(db, member.workspace.id, deps)
       ).filter((row) => row.id === databaseId);
-      expect(listed?.lastBackupAt?.toISOString()).toBe(
-        new Date((now - 86_400) * 1000).toISOString(),
-      );
+      expect(listed?.lastBackupAt).toEqual(backups[0]?.finishedAt);
       expect(listed?.monthlyCents).toBeGreaterThan(0);
 
       await expect(
         plan(member, "database.restore", {
           id: databaseId,
           name: "main-copy",
-          targetTime: new Date((now - 10 * 86_400) * 1000).toISOString(),
+          backupId: randomUUID(),
         }),
-      ).rejects.toThrow(/Pick a time between/);
+      ).rejects.toThrow(/does not exist or is too old/);
       await expect(
         plan(member, "database.restore", { id: databaseId, name: "main" }),
       ).rejects.toThrow(/already exists/);
 
-      const target = new Date((now - 2 * 86_400) * 1000).toISOString();
       const { result } = await runOk(member, "database.restore", {
         id: databaseId,
         name: "main-copy",
-        targetTime: target,
       });
       expect(result.id).not.toBe(databaseId);
       const copy = await databaseRow(String(result.id));
@@ -932,24 +929,22 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       });
       expect(copy.serverResourceId).not.toBe(source.serverResourceId);
       expect(copy.volumeResourceId).not.toBe(source.volumeResourceId);
-      expect(copy.backupRepoPath).toBe(`/${copy.id}`);
       expect(source.status).toBe("available");
       const [restoreCommand] = await commandsOf(copy.id);
       expect(restoreCommand?.type).toBe("restore");
-      expect(restoreCommand?.payload).toMatchObject({
-        target: { type: "time", time: target },
-      });
-      expect(JSON.stringify(restoreCommand?.payload)).not.toContain(
-        "s3-secret-key-value",
-      );
+      const sources = box
+        .decrypt(String(restoreCommand?.payload.encryptedUrls))
+        .split("\n");
+      expect(sources).toHaveLength(2);
+      expect(sources[1]).toContain(`/databases/${databaseId}/`);
       const restores = await db
         .select()
         .from(schema.DatabaseRestore)
         .where(drizzle.eq(schema.DatabaseRestore.targetDatabaseId, copy.id));
       expect(restores[0]).toMatchObject({
         sourceDatabaseId: databaseId,
+        backupId: backups[0]?.id,
         status: "provisioning",
-        targetType: "time",
       });
 
       const sourceDetail = await service.getDatabaseDetail(
@@ -1001,7 +996,6 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
         row,
         deps,
         new Date(),
-        () => 0.5,
       );
       if (!started.ok) throw new Error(started.reason);
       const [test] = await db
@@ -1012,7 +1006,6 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
         );
       expect(test).toMatchObject({
         status: "scheduled",
-        expectedMinSentinelSeq: 37,
       });
       const [worker] = await db
         .select()
@@ -1069,48 +1062,13 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
             id: string;
             command: {
               type: string;
-              sourceRepoConfig: string;
-              targets: {
-                name: string;
-                target: { type: string; time?: string };
-              }[];
+              urls: string;
             };
           }[];
         }
       ).commands;
       expect(envelope?.command.type).toBe("testRestore");
-      expect(envelope?.command.sourceRepoConfig).toContain(
-        `repo1-path=/${databaseId}`,
-      );
-      expect(envelope?.command.sourceRepoConfig).toContain(
-        `repo1-cipher-pass=${box.decrypt(row.encryptedBackupCipherPass)}`,
-      );
-      const pitr = envelope?.command.targets[1]?.target;
-      expect(pitr?.type).toBe("time");
-
-      const check = (
-        name: string,
-        target: unknown,
-        writtenAt: string | null,
-      ) => ({
-        name,
-        target,
-        ok: true,
-        error: null,
-        restoredBackup: "20261020-010000F",
-        amcheckOk: true,
-        amcheckOutput: "",
-        sentinel: {
-          rows: 40,
-          maxSeq: 40,
-          maxWrittenAt: writtenAt,
-          gapless: true,
-          checksumsOk: true,
-        },
-        tableCounts: [{ database: "app", table: "public.orders", rows: 5 }],
-        durationMs: 10,
-      });
-      const pitrTime = Date.parse(pitr?.time ?? "");
+      expect(envelope?.command.urls.split("\n")).toHaveLength(2);
       const reported = await agentApi.result(db, {
         authorization: workerAuth,
         body: {
@@ -1119,14 +1077,8 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
           error: null,
           output: {
             kind: "testRestore",
-            checks: [
-              check("latest", { type: "latest" }, new Date().toISOString()),
-              check(
-                "point-in-time",
-                pitr,
-                new Date(pitrTime - 120_000).toISOString(),
-              ),
-            ],
+            tables: 2,
+            rows: 10,
           },
         },
       });
@@ -1172,36 +1124,6 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       ).toBe(false);
     });
 
-    it("fails a test restore that went past its target", () => {
-      const { testRestore } = get();
-      const verdict = testRestore.judgeTestRestore({
-        checks: [
-          {
-            name: "point-in-time",
-            target: { type: "time", time: "2026-10-28T10:00:00.000Z" },
-            ok: true,
-            error: null,
-            restoredBackup: null,
-            amcheckOk: true,
-            amcheckOutput: "",
-            tableCounts: [],
-            durationMs: 1,
-            sentinel: {
-              rows: 1,
-              maxSeq: 1,
-              maxWrittenAt: "2026-10-28T10:04:00.000Z",
-              gapless: true,
-              checksumsOk: true,
-            },
-          },
-        ],
-        error: null,
-        targetTime: null,
-        expectedMinSentinelSeq: null,
-      });
-      expect(verdict.passed).toBe(false);
-    });
-
     it("marks a silent agent degraded", async () => {
       const { db, jobs, schema, drizzle } = get();
       await db
@@ -1239,7 +1161,6 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
       });
       await runOk(member, "database.backup_now", {
         id: databaseId,
-        type: "diff",
       });
       await runOk(member, "database.restart", { id: databaseId });
       expect(rotated.result.revealId).toBeTruthy();
@@ -1287,18 +1208,18 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
     });
 
     it("deletes the database, closes billing and keeps backups for the retention period", async () => {
-      const { db, UsageInterval, drizzle, jobs } = get();
+      const { db, UsageInterval, drizzle } = get();
       const planned = await plan(member, "database.delete", { id: databaseId });
       if (!planned.ok) throw new Error(planned.message);
       expect(planned.plan.destructive).toBe(true);
       expect(planned.plan.effects.join("\n")).toContain(
-        "Keep its backups for 14 days",
+        "Keep each backup until it is 30 days old",
       );
       await runOk(member, "database.delete", { id: databaseId });
       const row = await databaseRow(databaseId);
       expect(row).toMatchObject({ status: "deleted", agentTokenHash: null });
       expect(row.backupsExpireAt?.getTime()).toBeGreaterThan(
-        Date.now() + 13 * 86_400_000,
+        Date.now() + 29 * 86_400_000,
       );
       const sourceServer = (await commandsOf(databaseId)).every(
         (command) => command.status !== "pending",
@@ -1315,23 +1236,6 @@ describe.skipIf(!databaseUrl)("managed databases (database)", () => {
         );
       // Only the restored copy is still billed.
       expect(open).toHaveLength(4);
-
-      const purged: string[] = [];
-      expect(
-        await jobs.purgeExpiredBackups(db, new Date(), () =>
-          Promise.resolve(0),
-        ),
-      ).toBe(0);
-      await jobs.purgeExpiredBackups(
-        db,
-        new Date(Date.now() + 15 * 86_400_000),
-        (input) => {
-          purged.push(`${input.bucket}/${input.prefix}`);
-          return Promise.resolve(3);
-        },
-      );
-      expect(purged).toContain(`dokkr-backups-fsn1/${databaseId}/`);
-      expect((await databaseRow(databaseId)).backupsPurgedAt).not.toBeNull();
     });
   });
 });

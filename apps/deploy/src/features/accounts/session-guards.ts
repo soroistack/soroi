@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { readPinnedApps } from "@soroi/suite";
+import { markAppOpened, readFirstOpen, readPinnedApps } from "@soroi/suite";
 import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
@@ -54,11 +54,12 @@ export const requireUser = createServerFn({ method: "GET" })
     }
     const { id, name, email } = viewer.user;
     const { pool } = await identityConnection();
-    const [color, pinnedApps] = await Promise.all([
+    const [color, pinnedApps, firstOpen] = await Promise.all([
       colorFromHeaders(getRequestHeaders(), viewer.session.workspaceId, id),
       readPinnedApps(pool, id),
+      readFirstOpen(pool, id, "deploy"),
     ]);
-    return { user: { id, name, email, color, pinnedApps } };
+    return { user: { id, name, email, color, pinnedApps, firstOpen } };
   });
 
 type SignedIn = Awaited<ReturnType<typeof requireUser>>;
@@ -114,6 +115,17 @@ export const signOut = createServerFn({ method: "POST" }).handler(async () => {
   await auth.signOut();
   return { redirectTo: accountUrl("/login") };
 });
+
+export const finishIntro = createServerFn({ method: "POST" }).handler(
+  async () => {
+    const [auth, { pool }] = await Promise.all([
+      soroiAuth(),
+      identityConnection(),
+    ]);
+    const user = await auth.user();
+    if (user) await markAppOpened(pool, user.id, "deploy");
+  },
+);
 
 // Sets the active workspace of the shared session, so every Soroi app follows.
 // The auth package accepts this change only over POST.

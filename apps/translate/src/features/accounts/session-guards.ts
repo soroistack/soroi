@@ -1,4 +1,4 @@
-import { readPinnedApps } from "@soroi/suite";
+import { markAppOpened, readFirstOpen, readPinnedApps } from "@soroi/suite";
 import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
@@ -27,16 +27,17 @@ export const getSignedInUser = createServerFn({ method: "GET" })
     if (!user && data.allowSignedOut) return null;
     if (!user) throw redirect({ href: accountLoginUrl(data.redirect) });
     if (!user.workspaceId) throw redirect({ href: accountUrl("/welcome") });
-    const [workspaces, color, pinnedApps] = await Promise.all([
+    const [workspaces, color, pinnedApps, firstOpen] = await Promise.all([
       workspacesFromHeaders(headers),
       colorFromHeaders(headers, user),
       readPinnedApps(pool, user.id),
+      readFirstOpen(pool, user.id, "translate"),
     ]);
     const counts = await projectCounts(
       workspaces.map((workspace) => workspace.id),
     );
     return {
-      user: { ...user, color, pinnedApps },
+      user: { ...user, color, pinnedApps, firstOpen },
       workspaces: workspaces.map((workspace) => ({
         ...workspace,
         itemCount: counts.get(workspace.id) ?? 0,
@@ -64,6 +65,13 @@ export const signOut = createServerFn({ method: "POST" }).handler(async () => {
   await auth.signOut();
   return { ok: true };
 });
+
+export const finishIntro = createServerFn({ method: "POST" }).handler(
+  async () => {
+    const user = await auth.user();
+    if (user) await markAppOpened(pool, user.id, "translate");
+  },
+);
 
 // Sets the active workspace of the shared session, so every Soroi app follows.
 // The auth package accepts this change only over POST.

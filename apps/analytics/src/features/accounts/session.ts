@@ -1,15 +1,15 @@
-import { readPinnedApps } from "@soroi/suite";
+import { readFirstOpen, readPinnedApps } from "@soroi/suite";
 import { redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { z } from "zod/v4";
 import { accountLoginUrl, accountUrl } from "~/features/accounts/account-links";
+import { identityPool } from "~/features/accounts/server/auth";
 import {
   colorFromHeaders,
   viewerFromHeaders,
   workspacesFromHeaders,
 } from "~/features/accounts/server/service";
-import { pool } from "~/platform/db";
 import { env } from "~/platform/env";
 
 // Server functions for route beforeLoad. They live outside server/ because route files import them.
@@ -18,13 +18,14 @@ export const getShell = createServerFn({ method: "GET" }).handler(async () => {
   const headers = getRequestHeaders();
   const viewer = await viewerFromHeaders(headers);
   if (!viewer) return { viewer, workspaces: [], baseUrl: env.BASE_URL };
-  const [workspaces, color, pinnedApps] = await Promise.all([
+  const [workspaces, color, pinnedApps, firstOpen] = await Promise.all([
     workspacesFromHeaders(headers),
     colorFromHeaders(headers, viewer),
-    readPinnedApps(pool, viewer.id),
+    readPinnedApps(identityPool, viewer.id),
+    readFirstOpen(identityPool, viewer.id, "analytics"),
   ]);
   return {
-    viewer: { ...viewer, color, pinnedApps },
+    viewer: { ...viewer, color, pinnedApps, firstOpen },
     workspaces,
     baseUrl: env.BASE_URL,
   };

@@ -47,7 +47,6 @@ export const AUDIT_EVENT_TYPES = [
   "database.credentials_revealed",
   "database.test_restore_passed",
   "database.test_restore_failed",
-  "database.backups_purged",
   "app.deploy_token_created",
   "app.ci_token_created",
   "app.ci_token_apps_changed",

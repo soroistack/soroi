@@ -1,7 +1,4 @@
-import type {
-  AgentMetrics,
-  TestRestoreCheck,
-} from "~/features/databases/agent-protocol";
+import type { AgentMetrics } from "~/features/databases/agent-protocol";
 import { sql } from "drizzle-orm";
 import { index, pgTable, uniqueIndex } from "drizzle-orm/pg-core";
 import { HOST_COMMAND_TYPES } from "~/features/apps/apps";
@@ -10,12 +7,12 @@ import { CloudResource } from "~/features/cloud-resources/server/schema";
 import { AGENT_COMMAND_TYPES } from "~/features/databases/agent-protocol";
 import {
   AGENT_COMMAND_STATUSES,
-  BACKUP_TYPES,
   DATABASE_ENGINES,
   DATABASE_STATUSES,
   RESTORE_STATUSES,
   TEST_RESTORE_STATUSES,
 } from "~/features/databases/databases";
+import { OFFSITE_COPY_STATUSES } from "~/features/offsite-backups/offsite-backups";
 import { HetznerProject } from "~/features/project-pool/server/schema";
 import { Workspace } from "~/features/workspaces/server/schema";
 
@@ -62,10 +59,6 @@ export const ManagedDatabase = pgTable(
     port: t.integer().notNull(),
     adminRole: t.text().notNull(),
     defaultDatabase: t.text().notNull(),
-    encryptedBackupCipherPass: t.text().notNull(),
-    backupBucket: t.text().notNull(),
-    backupRepoPath: t.text().notNull(),
-    backupRetentionDays: t.integer().notNull(),
     restoredFromId: t.uuid(),
     lastHeartbeatAt: t.timestamp({ withTimezone: true }),
     latestMetrics: t.jsonb().$type<AgentMetrics>(),
@@ -80,7 +73,6 @@ export const ManagedDatabase = pgTable(
     deleteAfter: t.timestamp({ withTimezone: true }),
     deletedAt: t.timestamp({ withTimezone: true }),
     backupsExpireAt: t.timestamp({ withTimezone: true }),
-    backupsPurgedAt: t.timestamp({ withTimezone: true }),
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
     updatedAt: t
       .timestamp({ withTimezone: true })
@@ -103,7 +95,6 @@ export const ManagedDatabase = pgTable(
   ],
 );
 
-// The backups pgBackRest reports, synced from the agent's heartbeats.
 export const DatabaseBackup = pgTable(
   "database_backup",
   (t) => ({
@@ -112,21 +103,21 @@ export const DatabaseBackup = pgTable(
       .uuid()
       .notNull()
       .references(() => ManagedDatabase.id, { onDelete: "cascade" }),
-    label: t.text().notNull(),
-    type: t.text({ enum: BACKUP_TYPES }).notNull(),
-    startedAt: t.timestamp({ withTimezone: true }).notNull(),
-    stoppedAt: t.timestamp({ withTimezone: true }).notNull(),
+    commandId: t.uuid().notNull(),
+    objectKey: t.text().notNull(),
+    status: t.text({ enum: OFFSITE_COPY_STATUSES }).notNull(),
+    parts: t.integer(),
     sizeBytes: t.bigint({ mode: "number" }),
-    repoSizeBytes: t.bigint({ mode: "number" }),
-    walStart: t.text(),
-    walStop: t.text(),
-    error: t.boolean().notNull().default(false),
-    // Set when pgBackRest no longer lists the backup, after retention expired it.
-    expiredAt: t.timestamp({ withTimezone: true }),
-    syncedAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
+    error: t.text(),
+    alertedAt: t.timestamp({ withTimezone: true }),
+    createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
+    finishedAt: t.timestamp({ withTimezone: true }),
   }),
   (table) => [
-    uniqueIndex("database_backup_label_idx").on(table.databaseId, table.label),
+    index("database_backup_database_idx").on(
+      table.databaseId,
+      table.createdAt.desc(),
+    ),
   ],
 );
 
@@ -147,11 +138,11 @@ export const DatabaseRestore = pgTable(
       .uuid()
       .notNull()
       .references(() => ManagedDatabase.id, { onDelete: "cascade" }),
-    targetType: t.text({ enum: ["latest", "time", "backup"] }).notNull(),
-    targetTime: t.timestamp({ withTimezone: true }),
-    backupLabel: t.text(),
+    backupId: t
+      .uuid()
+      .notNull()
+      .references(() => DatabaseBackup.id, { onDelete: "cascade" }),
     status: t.text({ enum: RESTORE_STATUSES }).notNull(),
-    restoredBackup: t.text(),
     error: t.text(),
     switchedOverAt: t.timestamp({ withTimezone: true }),
     createdAt: t.timestamp({ withTimezone: true }).defaultNow().notNull(),
@@ -170,8 +161,10 @@ export const DatabaseTestRestore = pgTable(
       .notNull()
       .references(() => ManagedDatabase.id, { onDelete: "cascade" }),
     status: t.text({ enum: TEST_RESTORE_STATUSES }).notNull(),
-    // The random point-in-time target. The latest state is always checked too.
-    targetTime: t.timestamp({ withTimezone: true }),
+    backupId: t
+      .uuid()
+      .notNull()
+      .references(() => DatabaseBackup.id, { onDelete: "cascade" }),
     workerProjectId: t
       .uuid()
       .references(() => HetznerProject.id, { onDelete: "set null" }),
@@ -182,9 +175,6 @@ export const DatabaseTestRestore = pgTable(
     bootstrapExpiresAt: t.timestamp({ withTimezone: true }),
     agentTokenHash: t.text(),
     lastHeartbeatAt: t.timestamp({ withTimezone: true }),
-    // The latest test restore must reach at least this sentinel. Set from the heartbeat at schedule time.
-    expectedMinSentinelSeq: t.integer(),
-    checks: t.jsonb().$type<TestRestoreCheck[]>(),
     checkedTables: t.integer(),
     checkedRows: t.bigint({ mode: "number" }),
     error: t.text(),

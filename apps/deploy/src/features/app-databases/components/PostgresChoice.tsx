@@ -55,7 +55,7 @@ export function PostgresChoice({
       <p className="text-fg-muted text-[0.8125rem]">
         {value === "shared"
           ? (sharedNote ??
-            "Its own database and user on a Postgres next to your apps. Backed up, restore to any minute. Best for small apps.")
+            "Its own database and user on a Postgres next to your apps. Backed up every night. Best for small apps.")
           : "A separate database server with its own memory and disk, in a private network with the server. For big or busy databases."}
       </p>
       {dedicatedNote && value === "shared" ? (

@@ -1,0 +1,260 @@
+@import "@soroi/ui/trail.css";
+
+:root:has(.trail) {
+  --accent: var(--color-ion);
+  color-scheme: light dark;
+}
+
+/* The app itself has one theme, dark. This page also follows a light system. */
+@media (prefers-color-scheme: light) {
+  :root:has(.trail) {
+    --color-canvas: oklch(0.965 0.008 220);
+    --color-surface: oklch(1 0 0 / 0.72);
+    --color-surface-solid: oklch(1 0 0);
+    --color-raised: oklch(0.945 0.012 225);
+    --color-line: oklch(0.35 0.04 260 / 0.1);
+    --color-line-strong: oklch(0.35 0.04 260 / 0.22);
+    --color-fg: oklch(0.22 0.035 262);
+    --color-fg-muted: oklch(0.43 0.03 258);
+    --color-fg-subtle: oklch(0.52 0.03 255);
+    --color-ion: oklch(0.5 0.1 187);
+    --color-ion-ink: oklch(0.99 0.01 180);
+    --color-flare: oklch(0.54 0.13 58);
+    --color-plasma: oklch(0.52 0.2 345);
+    --color-danger: oklch(0.53 0.2 27);
+  }
+}
+
+@layer base {
+  :root:has(.trail) body {
+    background-image: none;
+  }
+
+  :root:has(.trail) body::before,
+  :root:has(.trail) body::after {
+    display: none;
+  }
+}
+
+@layer components {
+  .deploy-ticks {
+    position: relative;
+  }
+
+  .deploy-ticks::before {
+    content: "";
+    position: absolute;
+    inset: -0.5rem;
+    border: 1px solid var(--color-fg-subtle);
+    mask:
+      conic-gradient(#000 0 0) 0 0 / 0.875rem 0.875rem,
+      conic-gradient(#000 0 0) 100% 0 / 0.875rem 0.875rem,
+      conic-gradient(#000 0 0) 0 100% / 0.875rem 0.875rem,
+      conic-gradient(#000 0 0) 100% 100% / 0.875rem 0.875rem;
+    mask-repeat: no-repeat;
+    pointer-events: none;
+    transition: border-color 200ms ease-out;
+  }
+
+  .deploy-ticks:is(:hover, :focus-within)::before {
+    border-color: var(--accent);
+  }
+
+  .deploy-stage {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .deploy-commit {
+    height: 3.25rem;
+    padding-top: 0.25rem;
+  }
+
+  .deploy-land[data-new] {
+    animation: trail-land 380ms cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+
+  .deploy-next {
+    transition: opacity 200ms ease-out;
+  }
+
+  .deploy-next:not([data-out]) {
+    opacity: 0;
+  }
+
+  /* Keeps the newest line in view, like the app's log. */
+  .deploy-log {
+    display: flex;
+    flex: 1 0 7.75rem;
+    flex-direction: column-reverse;
+    contain: size;
+    overflow: hidden;
+  }
+
+  .deploy-second {
+    margin-top: -1rem;
+    padding-top: 1rem;
+  }
+
+  .server-apps > li {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 6rem;
+  }
+
+  .deploy-list {
+    overflow: hidden;
+  }
+
+  .deploy-caret {
+    margin-left: 0.12em;
+  }
+
+  .site-window {
+    background: var(--site-bar);
+    color: var(--site-ink);
+  }
+
+  .site-page {
+    background: var(--site-page);
+  }
+
+  .farm-shop {
+    --site-bar: light-dark(oklch(0.9 0.03 80), oklch(0.31 0.025 60));
+    --site-page: light-dark(oklch(0.985 0.006 80), oklch(0.215 0.015 60));
+    --site-ink: light-dark(oklch(0.27 0.03 50), oklch(0.93 0.02 80));
+  }
+
+  .farm-page[data-fresh] {
+    animation: farm-load 400ms ease-out;
+  }
+
+  .farm-name {
+    font-family: ui-serif, Georgia, "Noto Serif", "DejaVu Serif", serif;
+  }
+
+  .farm-products {
+    min-height: 13.5rem;
+  }
+
+  .farm-product {
+    height: 3.25rem;
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+    border-radius: 0.5rem;
+  }
+
+  .farm-product[data-new] {
+    background: light-dark(oklch(0.93 0.05 85), oklch(0.32 0.05 75));
+  }
+
+  .farm-add {
+    background: light-dark(oklch(0.45 0.13 32), oklch(0.72 0.12 40));
+    color: light-dark(oklch(0.99 0.01 80), oklch(0.2 0.03 50));
+  }
+
+  .farm-sauna {
+    --site-bar: oklch(0.42 0.045 155);
+    --site-page: oklch(0.3 0.035 155);
+    --site-ink: oklch(0.95 0.02 90);
+  }
+
+  .sauna-hour {
+    opacity: 0.55;
+    text-decoration: line-through;
+  }
+
+  .sauna-hour[data-free] {
+    background: oklch(0.83 0.11 75);
+    color: oklch(0.25 0.04 60);
+    opacity: 1;
+    text-decoration: none;
+  }
+
+  @media (width >= 48rem) {
+    .deploy-log {
+      flex-basis: 11.25rem;
+    }
+
+    .farm-products {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 3rem;
+      align-content: start;
+      min-height: 7rem;
+    }
+  }
+
+  @media (64rem <= width < 80rem) {
+    .farm-products {
+      column-gap: 2rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    h1.trail-title + div {
+      padding-left: calc(3.7 * clamp(2.25rem, 5vw, 5.25rem));
+    }
+
+    .farm-product {
+      height: 4.25rem;
+    }
+
+    .deploy-stage {
+      grid-template-columns: 5fr 7.4fr;
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+  }
+}
+
+/* Outside the layer, because these beat the utilities of the app's own components. */
+h1.trail-title + div p {
+  text-wrap: balance;
+}
+
+.trail .shadow-menu {
+  box-shadow: 0 1.5rem 3rem -1.5rem
+    light-dark(oklch(0.35 0.05 230 / 0.2), oklch(0.05 0.03 262 / 0.7));
+}
+
+.deploy-list > li {
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.deploy-list > li > :nth-child(3) {
+  grid-column: 3;
+  padding-top: 0.25rem;
+}
+
+.deploy-list > li > :nth-child(4) {
+  grid-column: 2 / -1;
+  justify-content: flex-start;
+}
+
+@media (width < 40rem) {
+  .deploy-list > li {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    padding-inline: 0.75rem;
+  }
+
+  .deploy-list > li > :nth-child(3) {
+    display: none;
+  }
+
+  .deploy-list > li > :nth-child(4) {
+    grid-column: 1 / -1;
+  }
+
+  .deploy-list > li > :nth-child(4) > button:first-of-type {
+    margin-left: auto;
+  }
+
+  .deploy-list > li > :nth-child(4) button {
+    padding-inline: 0.5rem;
+  }
+}
+
+@keyframes farm-load {
+  from {
+    opacity: 0;
+  }
+}

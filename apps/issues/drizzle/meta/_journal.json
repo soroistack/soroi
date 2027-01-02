@@ -43,6 +43,13 @@
       "when": 1798044730236,
       "tag": "0005_user_feedback",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798045560000,
+      "tag": "0006_issue_import",
+      "breakpoints": true
     }
   ]
 }

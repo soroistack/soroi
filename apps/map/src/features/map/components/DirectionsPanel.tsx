@@ -4,12 +4,14 @@ import { ArrowUpDown, X } from "lucide-react";
 import { ModeTabs } from "~/features/map/components/ModeTabs";
 import { ParkingPicker } from "~/features/map/components/ParkingPicker";
 import { RouteOption } from "~/features/map/components/RouteOption";
+import { RouteSkeleton } from "~/features/map/components/RouteSkeleton";
 import { RouteSteps } from "~/features/map/components/RouteSteps";
 import { StopField } from "~/features/map/components/StopField";
 import { TripTime } from "~/features/map/components/TripTime";
 import { joinStops, pointRef } from "~/features/map/map-url";
 import { useDirections } from "~/features/map/use-directions";
 import { useMapSearch } from "~/features/map/use-map-search";
+import { TripResults } from "~/features/transit/components/TripResults";
 
 export function DirectionsPanel({
   near,
@@ -47,6 +49,7 @@ export function DirectionsPanel({
           </button>
         </div>
         <ModeTabs
+          modes={["car", "transit", "bike", "foot"]}
           value={mode}
           onChange={(next) =>
             setSearch({ ...search, mode: next, r: undefined })
@@ -112,11 +115,18 @@ export function DirectionsPanel({
           <p className="text-fg-muted text-sm">
             Pick a start and a destination.
           </p>
-        ) : routes.isPending ? (
-          <p className="text-fg-muted text-sm">Finding routes…</p>
+        ) : (mode === "transit" ? directions.trips : routes).isPending ? (
+          <RouteSkeleton />
+        ) : directions.trip ? (
+          <TripResults
+            trips={directions.tripList}
+            selected={selected}
+            onSelect={(r) => setSearch({ ...search, r }, { replace: true })}
+          />
         ) : routes.data?.error || !route ? (
           <p className="text-danger text-sm">
-            {routes.data?.error ?? "No route between these places."}
+            {(mode === "transit" ? directions.trips : routes).data?.error ??
+              "No route between these places."}
           </p>
         ) : (
           <div className="flex flex-col gap-2">

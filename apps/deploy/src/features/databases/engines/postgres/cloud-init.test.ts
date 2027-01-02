@@ -4,34 +4,9 @@ import {
   MAX_USER_DATA_BYTES,
   renderCloudInit,
 } from "~/features/databases/engines/postgres/cloud-init";
-import {
-  parseS3Endpoint,
-  renderPgbackrestConfig,
-} from "~/features/databases/engines/postgres/pgbackrest";
 
 const SHA = "a".repeat(64);
-const SECRETS = {
-  s3: "s3-secret-xyz",
-  cipher: "cipher-pass-xyz",
-  token: "odb_bootstrap-token-value",
-};
-
-const pgbackrestConfig = renderPgbackrestConfig({
-  repo: {
-    endpoint: parseS3Endpoint("https://fsn1.your-objectstorage.com"),
-    region: "fsn1",
-    bucket: "dokkr-backups-fsn1",
-    path: "/db-1",
-    accessKey: "AK",
-    secretKey: SECRETS.s3,
-    cipherPass: SECRETS.cipher,
-    retention: { type: "time", days: 14 },
-  },
-  stanza: "main",
-  pgDataPath: "/var/lib/postgresql/17/main",
-  processMax: 1,
-  archiveAsync: true,
-});
+const TOKEN = "odb_bootstrap-token-value";
 
 function render(
   overrides: Partial<Parameters<typeof renderCloudInit>[0]> = {},
@@ -39,16 +14,14 @@ function render(
   return renderCloudInit({
     role: "database",
     baseUrl: "https://dokkr.dev",
-    bootstrapToken: SECRETS.token,
+    bootstrapToken: TOKEN,
     agentSha256: SHA,
     pgVersion: "17",
-    stanza: "main",
     server: { memoryGb: 4, cores: 2 },
     volumeId: 4242,
     privateNetworkCidr: "10.0.0.0/16",
     publicAccess: false,
     allowedCidrs: [],
-    pgbackrestConfig,
     ...overrides,
   });
 }
@@ -62,9 +35,7 @@ describe("renderCloudInit", () => {
     expect(userData.startsWith("#cloud-config\n")).toBe(true);
     expect(Buffer.byteLength(userData)).toBeLessThan(MAX_USER_DATA_BYTES);
     expect(userData).toContain("ssh_pwauth: false");
-    // Secrets never appear as plain text in the YAML.
-    for (const secret of Object.values(SECRETS))
-      expect(userData).not.toContain(secret);
+    expect(userData).not.toContain(TOKEN);
   });
 
   it("formats and mounts the Hetzner volume by UUID", () => {
@@ -78,18 +49,12 @@ describe("renderCloudInit", () => {
     );
   });
 
-  it("installs PGDG Postgres and pgBackRest and creates the cluster with checksums", () => {
+  it("installs PGDG Postgres and creates the cluster with checksums", () => {
     expect(setup).toContain(
       "/usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y",
     );
-    expect(setup).toContain("apt-get install -y -q postgresql-17 pgbackrest");
+    expect(setup).toContain("apt-get install -y -q postgresql-17\n");
     expect(setup).toContain("pg_createcluster 17 main -- --data-checksums");
-    expect(setup).toContain(
-      "runuser -u postgres -- pgbackrest --stanza=main stanza-create",
-    );
-    expect(setup).toContain(
-      "systemctl enable --now dokkr-backup-full.timer dokkr-backup-diff.timer",
-    );
   });
 
   it("hardens the server: no SSH, ufw with 5432 from the private range only, metadata guard", () => {
@@ -116,48 +81,24 @@ describe("renderCloudInit", () => {
       files.get("/etc/dokkr/agent.json")?.content ?? "{}",
     ) as Record<string, unknown>;
     expect(agent).toMatchObject({
-      bootstrapToken: SECRETS.token,
+      bootstrapToken: TOKEN,
       mode: "database",
       pgVersion: "17",
       volumeDevice: "/dev/disk/by-id/scsi-0HC_Volume_4242",
     });
     expect(files.get("/etc/dokkr/agent.json")?.permissions).toBe("0600");
-    expect(files.get("/etc/dokkr/pgbackrest.conf")?.permissions).toBe("0600");
     expect(setup.indexOf("step agent")).toBeLessThan(
       setup.indexOf("step packages"),
     );
   });
 
-  it("schedules weekly full and daily differential backups", () => {
-    expect(
-      files.get("/etc/systemd/system/dokkr-backup-full.timer")?.content,
-    ).toContain("OnCalendar=Sun");
-    expect(
-      files.get("/etc/systemd/system/dokkr-backup-diff.timer")?.content,
-    ).toContain("OnCalendar=Mon..Sat");
-    expect(
-      files.get("/etc/systemd/system/dokkr-backup@.service")?.content,
-    ).toContain("--type=%i backup");
-  });
-
-  it("restore servers create their stanza only after the restore", () => {
-    const restore =
-      decodeCloudInitFiles(render({ role: "restore" })).get(
-        "/usr/local/sbin/dokkr-setup",
-      )?.content ?? "";
-    expect(restore).not.toContain("stanza-create");
-    expect(restore).toContain("pg_createcluster");
-  });
-
-  it("test-restore workers get no volume, cluster or backup keys", () => {
+  it("test-restore workers get no volume and no cluster", () => {
     const worker = render({
       role: "test-restore",
       volumeId: null,
-      pgbackrestConfig: null,
       privateNetworkCidr: null,
     });
     const workerFiles = decodeCloudInitFiles(worker);
-    expect(workerFiles.has("/etc/dokkr/pgbackrest.conf")).toBe(false);
     const workerSetup =
       workerFiles.get("/usr/local/sbin/dokkr-setup")?.content ?? "";
     expect(workerSetup).not.toContain("pg_createcluster");
@@ -170,7 +111,7 @@ describe("renderCloudInit", () => {
   it("refuses inputs that could break the script", () => {
     expect(() => render({ agentSha256: "not-a-sha" })).toThrow();
     expect(() => render({ pgVersion: "17; reboot" })).toThrow();
-    expect(() => render({ pgbackrestConfig: null })).toThrow();
+    expect(() => render({ volumeId: null })).toThrow();
     const quoted = decodeCloudInitFiles(
       render({ baseUrl: "https://x.test/'$(reboot)'" }),
     ).get("/usr/local/sbin/dokkr-setup")?.content;

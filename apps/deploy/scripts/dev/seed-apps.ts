@@ -549,12 +549,6 @@ async function main() {
     port: 5432,
     adminRole: "app_admin",
     defaultDatabase: "app",
-    encryptedBackupCipherPass: secrets.encrypt(
-      randomBytes(32).toString("base64url"),
-    ),
-    backupBucket: "dokkr-dev-fsn1",
-    backupRepoPath: `/${DATABASE}`,
-    backupRetentionDays: 14,
     lastHeartbeatAt: null,
     createdAt: new Date(now.getTime() - 9 * 24 * HOUR),
   });

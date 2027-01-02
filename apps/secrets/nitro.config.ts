@@ -1,6 +1,6 @@
 import { defineConfig } from "nitro";
 
-import { SECURITY_HEADERS } from "../../packages/suite/src/security-headers";
+import { SECRETS_HEADERS } from "./src/platform/headers";
 
 export default defineConfig({
   scanDirs: ["."],
@@ -8,5 +8,5 @@ export default defineConfig({
     "./server-plugins/security-headers.ts",
     "./server-plugins/errors.ts",
   ],
-  routeRules: { "/**": { headers: SECURITY_HEADERS } },
+  routeRules: { "/**": { headers: SECRETS_HEADERS } },
 });

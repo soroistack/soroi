@@ -35,7 +35,6 @@ import {
   pollRequestSchema,
   resultRequestSchema,
 } from "~/features/databases/agent-protocol";
-import { postgresEngine } from "~/features/databases/engines/postgres/postgres-engine";
 import {
   claimCommands,
   hasPendingCommands,
@@ -43,7 +42,7 @@ import {
   recordCommandResult,
 } from "~/features/databases/server/agent-commands";
 import { createRateLimiter } from "~/features/databases/server/agent-rate-limit";
-import { syncBackups } from "~/features/databases/server/database-records";
+import { recordBackupResult } from "~/features/databases/server/database-backups";
 import {
   DatabaseRestore,
   DatabaseTestRestore,
@@ -292,10 +291,6 @@ export function createAgentApi(deps: AgentApiDeps) {
       .set(patch)
       .where(eq(ManagedDatabase.id, database.id));
     if (event) await recordDatabaseEvent(db, database, event, eventDetails);
-    if (metrics?.backup.info) {
-      const timeline = postgresEngine.parseBackupInfo(metrics.backup.info);
-      if (timeline) await syncBackups(db, database.id, timeline, now);
-    }
   }
 
   async function heartbeatWorker(
@@ -316,7 +311,7 @@ export function createAgentApi(deps: AgentApiDeps) {
     if (request.setup.state === "failed") {
       await finishTestRestore(db, {
         testRestoreId: testRestore.id,
-        checks: null,
+        counts: null,
         error: `Worker setup failed at step "${request.setup.step}".`,
         now,
       });
@@ -427,7 +422,7 @@ export function createAgentApi(deps: AgentApiDeps) {
         await deps.appDeps(),
       );
     } else {
-      await applyResult(db, identity, row.type, parsed.data, now);
+      await applyResult(db, identity, row, parsed.data, now);
     }
     return { status: 200, body: { ok: true } };
   }
@@ -479,18 +474,18 @@ export function createAgentApi(deps: AgentApiDeps) {
 async function applyResult(
   db: DbOrTx,
   identity: AgentIdentity,
-  type: string,
+  command: { id: string; type: string },
   result: ResultRequest,
   now: Date,
 ) {
   if (identity.kind === "host") return;
   if (identity.kind === "test-restore") {
-    if (type !== "testRestore") return;
+    if (command.type !== "testRestore") return;
     await finishTestRestore(db, {
       testRestoreId: identity.testRestore.id,
-      checks:
+      counts:
         result.ok && result.output.kind === "testRestore"
-          ? result.output.checks
+          ? result.output
           : null,
       error: result.ok ? null : (result.error ?? "The test restore failed."),
       now,
@@ -498,14 +493,15 @@ async function applyResult(
     return;
   }
   const { database } = identity;
-  if (type !== "restore") return;
-  const restoredBackup =
-    result.output.kind === "restore" ? result.output.restoredBackup : null;
+  if (command.type === "backupNow") {
+    await recordBackupResult(db, { commandId: command.id, result, now });
+    return;
+  }
+  if (command.type !== "restore") return;
   await db
     .update(DatabaseRestore)
     .set({
       status: result.ok ? "done" : "failed",
-      restoredBackup,
       error: result.ok ? null : result.error,
       finishedAt: now,
     })
@@ -526,10 +522,7 @@ async function applyResult(
     db,
     database,
     result.ok ? "database.available" : "database.failed",
-    {
-      restore: true,
-      restoredBackup,
-    },
+    { restore: true },
   );
 }
 
