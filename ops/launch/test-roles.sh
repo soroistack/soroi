@@ -9,7 +9,7 @@ work=$(mktemp -d)
 db=soroi_launch_test
 own=soroi_launch_own
 gitdb=soroi_launch_git
-roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_posts soroi_calendar soroi_docs soroi_files soroi_pdf soroi_sheets soroi_photos soroi_split soroi_map soroi_time soroi_chat soroi_support soroi_mail soroi_send soroi_apis soroi_meet soroi_analytics soroi_monitor soroi_git soroi_deploy soroi_owner_test soroi_stranger_test"
+roles="soroi_notes soroi_issues soroi_translate soroi_design soroi_secrets soroi_posts soroi_calendar soroi_docs soroi_files soroi_pdf soroi_sheets soroi_photos soroi_split soroi_map soroi_time soroi_chat soroi_ads soroi_support soroi_mail soroi_send soroi_apis soroi_meet soroi_analytics soroi_monitor soroi_git soroi_deploy soroi_owner_test soroi_stranger_test"
 pids=()
 cleanup() {
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
@@ -33,11 +33,11 @@ done
 echo "Building in $work"
 tar -C "$src" --exclude=.git --exclude=.claude --exclude=node_modules --exclude=.output --exclude=dist \
   --exclude=target --exclude='.env*' --exclude=.data --exclude=.pgdata --exclude=.nitro --exclude=.tanstack \
-  -cf - packages apps/{account,notes,issues,site,translate,design,secrets,posts,calendar,docs,files,pdf,sheets,photos,split,map,time,chat,support,mail,send,apis,meet,analytics,monitor,git} | tar -C "$work" -xf -
+  -cf - packages apps/{account,notes,issues,site,translate,design,secrets,posts,calendar,docs,files,pdf,sheets,photos,split,map,time,chat,ads,support,mail,send,apis,meet,analytics,monitor,git} | tar -C "$work" -xf -
 export CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 VITE_APP_ENV=production VITE_SOROI_DOMAIN=soroi.dev
 (cd "$work/packages/auth" && bun install --frozen-lockfile >/dev/null && bun run --filter @soroi/auth build >/dev/null)
 for p in suite ui; do (cd "$work/packages/$p" && pnpm install --frozen-lockfile --prefer-offline >/dev/null); done
-for app in account notes issues site translate design secrets posts calendar docs files pdf sheets photos split map time chat support mail send apis meet analytics monitor; do
+for app in account notes issues site translate design secrets posts calendar docs files pdf sheets photos split map time chat ads support mail send apis meet analytics monitor; do
   (
     cd "$work/apps/$app"
     pnpm install --frozen-lockfile --prefer-offline >/dev/null
@@ -126,7 +126,7 @@ psql -d "$db" -qc "grant connect on database $db to soroi_stranger_test"
 (cd "$work/run/notes" && POSTGRES_URL=postgres://soroi_notes@localhost:5432/$db node .output/release.cjs)
 (cd "$work/run/calendar" && POSTGRES_URL=postgres://soroi_calendar@localhost:5432/$db node .output/release.cjs)
 (cd "$work/run/issues" && DATABASE_URL=postgres://soroi_issues@localhost:5432/$db node .output/release.cjs)
-for app in translate design secrets posts files pdf docs sheets photos split map time chat support mail send apis monitor; do
+for app in translate design secrets posts files pdf docs sheets photos split map time chat ads support mail send apis monitor; do
   (cd "$work/run/$app" && POSTGRES_URL=postgres://soroi_$app@localhost:5432/$db node .output/release.cjs)
 done
 (cd "$work/run/analytics" && DATABASE_URL=postgres://soroi_owner_test@localhost:5432/$own node .output/release.mjs)
@@ -146,6 +146,7 @@ start split 4161 soroi_split POSTGRES_URL
 start map 4176 soroi_map POSTGRES_URL TRAFFIC_FEEDS=off
 start time 4133 soroi_time POSTGRES_URL
 start chat 4205 soroi_chat POSTGRES_URL FILES_DIR="$work/run/chat/data/files"
+start ads 4215 soroi_ads POSTGRES_URL
 start support 4220 soroi_support POSTGRES_URL
 start mail 4285 soroi_mail POSTGRES_URL FILES_DIR="$work/run/mail/data/files"
 start send 4255 soroi_send POSTGRES_URL
@@ -181,10 +182,11 @@ SQL
 for name in __Secure-soroi soroi __Secure-soroi_session soroi_session; do jar="${jar:-}$name=$token; "; done
 check "account home signed in" 200 "$(code http://127.0.0.1:4175/ "$jar")"
 check "account people page" 200 "$(code http://127.0.0.1:4175/people "$jar")"
-for app in notes:4170 issues:4117 translate:4155 design:4195 secrets:4186 posts:4130 calendar:4131 docs:4145 files:4225 pdf:4245 sheets:4132 photos:4140 split:4161 time:4133 chat:4205 support:4220 mail:4285 send:4255 apis:4265 analytics:4114 monitor:4160 git:4105; do
+for app in notes:4170 issues:4117 translate:4155 design:4195 secrets:4186 posts:4130 calendar:4131 docs:4145 files:4225 pdf:4245 sheets:4132 photos:4140 split:4161 time:4133 chat:4205 ads:4215 support:4220 mail:4285 send:4255 apis:4265 analytics:4114 monitor:4160 git:4105; do
   name=${app%%:*}
   check "$name signed out shows its landing page" 200 "$(curl -s -o "$work/$name.landing.html" -w '%{http_code}' "http://127.0.0.1:${app##*:}/")"
-  check "$name landing is canonical" yes "$(grep -q "rel=\"canonical\" href=\"https://$name.soroi.dev/\"" "$work/$name.landing.html" && echo yes || echo no)"
+  host=$name; [ "$name" = ads ] && host=campaigns
+  check "$name landing is canonical" yes "$(grep -q "rel=\"canonical\" href=\"https://$host.soroi.dev/\"" "$work/$name.landing.html" && echo yes || echo no)"
 done
 # Map is public: no landing page, the map itself for everyone.
 check "map signed out shows the map" 200 "$(code http://127.0.0.1:4176/)"
@@ -194,7 +196,7 @@ check "notes signed in" 200 "$(curl -sL -o "$work/notes.html" -w '%{http_code}' 
 check "issues signed in" 200 "$(curl -sL -o "$work/issues.html" -w '%{http_code}' -H "cookie: $jar" http://127.0.0.1:4117/)"
 check "notes shows the workspace" yes "$(grep -q Acme "$work/notes.html" && echo yes || echo no)"
 check "issues shows the workspace" yes "$(grep -q Acme "$work/issues.html" && echo yes || echo no)"
-for app in translate:4155 design:4195 secrets:4186 posts:4130 calendar:4131 docs:4145 files:4225 pdf:4245 sheets:4132 photos:4140 split:4161 time:4133 chat:4205 support:4220 mail:4285 send:4255 apis:4265 analytics:4114 monitor:4160 git:4105; do
+for app in translate:4155 design:4195 secrets:4186 posts:4130 calendar:4131 docs:4145 files:4225 pdf:4245 sheets:4132 photos:4140 split:4161 time:4133 chat:4205 ads:4215 support:4220 mail:4285 send:4255 apis:4265 analytics:4114 monitor:4160 git:4105; do
   name=${app%%:*}
   check "$name signed in" 200 "$(curl -sL -o "$work/$name.html" -w '%{http_code}' -H "cookie: $jar" "http://127.0.0.1:${app##*:}/")"
   check "$name shows the workspace" yes "$(grep -q Acme "$work/$name.html" && echo yes || echo no)"
@@ -278,6 +280,9 @@ denied "chat reading support" soroi_chat "select * from support.message"
 denied "support reading mail" soroi_support "select * from mail.message"
 denied "notes reading mail" soroi_notes "select * from mail.mailbox"
 denied "mail reading notes" soroi_mail "select * from notes.page"
+denied "ads reading notes" soroi_ads "select * from notes.page"
+denied "ads reading post designs" soroi_ads "select * from posts.design"
+denied "posts reading ads" soroi_posts "select * from ads.ad_account"
 denied "send reading API projects" soroi_send "select * from apis.project"
 denied "send reading support" soroi_send "select * from support.message"
 denied "support reading API keys of send" soroi_support "select * from send.api_key"

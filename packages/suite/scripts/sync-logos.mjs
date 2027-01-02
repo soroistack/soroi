@@ -19,6 +19,7 @@ const targets = {
   posts: "apps/posts/public/favicon.svg",
   map: "apps/map/public/favicon.svg",
   chat: "apps/chat/public/favicon.svg",
+  ads: "apps/ads/public/favicon.svg",
   support: "apps/support/public/favicon.svg",
   mail: "apps/mail/public/favicon.svg",
   send: "apps/send/public/favicon.svg",

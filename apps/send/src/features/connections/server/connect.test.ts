@@ -40,7 +40,7 @@ function request(app: "send" | "campaigns", body?: unknown) {
 }
 
 const hook = {
-  url: "http://campaigns.soroi.localhost/api/send/events/1",
+  url: "http://newsletters.soroi.localhost/api/send/events/1",
   events: ["delivered", "bounced"],
 };
 

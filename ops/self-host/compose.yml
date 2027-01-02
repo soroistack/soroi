@@ -288,6 +288,15 @@ services:
     volumes:
       - mail:/data
 
+  ads:
+    <<: *app
+    image: ghcr.io/soroistack/ads:${SOROI_VERSION:-main}
+    profiles: [ads]
+    environment:
+      <<: *env
+      BASE_URL: https://campaigns.${SOROI_DOMAIN}
+      POSTGRES_URL: postgres://soroi_ads:${SOROI_DB_PASSWORD}@postgres:5432/soroi
+
   send:
     <<: *app
     image: ghcr.io/soroistack/send:${SOROI_VERSION:-main}

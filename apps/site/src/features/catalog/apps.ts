@@ -249,6 +249,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.76 0.11 35)",
   },
   {
+    id: "ads",
+    status: statusOf("ads"),
+    name: "Soroi Ads",
+    job: "Google and Meta ads",
+    summary:
+      "Every Google and Meta campaign in one table, with the month's budget in view. Your agent proposes changes, and you approve them.",
+    logo: appLogos.ads,
+    accent: "oklch(0.74 0.14 158)",
+  },
+  {
     id: "mail",
     status: statusOf("mail"),
     name: "Mail",

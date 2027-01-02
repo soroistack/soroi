@@ -60,10 +60,10 @@ it("fills in the address, the link and the preview line", () => {
   const html = mailFor(prepareMail(mail("<td>Hello</td>")), {
     previewText: "Peach & jasmine",
     postalAddress: "Telliskivi 60a <Tallinn>",
-    unsubscribeUrl: "https://campaigns.soroi.dev/u/1",
+    unsubscribeUrl: "https://newsletters.soroi.dev/u/1",
   });
   expect(html).toContain("Peach &amp; jasmine</div><table>");
   expect(html).toContain("Telliskivi 60a &lt;Tallinn&gt;");
-  expect(html).toContain('href="https://campaigns.soroi.dev/u/1"');
+  expect(html).toContain('href="https://newsletters.soroi.dev/u/1"');
   expect(html).not.toContain("data-text");
 });

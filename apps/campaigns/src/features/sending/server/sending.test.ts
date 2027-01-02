@@ -130,7 +130,7 @@ function sendEvent(
     .update(`msg_1.${timestamp}.${body}`)
     .digest("base64");
   return handleSendEvent(
-    new Request("http://campaigns.soroi.localhost/api/send/events", {
+    new Request("http://newsletters.soroi.localhost/api/send/events", {
       method: "POST",
       body,
       headers: {

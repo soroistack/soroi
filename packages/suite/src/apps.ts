@@ -20,6 +20,7 @@ export type SuiteAppId =
   | "map"
   | "time"
   | "chat"
+  | "ads"
   | "support"
   | "mail"
   | "send"
@@ -116,10 +117,12 @@ export const suiteApps: SuiteApp[] = [
   { id: "map", name: "Map", job: "Maps, routes and live traffic", subdomain: "map", devPort: 3175, accountDatabase: "tenant" },
   { id: "time", name: "Time", job: "Time tracking", subdomain: "time", devPort: 3165, accountDatabase: "tenant" },
   { id: "chat", name: "Chat", job: "Team chat", subdomain: "chat", devPort: 3205, accountDatabase: "tenant" },
+  // Ad blockers stop every script and style from a host that starts with "ads.".
+  { id: "ads", name: "Ads", job: "Google and Meta ads and budgets", subdomain: "campaigns", devPort: 3215, accountDatabase: "tenant" },
   { id: "support", name: "Support", job: "Customer questions", subdomain: "support", devPort: 3220, accountDatabase: "tenant" },
   { id: "mail", name: "Mail", job: "Your Gmail, in Soroi", subdomain: "mail", devPort: 3285, accountDatabase: "tenant" },
   { id: "send", name: "Send", job: "E-mail from your apps", subdomain: "send", devPort: 3255, accountDatabase: "tenant" },
-  { id: "campaigns", name: "Campaigns", job: "Newsletters", subdomain: "campaigns", devPort: 3295, accountDatabase: "tenant" },
+  { id: "campaigns", name: "Campaigns", job: "Newsletters", subdomain: "newsletters", devPort: 3295, accountDatabase: "tenant" },
   { id: "apis", name: "APIs", job: "API docs for your team and the public", subdomain: "apis", devPort: 3265, accountDatabase: "tenant" },
   { id: "meet", name: "Meet", job: "Video meetings", subdomain: "meet", devPort: 3235, accountDatabase: "tenant" },
   { id: "account", name: "Account", job: "Profile, workspaces and sessions", subdomain: "account", devPort: 3075 },

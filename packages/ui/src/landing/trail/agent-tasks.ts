@@ -10,6 +10,16 @@ export type AgentTask = {
 };
 
 export const agentTasks: Record<LandingAppId, AgentTask> = {
+  ads: {
+    can: "it can read every campaign and propose a change, and nothing runs until you approve it.",
+    ask: "Which ads bring the most bookings? Give them more money.",
+    calls: [
+      { app: "ads", tool: "list_campaigns", did: "Spring service, €7.77 a booking" },
+      { app: "ads", tool: "propose_budget", did: "€24 a day, waits for you" },
+      { app: "chat", tool: "post_message", did: "Told the shop" },
+    ],
+    answer: "Spring service does best. Approve the new budget in Ads.",
+  },
   analytics: {
     can: "it can add a site to Analytics and tell you who sent the visitors.",
     ask: "The sauna site got busy this week. Find out why and do more of it.",

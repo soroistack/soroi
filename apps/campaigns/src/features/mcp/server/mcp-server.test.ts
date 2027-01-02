@@ -53,7 +53,7 @@ async function rpc(
     clientName: "Claude Code",
   });
   const response = await handleMcpRequest(
-    new Request("http://campaigns.soroi.localhost/mcp", {
+    new Request("http://newsletters.soroi.localhost/mcp", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,

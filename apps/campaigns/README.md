@@ -1,6 +1,6 @@
 # Soroi Campaigns
 
-Newsletters for marketing teams: the person's own agent designs the mail over MCP, people change its words in the app, and then send a test, send now or send later. Contacts have consent and tags and come in from CSV. Sends through Soroi Send. Runs at campaigns.soroi.dev.
+Newsletters for marketing teams: the person's own agent designs the mail over MCP, people change its words in the app, and then send a test, send now or send later. Contacts have consent and tags and come in from CSV. Sends through Soroi Send. Runs at newsletters.soroi.dev.
 
 ## Local
 
@@ -11,7 +11,7 @@ cp .env.example .env   # set AUTH_SECRET to the suite's local secret
 pnpm install
 pnpm db:migrate
 SEED_WORKSPACE="My workspace" pnpm seed
-pnpm dev               # http://campaigns.soroi.localhost:3295
+pnpm dev               # http://newsletters.soroi.localhost:3295
 ```
 
 Saving the sender in Settings connects the app to Send. The seed does the same, so Send must be running.

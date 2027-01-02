@@ -36,6 +36,7 @@ const errorsDsns: Partial<Record<TelemetryAppId, string>> = {
   posts: "https://830e41fe24f9de83523b3e0a48213fe5@monitor.soroi.dev/soroi-posts",
   chat: "https://3f6d4e2d18352d4435d74eb30d0c0c06@monitor.soroi.dev/soroi-chat",
   files: "https://70103477fbcb56881f2b558c3b125664@monitor.soroi.dev/soroi-files",
+  ads: "https://f02ceebdb2a37888219a58f70ab82885@monitor.soroi.dev/soroi-ads",
 };
 
 // Soroi project keys (public, Errors + Analytics) of the Kaarel workspace. Apps with a key report
