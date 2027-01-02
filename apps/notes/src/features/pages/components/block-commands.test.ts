@@ -7,7 +7,7 @@ function ids(query: string) {
 
 describe("findBlockCommands", () => {
   test("an empty query lists every command", () => {
-    expect(ids("")).toHaveLength(10);
+    expect(ids("")).toHaveLength(11);
   });
 
   test("matches labels and words by their start", () => {

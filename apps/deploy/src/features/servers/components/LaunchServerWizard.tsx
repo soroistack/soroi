@@ -25,6 +25,7 @@ import { VolumePicker } from "~/features/servers/components/VolumePicker";
 import { WizardStep } from "~/features/servers/components/WizardStep";
 import { serverNameSchema } from "~/features/servers/servers";
 import { STOCK_CHECK_MINUTES } from "~/features/servers/stock-wait";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { ConfirmDialog } from "~/ui/ConfirmDialog";
 import { Field } from "~/ui/Field";
@@ -41,6 +42,7 @@ function isLocationCode(code: string): code is LocationCode {
 
 export function LaunchServerWizard() {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { data: options } = useSuspenseQuery(
@@ -188,15 +190,17 @@ export function LaunchServerWizard() {
     ? "Pick a location."
     : !type || !price || !(type.availableIn.includes(location) || queued)
       ? `Pick a server type that is available in ${city}.`
-      : !imageVersion
-        ? `No Ubuntu image is available for ${type.name.toUpperCase()}.`
-        : sshKeyIds.length === 0
-          ? "Add or pick an SSH key."
-          : !network.publicIpv4 && !network.publicIpv6 && !privateNetwork
-            ? "Turn on IPv4 or IPv6, or pick a private network, so you can reach the server."
-            : !nameCheck.success
-              ? (nameCheck.error.issues[0]?.message ?? "Check the name.")
-              : null;
+      : queued && !canManage
+        ? "Only owners and admins can queue a launch. Pick a size that is in stock."
+        : !imageVersion
+          ? `No Ubuntu image is available for ${type.name.toUpperCase()}.`
+          : sshKeyIds.length === 0
+            ? "Add or pick an SSH key."
+            : !network.publicIpv4 && !network.publicIpv6 && !privateNetwork
+              ? "Turn on IPv4 or IPv6, or pick a private network, so you can reach the server."
+              : !nameCheck.success
+                ? (nameCheck.error.issues[0]?.message ?? "Check the name.")
+                : null;
 
   const flow = usePlannedChange(trpc.servers, {
     onExecuted: ({ plan, result }) => {

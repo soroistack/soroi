@@ -1,11 +1,11 @@
 import type { LandingAppId } from "./landing-content";
-import type { LandingShots } from "./landing-shot";
+import type { LandingShot } from "./landing-shot";
 import { appUrl, suiteApp } from "@soroi/suite";
 
 import { landingContent } from "./landing-content";
 
 /** The route head of the landing page. Link previews need absolute URLs. */
-export function landingHead(app: LandingAppId, domain: string, shots: Pick<LandingShots, "main">) {
+export function landingHead(app: LandingAppId, domain: string, shots: { main: LandingShot }) {
   const { title, description } = landingContent[app];
   const name = `Soroi ${suiteApp(app).name}`;
   const url = appUrl(app, domain);

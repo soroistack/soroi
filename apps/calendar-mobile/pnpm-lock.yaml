@@ -17,6 +17,9 @@ importers:
       '@react-native-community/datetimepicker':
         specifier: 9.2.1
         version: 9.2.1(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.1(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
+      '@soroi/phone-report':
+        specifier: link:../../packages/phone-report
+        version: link:../../packages/phone-report
       '@tanstack/react-query':
         specifier: ^5.108.4
         version: 5.108.4(@types/react@19.3.3)(react@19.3.0)

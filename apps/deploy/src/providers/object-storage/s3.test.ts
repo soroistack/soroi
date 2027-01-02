@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  createS3Client,
-  presignUrl,
-  signRequest,
-} from "~/providers/object-storage/s3";
+import { presignUrl, signRequest } from "~/providers/object-storage/s3";
 
 const config = {
   endpoint: "https://fsn1.your-objectstorage.com",
@@ -66,12 +62,6 @@ describe("signRequest", () => {
         { method: "DELETE", bucket: "b", key: "k", now },
       ).headers.authorization,
     ).not.toBe(signed.headers.authorization);
-  });
-
-  it("never deletes outside a directory prefix", async () => {
-    const client = createS3Client(config);
-    await expect(client.deletePrefix("b", "")).rejects.toThrow();
-    await expect(client.deletePrefix("b", "db")).rejects.toThrow();
   });
 });
 

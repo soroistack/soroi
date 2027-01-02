@@ -35,6 +35,7 @@ export function FormLayer({
               key={annotation.id}
               text={annotation.contentsObj.str}
               box={boxOf(viewport, annotation.rect)}
+              pageWidth={viewport.width}
             />
           );
         if (

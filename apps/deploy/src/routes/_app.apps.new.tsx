@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 import { initialNewApp } from "~/features/apps/components/new-app-form";
 import { NewApp } from "~/features/apps/components/NewApp";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { useTRPC } from "~/platform/trpc-client";
 import { PageHeader } from "~/ui/PageHeader";
 
@@ -68,18 +69,20 @@ function RouteComponent() {
             : "Pick a repo and a server. Soroi Deploy builds it, gives it HTTPS and deploys every push."
         }
       />
-      <NewApp
-        initial={initialNewApp({
-          serverId,
-          appServerIds: stack.servers
-            .filter(
-              (server) =>
-                server.appServer && server.appServer.status !== "failed",
-            )
-            .map((server) => server.id),
-          from: fromDetail,
-        })}
-      />
+      <ManagersOnly note="Only owners and admins can add apps. You can deploy, restart and roll back the apps that are here.">
+        <NewApp
+          initial={initialNewApp({
+            serverId,
+            appServerIds: stack.servers
+              .filter(
+                (server) =>
+                  server.appServer && server.appServer.status !== "failed",
+              )
+              .map((server) => server.id),
+            from: fromDetail,
+          })}
+        />
+      </ManagersOnly>
     </main>
   );
 }

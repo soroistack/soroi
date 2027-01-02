@@ -34,6 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Sidebar />
         <div
           id="main"
+          data-private
           className="flex min-w-0 flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0"
         >
           <RouteTransition>{children}</RouteTransition>

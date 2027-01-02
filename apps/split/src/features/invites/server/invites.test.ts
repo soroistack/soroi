@@ -2,13 +2,21 @@ import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getGroup } from "~/features/entries/server/service";
-import { createGroup, removePerson } from "~/features/groups/server/service";
+import {
+  createGroup,
+  removePerson,
+  updatePerson,
+} from "~/features/groups/server/service";
 import {
   claimInvites,
   invitePerson,
+  joinGroup,
   nameFromEmail,
   resendInvite,
 } from "~/features/invites/server/service";
+import { peopleKnownTo } from "~/features/members/server/members";
+import { detailsFor, saveMethod } from "~/features/payments/server/service";
+import { pull } from "~/features/sync/server/pull";
 import { db, pool } from "~/platform/db";
 
 const workspaceId = randomUUID();
@@ -48,6 +56,12 @@ afterAll(async () => {
   await db.execute(
     sql`delete from split.group where created_by = ${owner.userId}`,
   );
+  await db.execute(
+    sql`delete from split.payment_method where user_id = ${member.userId}`,
+  );
+  await db.execute(
+    sql`delete from split.payment_log where user_id = ${member.userId}`,
+  );
   await db.execute(sql`delete from auth.workspaces where id = ${workspaceId}`);
   await db.execute(
     sql`delete from auth.users where email in (${ownerEmail}, ${memberEmail}, ${friendEmail}, ${unverifiedEmail})`,
@@ -70,24 +84,55 @@ describe("invites by e-mail", () => {
     expect(nameFromEmail("jaan@example.com")).toBe("Jaan");
   });
 
-  it("links an account with the e-mail at once, without an invite", async () => {
+  it("hides an account and its payment details until the person joins", async () => {
     const groupId = await emptyGroup();
+    await saveMethod(db, member, { kind: "paypal", value: "secretmember" });
     const made = await invitePerson(db, owner, groupId, {
       email: memberEmail.toUpperCase(),
     });
-    expect(made.invite).toBe("linked");
-    const group = await getGroup(db, owner, groupId);
-    expect(group.people.find((item) => item.id === made.id)).toMatchObject({
-      userId: member.userId,
-      email: null,
+    expect(made.invite).toBe("sent");
+    await claimInvites(db, member, { email: memberEmail, emailVerified: true });
+    await updatePerson(db, owner, made.id, { userId: null });
+
+    const before = await getGroup(db, owner, groupId);
+    expect(before.people.find((item) => item.id === made.id)).toMatchObject({
+      userId: null,
+      email: memberEmail,
+      payTo: [],
     });
     expect(
-      (await getGroup(db, member, groupId)).people.some((item) => item.isYou),
-    ).toBe(true);
+      (await pull(db, owner)).people.find((item) => item.id === made.id),
+    ).toMatchObject({ userId: null });
+    expect(await detailsFor(db, owner, groupId, made.id)).toMatchObject({
+      status: "invited",
+      methods: [],
+    });
+    expect(
+      (await peopleKnownTo(db, owner.userId)).map((item) => item.userId),
+    ).not.toContain(member.userId);
+
+    expect((await getGroup(db, member, groupId)).askToJoin).toBe(true);
+    await joinGroup(db, member, groupId);
+    expect((await getGroup(db, member, groupId)).askToJoin).toBe(false);
+    expect(await detailsFor(db, owner, groupId, made.id)).toMatchObject({
+      status: "ready",
+      methods: [{ value: "secretmember" }],
+    });
 
     // Removing the person takes the group away from them.
     await removePerson(db, owner, made.id);
     await expect(getGroup(db, member, groupId)).rejects.toThrow(/not found/);
+  });
+
+  it("stops after five invites to one e-mail in a day", async () => {
+    const groupId = await emptyGroup();
+    const made = await invitePerson(db, owner, groupId, {
+      email: `flood-${tag}@soroi.test`,
+    });
+    for (let sent = 1; sent < 5; sent++) await resendInvite(db, owner, made.id);
+    await expect(resendInvite(db, owner, made.id)).rejects.toThrow(
+      /many invites today/,
+    );
   });
 
   it("invites a new person, who is linked once they join", async () => {
@@ -121,8 +166,58 @@ describe("invites by e-mail", () => {
       email: null,
       isYou: true,
     });
+    await joinGroup(db, friend, groupId);
     await expect(resendInvite(db, owner, made.id)).rejects.toThrow(
       /no invite waiting/,
+    );
+  });
+
+  it("links an invite to an extra e-mail of the account", async () => {
+    const groupId = await emptyGroup();
+    const extra = `extra-${tag}@soroi.test`;
+    const made = await invitePerson(db, owner, groupId, { email: extra });
+    expect(made.invite).toBe("sent");
+    await db.execute(
+      sql`insert into auth.user_emails (email, user_id) values (${extra}, ${member.userId})`,
+    );
+    await claimInvites(db, member, { email: memberEmail, emailVerified: true });
+    const group = await getGroup(db, member, groupId);
+    expect(group.people.find((item) => item.id === made.id)).toMatchObject({
+      userId: member.userId,
+      isYou: true,
+    });
+  });
+
+  it("finds an account by its extra e-mail, so nobody is in a group twice", async () => {
+    const groupId = await emptyGroup();
+    const extra = `second-${tag}@soroi.test`;
+    await db.execute(
+      sql`insert into auth.user_emails (email, user_id) values (${extra}, ${member.userId})`,
+    );
+    await invitePerson(db, owner, groupId, { email: memberEmail });
+    await claimInvites(db, member, { email: memberEmail, emailVerified: true });
+    await joinGroup(db, member, groupId);
+    await expect(
+      invitePerson(db, owner, groupId, { email: extra }),
+    ).rejects.toThrow();
+    expect((await getGroup(db, owner, groupId)).people).toHaveLength(2);
+  });
+
+  it("shows colleagues the e-mail a person picked for the workspace", async () => {
+    const colleague = { userId: randomUUID() };
+    const work = `colleague-work-${tag}@soroi.test`;
+    await addUser(colleague, unverifiedEmail, "member");
+    await db.execute(
+      sql`update auth.members set email = ${work} where user_id = ${colleague.userId}`,
+    );
+    const shown = async (viewerId: string) =>
+      (await peopleKnownTo(db, viewerId)).find(
+        (item) => item.userId === colleague.userId,
+      )?.email;
+    expect(await shown(owner.userId)).toBe(work);
+    expect(await shown(colleague.userId)).toBe(unverifiedEmail);
+    await db.execute(
+      sql`delete from auth.users where id = ${colleague.userId}`,
     );
   });
 

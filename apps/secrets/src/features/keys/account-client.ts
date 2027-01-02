@@ -1,7 +1,12 @@
+import type { PulledVault } from "~/features/items/vault-types";
 import {
+  accountRecipient,
   deriveRecoveryKey,
   formatKeyText,
   fromB64url,
+  inboxKemSeed,
+  isHybrid,
+  kemPublicOf,
   newAccountKeys,
   newKey,
   newKeypair,
@@ -14,11 +19,14 @@ import {
   sealKeyset,
   sealRecoveryKeyset,
   sealVaultKeyFor,
+  signKemBundle,
   signKeyBundle,
   toB64url,
   unlockKey,
   type AccountKeys,
+  type Recipient,
 } from "@soroi/secrets-crypto";
+import { openVault } from "~/features/keys/vault-keys";
 import { trpcClient } from "~/platform/trpc-client";
 
 export interface StoredAccount {
@@ -56,6 +64,8 @@ export async function createAccount(input: {
     encPublic: toB64url(keys.encPublic),
     sigPublic: toB64url(keys.sigPublic),
     keyBundleSig: signKeyBundle(keys, input.accountId),
+    kemPublic: toB64url(accountRecipient(keys).kemPublic),
+    kemSig: signKemBundle(keys, input.accountId),
     keyset: sealKeyset(auk, keys, input.accountId),
     recoveryKeyset: sealRecoveryKeyset(
       deriveRecoveryKey(recoveryCode, input.accountId),
@@ -132,6 +142,47 @@ export async function recoverAccount(input: {
   };
 }
 
+// Before the ML-KEM key is on the server, another device of this person may not know `s2.` boxes.
+export async function myRecipient(keys: AccountKeys): Promise<Recipient> {
+  const account = await trpcClient.e2e.account.get.query();
+  return account?.kemPublic
+    ? accountRecipient(keys)
+    : { publicKey: keys.encPublic };
+}
+
+// Vaults from before ML-KEM: seals this person's copies of the vault keys again, with it.
+export async function upgradeToKem(
+  accountId: string,
+  keys: AccountKeys,
+  pull: () => Promise<{ vaults: PulledVault[] }>,
+) {
+  const account = await trpcClient.e2e.account.get.query();
+  if (!account) return;
+  if (!account.kemPublic) {
+    const added = await trpcClient.e2e.account.addKem.mutate({
+      kemPublic: toB64url(accountRecipient(keys).kemPublic),
+      kemSig: signKemBundle(keys, accountId),
+    });
+    if (!added.ok) return;
+  }
+  const me = accountRecipient(keys);
+  for (const vault of (await pull()).vaults) {
+    const open = openVault(vault, keys);
+    for (const { keyVersion, myGrant } of vault.keys) {
+      const vaultKey = open?.keys.get(keyVersion);
+      if (!vaultKey || !myGrant || isHybrid(myGrant)) continue;
+      await trpcClient.e2e.vaults.upgradeKey.mutate({
+        vaultId: vault.id,
+        keyVersion,
+        myGrant: sealVaultKeyFor(me, vault.id, keyVersion, vaultKey),
+        inboxKemPublic: toB64url(
+          kemPublicOf(inboxKemSeed(vaultKey, vault.id, keyVersion)),
+        ),
+      });
+    }
+  }
+}
+
 export async function createVault(
   keys: AccountKeys,
   input: { kind: "team" | "personal"; name: string },
@@ -139,12 +190,16 @@ export async function createVault(
   const id = crypto.randomUUID();
   const vaultKey = newKey();
   const inbox = newKeypair();
+  const me = await myRecipient(keys);
   return trpcClient.e2e.vaults.create.mutate({
     id,
     kind: input.kind,
     name: input.name,
     inboxPublic: toB64url(inbox.publicKey),
     inboxPrivate: sealInboxPrivate(vaultKey, id, 1, inbox.privateKey),
-    myGrant: sealVaultKeyFor(keys.encPublic, id, 1, vaultKey),
+    inboxKemPublic: me.kemPublic
+      ? toB64url(kemPublicOf(inboxKemSeed(vaultKey, id, 1)))
+      : undefined,
+    myGrant: sealVaultKeyFor(me, id, 1, vaultKey),
   });
 }

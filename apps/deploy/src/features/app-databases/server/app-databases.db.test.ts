@@ -1578,6 +1578,24 @@ describe.skipIf(!databaseUrl)(
           status: "failed",
           error: "The server did not answer. Is it running?",
         });
+        const { listAppDatabasesTool } =
+          await import("~/features/app-databases/server/mcp-tools");
+        const listed = await listAppDatabasesTool.run(t.mcpContext(member), {});
+        expect(listed.data).toMatchObject([
+          {
+            databases: [
+              {
+                name: "shop",
+                lockedCopy: {
+                  lastStatus: "failed",
+                  lastAt: new Date("2030-01-16T01:15:00Z"),
+                  lastError: "The server did not answer. Is it running?",
+                  sizeBytes: 4096,
+                },
+              },
+            ],
+          },
+        ]);
       } finally {
         await db
           .delete(OffsiteCopy)

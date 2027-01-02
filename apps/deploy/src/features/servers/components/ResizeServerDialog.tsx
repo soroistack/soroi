@@ -11,6 +11,7 @@ import { usePlannedChange } from "~/features/operations/components/use-planned-c
 import { DiskChoice } from "~/features/servers/components/DiskChoice";
 import { STOCK_CHECK_MINUTES } from "~/features/servers/stock-wait";
 import { lastInStockLabel } from "~/features/servers/stock-wait";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { prefetchOnIntent } from "~/platform/prefetch-on-intent";
 import { useTRPC } from "~/platform/trpc-client";
 import { Alert } from "~/ui/Alert";
@@ -34,6 +35,7 @@ export function ResizeServerDialog({
   trigger,
 }: ResizeServerDialogProps) {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const queryClient = useQueryClient();
   const now = useNow();
   const [open, setOpen] = useState(false);
@@ -155,15 +157,16 @@ export function ResizeServerDialog({
               </Alert>
             ) : !off ? (
               <p className="text-fg-muted text-sm">
-                Shut the server down first. Soroi Deploy asks the operating
-                system to stop, so nothing is lost.
+                {canManage
+                  ? "Shut the server down first. Soroi Deploy asks the operating system to stop, so nothing is lost."
+                  : "An owner or admin has to shut the server down first."}
               </p>
             ) : null}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button variant="ghost" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              {outOfStock ? (
+              {!canManage && (outOfStock || !off) ? null : outOfStock ? (
                 <Button
                   variant="primary"
                   loading={queueResize.isPending}

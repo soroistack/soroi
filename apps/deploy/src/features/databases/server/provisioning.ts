@@ -1,11 +1,10 @@
-import { randomBytes } from "node:crypto";
 import type {
   CloudResourceRow,
   WorkspaceCloud,
 } from "~/features/cloud-resources/server/service";
 import type { SecretBox } from "~/features/databases/server/agent-commands";
-import type { BackupStorageConfig } from "~/features/databases/server/backup-storage";
 import type { DatabaseQuote } from "~/features/databases/server/database-quote";
+import type { OffsiteConfig } from "~/features/offsite-backups/server/service";
 import type {
   ExecuteContext,
   WorkspaceRow,
@@ -27,15 +26,10 @@ import {
   refreshServerLinks,
 } from "~/features/cloud-resources/server/service";
 import { POSTGRES_PORT } from "~/features/databases/databases";
-import { pgDataPath } from "~/features/databases/engines/postgres/cloud-init";
 import { postgresEngine } from "~/features/databases/engines/postgres/postgres-engine";
 import { agentBinaryFromEnv } from "~/features/databases/server/agent-binary";
 import { defaultSecretBox } from "~/features/databases/server/agent-commands";
-import {
-  backupStorageFromEnv,
-  bucketFor,
-  repoSettingsFor,
-} from "~/features/databases/server/backup-storage";
+import { offsiteFromEnv } from "~/features/databases/server/database-backups";
 import {
   closeDatabaseUsage,
   openDatabaseUsage,
@@ -53,7 +47,7 @@ import { hasHetznerCode } from "~/providers/hetzner/errors";
 
 // Test deps: a fake Hetzner, a manual clock, a price list, and stand-ins for env-backed settings.
 export interface DatabaseDeps extends ServerDeps {
-  backupStorage?: () => Promise<BackupStorageConfig>;
+  offsite?: () => Promise<OffsiteConfig | null>;
   secretBox?: () => Promise<SecretBox>;
   agentBinary?: () => Promise<{ sha256: string } | null>;
   // Dokkr's public URL, which agents call.
@@ -71,7 +65,7 @@ const UNBUILT_AGENT_SHA = "0".repeat(64);
 export async function loadDeps(deps: DatabaseDeps) {
   const envModule = async () => (await import("~/platform/env")).env;
   return {
-    storage: await (deps.backupStorage ?? backupStorageFromEnv)(),
+    offsite: await (deps.offsite ?? offsiteFromEnv)(),
     box: await (deps.secretBox ?? defaultSecretBox)(),
     agentBinary: await (deps.agentBinary ?? agentBinaryFromEnv)(),
     baseUrl: deps.baseUrl ? await deps.baseUrl() : (await envModule()).BASE_URL,
@@ -83,10 +77,6 @@ export type LoadedDeps = Awaited<ReturnType<typeof loadDeps>>;
 
 export function cityOf(location: string) {
   return findLocation(location)?.city ?? location;
-}
-
-export function generateCipherPass() {
-  return randomBytes(48).toString("base64url");
 }
 
 // The server types Dokkr offers for databases. The agent is built for x86 only.
@@ -120,17 +110,6 @@ export async function resolveServerType(
     });
   }
   return type;
-}
-
-export function requireBucket(storage: BackupStorageConfig, location: string) {
-  const bucket = bucketFor(storage, location);
-  if (!bucket) {
-    throw new TRPCError({
-      code: "PRECONDITION_FAILED",
-      message: `Managed databases are not available in ${cityOf(location)} yet. Backups need a storage bucket there.`,
-    });
-  }
-  return bucket;
 }
 
 // The network a database joins: the one asked for, or the workspace's network with a subnet in the
@@ -245,7 +224,6 @@ export function firewallRules(input: {
 
 export interface ProvisionInput {
   database: typeof ManagedDatabase.$inferSelect;
-  role: "database" | "restore";
   network: CloudResourceRow<"network">;
   serverType: { name: string; cores: number; memoryGb: number };
   quote: DatabaseQuote;
@@ -323,20 +301,12 @@ export async function provisionDatabaseServer(
     });
 
     const bootstrapToken = generateToken("odb");
-    const repo = repoSettingsFor(loaded.storage, {
-      location: database.location,
-      bucket: database.backupBucket,
-      repoPath: database.backupRepoPath,
-      cipherPass: loaded.box.decrypt(database.encryptedBackupCipherPass),
-      retentionDays: database.backupRetentionDays,
-    });
     const userData = postgresEngine.renderUserData({
-      role: input.role,
+      role: "database",
       baseUrl: loaded.baseUrl,
       bootstrapToken,
       agentSha256: agentSha ?? UNBUILT_AGENT_SHA,
       pgVersion: database.version,
-      stanza: postgresEngine.backupSetName,
       server: {
         memoryGb: input.serverType.memoryGb,
         cores: input.serverType.cores,
@@ -345,16 +315,6 @@ export async function provisionDatabaseServer(
       privateNetworkCidr: input.network.data.ipRange,
       publicAccess: database.publicAccess,
       allowedCidrs: database.allowedCidrs,
-      pgbackrestConfig: postgresEngine.renderBackupConfig({
-        repo,
-        stanza: postgresEngine.backupSetName,
-        pgDataPath: pgDataPath(database.version),
-        processMax: Math.max(
-          1,
-          Math.min(4, Math.floor(input.serverType.cores / 2)),
-        ),
-        archiveAsync: true,
-      }),
     });
 
     const egress = await ensureSystemFirewall(db, cloud.projectId, deps);
@@ -594,25 +554,4 @@ export async function deleteDatabaseResources(
     await markGone(db, firewall.id);
   }
   return { server, volume, firewall };
-}
-
-// The source's repository, for a restore server or a test-restore worker. It only reads from it.
-export function sourceRepoConfig(
-  loaded: LoadedDeps,
-  source: typeof ManagedDatabase.$inferSelect,
-) {
-  return postgresEngine.renderBackupConfig({
-    repo: repoSettingsFor(loaded.storage, {
-      location: source.location,
-      bucket: source.backupBucket,
-      repoPath: source.backupRepoPath,
-      cipherPass: loaded.box.decrypt(source.encryptedBackupCipherPass),
-      retentionDays: source.backupRetentionDays,
-    }),
-    stanza: postgresEngine.backupSetName,
-    pgDataPath: pgDataPath(source.version),
-    processMax: 2,
-    archiveAsync: false,
-    logPath: null,
-  });
 }

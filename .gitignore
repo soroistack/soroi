@@ -14,5 +14,6 @@ target
 .claude/worktrees/
 # Written by packages/ui/scripts/changelog.ts in the images workflow.
 apps/*/changelog.json
+apps/git/apps/web/changelog.json
 
 CLAUDE.local.md

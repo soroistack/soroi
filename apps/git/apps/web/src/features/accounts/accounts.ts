@@ -37,6 +37,8 @@ export const messages = {
   emailTaken: "That email already has an account",
   wrongLogin: "Wrong username or password",
   signupClosed: "Sign up is closed",
+  confirmSignIn:
+    "Your last sign-in was over 15 minutes ago. Reload this page and confirm that it is you.",
   suiteAccounts: "Soroi Account makes accounts on this server",
   suitePassword:
     "Git over HTTPS takes an access token here, not a password. Make one in Settings, Access tokens.",
@@ -58,9 +60,7 @@ export const loginInput = z.object({
 
 // Only same-site paths, so a login link cannot send someone to another site.
 export function safeNextPath(next: string | undefined) {
-  if (!next?.startsWith("/") || next.startsWith("//") || next.includes("\\")) {
-    return "/";
-  }
+  if (!next || !/^\/(?!\/)[^\\\p{Cc}]*$/u.test(next)) return "/";
   return next;
 }
 

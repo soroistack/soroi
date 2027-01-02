@@ -13,8 +13,9 @@ import { networkInterfaces } from "node:os";
 import { dirname, join } from "node:path";
 import type { AgentConfigFile } from "~/features/databases/agent-protocol";
 
-import type { RunProcess } from "./run-process";
-import { runProcess } from "./run-process";
+import type { RunPipe, RunProcess } from "./run-process";
+import { appendFromUrl, putFile } from "./presigned-files";
+import { runPipe, runProcess } from "./run-process";
 
 export interface AgentFiles {
   read: (path: string) => Promise<string | null>;
@@ -36,6 +37,9 @@ export interface NetworkAddress {
 // Everything a command handler touches outside the process. Tests pass fakes.
 export interface AgentContext {
   run: RunProcess;
+  runPipe: RunPipe;
+  putFile: typeof putFile;
+  appendFromUrl: typeof appendFromUrl;
   files: AgentFiles;
   config: AgentConfigFile;
   now: () => Date;
@@ -109,6 +113,9 @@ export async function fileExists(path: string) {
 export function createSystemContext(config: AgentConfigFile): AgentContext {
   return {
     run: runProcess,
+    runPipe,
+    putFile,
+    appendFromUrl,
     files: nodeFiles,
     config,
     now: () => new Date(),

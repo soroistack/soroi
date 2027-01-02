@@ -183,8 +183,7 @@
   pointer-events: none;
 }
 
-.pdf-scroller[data-tool="ink"] .pdf-page,
-.pdf-scroller[data-tool="signature"] .pdf-page {
+.pdf-scroller[data-tool="ink"] .pdf-page {
   cursor: crosshair;
 }
 .pdf-scroller[data-tool="text"] .pdf-page {

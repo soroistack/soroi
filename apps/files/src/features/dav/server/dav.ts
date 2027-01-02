@@ -186,7 +186,6 @@ async function get(request: Request, target: Target, head: boolean) {
   const headers = new Headers({
     "content-type": "application/octet-stream",
     "content-disposition": disposition("attachment", file.name),
-    "content-security-policy": "sandbox; default-src 'none'",
     "x-content-type-options": "nosniff",
     "accept-ranges": "bytes",
     "cache-control": "private, no-cache",

@@ -90,9 +90,10 @@ function secretsOf(command: AnyCommand): string[] {
     case "createUser":
     case "rotatePassword":
       return [command.password];
+    case "backupNow":
     case "restore":
     case "testRestore":
-      return [command.sourceRepoConfig];
+      return [command.passphrase, ...command.urls.split("\n")];
     case "ensurePostgres":
     case "createAppDatabase":
     case "rotateAppDatabasePassword":
@@ -109,7 +110,7 @@ function secretsOf(command: AnyCommand): string[] {
 }
 
 // Runs commands one at a time per lane in arrival order, beside the poll loop, so long backups,
-// restores and builds never stop the heartbeat. Database agents have one lane.
+// restores and builds never stop the heartbeat.
 export function createCommandQueue(
   deps: Pick<AgentLoopDeps, "ctx" | "client" | "execute" | "laneOf">,
   token: () => string,

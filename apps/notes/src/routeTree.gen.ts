@@ -15,12 +15,15 @@ import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MobileRouteImport } from './routes/mobile'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppBacklogRouteImport } from './routes/_app.backlog'
+import { Route as AppImportRouteImport } from './routes/_app.import'
 import { Route as AppTasksRouteImport } from './routes/_app.tasks'
 import { Route as ApiFilesRouteImport } from './routes/api.files'
+import { Route as ApiFromFilesRouteImport } from './routes/api.from-files'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as SShareIdRouteImport } from './routes/s.$shareId'
 import { Route as AppPPageIdRouteImport } from './routes/_app.p.$pageId'
+import { Route as ApiMobileSignOutRouteImport } from './routes/api.mobile.sign-out'
 import { Route as ApiMobileTokenRouteImport } from './routes/api.mobile.token'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
@@ -53,6 +56,11 @@ const AppBacklogRoute = AppBacklogRouteImport.update({
   path: '/backlog',
   getParentRoute: () => AppRoute,
 } as any)
+const AppImportRoute = AppImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTasksRoute = AppTasksRouteImport.update({
   id: '/tasks',
   path: '/tasks',
@@ -61,6 +69,11 @@ const AppTasksRoute = AppTasksRouteImport.update({
 const ApiFilesRoute = ApiFilesRouteImport.update({
   id: '/api/files',
   path: '/api/files',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFromFilesRoute = ApiFromFilesRouteImport.update({
+  id: '/api/from-files',
+  path: '/api/from-files',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -83,6 +96,11 @@ const AppPPageIdRoute = AppPPageIdRouteImport.update({
   path: '/p/$pageId',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiMobileSignOutRoute = ApiMobileSignOutRouteImport.update({
+  id: '/api/mobile/sign-out',
+  path: '/api/mobile/sign-out',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMobileTokenRoute = ApiMobileTokenRouteImport.update({
   id: '/api/mobile/token',
   path: '/api/mobile/token',
@@ -100,12 +118,15 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
   '/backlog': typeof AppBacklogRoute
+  '/import': typeof AppImportRoute
   '/tasks': typeof AppTasksRoute
   '/api/files': typeof ApiFilesRoute
+  '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/s/$shareId': typeof SShareIdRoute
   '/p/$pageId': typeof AppPPageIdRoute
+  '/api/mobile/sign-out': typeof ApiMobileSignOutRoute
   '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
@@ -114,13 +135,16 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
   '/backlog': typeof AppBacklogRoute
+  '/import': typeof AppImportRoute
   '/tasks': typeof AppTasksRoute
   '/api/files': typeof ApiFilesRoute
+  '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/s/$shareId': typeof SShareIdRoute
   '/': typeof AppIndexRoute
   '/p/$pageId': typeof AppPPageIdRoute
+  '/api/mobile/sign-out': typeof ApiMobileSignOutRoute
   '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
@@ -131,13 +155,16 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/mobile': typeof MobileRoute
   '/_app/backlog': typeof AppBacklogRoute
+  '/_app/import': typeof AppImportRoute
   '/_app/tasks': typeof AppTasksRoute
   '/api/files': typeof ApiFilesRoute
+  '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/auth/$': typeof AuthSplatRoute
   '/s/$shareId': typeof SShareIdRoute
   '/_app/': typeof AppIndexRoute
   '/_app/p/$pageId': typeof AppPPageIdRoute
+  '/api/mobile/sign-out': typeof ApiMobileSignOutRoute
   '/api/mobile/token': typeof ApiMobileTokenRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
@@ -149,12 +176,15 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/mobile'
     | '/backlog'
+    | '/import'
     | '/tasks'
     | '/api/files'
+    | '/api/from-files'
     | '/api/health'
     | '/auth/$'
     | '/s/$shareId'
     | '/p/$pageId'
+    | '/api/mobile/sign-out'
     | '/api/mobile/token'
     | '/api/trpc/$'
   fileRoutesByTo: FileRoutesByTo
@@ -163,13 +193,16 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/mobile'
     | '/backlog'
+    | '/import'
     | '/tasks'
     | '/api/files'
+    | '/api/from-files'
     | '/api/health'
     | '/auth/$'
     | '/s/$shareId'
     | '/'
     | '/p/$pageId'
+    | '/api/mobile/sign-out'
     | '/api/mobile/token'
     | '/api/trpc/$'
   id:
@@ -179,13 +212,16 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/mobile'
     | '/_app/backlog'
+    | '/_app/import'
     | '/_app/tasks'
     | '/api/files'
+    | '/api/from-files'
     | '/api/health'
     | '/auth/$'
     | '/s/$shareId'
     | '/_app/'
     | '/_app/p/$pageId'
+    | '/api/mobile/sign-out'
     | '/api/mobile/token'
     | '/api/trpc/$'
   fileRoutesById: FileRoutesById
@@ -196,9 +232,11 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   MobileRoute: typeof MobileRoute
   ApiFilesRoute: typeof ApiFilesRoute
+  ApiFromFilesRoute: typeof ApiFromFilesRoute
   ApiHealthRoute: typeof ApiHealthRoute
   AuthSplatRoute: typeof AuthSplatRoute
   SShareIdRoute: typeof SShareIdRoute
+  ApiMobileSignOutRoute: typeof ApiMobileSignOutRoute
   ApiMobileTokenRoute: typeof ApiMobileTokenRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
@@ -247,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBacklogRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/import': {
+      id: '/_app/import'
+      path: '/import'
+      fullPath: '/import'
+      preLoaderRoute: typeof AppImportRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/tasks': {
       id: '/_app/tasks'
       path: '/tasks'
@@ -259,6 +304,13 @@ declare module '@tanstack/react-router' {
       path: '/api/files'
       fullPath: '/api/files'
       preLoaderRoute: typeof ApiFilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/from-files': {
+      id: '/api/from-files'
+      path: '/api/from-files'
+      fullPath: '/api/from-files'
+      preLoaderRoute: typeof ApiFromFilesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/health': {
@@ -289,6 +341,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPPageIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/mobile/sign-out': {
+      id: '/api/mobile/sign-out'
+      path: '/api/mobile/sign-out'
+      fullPath: '/api/mobile/sign-out'
+      preLoaderRoute: typeof ApiMobileSignOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mobile/token': {
       id: '/api/mobile/token'
       path: '/api/mobile/token'
@@ -308,6 +367,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppBacklogRoute: typeof AppBacklogRoute
+  AppImportRoute: typeof AppImportRoute
   AppTasksRoute: typeof AppTasksRoute
   AppIndexRoute: typeof AppIndexRoute
   AppPPageIdRoute: typeof AppPPageIdRoute
@@ -315,6 +375,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppBacklogRoute: AppBacklogRoute,
+  AppImportRoute: AppImportRoute,
   AppTasksRoute: AppTasksRoute,
   AppIndexRoute: AppIndexRoute,
   AppPPageIdRoute: AppPPageIdRoute,
@@ -328,9 +389,11 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   MobileRoute: MobileRoute,
   ApiFilesRoute: ApiFilesRoute,
+  ApiFromFilesRoute: ApiFromFilesRoute,
   ApiHealthRoute: ApiHealthRoute,
   AuthSplatRoute: AuthSplatRoute,
   SShareIdRoute: SShareIdRoute,
+  ApiMobileSignOutRoute: ApiMobileSignOutRoute,
   ApiMobileTokenRoute: ApiMobileTokenRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }

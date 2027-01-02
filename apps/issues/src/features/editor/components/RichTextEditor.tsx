@@ -1,13 +1,19 @@
 import type { EditorView } from "@tiptap/pm/view";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { AttachDialog } from "@soroi/ui";
 import { getMarkRange } from "@tiptap/core";
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor } from "@tiptap/react";
+import { FormatBar } from "~/features/editor/components/FormatBar";
 import { LinkPopover } from "~/features/editor/components/LinkPopover";
 import { LinkPreview } from "~/features/editor/components/LinkPreview";
 import { editorExtensions } from "~/features/editor/editor-extensions";
+import { insertFiles, pastedFiles } from "~/features/editor/insert-files";
 import { linkAt, normalizeHref } from "~/features/editor/link-href";
 import { replacesText } from "~/features/editor/replaces-text";
+import { SlashCommand, slashMenuKey } from "~/features/editor/slash-command";
+import { MAX_FILE_BYTES } from "~/features/files/file-limits";
+import { copyFile, uploadFile } from "~/features/files/upload-file";
 import { Markdown } from "~/ui/Markdown";
 import { prose } from "~/ui/prose-classes";
 
@@ -16,24 +22,29 @@ const placeholderClasses =
 
 const popoverWidth = 320;
 
+interface LinkEdit {
+  kind: "edit";
+  href: string;
+  top: number;
+  left: number;
+  from: number;
+  to: number;
+  fromBar?: boolean;
+}
+
 type LinkUi =
   | { kind: "preview"; href: string; top: number; left: number }
-  | {
-      kind: "edit";
-      href: string;
-      top: number;
-      left: number;
-      from: number;
-      to: number;
-    };
+  | LinkEdit;
 
 // Rich text over Markdown. People see formatted text only: "[ ] " makes a checkbox, "- " a list,
-// "# " a heading. The value going in and out stays Markdown, which the API and MCP use.
+// "# " a heading. The bar and the "/" menu give the same formats, and files are pasted, dropped or
+// picked. The value going in and out stays Markdown, which the API and MCP use.
 export function RichTextEditor({
   value,
   onChange,
   onBlur,
   onSubmit,
+  onUploading,
   placeholder = "",
   label,
   autoFocus = false,
@@ -43,15 +54,17 @@ export function RichTextEditor({
   onChange?: (markdown: string) => void;
   onBlur?: (markdown: string) => void;
   onSubmit?: (event: KeyboardEvent) => void;
+  /** A file joins the text only after its upload, so a form waits with sending until then. */
+  onUploading?: (uploading: boolean) => void;
   placeholder?: string;
   label: string;
   autoFocus?: boolean;
   className?: string;
 }) {
-  const handlers = useRef({ onChange, onBlur, onSubmit });
+  const handlers = useRef({ onChange, onBlur, onSubmit, onUploading });
   // effect: the editor keeps its callbacks from the first render, so they read the newest props here.
   useLayoutEffect(() => {
-    handlers.current = { onChange, onBlur, onSubmit };
+    handlers.current = { onChange, onBlur, onSubmit, onUploading };
   });
   const emitted = useRef(value);
   const previousValue = useRef(value);
@@ -60,6 +73,31 @@ export function RichTextEditor({
   const [link, setLink] = useState<LinkUi | null>(null);
   const openOnClick = useRef<string | null>(null);
   const editOnClick = useRef(false);
+  const uploads = useRef(0);
+  const [uploading, setUploading] = useState(false);
+  const [picking, setPicking] = useState(false);
+
+  const addFiles = async (
+    view: EditorView,
+    files: Parameters<typeof insertFiles>[1],
+    at?: number,
+  ) => {
+    const count = (change: number) => {
+      uploads.current += change;
+      setUploading(uploads.current > 0);
+      handlers.current.onUploading?.(uploads.current > 0);
+    };
+    count(1);
+    await insertFiles(view, files, at);
+    count(-1);
+  };
+
+  const addUploads = (view: EditorView, files: File[], at?: number) =>
+    addFiles(
+      view,
+      files.map((file) => () => uploadFile(file)),
+      at,
+    );
 
   const placeBelow = (rect: { left: number; bottom: number }) => {
     const wrap = wrapRef.current?.getBoundingClientRect();
@@ -68,7 +106,7 @@ export function RichTextEditor({
     return { top: rect.bottom - wrap.top + 6, left: Math.max(0, left) };
   };
 
-  const linkUnderCursor = (view: EditorView): LinkUi | null => {
+  const linkUnderCursor = (view: EditorView): LinkEdit | null => {
     const { selection, schema, doc } = view.state;
     const linkType = schema.marks.link;
     if (!selection.empty || !linkType) return null;
@@ -87,7 +125,11 @@ export function RichTextEditor({
   };
 
   const editor = useEditor({
-    extensions: [...editorExtensions, Placeholder.configure({ placeholder })],
+    extensions: [
+      ...editorExtensions,
+      SlashCommand,
+      Placeholder.configure({ placeholder }),
+    ],
     content: value,
     contentType: "markdown",
     // The server renders the Markdown view below, so the first paint has the text and nothing jumps.
@@ -146,10 +188,32 @@ export function RichTextEditor({
           return false;
         },
       },
+      handlePaste: (view, event) => {
+        const files = pastedFiles(event.clipboardData);
+        if (files.length === 0) return false;
+        void addUploads(view, files);
+        return true;
+      },
+      handleDrop: (view, event, _slice, moved) => {
+        const files = Array.from(event.dataTransfer?.files ?? []);
+        if (moved || files.length === 0) return false;
+        event.preventDefault();
+        const at = view.posAtCoords({
+          left: event.clientX,
+          top: event.clientY,
+        })?.pos;
+        void addUploads(view, files, at);
+        return true;
+      },
       handleKeyDown: (view, event) => {
         // The editor eats Escape, so the issue page never sees it. Leave the editor
-        // instead; the next Escape goes back to the board.
+        // instead; the next Escape goes back to the board. An open "/" menu closes first.
         if (event.key === "Escape") {
+          if (slashMenuKey.getState(view.state)?.active) {
+            // A dialog around the editor closes on any Escape that reaches the document.
+            event.stopPropagation();
+            return false;
+          }
           view.dom.blur();
           return true;
         }
@@ -199,57 +263,101 @@ export function RichTextEditor({
     });
   }, [editor, value]);
 
-  if (!editor) {
-    return (
-      <div className={className}>
-        {value.trim() ? (
-          <Markdown text={value} />
-        ) : (
-          <p className="text-fg-subtle min-h-6 text-sm leading-6">
-            {placeholder}
-          </p>
-        )}
-      </div>
-    );
-  }
+  const editLink = () => {
+    if (!editor) return;
+    const { from, to } = editor.state.selection;
+    setLink({
+      kind: "edit",
+      href: "",
+      ...placeBelow(editor.view.coordsAtPos(from)),
+      from,
+      to,
+      ...linkUnderCursor(editor.view),
+      fromBar: true,
+    });
+  };
 
-  const closeLink = (at?: number) => {
+  // Tiptap's own focus() waits a frame. A dialog around the editor would take the focus before that.
+  const leaveLinkField = () => {
+    editor?.view.focus();
     setLink(null);
-    editor.chain().focus(at).run();
+  };
+
+  const applyLink = (current: LinkEdit, input: string) => {
+    if (!editor) return;
+    leaveLinkField();
+    const href = normalizeHref(input);
+    const { from, to } = current;
+    if (href && from === to) {
+      editor
+        .chain()
+        .focus()
+        .insertContentAt(from, {
+          type: "text",
+          text: input.trim(),
+          marks: [{ type: "link", attrs: { href } }],
+        })
+        .unsetMark("link")
+        .run();
+    } else {
+      const chain = editor.chain().focus().setTextSelection({ from, to });
+      (href ? chain.setLink({ href }) : chain.unsetLink())
+        .setTextSelection(to)
+        .run();
+    }
   };
 
   return (
-    <div ref={wrapRef} className={`relative ${className}`}>
-      <EditorContent editor={editor} />
+    <div ref={wrapRef} className={`relative flex flex-col gap-3 ${className}`}>
+      <FormatBar
+        editor={editor}
+        uploading={uploading}
+        onLink={editLink}
+        onFiles={(files) => {
+          if (!editor) return;
+          editor.commands.focus();
+          void addUploads(editor.view, files);
+        }}
+        onFromFiles={() => setPicking(true)}
+      />
+      {picking && editor && (
+        <AttachDialog
+          limits={{ maxBytes: MAX_FILE_BYTES }}
+          onClose={() => setPicking(false)}
+          onAttach={(files) => {
+            editor.commands.focus();
+            return addFiles(
+              editor.view,
+              files.map((file) => () => copyFile(file.id)),
+            );
+          }}
+        />
+      )}
+      {editor ? (
+        <EditorContent editor={editor} />
+      ) : value.trim() ? (
+        <Markdown text={value} />
+      ) : (
+        <p className="text-fg-subtle min-h-6 text-sm leading-6">
+          {placeholder}
+        </p>
+      )}
       {link?.kind === "preview" && (
         <LinkPreview href={link.href} top={link.top} left={link.left} />
       )}
-      {link?.kind === "edit" && (
+      {editor && link?.kind === "edit" && (
         <LinkPopover
           href={link.href}
           top={link.top}
           left={link.left}
+          startInField={link.fromBar ?? false}
           containerRef={popoverRef}
-          onApply={(input) => {
-            const href = normalizeHref(input);
-            const range = { from: link.from, to: link.to };
-            const chain = editor.chain().focus().setTextSelection(range);
-            (href ? chain.setLink({ href }) : chain.unsetLink())
-              .setTextSelection(link.to)
-              .run();
-            setLink(null);
+          onApply={(input) => applyLink(link, input)}
+          onRemove={() => applyLink(link, "")}
+          onClose={() => {
+            leaveLinkField();
+            editor.commands.focus(link.to);
           }}
-          onRemove={() => {
-            editor
-              .chain()
-              .focus()
-              .setTextSelection({ from: link.from, to: link.to })
-              .unsetLink()
-              .setTextSelection(link.to)
-              .run();
-            setLink(null);
-          }}
-          onClose={() => closeLink(link.to)}
           onFocusLeave={(next) => {
             if (next !== editor.view.dom) setLink(null);
           }}

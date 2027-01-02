@@ -2,7 +2,7 @@ export type SuiteAppId =
   | "account"
   | "git"
   | "deploy"
-  | "errors"
+  | "monitor"
   | "analytics"
   | "translate"
   | "secrets"
@@ -14,7 +14,6 @@ export type SuiteAppId =
   | "docs"
   | "files"
   | "pdf"
-  | "slides"
   | "sheets"
   | "photos"
   | "split"
@@ -23,6 +22,9 @@ export type SuiteAppId =
   | "chat"
   | "ads"
   | "support"
+  | "mail"
+  | "send"
+  | "apis"
   | "meet";
 
 export type SuiteApp = {
@@ -45,40 +47,69 @@ export const liveApps: ReadonlySet<SuiteAppId> = new Set([
   "translate",
   "secrets",
   "analytics",
-  "errors",
+  "monitor",
   "design",
   "git",
   "posts",
   "calendar",
   "docs",
+  "files",
   "photos",
   "split",
   "sheets",
   "map",
   "time",
   "chat",
-  "slides",
+  "support",
+  "send",
+  "meet",
+  "apis",
 ]);
 
-// The web apps with a Soroi Desktop version under the same id (desktop.soroi.dev/<id>).
-export const desktopApps: ReadonlySet<SuiteAppId> = new Set(["notes", "sheets", "docs", "pdf", "secrets", "time"]);
+export const desktopApps: Partial<Record<SuiteAppId, string>> = {
+  notes: "soroi-notes",
+  calendar: "dayglass",
+  docs: "soroi-docs",
+  pdf: "soroi-pdf",
+  sheets: "soroi-sheets",
+  photos: "soroi-photos",
+  time: "soroi-time",
+  secrets: "soroi-secrets",
+  chat: "soroi-chat",
+  posts: "soroi-posts",
+};
+
+const archOnlyApps: ReadonlySet<string> = new Set(["soroi-posts"]);
+
+export function isArchOnly(desktopPackage: string) {
+  return archOnlyApps.has(desktopPackage);
+}
+
+export function desktopSystems(app: SuiteAppId) {
+  const desktopPackage = desktopApps[app];
+  if (!desktopPackage) return null;
+  return isArchOnly(desktopPackage) ? "Arch Linux" : "Linux and macOS";
+}
+
+export function desktopId(desktopPackage: string) {
+  return desktopPackage.replace(/^soroi-/, "");
+}
 
 export const suiteApps: SuiteApp[] = [
   { id: "git", name: "Git", job: "Repositories and merge requests", subdomain: "git", devPort: 3005, accountDatabase: "reader" },
   { id: "deploy", name: "Deploy", job: "Servers and deploys", subdomain: "deploy", devPort: 3010, accountDatabase: "reader" },
-  { id: "errors", name: "Monitor", job: "Errors, uptime and status pages", subdomain: "errors", devPort: 3060, accountDatabase: "tenant" },
+  { id: "monitor", name: "Monitor", job: "Errors, uptime and status pages", subdomain: "monitor", devPort: 3060, accountDatabase: "tenant" },
   { id: "analytics", name: "Analytics", job: "Website traffic", subdomain: "analytics", devPort: 3014, accountDatabase: "reader" },
   { id: "translate", name: "Translate", job: "App texts in every language", subdomain: "translate", devPort: 3055, accountDatabase: "tenant" },
-  { id: "secrets", name: "Secrets", job: "Team secrets", subdomain: "secrets", devPort: 3086, accountDatabase: "tenant" },
+  { id: "secrets", name: "Secrets", job: "Passwords", subdomain: "secrets", devPort: 3086, accountDatabase: "tenant" },
   { id: "design", name: "Design", job: "Design boards", subdomain: "design", devPort: 3095, accountDatabase: "tenant" },
   { id: "notes", name: "Notes", job: "Notes and linked pages", subdomain: "notes", devPort: 3070, accountDatabase: "tenant" },
   { id: "issues", name: "Issues", job: "Issues and boards", subdomain: "issues", devPort: 3017, accountDatabase: "tenant" },
   { id: "posts", name: "Posts", job: "Social posts and ads", subdomain: "posts", devPort: 3120, accountDatabase: "tenant" },
   { id: "calendar", name: "Calendar", job: "Calendars and shared events", subdomain: "calendar", devPort: 3130, accountDatabase: "tenant" },
   { id: "docs", name: "Docs", job: "Documents on real pages", subdomain: "docs", devPort: 3145, accountDatabase: "tenant" },
-  { id: "files", name: "Files", job: "Files and folders you share", subdomain: "files", devPort: 3225, accountDatabase: "tenant" },
+  { id: "files", name: "Files", job: "Files and folders", subdomain: "files", devPort: 3225, accountDatabase: "tenant" },
   { id: "pdf", name: "PDF", job: "Read, mark up and fill in PDFs", subdomain: "pdf", devPort: 3245, accountDatabase: "tenant" },
-  { id: "slides", name: "Slides", job: "Slide decks", subdomain: "slides", devPort: 3185, accountDatabase: "tenant" },
   { id: "sheets", name: "Sheets", job: "Spreadsheets", subdomain: "sheets", devPort: 3150, accountDatabase: "tenant" },
   { id: "photos", name: "Photos", job: "Photos and videos", subdomain: "photos", devPort: 3140, accountDatabase: "tenant" },
   { id: "split", name: "Split", job: "Shared expenses", subdomain: "split", devPort: 3160, accountDatabase: "tenant" },
@@ -88,6 +119,9 @@ export const suiteApps: SuiteApp[] = [
   // Ad blockers stop every script and style from a host that starts with "ads.".
   { id: "ads", name: "Ads", job: "Google and Meta ads and budgets", subdomain: "campaigns", devPort: 3215, accountDatabase: "tenant" },
   { id: "support", name: "Support", job: "Customer questions", subdomain: "support", devPort: 3220, accountDatabase: "tenant" },
+  { id: "mail", name: "Mail", job: "Your Gmail, in Soroi", subdomain: "mail", devPort: 3285, accountDatabase: "tenant" },
+  { id: "send", name: "Send", job: "E-mail from your apps", subdomain: "send", devPort: 3255, accountDatabase: "tenant" },
+  { id: "apis", name: "APIs", job: "API docs for your team and the public", subdomain: "apis", devPort: 3265, accountDatabase: "tenant" },
   { id: "meet", name: "Meet", job: "Video meetings", subdomain: "meet", devPort: 3235, accountDatabase: "tenant" },
   { id: "account", name: "Account", job: "Profile, workspaces and sessions", subdomain: "account", devPort: 3075 },
 ];

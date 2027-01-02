@@ -1,3 +1,4 @@
+import { getSchema } from "@tiptap/core";
 import { MarkdownManager } from "@tiptap/markdown";
 import { describe, expect, it } from "vitest";
 import { contentExtensions } from "~/features/editor/editor-extensions";
@@ -51,5 +52,18 @@ describe("editor Markdown", () => {
     }
     // A second pass changes nothing, so opening and saving a description never drifts it.
     expect(roundTrip(out)).toBe(out);
+  });
+
+  it("keeps images alone on a line, between words and in lists", () => {
+    const schema = getSchema(contentExtensions);
+    for (const text of [
+      "![](/files/a)",
+      "one\n\n![](/files/a)\n\n![](/files/b)\n\ntwo",
+      "before ![shot](/files/a) after",
+      "- [ ] ![](/files/a)\n- [x] done",
+    ]) {
+      schema.nodeFromJSON(markdown.parse(text)).check();
+      expect(roundTrip(text)).toBe(text);
+    }
   });
 });

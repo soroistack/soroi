@@ -11,6 +11,7 @@ import type {
   OAuthProviderId,
   Pages,
   PasswordMethod,
+  SecurityEvent,
   Session,
   Templates,
   User,
@@ -49,7 +50,7 @@ export type Core = {
   password: PasswordMethod | undefined;
   oauth: Map<OAuthProviderId, OAuthMethod>;
   keys: { state: Buffer; totp: Buffer; recovery: Buffer; browser: Buffer };
-  cookies: { session: string; oauth: string; challenge: string; pending: string };
+  cookies: { session: string; oauth: string; challenge: string; pending: string; known: string };
   cookieDomain: string | undefined;
   trustedOrigins: Set<string>;
   roles: readonly string[];
@@ -57,6 +58,7 @@ export type Core = {
   manageRole: string;
   tokenPrefix: string;
   twoFactorIssuer: string;
+  twoFactorRequired: boolean;
   modules: { twoFactor: boolean; workspaces: boolean; tokens: boolean };
   /** Set by the tokens module: resolves `Authorization: Bearer` API tokens. */
   bearer?: (core: Core, ctx: RequestContext) => Promise<SessionWithUser | null>;
@@ -93,6 +95,7 @@ export function createCore(config: AuthConfig): Core {
     verified: config.pages?.verified ?? afterSignIn,
     resetPassword: config.pages?.resetPassword ?? "/reset-password",
     twoFactor: config.pages?.twoFactor ?? "/login/two-factor",
+    twoFactorSetup: config.pages?.twoFactorSetup ?? "/login/two-factor-setup",
     acceptInvite: config.pages?.acceptInvite ?? "/invite",
   };
   const password = config.methods.find((m): m is PasswordMethod => m.kind === "password");
@@ -163,6 +166,7 @@ export function createCore(config: AuthConfig): Core {
       oauth: `${prefix}${name}_oauth`,
       challenge: `${prefix}${name}_challenge`,
       pending: `${prefix}${name}_pending`,
+      known: `${prefix}${name}_known`,
     },
     cookieDomain,
     trustedOrigins: new Set([url.origin, ...(config.trustedOrigins ?? []).map((o) => new URL(o).origin)]),
@@ -170,6 +174,7 @@ export function createCore(config: AuthConfig): Core {
     manageRole: config.workspaces?.manage ?? (roles.length > 2 ? roles[1]! : roles[0]!),
     tokenPrefix: tokenConfig.prefix ?? "sk",
     twoFactorIssuer: twoFactorConfig.issuer ?? appName,
+    twoFactorRequired: twoFactorConfig.required ?? false,
     modules: { twoFactor: !!config.twoFactor, workspaces: !!config.workspaces, tokens: !!config.tokens },
     ready,
     async sendEmail(template, to, data) {
@@ -343,7 +348,7 @@ export const normalizeEmail = (email: string) => email.trim().toLowerCase();
 export const validEmail = (email: string) =>
   email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-export type EmailTokenKind = "verify_email" | "reset_password" | "change_email";
+export type EmailTokenKind = "verify_email" | "reset_password" | "change_email" | "add_email";
 
 export async function issueEmailToken(
   core: Core,
@@ -377,9 +382,9 @@ export async function consumeEmailToken(
 ): Promise<EmailToken | "invalid_token" | "link_expired"> {
   if (!token || token.length > 200) return "invalid_token";
   const [row] = await db.query<{ user_id: string; kind: EmailTokenKind; email: string; browser: string | null; expired: boolean }>(
-    `delete from ${core.s}.email_tokens where id = $1 and kind in ($2, $3)
+    `delete from ${core.s}.email_tokens where id = $1 and kind in (${kinds.map((_, i) => `$${i + 2}`).join(", ")})
      returning user_id::text, kind, email, browser, expires_at < now() as expired`,
-    [sha256(token), kinds[0], kinds[1] ?? kinds[0]],
+    [sha256(token), ...kinds],
   );
   if (!row) return "invalid_token";
   if (row.expired) return "link_expired";
@@ -403,6 +408,19 @@ function relativePath(next: string): string | null {
   // TanStack Start's server function endpoint is not a page.
   if (next.startsWith("/_serverFn")) return null;
   return next;
+}
+
+export function alertUser(
+  core: Core,
+  ctx: RequestContext,
+  user: { email: string; name: string | null },
+  event: SecurityEvent,
+): void {
+  const { ip, userAgent } = ctx;
+  const at = new Date();
+  core.background(() =>
+    core.sendEmail("securityAlert", user.email, { appName: core.appName, email: user.email, name: user.name, event, ip, userAgent, at }),
+  );
 }
 
 /** Accepts only paths on this site and URLs on `trustedOrigins`, so `?next=` cannot send users to other domains. */

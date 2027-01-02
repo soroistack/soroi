@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import { AppHeader, cn } from "@soroi/ui";
 import { Outlet, useRouteContext } from "@tanstack/react-router";
 import { CalendarList } from "~/features/calendars/components/CalendarList";
-import { signOut } from "~/features/session/functions";
+import { landingShots } from "~/features/landing/landing-shots";
+import { finishIntro, signOut } from "~/features/session/functions";
 import { useTimeZoneCookie } from "~/features/session/use-time-zone-cookie";
 import { CommandPalette } from "~/features/shell/components/CommandPalette";
 import { useSideArea } from "~/features/shell/components/use-side-area";
@@ -39,6 +40,11 @@ export function AppShell() {
         actions={<CommandPalette pinnedApps={session.user.pinnedApps} />}
         user={session.user}
         onSignOut={signOut}
+        intro={{
+          firstOpen: session.user.firstOpen,
+          shot: landingShots.main,
+          onDone: finishIntro,
+        }}
       />
       <div className="flex min-h-0 flex-1">
         <aside

@@ -6,7 +6,7 @@ import { readableChannel } from "~/features/channels/server/service";
 import { isImageType } from "~/features/files/file-kind";
 import { attachment } from "~/features/files/server/schema";
 import { filePath } from "~/features/files/server/storage";
-import { isAdminRole } from "~/features/members/roles";
+import { spaceActor } from "~/features/personal/server/space-actor";
 import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
 
@@ -19,30 +19,29 @@ export async function serveFile(request: Request, fileId: string) {
   if (!/^[0-9a-f-]{36}$/.test(fileId)) return notFound();
   const api = auth.withRequest(request);
   const user = await api.user();
-  const current = user ? await api.workspaces.current() : null;
-  // A read can renew the shared session. The new cookie goes out with the file.
-  const cookies = api.headers.getSetCookie();
   if (!user) return new Response("Sign in first.", { status: 401 });
-  if (!current) return notFound();
   const [row] = await db
     .select()
     .from(attachment)
     .where(eq(attachment.id, fileId));
-  if (!row || row.workspaceId !== current.workspace.id) return notFound();
+  if (!row) return notFound();
+  const actor = await spaceActor(api, row.workspaceId);
+  // A read can renew the shared session. The new cookie goes out with the file.
+  const cookies = api.headers.getSetCookie();
+  if (!actor) return notFound();
   if (!row.messageId && row.uploaderId !== user.id) return notFound();
   try {
-    await readableChannel(
-      db,
-      {
-        userId: user.id,
-        workspaceId: current.workspace.id,
-        isAdmin: isAdminRole(current.role),
-      },
-      row.channelId,
-    );
+    await readableChannel(db, actor, row.channelId);
   } catch {
     return notFound();
   }
+  const response = await fileResponse(row);
+  for (const cookie of cookies) response.headers.append("set-cookie", cookie);
+  return response;
+}
+
+/** The file itself. The caller has checked who asks. */
+export async function fileResponse(row: typeof attachment.$inferSelect) {
   const path = filePath(row.id);
   const info = await stat(path).catch(() => null);
   if (!info) return notFound();
@@ -55,7 +54,6 @@ export async function serveFile(request: Request, fileId: string) {
     "Cache-Control": "private, max-age=31536000, immutable",
     "Content-Security-Policy": "default-src 'none'; sandbox",
   });
-  for (const cookie of cookies) headers.append("set-cookie", cookie);
   return new Response(
     Readable.toWeb(createReadStream(path)) as ReadableStream<Uint8Array>,
     { headers },

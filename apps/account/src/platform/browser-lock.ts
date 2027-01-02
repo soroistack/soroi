@@ -7,6 +7,7 @@ import {
   lockProof,
   readCookie,
   sessionCookieName,
+  withoutCookie,
 } from "@soroi/suite/browser-lock";
 import { env } from "~/platform/env";
 
@@ -36,16 +37,8 @@ export function lockedRequest(request: Request) {
   ) {
     return request;
   }
-  const headers = new Headers(request.headers);
-  headers.set(
-    "cookie",
-    (cookies ?? "")
-      .split(";")
-      .filter((part) => part.split("=")[0]?.trim() !== SESSION_COOKIE)
-      .join(";"),
-  );
   // Without the body: auth never reads it, and a copy would take it from the server function.
-  return new Request(request.url, { method: request.method, headers });
+  return withoutCookie(request, SESSION_COOKIE);
 }
 
 /** Sets Account's own cookie each time auth sets a session cookie, and hides sessions of other browsers. */

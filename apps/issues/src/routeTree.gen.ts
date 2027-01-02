@@ -10,19 +10,28 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ImportRouteImport } from './routes/import'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ApiFilesRouteImport } from './routes/api.files'
+import { Route as ApiFromFilesRouteImport } from './routes/api.from-files'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as ApiLiveRouteImport } from './routes/api.live'
 import { Route as AuthSplatRouteImport } from './routes/auth.$'
 import { Route as IssueRefRouteImport } from './routes/issue.$ref'
 import { Route as ApiGitWorkspaceIdRouteImport } from './routes/api.git.$workspaceId'
+import { Route as ApiSdkFeedbackRouteImport } from './routes/api.sdk.feedback'
 import { Route as ApiSdkIssuesRouteImport } from './routes/api.sdk.issues'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api.trpc.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImportRoute = ImportRouteImport.update({
+  id: '/import',
+  path: '/import',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -33,6 +42,16 @@ const McpRoute = McpRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFilesRoute = ApiFilesRouteImport.update({
+  id: '/api/files',
+  path: '/api/files',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFromFilesRoute = ApiFromFilesRouteImport.update({
+  id: '/api/from-files',
+  path: '/api/from-files',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -60,6 +79,11 @@ const ApiGitWorkspaceIdRoute = ApiGitWorkspaceIdRouteImport.update({
   path: '/api/git/$workspaceId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSdkFeedbackRoute = ApiSdkFeedbackRouteImport.update({
+  id: '/api/sdk/feedback',
+  path: '/api/sdk/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSdkIssuesRoute = ApiSdkIssuesRouteImport.update({
   id: '/api/sdk/issues',
   path: '/api/sdk/issues',
@@ -73,38 +97,50 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/import': typeof ImportRoute
   '/mcp': typeof McpRoute
   '/settings': typeof SettingsRoute
+  '/api/files': typeof ApiFilesRoute
+  '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
   '/auth/$': typeof AuthSplatRoute
   '/issue/$ref': typeof IssueRefRoute
   '/api/git/$workspaceId': typeof ApiGitWorkspaceIdRoute
+  '/api/sdk/feedback': typeof ApiSdkFeedbackRoute
   '/api/sdk/issues': typeof ApiSdkIssuesRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/import': typeof ImportRoute
   '/mcp': typeof McpRoute
   '/settings': typeof SettingsRoute
+  '/api/files': typeof ApiFilesRoute
+  '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
   '/auth/$': typeof AuthSplatRoute
   '/issue/$ref': typeof IssueRefRoute
   '/api/git/$workspaceId': typeof ApiGitWorkspaceIdRoute
+  '/api/sdk/feedback': typeof ApiSdkFeedbackRoute
   '/api/sdk/issues': typeof ApiSdkIssuesRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/import': typeof ImportRoute
   '/mcp': typeof McpRoute
   '/settings': typeof SettingsRoute
+  '/api/files': typeof ApiFilesRoute
+  '/api/from-files': typeof ApiFromFilesRoute
   '/api/health': typeof ApiHealthRoute
   '/api/live': typeof ApiLiveRoute
   '/auth/$': typeof AuthSplatRoute
   '/issue/$ref': typeof IssueRefRoute
   '/api/git/$workspaceId': typeof ApiGitWorkspaceIdRoute
+  '/api/sdk/feedback': typeof ApiSdkFeedbackRoute
   '/api/sdk/issues': typeof ApiSdkIssuesRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
 }
@@ -112,50 +148,66 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/import'
     | '/mcp'
     | '/settings'
+    | '/api/files'
+    | '/api/from-files'
     | '/api/health'
     | '/api/live'
     | '/auth/$'
     | '/issue/$ref'
     | '/api/git/$workspaceId'
+    | '/api/sdk/feedback'
     | '/api/sdk/issues'
     | '/api/trpc/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/import'
     | '/mcp'
     | '/settings'
+    | '/api/files'
+    | '/api/from-files'
     | '/api/health'
     | '/api/live'
     | '/auth/$'
     | '/issue/$ref'
     | '/api/git/$workspaceId'
+    | '/api/sdk/feedback'
     | '/api/sdk/issues'
     | '/api/trpc/$'
   id:
     | '__root__'
     | '/'
+    | '/import'
     | '/mcp'
     | '/settings'
+    | '/api/files'
+    | '/api/from-files'
     | '/api/health'
     | '/api/live'
     | '/auth/$'
     | '/issue/$ref'
     | '/api/git/$workspaceId'
+    | '/api/sdk/feedback'
     | '/api/sdk/issues'
     | '/api/trpc/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ImportRoute: typeof ImportRoute
   McpRoute: typeof McpRoute
   SettingsRoute: typeof SettingsRoute
+  ApiFilesRoute: typeof ApiFilesRoute
+  ApiFromFilesRoute: typeof ApiFromFilesRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiLiveRoute: typeof ApiLiveRoute
   AuthSplatRoute: typeof AuthSplatRoute
   IssueRefRoute: typeof IssueRefRoute
   ApiGitWorkspaceIdRoute: typeof ApiGitWorkspaceIdRoute
+  ApiSdkFeedbackRoute: typeof ApiSdkFeedbackRoute
   ApiSdkIssuesRoute: typeof ApiSdkIssuesRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
 }
@@ -167,6 +219,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/import': {
+      id: '/import'
+      path: '/import'
+      fullPath: '/import'
+      preLoaderRoute: typeof ImportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -181,6 +240,20 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/files': {
+      id: '/api/files'
+      path: '/api/files'
+      fullPath: '/api/files'
+      preLoaderRoute: typeof ApiFilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/from-files': {
+      id: '/api/from-files'
+      path: '/api/from-files'
+      fullPath: '/api/from-files'
+      preLoaderRoute: typeof ApiFromFilesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/health': {
@@ -218,6 +291,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGitWorkspaceIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/sdk/feedback': {
+      id: '/api/sdk/feedback'
+      path: '/api/sdk/feedback'
+      fullPath: '/api/sdk/feedback'
+      preLoaderRoute: typeof ApiSdkFeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/sdk/issues': {
       id: '/api/sdk/issues'
       path: '/api/sdk/issues'
@@ -237,13 +317,17 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ImportRoute: ImportRoute,
   McpRoute: McpRoute,
   SettingsRoute: SettingsRoute,
+  ApiFilesRoute: ApiFilesRoute,
+  ApiFromFilesRoute: ApiFromFilesRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiLiveRoute: ApiLiveRoute,
   AuthSplatRoute: AuthSplatRoute,
   IssueRefRoute: IssueRefRoute,
   ApiGitWorkspaceIdRoute: ApiGitWorkspaceIdRoute,
+  ApiSdkFeedbackRoute: ApiSdkFeedbackRoute,
   ApiSdkIssuesRoute: ApiSdkIssuesRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
 }

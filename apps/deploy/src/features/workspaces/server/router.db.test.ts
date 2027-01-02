@@ -266,25 +266,27 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
     expect(context.session).toBeNull();
   });
 
-  it("lets only the owner change the approval level and logs it", async () => {
+  it("lets owners and admins change the approval level and logs it", async () => {
     const owner = await createUser("Gus");
     const admin = await identityPeople.createTestPerson({ name: "Hana" });
     userIds.push(admin.id);
     await identityPeople.addTestMember(owner.workspaceId, admin.id, "admin");
+    const member = await identityPeople.createTestPerson({ name: "Ivo" });
+    userIds.push(member.id);
+    await identityPeople.addTestMember(owner.workspaceId, member.id, "member");
 
     const asOwner = modules.createCaller(
       contextFor(owner, { active: owner.workspaceId }),
     );
-    expect((await asOwner.me()).current.approvalLevel).toBe("all");
-
-    await expect(
-      modules
-        .createCaller(contextFor(admin, { active: owner.workspaceId }))
-        .setApprovalLevel({ level: "all_2fa" }),
-    ).rejects.toMatchObject({ code: "FORBIDDEN" });
-
-    await asOwner.setApprovalLevel({ level: "all_2fa" });
     expect((await asOwner.me()).current.approvalLevel).toBe("all_2fa");
+
+    const setAs = (person: typeof admin) =>
+      modules
+        .createCaller(contextFor(person, { active: owner.workspaceId }))
+        .setApprovalLevel({ level: "all" });
+    await expect(setAs(member)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await setAs(admin);
+    expect((await asOwner.me()).current.approvalLevel).toBe("all");
     const events = await modules.db
       .select()
       .from(modules.AuditEvent)
@@ -294,7 +296,7 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
     expect(events).toEqual([
       expect.objectContaining({
         type: "workspace.approval_level_changed",
-        details: { from: "all", to: "all_2fa" },
+        details: { from: "all_2fa", to: "all" },
       }),
     ]);
   });
@@ -316,11 +318,13 @@ describe.skipIf(!databaseUrl)("workspaces router (database)", () => {
         contextFor(owner, { active: owner.workspaceId, sessionId, reauthAt }),
       ).things.confirm();
 
+    const asOwner = modules.createCaller(
+      contextFor(owner, { active: owner.workspaceId }),
+    );
+    await asOwner.setApprovalLevel({ level: "all" });
     expect(await confirmAs(null)).toBe("done");
 
-    await modules
-      .createCaller(contextFor(owner, { active: owner.workspaceId }))
-      .setApprovalLevel({ level: "all_2fa" });
+    await asOwner.setApprovalLevel({ level: "all_2fa" });
     await expect(confirmAs(null)).rejects.toMatchObject({
       code: "PRECONDITION_FAILED",
     });

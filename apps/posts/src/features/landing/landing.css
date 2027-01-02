@@ -1,0 +1,443 @@
+@import "@soroi/ui/trail.css";
+
+@layer components {
+  .posts-desk {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .posts-ask {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .posts-agent {
+    position: relative;
+    background: light-dark(oklch(0.24 0.03 262), oklch(0.29 0.03 262));
+    color: oklch(0.95 0.008 262);
+  }
+
+  .posts-prompt {
+    color: oklch(0.78 0.14 355);
+  }
+
+  .posts-light {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: oklch(0.78 0.16 150);
+  }
+
+  .posts-light[data-state="working"] {
+    background: oklch(0.8 0.15 80);
+    animation: trail-blink 500ms steps(1) infinite;
+  }
+
+  .posts-reply {
+    position: absolute;
+    right: 0;
+    bottom: 2rem;
+    width: 0.25rem;
+    height: 1px;
+  }
+
+  .posts-round {
+    position: relative;
+    aspect-ratio: 358 / 556;
+  }
+
+  .posts-hub {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 31%;
+    height: 1px;
+  }
+
+  .posts-design {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 64%;
+    transition:
+      left 800ms cubic-bezier(0.4, 0, 0.2, 1),
+      width 800ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 200ms ease-out,
+      scale 420ms cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  .posts-design:not([data-place="0"]) {
+    left: 68.5%;
+    width: 31.5%;
+  }
+
+  .posts-design[data-place="2"] {
+    top: 32%;
+  }
+
+  .posts-design:not([data-out]) {
+    scale: 0.85;
+    opacity: 0;
+  }
+
+  .posts-design [data-marked] [data-node="headline"] {
+    background: color-mix(in oklch, var(--guide) 28%, transparent);
+  }
+
+  .posts-exit {
+    position: absolute;
+    top: 45%;
+    left: 63.5%;
+    width: 0.5%;
+    height: 1px;
+  }
+
+  .posts-all {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    transition: opacity 200ms ease-out;
+  }
+
+  .posts-all:not([data-out]) {
+    opacity: 0;
+  }
+
+  .posts-all .posts-zip {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2rem;
+    padding-inline: 0.75rem;
+  }
+
+  .posts-pointer {
+    position: absolute;
+    z-index: 20;
+    color: #14263b;
+    filter: drop-shadow(0 2px 3px oklch(0.2 0.04 262 / 0.35));
+    transition:
+      left 550ms cubic-bezier(0.45, 0, 0.25, 1),
+      top 550ms cubic-bezier(0.45, 0, 0.25, 1);
+  }
+
+  .posts-pointer svg {
+    fill: white;
+  }
+
+  .posts-channels {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .posts-sizes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+  }
+
+  .posts-size {
+    flex-basis: 0;
+    min-width: 0;
+    transition:
+      opacity 120ms ease-out,
+      scale 320ms cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+
+  .posts-channels .posts-size[data-long] {
+    flex-basis: 100%;
+  }
+
+  .posts-size:not([data-out]) {
+    scale: 0.6;
+    opacity: 0;
+  }
+
+  .posts-board {
+    position: relative;
+    box-shadow:
+      0 1px 0 var(--line),
+      0 24px 48px -28px var(--card-shadow);
+  }
+
+  .posts-board[data-arrived] {
+    animation: posts-settle 700ms cubic-bezier(0.3, 0.6, 0.3, 1) 150ms both;
+  }
+
+  .posts-board::before {
+    content: "";
+    position: absolute;
+    top: -3rem;
+    bottom: -3rem;
+    left: 0;
+    width: 1px;
+    background: var(--guide);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .posts-board[data-arrived]::before {
+    animation: posts-guide 1100ms linear 150ms;
+  }
+
+  .posts-corner {
+    position: absolute;
+    z-index: 6;
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 2px solid var(--guide);
+    background: white;
+    scale: 0;
+    transition: scale 220ms cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+
+  .posts-corner[data-corner^="n"] {
+    top: -0.3125rem;
+  }
+
+  .posts-corner[data-corner^="s"] {
+    bottom: -0.3125rem;
+  }
+
+  .posts-corner[data-corner$="w"] {
+    left: -0.3125rem;
+  }
+
+  .posts-corner[data-corner$="e"] {
+    right: -0.3125rem;
+  }
+
+  .posts-measure {
+    position: absolute;
+    right: 50%;
+    bottom: 0;
+    z-index: 6;
+    opacity: 0;
+    translate: 50% 50%;
+    transition: opacity 220ms ease-out;
+  }
+
+  .posts-board[data-selected] .posts-corner {
+    scale: 1;
+  }
+
+  .posts-board[data-selected] .posts-measure {
+    opacity: 1;
+  }
+
+  .posts-try {
+    display: grid;
+    place-items: center;
+  }
+
+  .posts-try > * {
+    max-width: 100%;
+  }
+
+  .posts-look {
+    display: grid;
+    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .posts-look > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .posts-empty {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 26rem;
+  }
+
+  .posts-first {
+    transition: opacity 150ms ease-out;
+  }
+
+  .posts-first:hover {
+    opacity: 0.85;
+  }
+
+  .posts-empty[data-placed] .posts-first {
+    animation: posts-first 900ms cubic-bezier(0.45, 0, 0.25, 1) both;
+  }
+
+  .posts-guides {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    animation: posts-appear 1ms linear 720ms both;
+  }
+
+  @media (width >= 40rem) {
+    .posts-empty {
+      height: 32rem;
+    }
+
+    .posts-channels > :first-child {
+      max-width: 26rem;
+    }
+
+    .posts-look {
+      grid-template-columns: 165fr 100fr;
+    }
+
+    .posts-look > :first-child {
+      grid-row: 1 / 3;
+      grid-column: 1;
+    }
+  }
+
+  @media (width < 64rem) {
+    .trail-threads [data-thread="sizes"] {
+      display: none;
+    }
+  }
+
+  @media (width < 80rem) {
+    .trail-threads [data-thread="hub"] {
+      display: none;
+    }
+  }
+
+  @media (width >= 64rem) {
+    h1.trail-title {
+      font-size: clamp(2.25rem, 4.9vw, 4.85rem);
+    }
+
+    .posts-desk {
+      grid-template-columns: 5fr 12fr;
+      column-gap: 3.5rem;
+    }
+
+    .posts-round {
+      align-self: start;
+      aspect-ratio: 928 / 580;
+    }
+
+    .posts-design {
+      width: 31%;
+    }
+
+    .posts-design:not([data-place="0"]) {
+      left: 34.5%;
+      width: 31%;
+    }
+
+    .posts-design[data-place="2"] {
+      top: 0;
+      left: 69%;
+    }
+
+    .posts-design[data-open] {
+      width: 47.4%;
+    }
+
+    .posts-design[data-open]:not([data-place="0"]) {
+      left: 50.9%;
+      width: 23.3%;
+    }
+
+    .posts-design[data-open][data-place="2"] {
+      left: 76.7%;
+    }
+
+    .posts-exit {
+      top: 72%;
+      left: 46.9%;
+    }
+
+    .posts-all {
+      left: 50.9%;
+    }
+  }
+}
+
+/* Outside the layer from here on, because the app's own classes are utilities. */
+
+/* The Edit link opens the editor, which needs an account. */
+.posts-pick a {
+  display: none;
+}
+
+@media (width < 40rem) {
+  .posts-tools > div {
+    flex-wrap: nowrap;
+    gap: 0.125rem;
+  }
+
+  .posts-tools > div > span {
+    display: none;
+  }
+
+  /* All five sizes and all five tools fit from 320 pixels up. */
+  .posts-tools button {
+    padding-inline: min(0.75rem, 5vw - 0.72rem);
+  }
+}
+
+/* The app's canvas takes every touch. Here a finger on the empty part of
+   the canvas scrolls the page. */
+.posts-try .editor-stage {
+  touch-action: pan-y;
+}
+
+.posts-try .editor-stage :is([data-node], span) {
+  touch-action: none;
+}
+
+@keyframes posts-settle {
+  0% {
+    translate: 2.25rem 0;
+  }
+  70% {
+    translate: 0.625rem 0;
+  }
+  80%,
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes posts-guide {
+  0%,
+  50% {
+    opacity: 0;
+  }
+  51%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes posts-first {
+  0% {
+    translate: 5rem 4rem;
+  }
+  70% {
+    translate: 0.625rem 0.5rem;
+  }
+  78%,
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes posts-appear {
+  from {
+    opacity: 0;
+  }
+}

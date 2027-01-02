@@ -2,14 +2,15 @@ import type { Viewer } from "~/features/accounts/accounts";
 import type { RefChange } from "~/features/merge-requests/server/service";
 import type { Role } from "~/features/repos/repos";
 import type { Failure, Repo } from "~/features/repos/server/service";
+import type { GitResult } from "~/platform/git";
 import { eq, ne } from "drizzle-orm";
 import { refsChanged } from "~/features/events/server/service";
 import { integrationToken } from "~/features/integrations/server/service";
 import { ZERO_SHA } from "~/features/merge-requests/server/service";
 import {
   cleanRemoteUrl,
-  fetchEnv,
   nameFromUrl,
+  openRemote,
 } from "~/features/mirrors/server/remote";
 import { roleAtLeast } from "~/features/repos/repos";
 import { repos } from "~/features/repos/server/schema";
@@ -31,6 +32,28 @@ const fail = (status: Failure["status"], message: string): Failure => ({
   message,
 });
 
+async function gitRemote(
+  dir: string,
+  remote: string,
+  token: string,
+  args: (url: string) => string[],
+  timeoutMs: number,
+): Promise<GitResult> {
+  let opened: Awaited<ReturnType<typeof openRemote>>;
+  try {
+    opened = await openRemote(remote, token);
+  } catch (error) {
+    return {
+      ok: false,
+      stderr: String(error),
+      notFound: false,
+      code: null,
+      stdout: Buffer.alloc(0),
+    };
+  }
+  return git(dir, args(opened.url), { timeoutMs, env: opened.env });
+}
+
 // Copies every branch and tag and drops the ones the remote no longer has. extra adds refspecs.
 export function fetchFrom(
   dir: string,
@@ -38,20 +61,22 @@ export function fetchFrom(
   token: string,
   extra: string[] = [],
 ) {
-  return git(
+  return gitRemote(
     dir,
-    [
+    remote,
+    token,
+    (url) => [
       "fetch",
       "--prune",
       "--no-tags",
       "--quiet",
       "--end-of-options",
-      remote,
+      url,
       "+refs/heads/*:refs/heads/*",
       "+refs/tags/*:refs/tags/*",
       ...extra,
     ],
-    { timeoutMs: fetchTimeoutMs, env: fetchEnv(token) },
+    fetchTimeoutMs,
   );
 }
 
@@ -71,10 +96,12 @@ export async function setHeadFromRemote(
   remote: string,
   token: string,
 ) {
-  const res = await git(
+  const res = await gitRemote(
     dir,
-    ["ls-remote", "--symref", "--end-of-options", remote, "HEAD"],
-    { timeoutMs: 60_000, env: fetchEnv(token) },
+    remote,
+    token,
+    (url) => ["ls-remote", "--symref", "--end-of-options", url, "HEAD"],
+    60_000,
   );
   const line = res.ok
     ? res.stdout

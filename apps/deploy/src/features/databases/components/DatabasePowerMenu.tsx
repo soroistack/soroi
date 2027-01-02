@@ -2,6 +2,7 @@ import type { DatabaseDetailData } from "~/features/databases/database-types";
 import { ChevronDown, Power, RefreshCw } from "lucide-react";
 import { PlanConfirmDialog } from "~/features/operations/components/PlanConfirmDialog";
 import { usePlannedChange } from "~/features/operations/components/use-planned-change";
+import { useCanManage } from "~/features/workspaces/components/use-can-manage";
 import { useTRPC } from "~/platform/trpc-client";
 import { Button } from "~/ui/Button";
 import { DropdownMenu } from "~/ui/DropdownMenu";
@@ -16,6 +17,7 @@ export function DatabasePowerMenu({
   onPlanStarted,
 }: DatabasePowerMenuProps) {
   const trpc = useTRPC();
+  const canManage = useCanManage();
   const flow = usePlannedChange(trpc.databases, {
     onExecuted: ({ plan }) => onPlanStarted(plan.id),
   });
@@ -36,7 +38,7 @@ export function DatabasePowerMenu({
           {
             label: "Restart Postgres",
             icon: RefreshCw,
-            disabled: !reachable || flow.planning,
+            disabled: !canManage || !reachable || flow.planning,
             onSelect: () =>
               void flow.start({
                 operation: "database.restart",

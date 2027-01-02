@@ -4,6 +4,7 @@ The shared look of the Soroi apps: theme tokens, small primitives and the app sh
 
 - `theme.css`: colors, fonts, radius, shadows and base styles. Apps set only their own `--accent` and `--accent-ink`.
 - Primitives: `Button`, `buttonVariants`, `ConfirmButton`, `Modal`, `Kbd`, `Avatar`, `Toaster`, `TextField`, `inputClasses`, `PageHeader`, `cn`.
+- `AttachDialog`: the "Attach from Files" picker of Notes, Issues and Chat. The app serves `/api/from-files` with `@soroi/suite/attach-files`; `copyFromFiles` asks it for a copy.
 - Status pages: `NotFoundPage`, `ErrorPage` and the `StatusPage` layout under them. Every app uses them for its 404 and error pages.
 - Shell: `AppHeader` (app switcher, app name, workspace, pages, apps menu, person), `AppsMenu`, `NavLink`, `NavTab`, `UserMenu`, `WorkspaceSwitcher`, `SuiteSwitcher`, `SuiteButton`.
 
@@ -84,5 +85,7 @@ The header:
 ```
 
 The header always shows the apps menu, a grid of the Soroi apps, next to the avatar. Account is settings, not an app, so it is not in the grid. `user.pinnedApps` holds the apps the person pinned in Account: the menu shows them first and the rest under "More apps". Read them on the server with `readPinnedApps` from `@soroi/suite`, so the first render is right. The avatar opens this app's menu: the app's own entries from `userMenuItems`, then Account settings (in Soroi Account) and Sign out.
+
+`intro` shows a page about the app over its home page (`AppIntro`) until the person clicks "Open". It takes the texts from the app's landing content and `landingShots.main`. Read `firstOpen` on the server with `readFirstOpen` from `@soroi/suite`, and let `onDone` call a server function with `markAppOpened`. When `/` redirects, set `home` to the address it leads to, with its search string.
 
 Mount `<SuiteSwitcher current="notes" domain={SOROI_DOMAIN} pinnedApps={pinnedApps} />` once, unless the app has its own ⌘K palette. Then that palette opens on `onOpenSuiteSwitcher` and lists the apps itself, with `useAppList`.

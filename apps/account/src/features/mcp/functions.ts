@@ -1,3 +1,4 @@
+import { RECENT_MS } from "@soroi/auth";
 // Server functions for the MCP settings page and the agent consent page.
 import { ACCESS_LEVELS, MCP_APPS } from "@soroi/mcp/apps";
 import { suiteApp } from "@soroi/suite/urls";
@@ -28,6 +29,13 @@ async function personId() {
   if (!current || current.session.method === "token") return null;
   return current.user.id;
 }
+
+async function signedInRecently() {
+  const at = (await auth.session())?.reauthAt?.getTime() ?? 0;
+  return Date.now() - at < RECENT_MS;
+}
+
+const CONFIRM_FIRST = { ok: false as const, confirm: true as const };
 
 function appList() {
   return reachableApps().map((id) => ({ id, name: suiteApp(id).name }));
@@ -74,6 +82,15 @@ export const setAppAccess = createServerFn({ method: "POST" })
     if (!isSameOrigin()) return { ok: false as const };
     const userId = await personId();
     if (!userId) return { ok: false as const };
+    const current = (await accessOf(userId, data.connectionId)).find(
+      (workspace) => workspace.workspaceId === data.workspaceId,
+    );
+    const raises = data.apps.some(
+      (app) =>
+        ACCESS_LEVELS.indexOf(data.level) >
+        ACCESS_LEVELS.indexOf(current?.apps[app] ?? "off"),
+    );
+    if (raises && !(await signedInRecently())) return CONFIRM_FIRST;
     return setAccess({ userId, ...data });
   });
 
@@ -87,6 +104,7 @@ export const setAgentWorkspace = createServerFn({ method: "POST" })
     if (!isSameOrigin()) return { ok: false as const };
     const userId = await personId();
     if (!userId) return { ok: false as const };
+    if (!(await signedInRecently())) return CONFIRM_FIRST;
     return setConnectionWorkspace({ userId, ...data });
   });
 
@@ -127,6 +145,7 @@ export const getConsent = createServerFn()
     ]);
     return {
       signedIn: true as const,
+      recent: await signedInRecently(),
       consent,
       activeWorkspaceId: current?.workspace.id ?? null,
       apps: appList(),
@@ -156,6 +175,12 @@ export const answerConsent = createServerFn({ method: "POST" })
     if (!userId) return { ok: false as const, message: "Sign in again." };
     if (!data.allow) {
       return denyConsent({ consentCode: data.consentCode, userId });
+    }
+    if (!(await signedInRecently())) {
+      return {
+        ok: false as const,
+        message: "Reload this page and confirm that it is you.",
+      };
     }
     return approveConsent({
       consentCode: data.consentCode,

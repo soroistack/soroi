@@ -1,5 +1,6 @@
 import type { IssueDetail, Lookups } from "~/features/issues/use-board-data";
 import { useState } from "react";
+import { useRetryId } from "@soroi/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { RichTextEditor } from "~/features/editor/components/RichTextEditor";
 import { timeline } from "~/features/issues/activity";
@@ -23,7 +24,9 @@ export function IssueActivity({
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const retry = useRetryId();
   const [body, setBody] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
   const refresh = () =>
     Promise.all([
@@ -36,6 +39,7 @@ export function IssueActivity({
     trpc.issues.comment.mutationOptions({
       onSuccess: async () => {
         setBody("");
+        retry.saved();
         await refresh();
       },
     }),
@@ -43,8 +47,10 @@ export function IssueActivity({
   const remove = useMutation(
     trpc.issues.deleteComment.mutationOptions({ onSuccess: refresh }),
   );
+  const canSubmit = body.trim() !== "" && !add.isPending && !uploading;
   const submit = () => {
-    if (body.trim() && !add.isPending) add.mutate({ issueId: issue.id, body });
+    if (canSubmit)
+      add.mutate({ id: retry.idFor(body), issueId: issue.id, body });
   };
 
   return (
@@ -58,9 +64,9 @@ export function IssueActivity({
           event={{
             id: "created",
             actorId: issue.creatorId,
-            kind: "created",
+            kind: issue.feedback ? "sent" : "created",
             from: null,
-            to: null,
+            to: issue.feedback?.source ?? null,
             createdAt: issue.createdAt,
           }}
         />
@@ -112,17 +118,14 @@ export function IssueActivity({
           value={body}
           onChange={setBody}
           onSubmit={submit}
+          onUploading={setUploading}
           placeholder="Leave a comment…"
           label="New comment"
           className="bg-raised/60 rounded-control focus-within:bg-selected min-h-20 px-3 py-2 transition-colors"
         />
         <FormError message={add.error?.message ?? ""} />
         <div className="flex justify-end">
-          <Button
-            type="submit"
-            size="sm"
-            disabled={!body.trim() || add.isPending}
-          >
+          <Button type="submit" size="sm" disabled={!canSubmit}>
             {add.isPending ? "Sending…" : "Comment"}
           </Button>
         </div>

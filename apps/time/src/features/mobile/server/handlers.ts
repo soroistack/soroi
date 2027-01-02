@@ -1,9 +1,11 @@
 import { TRPCError } from "@trpc/server";
+import { sql } from "drizzle-orm";
 import { z } from "zod/v4";
 import { syncInput, syncPhone } from "~/features/mobile/server/sync";
 import { removeDevice } from "~/features/push/server/service";
 import { getQuestion } from "~/features/questions/server/service";
 import { actorOf, json } from "~/features/timer-api/server/token-actor";
+import { auth } from "~/platform/auth";
 import { db } from "~/platform/db";
 
 // POST /api/mobile/sync { ops, from?, pushToken? }: applies the phone's changes and answers with its data.
@@ -31,7 +33,8 @@ export async function getPhoneQuestion(request: Request) {
   }
 }
 
-// POST /api/mobile/signout { pushToken? }: the phone stops getting notices. The phone forgets its token itself.
+// POST /api/mobile/signout { pushToken? }: the phone or desktop app signs out. The phone stops getting
+// notices, and the app's token is deleted.
 export async function postSignOut(request: Request) {
   const actor = await actorOf(request);
   if (actor instanceof Response) return actor;
@@ -40,6 +43,14 @@ export async function postSignOut(request: Request) {
   } | null;
   if (typeof body?.pushToken === "string") {
     await removeDevice(db, actor, body.pushToken);
+  }
+  const current = await auth.withRequest(request).session();
+  if (current?.session.method === "token") {
+    // The session of a token has the first 16 characters of the token's id.
+    await db.execute(
+      sql`delete from auth.api_tokens
+        where user_id = ${current.user.id} and left(id, 16) = ${current.session.id}`,
+    );
   }
   return json({ ok: true });
 }

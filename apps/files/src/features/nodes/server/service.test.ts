@@ -94,6 +94,14 @@ describe("files are private until shared", () => {
       userId: ben.userId,
       role: "view",
     });
+    // Only the owner sees that a file is shared.
+    const sharedFor = async (actor: Member) =>
+      (await getNode(db, actor, folder.id)).item.shared;
+    expect(await sharedFor(ann)).toBe(true);
+    expect(await sharedFor(ben)).toBe(false);
+    const mine = await listMyFiles(db, ann);
+    expect(mine.find((row) => row.id === folder.id)?.shared).toBe(true);
+
     const shared = await listSharedWithMe(db, ben);
     expect(shared.map((row) => [row.name, row.role, row.ownerName])).toEqual([
       ["Clients", "view", "Ann"],
@@ -277,6 +285,11 @@ describe("limits", () => {
     expect((await usage(db, workspaceId)).usedBytes).toBeGreaterThan(
       1.75 * 1024 * 1024,
     );
+    const other = await makeWorkspace(["cat"]);
+    await expect(
+      upload(other.people[0]!, null, "four.bin", big),
+    ).rejects.toThrow(/no room for new files/);
+    await dropWorkspace(other.workspaceId);
   });
 
   it("keeps nothing when the body is shorter than its length", async () => {

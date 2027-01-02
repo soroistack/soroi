@@ -70,6 +70,18 @@ describe("workbooks", () => {
     );
   });
 
+  it("keeps one sheet when a save is sent again", async () => {
+    const id = randomUUID();
+    await createWorkbook(db, mari, { id, title: "Hours" });
+    expect(await createWorkbook(db, mari, { id, title: "Hours" })).toEqual({
+      id,
+    });
+    expect((await getWorkbook(db, mari, id)).tabs).toHaveLength(1);
+    await expect(createWorkbook(db, stranger, { id })).rejects.toThrow(
+      "Sheet not found.",
+    );
+  });
+
   it("writes, overwrites and clears cells", async () => {
     const { id } = await createWorkbook(db, mari, { title: "Cells" });
     const tabId = (await getWorkbook(db, mari, id)).tabs[0]!.id;

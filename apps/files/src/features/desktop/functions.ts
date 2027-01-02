@@ -1,14 +1,27 @@
 import { RECENT_MS } from "@soroi/auth";
 import { createServerFn } from "@tanstack/react-start";
+import { isChallenge } from "~/features/mobile/challenge";
+import { putGrant } from "~/features/mobile/grants";
 import { auth } from "~/platform/auth";
 
 // Makes an API token for a desktop app, like Burrow. The token works in the current workspace only.
 // Needs a sign-in in the last 15 minutes. Else it returns reauth_required, and the page sends
 // the person to Account's /reauth.
-export const connectDesktop = createServerFn({ method: "POST" }).handler(
-  async () => {
+// An app with a PKCE challenge gets a one-time code. An old version sends no challenge and still
+// gets the token itself.
+export const connectDesktop = createServerFn({ method: "POST" })
+  .validator((data: { challenge?: string }) => data)
+  .handler(async ({ data }) => {
+    const { challenge } = data;
     const current = await auth.workspaces.current();
-    if (!current) return { ok: false as const, error: "forbidden" as const };
+    const user = await auth.user();
+    if (
+      !current ||
+      !user ||
+      (challenge !== undefined && !isChallenge(challenge))
+    ) {
+      return { ok: false as const, error: "forbidden" as const };
+    }
     const result = await auth.tokens.create({
       name: "Files desktop",
       workspaceId: current.workspace.id,
@@ -16,13 +29,16 @@ export const connectDesktop = createServerFn({ method: "POST" }).handler(
       expiresInDays: 365,
     });
     if (!result.ok) return result;
-    return {
-      ok: true as const,
+    const grant = {
       token: result.token,
+      email: user.email,
       workspace: current.workspace.name,
     };
-  },
-);
+    return {
+      ok: true as const,
+      answer: challenge ? { code: putGrant(grant, challenge) } : grant,
+    };
+  });
 
 // True when the browser signed in or confirmed it is the person in the last 15 minutes.
 // The connect page asks Account first otherwise, so one click on Connect is enough.

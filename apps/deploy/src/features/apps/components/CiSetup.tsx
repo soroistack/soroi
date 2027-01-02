@@ -19,6 +19,7 @@ import {
 import { RegistryLoginForm } from "~/features/apps/components/RegistryLoginForm";
 import { SetupStep } from "~/features/apps/components/SetupStep";
 import { ChoiceGroup } from "~/features/projects/components/ChoiceGroup";
+import { ManagersOnly } from "~/features/workspaces/components/ManagersOnly";
 import { useTRPC } from "~/platform/trpc-client";
 import { Badge } from "~/ui/Badge";
 import { Button } from "~/ui/Button";
@@ -126,34 +127,38 @@ export function CiSetup({
             {app.deployTokenSet ? (
               <div className="flex flex-wrap items-center gap-3">
                 <Badge tone="ion">token set</Badge>
-                <ConfirmDialog
-                  trigger={
-                    <Button variant="ghost">
-                      <KeyRound />
-                      Replace token
-                    </Button>
-                  }
-                  title="Replace the deploy token?"
-                  description="The old token stops working at once. Update the secret in your CI."
-                  confirmLabel="Replace token"
-                  tone="danger"
-                  onConfirm={() =>
-                    createToken
-                      .mutateAsync({ appId: app.id })
-                      .then(() => undefined)
-                  }
-                />
+                <ManagersOnly>
+                  <ConfirmDialog
+                    trigger={
+                      <Button variant="ghost">
+                        <KeyRound />
+                        Replace token
+                      </Button>
+                    }
+                    title="Replace the deploy token?"
+                    description="The old token stops working at once. Update the secret in your CI."
+                    confirmLabel="Replace token"
+                    tone="danger"
+                    onConfirm={() =>
+                      createToken
+                        .mutateAsync({ appId: app.id })
+                        .then(() => undefined)
+                    }
+                  />
+                </ManagersOnly>
               </div>
             ) : (
-              <Button
-                variant="primary"
-                className="self-start"
-                loading={createToken.isPending}
-                onClick={() => createToken.mutate({ appId: app.id })}
-              >
-                <KeyRound />
-                Create deploy token
-              </Button>
+              <ManagersOnly note="Only owners and admins can create it.">
+                <Button
+                  variant="primary"
+                  className="self-start"
+                  loading={createToken.isPending}
+                  onClick={() => createToken.mutate({ appId: app.id })}
+                >
+                  <KeyRound />
+                  Create deploy token
+                </Button>
+              </ManagersOnly>
             )}
           </>
         ) : (

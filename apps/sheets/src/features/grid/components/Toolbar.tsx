@@ -61,7 +61,7 @@ export function Toolbar({
   const cols = area.right - area.left + 1;
   const format = formatOf(sheet.activeCell);
   return (
-    <div className="flex shrink-0 items-center gap-0.5 overflow-x-auto">
+    <div className="flex max-w-full shrink-0 items-center gap-0.5 overflow-x-auto">
       <ToolButton label="Undo" keys="Ctrl+Z" onClick={() => wb.undo()}>
         <Undo2 />
       </ToolButton>
@@ -106,7 +106,7 @@ export function Toolbar({
             numberFormat: (value || null) as NumberFormat | null,
           })
         }
-        className="w-28"
+        className="w-32"
       />
       <FillPicker
         value={format.fill}

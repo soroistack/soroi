@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   archiveCommand,
-  endpointForLocation,
   parsePgbackrestInfo,
   parseS3Endpoint,
   recoverableWindow,
   renderPgbackrestConfig,
-  repositoryBytes,
   restoreArgs,
   toPgTimestamp,
 } from "~/features/databases/engines/postgres/pgbackrest";
@@ -161,15 +159,6 @@ describe("renderPgbackrestConfig", () => {
       expect(() => render({ path: "postgres" })).toThrow(/slash/);
     });
   });
-
-  it("builds endpoints from the template", () => {
-    expect(
-      endpointForLocation("https://{location}.your-objectstorage.com", "nbg1"),
-    ).toBe("https://nbg1.your-objectstorage.com");
-    expect(() =>
-      endpointForLocation("https://{location}.x", "../evil"),
-    ).toThrow();
-  });
 });
 
 describe("restore arguments", () => {
@@ -305,7 +294,6 @@ describe("parsePgbackrestInfo", () => {
       new Date(1_790_000_060_000).toISOString(),
     );
     expect(timeline?.backups[1]?.prior).toBe("20261001-010000F");
-    expect(repositoryBytes(timeline ?? null)).toBe(4_200_000);
   });
 
   it("returns null for other JSON or a missing stanza", () => {

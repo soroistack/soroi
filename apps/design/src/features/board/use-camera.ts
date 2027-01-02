@@ -16,6 +16,7 @@ export interface Box {
 const MIN_ZOOM = 0.02;
 const MAX_ZOOM = 4;
 const FIT_PADDING = 64;
+const EMBEDDED_PADDING = 24;
 
 function clampZoom(zoom: number) {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
@@ -25,10 +26,11 @@ export function fitCamera(
   box: Box,
   view: { width: number; height: number },
   maxZoom = 1,
+  side = FIT_PADDING,
 ): Camera {
   const zoom = clampZoom(
     Math.min(
-      (view.width - FIT_PADDING * 2) / Math.max(box.width, 1),
+      (view.width - side * 2) / Math.max(box.width, 1),
       (view.height - FIT_PADDING * 2) / Math.max(box.height, 1),
       maxZoom,
     ),
@@ -43,8 +45,9 @@ export function fitCamera(
 }
 
 // Pan and zoom like Figma: wheel or trackpad scroll pans, Ctrl or Cmd + wheel and pinch zoom
-// around the pointer, dragging the empty board pans.
-export function useCamera(viewport: HTMLElement | null) {
+// around the pointer, dragging the empty board pans. An embedded board is a small part of a page,
+// so it leaves plain scrolling to the page.
+export function useCamera(viewport: HTMLElement | null, embedded = false) {
   const [camera, setCamera] = useState<Camera | null>(null);
   const cameraRef = useRef(camera);
   cameraRef.current = camera;
@@ -68,6 +71,7 @@ export function useCamera(viewport: HTMLElement | null) {
   useEffect(() => {
     if (!viewport) return;
     const onWheel = (event: WheelEvent) => {
+      if (embedded && !event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
       const rect = viewport.getBoundingClientRect();
       const point = {
@@ -120,7 +124,7 @@ export function useCamera(viewport: HTMLElement | null) {
       viewport.removeEventListener("gesturestart", onGestureStart);
       viewport.removeEventListener("gesturechange", onGestureChange);
     };
-  }, [viewport, zoomAt]);
+  }, [viewport, embedded, zoomAt]);
 
   const panBy = useCallback((dx: number, dy: number) => {
     setCamera((current) =>
@@ -155,10 +159,11 @@ export function useCamera(viewport: HTMLElement | null) {
           box,
           { width: viewport.clientWidth, height: viewport.clientHeight },
           maxZoom,
+          embedded ? EMBEDDED_PADDING : FIT_PADDING,
         ),
       );
     },
-    [viewport],
+    [viewport, embedded],
   );
 
   return { camera, panBy, zoomCenter, setZoom, fit };

@@ -26,7 +26,7 @@ import {
 // A doc of 2 MB is far above any real note. Images are stored apart, so they do not count.
 const MAX_DOC_BYTES = 2_000_000;
 
-const docSchema = z
+export const docSchema = z
   .custom<DocNode>(
     (value) =>
       typeof value === "object" &&

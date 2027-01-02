@@ -28,6 +28,11 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm doctor`.
 - Push: the phone sends its Expo push token with a sync. Time sends a notice for each new question message to the other side. Push needs the EAS project id in `app.json` and a build (or Expo Go on iOS).
 - Days count in the phone's own time zone; every request sends it as `X-Time-Zone`.
 
+## Reports
+
+- `@soroi/phone-report` (`packages/phone-report`) sends errors to Soroi Monitor and the feedback form in Settings to Soroi Issues, with the public key in `src/app/_layout.tsx`. It sends no errors in development. Native crashes are not covered.
+- `features/feedback/components` is the same in every phone app. Change all six together.
+
 ## Expo
 
 ### Expo has changed: do not trust your training data

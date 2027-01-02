@@ -9,8 +9,11 @@ import {
   removeAccess,
   sharedWithMe,
 } from "~/features/access/server/service";
+import { file } from "~/features/files/server/schema";
+import { uploadFile } from "~/features/files/server/upload";
 import { page } from "~/features/pages/server/schema";
 import { createPage } from "~/features/pages/server/service";
+import { auth } from "~/platform/auth";
 import { db, pool } from "~/platform/db";
 
 const workspaceId = randomUUID();
@@ -54,6 +57,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await db.delete(page).where(eq(page.workspaceId, workspaceId));
+  await db.delete(file).where(eq(file.workspaceId, workspaceId));
   await db.execute(sql`delete from auth.workspaces where id = ${workspaceId}`);
   await db.execute(
     sql`delete from auth.users where id in (${owner.id}, ${colleague.id}, ${friend.id}, ${unverified.id}, ${stranger.id})`,
@@ -133,6 +137,52 @@ describe("invite", () => {
     }
   });
 
+  it("claims invites to two e-mails of one person as one access", async () => {
+    const made = await newPage();
+    const extra = `stranger-work-${tag}@soroi.test`;
+    const late = `stranger-club-${tag}@soroi.test`;
+    await invite(db, owner.id, workspaceId, made.id, extra);
+    await invite(db, owner.id, workspaceId, made.id, late);
+    await db.execute(
+      sql`insert into auth.user_emails (email, user_id) values (${extra}, ${stranger.id}), (${late}, ${stranger.id})`,
+    );
+    await claimInvites(db, viewer(stranger));
+    expect(await listAccess(db, made.id)).toEqual([
+      expect.objectContaining({ pending: false, userId: stranger.id }),
+    ]);
+  });
+
+  it("knows an account by an extra e-mail and never shows its main one", async () => {
+    const made = await newPage();
+    const [work, club] = [
+      `c-work-${tag}@soroi.test`,
+      `f-club-${tag}@soroi.test`,
+    ];
+    await db.execute(
+      sql`insert into auth.user_emails (email, user_id) values (${work}, ${colleague.id}), (${club}, ${friend.id})`,
+    );
+    await expect(
+      invite(db, owner.id, workspaceId, made.id, work),
+    ).rejects.toThrow("is in this workspace");
+    const sent = await invite(db, owner.id, workspaceId, made.id, club);
+    expect(sent.result).toBe("added");
+
+    const late = `f-late-${tag}@soroi.test`;
+    const other = await newPage();
+    await invite(db, owner.id, workspaceId, other.id, late);
+    await db.execute(
+      sql`insert into auth.user_emails (email, user_id) values (${late}, ${friend.id})`,
+    );
+    await claimInvites(db, viewer(friend));
+    for (const [pageId, email] of [
+      [made.id, club],
+      [other.id, late],
+    ] as const)
+      expect(await listAccess(db, pageId)).toEqual([
+        expect.objectContaining({ userId: friend.id, email, pending: false }),
+      ]);
+  });
+
   it("sends an unverified account an invite and claims it only once verified", async () => {
     const made = await newPage();
     const sent = await invite(
@@ -182,4 +232,28 @@ describe("removeAccess", () => {
       "Page not found",
     );
   });
+});
+
+it("a guest who sends an image the workspace already has gets an own copy", async () => {
+  const made = await newPage();
+  await invite(db, owner.id, workspaceId, made.id, friend.email);
+  const send = async (user: { id: string }, member: boolean) => {
+    vi.spyOn(auth, "user").mockResolvedValue(user as never);
+    vi.spyOn(auth.workspaces, "current").mockResolvedValue(
+      (member ? { workspace: { id: workspaceId } } : null) as never,
+    );
+    const body = new FormData();
+    body.set("pageId", made.id);
+    body.set("file", new File([made.id], "a.png", { type: "image/png" }));
+    const answer = await uploadFile(
+      new Request("http://notes.test/api/files", { method: "POST", body }),
+    );
+    return ((await answer.json()) as { url: string }).url;
+  };
+  const first = await send(owner, true);
+  expect(await send(colleague, true)).toBe(first);
+  // The first copy is not in a page the guest sees, so its URL would stay closed to them.
+  const own = await send(friend, false);
+  expect(own).not.toBe(first);
+  expect(await send(friend, false)).toBe(own);
 });

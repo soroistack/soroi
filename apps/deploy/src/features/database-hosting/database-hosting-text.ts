@@ -6,11 +6,11 @@ export const databaseHostingText = {
   meta: {
     title: "Managed Postgres in Soroi · Soroi Deploy",
     description:
-      "A managed Postgres database service: backups every few minutes, restore to any minute of the last 14 days, private or public access. Monthly prices from Soroi Deploy.",
+      "A managed Postgres database service: an encrypted, locked backup every night, kept for 30 days, private or public access. Monthly prices from Soroi Deploy.",
   },
   hero: {
     title: "Start a managed Postgres database in Soroi",
-    lead: "Pick a size and a location, and copy the connection string into your app. Soroi Deploy keeps the database running and backs it up all day.",
+    lead: "Pick a size and a location, and copy the connection string into your app. Soroi Deploy keeps the database running and backs it up every night.",
     create: "Create a database",
     agent: "Set it up with an AI agent",
     invited: "Soroi Deploy is open to invited workspaces for now.",
@@ -65,15 +65,15 @@ export const databaseHostingText = {
     items: [
       [
         "Backups",
-        "Every change goes to encrypted backup storage within 5 minutes. A full backup each week, a smaller one each day, all kept for 14 days.",
+        "An encrypted copy every night, kept for 30 days. The copies are locked: nobody can change or delete one sooner, not even us. Make an extra one any time.",
       ],
       [
         "Restore",
-        "Pick any minute of the last 14 days. The copy starts as a new database next to the old one, so nothing is overwritten.",
+        "Pick any backup of the last 30 days. It starts as a new database next to the old one, so nothing is overwritten.",
       ],
       [
         "Tested backups",
-        "Once a week Soroi Deploy restores a backup on its own and checks that the data is there.",
+        "Once a week Soroi Deploy restores the newest backup on its own and reads every table.",
       ],
       [
         "Private access",

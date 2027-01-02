@@ -127,6 +127,33 @@ describe.skipIf(!ready)("suite mode", () => {
     expect(created.output).toMatch(/soroi account/i);
   });
 
+  test("a session from before the last 15 minutes cannot make lasting access", async () => {
+    const addKey = () => asDev().post("/api/v1/user/keys", { name: "laptop", publicKey: "not a key" }, withCookie());
+    expect((await addKey()).status).toBe(400);
+    expectStatus(await asDev().get("/api/v1/runners/registration_token", withCookie()), 200);
+    const age = (interval: string) =>
+      pool.query("update auth.sessions set reauth_at = now() - $1::interval where user_id = (select id from auth.users where email = $2)", [interval, dev]);
+    await age("16 minutes");
+    expect((await addKey()).status).toBe(403);
+    expect((await asDev().get("/api/v1/runners/registration_token", withCookie())).status).toBe(403);
+
+    const page = await browsing.browser.newContext({ baseURL: server.url });
+    const [cookieName = "", cookieValue = ""] = devCookie.split(/=(.*)/);
+    await page.addCookies([{ name: cookieName, value: cookieValue, url: server.url }]);
+    const tab = await page.newPage();
+    for (const path of ["/settings/tokens", "/settings/keys", "/settings/runners", "/settings/cli"]) {
+      await tab.goto(path);
+      await pwExpect(tab.getByRole("link", { name: "Confirm", exact: true })).toHaveAttribute(
+        "href",
+        `${accountOrigin}/reauth?next=${encodeURIComponent(server.url + path)}`,
+      );
+    }
+    await age("0 minutes");
+    await tab.goto("/settings/tokens");
+    await pwExpect(tab.getByRole("button", { name: "Create token" })).toBeVisible();
+    await page.close();
+  });
+
   test("a token pushes into a workspace repo", async () => {
     token = await server.cli("token", "create", "--username", username, "--name", "suite");
     expect(token).toMatch(/^pgt_/);

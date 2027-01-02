@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 const TOLERANCE_SECONDS = 5 * 60;
 
-// Resend signs webhooks the Svix way: HMAC-SHA256 over "<id>.<timestamp>.<raw body>" with the
+// Soroi Send and Resend sign webhooks the Svix way: HMAC-SHA256 over "<id>.<timestamp>.<raw body>" with the
 // base64 key after "whsec_". The header holds one or more "v1,<base64 signature>" parts.
 export function verifyWebhook(
   secret: string,

@@ -8,7 +8,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Scope
 
-Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. Customers are people outside the workspace. They write in the chat widget or by e-mail; the team answers from one inbox. Team chat is Soroi Chat, bug and crash reports are Soroi Errors. No AI of its own: the user's agent reads and answers over MCP. Do not add help-center articles, canned answers, tags, SLAs, ratings or several inboxes per workspace without a decision in KAA-91.
+Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. Customers are people outside the workspace. They write in the chat widget or by e-mail; the team answers from one inbox. Team chat is Soroi Chat, bug and crash reports are Soroi Monitor. No AI of its own: the user's agent reads and answers over MCP. Do not add help-center articles, canned answers, tags, SLAs, ratings or several inboxes per workspace without a decision in KAA-91.
 
 ## Structure
 
@@ -21,7 +21,7 @@ Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. 
 ## Data rules
 
 - Tables live in the Postgres schema `support` of the shared `soroi` database. Migrations go to `drizzle.__support_migrations`.
-- One `inbox` per workspace, made on first use (`ensureInbox`), named after the workspace. Its `public_key` is public (it sits in the script tag). `email_name` is unique across all workspaces.
+- One `inbox` per workspace, made on first use (`ensureInbox`), named after the workspace. Its `public_key` is public (it sits in the script tag). `email_name` is unique across all workspaces, and names like `admin` and `postmaster` are refused (`RESERVED_EMAIL_NAMES`).
 - `conversation.number` counts per workspace (#1, #2). An advisory lock per workspace keeps two new questions from taking one number. Links are `/inbox/<number>`.
 - `conversation.waiting` is true while the customer wrote last in an open conversation. `preview` and `last_message_at` follow the newest message.
 - A team answer opens a closed conversation again unless it closes it. The first answer takes an unassigned conversation.
@@ -37,10 +37,10 @@ Support is a customer questions inbox (KAA-91), like a small Intercom or Crisp. 
 
 ## E-mail
 
-- Out: Resend with `RESEND_API_KEY`, from the `EMAIL_FROM` address with the inbox's name. Without a key, production sends nothing and development prints to the console. Tests collect mail in `testOutbox`.
+- Out: Soroi Send with `SOROI_SEND_KEY`, or Resend with `RESEND_API_KEY`, from the `EMAIL_FROM` address with the inbox's name. Without a key, production sends nothing and development prints to the console. Tests collect mail in `testOutbox`.
 - A team answer goes by e-mail when the customer wrote by e-mail, or left an address and has no widget open (`isVisitorOnline`, from the open event streams). `In-Reply-To` points at the customer's last e-mail.
 - Every answer has Reply-To `<email_name>+<reply_key>@INBOUND_EMAIL_DOMAIN`. A reply there continues the conversation only when it comes from the conversation's customer; anyone else starts a new one.
-- In: Resend Receiving posts `email.received` to `POST /api/email/inbound`, signed Svix-style with `RESEND_WEBHOOK_SECRET` (`webhook-signature.ts`). The webhook has no body, so `fetchReceivedEmail` reads it from Resend's API. The envelope recipients (`received_for`) come first, so a forwarded support address still finds the inbox. The same Message-ID twice is filed once.
+- In: Soroi Send (`SOROI_SEND_WEBHOOK_SECRET`, and a `SOROI_SEND_KEY` with full access) or Resend (`RESEND_WEBHOOK_SECRET`, `RESEND_API_KEY`) posts `email.received` to `POST /api/email/inbound`, signed Svix-style (`webhook-signature.ts`). The webhook has no body, so `fetchReceivedEmail` reads it from the same API. The envelope recipients (`received_for`) come first, so a forwarded support address still finds the inbox. The same Message-ID twice is filed once.
 - New conversations are e-mailed to `inbox.notify_email` (the person who opened Support first, changeable in Settings).
 
 ## Live updates

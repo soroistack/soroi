@@ -29,6 +29,7 @@ import {
   failure,
   protectedProcedure,
   publicProcedure,
+  recentSignInProcedure,
   trpcError,
 } from "~/platform/trpc";
 
@@ -106,7 +107,7 @@ export const runnersRouter = createTRPCRouter({
   view: protectedProcedure.query(async ({ ctx }) => {
     const { viewer } = ctx;
     const [token, list, projects, waiting] = await Promise.all([
-      registrationToken(viewer.id),
+      ctx.recentSignIn ? registrationToken(viewer.id) : null,
       listRunners(viewer.id, viewer.isAdmin),
       pushableProjects(viewer),
       waitingJobs(viewer.id, viewer.isAdmin),
@@ -121,7 +122,7 @@ export const runnersRouter = createTRPCRouter({
     };
   }),
 
-  resetToken: protectedProcedure.mutation(async ({ ctx }) => ({
+  resetToken: recentSignInProcedure.mutation(async ({ ctx }) => ({
     token: await resetRegistrationToken(ctx.viewer.id),
   })),
 

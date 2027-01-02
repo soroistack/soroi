@@ -19,6 +19,7 @@ import {
   mentionLabel,
 } from "~/features/messages/mentions";
 import { message } from "~/features/messages/server/schema";
+import { notifyPhones } from "~/features/push/server/service";
 import {
   newSigningSecret,
   receiverUrlProblem,
@@ -214,6 +215,7 @@ async function postAsBot(
     messageId: saved.id,
     parentId: null,
   });
+  if (mentions.length) notifyPhones(db, saved.id);
   return { ok: true, messageId: saved.id };
 }
 

@@ -102,8 +102,8 @@ export async function signUp(core: Core, ctx: RequestContext, input: SignUpInput
     await sendVerification(core, user, pendingBrowser(core, ctx), next);
     return { ok: true as const, next: "verify_email" as const };
   }
-  await finishSignIn(core, ctx, user.id, "password");
-  return { ok: true as const, next: "signed_in" as const };
+  const step = await finishSignIn(core, ctx, user.id, "password");
+  return { ok: true as const, next: step.next };
 }
 
 export type SignInInput = { email: string; password: string; next?: string };
@@ -141,7 +141,7 @@ export async function signIn(core: Core, ctx: RequestContext, input: SignInInput
       await hashPassword(input.password),
     ]);
   }
-  if (!(await canSignIn(core, email))) throw new AuthException("access_denied");
+  if (!(await canSignIn(core, user.email))) throw new AuthException("access_denied");
   if (method.verifyEmail && !user.emailVerified) {
     requireEmail(core);
     const browser = pendingBrowser(core, ctx);
@@ -152,7 +152,11 @@ export async function signIn(core: Core, ctx: RequestContext, input: SignInInput
   return { ok: true as const, next: step.next, redirectTo: step.redirectTo };
 }
 
-/** Always answers ok, and in the same time, so it does not show which e-mails have accounts. */
+/**
+ * Always answers ok, and in the same time, so it does not show which e-mails have accounts.
+ * The link goes to the main e-mail also when the user typed an extra one: a company that takes back
+ * an address must not get into the person's account.
+ */
 export async function requestReset(core: Core, ctx: RequestContext, input: { email: string }) {
   assertSameOrigin(core, ctx);
   passwordMethod(core);
@@ -161,13 +165,13 @@ export async function requestReset(core: Core, ctx: RequestContext, input: { ema
   await limitIp(core, ctx, "reset", 20, 3600);
   core.background(async () => {
     const user = await getUser(core, core.db, "email", email);
-    if (!user || !(await hit(core, `reset:email:${email}`, 3, 3600))) return;
+    if (!user || !(await hit(core, `reset:email:${user.email}`, 3, 3600))) return;
     // Older links stay valid, so a stranger who asks for resets cannot cancel the owner's link.
-    const token = await issueEmailToken(core, core.db, "reset_password", user.id, email, RESET_SECONDS, { replace: false });
-    await core.sendEmail("resetPassword", email, {
+    const token = await issueEmailToken(core, core.db, "reset_password", user.id, user.email, RESET_SECONDS, { replace: false });
+    await core.sendEmail("resetPassword", user.email, {
       appName: core.appName,
       url: link(core, core.pages.resetPassword, { token }),
-      email,
+      email: user.email,
       name: user.name,
     });
   });
@@ -180,18 +184,21 @@ export async function resetPassword(core: Core, ctx: RequestContext, input: { to
   const password = checkPassword(core, input?.password);
   await limitIp(core, ctx, "reset-use", 20, 3600);
   const hash = await hashPassword(password);
-  await core.db.transaction(async (tx) => {
+  const changed = await core.db.transaction(async (tx) => {
     const token = await consumeEmailToken(core, tx, ["reset_password"], String(input?.token ?? ""));
     if (typeof token === "string") throw new AuthException(token);
-    // The link reached this inbox, so the e-mail is proven too.
-    await tx.query(
+    // The link reached this inbox, so the e-mail is proven too. A link to a former main e-mail no longer works.
+    const [user] = await tx.query<{ email: string; name: string | null }>(
       `update ${core.s}.users set password_hash = $2, email_verified_at = coalesce(email_verified_at, now()), updated_at = now()
-       where id = $1::uuid`,
-      [token.userId, hash],
+       where id = $1::uuid and email = $3 returning email, name`,
+      [token.userId, hash, token.email],
     );
+    if (!user) throw new AuthException("invalid_token");
     await tx.query(`delete from ${core.s}.email_tokens where user_id = $1::uuid and kind = 'reset_password'`, [token.userId]);
     await revokeAccess(core, tx, token.userId);
+    return user;
   });
+  core.background(() => core.sendEmail("passwordChanged", changed.email, { appName: core.appName, email: changed.email, name: changed.name }));
   return { ok: true as const };
 }
 

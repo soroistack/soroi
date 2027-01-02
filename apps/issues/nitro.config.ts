@@ -9,4 +9,16 @@ export default defineConfig({
     "./server-plugins/errors.ts",
   ],
   routeRules: { "/**": { headers: SECURITY_HEADERS } },
+  handlers: [
+    {
+      route: "/files/:id",
+      method: "GET",
+      handler: "./src/features/files/server/file-route.ts",
+    },
+    {
+      route: "/files/:id/:name",
+      method: "GET",
+      handler: "./src/features/files/server/file-route.ts",
+    },
+  ],
 });

@@ -121,34 +121,6 @@ describe("agent command handlers", () => {
     expect(sql).toContain('REVOKE ALL ON DATABASE "app" FROM PUBLIC;\n');
   });
 
-  it("runs a backup through pgBackRest and reports the new label", async () => {
-    const info = JSON.stringify([
-      {
-        name: "main",
-        status: { code: 0, message: "ok" },
-        backup: [
-          {
-            label: "20261029-120000F",
-            type: "full",
-            timestamp: { start: 1, stop: 2 },
-          },
-        ],
-      },
-    ]);
-    const { ctx, lines } = createTestContext({
-      respond: (call) =>
-        call.args.includes("info") ? { stdout: info } : undefined,
-    });
-    const output = await runCommand(ctx, {
-      type: "backupNow",
-      backupType: "diff",
-    });
-    expect(lines()).toContain(
-      "runuser -u postgres -- pgbackrest --stanza=main --type=diff backup",
-    );
-    expect(output).toEqual({ kind: "backup", label: "20261029-120000F" });
-  });
-
   it("applies access rules: listen addresses, pg_hba, ufw, then restart", async () => {
     const { ctx, files, lines } = createTestContext();
     const output = await runCommand(ctx, {
@@ -204,7 +176,7 @@ describe("agent command handlers", () => {
     await runCommand(ctx, { type: "minorUpgrade" });
     expect(lines()).toContain("resize2fs /dev/disk/by-id/scsi-0HC_Volume_7");
     expect(lines()).toContain(
-      "apt-get install -y -q --only-upgrade postgresql-17 postgresql-client-17 pgbackrest",
+      "apt-get install -y -q --only-upgrade postgresql-17 postgresql-client-17",
     );
   });
 
@@ -213,9 +185,8 @@ describe("agent command handlers", () => {
     await expect(
       runCommand(database.ctx, {
         type: "testRestore",
-        sourceRepoConfig: "x",
-        sourceStanza: "main",
-        targets: [{ name: "latest", target: { type: "latest" } }],
+        urls: "https://s3.test/part00",
+        passphrase: "p",
       }),
     ).rejects.toThrow(/not allowed/);
     const worker = createTestContext({ config: { mode: "test-restore" } });
@@ -223,59 +194,5 @@ describe("agent command handlers", () => {
       /not allowed/,
     );
     expect(worker.calls).toHaveLength(0);
-  });
-});
-
-describe("restore on a restore server", () => {
-  it("restores into the empty cluster, promotes, then starts its own stanza and backup", async () => {
-    let recoveryChecks = 0;
-    const { ctx, files, lines, calls } = createTestContext({
-      respond: (call) => {
-        if (call.input?.includes("pg_is_in_recovery")) {
-          recoveryChecks += 1;
-          return { stdout: recoveryChecks < 3 ? "t\n" : "f\n" };
-        }
-        if (call.args.includes("restore"))
-          return {
-            stderr:
-              "INFO: restore backup set 20261028-010000F, recovery will start at ...",
-          };
-        return undefined;
-      },
-    });
-    const output = await runCommand(ctx, {
-      type: "restore",
-      sourceRepoConfig: "[global]\nrepo1-cipher-pass=source-secret\n",
-      sourceStanza: "main",
-      target: { type: "time", time: "2026-10-28T10:00:00.000Z" },
-    });
-    expect(output).toEqual({
-      kind: "restore",
-      restoredBackup: "20261028-010000F",
-    });
-    const order = lines();
-    const index = (needle: string) =>
-      order.findIndex((line) => line.includes(needle));
-    expect(index("systemctl stop postgresql@17-main")).toBeLessThan(
-      index("find /var/lib/postgresql/17/main -mindepth 1 -delete"),
-    );
-    expect(index("-delete")).toBeLessThan(index(" restore"));
-    expect(order[index(" restore")]).toContain(
-      "--type=time --target=2026-10-28 10:00:00.000+00 --target-action=promote",
-    );
-    expect(index(" restore")).toBeLessThan(
-      index("systemctl start postgresql@17-main"),
-    );
-    expect(index("stanza-create")).toBeGreaterThan(index("systemctl start"));
-    expect(index("--type=full backup")).toBeGreaterThan(index("stanza-create"));
-    expect(
-      calls.some((call) =>
-        call.input?.includes("ALTER SYSTEM RESET restore_command"),
-      ),
-    ).toBe(true);
-    // The source's keys are gone afterwards.
-    expect(files.has("/etc/pgbackrest/restore-source.conf")).toBe(false);
-    for (const call of calls)
-      expect(call.args.join(" ")).not.toContain("source-secret");
   });
 });

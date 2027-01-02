@@ -5,6 +5,7 @@
     "@date-fns/tz": "^1.5.0",
     "@expo/ui": "~58.1.0",
     "@react-native-community/datetimepicker": "9.2.1",
+    "@soroi/phone-report": "link:../../packages/phone-report",
     "@tanstack/react-query": "^5.108.4",
     "date-fns": "^4.4.0",
     "expo": "~58.1.1",

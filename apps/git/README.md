@@ -110,7 +110,7 @@ test:
 
 Every push starts a pipeline. Jobs of one stage run in parallel, and the next stage starts when they all pass. The Pipelines tab shows every run with live logs, and each job also shows as a check named `ci/<job>` on its commit and merge requests. [docs/api-v1.md](docs/api-v1.md#pipeline-file) lists every key.
 
-Jobs run on runners. A runner belongs to the person who added it, and builds the projects they pick: all their projects (new ones included), or selected ones. An admin can also let a runner build every project on the instance; the hosted version runs those for everyone. Settings, Runners shows which runners are online, how many job slots are in use right now, which jobs they run and how many jobs wait.
+Jobs run on runners. A runner belongs to the person who added it, and builds the projects they pick: all projects they own (new ones included), or selected ones. A project where somebody else added them must be selected. An admin can also let a runner build every project on the instance; the hosted version runs those for everyone. Settings, Runners shows which runners are online, how many job slots are in use right now, which jobs they run and how many jobs wait.
 
 A runner is the `pgit` binary on any machine with Docker. It only makes outbound HTTPS requests, so it needs no open ports. Copy the commands from Settings, Runners, then on the runner machine:
 

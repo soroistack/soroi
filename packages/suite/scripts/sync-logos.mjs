@@ -9,7 +9,7 @@ const targets = {
   account: "apps/account/public/favicon.svg",
   git: "apps/git/apps/web/public/favicon.svg",
   deploy: "apps/deploy/public/favicon.svg",
-  errors: "apps/errors/public/favicon.svg",
+  monitor: "apps/monitor/public/favicon.svg",
   analytics: "apps/analytics/public/favicon.svg",
   translate: "apps/translate/public/favicon.svg",
   secrets: "apps/secrets/public/favicon.svg",
@@ -21,6 +21,9 @@ const targets = {
   chat: "apps/chat/public/favicon.svg",
   ads: "apps/ads/public/favicon.svg",
   support: "apps/support/public/favicon.svg",
+  mail: "apps/mail/public/favicon.svg",
+  send: "apps/send/public/favicon.svg",
+  apis: "apps/apis/public/favicon.svg",
   files: "apps/files/public/favicon.svg",
   pdf: "apps/pdf/public/favicon.svg",
 };

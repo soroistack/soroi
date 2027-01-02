@@ -6,6 +6,7 @@ import { ChevronDown, ChevronUp, X } from "lucide-react";
 // Find in the text of every page. Enter goes to the next match, Shift+Enter to the one before.
 export function SearchPanel({
   inputRef,
+  focus = true,
   query,
   onQuery,
   results,
@@ -15,6 +16,7 @@ export function SearchPanel({
   onClose,
 }: {
   inputRef: RefObject<HTMLInputElement | null>;
+  focus?: boolean;
   query: string;
   onQuery: (value: string) => void;
   results: SearchResult[];
@@ -35,7 +37,7 @@ export function SearchPanel({
       <div className="flex items-center gap-1">
         <input
           ref={inputRef}
-          autoFocus
+          autoFocus={focus}
           value={query}
           onChange={(event) => onQuery(event.target.value)}
           onKeyDown={(event) => {

@@ -9,6 +9,11 @@ export interface SuiteLinks {
 export const accountHref = (suite: SuiteLinks, path: string) =>
   `${suite.account}${path}`;
 
+export function accountReauthHref(suite: SuiteLinks, href: string) {
+  const back = new URL(href, suite.git).toString();
+  return accountHref(suite, `/reauth?next=${encodeURIComponent(back)}`);
+}
+
 /** The account login, which sends the person back to this Git page afterwards. */
 export function accountLoginHref(suite: SuiteLinks, href: string) {
   const back = new URL(href, suite.git).toString();

@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
 import {
-  getBackupTimeline,
+  getBackups,
   getConnectionInfo,
   getDatabaseDetail,
   listDatabaseSummaries,
@@ -77,16 +77,18 @@ export const listBackupsTool = defineMcpTool({
   name: "list_backups",
   title: "List database backups",
   description:
-    "Lists a managed database's backups (label, type, start and stop time, size) and the recoverable window: restore_database accepts any targetTime inside it, or a backup label.",
+    "Lists the nightly backups of a managed database from the last 30 days: ID, status, time and size. restore_database takes the ID of an uploaded one as backupId.",
   access: "read",
   input: idInput,
   run: async ({ db, workspace }, input) => {
-    const timeline = await getBackupTimeline(db, workspace.id, input.id);
+    const data = await getBackups(db, workspace.id, input.id);
+    const ready = data.backups.filter((backup) => backup.status === "uploaded");
     return {
-      text: timeline.recoverableWindow
-        ? `${timeline.backups.length} backups. Point-in-time restore from ${timeline.recoverableWindow.earliest} to ${timeline.recoverableWindow.latest}.`
-        : "No finished backup yet.",
-      data: timeline,
+      text:
+        ready.length > 0
+          ? `${ready.length} ${ready.length === 1 ? "backup" : "backups"} to restore from.`
+          : "No finished backup yet.",
+      data,
     };
   },
 });

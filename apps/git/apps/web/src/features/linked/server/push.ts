@@ -5,7 +5,7 @@ import { providerName } from "~/features/integrations/integrations";
 import { actingAccount, goneMessage } from "~/features/linked/server/accounts";
 import { pushArgs, pushReport } from "~/features/linked/server/forward-args";
 import { lockRepo } from "~/features/linked/server/lock";
-import { fetchEnv } from "~/features/mirrors/server/remote";
+import { openRemote } from "~/features/mirrors/server/remote";
 import { repoById } from "~/features/repos/server/service";
 import { git } from "~/platform/git";
 
@@ -80,9 +80,17 @@ export async function forwardPush(input: z.infer<typeof forwardInput>) {
   if (!acting) return { ok: false, message: `${goneMessage(repo)}.` };
   if (input.updates.length === 0) return { ok: true, message: "" };
 
+  const opened = await openRemote(repo.linkUrl, acting.account.token).catch(
+    (error: unknown) => {
+      console.warn("linked push", repo.id, error);
+      return null;
+    },
+  );
+  if (!opened) return { ok: false, message: `Could not reach ${name}.` };
+
   const release = await lockRepo(repo.id);
   const env = {
-    ...fetchEnv(acting.account.token),
+    ...opened.env,
     GIT_OBJECT_DIRECTORY: input.objectDirectory,
     GIT_ALTERNATE_OBJECT_DIRECTORIES: input.alternateObjectDirectories,
   };
@@ -100,7 +108,7 @@ export async function forwardPush(input: z.infer<typeof forwardInput>) {
         "--no-verify",
         ...specs.filter((s) => s.startsWith("--")),
         "--end-of-options",
-        repo.linkUrl,
+        opened.url,
         ...specs.filter((s) => !s.startsWith("--")),
       ],
       { timeoutMs: 10 * 60_000, env },

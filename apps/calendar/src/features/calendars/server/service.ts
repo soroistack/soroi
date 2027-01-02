@@ -210,20 +210,27 @@ export async function requireCalendar(
 export async function createCalendar(
   db: DbOrTx,
   actor: Actor,
-  input: { name: string; color: MemberColorId },
+  input: { id?: string; name: string; color: MemberColorId },
 ) {
   const [created] = await db
     .insert(calendar)
     .values({
+      id: input.id,
       ownerId: actor.userId,
       name: input.name,
       color: input.color,
     })
+    .onConflictDoNothing({ target: calendar.id })
     .returning({ id: calendar.id });
+  if (!created) {
+    const { name, color } = input;
+    await updateCalendar(db, actor, input.id!, { name, color });
+    return { id: input.id! };
+  }
   await db
     .insert(subscription)
-    .values({ userId: actor.userId, calendarId: created!.id });
-  return created!;
+    .values({ userId: actor.userId, calendarId: created.id });
+  return created;
 }
 
 export async function updateCalendar(

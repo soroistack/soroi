@@ -69,14 +69,12 @@ describe("parseServerEnv in production", () => {
     expect(() => parseServerEnv(productionEnv(overrides))).toThrow(pattern);
   });
 
-  it("starts without Stripe, Resend or operator emails", () => {
+  it("starts without Stripe", () => {
     const env = parseServerEnv(
       productionEnv({
-        OPERATOR_EMAILS: "",
         STRIPE_SECRET_KEY: "",
         STRIPE_WEBHOOK_SECRET: "",
         VITE_STRIPE_PUBLISHABLE_KEY: "",
-        RESEND_API_KEY: "",
       }),
     );
     expect(env.APP_ENV).toBe("production");
@@ -97,6 +95,8 @@ describe("parseServerEnv in production", () => {
     [{ ENCRYPTION_KEYS: `v1:${key(1)},v1:${key(2)}` }, /appears twice/],
     [{ IDENTITY_DATABASE_URL: "" }, /IDENTITY_DATABASE_URL/],
     [{ SOROI_DOMAIN: "soroi.localhost" }, /SOROI_DOMAIN/],
+    [{ OPERATOR_EMAILS: " , " }, /OPERATOR_EMAILS/],
+    [{ RESEND_API_KEY: "" }, /RESEND_API_KEY/],
     [
       { PORKBUN_API_KEY: "pk1_sb_x", PORKBUN_SECRET_KEY: "sk1_sb_x" },
       /sandbox/,
@@ -115,12 +115,6 @@ describe("parseServerEnv in production", () => {
       /user authorization/,
     ],
     [{ GITLAB_CLIENT_ID: "id" }, /GITLAB_CLIENT_ID/],
-    [{ BACKUP_S3_BUCKETS: '{"fsn1":"dokkr-backups"}' }, /BACKUP_S3_ACCESS_KEY/],
-    [
-      { BACKUP_S3_ENDPOINT_TEMPLATE: "http://minio:9000" },
-      /BACKUP_S3_ENDPOINT_TEMPLATE/,
-    ],
-    [{ SENTRY_DSN: "not a url" }, /SENTRY_DSN/],
   ])("refuses %o", (overrides, message) => {
     expect(problemsOf(overrides)).toMatch(message);
   });
@@ -155,10 +149,6 @@ describe("parseServerEnv in production", () => {
         GITHUB_WEBHOOK_SECRET: "s",
         GITHUB_APP_CLIENT_ID: "Iv1.abc",
         GITHUB_APP_CLIENT_SECRET: "cs",
-        BACKUP_S3_ACCESS_KEY: "a",
-        BACKUP_S3_SECRET_KEY: "b",
-        BACKUP_S3_BUCKETS: '{"fsn1":"dokkr-backups-fsn1"}',
-        SENTRY_DSN: "https://k@o1.ingest.de.sentry.io/1",
       }),
     ).toBe("");
   });

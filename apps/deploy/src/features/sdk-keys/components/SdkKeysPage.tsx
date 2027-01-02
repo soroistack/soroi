@@ -6,7 +6,11 @@ import {
 import { toast } from "sonner";
 import { NewSdkKeyForm } from "~/features/sdk-keys/components/NewSdkKeyForm";
 import { SdkKeyRow } from "~/features/sdk-keys/components/SdkKeyRow";
-import { SDK_CLIENT_CODE, SDK_SERVER_CODE } from "~/features/sdk-keys/sdk-keys";
+import {
+  SDK_CLIENT_CODE,
+  SDK_FEEDBACK_CODE,
+  SDK_SERVER_CODE,
+} from "~/features/sdk-keys/sdk-keys";
 import { useTRPC } from "~/platform/trpc-client";
 import { CommandSnippet } from "~/ui/CommandSnippet";
 import { GlassPanel } from "~/ui/GlassPanel";
@@ -41,7 +45,7 @@ export function SdkKeysPage() {
             <h2 className="text-fg text-base font-medium">New key</h2>
             <p className="text-fg-muted text-sm">
               One key per project, e.g. one website. Errors and Analytics make
-              the project&apos;s own Errors project and site on first use.
+              the project&apos;s own Monitor project and site on first use.
             </p>
           </div>
           <NewSdkKeyForm />
@@ -83,6 +87,14 @@ export function SdkKeysPage() {
           label="Client code (client.ts)"
           code={SDK_CLIENT_CODE}
         />
+        <CommandSnippet
+          label="Feedback form in your app"
+          code={SDK_FEEDBACK_CODE}
+        />
+        <p className="text-fg-muted text-sm">
+          The kind is bug or idea. Each message makes an issue in Triage in
+          Soroi Issues.
+        </p>
       </GlassPanel>
     </div>
   );
