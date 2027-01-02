@@ -279,6 +279,16 @@ export const apps: SuiteApp[] = [
     accent: "oklch(0.72 0.1 180)",
   },
   {
+    id: "newsletters",
+    status: statusOf("newsletters"),
+    name: "Newsletters",
+    job: "Mail to your customers",
+    summary:
+      "Your own agent designs the newsletter. You change the words and send it to the customers who said yes, from your own domain.",
+    logo: appLogos.newsletters,
+    accent: "oklch(0.8 0.14 78)",
+  },
+  {
     id: "apis",
     status: statusOf("apis"),
     name: "APIs",

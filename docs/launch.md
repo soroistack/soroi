@@ -42,7 +42,7 @@ Second wave (prepared 2026-12-01). The owner needs no data from the old apps.
 | `mail` (not made yet) | `apps/mail/Dockerfile` | `/api/health` | `node .output/release.cjs` | mail.soroi.dev | Account's, role `soroi_mail`; persistent folder `/data` (mails); public port 25/tcp; MX of in.mail.soroi.dev to mail.soroi.dev, see `apps/mail/README.md` |
 | `send` (not made yet) | `apps/send/Dockerfile` | `/api/health` | `node .output/release.cjs` | send.soroi.dev | Account's, role `soroi_send`; Amazon SES, see `apps/send/README.md` |
 | `ads` | `apps/ads/Dockerfile` | `/api/health` | `node .output/release.cjs` | campaigns.soroi.dev | Account's, role `soroi_ads` |
-| `newsletters` (not made yet) | `apps/newsletters/Dockerfile` | `/api/health` | `node .output/release.cjs` | newsletters.soroi.dev | Account's, role `soroi_newsletters`; sends through `send` |
+| `newsletters` | `apps/newsletters/Dockerfile` | `/api/health` | `node .output/release.cjs` | newsletters.soroi.dev | Account's, role `soroi_newsletters`; sends through `send` |
 | `apis` | `apps/apis/Dockerfile` | `/api/health` | `node .output/release.cjs` | apis.soroi.dev | Account's, role `soroi_apis` |
 | `pdf` (added 2026-12-10) | `apps/pdf/Dockerfile` | `/api/health` | `node .output/release.cjs` | pdf.soroi.dev | Account's, role `soroi_pdf`; persistent folder `/data` (`PDF_DIR`) or an attached bucket |
 | `analytics` | `apps/analytics/Dockerfile` | `/api/health` | `node .output/release.mjs` | analytics.soroi.dev | its own, plus role `soroi_analytics` |
