@@ -49,6 +49,7 @@ export function ingestEvent(
           culprit,
           level: input.level,
           status: "new",
+          alertPending: true,
           eventCount: 1,
           firstSeen: input.timestamp,
           lastSeen: input.timestamp,
@@ -74,6 +75,7 @@ export function ingestEvent(
                 status: "regressed" as const,
                 regressedAt: input.timestamp,
                 resolvedAt: null,
+                alertPending: true,
               }
             : {}),
         })

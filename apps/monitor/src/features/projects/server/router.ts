@@ -8,7 +8,7 @@ import {
 } from "~/features/projects/server/create-project";
 import { projectSummaries } from "~/features/projects/server/summaries";
 import { env } from "~/platform/env";
-import { event } from "~/platform/schema";
+import { event, project } from "~/platform/schema";
 import {
   createTRPCRouter,
   memberProcedure,
@@ -37,11 +37,22 @@ export const projectsRouter = createTRPCRouter({
       publicKey: ctx.project.publicKey,
       baseUrl: base.origin,
       dsn: projectDsn(base.origin, ctx.project),
+      emailAlerts: ctx.project.emailAlerts,
       counts: issueCounts(ctx.db, { projectId: ctx.project.id }),
       latestEvent: latest ?? null,
       now: new Date(),
     };
   }),
+
+  setEmailAlerts: projectProcedure
+    .input(z.object({ on: z.boolean() }))
+    .mutation(({ ctx, input }) => {
+      ctx.db
+        .update(project)
+        .set({ emailAlerts: input.on })
+        .where(eq(project.id, ctx.project.id))
+        .run();
+    }),
 
   create: memberProcedure
     .input(

@@ -17,6 +17,8 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 - Every event goes through `ingestEvent` (`features/events/server/ingest.ts`). It owns grouping and regressions.
 - Every SDK sends the protocol in `features/events/protocol.ts`. Change the SDKs (`packages/sdk/src/errors` = `@soroi/sdk/errors`, `sdk/php`, `sdk/python`, `sdk/rust`) together with it. The `@soroi/sdk` package also sends to `/api/sdk/events` with a Soroi project key (`X-Soroi-Key` or `?key=`, checked against Account's `keys.project_keys`); without `?project=` the key's own project is used, made on the first event (`project.soroi_key_id`).
 - Bug reports and ideas that people write go to Soroi Issues (KAA-162, `features/feedback` there), not here. The `report` table keeps the reports from before that; nothing reads or writes it. `/events/<event id>` opens the error an issue names.
+- Error e-mails (`features/alerts`) go to every workspace member when an issue is new or comes back: `ingestEvent` sets `alertPending`, `server-plugins/alerts.ts` sends every 30 s. One e-mail per project in 15 minutes lists everything that waited. Without `RESEND_API_KEY` production sends nothing.
+- The JavaScript SDK reports `console.error` as an error. An explicit capture of the same error in the same tick wins, because it has the request.
 - SDK code runs inside other people's apps: no dependencies, rate limited, never throws, never sends secret headers.
 - Each guide in `features/docs/guides/` must be tried in a real app of that framework before it changes. Note in the PR which ones were tried.
 - `pnpm seed` must keep working: it is the demo. It reads the demo files, so seeded frames match the real source.
@@ -25,7 +27,7 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm format` and `pnpm test`. All four must 
 
 ## Uptime rules
 
-Scope (KAA-62): monitors with HTTP checks, 90 days of history, public status pages with a badge, incidents with updates, scheduled maintenance, Markdown postmortems and MCP tools. Alerts, subscribers, auto-incidents, custom domains and links between errors and incidents come later; do not add them without a decision.
+Scope (KAA-62): monitors with HTTP checks, 90 days of history, public status pages with a badge, incidents with updates, scheduled maintenance, Markdown postmortems and MCP tools. Uptime alerts, subscribers, auto-incidents, custom domains and links between errors and incidents come later; do not add them without a decision.
 
 - Uptime tables live in the Postgres schema `status` of the shared `soroi` database (`platform/postgres.ts`, `statusDb`). Migrations are in `drizzle-status/` (`pnpm db:generate:status`) and go to `drizzle.__status_migrations`.
 - Checks run in the app's own process (`server-plugins/checks.ts`, every 10 s), from one place. `runDueChecks` claims due monitors with `for update skip locked` and moves `next_check_at` first, so two app instances never check the same monitor twice.

@@ -36,6 +36,13 @@
       "when": 1797334183467,
       "tag": "0004_event_environment",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798849919824,
+      "tag": "0005_tiny_pestilence",
+      "breakpoints": true
     }
   ]
 }
