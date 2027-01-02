@@ -89,14 +89,12 @@ Send confirms the subscription itself. Leave raw message delivery off: raw messa
 
 ### Receive e-mail
 
-Optional. It needs the steps above and a confirmed domain. `inbox.soroi.dev` is the domain that receives.
+Optional. It needs the steps above. Do this once: the rule has no recipients, so it takes e-mail for every domain that is confirmed in Send, and for their subdomains.
 
-1. Add the DNS record `inbox.soroi.dev` MX 10 `inbound-smtp.eu-north-1.amazonaws.com`.
-2. Paste in the same CloudShell:
+1. Paste in the same CloudShell:
 
 ```sh
 export AWS_REGION=eu-north-1
-domain=inbox.soroi.dev
 account=$(aws sts get-caller-identity --query Account --output text)
 topic=arn:aws:sns:$AWS_REGION:$account:soroi-send-events
 bucket=soroi-send-inbound-$account
@@ -108,12 +106,18 @@ aws sns set-topic-attributes --topic-arn $topic --attribute-name Policy --attrib
 aws iam put-user-policy --user-name soroi-send --policy-name inbound --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"s3:GetObject","Resource":"arn:aws:s3:::'$bucket'/*"}]}'
 aws ses create-receipt-rule-set --rule-set-name soroi-send
 sleep 10
-aws ses create-receipt-rule --rule-set-name soroi-send --rule '{"Name":"inbound","Enabled":true,"ScanEnabled":true,"Recipients":["'$domain'"],"Actions":[{"S3Action":{"BucketName":"'$bucket'","TopicArn":"'$topic'"}}]}'
+aws ses create-receipt-rule --rule-set-name soroi-send --rule '{"Name":"inbound","Enabled":true,"ScanEnabled":true,"Actions":[{"S3Action":{"BucketName":"'$bucket'","TopicArn":"'$topic'"}}]}'
 aws ses set-active-receipt-rule-set --rule-set-name soroi-send
 echo "SES_INBOUND_BUCKET=$bucket"
 ```
 
-3. Set `SES_INBOUND_BUCKET` and deploy. The app that gets the mail needs a webhook in Send with the event **Received**.
+2. Set `SES_INBOUND_BUCKET` and deploy.
+
+After that an app that receives needs nothing in AWS:
+
+1. Set the MX record that the domain's page in Send shows under **Receive e-mail**.
+2. Add a webhook in Send with the event **Received**.
+3. Make a key with full access, so the app can read the e-mail and its attachments.
 
 ## Production
 

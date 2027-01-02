@@ -76,6 +76,7 @@ function domainOut(ctx: ToolContext, item: DomainView) {
     canSend: Boolean(item.confirmedAt),
     checkedAt: item.checkedAt?.toISOString() ?? null,
     records: item.records,
+    ...(item.receiving ? { receiving: item.receiving } : {}),
     url: `${ctx.baseUrl}/domains/${item.id}`,
   };
 }
@@ -161,7 +162,7 @@ export const tools: McpTool[] = [
     name: "list_domains",
     title: "List sending domains",
     description:
-      "Lists the workspace's domains with the DNS records to set and the state of each record: found, pending or failed. canSend is true when the domain is confirmed.",
+      "Lists the workspace's domains with the DNS records to set and the state of each record: found, pending or failed. canSend is true when the domain is confirmed. receiving is the optional MX record for apps that take e-mail in: any free subdomain works, never the domain itself when it has mailboxes. The app also needs a webhook with the event Received.",
     write: false,
     input: z.object({}),
     async run(ctx) {

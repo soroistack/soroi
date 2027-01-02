@@ -43,6 +43,7 @@ Send is our own Resend on Amazon SES (KAA-19): apps send e-mail over an API, and
 
 ## Received e-mail
 
+- The SES receipt rule has no recipients on purpose. It takes e-mail for every confirmed domain, so a new app never needs a change in AWS.
 - SES saves each e-mail in the S3 bucket `SES_INBOUND_BUCKET` and tells the same SNS topic. `features/received` reads it, keeps the text for 30 days and posts `email.received`. Attachments stay only in the bucket, 7 days. `GET /api/emails/receiving/:id/attachments` reads them from there.
 - It belongs to the workspace that holds the domain of the recipient or its nearest parent domain. E-mail with a virus, or for a domain nobody holds, is dropped.
 - The app has no page for received e-mail. An app reads it with `GET /api/emails/receiving/:id` and a key with full access.

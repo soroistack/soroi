@@ -4,11 +4,12 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
+import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useMoment } from "~/features/clock/use-moment";
 import { DomainState } from "~/features/domains/components/DomainState";
 import { RecordItem } from "~/features/domains/components/RecordItem";
+import { RecordValue } from "~/features/domains/components/RecordValue";
 import { useIsAdmin } from "~/features/session/use-is-admin";
 import { useTRPC } from "~/platform/trpc-client";
 import { Page } from "~/ui/Page";
@@ -124,6 +125,37 @@ export function DomainPage() {
           ))}
         </ul>
       </Section>
+      {domain.receiving ? (
+        <Section
+          title="Receive e-mail"
+          text={
+            <>
+              Optional. Set this record and{" "}
+              <Link
+                to="/webhooks"
+                className="text-fg underline underline-offset-4"
+              >
+                add a webhook
+              </Link>{" "}
+              with the event Received. Your app then gets every e-mail sent to{" "}
+              <span className="wrap-anywhere">{domain.receiving.name}</span>.
+              Any other free subdomain works too. Mailboxes on{" "}
+              <span className="wrap-anywhere">{domain.name}</span> stay as they
+              are.
+            </>
+          }
+        >
+          <div className="flex flex-col gap-1">
+            <RecordValue label="Type" value={domain.receiving.type} />
+            <RecordValue label="Name" value={domain.receiving.name} />
+            <RecordValue label="Value" value={domain.receiving.value} />
+            <RecordValue
+              label="Priority"
+              value={String(domain.receiving.priority)}
+            />
+          </div>
+        </Section>
+      ) : null}
     </Page>
   );
 }

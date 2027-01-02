@@ -7,3 +7,7 @@ import { env } from "~/platform/env";
 export const ses: Ses = env.APP_ENV === "production" ? awsSes : localSes;
 
 export const sesReady = env.APP_ENV !== "production" || awsSesReady;
+
+export const receivingReady =
+  env.APP_ENV !== "production" ||
+  (awsSesReady && Boolean(env.SES_INBOUND_BUCKET));

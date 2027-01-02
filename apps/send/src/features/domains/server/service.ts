@@ -8,7 +8,7 @@ import { readOwnRecords } from "~/features/domains/server/dns";
 import { domain } from "~/features/domains/server/schema";
 import { normalizeDomain } from "~/features/emails/server/address";
 import { mayUseSend } from "~/features/limits/server/allowed-workspaces";
-import { ses, sesReady } from "~/features/ses/server/ses";
+import { receivingReady, ses, sesReady } from "~/features/ses/server/ses";
 import { returnPathDomain } from "~/features/ses/server/ses-contract";
 import { requireAdmin } from "~/platform/actor";
 import { env } from "~/platform/env";
@@ -76,6 +76,15 @@ export function domainRecords(row: DomainRow): DnsRecord[] {
   ];
 }
 
+function receivingRecord(row: DomainRow) {
+  return {
+    type: "MX",
+    name: `in.${row.name}`,
+    value: `inbound-smtp.${env.SES_REGION}.amazonaws.com`,
+    priority: 10,
+  };
+}
+
 export function domainView(row: DomainRow) {
   return {
     id: row.id,
@@ -84,6 +93,7 @@ export function domainView(row: DomainRow) {
     checkedAt: row.checkedAt,
     createdAt: row.createdAt,
     records: domainRecords(row),
+    receiving: receivingReady ? receivingRecord(row) : null,
   };
 }
 
