@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "dotenv -- vite dev",
     "build": "dotenv -- vite build",
-    "build:site-page": "vite build --config vite.site-page.config.ts",
+    "build:site-page": "vite build --config vite.site-page.config.ts && cp ../../packages/laravel-apis/resources/page/* ../../packages/node-apis/page/ && cp ../../packages/laravel-apis/resources/page/* ../../packages/python-apis/src/soroi_apis/page/",
     "start": "dotenv -o -- node .output/server/index.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --report-unused-disable-directives",

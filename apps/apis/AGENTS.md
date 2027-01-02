@@ -16,7 +16,7 @@ APIs is the web side of Roundtrip, a Soroi Desktop app. A team reads the descrip
 - One React component per `.tsx` file, routes included. Plain functions, no classes.
 - UI code imports only types from `server/`.
 - Page data comes from route loaders and suspense queries. No data fetching in effects.
-- `src/site-page` is the same reference as one script and one stylesheet, for a page inside somebody else's site. After a change there or in `features/reference`, run `pnpm build:site-page`: the result is committed in `packages/laravel-apis/resources/page`.
+- `src/site-page` is the same reference as one script and one stylesheet, for a page inside somebody else's site. After a change there or in `features/reference`, run `pnpm build:site-page`: the result is committed in the packages that show it: `packages/laravel-apis`, `packages/node-apis` and `packages/python-apis`.
 - `features/reference` draws an API for both the team and the public. It shows what it gets. What the public gets is decided on the server.
 
 ## The description
