@@ -52,6 +52,8 @@ const capitalize = (word: string) => word.charAt(0).toUpperCase() + word.slice(1
 
 const SUBJECT = /^(feat|fix|perf)(\([^)]*\))?!?:\s*(.+)$/;
 
+const TAKEN_BACK = /\bgifs\b/;
+
 const webFolder = (app: string) => (app === "git" ? "apps/git/apps/web" : `apps/${app}`);
 
 function days(app: string): Day[] {
@@ -63,6 +65,7 @@ function days(app: string): Day[] {
     const match = SUBJECT.exec(subject);
     if (!match) continue;
     const [, type = "", , body = ""] = match;
+    if (TAKEN_BACK.test(body)) continue;
     // A new landing page is not a change to the app.
     if (/\blandings?\b/.test(body)) continue;
     // "add soroi files app" also touches the other apps, but it is not a change to them.

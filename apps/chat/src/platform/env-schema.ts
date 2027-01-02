@@ -30,8 +30,6 @@ export const serverEnvSchema = z.object({
   SLACK_API_URL: z.string().default("https://slack.com"),
   DEV_LOGIN: z.string().optional(),
   FILES_DIR: z.string().default(".data/files"),
-  // Optional. The key of KLIPY's GIF search. Without it there is no GIF button.
-  KLIPY_API_KEY: z.string().optional(),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;

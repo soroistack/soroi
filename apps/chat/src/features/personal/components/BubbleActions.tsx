@@ -6,7 +6,6 @@ import { Pencil, Reply, SmilePlus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { EmojiPopover } from "~/features/emojis/components/EmojiPopover";
 import { useReaction } from "~/features/emojis/components/use-reaction";
-import { gifOf } from "~/features/gifs/gif-message";
 import { useTRPC } from "~/platform/trpc-client";
 
 const actionClass =
@@ -63,7 +62,7 @@ export function BubbleActions({
         >
           <SmilePlus className="size-4" />
         </EmojiPopover>
-        {mine && !gifOf(message.body) && !message.call ? (
+        {mine && !message.call ? (
           <button
             type="button"
             aria-label="Edit"

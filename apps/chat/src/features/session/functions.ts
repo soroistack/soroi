@@ -12,7 +12,6 @@ import { isAdminRole } from "~/features/members/roles";
 import { lastSpace } from "~/features/personal/last-space";
 import { auth } from "~/platform/auth";
 import { pool } from "~/platform/db";
-import { env } from "~/platform/env";
 
 function validTimeZone(zone: string | null) {
   if (!zone) return "UTC";
@@ -50,7 +49,6 @@ export const getSession = createServerFn().handler(async () => {
     workspace: current?.workspace ?? null,
     role: current?.role ?? null,
     isAdmin: isAdminRole(current?.role),
-    hasGifs: Boolean(env.KLIPY_API_KEY),
     // Server and browser format times in this zone, so the first page matches after hydration.
     timeZone: validTimeZone(timeZoneFromCookie(cookies)),
     lastSpace: lastSpace(cookies),

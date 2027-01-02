@@ -26,13 +26,10 @@ import {
 } from "~/features/files/components/attach-file";
 import { uploadFile } from "~/features/files/components/upload-file";
 import { fileSizeLabel, MAX_FILE_SIZE } from "~/features/files/file-kind";
-import { GifPopover } from "~/features/gifs/components/GifPopover";
-import { gifBody } from "~/features/gifs/gif-message";
 import { MessageField } from "~/features/messages/components/MessageField";
 import { useSendMessage } from "~/features/messages/components/use-send-message";
 import { ReplyQuote } from "~/features/personal/components/ReplyQuote";
 import { useSpace } from "~/features/personal/components/space-context";
-import { useSession } from "~/features/session/components/use-session";
 import { SOROI_DOMAIN } from "~/platform/suite-domain";
 
 type Upload = {
@@ -49,6 +46,7 @@ export type ComposerHandle = {
 };
 
 const MAX_FILES = 10;
+
 // On a phone the focus would open the keyboard over the chat.
 const hasKeyboard = () =>
   typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches;
@@ -73,7 +71,6 @@ export function Composer({
 }) {
   const send = useSendMessage(channelId, parentId);
   const slim = useSpace() === "personal";
-  const { hasGifs } = useSession();
   const { startCall } = useStartCall(channelId);
   const [body, setBody] = useState("");
   const [uploads, setUploads] = useState<Upload[]>([]);
@@ -159,35 +156,15 @@ export function Composer({
     );
   }
 
-  const pickers = (
-    <>
-      <EmojiPopover
-        label="Add emoji"
-        onPick={(choice) => field.current?.insert(`${choice.emoji} `)}
-        onClose={() => requestAnimationFrame(() => field.current?.focus())}
-        className="rounded-chip text-fg-subtle hover:bg-surface hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors"
-      >
-        <Smile className="size-4" />
-      </EmojiPopover>
-      {hasGifs ? (
-        <GifPopover
-          onPick={(gif) => {
-            onReplyChange?.(null);
-            send(
-              { body: gifBody(gif), attachments: [], replyTo },
-              {
-                onError: (message) => {
-                  toast.error(message);
-                  onReplyChange?.(replyTo);
-                },
-              },
-            );
-          }}
-          onClose={() => requestAnimationFrame(() => field.current?.focus())}
-          className="rounded-chip text-fg-subtle hover:bg-surface hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors"
-        />
-      ) : null}
-    </>
+  const picker = (
+    <EmojiPopover
+      label="Add emoji"
+      onPick={(choice) => field.current?.insert(`${choice.emoji} `)}
+      onClose={() => requestAnimationFrame(() => field.current?.focus())}
+      className="rounded-chip text-fg-subtle hover:bg-surface hover:text-fg grid size-8 shrink-0 cursor-pointer place-items-center transition-colors"
+    >
+      <Smile className="size-4" />
+    </EmojiPopover>
   );
 
   return (
@@ -225,7 +202,7 @@ export function Composer({
                 <FolderOpen className="size-4" />
               </button>
             ) : null}
-            {slim ? null : pickers}
+            {slim ? null : picker}
             <input
               ref={filePicker}
               type="file"
@@ -241,7 +218,7 @@ export function Composer({
         }
         end={
           <>
-            {slim ? pickers : null}
+            {slim ? picker : null}
             <button
               type="button"
               aria-label="Send"

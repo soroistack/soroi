@@ -143,7 +143,6 @@ export const demoSession: SessionData = {
   workspace: CAFE,
   role: "owner",
   isAdmin: false,
-  hasGifs: false,
   timeZone: "UTC",
   lastSpace: "workspace",
   workspaces: [cafeRole],
