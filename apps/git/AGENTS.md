@@ -34,7 +34,7 @@ The default mode must behave exactly as before: every suite branch checks `suite
 
 ### Run it locally
 
-Needs Soroi Account at http://account.soroi.localhost:3075 with its seed (see the monorepo README), and `createdb soroi_git` for Git's own data. Put the env in `apps/git/.env.suite.local` (gitignored):
+Needs Soroi Account at http://account.soroi.localhost:3075 with its seed (see `apps/account/README.md`), and `createdb soroi_git` for Git's own data. Put the env in `apps/git/.env.suite.local` (gitignored):
 
 ```sh
 SOROI_AUTH_DATABASE_URL=postgres://localhost:5432/soroi

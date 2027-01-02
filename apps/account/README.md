@@ -7,6 +7,7 @@ The suite's login service at account.soroi.dev. People sign in here once and are
 Needs Node 24.7+ (`fnm use`), because `@soroi/auth` uses the built-in argon2id.
 
 ```sh
+createdb soroi         # the database that the apps share
 pnpm install
 cp .env.example .env   # then set AUTH_SECRET: bunx soroi-auth secret
 pnpm db:migrate        # the auth tables in the shared "soroi" database
