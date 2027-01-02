@@ -50,6 +50,10 @@ const THEMES = {
     light: { accent: "#3461ac", ink: "#f3f9ff", canvas: "#e8f1ff", wash: "#c9dfff", box: "#f0f5fe" },
     dark: { accent: "#98bffe", ink: "#0b1628", canvas: "#0c131d", wash: "#2a3d5d", box: "#252f41", sheet: "#18212f" },
   },
+  "Soroi Monitor": {
+    light: { accent: "#8d5406", ink: "#fffbed", canvas: "#faf1df", wash: "#f9dead", box: "#fcf6ec" },
+    dark: { accent: "#f1bf5b", ink: "#291600", canvas: "#19130a", wash: "#553d1a", box: "#3c3122", sheet: "#292014" },
+  },
   "Soroi Deploy": {
     light: { accent: "#007d71", ink: "#f5fefc", canvas: "#e1f5f2", wash: "#b6ebe3", box: "#ecf8f6" },
     dark: { accent: "#32f0d1", ink: "#001c1f", canvas: "#051614", wash: "#084741", box: "#193531", sheet: "#0e2522" },

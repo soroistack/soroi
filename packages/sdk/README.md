@@ -47,7 +47,7 @@ secret key literal. Bundlers that build for the browser get a file that throws f
 
 | Import            | Where    | Key            | What it does                                                          |
 | ----------------- | -------- | -------------- | --------------------------------------------------------------------- |
-| `@soroi/sdk/errors`    | anywhere | public, secret | Uncaught errors and `captureException`                                |
+| `@soroi/sdk/errors`    | anywhere | public, secret | Uncaught errors, `console.error` and `captureException`               |
 | `@soroi/sdk/analytics` | browser  | public         | Page views, single-page navigation included. Does nothing on a server |
 | `@soroi/sdk/feedback`  | anywhere | public, secret | `send({ kind: "bug" \| "idea", message, email })` makes an issue in Triage |
 | `@soroi/sdk/email`     | server   | secret, Send   | `send({ to, subject, text, html })`. See E-mail below                 |

@@ -2,7 +2,7 @@
 // The SDK comes from source, so the app builds need no extra package build step.
 import * as Errors from "../../sdk/src/errors/node";
 import type { TelemetryAppId } from "./telemetry";
-import { telemetryConfig } from "./telemetry";
+import { isRefusedRequest, telemetryConfig } from "./telemetry";
 
 type BeforeSend = (event: Errors.SoroiEvent) => Errors.SoroiEvent;
 type Reporter = (error: unknown, request?: Request, tags?: Record<string, string>) => void;
@@ -15,7 +15,8 @@ const shared = globalThis as { [REPORTER]?: Reporter };
 // Call once when the server starts, from a nitro plugin. Off outside soroi.dev.
 export function startServerErrors(app: TelemetryAppId, domain: string, scrub?: BeforeSend) {
   const config = telemetryConfig(app, domain);
-  const beforeSend: BeforeSend = (event) => {
+  const beforeSend = (event: Errors.SoroiEvent, error?: unknown) => {
+    if (isRefusedRequest(error)) return null;
     const clean = withoutQueryValues(event);
     return scrub ? scrub(clean) : clean;
   };

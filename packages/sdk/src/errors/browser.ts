@@ -1,6 +1,11 @@
 import type { Options, Platform } from "./core.js";
 import type { Frame } from "./stack.js";
-import { addBreadcrumb, captureException, setupClient } from "./core.js";
+import {
+  addBreadcrumb,
+  captureConsoleError,
+  captureException,
+  setupClient,
+} from "./core.js";
 import { browserTags } from "./browser-tags.js";
 import { errorsProduct } from "./product.js";
 import { contextFromLines } from "./stack.js";
@@ -133,11 +138,7 @@ function install() {
   window.fetch = Object.assign(loggedFetch, window.fetch);
   const originalError = console.error.bind(console);
   console.error = (...args: unknown[]) => {
-    addBreadcrumb({
-      category: "console",
-      message: args.map(String).join(" ").slice(0, 300),
-      level: "error",
-    });
+    captureConsoleError(args);
     originalError(...args);
   };
 }

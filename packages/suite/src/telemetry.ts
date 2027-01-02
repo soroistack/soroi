@@ -138,6 +138,14 @@ export function telemetryScripts(app: TelemetryAppId, domain: string) {
   return scripts;
 }
 
+export function isRefusedRequest(error: unknown) {
+  if (!(error instanceof Error)) return false;
+  const { code, data } = error as { code?: unknown; data?: { code?: unknown } };
+  const reason =
+    error.name === "TRPCError" ? code : error.name === "TRPCClientError" ? data?.code : undefined;
+  return reason !== undefined && reason !== "INTERNAL_SERVER_ERROR";
+}
+
 export type FeedbackKind = "bug" | "idea";
 export type Feedback = { kind: FeedbackKind; message: string; email?: string };
 

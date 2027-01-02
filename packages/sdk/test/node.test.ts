@@ -54,6 +54,25 @@ test("a 4xx answer to a request is no error, a 5xx is", async () => {
   assert.equal(JSON.parse(calls[0]!.body).exception.message, "Server Error");
 });
 
+test("console.error sends the logged error, or its text, once", async () => {
+  setup();
+  const request = new Request("http://localhost/api");
+  const logged = new Error("idle connection closed");
+  const cause = new Error("query failed");
+  console.error("Postgres", logged);
+  console.error("Sending mail failed");
+  console.error("tRPC error", new Error("wrapper", { cause }));
+  Errors.captureRequestError(cause, request);
+  await Errors.flush();
+  const events = http.take().map((call) => JSON.parse(call.body));
+  assert.deepEqual(
+    events.map((event) => event.exception?.message ?? event.message).sort(),
+    ["Sending mail failed", "idle connection closed", "query failed"],
+  );
+  assert.ok(events.every((event) => event.level === "error"));
+  assert.equal(events.find((event) => event.exception?.message === "query failed").request.method, "GET");
+});
+
 test("server errors send addresses without the query", async () => {
   setup();
   const request = new Request("http://localhost/auth/verify?token=mail-token", {

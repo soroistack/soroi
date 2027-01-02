@@ -7,7 +7,7 @@ import type { SoroiEvent } from "../../sdk/src/errors/browser";
 import { errors } from "../../sdk/src/errors/browser";
 import { feedback } from "../../sdk/src/feedback/index";
 import type { TelemetryAppId } from "./telemetry";
-import { registerFeedbackSender, telemetryConfig } from "./telemetry";
+import { isRefusedRequest, registerFeedbackSender, telemetryConfig } from "./telemetry";
 
 // Without a project key the app keeps the script tags from telemetryScripts, so this does nothing.
 export function startTelemetry(
@@ -22,7 +22,12 @@ export function startTelemetry(
     publicKey: config.publicKey,
     environment: config.environment,
     use: [
-      errors({ project: config.errorsProject, url: config.errorsUrl, beforeSend }),
+      errors({
+        project: config.errorsProject,
+        url: config.errorsUrl,
+        beforeSend: (event, error) =>
+          isRefusedRequest(error) ? null : beforeSend ? beforeSend(event) : event,
+      }),
       analytics({ site: config.analyticsSite, url: config.analyticsUrl }),
       feedback({ url: config.issuesUrl }),
     ],

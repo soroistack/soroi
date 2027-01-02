@@ -4,7 +4,12 @@ import { fileURLToPath } from "node:url";
 
 import type { Options, Platform } from "./core.js";
 import type { Frame } from "./stack.js";
-import { addBreadcrumb, captureException, flush, setupClient } from "./core.js";
+import {
+  captureConsoleError,
+  captureException,
+  flush,
+  setupClient,
+} from "./core.js";
 import { errorsProduct } from "./product.js";
 import { contextFromLines } from "./stack.js";
 
@@ -100,11 +105,7 @@ function install() {
   });
   const originalError = console.error.bind(console);
   console.error = (...args: unknown[]) => {
-    addBreadcrumb({
-      category: "console",
-      message: args.map(String).join(" ").slice(0, 300),
-      level: "error",
-    });
+    captureConsoleError(args);
     originalError(...args);
   };
 }

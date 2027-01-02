@@ -25,7 +25,7 @@ export type Options = Target & {
   // Set false to turn automatic error reports off, e.g. in tests or by user choice.
   enabled?: boolean;
   // Change or drop (return null) an event before it is sent.
-  beforeSend?: (event: SoroiEvent) => SoroiEvent | null;
+  beforeSend?: (event: SoroiEvent, error?: unknown) => SoroiEvent | null;
   // Logs what the SDK does to the console.
   debug?: boolean;
 };
@@ -80,7 +80,7 @@ export type Platform = {
   install: () => void;
 };
 
-const SDK = { name: "soroi.js", version: "0.2.0" };
+const SDK = { name: "soroi.js", version: "0.3.0" };
 const DEFAULT_URL = "https://monitor.soroi.dev";
 const MAX_EVENTS_PER_MINUTE = 30;
 // Headers that can hold secrets never leave the app.
@@ -288,9 +288,9 @@ function rateLimited(current: State) {
 // The fields of an event that can hold an address. The source lines around an error stay as they are.
 const ADDRESS_FIELDS = new Set(["url", "referer", "message", "file"]);
 
-async function send(current: State, event: SoroiEvent) {
+async function send(current: State, event: SoroiEvent, error?: unknown) {
   const final = current.options.beforeSend
-    ? current.options.beforeSend(event)
+    ? current.options.beforeSend(event, error)
     : event;
   if (!final) return;
   const body = JSON.stringify(final, (key, value: unknown) =>
@@ -381,7 +381,7 @@ export function captureException(
       },
       context,
     );
-    await send(current, event);
+    await send(current, event, value);
   })();
   track(work);
   return id;
@@ -404,6 +404,21 @@ export function captureMessage(
   return id;
 }
 
+export function captureConsoleError(args: unknown[]) {
+  const text = args.map(String).join(" ").slice(0, 300);
+  addBreadcrumb({ category: "console", message: text, level: "error" });
+  queueMicrotask(() => {
+    const error = args.find((arg) => arg instanceof Error);
+    if (!error) {
+      captureMessage(text, "error");
+      return;
+    }
+    const causeIsSent =
+      error.cause instanceof Error && state?.captured.has(error.cause);
+    if (!causeIsSent) captureException(error);
+  });
+}
+
 // The id of the last error event, or null. Feedback links to it.
 export function lastEventId() {
   return state?.lastEventId ?? null;
@@ -411,6 +426,7 @@ export function lastEventId() {
 
 // Waits until queued events are sent. Call it before a serverless function or a script ends.
 export async function flush(timeoutMs = 2000): Promise<boolean> {
+  await Promise.resolve();
   if (!state || state.pending.size === 0) return true;
   const all = Promise.allSettled(state.pending).then(() => true);
   const timeout = new Promise<boolean>((resolve) =>
