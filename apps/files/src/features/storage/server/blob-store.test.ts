@@ -6,7 +6,6 @@ import {
   SizeMismatchError,
 } from "~/features/storage/server/blob-store";
 
-// A bucket that answers like S3. It keeps a file only when the whole body came.
 const stored = new Map<string, Buffer>();
 let cut = 0;
 const bucket = createServer((request, response) => {

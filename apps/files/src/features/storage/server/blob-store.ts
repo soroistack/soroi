@@ -84,7 +84,6 @@ function send(
   return new Promise<import("node:http").IncomingMessage>((done, fail) => {
     const req = request(url, { method, headers }, done);
     req.on("error", fail);
-    // pipeline ends the bucket request too when the person stops the upload.
     if (body.length > 0) pipeline([...body, req]).catch(fail);
     else req.end();
   });
